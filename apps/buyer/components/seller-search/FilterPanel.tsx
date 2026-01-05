@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useQuery } from '@apollo/client';
 import { Search, ChevronDown, ChevronUp, Plus, Minus } from 'lucide-react';
 import ReactCountryFlag from 'react-country-flag';
+import { LIST_PRODUCT_CATEGORIES } from '../../graphql/queries';
 import styles from './FilterPanel.module.css';
 
 interface Country {
@@ -11,9 +13,15 @@ interface Country {
   value: string;
 }
 
+interface Subcategory {
+  name: string;
+  id: string;
+}
+
 interface Category {
   name: string;
-  subcategories: string[];
+  id: string;
+  subcategories: Subcategory[];
 }
 
 interface FilterPanelProps {
@@ -28,7 +36,7 @@ interface FilterPanelProps {
   onApply: () => void;
   onReset: () => void;
   showCategories?: boolean;
-  onCategoryClick?: (category: string, subcategory?: string) => void;
+  onCategoryClick?: (categoryName: string, categoryId: string, subcategoryName?: string, subcategoryId?: string) => void;
 }
 
 export const FilterPanel: React.FC<FilterPanelProps> = ({
@@ -50,33 +58,47 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const [isCountryExpanded, setIsCountryExpanded] = useState(true);
   const [isCategoriesExpanded, setIsCategoriesExpanded] = useState(true);
   const [isFiltersExpanded, setIsFiltersExpanded] = useState(true);
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['Vegetables']));
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
-  const categories: Category[] = [
+  // Fetch categories from API
+  const { data: productCategoriesData, loading: categoriesLoading } = useQuery(
+    LIST_PRODUCT_CATEGORIES,
     {
-      name: 'Vegetables',
-      subcategories: [
-        'Tomatoes, fresh/chilled',
-        'Onions, shallots',
-        'Capsicum fruits',
-        'Apples, pears',
-        'Citrus fruits',
-        'Bananas',
-        'Grapes',
-      ],
-    },
-    { name: 'Nuts', subcategories: [] },
-    { name: 'Animal', subcategories: [] },
-    { name: 'Supplements', subcategories: [] },
-    { name: 'Dairy Supplement', subcategories: [] },
-    { name: 'Flowers', subcategories: [] },
-    { name: 'Snacks', subcategories: [] },
-    { name: 'Forage', subcategories: [] },
-    { name: 'Fruits', subcategories: [] },
-    { name: 'Baked Goods', subcategories: [] },
-    { name: 'Legumes', subcategories: [] },
-    { name: 'Sweets', subcategories: [] },
-  ];
+      variables: {
+        input: {
+          filter: {
+            active: true,
+          },
+        },
+      },
+    }
+  );
+
+  // Map API response to Category interface
+  const categories: Category[] = useMemo(() => {
+    if (!productCategoriesData?.listProductCategories?.items) return [];
+    
+    return productCategoriesData.listProductCategories.items
+      .filter((item: any) => item.active)
+      .map((item: any) => ({
+        id: item.id || '',
+        name: item.name || '',
+        subcategories: (item.productSubCategories || [])
+          .filter((sub: any) => sub.active !== false)
+          .map((sub: any) => ({
+            id: sub.id || '',
+            name: sub.name || '',
+          })),
+      }))
+      .filter((cat: Category) => cat.name && cat.id); // Filter out categories without names or IDs
+  }, [productCategoriesData]);
+
+  // Set first category as expanded by default when categories are loaded
+  useEffect(() => {
+    if (categories.length > 0 && expandedCategories.size === 0) {
+      setExpandedCategories(new Set([categories[0].name]));
+    }
+  }, [categories, expandedCategories.size]);
 
   const toggleCategory = (categoryName: string) => {
     setExpandedCategories((prev) => {
@@ -144,52 +166,58 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           </div>
           {isCategoriesExpanded && (
             <div className={styles.categoriesList}>
-              {categories.map((category) => {
-                const isExpanded = expandedCategories.has(category.name);
-                const hasSubcategories = category.subcategories.length > 0;
-                return (
-                  <div key={category.name} className={styles.categoryItem}>
-                    <div
-                      className={styles.categoryHeader}
-                      onClick={() => hasSubcategories && toggleCategory(category.name)}
-                    >
-                      {hasSubcategories ? (
-                        isExpanded ? (
-                          <ChevronDown size={14} className={styles.categoryChevron} />
-                        ) : (
-                          <ChevronDown size={14} className={styles.categoryChevron} style={{ transform: 'rotate(-90deg)' }} />
-                        )
-                      ) : (
-                        <span className={styles.categoryChevron} style={{ width: '14px' }} />
-                      )}
-                      <span
-                        className={styles.categoryName}
-                        onClick={(e) => {
-                          if (!hasSubcategories) {
-                            e.stopPropagation();
-                            onCategoryClick?.(category.name);
-                          }
-                        }}
+              {categoriesLoading ? (
+                <div className={styles.loadingText}>Loading categories...</div>
+              ) : categories.length > 0 ? (
+                categories.map((category) => {
+                  const isExpanded = expandedCategories.has(category.name);
+                  const hasSubcategories = category.subcategories.length > 0;
+                  return (
+                    <div key={category.name} className={styles.categoryItem}>
+                      <div
+                        className={styles.categoryHeader}
+                        onClick={() => hasSubcategories && toggleCategory(category.name)}
                       >
-                        {category.name}
-                      </span>
-                    </div>
-                    {hasSubcategories && isExpanded && (
-                      <div className={styles.subcategoriesList}>
-                        {category.subcategories.map((subcategory) => (
-                          <div
-                            key={subcategory}
-                            className={styles.subcategoryItem}
-                            onClick={() => onCategoryClick?.(category.name, subcategory)}
-                          >
-                            {subcategory}
-                          </div>
-                        ))}
+                        {hasSubcategories ? (
+                          isExpanded ? (
+                            <ChevronDown size={14} className={styles.categoryChevron} />
+                          ) : (
+                            <ChevronDown size={14} className={styles.categoryChevron} style={{ transform: 'rotate(-90deg)' }} />
+                          )
+                        ) : (
+                          <span className={styles.categoryChevron} style={{ width: '14px' }} />
+                        )}
+                        <span
+                          className={styles.categoryName}
+                          onClick={(e) => {
+                            if (!hasSubcategories) {
+                              e.stopPropagation();
+                              onCategoryClick?.(category.name, category.id);
+                            }
+                          }}
+                        >
+                          {category.name}
+                        </span>
                       </div>
-                    )}
-                  </div>
-                );
-              })}
+                      {hasSubcategories && isExpanded && (
+                        <div className={styles.subcategoriesList}>
+                          {category.subcategories.map((subcategory) => (
+                            <div
+                              key={subcategory.id}
+                              className={styles.subcategoryItem}
+                              onClick={() => onCategoryClick?.(category.name, category.id, subcategory.name, subcategory.id)}
+                            >
+                              {subcategory.name}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className={styles.loadingText}>No categories available</div>
+              )}
             </div>
           )}
         </section>

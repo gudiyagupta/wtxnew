@@ -12,6 +12,8 @@ interface SellerProductCardProps {
   originalPrice?: string;
   minOrder: string;
   rating?: number;
+  productCategoryName?: string;
+  productSubCategoryName?: string;
   onClick?: () => void;
 }
 
@@ -23,6 +25,8 @@ export const SellerProductCard: React.FC<SellerProductCardProps> = ({
   originalPrice,
   minOrder,
   rating,
+  productCategoryName,
+  productSubCategoryName,
   onClick,
 }) => {
   return (
@@ -52,6 +56,13 @@ export const SellerProductCard: React.FC<SellerProductCardProps> = ({
           <span className={styles.originalPrice}>{originalPrice}</span>
         )}
         </div>
+        {(productCategoryName || productSubCategoryName) && (
+          <div className={styles.categoryInfo}>
+            {productCategoryName && <span className={styles.categoryName}>{productCategoryName}</span>}
+            {productCategoryName && productSubCategoryName && <span className={styles.categorySeparator}> • </span>}
+            {productSubCategoryName && <span className={styles.subCategoryName}>{productSubCategoryName}</span>}
+          </div>
+        )}
         <p className={styles.minOrder}>{minOrder}</p>
       </div>
     </div>

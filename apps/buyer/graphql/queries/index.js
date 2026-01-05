@@ -4292,7 +4292,9 @@ export const SELLERS_BY_PRODUCT = gql`
           sellerId
           farmId
           productSubCategoryId
+          productSubCategoryName
           productCategoryId
+          productCategoryName
           createdAt
           updatedAt
           wtxApprovedFarm
@@ -4329,6 +4331,7 @@ export const SELLERS_BY_PRODUCT = gql`
             phone
             email
           }
+          image
           wtxApprovedFarm
         }
       }
@@ -4337,6 +4340,58 @@ export const SELLERS_BY_PRODUCT = gql`
       topCategories {
         id
         name
+        count
+      }
+    }
+  }
+`;
+
+export const GET_SELLER_REVIEW = gql`
+  query GetsellerReview($revieweeId: String!, $skip: Int, $limit: Int) {
+    getsellerReview(revieweeId: $revieweeId, skip: $skip, limit: $limit) {
+      success
+      message
+      items {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          name
+          desc
+          type
+        }
+        questionRatings {
+          questionId
+          rating
+          question {
+            id
+            question
+            target
+            isActive
+            createdAt
+            updatedAt
+          }
+        }
+        createdAt
+        updatedAt
+      }
+      totalCount
+      averageRating
+      totalReviewAverage
+      ratingBreakdown {
+        star
         count
       }
     }

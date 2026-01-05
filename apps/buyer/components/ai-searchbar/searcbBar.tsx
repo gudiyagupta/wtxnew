@@ -13,7 +13,7 @@ import { MdHistory } from "react-icons/md";
 import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
 import '../search-producet/search-dropdown.css';
 
-export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
+export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' }: any) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
@@ -28,6 +28,13 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
   
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // If seller tab is active and search is empty, redirect to seller search page
+    if (activeTab === 'seller' && !searchQuery.trim() && !isAiEnabled && pathname === '/') {
+      window.location.href = '/seller-search-page';
+      return;
+    }
+    
     if (searchQuery.trim()) {
       if (isAiEnabled || pathname !== '/') {
         // AI Search functionality
@@ -64,11 +71,17 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
           setLoading(false);
         }
       } else {
-        // Product Search functionality
-        trackMixpanelEvent(BUYER_PRODUCT_SEARCH, {
-          searchKeyword: searchQuery
-        });
-        window.location.href = `/search-page/${searchQuery}`;
+        // Product or Seller Search functionality
+        if (activeTab === 'seller') {
+          // Redirect to seller search page with product name
+          window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+        } else {
+          // Product Search functionality
+          trackMixpanelEvent(BUYER_PRODUCT_SEARCH, {
+            searchKeyword: searchQuery
+          });
+          window.location.href = `/search-page/${searchQuery}`;
+        }
       }
     }
   };
@@ -136,7 +149,11 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
     setRecentSearches([]);
     setSelectedIndex(-1);
     addToRecentSearches(suggestion.text);
-    window.location.href = `/search-page/${encodeURIComponent(suggestion.text)}`;
+    if (activeTab === 'seller') {
+      window.location.href = `/seller-search-page?q=${encodeURIComponent(suggestion.text)}`;
+    } else {
+      window.location.href = `/search-page/${encodeURIComponent(suggestion.text)}`;
+    }
   };
 
   const handleRecentSearchClick = (searchTerm: string) => {
@@ -146,7 +163,11 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
     setRecentSearches([]);
     setSelectedIndex(-1);
     addToRecentSearches(searchTerm);
-    window.location.href = `/search-page/${encodeURIComponent(searchTerm)}`;
+    if (activeTab === 'seller') {
+      window.location.href = `/seller-search-page?q=${encodeURIComponent(searchTerm)}`;
+    } else {
+      window.location.href = `/search-page/${encodeURIComponent(searchTerm)}`;
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -156,18 +177,40 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
     }
 
     if (!searchDrop || (suggestions.length === 0 && recentSearches.length === 0)) {
-      if (e.key === 'Enter' && searchQuery.length) {
-        addToRecentSearches(searchQuery);
-        window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+      if (e.key === 'Enter') {
+        // If seller tab and empty search, redirect to seller search page
+        if (activeTab === 'seller' && !searchQuery.trim()) {
+          window.location.href = '/seller-search-page';
+          return;
+        }
+        if (searchQuery.length) {
+          addToRecentSearches(searchQuery);
+          if (activeTab === 'seller') {
+            window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+          } else {
+            window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+          }
+        }
       }
       return;
     }
 
     // Don't allow navigation if we're in loading state
     if (suggestionsLoading) {
-      if (e.key === 'Enter' && searchQuery.length) {
-        addToRecentSearches(searchQuery);
-        window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+      if (e.key === 'Enter') {
+        // If seller tab and empty search, redirect to seller search page
+        if (activeTab === 'seller' && !searchQuery.trim()) {
+          window.location.href = '/seller-search-page';
+          return;
+        }
+        if (searchQuery.length) {
+          addToRecentSearches(searchQuery);
+          if (activeTab === 'seller') {
+            window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+          } else {
+            window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+          }
+        }
       }
       return;
     }
@@ -187,9 +230,18 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
         e.preventDefault();
         if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
           handleSuggestionClick(suggestions[selectedIndex]);
-        } else if (searchQuery.length) {
-          addToRecentSearches(searchQuery);
-          window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+        } else {
+          // If seller tab and empty search, redirect to seller search page
+          if (activeTab === 'seller' && !searchQuery.trim()) {
+            window.location.href = '/seller-search-page';
+          } else if (searchQuery.length) {
+            addToRecentSearches(searchQuery);
+            if (activeTab === 'seller') {
+              window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+            } else {
+              window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+            }
+          }
         }
         break;
       case 'Escape':

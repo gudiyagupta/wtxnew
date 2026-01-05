@@ -270,3 +270,10 @@
   color: #183B59;
 }
 
+.loadingText {
+  padding: 16px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+

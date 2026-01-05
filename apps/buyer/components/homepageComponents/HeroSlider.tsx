@@ -98,7 +98,7 @@ const HeroSlider = () => {
               Seller
             </div>
           </div>
-          <AiSearchBar />
+          <AiSearchBar activeTab={activeTab} />
         </div>
         {/* Search Bar */}
         {/* <div className="position-relative mb-5" style={{ maxWidth: '80px' }}>

@@ -114,6 +114,30 @@
   line-height: 1.2;
 }
 
+.categoryInfo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  margin-bottom: 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.categoryName {
+  color: #666666;
+  font-weight: 500;
+}
+
+.categorySeparator {
+  color: #999999;
+}
+
+.subCategoryName {
+  color: #666666;
+  font-weight: 400;
+}
+
 .minOrder {
   font-size: 0.7875rem;
   color: #393939;
