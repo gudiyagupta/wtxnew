@@ -5,7 +5,7 @@ import {
   ProfileInfoGrid,
   Spinner,
 } from '@wtx/shared/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import type { ChangeEvent } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
@@ -53,6 +53,8 @@ import { GDPR_DELETE_USER } from 'apps/seller/graphql/queries/gdpr';
 import { MixpanelUserReset } from 'apps/seller/utils';
 import BankPayoutModal from 'apps/seller/components/modal/BankPayoutModal';
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/seller/graphql/mutation/auth';
+import { LINK_PAYX, UNLINK_PAYX } from '../../../graphql/queries/new-rfq';
+import LinkedAccounts from '../../../components/profile/LinkedAccounts';
 
 const UserProfile = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -95,6 +97,8 @@ const UserProfile = () => {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
   const [updateCommonDetails] = useMutation(STEP_WISE_ONBOARDING_ACTION);
+  const [linkPayXAccount] = useMutation(LINK_PAYX);
+  const [unlinkPayXAccount] = useMutation(UNLINK_PAYX);
 
   useEffect(() => {
     if (
@@ -495,6 +499,62 @@ const UserProfile = () => {
     // setOpenPayXBankList(true);
   };
 
+  // function to handle link PayX account (for inactive accounts)
+  const handleLinkPayXAccount = async (account: any) => {
+    setIsLoading(true);
+    try {
+      const response = await linkPayXAccount({
+        variables: {
+          input: {
+            email: account?.email,
+            refreshAccessToken: account?.refreshAccessToken,
+            refreshTokenExpiresIn: account?.refreshTokenExpiresIn,
+            token: account?.token,
+            tokenExpiredIn: account?.tokenExpiredIn,
+          },
+        },
+      });
+
+      if (response?.data?.verifyAndLinkPayxAccount?.success) {
+        toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+        refetchSellerDetails();
+      } else {
+        toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
+      }
+    } catch (err: any) {
+      console.error('PayX link error:', err);
+      toast.error(err?.message || 'Error linking PayX account');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // function to handle unlink PayX account
+  const handleUnlinkPayXAccount = async (email: string) => {
+    setIsLoading(true);
+    try {
+      const response = await unlinkPayXAccount({
+        variables: {
+          input: {
+            email: email,
+          },
+        },
+      });
+
+      if (response?.data?.unlinkPayxAccount?.success) {
+        toast.success(response?.data?.unlinkPayxAccount?.message);
+        refetchSellerDetails();
+      } else {
+        toast.error(response?.data?.unlinkPayxAccount?.message);
+      }
+    } catch (err: any) {
+      console.error('PayX unlink error:', err);
+      toast.error(err?.message || 'Error unlinking PayX account');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // function to handle add/edit bank details
   const handleAddBankClick = () => {
     if (getKycStatus(SellerDetail?.kyc)) {
@@ -559,6 +619,25 @@ const UserProfile = () => {
       ? 'Re-Grant Consent'
       : 'Grant Consent';
   const businessAddress = formattedAddress(SellerDetail?.step1Data);
+
+  // Map payxAccounts array to LinkedAccount format
+  const mappedPayXAccounts = useMemo(() => {
+    if (!SellerDetail?.payxAccounts || !Array.isArray(SellerDetail.payxAccounts)) {
+      return [];
+    }
+    return SellerDetail.payxAccounts
+      .filter((account: any) => account?.email) // Filter out accounts without email
+      .map((account: any, index: number) => ({
+        id: account?.payxAccount || `payx-${index}`,
+        name: 'PayX Account',
+        email: account?.email || '',
+        status: account?.isPayxAccountLink ? ('Active' as const) : ('Inactive' as const),
+        token: account?.token,
+        tokenExpiredIn: account?.tokenExpiredIn,
+        refreshAccessToken: account?.refreshAccessToken,
+        refreshTokenExpiresIn: account?.refreshTokenExpiresIn,
+      }));
+  }, [SellerDetail?.payxAccounts]);
 
   const personalFields = [
     { label: 'Full Name', value: SellerDetail?.fullName || 'N/A' },
@@ -921,6 +1000,15 @@ const UserProfile = () => {
               />
             </div>
           </ProfileCard>
+
+          {SellerDetail?.payxAccounts?.length > 0 && (
+            <LinkedAccounts
+              accounts={mappedPayXAccounts}
+              onAddAccount={handlePayXModal}
+              onLink={handleLinkPayXAccount}
+              onUnlink={handleUnlinkPayXAccount}
+            />
+          )}
 
           <ProfileCard
             title="Business Profile"

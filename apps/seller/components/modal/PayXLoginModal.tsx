@@ -49,6 +49,7 @@ const PayXLoginModal: React.FC<Props> = ({
       const { data } = await verifyLinkPayxAction({
         variables: {
           input: {
+            email: values?.email ?? '',
             refreshAccessToken: values?.refreshToken ?? '',
             refreshTokenExpiresIn: values?.refreshTokenExpiresIn ?? '',
             token: values?.token ?? '',
@@ -90,7 +91,10 @@ const PayXLoginModal: React.FC<Props> = ({
       if (data?.signIn?.status === 'success') {
         resetForm();
         handleSuccessPayXLogin();
-        handleLinkPayxAccount(data?.signIn);
+        handleLinkPayxAccount({
+          ...data?.signIn,
+          email: values?.email,
+        });
       } else {
         toast.error(data?.signIn?.message);
       }
