@@ -1,6 +1,6 @@
 'use client';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
-import { useState } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { ButtonSpinner } from 'apps/buyer/components';
 import { Search } from 'lucide-react';
@@ -9,16 +9,32 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_SEARCH } from 'apps/buyer/constants/mix_panel_constant';
 import ProductSlider from '../product-slider/ProductSlider';
 import Cookies from 'js-cookie';
+import { MdHistory } from "react-icons/md";
+import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
+import '../search-producet/search-dropdown.css';
 
-export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
+export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' }: any) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState<boolean>(false);
   const [isAiEnabled, setIsAiEnabled] = useState<boolean>(forceAiEnabled);
+  const [searchDrop, setSearchDrop] = useState<boolean>(false);
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [suggestionsLoading, setSuggestionsLoading] = useState<boolean>(false);
+  const [selectedIndex, setSelectedIndex] = useState<number>(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
   
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // If seller tab is active and search is empty, redirect to seller search page
+    if (activeTab === 'seller' && !searchQuery.trim() && !isAiEnabled && pathname === '/') {
+      window.location.href = '/seller-search-page';
+      return;
+    }
+    
     if (searchQuery.trim()) {
       if (isAiEnabled || pathname !== '/') {
         // AI Search functionality
@@ -55,11 +71,17 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
           setLoading(false);
         }
       } else {
-        // Product Search functionality
-        trackMixpanelEvent(BUYER_PRODUCT_SEARCH, {
-          searchKeyword: searchQuery
-        });
-        window.location.href = `/search-page/${searchQuery}`;
+        // Product or Seller Search functionality
+        if (activeTab === 'seller') {
+          // Redirect to seller search page with product name
+          window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+        } else {
+          // Product Search functionality
+          trackMixpanelEvent(BUYER_PRODUCT_SEARCH, {
+            searchKeyword: searchQuery
+          });
+          window.location.href = `/search-page/${searchQuery}`;
+        }
       }
     }
   };
@@ -71,6 +93,194 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
       setIsAiEnabled(!isAiEnabled);
     }
   };
+
+  // Debounced function to fetch autocomplete suggestions (only when AI is disabled and not on ai-source page)
+  const debouncedFetchSuggestions = useCallback(
+    debounce(async (query: string) => {
+      // Don't show suggestions on ai-source page
+      if (!isAiEnabled && pathname !== '/ai-source' && query.length >= 3) {
+        setSuggestionsLoading(true);
+        try {
+          const { suggestions: fetchedSuggestions, recentSearches: fetchedRecent } = await getAutocompleteSuggestions(query);
+          setSuggestions(fetchedSuggestions);
+          setRecentSearches(fetchedRecent);
+        } catch (error) {
+          console.error('Error fetching suggestions:', error);
+          setSuggestions([]);
+          setRecentSearches([]);
+        } finally {
+          setSuggestionsLoading(false);
+        }
+      } else {
+        setSuggestions([]);
+        setRecentSearches([]);
+      }
+    }, 300),
+    [isAiEnabled, pathname]
+  );
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    setSearchQuery(value);
+    // Don't show suggestions on ai-source page
+    if (!isAiEnabled && pathname !== '/ai-source') {
+      setSearchDrop(true);
+      setSelectedIndex(-1);
+      debouncedFetchSuggestions(value);
+    }
+  };
+
+  const onClickOutsideHandler = useCallback(
+    (event: any) => {
+      if (searchDrop && !isAiEnabled && inputRef?.current && !inputRef.current.contains(event.target)) {
+        inputRef.current?.blur();
+        setSearchDrop(false);
+        setSuggestions([]);
+        setSelectedIndex(-1);
+      }
+    },
+    [searchDrop, isAiEnabled]
+  );
+
+  const handleSuggestionClick = (suggestion: any) => {
+    setSearchQuery(suggestion.text);
+    setSearchDrop(false);
+    setSuggestions([]);
+    setRecentSearches([]);
+    setSelectedIndex(-1);
+    addToRecentSearches(suggestion.text);
+    if (activeTab === 'seller') {
+      window.location.href = `/seller-search-page?q=${encodeURIComponent(suggestion.text)}`;
+    } else {
+      window.location.href = `/search-page/${encodeURIComponent(suggestion.text)}`;
+    }
+  };
+
+  const handleRecentSearchClick = (searchTerm: string) => {
+    setSearchQuery(searchTerm);
+    setSearchDrop(false);
+    setSuggestions([]);
+    setRecentSearches([]);
+    setSelectedIndex(-1);
+    addToRecentSearches(searchTerm);
+    if (activeTab === 'seller') {
+      window.location.href = `/seller-search-page?q=${encodeURIComponent(searchTerm)}`;
+    } else {
+      window.location.href = `/search-page/${encodeURIComponent(searchTerm)}`;
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Don't handle keyboard navigation for suggestions if AI is enabled or on ai-source page
+    if (isAiEnabled || pathname === '/ai-source') {
+      return;
+    }
+
+    if (!searchDrop || (suggestions.length === 0 && recentSearches.length === 0)) {
+      if (e.key === 'Enter') {
+        // If seller tab and empty search, redirect to seller search page
+        if (activeTab === 'seller' && !searchQuery.trim()) {
+          window.location.href = '/seller-search-page';
+          return;
+        }
+        if (searchQuery.length) {
+          addToRecentSearches(searchQuery);
+          if (activeTab === 'seller') {
+            window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+          } else {
+            window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+          }
+        }
+      }
+      return;
+    }
+
+    // Don't allow navigation if we're in loading state
+    if (suggestionsLoading) {
+      if (e.key === 'Enter') {
+        // If seller tab and empty search, redirect to seller search page
+        if (activeTab === 'seller' && !searchQuery.trim()) {
+          window.location.href = '/seller-search-page';
+          return;
+        }
+        if (searchQuery.length) {
+          addToRecentSearches(searchQuery);
+          if (activeTab === 'seller') {
+            window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+          } else {
+            window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+          }
+        }
+      }
+      return;
+    }
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setSelectedIndex(prev => 
+          prev < suggestions.length - 1 ? prev + 1 : prev
+        );
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        setSelectedIndex(prev => prev > 0 ? prev - 1 : -1);
+        break;
+      case 'Enter':
+        e.preventDefault();
+        if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
+          handleSuggestionClick(suggestions[selectedIndex]);
+        } else {
+          // If seller tab and empty search, redirect to seller search page
+          if (activeTab === 'seller' && !searchQuery.trim()) {
+            window.location.href = '/seller-search-page';
+          } else if (searchQuery.length) {
+            addToRecentSearches(searchQuery);
+            if (activeTab === 'seller') {
+              window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+            } else {
+              window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+            }
+          }
+        }
+        break;
+      case 'Escape':
+        setSearchDrop(false);
+        setSuggestions([]);
+        setSelectedIndex(-1);
+        inputRef.current?.blur();
+        break;
+    }
+  };
+
+  useEffect(() => {
+    if (!isAiEnabled && pathname !== '/ai-source') {
+      document.addEventListener('visibilitychange', onClickOutsideHandler);
+      window.addEventListener('click', onClickOutsideHandler);
+
+      return () => {
+        document.removeEventListener('visibilitychange', onClickOutsideHandler);
+        window.removeEventListener('click', onClickOutsideHandler);
+      };
+    }
+  }, [onClickOutsideHandler, isAiEnabled, pathname]);
+
+  useEffect(() => {
+    if (!isAiEnabled && pathname !== '/ai-source') {
+      const escClose = (e: KeyboardEvent) => {
+        if (e.code === 'Escape') {
+          setSearchQuery('');
+          setSearchDrop(false);
+          setSuggestions([]);
+          inputRef.current?.blur();
+        }
+      };
+      window.addEventListener('keydown', escClose);
+      return () => {
+        window.removeEventListener('keydown', escClose);
+      };
+    }
+  }, [isAiEnabled, pathname]);
 
   return (
     <>
@@ -132,10 +342,16 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
           >
             <input
               type="text"
+              ref={inputRef}
               className={`w-100 ${pathname === '/' ? 'hero-section-search-input' : 'search-input'}`}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onClick={() => searchQuery.trim()}
+              onChange={handleInputChange}
+              onKeyDown={handleKeyDown}
+              onFocus={() => {
+                if (!isAiEnabled && pathname !== '/ai-source' && searchQuery.length >= 2) {
+                  setSearchDrop(true);
+                }
+              }}
               placeholder={isAiEnabled ? "How can I assist you today ?": ""}
               aria-label="Search"
               style={{ 
@@ -242,6 +458,67 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
                   />
                 </div>
               </button>
+            )}
+            
+            {/* Autocomplete Dropdown - Only show when AI is disabled and not on ai-source page */}
+            {!isAiEnabled && pathname !== '/ai-source' && searchDrop && searchQuery.length >= 2 && (
+              <section className="search_dropdown notranslate">
+                {suggestionsLoading && (
+                  <div className="suggestion-item-elastic loading">
+                    <span>Loading suggestions...</span>
+                  </div>
+                )}
+                
+                {/* Product Suggestions */}
+                {!suggestionsLoading && suggestions.length > 0 && (
+                  <>
+                    {suggestions.map((suggestion: any, index: number) => (
+                      <div
+                        className={`suggestion-item-elastic notranslate ${selectedIndex === index ? 'selected' : ''}`}
+                        key={index}
+                        onClick={() => handleSuggestionClick(suggestion)}
+                      >
+                        <span className="search-highlight notranslate">
+                          {suggestion.text.substring(0, searchQuery.length)}
+                        </span>
+                        <span className="suggestion-completion notranslate">
+                          {suggestion.text.substring(searchQuery.length)}
+                        </span>
+                      </div>
+                    ))}
+                  </>
+                )}
+                
+                {/* No Suggestions Found */}
+                {!suggestionsLoading && suggestions.length === 0 && searchQuery.length >= 3 && (
+                  <div className="suggestion-item-elastic no-results">
+                    <span>No suggestions found for "{searchQuery}"</span>
+                  </div>
+                )}
+                
+                {/* Recent Searches */}
+                {!suggestionsLoading && recentSearches.length > 0 && (
+                  <>
+                    <div className="recent-searches-header">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                      </svg>
+                      <span className="notranslate">Recent Searches</span>
+                    </div>
+                    {recentSearches.map((searchTerm: string, index: number) => (
+                      <div
+                        className="suggestion-item-elastic recent-search"
+                        key={`recent-${index}`}
+                        onClick={() => handleRecentSearchClick(searchTerm)}
+                      >
+                        <MdHistory size={20}/>
+                        <span className="notranslate">{searchTerm}</span>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </section>
             )}
           </div>
           

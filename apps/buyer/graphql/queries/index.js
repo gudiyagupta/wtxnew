@@ -4120,3 +4120,280 @@ export const GET_TUTORIAL_BY_ID = gql`
     }
   }
 `;
+
+export const SELLERS_BY_PRODUCT = gql`
+  query SellersByProduct($input: SellersByProductInput!) {
+    sellersByProduct(input: $input) {
+      success
+      message
+      items {
+        seller {
+          id
+          address {
+            addressLine1
+            addressLine2
+            city
+            country
+            countryCode
+            label
+            latitude
+            longitude
+            postalCode
+            state
+            stateCode
+          }
+          businessName
+          country
+          createdAt
+          documents {
+            id
+            desc
+            name
+            type
+            url
+          }
+          email
+          fullName
+          images {
+            id
+            desc
+            name
+            type
+            url
+          }
+          onboardedStatus
+          phoneNo
+          registeredEmail
+          registrationInformation {
+            businessName
+            businessRegistrationNo
+            city
+            country
+            state
+            street
+            zipcode
+          }
+          representativeInformation {
+            email
+            fullName
+            identityDocumentNo
+            position
+          }
+          taxInformation {
+            vatGstApplicable
+            vatGstRegistrationNo
+          }
+          usdaNumber
+          userStatus
+          image
+          kyc {
+            verification_url
+            reference
+            status
+            retries
+            event
+            timestamp
+          }
+          step1Data {
+            usdaNumber
+            registeredBusinessName
+            addressLine
+            country
+            provinceState
+            city
+            zipPostalCode
+            addresses {
+              addressLine
+              city
+              provinceState
+              country
+              zipPostalCode
+              label
+            }
+            businessAssociationNumber
+            serviceProvidedIn
+          }
+          step2Data {
+            businessRegistrationNumber
+            typeOfBusiness
+            typeOfIndustry
+            businessEmailId
+            businessPhoneNumber
+            companyWebsite
+            aboutCompany
+          }
+          step3Data {
+            businessRegistrationCertificate {
+              url
+              name
+              desc
+              type
+            }
+            additionalCertifications {
+              url
+              name
+              desc
+              type
+            }
+            companyLogo {
+              url
+              name
+              desc
+              type
+            }
+            companyImagesVideos {
+              url
+              name
+              desc
+              type
+            }
+            awardsRecognition {
+              url
+              name
+              desc
+              type
+            }
+          }
+          isStoreFrontEnabled
+          rating
+          reviewCount
+          wtxApprovedSeller
+        }
+        products {
+          id
+          code
+          name
+          description
+          image
+          images {
+            url
+            name
+            desc
+            type
+          }
+          documents {
+            url
+            name
+            desc
+            type
+          }
+          discountedPrice
+          unitPrice
+          minQuantity
+          unitType
+          taxCategoryId
+          attributes
+          active
+          verified
+          taxExempt
+          keywords
+          rating
+          stock
+          sellerId
+          farmId
+          productSubCategoryId
+          productSubCategoryName
+          productCategoryId
+          productCategoryName
+          createdAt
+          updatedAt
+          wtxApprovedFarm
+          wtxApprovedSeller
+          farmAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        farms {
+          id
+          description
+          farmName
+          sellerId
+          location {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+          contactInfo {
+            phone
+            email
+          }
+          image
+          wtxApprovedFarm
+        }
+      }
+      total
+      totalProducts
+      topCategories {
+        id
+        name
+        count
+      }
+    }
+  }
+`;
+
+export const GET_SELLER_REVIEW = gql`
+  query GetsellerReview($revieweeId: String!, $skip: Int, $limit: Int) {
+    getsellerReview(revieweeId: $revieweeId, skip: $skip, limit: $limit) {
+      success
+      message
+      items {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          name
+          desc
+          type
+        }
+        questionRatings {
+          questionId
+          rating
+          question {
+            id
+            question
+            target
+            isActive
+            createdAt
+            updatedAt
+          }
+        }
+        createdAt
+        updatedAt
+      }
+      totalCount
+      averageRating
+      totalReviewAverage
+      ratingBreakdown {
+        star
+        count
+      }
+    }
+  }
+`;
