@@ -17,6 +17,7 @@ import {
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
 import BankListModal from '../../../components/modal/bank-list-modal';
+import LinkedAccounts from '../../../components/profile/LinkedAccounts';
 import {
   clearAllCookies,
   formatDate,
@@ -42,6 +43,7 @@ import {
   FETCH_BANK_LIST,
 } from '../../../graphql/queries';
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
+import { LINK_PAYX, UNLINK_PAYX } from '../../../graphql/queries/new-rfq/new-rfq';
 // css
 import 'react-toastify/dist/ReactToastify.css';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
@@ -82,6 +84,8 @@ const BuyerProfile = () => {
     context: { clientName: 'payx' }, // Set the endpoint context
   });
   const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
+  const [linkPayXAccount] = useMutation(LINK_PAYX);
+  const [unlinkPayXAccount] = useMutation(UNLINK_PAYX);
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
   const {
@@ -331,7 +335,7 @@ const BuyerProfile = () => {
     //
   };
 
-  // function to handle PayX Login success & open acc list
+  // function to handle PayX Login success & link account
   const handleSuccessPayXLogin = async (values: any) => {
     setpayxLoading(true);
 
@@ -350,54 +354,101 @@ const BuyerProfile = () => {
       });
 
       if (data?.signIn?.status === 'success') {
-        // toast.success(data?.signIn?.message);
-            setOpenPayXLoginModal(false);
+        setOpenPayXLoginModal(false);
 
-        // Call verifyAndLinkPayxAccount mutation
+        // Call LINK_PAYX mutation with proper input structure
         try {
-          const response = await verifyAndLinkPayxAccount({
+          const response = await linkPayXAccount({
             variables: {
               input: {
-                token: data?.signIn?.token,
+                email: values?.email,
                 refreshAccessToken: data?.signIn?.refreshToken,
-                tokenExpiredIn: data?.signIn?.tokenExpiredIn,
                 refreshTokenExpiresIn: data?.signIn?.refreshTokenExpiresIn,
+                token: data?.signIn?.token,
+                tokenExpiredIn: data?.signIn?.tokenExpiredIn,
               },
             },
           });
 
           if (response?.data?.verifyAndLinkPayxAccount?.success) {
             toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
-              setOpenPayXLoginModal(false);
+            setOpenPayXLoginModal(false);
             getprofile();
           } else {
             toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
           }
-            setOpenPayXLoginModal(false);
           setpayxLoading(false);
         } catch (linkError: any) {
           console.error('PayX link error:', linkError);
-          toast.error(linkError.message || 'Error linking PayX account');
-            setOpenPayXLoginModal(false);
+          toast.error(linkError?.message || 'Error linking PayX account');
+          setOpenPayXLoginModal(false);
+          setpayxLoading(false);
         }
-
-        setpayxLoading(false);
       } else {
         toast.error(data?.signIn?.message);
         setpayxLoading(false);
-          setOpenPayXLoginModal(false);
+        setOpenPayXLoginModal(false);
       }
     } catch (err: any) {
       console.log(err);
-      toast.error(err.message);
+      toast.error(err?.message || 'Error signing in to PayX');
       setpayxLoading(false);
     }
   };
-  // function to handle success link account
-  const handleLinkAccount = () => {
-    setPayXButtonText('Update PayX');
-    toast.success('Bank account linked successfully');
-    setOpenPayXBankList(false);
+  // function to handle link PayX account (for inactive accounts)
+  const handleLinkPayXAccount = async (account: any) => {
+    setIsLoading(true);
+    try {
+      const response = await linkPayXAccount({
+        variables: {
+          input: {
+            email: account?.email,
+            refreshAccessToken: account?.refreshAccessToken,
+            refreshTokenExpiresIn: account?.refreshTokenExpiresIn,
+            token: account?.token,
+            tokenExpiredIn: account?.tokenExpiredIn,
+          },
+        },
+      });
+
+      if (response?.data?.verifyAndLinkPayxAccount?.success) {
+        toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+        getprofile();
+      } else {
+        toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
+      }
+    } catch (err: any) {
+      console.error('PayX link error:', err);
+      toast.error(err?.message || 'Error linking PayX account');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // function to handle unlink PayX account
+  const handleUnlinkPayXAccount = async (email: string) => {
+    setIsLoading(true);
+    try {
+      const response = await unlinkPayXAccount({
+        variables: {
+          input: {
+            email: email,
+          },
+        },
+      });
+
+      if (response?.data?.unlinkPayxAccount?.success) {
+        toast.success(response?.data?.unlinkPayxAccount?.message);
+        getprofile();
+      } else {
+        toast.error(response?.data?.unlinkPayxAccount?.message);
+      }
+    } catch (err: any) {
+      console.error('PayX unlink error:', err);
+      toast.error(err?.message || 'Error unlinking PayX account');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const countryName = useMemo(() => {
@@ -423,6 +474,25 @@ const BuyerProfile = () => {
 
   const categories =
     buyerData?.categories?.filter((item: string) => item && item.trim()) ?? [];
+
+  // Map payxAccounts array to LinkedAccount format
+  const mappedPayXAccounts = useMemo(() => {
+    if (!buyerData?.payxAccounts || !Array.isArray(buyerData.payxAccounts)) {
+      return [];
+    }
+    return buyerData.payxAccounts
+      .filter((account: any) => account?.email) // Filter out accounts without email
+      .map((account: any, index: number) => ({
+        id: account?.payxAccount || `payx-${index}`,
+        name: 'PayX Account',
+        email: account?.email || '',
+        status: account?.isPayxAccountLink ? ('Active' as const) : ('Inactive' as const),
+        token: account?.token,
+        tokenExpiredIn: account?.tokenExpiredIn,
+        refreshAccessToken: account?.refreshAccessToken,
+        refreshTokenExpiresIn: account?.refreshTokenExpiresIn,
+      }));
+  }, [buyerData?.payxAccounts]);
 
   const handleEditProfile = () => {
     window.location.href = '/app/profile/edit/company-info';
@@ -608,6 +678,7 @@ const BuyerProfile = () => {
           </div>
         </ProfileCard>
 
+    
         <div className={profileStyles.sectionGrid}>
           <ProfileCard
             className={profileStyles.pairedCard}
@@ -626,6 +697,18 @@ const BuyerProfile = () => {
               <ProfileInfoGrid fields={contactFields} columns={1} layout="inline" />
             </div>
           </ProfileCard>
+          {
+            buyerData?.payxAccounts?.length > 0 && (
+              <LinkedAccounts
+                accounts={mappedPayXAccounts}
+                onAddAccount={handlePayXModal}
+                onLink={handleLinkPayXAccount}
+                onUnlink={handleUnlinkPayXAccount}
+              />
+            )
+          }
+         
+
 
           <ProfileCard
             className={profileStyles.pairedCard}
