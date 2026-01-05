@@ -1056,3 +1056,22 @@ export const ASSIGN_BOXES_TO_TRANSX_RFQ = gql`
     }
   }
 `;
+
+export const UNLINK_PAYX=gql`
+mutation UnlinkPayxAccount($input: unlinkPayxAccount!) {
+  unlinkPayxAccount(input: $input) {
+    data
+    errors
+    message
+    success
+  }
+}
+`
+export const LINK_PAYX=gql`
+mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
+  verifyAndLinkPayxAccount(input: $input) {
+    success
+    message
+  }
+}
+`
