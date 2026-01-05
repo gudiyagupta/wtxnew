@@ -1,0 +1,317 @@
+/* Modal Overlay */
+.modalOverlay {
+  background: #00000080;
+}
+
+/* Modal Dialog */
+.modalDialog {
+  max-width: 600px;
+  margin: 1.80rem auto;
+}
+
+/* Modal Content */
+.modalContent {
+  position: relative;
+  padding: 24px;
+  text-align: center;
+  max-height: 95vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+}
+
+/* Close Button */
+.closeButton {
+  position: absolute;
+  right: 8px;
+  top: 10px;
+  cursor: pointer;
+  z-index: 10;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.closeButton img {
+  cursor: pointer;
+}
+
+/* Modal Container */
+.modalContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 16px;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Modal Title */
+.modalTitle {
+    font-family: DM Sans;
+    font-weight: 700;
+    font-style: Bold;
+    font-size: 20px;
+  color: #404040;
+  margin-bottom: 7px;
+}
+
+/* Content Wrapper */
+.contentWrapper {
+  text-align: left;
+  padding: 0 12px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Section Title */
+.sectionTitle {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: #404040;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+/* Info Box - Gray */
+.infoBox {
+  background:#F3F5F7;
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Warning Box - Red */
+.warningBox {
+  background: #FF383C24;
+  color:#FF383C;
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Success Box - Green */
+.successBox {
+  background: #00B55524;
+  color:#00B555;
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Recommendation Box - Blue */
+.recommendationBox {
+  background: #0088FF24;
+  color:#0088FF;
+  padding: 16px;
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Icon Container */
+.iconContainer {
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconContainer img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+/* Text Content */
+.textContent {
+  flex: 1;
+}
+
+.textContent p {
+    font-family: DM Sans;
+    font-weight: 700;
+    font-style: Bold;
+    font-size: 16px;
+    
+}
+
+/* Heading (first paragraph) */
+.textContent p:first-child {
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+/* Subheading (second paragraph) */
+.textContent p:not(:first-child) {
+  font-weight: 400;
+  font-size: 14px;
+}
+
+/* Info Box Text - Gray */
+.infoBox .textContent p {
+  color: #404040;
+}
+
+.infoBox .textContent p:first-child {
+  color: #404040;
+}
+
+/* Warning Box Text - Red */
+.warningBox .textContent p {
+  color: #FF383C;
+}
+
+.warningBox .textContent p:first-child {
+  color: #FF383C;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.warningBox .textContent p:not(:first-child) {
+  color: #FF383C;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+/* Success Box Text - Green */
+.successBox .textContent p {
+  color: #00B555;
+}
+
+.successBox .textContent p:first-child {
+  color: #00B555;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.successBox .textContent p:not(:first-child) {
+  color: #00B555;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+/* Recommendation Box Text - Blue */
+.recommendationBox .textContent p {
+  color: #0088FF;
+}
+
+.recommendationBox .textContent p:first-child {
+  color: #0088FF;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.recommendationBox .textContent strong {
+  font-weight: 600;
+  color: #0088FF;
+}
+
+/* Action Buttons Container */
+.actionButtons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 10px;
+  flex-shrink: 0;
+  padding-top: 10px;
+  /* border-top: 1px solid #E5E7EB; */
+}
+
+/* Cancel Button */
+.cancelButton {
+  padding: 7px 19px;
+  border-radius: 10px;
+  width:168px;
+  border: 1px solid #D7D7D7;
+  background: #ffffff;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancelButton:hover {
+  background: #F9FAFB;
+  border-color: #D0D5DD;
+}
+
+/* Proceed Button */
+.proceedButton {
+  padding: 7px 19px;
+  width:168px;
+  border-radius: 10px;
+  border: 1px solid #404040;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+  background: #404040;
+  color: #ffffff;
+  
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.proceedButton:hover {
+  background: #2d2d2d;
+  border-color: #2d2d2d;
+}
+
+/* Scrollbar Styling */
+.contentWrapper::-webkit-scrollbar {
+  width: 6px;
+}
+
+.contentWrapper::-webkit-scrollbar-track {
+  background: #F5F5F5;
+  border-radius: 10px;
+}
+
+.contentWrapper::-webkit-scrollbar-thumb {
+  background: #D7D7D7;
+  border-radius: 10px;
+}
+
+.contentWrapper::-webkit-scrollbar-thumb:hover {
+  background: #B0B0B0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .modalDialog {
+    max-width: 95%;
+    margin: 1rem auto;
+  }
+
+  .modalContent {
+    max-height: 90vh;
+    padding: 16px;
+  }
+
+  .actionButtons {
+    flex-direction: column;
+  }
+
+  .cancelButton,
+  .proceedButton {
+    width: 100%;
+  }
+}
+
