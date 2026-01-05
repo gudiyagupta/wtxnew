@@ -112,9 +112,8 @@
 // export default DisputeMessageCard;
 
 'use client';
-import { formatDate, parseHtmlString } from 'apps/seller/utils';
 // custom
-// import { formatDate, parseHtmlString } from 'apps/ppd/utils';
+import { formatDate, parseHtmlString } from 'apps/seller/utils';
 // css
 import './disputeCard.css';
 import { DOC_ICON, EXCEL_ICON, PDF_ICON } from 'apps/seller/assets';
@@ -130,13 +129,14 @@ interface MessageCardProps {
   content: string;
   creationTime: string;
   attachments?: Attachment[];
+  showDate?: boolean;
 }
 
 // function to render media content
 const RenderMedia = (item: Attachment) => {
   return (
     <div className="attachment-item">
-       {['.png', '.jpg', '.jpeg'].some(ext =>
+      {['.png', '.jpg', '.jpeg'].some((ext) =>
         item?.content_url?.toLowerCase().endsWith(ext)
       ) ? (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
@@ -161,21 +161,11 @@ const RenderMedia = (item: Attachment) => {
       ) : item?.file_name.endsWith('.doc') ||
         item.file_name.endsWith('.docx') ? (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
-          <img
-            alt="Document"
-            src={DOC_ICON}
-            className="training-attachment-2"
-          />
-          {/* <p>{item.file_name}</p> */}
+          <img alt="Document" src={DOC_ICON} className="training-attachment-2" />
         </a>
       ) : item.file_name.endsWith('.pdf') ? (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
-          <img
-            alt="PDF Document"
-            src={PDF_ICON}
-            className="training-attachment-2"
-          />
-          {/* <p>{item.file_name}</p> */}
+          <img alt="PDF Document" src={PDF_ICON} className="training-attachment-2" />
         </a>
       ) : (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
@@ -190,58 +180,56 @@ const RenderMedia = (item: Attachment) => {
   );
 };
 
-// reusable message card
 const DisputeMessageCard: React.FC<MessageCardProps> = ({
   from,
   content,
   creationTime,
   attachments = [],
+  showDate = false,
 }) => {
   const userEmail =
-    typeof window !== "undefined"
-      ? window?.localStorage?.getItem("email")
+    typeof window !== 'undefined'
+      ? window?.localStorage?.getItem('email')
       : null;
+  const isUser = from === 'api';
+  const [messageDate, messageTime] = formatDate(creationTime)
+    .split(',')
+    .map((item) => item.trim());
 
   return (
-    <div className={`message-block ${from === "api" ? "admin" : "user"}`}>
-      <div className="message-header row gx-2 gy-1">
-        {/* To / From */}
-        <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
-          <strong>{from === "api" ? "To:" : "From:"}</strong>
-          <p className="mb-0 text-break">Support Team</p>
+    <div className={`message-row ${isUser ? 'user' : 'admin'}`}>
+      {showDate && (
+        <div className="message-date-row">
+          <span className="message-date-chip">{messageDate}</span>
+        </div>
+      )}
+
+      <div className="message-meta">
+        <p className="message-label">
+          {!isUser  && "From: Support Team"}
+        </p>
+      </div>
+
+      <div className={`message-content ${isUser ? 'user' : 'admin'}`}>
+        <div className={`message-bubble ${isUser ? 'user' : 'admin'}`}>
+          <div className="message-body">{parseHtmlString(content)}</div>
         </div>
 
-        {/* From email (only if api) */}
-        {from === "api" && (
-          <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
-            <strong>From:</strong>
-            <p className="mb-0 text-break">{userEmail}</p>
+        {attachments.length > 0 && (
+          <div className="attachments">
+            {attachments.map((attachment, index) => (
+              <div key={index} className="attachment-item">
+                {RenderMedia(attachment)}
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Date */}
-        <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
-          <p className="mb-0 text-muted small">{formatDate(creationTime)}</p>
-        </div>
+        <p className="message-time">{messageTime}</p>
       </div>
-
-      {/* message content */}
-      <div className="message-body mt-1">
-        {parseHtmlString(content)}
-      </div>
-
-      {/* attachments */}
-      {attachments.length > 0 && (
-        <div className="attachments mt-2 d-flex flex-wrap gap-2">
-          {attachments.map((attachment, index) => (
-            <div key={index}>{RenderMedia(attachment)}</div>
-          ))}
-        </div>
-      )}
     </div>
   );
 };
-
 
 export default DisputeMessageCard;
 

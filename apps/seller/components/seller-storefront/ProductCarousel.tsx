@@ -16,7 +16,7 @@ interface ProductCarouselProps {
 
 export function ProductCarousel({ products }: ProductCarouselProps) {
   const { currentSlide, totalSlides, goToSlide, goToNext, goToPrevious } = useCarousel({
-    totalItems: products.length,
+    totalItems: products?.length || 0,
     itemsPerSlide: 3,
     autoPlay: true,
     autoPlayInterval: 5000,

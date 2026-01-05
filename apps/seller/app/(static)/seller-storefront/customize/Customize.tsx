@@ -3,7 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { Save, ExternalLink, Grid, Layout, Layers, LayoutGrid, Video, ImageIcon } from 'lucide-react';
+import type { StaticImageData } from 'next/image';
+import { Save, ExternalLink, Globe2, Plus, Trash2, Search, Check, ArrowLeft, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import { useRouter } from 'next/navigation';
@@ -14,16 +15,21 @@ import { SellerHeader } from 'apps/seller/components/seller-storefront/SellerHea
 import { KYCSection } from 'apps/seller/components/seller-storefront/KYCSection';
 import { ProductCarousel } from 'apps/seller/components/seller-storefront/ProductCarousel';
 import { Button } from 'apps/seller/components/seller-storefront/ui/button';
-import { Switch } from 'apps/seller/components/seller-storefront/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from 'apps/seller/components/seller-storefront/ui/tabs';
-import { Label } from 'apps/seller/components/seller-storefront/ui/label';
-import { Checkbox } from 'apps/seller/components/seller-storefront/ui/checkbox';
 import { slugify } from 'apps/seller/utils';
+import uploadIcon from '../../../../../../libs/shared/ui/src/assets/upload.png';
 // graphql imports
 import { GET_PRODUCT_LIST_STOREFRONT, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
 import { PUBLISH_PRODUCTS, PUBLISH_THEME, TOGGLE_STOREFRONT, UNPUBLISH_PRODUCTS } from 'apps/seller/graphql/mutation';
 import { GET_ONBOARDING_PROGRESS, GET_SELLER_FARM_DETAIL } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
+import "./customize.css"
+import { MdVerifiedUser } from 'react-icons/md';
+import Standard from "../../../../assets/layoutstandard.png"
+import CertificationFocus from "../../../../assets/layoutCertificationFocus.png"
+import HeroBanner from "../../../../assets/layoutHeroBanner.png"
+import ProductFirst from "../../../../assets/layoutProductFirst.png"
+import PdfIcon from "../../../../assets/Frame.png";
+import DownloadVector from "../../../../assets/DownloadVector.png";
 
 // Theme presets matching the UI
 // const THEME_PRESETS = [
@@ -34,29 +40,30 @@ import Cookies from 'js-cookie';
 // ];
 
 // Layout options
-const LAYOUT_OPTIONS = [
+const LAYOUT_OPTIONS: { id: string; name: string; image: string | StaticImageData }[] = [
   {
     id: 'layout-1',
-    name: 'Standard Layout',
-    icon: Layout
+    name: 'Standard',
+    image: Standard,
   },
   {
     id: 'layout-2',
     name: 'Certification Focus',
-    icon: Layers
+    image: CertificationFocus,
   },
   {
     id: 'layout-3',
     name: 'Hero Banner',
-    icon: Grid
+    image: HeroBanner,
   },
   {
     id: 'layout-4',
     name: 'Product First',
-    icon: LayoutGrid
+    image: ProductFirst,
   },
 ];
 export interface Product {
+  [x: string]: unknown;
   id: string;
   image: string;
   productName: string;
@@ -110,7 +117,7 @@ const LayoutComponents = {
           <ProductCarousel products={productsData} />
         </div>
         <div className="mt-8">
-          <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} />
+          <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn />
         </div>
       </main>
     </>
@@ -181,98 +188,74 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset[
   </div>
 );
 
-const FarmDetailsSection = ({ farmData, loading, error }: { farmData: any; loading: boolean; error: any }) => {
+const FarmDetailsSection = ({
+  farmData,
+  loading,
+  error,
+  twoColumn = false,
+}: {
+  farmData: any;
+  loading: boolean;
+  error: any;
+  twoColumn?: boolean;
+}) => {
   const farms = farmData?.getFarmDetails?.data || [];
-  
+
+  const formatLocation = (loc?: any) => {
+    if (!loc) return { line1: 'N/A', line2: '' };
+    const line1 = [loc.addressLine1, loc.city, loc.state, loc.zipCode].filter(Boolean).join(', ');
+    const line2 = loc.country || '';
+    return { line1: line1 || 'N/A', line2 };
+  };
+
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
-        Farm Details {farms.length > 0 && `(${farms.length})`}
-      </h2>
+    <div className="farm-card">
+      <div className="farm-card-header">
+        <h2>Farm Details {farms.length > 0 && `(${farms.length})`}</h2>
+      </div>
       {loading ? (
-        <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span className="ml-2 text-gray-600 dark:text-gray-300">Loading farm details...</span>
+        <div className="farm-empty">
+          <div className="spinner" />
+          <span>Loading farm details...</span>
         </div>
       ) : error ? (
-        <div className="text-center py-8">
-          <div className="text-red-500 mb-2">⚠️</div>
-          <p className="text-red-600 dark:text-red-400">Failed to load farm details</p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {error.message}
-          </p>
+        <div className="farm-empty">
+          <div className="farm-error">Error</div>
+          <p>Failed to load farm details</p>
+          <p className="farm-empty-sub">{error.message}</p>
         </div>
       ) : farms.length > 0 ? (
-        <div className="space-y-6">
-          {farms.map((farm: any, index: number) => (
-            <div key={farm.id || index} className="border border-gray-200 dark:border-gray-600 rounded-lg p-4 bg-gray-50 dark:bg-gray-700">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  {farm.farmName || `Farm ${index + 1}`}
-                </h3>
-                {farm.farmNumber && (
-                  <span className="text-sm text-gray-500 dark:text-gray-400">
-                    #{farm.farmNumber}
-                  </span>
-                )}
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Farm Name</label>
-                  <p className="text-gray-900 dark:text-white font-medium">
-                    {farm.farmName || 'N/A'}
-                  </p>
+        <div className={twoColumn ? "farm-list farm-grid-two" : "farm-list"}>
+          {farms.map((farm: any, index: number) => {
+            const { line1, line2 } = formatLocation(farm?.location);
+            const farmName = farm?.farmName || `Farm ${index + 1}`;
+            return (
+              <div key={farm?.id || index} className={twoColumn ? "farm-row farm-row-two" : "farm-row"}>
+                <div className="farm-row-header">
+                  <h3>{farmName}</h3>
+                  <span>{farmName}</span>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Farm Number</label>
-                  <p className="text-gray-900 dark:text-white font-medium">
-                    {farm.farmNumber || 'N/A'}
-                  </p>
-                </div>
-              </div>
-              
-              {farm.location && (
-                <div className="mt-4">
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Location</label>
-                  <div className="bg-white dark:bg-gray-800 rounded-lg p-3 space-y-1">
-                    {farm.location.addressLine1 && (
-                      <p className="text-gray-900 dark:text-white">
-                        {farm.location.addressLine1}
-                      </p>
-                    )}
-                    {farm.location.addressLine2 && (
-                      <p className="text-gray-900 dark:text-white">
-                        {farm.location.addressLine2}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap gap-2 text-sm text-gray-600 dark:text-gray-300">
-                      {farm.location.city && (
-                        <span>{farm.location.city}</span>
-                      )}
-                      {farm.location.state && (
-                        <span>{farm.location.state}</span>
-                      )}
-                      {farm.location.zipCode && (
-                        <span>{farm.location.zipCode}</span>
-                      )}
-                      {farm.location.country && (
-                        <span>{farm.location.country}</span>
-                      )}
-                    </div>
+                <div className="farm-kv-grid">
+                  <div className="farm-key">Farm Name</div>
+                  <div className="farm-value">{farmName}</div>
+
+                  <div className="farm-key">Farm Number</div>
+                  <div className="farm-value">{farm?.farmNumber || 'N/A'}</div>
+
+                  <div className="farm-key">Location</div>
+                  <div className="farm-value">
+                    <div>{line1}</div>
+                    {line2 && <div>{line2}</div>}
                   </div>
                 </div>
-              )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
       ) : (
-        <div className="text-center py-8">
-          <div className="text-gray-400 mb-2">🏡</div>
-          <p className="text-gray-600 dark:text-gray-300">No farm details available</p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Farm information will appear here once added to your profile
-          </p>
+        <div className="farm-empty">
+          <div className="farm-muted">No farm details available</div>
+          <p className="farm-empty-sub">Farm information will appear here once added to your profile.</p>
         </div>
       )}
     </div>
@@ -282,18 +265,17 @@ const FarmDetailsSection = ({ farmData, loading, error }: { farmData: any; loadi
 
 
 export default function StorefrontCustomizer() {
-  const { layout, colorTheme, setLayout, setColorTheme } = useTheme();
+  const { colorTheme,setColorTheme } = useTheme();
+  const [layout, setLayout] = useState<string | null>("layout-1")
   const [storefrontEnabled, setStorefrontEnabled] = useState(true);
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [aboutText, setAboutText] = useState('');
   const [assets, setAssets] = useState<StoreAsset[]>([]);
   const [mediaType, setMediaType] = useState<'image' | 'video' | null>(null);
-  const LayoutComponent = LayoutComponents[layout as keyof typeof LayoutComponents] || LayoutComponents['layout-1'];
   const [selectedProductObjects, setSelectedProductObjects] = useState<Product[]>([]);
   const [unselectedFeaturedProductIds, setUnselectedFeaturedProductIds] = useState<string[]>([]);
-  const [activeMainTab, setActiveMainTab] = useState<'general' | 'branding' | 'products'>('general');
-  const [activeProductTab, setActiveProductTab] = useState<'featured' | 'all'>('featured');
+  const [activeProductTab, setActiveProductTab] = useState<'featured' | 'all'>('all');
   const [publishedFeaturedProducts, setPublishedFeaturedProducts] = useState<Product[]>([]);
   const [aboutError, setAboutError] = useState('');
   const [search, setSearch] = useState<string>('');
@@ -313,6 +295,7 @@ export default function StorefrontCustomizer() {
     { fetchPolicy: 'network-only' }
   );
 
+
   const { data: onboardingData, loading, error } = useQuery(GET_ONBOARDING_PROGRESS)
   const onboarding = onboardingData?.getOnboardingProgress;
   const registeredBusinessName = onboardingData?.getOnboardingProgress?.step1Data?.registeredBusinessName || '';
@@ -328,7 +311,7 @@ export default function StorefrontCustomizer() {
   };
 }, [onboarding]);
 
-  const sellerInfo = React.useMemo(() => {
+  const sellerData = React.useMemo(() => {
     if (!onboardingData?.getOnboardingProgress?.success) return null;
 
     const step1 = onboardingData.getOnboardingProgress.step1Data;
@@ -391,36 +374,26 @@ export default function StorefrontCustomizer() {
   }, [productsError]);
 
   useEffect(() => {
-    if (activeMainTab === 'products') {
       // For Featured products
-      if (activeProductTab === 'featured') {
-        loadProducts({ variables: { input: { isPublished: true, skip: 0, limit: 100, search: search.trim() || null } } });
-      }
-      // For All products
-      else if (activeProductTab === 'all') {
-        loadProducts({ variables: { input: { skip: 0, limit: 100, search: search.trim() || null, } } });
-      }
-    }
-  }, [activeMainTab, activeProductTab, loadProducts, search]);
+    loadProducts({ variables: { input: { isPublished: true, skip: 0, limit: 100, search: search.trim() || null } } });
+  // For All products
+    loadProducts({ variables: { input: { skip: 0, limit: 100, search: search.trim() || null, } } });
+      
+    
+  }, [ loadProducts, search]);
 
   useEffect(() => {
-    if (
-      activeMainTab === 'products' &&
-      activeProductTab === 'featured' &&
-      productsData
-    ) {
-      const featuredProducts = productsData.getProductListStoreFront.data || [];
-      const publishedIds = featuredProducts
-        .filter((p: any) => p.isFeatureProductInStoreFront)
-        .map((p: any) => p.id);
-      setSelectedProducts(publishedIds);
-    }
-  }, [activeMainTab, activeProductTab, productsData]);
+    const featuredProducts = productsData?.getProductListStoreFront.data || [];
+    const publishedIds = featuredProducts
+      .filter((p: any) => p.isFeatureProductInStoreFront)
+      .map((p: any) => p.id);
+    setSelectedProducts(publishedIds);
+  }, [ activeProductTab, productsData]);
 
 
   useEffect(() => {
     if (!productsData) return;
-    const allProducts = productsData.getProductListStoreFront.data || [];
+    const allProducts = productsData?.getProductListStoreFront.data || [];
     const selectedObjs = allProducts.filter((p: any) => selectedProducts.includes(p.id));
     setSelectedProductObjects(selectedObjs);
   }, [selectedProducts, productsData]);
@@ -432,6 +405,56 @@ export default function StorefrontCustomizer() {
     selectedProductObjects.forEach(p => map.set(p.id, p));
     return Array.from(map.values());
   }, [publishedFeaturedProducts, selectedProductObjects]);
+
+  type DocumentTile = { title: string; files: any[] };
+  const documentTiles: DocumentTile[] = React.useMemo(() => {
+    const docs = kycData?.certificatesAndAwards;
+    const tiles: DocumentTile[] = [];
+    const pushTile = (title: string, files: any) => {
+      if (!files) return;
+      const normalized = (Array.isArray(files) ? files : [files])
+        .filter(Boolean)
+        .filter((file) => Boolean(file?.url));
+      if (!normalized.length) return;
+      tiles.push({ title, files: normalized });
+    };
+
+    pushTile('Business Registration Certificate', docs?.businessRegistrationCertificate);
+
+    if (Array.isArray(docs?.additionalCertificates)) {
+      docs.additionalCertificates.forEach((certificate: any, idx: number) => {
+        pushTile(certificate?.additionalCertificateName || `Certificate ${idx + 1}`, certificate?.additionalCertifications);
+      });
+    } else if (Array.isArray(docs?.additionalCertifications)) {
+      const grouped = new Map<string, any[]>();
+      docs.additionalCertifications.forEach((file: any) => {
+        const desc = typeof file?.desc === 'string' && file.desc.trim() ? file.desc.trim() : 'Other';
+        grouped.set(desc, [...(grouped.get(desc) || []), file]);
+      });
+      Array.from(grouped.entries()).forEach(([desc, files]) => pushTile(desc, files));
+    } else if (docs?.additionalCertificateName && docs?.additionalCertifications) {
+      pushTile(docs?.additionalCertificateName, docs?.additionalCertifications);
+    }
+
+    pushTile('Company Logo', docs?.companyLogo);
+
+    if (Array.isArray(docs?.companyImagesVideos) && docs.companyImagesVideos.length) {
+      pushTile('Company Images/Videos', docs.companyImagesVideos);
+    }
+
+    if (Array.isArray(docs?.awardsRecognition) && docs.awardsRecognition.length) {
+      pushTile('Awards & Recognition', docs.awardsRecognition);
+    }
+    return tiles;
+  }, [kycData?.certificatesAndAwards]);
+
+  const hasDocumentTiles = documentTiles.length > 0;
+  const aboutMedia = assets[0];
+  const productCount = mergedPreviewProducts.length;
+  const formatPrice = (price?: number | null) => {
+    if (price === undefined || price === null || Number.isNaN(Number(price))) return '—';
+    return `$${Number(price).toFixed(2)}`;
+  };
 
   useEffect(() => {
     if (productsData && activeProductTab === 'featured') {
@@ -610,281 +633,529 @@ export default function StorefrontCustomizer() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="flex flex-col lg:flex-row">
-        {/* Left Panel - Settings */}
-        <div className="w-full lg:w-1/2 bg-white dark:bg-gray-800 p-4 sm:p-6 overflow-y-auto h-screen lg:h-screen">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3 sm:gap-0">
-              <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm" onClick={() => {
-                window.location.href = '/app/profile'
-              }}>
-                ← Back
-              </Button>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-              Storefront Settings
-            </h1>
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-gray-600 dark:text-gray-300">
-                {storefrontEnabled ? 'Enabled' : 'Disabled'}
-              </span>
-              <Switch
-                checked={storefrontEnabled}
-                onCheckedChange={handleToggleStorefront}
-                disabled={toggleLoading}
-                className="data-[state=checked]:bg-green-500"
-              />
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
+      {/* Left Panel - Settings */}
+      <div className="left-section-wrapper">
+        <div className="customize-topbar">
+          <button
+            type="button"
+            className="icon-circle"
+            onClick={() => router.back()}
+            aria-label="Back"
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <p className="customize-title">Storefront</p>
+          <button type="button" className="icon-circle muted" aria-label="Change locale">
+            <Globe2 size={18} />
+          </button>
+        </div>
+
+        <div className="left-panel-content">
+          <section className="section-block">
+            <div className="section-header-row">
+              <span>General</span>
+              <Plus size={16} className="muted-icon" />
             </div>
-          </div>
-
-          <Tabs defaultValue="general" className="space-y-6" onValueChange={(v) => setActiveMainTab(v as any)}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="general">General</TabsTrigger>
-              <TabsTrigger value="branding">Layouts</TabsTrigger>
-              <TabsTrigger value="products">Products</TabsTrigger>
-            </TabsList>
-
-            {/* General Tab */}
-            <TabsContent value="general" className="space-y-6">
-              <div>
-                <Label className="text-base font-medium mb-4 block">About Us</Label>
-                <textarea
-                  className="w-full h-32 p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white resize-none"
-                  placeholder="Tell visitors about your business, mission, and what makes you unique....."
-                  value={aboutText}
-                  onChange={handleAboutTextChange}
-                />
-                {aboutError && (
-                  <p className="text-sm mt-1" role="alert" style={{ color: 'red' }}>
-                    {aboutError}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label className="text-base font-medium mb-4 block">About Media (Image/Video)</Label>
-                <div className="flex gap-4">
-                  <Button
-                    variant="outline"
-                    className="flex items-center gap-2"
-                    onClick={() => {
-                      if (fileInputRef.current) fileInputRef.current.click();
-                    }}
-                    disabled={assets.length > 0} // disable if already uploaded
-                  >
-                    <ImageIcon className="h-4 w-4" /> Upload Media
-                  </Button>
-
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    style={{ display: 'none' }}
-                    accept="image/*,video/mp4,video/mov,video/avi"
-                    onChange={e => handleFileChange(e)}
-                  />
-                  {assets.length > 0 &&
-                    <Button variant="ghost" onClick={handleRemoveAsset} className="text-xs">
-                      Remove
-                    </Button>
-                  }
-                </div>
-                <p className="text-sm text-gray-500 mt-2">
-                  You can upload <b>one</b> image or video
+            <div className="general-stack">
+              <textarea
+                className="about-textarea general-card"
+                placeholder="Apart from counting words and characters, our online editor can help you to improve word choice and writing style, and, optionally, help you to detect..."
+                value={aboutText}
+                onChange={handleAboutTextChange}
+              />
+              {aboutError && (
+                <p className="error-text" role="alert">
+                  {aboutError}
                 </p>
-                {assets.length > 0 && (
-                  <div className="mt-4">
-                    {assets[0].type === 'image' ? (
-                      <img src={assets[0].url} alt="Uploaded Image" className="h-24 rounded shadow border" />
-                    ) : (
-                      <video src={assets[0].url} controls className="h-24 w-full" />
-                    )}
+              )}
+              <button
+                type="button"
+                className="pill-button general-card"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={assets.length > 0}
+              >
+                <img src={uploadIcon.src} alt="Add media" className="upload-icon" />
+                Add Media
+              </button>
+              <input
+                type="file"
+                ref={fileInputRef}
+                style={{ display: 'none' }}
+                accept="image/*,video/mp4,video/mov,video/avi"
+                onChange={e => handleFileChange(e)}
+              />
+              {assets.length > 0 && (
+                <div className="file-pill general-card">
+                  <div className="file-label">
+                    <FileText size={18} />
+                    <div className="file-details">
+                      <p className="file-name">{assets[0].name || 'Uploaded media'}</p>
+                      <span className="file-subtext">{assets[0].type === 'video' ? 'Video file' : 'Image file'}</span>
+                    </div>
                   </div>
-                )}
-              </div>
-            </TabsContent>
-
-            {/* Branding & Theme Tab */}
-            <TabsContent value="branding" className="space-y-6">
-              {/* Layout Selection */}
-              <div>
-                <Label className="text-base font-medium mb-4 block">Layout Options</Label>
-                <div className="grid grid-cols-2 gap-3">
-                  {LAYOUT_OPTIONS.map((layoutOption) => {
-                    const IconComponent = layoutOption.icon;
-                    return (
-                      <button
-                        key={layoutOption.id}
-                        onClick={() => setLayout(layoutOption.id as any)}
-                        className={`p-4 rounded-lg border-2 transition-all text-left ${layout === layoutOption.id
-                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                          : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
-                          }`}
-                      >
-                        <div className="flex items-center gap-3 mb-2">
-                          <IconComponent className="h-5 w-5 text-gray-600 dark:text-gray-400" />
-                          <span className="font-medium text-sm">{layoutOption.name}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                  <button type="button" className="icon-circle muted" onClick={handleRemoveAsset} aria-label="Remove media">
+                    <Trash2 size={16} />
+                  </button>
                 </div>
-              </div>
-
-              {/* <div>
-                <Label className="text-base font-medium mb-4 block">Theme Presets</Label>
-                <div className="grid grid-cols-2 gap-3">
-                  {THEME_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      onClick={() => setColorTheme(preset.id as any)}
-                      className={`p-3 rounded-lg border-2 transition-all ${colorTheme === preset.id
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
-                        }`}
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        {preset.colors.map((color, i) => (
-                          <div key={i} className={`w-4 h-4 rounded-full ${color}`} />
-                        ))}
-                        <span className="text-sm font-medium">{preset.name}</span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div> */}
-            </TabsContent>
-            <TabsContent value="products">
-              <div className="grid grid-cols-2 gap-2 mb-4">
-                <Button
-                  className={activeProductTab === 'all' ? 'text-white' : 'bg-transparent text-black'}
-                  onClick={() => setActiveProductTab('all')}
-                >
-                  All Products
-                </Button>
-                <Button
-                  className={activeProductTab === 'featured' ? 'text-white' : 'bg-transparent text-black'}
-                  onClick={() => setActiveProductTab('featured')}
-                >
-                  Featured Products
-                </Button>
-              </div>
-              {activeProductTab === 'all' && (<div className="flex items-center gap-2 mb-2">
-                <input
-                  type="search"
-                  id='product'
-                  placeholder="Search products..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  style={{
-                    width: '100%',
-                    borderRadius: '8px',
-                    border: '1px solid black',
-                    padding: '8px',
-                    backgroundColor: 'white',
-                    color: 'black',
-                    outline: 'none',
-                  }}
-                />
-              </div>)}
-              {productsLoading && <p className='text-center mt-2'>Loading products...</p>}
-              {productsError && <p className='text-center mt-2'>Error loading products</p>}
-
-              {!productsLoading && productsData && (
-                <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {(
-                    (activeProductTab === 'all'
-                      ? productsData.getProductListStoreFront.data.filter((p: any) => !p.isFeatureProductInStoreFront)
-                      : productsData.getProductListStoreFront.data)
-                  ).length === 0 ? (
-                    <p className='text-center mt-2'>No products found.</p>
+              )}
+              {assets.length > 0 && (
+                <div className="media-preview general-card">
+                  {assets[0].type === 'image' ? (
+                    <img src={assets[0].url} alt="Uploaded media" className="media-thumb" />
                   ) : (
-                    (activeProductTab === 'all'
-                      ? productsData.getProductListStoreFront.data.filter((p: any) => !p.isFeatureProductInStoreFront)
-                      : productsData.getProductListStoreFront.data
-                    ).map((product: Product) => {
-                      return(
-                      <div key={product.id} className="flex items-center gap-3 p-3 border rounded-lg">
-                        <Checkbox
-                          checked={selectedProducts.includes(product.id)}
-                          onCheckedChange={checked => onProductCheckChange(product.id, checked === true)}
-                        />
-                        <img src={product.image} alt={product.name} className="w-12 h-12 rounded object-cover" />
-                        <div>
-                          <div>{product.name}</div>
-                          <div>${product.unitPrice}</div><p>Rating: {product?.averageRating}</p>
-                        </div>
-
-                        
-                      </div>
-                    )})
+                    <video src={assets[0].url} controls className="media-thumb" />
                   )}
                 </div>
               )}
-              {activeProductTab === 'featured' && unselectedFeaturedProductIds.length > 0 && (
-                <div className="mt-4 flex gap-3 pt-6 border-t border-gray-200">
-                  <Button onClick={handleBulkUnpublish} className="flex-1">
-                  <Save className="h-4 w-4 mr-2" />
-                  Save Changes
-                  </Button>
-                </div>
-              )}
-              {activeMainTab === 'products' && activeProductTab === 'all' && (
-                <div className="flex gap-3 pt-6 border-t border-gray-200">
-                  <Button onClick={handleSave} className="flex-1">
-                    <Save className="h-4 w-4 mr-2" />
-                    Save Changes
-                  </Button>
-                </div>
-              )}
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        {/* Right Panel - Live Preview */}
-        <div className="w-full lg:w-1/2 bg-gray-100 dark:bg-gray-900 min-h-screen lg:min-h-0">
-          <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
-            <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">Live Preview</h2>
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Link href={`/seller-storefront/${slugify(registeredBusinessName)}`}>
-                <Button variant="outline" size="sm" className="text-xs sm:text-sm">
-                  <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Visit storefront</span>
+              <div className="action-row general-actions">
+                <button type="button" className="ghost-button" onClick={() => router.push('/app/profile')}>
+                  Cancel
+                </button>
+                <Button onClick={handleSave} className="primary-button">
+                  Save
                 </Button>
-              </Link>
-            </div>
-          </div>
-
-          <div className="h-[calc(100vh-80px)] overflow-y-auto">
-            {storefrontEnabled ? (
-              <div className="min-h-full bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-                <LayoutComponent
-                  sellerData={sellerInfo}
-                  businessInfo={kycData?.businessInfo}
-                  certificatesAndAwards={kycData?.certificatesAndAwards}
-                  aboutUs={aboutText}
-                  media={assets}
-                  productsData={mergedPreviewProducts}
-                  farmData={farmData}
-                  farmLoading={farmLoading}
-                  farmError={farmError}
-                />
               </div>
-            ) : (
-              <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-                <div className="text-center p-8">
-                  <div className="text-6xl mb-4">🚫</div>
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                    Storefront Disabled
-                  </h2>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    This storefront is currently disabled and not accessible to visitors.
-                  </p>
-                </div>
+            </div>
+          </section>
+
+          <section className="section-block">
+            <div className="section-header-row">
+              <span>Layouts</span>
+              <Plus size={16} className="muted-icon" />
+            </div>
+            <div className="layout-grid">
+              {LAYOUT_OPTIONS.map((layoutOption) => {
+                const previewSrc = typeof layoutOption.image === 'string' ? layoutOption.image : layoutOption.image.src;
+
+                return (
+                  <button
+                    key={layoutOption.id}
+                    onClick={() => setLayout(layoutOption.id as any)}
+                    className={`layout-card ${layout === layoutOption.id ? 'active' : ''}`}
+                    type="button"
+                  >
+                    <div className="layout-preview">
+                      <img src={previewSrc} alt={`${layoutOption.name} layout`} />
+                    </div>
+                    <span className="layout-name">{layoutOption.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="section-block">
+            <div className="section-header-row">
+              <span>Products</span>
+              <Plus size={16} className="muted-icon" />
+            </div>
+            <div className="product-tabs">
+              <button
+                type="button"
+                className={`tab-chip ${activeProductTab === 'all' ? 'active' : ''}`}
+                onClick={() => setActiveProductTab('all')}
+              >
+                All Products
+              </button>
+              <button
+                type="button"
+                className={`tab-chip ${activeProductTab === 'featured' ? 'active' : ''}`}
+                onClick={() => setActiveProductTab('featured')}
+              >
+                Featured Products.
+              </button>
+            </div>
+            <div className="search-row">
+              <Search size={16} className="muted-icon" />
+              <input
+                type="search"
+                id="product"
+                placeholder="Search products..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            {productsLoading && <p className="muted-label">Loading products...</p>}
+            {productsError && <p className="muted-label">Error loading products</p>}
+
+            {!productsLoading && productsData && (
+              <div className="product-list">
+                {(() => {
+                  const list: Product[] = (productsData?.getProductListStoreFront?.data ?? []) as Product[];
+
+                  const visibleProducts =
+                    activeProductTab === 'all'
+                      ? list.filter((p) => !p.isFeatureProductInStoreFront)
+                      : list.filter((p) => p.isFeatureProductInStoreFront);
+
+                  if (visibleProducts.length === 0) {
+                    return <p className="muted-label">No products found.</p>;
+                  }
+
+                  return visibleProducts.map((product) => {
+                    const isSelected = selectedProducts.includes(product.id);
+                    return (
+                      <div
+                        key={product.id}
+                        className={`product-row ${isSelected ? 'selected' : ''}`}
+                      >
+                        <img
+                          src={product.image ?? ''}
+                          alt={product.name ?? 'Product'}
+                          className="product-thumb"
+                        />
+
+                        <div className="product-copy">
+                          <div className="product-name">{product.name ?? product.productName}</div>
+                          <div className="product-price">${product.unitPrice}</div>
+                        </div>
+                        <button
+                          type="button"
+                          className={`product-select ${isSelected ? 'active' : ''}`}
+                          onClick={() => onProductCheckChange(product.id, !isSelected)}
+                          aria-pressed={isSelected}
+                          aria-label={isSelected ? 'Remove from selection' : 'Select product'}
+                        >
+                          {isSelected ? <Check size={16} strokeWidth={3} /> : null}
+                        </button>
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             )}
+            {activeProductTab === 'featured' && unselectedFeaturedProductIds.length > 0 && (
+              <div className="action-row compact">
+                <Button onClick={handleBulkUnpublish} className="primary-button w-full">
+                  <Save className="h-4 w-4 mr-2" />
+                  Publish
+                </Button>
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+
+      {/* Right Panel - Live Preview */}
+      <div className="w-full" style={{overflowY:"auto", height:"100vh", overflowX:"hidden"}}>
+        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0"
+          style={{position:"sticky", top:"0", zIndex:"99"}}
+        >
+          <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">Live Preview</h2>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link href={`/seller-storefront/${slugify(registeredBusinessName)}`}>
+              <Button variant="outline" size="sm" className="text-xs sm:text-sm">
+                <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Visit storefront</span>
+              </Button>
+            </Link>
           </div>
+        </div>
+
+        <div className={`gridWrap ${layout}`}>
+          {storefrontEnabled ? (
+            // <div className="min-h-full bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+            //   <LayoutComponents
+            //     businessInfo={kycData?.businessInfo}
+            //     certificatesAndAwards={kycData?.certificatesAndAwards}
+            //     aboutUs={aboutText}
+            //     media={assets}
+            //     productsData={mergedPreviewProducts}
+            //     farmData={farmData}
+            //     farmLoading={farmLoading}
+            //     farmError={farmError}
+            //   />
+            // </div>
+            <>
+              <section style={{ width:"100%", height:"auto", overflow:"hidden"}} className="bInfo business-card">
+                {/* Header */}
+                <div className="business-card-header">
+                  <h3>Business Information</h3>
+                </div>
+
+                {/* Top section */}
+                <div className="business-top">
+                  <div className="business-top-row">
+                    {/* Avatar */}
+                    <div className="business-avatar">
+                      {(kycData?.businessInfo?.registeredBusinessName || "NA").charAt(0)}
+                    </div>
+
+                    {/* Name + address */}
+                    <div>
+                      <div className="business-name">
+                        {kycData?.businessInfo?.registeredBusinessName || "NA"}
+                        <span className="business-verified"><MdVerifiedUser/></span>
+                      </div>
+
+                      <div className="business-address">
+                        {kycData?.businessInfo?.businessAddress || "NA"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="business-divider" />
+                </div>
+
+                {/* Details grid */}
+                <div className="business-details">
+                  <div className="business-field">
+                    <span className="business-label">Registered Business Name</span>
+                    <span className="business-value">
+                      {kycData?.businessInfo?.registeredBusinessName || "NA"}
+                    </span>
+                  </div>
+
+                  <div className="business-field">
+                    <span className="business-label">Business Email ID</span>
+                    <span className="business-value">
+                      {kycData?.businessInfo?.businessEmailId || "NA"}
+                    </span>
+                  </div>
+
+                  <div className="business-field">
+                    <span className="business-label">USDA (FSA) Farm Number</span>
+                    <span className="business-value">
+                      {kycData?.businessInfo?.usdaNumber || "NA"}
+                    </span>
+                  </div>
+
+                  <div className="business-field">
+                    <span className="business-label">Business Phone Number</span>
+                    <span className="business-value">
+                      {kycData?.businessInfo?.businessPhoneNumber || "NA"}
+                    </span>
+                  </div>
+
+                  <div className="business-field">
+                    <span className="business-label">Business Registration Number</span>
+                    <span className="business-value">
+                      {kycData?.businessInfo?.businessRegistrationNumber || "NA"}
+                    </span>
+                  </div>
+
+                  <div className="business-field">
+                    <span className="business-label">Company Website</span>
+                    <span className="business-value">
+                      {kycData?.businessInfo?.companyWebsite || "NA"}
+                    </span>
+                  </div>
+
+                  <div className="business-field">
+                    <span className="business-label">Type of Business</span>
+                    <span className="business-value">
+                      {kycData?.businessInfo?.typeOfBusiness || "NA"}
+                    </span>
+                  </div>
+
+                  <div className="business-field">
+                    <span className="business-label">About Company</span>
+                    <span className="business-value">
+                      {kycData?.businessInfo?.aboutCompany || "NA"}
+                    </span>
+                  </div>
+
+                  <div className="business-field">
+                    <span className="business-label">Type of Industry</span>
+                    <span className="business-value">
+                      {kycData?.businessInfo?.typeOfIndustry || "NA"}
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              <section className="bDoc storefront-card">
+                <div className="section-title-row">
+                  <div>
+                    <p className="section-kicker">Compliance</p>
+                    <h3>Business Documents</h3>
+                  </div>
+                  {hasDocumentTiles && (
+                    <span className="pill">{documentTiles.length} {documentTiles.length === 1 ? 'set' : 'sets'}</span>
+                  )}
+                </div>
+                {hasDocumentTiles ? (
+                  layout === 'layout-2' ? (
+                    <div className="doc-preview-grid">
+                      {documentTiles.flatMap((tile, idx) =>
+                        tile.files
+                          .filter((file: any) => Boolean(file?.url))
+                          .map((file: any, fileIdx: number) => {
+                            const isVideo = (file?.type || '').includes('video');
+                            const key = `${tile.title}-${idx}-${fileIdx}`;
+                            const label = file?.name || file?.desc || tile.title;
+                            return (
+                              <div key={key} className="doc-preview-card doc-preview-card-minimal">
+                                <a
+                                  href={file?.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="doc-preview-thumb"
+                                >
+                                  {isVideo ? (
+                                    <video src={file?.url} controls />
+                                  ) : (
+                                    <img src={file?.url} alt={label} />
+                                  )}
+                                </a>
+                                <div className="doc-preview-title">{label}</div>
+                                <a
+                                  href={file?.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="doc-download-icon-only"
+                                >
+                                  <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
+                                </a>
+                              </div>
+                            );
+                          })
+                      )}
+                    </div>
+                  ) : (
+                    <div className="doc-list">
+                      {documentTiles.map((tile, idx) =>
+                        tile.files
+                          .filter((file: any) => Boolean(file?.url))
+                          .map((file: any, fileIdx: number) => {
+                            const key = `${tile.title}-${idx}-${fileIdx}`;
+                            const label = file?.name || file?.desc || tile.title;
+                            return (
+                              <div key={key} className="doc-list-row">
+                                <div className="doc-list-icon">
+                                  <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
+                                </div>
+                                <div className="doc-list-title">{label}</div>
+                                <a
+                                  href={file?.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="doc-download-link"
+                                >
+                                  <span>Download</span>
+                                  <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
+                                </a>
+                              </div>
+                            );
+                          })
+                      )}
+                    </div>
+                  )
+                ) : (
+                  <p className="empty-state">Upload certificates and awards to preview them here.</p>
+                )}
+              </section>
+
+              <section className="products storefront-card">
+                <div className="section-title-row">
+                  <div>
+                    <p className="section-kicker">Catalog</p>
+                    <h3>Products</h3>
+                  </div>
+                  <span className="pill">{productCount} {productCount === 1 ? 'item' : 'items'}</span>
+                </div>
+                {productCount > 0 ? (
+                  <div className="product-grid-preview">
+                    {mergedPreviewProducts.map((product) => {
+                      const name = product.name || product.productName || 'Product';
+                      const image = product.image;
+                      const ratingValue =
+                        product.averageRating === 0 || product.averageRating
+                          ? Number(product.averageRating).toFixed(1)
+                          : null;
+                      const priceUnitLabel = product.unitType ? `Per ${product.unitType}` : null;
+                      const minOrder =
+                        product.stock !== undefined && product.stock !== null && product.stock !== ''
+                          ? `Min order - ${product.stock}${product.unitType ? ` ${product.unitType}` : ''}`
+                          : null;
+                      return (
+                        <div key={product.id} className="product-card-preview">
+                          <div className="product-image-wrap">
+                            {image ? (
+                              <img src={image} alt={name} className="product-image" />
+                            ) : (
+                              <div className="product-placeholder">{name.charAt(0)}</div>
+                            )}
+                            {ratingValue && (
+                              <span className="product-rating-pill">
+                                <i className="fa fa-star" aria-hidden="true" /> {ratingValue}
+                              </span>
+                            )}
+                          </div>
+                          <div className="product-body">
+                            <p className="product-title">{name}</p>
+                            {product.unitType && (
+                              <p className="product-subtitle">{product.unitType}</p>
+                            )}
+                            <div className="product-price-row">
+                              {formatPrice(product.unitPrice) && (
+                                <span className="product-price-main">{formatPrice(product.unitPrice)}</span>
+                              )}
+                              {priceUnitLabel && (
+                                <span className="product-price-unit">{priceUnitLabel}</span>
+                              )}
+                            </div>
+                            {minOrder && <p className="product-meta">{minOrder}</p>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="empty-state">Select products from the left panel to preview them here.</p>
+                )}
+              </section>
+
+              <section className="aboutUs storefront-card">
+                <div className="section-title-row">
+                  <div>
+                    <p className="section-kicker">Brand Story</p>
+                    <h3>About Us</h3>
+                  </div>
+                  {aboutText && (
+                    <span className="pill">{aboutText.length} chars</span>
+                  )}
+                </div>
+                {aboutText ? (
+                  <p className="about-copy">{aboutText}</p>
+                ) : (
+                  <p className="empty-state">Add your About Us content to see it here.</p>
+                )}
+                {aboutMedia && (
+                  <div className="about-media">
+                    {aboutMedia.type === 'video' ? (
+                      <video src={aboutMedia.url} controls />
+                    ) : (
+                      <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
+                    )}
+                  </div>
+                )}
+              </section>
+
+              <section className="farmDetails">
+                <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={layout === 'layout-2'} />
+              </section>
+
+            </>
+          ) : (
+            <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+              <div className="text-center p-8">
+                <div className="text-6xl mb-4">🚫</div>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                  Storefront Disabled
+                </h2>
+                <p className="text-gray-600 dark:text-gray-300">
+                  This storefront is currently disabled and not accessible to visitors.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
 }
+
+
+

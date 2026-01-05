@@ -337,7 +337,7 @@ const DashboardControl = () => {
           </article>
         </div>
 
-        <div className="recent-orders">
+        <div >
           <header className="recent-orders__header">
             <h3>Recent Orders</h3>
           </header>
