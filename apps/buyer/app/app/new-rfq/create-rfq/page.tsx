@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from '@apollo/client';
 import { Formik, FormikProps } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import ReactDatePicker from 'react-datepicker';
@@ -17,6 +17,8 @@ import {
   GER_ADDRESS,
   RAISE_OPEN_RFQ_PPD,
   SAVE_ADDRESS,
+  GET_RFQ_QUOTE_DETAIL,
+  GET_PPDRFQ_DETAILS,
 } from '../../../../graphql/queries/new-rfq/new-rfq';
 import SucessModal from '../../../../components/modal/success-modal';
 import datepickerImage from '../../../../assets/datepicker.png';
@@ -126,6 +128,8 @@ const ViewRaisedDetails = () => {
 
   const searchParams = useSearchParams();
   const sourcing = searchParams.get('sourcing');
+  const rfqId = searchParams.get('rfqId');
+  const mode = searchParams.get('mode');
 
   const getBuyerID = () => {
     const userID = Cookies.get('userId') || '';
@@ -154,12 +158,180 @@ const ViewRaisedDetails = () => {
   // Mutation to save new address
   const [saveAddressMutation] = useMutation(SAVE_ADDRESS);
 
+  // Check if in detail mode
+  const isDetailMode = Boolean(mode === 'detail' && rfqId);
+
+  // Fetch RFQ details for sellers when in detail mode
+  const {
+    data: sellerRFQDetailData,
+    loading: sellerRFQDetailLoading,
+    error: sellerRFQDetailError,
+  } = useQuery(GET_RFQ_QUOTE_DETAIL, {
+    variables: {
+      input: {
+        rfqId: rfqId || null,
+        quoteId: null,
+        rfqType: 'Open',
+      },
+    },
+    skip: !isDetailMode || sourcing !== 'sellers',
+    fetchPolicy: 'network-only',
+  });
+
+  // Fetch RFQ details for PPD when in detail mode
+  const {
+    data: ppdRFQDetailData,
+    loading: ppdRFQDetailLoading,
+    error: ppdRFQDetailError,
+  } = useQuery(GET_PPDRFQ_DETAILS, {
+    variables: {
+      input: {
+        rfqId: rfqId || null,
+        quoteId: null,
+      },
+    },
+    skip: !isDetailMode || sourcing !== 'ppd',
+    fetchPolicy: 'network-only',
+  });
+
   useEffect(() => {
     getBuyerID();
   }, []);
 
+  // Map seller RFQ data to form values
+  const mapSellerRFQDataToForm = (data: any): Partial<RaiseOpenRfqFormValues> => {
+    if (!data?.getRFQDetails?.data) return {};
+
+    const rfqData = data.getRFQDetails.data;
+    const formData: Partial<RaiseOpenRfqFormValues> = {
+      productName: rfqData.productName || '',
+      detailRequirements: rfqData.detailRequirements || '',
+      quantity: rfqData.quantity?.toString() || '',
+      unit: rfqData.unit || '',
+      expectedPrice: rfqData.productUnitPrice !== undefined && rfqData.productUnitPrice !== null
+        ? rfqData.productUnitPrice.toString()
+        : '',
+      expiryDate: rfqData.expiryDate
+        ? (() => {
+            try {
+              const date = new Date(rfqData.expiryDate);
+              return isNaN(date.getTime()) ? null : date;
+            } catch {
+              return null;
+            }
+          })()
+        : null,
+      integrityTracker: rfqData.integrityTracker ? 'Yes' : 'No',
+      attachments: rfqData.attachments?.map((att: any) => ({
+        id: att.id || att.name,
+        name: att.name || att.id,
+        type: att.type || (att.url?.includes('.pdf') ? 'application' : 'image'),
+        url: att.url || att.desc,
+      })) || [],
+      preferredLocations: rfqData.preferredLocation
+        ? rfqData.preferredLocation.split(',').map((loc: string) => loc.trim()).filter(Boolean)
+        : [],
+      expectedDeliveryDate: rfqData.expectedDeliveryDate
+        ? (() => {
+            try {
+              const date = new Date(rfqData.expectedDeliveryDate);
+              return isNaN(date.getTime()) ? null : date;
+            } catch {
+              return null;
+            }
+          })()
+        : null,
+    };
+
+    // Map delivery address if available (check both address and deliveryAddress)
+    const deliveryAddrData = rfqData.deliveryAddress || rfqData.address;
+    if (deliveryAddrData) {
+      const deliveryAddr: DeliveryAddress = {
+        id: `detail-address-${Date.now()}`,
+        addressLine1: deliveryAddrData.addressLine1 || '',
+        addressLine2: deliveryAddrData.addressLine2 || '',
+        city: deliveryAddrData.city || '',
+        state: deliveryAddrData.state || '',
+        country: deliveryAddrData.country || '',
+        zipCode: deliveryAddrData.zipCode || '',
+      };
+      formData.deliveryAddresses = [deliveryAddr];
+      formData.selectedDeliveryAddressId = deliveryAddr.id;
+    }
+
+    return formData;
+  };
+
+  // Map PPD RFQ data to form values
+  const mapPPDRFQDataToForm = (data: any): Partial<RaiseOpenRfqFormValues> => {
+    if (!data?.getPPDRFQDetails?.data) return {};
+
+    const rfqData = data.getPPDRFQDetails.data;
+    const formData: Partial<RaiseOpenRfqFormValues> = {
+      productName: rfqData.productName || '',
+      detailRequirements: rfqData.additionalNotes || '',
+      quantity: rfqData.quantity?.toString() || '',
+      unit: rfqData.unit || '',
+      expectedPrice: rfqData.expectedPrice !== undefined && rfqData.expectedPrice !== null
+        ? rfqData.expectedPrice.toString()
+        : '',
+      expiryDate: rfqData.expiryDate
+        ? (() => {
+            try {
+              const date = new Date(rfqData.expiryDate);
+              return isNaN(date.getTime()) ? null : date;
+            } catch {
+              return null;
+            }
+          })()
+        : null,
+      integrityTracker: rfqData.integrityTracker ? 'Yes' : 'No',
+      attachments: rfqData.attachments?.map((att: any) => ({
+        id: att.id || att.name,
+        name: att.name || att.id,
+        type: att.type || (att.url?.includes('.pdf') ? 'application' : 'image'),
+        url: att.url || att.desc,
+      })) || [],
+      preferredLocations: rfqData.preferredLocation
+        ? rfqData.preferredLocation.split(',').map((loc: string) => loc.trim()).filter(Boolean)
+        : [],
+      expectedDeliveryDate: rfqData.expectedDeliveryDate
+        ? (() => {
+            try {
+              const date = new Date(rfqData.expectedDeliveryDate);
+              return isNaN(date.getTime()) ? null : date;
+            } catch {
+              return null;
+            }
+          })()
+        : null,
+    };
+
+    // Map delivery address if available
+    if (rfqData.deliveryAddress) {
+      const deliveryAddr: DeliveryAddress = {
+        id: `detail-address-${Date.now()}`,
+        addressLine1: rfqData.deliveryAddress.addressLine1 || '',
+        addressLine2: rfqData.deliveryAddress.addressLine2 || '',
+        city: rfqData.deliveryAddress.city || '',
+        state: rfqData.deliveryAddress.state || '',
+        country: rfqData.deliveryAddress.country || '',
+        zipCode: rfqData.deliveryAddress.zipCode || '',
+      };
+      formData.deliveryAddresses = [deliveryAddr];
+      formData.selectedDeliveryAddressId = deliveryAddr.id;
+    }
+
+    return formData;
+  };
+
   // Load addresses from API when data is available
   useEffect(() => {
+    // Don't overwrite addresses if we're in detail mode and have detail addresses
+    if (isDetailMode) {
+      return;
+    }
+
     if (
       addressesData?.getMyAddresses?.items &&
       addressesData.getMyAddresses.items.length > 0
@@ -181,7 +353,8 @@ const ViewRaisedDetails = () => {
         const manualAddresses = prev.filter(
           (addr) =>
             !addr.id.startsWith('buyer-address-') &&
-            !addr.id.startsWith('temp-address-')
+            !addr.id.startsWith('temp-address-') &&
+            !addr.id.startsWith('detail-address-')
         );
         // Replace temp addresses with API addresses if they match
         const tempAddresses = prev.filter((addr) =>
@@ -208,7 +381,7 @@ const ViewRaisedDetails = () => {
         return finalAddresses;
       });
     }
-  }, [addressesData]);
+  }, [addressesData, isDetailMode]);
 
   useEffect(() => {
     if (formRef.current) {
@@ -224,6 +397,85 @@ const ViewRaisedDetails = () => {
       );
     }
   }, [selectedAddressId]);
+
+  // Update form values when detail data loads
+  useEffect(() => {
+    if (isDetailMode && formRef.current) {
+      if (sourcing === 'sellers' && sellerRFQDetailData) {
+        const mappedData = mapSellerRFQDataToForm(sellerRFQDetailData);
+        Object.keys(mappedData).forEach((key) => {
+          if (mappedData[key as keyof RaiseOpenRfqFormValues] !== undefined) {
+            formRef.current?.setFieldValue(
+              key,
+              mappedData[key as keyof RaiseOpenRfqFormValues]
+            );
+          }
+        });
+        // Update product name state
+        if (mappedData.productName) {
+          setProductName(mappedData.productName);
+        }
+        // Update expected price state (handle 0 and empty string)
+        if (mappedData.expectedPrice !== undefined && mappedData.expectedPrice !== null) {
+          setExpectedPrice(mappedData.expectedPrice);
+        }
+        // Update files state
+        if (mappedData.attachments) {
+          setFiles(mappedData.attachments);
+        }
+        // Update delivery addresses and selected address
+        if (mappedData.deliveryAddresses && mappedData.deliveryAddresses.length > 0) {
+          setDeliveryAddresses(mappedData.deliveryAddresses);
+          if (mappedData.selectedDeliveryAddressId) {
+            setSelectedAddressId(mappedData.selectedDeliveryAddressId);
+          }
+        } else if (mappedData.selectedDeliveryAddressId) {
+          setSelectedAddressId(mappedData.selectedDeliveryAddressId);
+        }
+      } else if (sourcing === 'ppd' && ppdRFQDetailData) {
+        const mappedData = mapPPDRFQDataToForm(ppdRFQDetailData);
+        Object.keys(mappedData).forEach((key) => {
+          if (mappedData[key as keyof RaiseOpenRfqFormValues] !== undefined) {
+            formRef.current?.setFieldValue(
+              key,
+              mappedData[key as keyof RaiseOpenRfqFormValues]
+            );
+          }
+        });
+        // Update product name state
+        if (mappedData.productName) {
+          setProductName(mappedData.productName);
+        }
+        // Update expected price state (handle empty string and 0)
+        if (mappedData.expectedPrice !== undefined && mappedData.expectedPrice !== null) {
+          setExpectedPrice(mappedData.expectedPrice);
+        }
+        // Update files state
+        if (mappedData.attachments) {
+          setFiles(mappedData.attachments);
+        }
+        // Update delivery addresses and selected address
+        if (mappedData.deliveryAddresses && mappedData.deliveryAddresses.length > 0) {
+          setDeliveryAddresses(mappedData.deliveryAddresses);
+          if (mappedData.selectedDeliveryAddressId) {
+            setSelectedAddressId(mappedData.selectedDeliveryAddressId);
+          }
+        } else if (mappedData.selectedDeliveryAddressId) {
+          setSelectedAddressId(mappedData.selectedDeliveryAddressId);
+        }
+      }
+    }
+  }, [isDetailMode, sourcing, sellerRFQDetailData, ppdRFQDetailData]);
+
+  // Sync expectedPrice from form values to state when form values change in detail mode
+  useEffect(() => {
+    if (isDetailMode && formRef.current?.values?.expectedPrice) {
+      const formExpectedPrice = formRef.current.values.expectedPrice;
+      if (formExpectedPrice !== expectedPrice) {
+        setExpectedPrice(formExpectedPrice);
+      }
+    }
+  }, [isDetailMode, formRef.current?.values?.expectedPrice, expectedPrice]);
 
   // Initialize Google Places Autocomplete for preferred location
   useEffect(() => {
@@ -608,20 +860,35 @@ const ViewRaisedDetails = () => {
       setLoading(false);
     }
   };
-  const initialValues: RaiseOpenRfqFormValues = {
-    detailRequirements: '',
-    integrityTracker: '',
-    productName: '',
-    expectedPrice: '',
-    quantity: '',
-    attachments: [],
-    unit: '',
-    expiryDate: '',
-    preferredLocations: [],
-    deliveryAddresses: [],
-    selectedDeliveryAddressId: null,
-    expectedDeliveryDate: null,
-  };
+  // Compute initial values based on detail mode data
+  const initialValues: RaiseOpenRfqFormValues = useMemo(() => {
+    const baseValues: RaiseOpenRfqFormValues = {
+      detailRequirements: '',
+      integrityTracker: '',
+      productName: '',
+      expectedPrice: '',
+      quantity: '',
+      attachments: [],
+      unit: '',
+      expiryDate: '',
+      preferredLocations: [],
+      deliveryAddresses: [],
+      selectedDeliveryAddressId: null,
+      expectedDeliveryDate: null,
+    };
+
+    if (isDetailMode) {
+      if (sourcing === 'sellers' && sellerRFQDetailData) {
+        const mappedData = mapSellerRFQDataToForm(sellerRFQDetailData);
+        return { ...baseValues, ...mappedData };
+      } else if (sourcing === 'ppd' && ppdRFQDetailData) {
+        const mappedData = mapPPDRFQDataToForm(ppdRFQDetailData);
+        return { ...baseValues, ...mappedData };
+      }
+    }
+
+    return baseValues;
+  }, [isDetailMode, sourcing, sellerRFQDetailData, ppdRFQDetailData]);
 
   // Validation function
   const validate = (values: RaiseOpenRfqFormValues) => {
@@ -695,14 +962,34 @@ const ViewRaisedDetails = () => {
           }
         />
         <div className={styles.inner}>
+          {/* Loading state for detail mode */}
+          {(sellerRFQDetailLoading || ppdRFQDetailLoading) && (
+            <div style={{ textAlign: 'center', padding: '20px' }}>
+              <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span style={{ marginLeft: '10px' }}>Loading RFQ details...</span>
+            </div>
+          )}
+
+          {/* Error state for detail mode */}
+          {(sellerRFQDetailError || ppdRFQDetailError) && (
+            <div style={{ textAlign: 'center', padding: '20px', color: 'red' }}>
+              <p>Error loading RFQ details. Please try again later.</p>
+            </div>
+          )}
+
           <Formik
             innerRef={formRef}
             initialValues={initialValues}
-            enableReinitialize={false}
+            enableReinitialize={true}
             validate={validate}
             validateOnBlur={true}
             validateOnChange={false}
             onSubmit={(values, { setSubmitting, setTouched }) => {
+              // Prevent submission in detail mode
+              if (isDetailMode) {
+                setSubmitting(false);
+                return;
+              }
               // Mark all fields as touched to show validation errors
               setTouched({
                 productName: true,
@@ -938,6 +1225,7 @@ const ViewRaisedDetails = () => {
                             setFieldValue('productName', productName);
                             setFieldTouched('productName', true);
                           }}
+                          disabled={isDetailMode}
                         />
                       </div>
                       <section className={styles.sectionCard}>
@@ -977,6 +1265,7 @@ const ViewRaisedDetails = () => {
                                   );
                                   setFieldTouched('detailRequirements', true);
                                 }}
+                                disabled={isDetailMode}
                               />
                             </div>
                             <div className={`${styles.fieldGroup} ${styles.noMargin}`}>
@@ -997,7 +1286,7 @@ const ViewRaisedDetails = () => {
                                     setFieldValue('attachments', updatedMedias);
                                   }}
                                   maxFiles={6}
-                                  disabled={isLoading}
+                                  disabled={isLoading || isDetailMode}
                                   error={
                                     errors.attachments &&
                                     touched.attachments &&
@@ -1062,6 +1351,7 @@ const ViewRaisedDetails = () => {
                                     event.preventDefault();
                                   }
                                 }}
+                                disabled={isDetailMode}
                               />
                               <select
                                 className={styles.specifySelectInline}
@@ -1072,6 +1362,7 @@ const ViewRaisedDetails = () => {
                                   setFieldValue('unit', values.unit);
                                   setFieldTouched('unit', true);
                                 }}
+                                disabled={isDetailMode}
                               >
                                 <option value="" disabled>
                                   Unit*
@@ -1154,6 +1445,7 @@ const ViewRaisedDetails = () => {
                                 onBlur={() => {
                                   setFieldTouched('integrityTracker', true);
                                 }}
+                                disabled={isDetailMode}
                               >
                                 <option value="" disabled>
                                   Select*
@@ -1195,6 +1487,7 @@ const ViewRaisedDetails = () => {
                                     setFieldTouched('expectedDeliveryDate', true);
                                   }}
                                   minDate={new Date()}
+                                  disabled={isDetailMode}
                                 />
                               </div>
                               <div className={styles.datePickerSeparator}></div>
@@ -1236,6 +1529,7 @@ const ViewRaisedDetails = () => {
                                   setFieldValue('expectedPrice', expectedPrice);
                                   setFieldTouched('expectedPrice', true);
                                 }}
+                                disabled={isDetailMode}
                               />
                             </div>
                           </div>
@@ -1267,6 +1561,7 @@ const ViewRaisedDetails = () => {
                                 setPreferredLocationInput(event.target.value)
                               }
                               onKeyDown={handlePreferredLocationKeyDown}
+                              disabled={isDetailMode}
                             />
                           </div>
                           {values.preferredLocations.length > 0 && (
@@ -1280,6 +1575,7 @@ const ViewRaisedDetails = () => {
                                       handleRemovePreferredLocation(location)
                                     }
                                     aria-label={`Remove ${location}`}
+                                    disabled={isDetailMode}
                                   >
                                     <i className="bi bi-x"></i>
                                   </button>
@@ -1345,11 +1641,11 @@ const ViewRaisedDetails = () => {
                                         address.id
                                         ? styles.addressCardSelected
                                         : ''
-                                        }`}
+                                        } ${isDetailMode ? styles.disabled : ''}`}
                                       role="button"
-                                      tabIndex={0}
-                                      onClick={() => handleSelectAddress(address)}
-                                      onKeyDown={(event) => {
+                                      tabIndex={isDetailMode ? -1 : 0}
+                                      onClick={isDetailMode ? undefined : () => handleSelectAddress(address)}
+                                      onKeyDown={isDetailMode ? undefined : (event) => {
                                         if (
                                           event.key === 'Enter' ||
                                           event.key === ' '
@@ -1358,6 +1654,7 @@ const ViewRaisedDetails = () => {
                                           handleSelectAddress(address);
                                         }
                                       }}
+                                      style={isDetailMode ? { pointerEvents: 'none', opacity: 0.6 } : {}}
                                     >
                                       <div className={styles.addressContent}>
                                         {address.contactName && (
@@ -1399,6 +1696,7 @@ const ViewRaisedDetails = () => {
                                           onChange={() =>
                                             handleSelectAddress(address)
                                           }
+                                          disabled={isDetailMode}
                                         />
                                       </div>
                                     </div>
@@ -1414,6 +1712,7 @@ const ViewRaisedDetails = () => {
                               type="button"
                               className={styles.addressAddButton}
                               onClick={() => setShowAddressForm(true)}
+                              disabled={isDetailMode}
                             >
                               + Add New Address
                             </button>
@@ -1441,6 +1740,7 @@ const ViewRaisedDetails = () => {
                                         )
                                       }
                                       placeholder="Start typing address..."
+                                      disabled={isDetailMode}
                                     />
                                     {addressErrors.addressLine1 && (
                                       <p className={styles.addressFormError}>
@@ -1466,6 +1766,7 @@ const ViewRaisedDetails = () => {
                                           event.target.value
                                         )
                                       }
+                                      disabled={isDetailMode}
                                     />
                                   </div>
                                 </div>
@@ -1489,6 +1790,7 @@ const ViewRaisedDetails = () => {
                                           event.target.value
                                         )
                                       }
+                                      disabled={isDetailMode}
                                     />
                                     {addressErrors.city && (
                                       <p className={styles.addressFormError}>
@@ -1514,6 +1816,7 @@ const ViewRaisedDetails = () => {
                                           event.target.value
                                         )
                                       }
+                                      disabled={isDetailMode}
                                     />
                                     {addressErrors.state && (
                                       <p className={styles.addressFormError}>
@@ -1542,6 +1845,7 @@ const ViewRaisedDetails = () => {
                                           event.target.value
                                         )
                                       }
+                                      disabled={isDetailMode}
                                     />
                                     {addressErrors.country && (
                                       <p className={styles.addressFormError}>
@@ -1567,6 +1871,7 @@ const ViewRaisedDetails = () => {
                                           event.target.value
                                         )
                                       }
+                                      disabled={isDetailMode}
                                     />
                                     {addressErrors.zipCode && (
                                       <p className={styles.addressFormError}>
@@ -1627,6 +1932,7 @@ const ViewRaisedDetails = () => {
                                 setFieldValue('expiryDate', values.expiryDate);
                                 setFieldTouched('expiryDate', true);
                               }}
+                              disabled={isDetailMode}
                             />
                             <i className={`bi bi-calendar3 ${styles.datePickerIconRight}`}></i>
                           </div>
@@ -1640,24 +1946,26 @@ const ViewRaisedDetails = () => {
                         >
                           Cancel
                         </button>
-                        <button
-                          className={styles.submitButton}
-                          type="submit"
-                          disabled={loading}
-                        >
-                          {!loading ? (
-                            'Submit'
-                          ) : (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm loader-btn"
-                                role="status"
-                                aria-hidden="true"
-                              ></span>
-                              <span className="sr-only"> Loading...</span>
-                            </>
-                          )}
-                        </button>
+                        {!isDetailMode && (
+                          <button
+                            className={styles.submitButton}
+                            type="submit"
+                            disabled={loading}
+                          >
+                            {!loading ? (
+                              'Submit'
+                            ) : (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm loader-btn"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                <span className="sr-only"> Loading...</span>
+                              </>
+                            )}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </form>

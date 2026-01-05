@@ -21,7 +21,7 @@ import { AddressSelector } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import { TransportTypeSelect } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import type { Package } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import type { Address } from 'apps/buyer/components/new-rfq/create-gox-rfq'
-import { GER_ADDRESS, SAVE_ADDRESS, CREATE_GOX_RFQ } from 'apps/buyer/graphql/queries/new-rfq/new-rfq'
+import { GER_ADDRESS, SAVE_ADDRESS, CREATE_GOX_RFQ, GET_TRANSX_RFQ_DETAIL } from 'apps/buyer/graphql/queries/new-rfq/new-rfq'
 import './styles.css'
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader'
 import { IoWarning, IoCalendarOutline } from 'react-icons/io5'
@@ -75,7 +75,10 @@ const CreateGoxPage = () => {
   const [open, setOpen] = useState(false)
   const [expectedPrice, setExpectedPrice] = useState('')
   const searchParams = useSearchParams()
-  const ppdpoid = searchParams.get('ppdPoId');
+  const ppdpoid = searchParams.get('ppdPoId')
+  const rfqId = searchParams.get('rfqId')
+  const mode = searchParams.get('mode')
+  const isDetailMode = Boolean(mode === 'detail' && rfqId)
   // Helper function to reset address form
   const resetAddressForm = (): Omit<Address, 'id'> => ({
     addressLine1: '',
@@ -191,6 +194,22 @@ const CreateGoxPage = () => {
   const [saveAddressMutation] = useMutation(SAVE_ADDRESS)
   const [createGoxRfqMutation, { loading: creatingRfq }] = useMutation(CREATE_GOX_RFQ)
 
+  // Fetch RFQ details when in detail mode
+  const {
+    data: transxRFQDetailData,
+    loading: transxRFQDetailLoading,
+    error: transxRFQDetailError,
+  } = useQuery(GET_TRANSX_RFQ_DETAIL, {
+    variables: {
+      input: {
+        rfqId: rfqId || null,
+        quoteId: null,
+      },
+    },
+    skip: !isDetailMode,
+    fetchPolicy: 'network-only',
+  })
+
   useEffect(() => {
     const userId = Cookies.get('userId') || ''
     const authToken = Cookies.get('token') || ''
@@ -198,12 +217,71 @@ const CreateGoxPage = () => {
     setToken(authToken)
   }, [])
 
+  // Map Transx RFQ data to form values
+  const mapTransxRFQDataToForm = (data: any): Partial<FormValues> => {
+    if (!data?.getTransxRFQDetails?.data) return {}
+
+    const rfqData = data.getTransxRFQDetails.data
+    const formData: Partial<FormValues> = {
+      requirementTitle: rfqData.title || '',
+      requirementDetails: rfqData.additionalNotes || '',
+      expectedPrice: rfqData.exceptedAmount !== undefined && rfqData.exceptedAmount !== null
+        ? String(rfqData.exceptedAmount)
+        : '',
+      transportType: rfqData.transportedBy || '',
+      preferredVendorLocations: rfqData.preferredLocation
+        ? (typeof rfqData.preferredLocation === 'string'
+          ? [rfqData.preferredLocation.trim()].filter(Boolean)
+          : Array.isArray(rfqData.preferredLocation)
+          ? rfqData.preferredLocation
+          : [])
+        : [],
+      expectedPickupDate: rfqData.expectedPickupDate
+        ? (() => {
+            try {
+              const date = new Date(rfqData.expectedPickupDate)
+              return isNaN(date.getTime()) ? null : date
+            } catch {
+              return null
+            }
+          })()
+        : null,
+      expectedDeliveryDate: rfqData.expectedDeliveryDate
+        ? (() => {
+            try {
+              const date = new Date(rfqData.expectedDeliveryDate)
+              return isNaN(date.getTime()) ? null : date
+            } catch {
+              return null
+            }
+          })()
+        : null,
+      rfqExpiryDate: rfqData.expiryDate
+        ? (() => {
+            try {
+              const date = new Date(rfqData.expiryDate)
+              return isNaN(date.getTime()) ? null : date
+            } catch {
+              return null
+            }
+          })()
+        : null,
+    }
+
+    return formData
+  }
+
   // Initialize addresses as empty arrays - will be populated from API
   const [pickupAddresses, setPickupAddresses] = useState<Address[]>([])
   const [deliveryAddresses, setDeliveryAddresses] = useState<Address[]>([])
 
   // Load addresses from API when data is available
   useEffect(() => {
+    // Don't overwrite addresses if we're in detail mode and have detail addresses
+    if (isDetailMode && transxRFQDetailData) {
+      return
+    }
+
     if (addressesData?.getMyAddresses?.items) {
       const apiAddresses: Address[] = addressesData.getMyAddresses.items.map((addr: any) => ({
         id: `buyer-address-${addr.id}`,
@@ -223,7 +301,7 @@ const CreateGoxPage = () => {
       setPickupAddresses([])
       setDeliveryAddresses([])
     }
-  }, [addressesData])
+  }, [addressesData, isDetailMode, transxRFQDetailData])
 
   // Initialize Google Places Autocomplete for pickup address
   useEffect(() => {
@@ -474,6 +552,145 @@ const CreateGoxPage = () => {
     deliveryAddressId: '',
     rfqExpiryDate: null
   }
+
+  // Update form values, packages, addresses, and documents when detail data loads
+  useEffect(() => {
+    if (isDetailMode && transxRFQDetailData?.getTransxRFQDetails?.data) {
+      const rfqData = transxRFQDetailData.getTransxRFQDetails.data
+
+      // Map packages from deliveryData
+      if (rfqData.deliveryData && rfqData.deliveryData.length > 0) {
+        const mappedPackages: Package[] = rfqData.deliveryData.map((delivery: any, index: number) => {
+          const pkg = delivery.PackageDimesions || {}
+          return {
+            id: index + 1,
+            dimensionUnit: pkg.measurementUnit || pkg.dimensionUnit || 'CM',
+            length: pkg.length ? String(pkg.length) : '',
+            width: pkg.width ? String(pkg.width) : '',
+            height: pkg.height ? String(pkg.height) : '',
+            weightUnit: pkg.unit || 'KG',
+            weight: pkg.weight ? String(pkg.weight) : '',
+            numberOfBoxes: pkg.boxCount ? String(pkg.boxCount) : ''
+          }
+        })
+        if (mappedPackages.length > 0) {
+          setPackages(mappedPackages)
+        }
+      } else if (rfqData.PackageDimesions) {
+        // Fallback to PackageDimesions if deliveryData is not available
+        const pkg = rfqData.PackageDimesions
+        setPackages([{
+          id: 1,
+          dimensionUnit: pkg.measurementUnit || pkg.dimensionUnit || 'CM',
+          length: pkg.length ? String(pkg.length) : '',
+          width: pkg.width ? String(pkg.width) : '',
+          height: pkg.height ? String(pkg.height) : '',
+          weightUnit: pkg.unit || 'KG',
+          weight: pkg.weight ? String(pkg.weight) : '',
+          numberOfBoxes: pkg.boxCount ? String(pkg.boxCount) : ''
+        }])
+      }
+
+      // Map documents/attachments
+      if (rfqData.attachments && rfqData.attachments.length > 0) {
+        const mappedDocuments: Document[] = rfqData.attachments.map((att: any) => ({
+          id: att.id || att.name || null,
+          name: att.name || att.desc || null,
+          url: att.url || null,
+          type: att.type || null
+        }))
+        setDocuments(mappedDocuments)
+      }
+
+      // Map addresses
+      const detailAddresses: Address[] = []
+      let pickupAddressId = ''
+      let deliveryAddressId = ''
+
+      if (rfqData.pickupAddress) {
+        const pickupAddr: Address = {
+          id: `detail-pickup-address-${Date.now()}`,
+          addressLine1: rfqData.pickupAddress.addressLine1 || '',
+          addressLine2: rfqData.pickupAddress.addressLine2 || '',
+          city: rfqData.pickupAddress.city || '',
+          state: rfqData.pickupAddress.state || '',
+          country: rfqData.pickupAddress.country || '',
+          zipCode: rfqData.pickupAddress.zipCode || '',
+          title: `${rfqData.pickupAddress.city || ''}, ${rfqData.pickupAddress.state || ''}`.replace(/^,\s*|,\s*$/g, '') || 'Pickup Address',
+        }
+        detailAddresses.push(pickupAddr)
+        pickupAddressId = pickupAddr.id
+      }
+
+      if (rfqData.deliveryAddress) {
+        const deliveryAddr: Address = {
+          id: `detail-delivery-address-${Date.now()}`,
+          addressLine1: rfqData.deliveryAddress.addressLine1 || '',
+          addressLine2: rfqData.deliveryAddress.addressLine2 || '',
+          city: rfqData.deliveryAddress.city || '',
+          state: rfqData.deliveryAddress.state || '',
+          country: rfqData.deliveryAddress.country || '',
+          zipCode: rfqData.deliveryAddress.zipCode || '',
+          title: `${rfqData.deliveryAddress.city || ''}, ${rfqData.deliveryAddress.state || ''}`.replace(/^,\s*|,\s*$/g, '') || 'Delivery Address',
+        }
+        detailAddresses.push(deliveryAddr)
+        deliveryAddressId = deliveryAddr.id
+      }
+
+      // Also check deliveryData for addresses
+      if (rfqData.deliveryData && rfqData.deliveryData.length > 0) {
+        rfqData.deliveryData.forEach((delivery: any, index: number) => {
+          if (delivery.deliveryAddress) {
+            const deliveryAddr: Address = {
+              id: `detail-delivery-data-address-${index}-${Date.now()}`,
+              addressLine1: delivery.deliveryAddress.addressLine1 || '',
+              addressLine2: delivery.deliveryAddress.addressLine2 || '',
+              city: delivery.deliveryAddress.city || '',
+              state: delivery.deliveryAddress.state || '',
+              country: delivery.deliveryAddress.country || '',
+              zipCode: delivery.deliveryAddress.zipCode || '',
+              title: `${delivery.deliveryAddress.city || ''}, ${delivery.deliveryAddress.state || ''}`.replace(/^,\s*|,\s*$/g, '') || 'Delivery Address',
+            }
+            if (!detailAddresses.find(addr => addr.id === deliveryAddr.id)) {
+              detailAddresses.push(deliveryAddr)
+            }
+            if (!deliveryAddressId) {
+              deliveryAddressId = deliveryAddr.id
+            }
+          }
+        })
+      }
+
+      // Set addresses first, then set form values
+      if (detailAddresses.length > 0) {
+        const pickupAddrs = detailAddresses.filter(addr => addr.id.includes('pickup'))
+        const deliveryAddrs = detailAddresses.filter(addr => !addr.id.includes('pickup'))
+        
+        // Set addresses in state using functional update
+        setPickupAddresses(prev => {
+          const existing = prev.filter(addr => !addr.id.startsWith('detail-'))
+          return [...existing, ...pickupAddrs]
+        })
+        setDeliveryAddresses(prev => {
+          const existing = prev.filter(addr => !addr.id.startsWith('detail-'))
+          return [...existing, ...deliveryAddrs]
+        })
+
+        // Store address IDs to set in form after addresses are in state
+        // Use a small delay to ensure state is updated
+        requestAnimationFrame(() => {
+          if (formRef.current) {
+            if (pickupAddressId) {
+              formRef.current.setFieldValue('pickupAddressId', pickupAddressId)
+            }
+            if (deliveryAddressId) {
+              formRef.current.setFieldValue('deliveryAddressId', deliveryAddressId)
+            }
+          }
+        })
+      }
+    }
+  }, [isDetailMode, transxRFQDetailData])
 
   const handlePackageChange = (
     index: number,
@@ -841,13 +1058,96 @@ const CreateGoxPage = () => {
     }
   }
 
+  // Get initial values from API if in detail mode
+  const getInitialValues = (): FormValues => {
+    if (isDetailMode && transxRFQDetailData?.getTransxRFQDetails?.data) {
+      const mappedData = mapTransxRFQDataToForm(transxRFQDetailData)
+      return {
+        ...initialValues,
+        ...mappedData,
+      }
+    }
+    return initialValues
+  }
+
+  // Form ref to update values when API data loads
+  const formRef = useRef<any>(null)
+
+  // Update form values when API data loads
+  useEffect(() => {
+    if (isDetailMode && transxRFQDetailData?.getTransxRFQDetails?.data && formRef.current) {
+      const mappedData = mapTransxRFQDataToForm(transxRFQDetailData)
+      const rfqData = transxRFQDetailData.getTransxRFQDetails.data
+      
+      // Set all form values except addresses and preferred locations (they are set separately)
+      Object.keys(mappedData).forEach((key) => {
+        if (mappedData[key as keyof FormValues] !== undefined && 
+            key !== 'pickupAddressId' && 
+            key !== 'deliveryAddressId' && 
+            key !== 'preferredVendorLocations') {
+          formRef.current?.setFieldValue(
+            key,
+            mappedData[key as keyof FormValues]
+          )
+        }
+      })
+      
+      // Set preferred vendor locations explicitly - handle both string and array formats
+      if (rfqData.preferredLocation) {
+        const locations = typeof rfqData.preferredLocation === 'string'
+          ? [rfqData.preferredLocation.trim()].filter(Boolean)
+          : Array.isArray(rfqData.preferredLocation)
+          ? rfqData.preferredLocation
+          : []
+        if (locations.length > 0) {
+          // Use setTimeout to ensure form is ready
+          setTimeout(() => {
+            if (formRef.current) {
+              formRef.current.setFieldValue('preferredVendorLocations', locations)
+            }
+          }, 100)
+        }
+      } else if (mappedData.preferredVendorLocations && mappedData.preferredVendorLocations.length > 0) {
+        // Fallback to mappedData if preferredLocation is not directly available
+        setTimeout(() => {
+          if (formRef.current) {
+            formRef.current.setFieldValue('preferredVendorLocations', mappedData.preferredVendorLocations)
+          }
+        }, 100)
+      }
+      
+      // Update expected price state
+      if (mappedData.expectedPrice !== undefined) {
+        setExpectedPrice(mappedData.expectedPrice)
+      }
+    }
+  }, [isDetailMode, transxRFQDetailData])
+
+  // Set address form values after addresses are available
+  useEffect(() => {
+    if (isDetailMode && formRef.current && pickupAddresses.length > 0 && deliveryAddresses.length > 0) {
+      // Find detail addresses
+      const detailPickupAddr = pickupAddresses.find(addr => addr.id.startsWith('detail-pickup-'))
+      const detailDeliveryAddr = deliveryAddresses.find(addr => addr.id.startsWith('detail-delivery-') || addr.id.startsWith('detail-delivery-data-'))
+      
+      if (detailPickupAddr && !formRef.current.values.pickupAddressId) {
+        formRef.current.setFieldValue('pickupAddressId', detailPickupAddr.id)
+      }
+      if (detailDeliveryAddr && !formRef.current.values.deliveryAddressId) {
+        formRef.current.setFieldValue('deliveryAddressId', detailDeliveryAddr.id)
+      }
+    }
+  }, [isDetailMode, pickupAddresses, deliveryAddresses])
+
   return (
     <div className='create-gox-page'>
       <div className='create-gox-container'>
         <Formik
-          initialValues={initialValues}
+          innerRef={formRef}
+          initialValues={getInitialValues()}
           validationSchema={validationSchema}
           onSubmit={(values) => handleSubmit(values)}
+          enableReinitialize={isDetailMode}
         >
           {({
             values,
@@ -878,6 +1178,7 @@ const CreateGoxPage = () => {
                       : undefined
                   }
                   required
+                  disabled={isDetailMode}
                 />
               </div>
 
@@ -914,6 +1215,7 @@ const CreateGoxPage = () => {
                                   );
                                   setFieldTouched('requirementDetails', true);
                                 }}
+                                disabled={isDetailMode}
                               />
                             </div>
                           
@@ -923,7 +1225,7 @@ const CreateGoxPage = () => {
                   onFileUpload={(e) => handleUploadDocx(e, values, setFieldValue)}
                   onRemove={handleRemoveDocument}
                   maxFiles={6}
-                  disabled={isLoading}
+                  disabled={isLoading || isDetailMode}
                   styles={styles}
                 />
                 </div>
@@ -965,6 +1267,7 @@ const CreateGoxPage = () => {
                               setFieldTouched('expectedPickupDate', true);
                             }}
                             minDate={new Date()}
+                            disabled={isDetailMode}
                           />
                         </div>
                         <div className={styles.datePickerSeparator}></div>
@@ -1006,6 +1309,7 @@ const CreateGoxPage = () => {
                               setFieldTouched('expectedDeliveryDate', true);
                             }}
                             minDate={values.expectedPickupDate || new Date()}
+                            disabled={isDetailMode}
                           />
                         </div>
                         <div className={styles.datePickerSeparator}></div>
@@ -1046,6 +1350,7 @@ const CreateGoxPage = () => {
                             setFieldValue('expectedPrice', expectedPrice);
                             setFieldTouched('expectedPrice', true);
                           }}
+                          disabled={isDetailMode}
                         />
                       </div>
                     </div>
@@ -1098,6 +1403,7 @@ const CreateGoxPage = () => {
                           onBlur={() => {
                             setFieldTouched('transportType', true);
                           }}
+                          disabled={isDetailMode}
                         >
                           <option value="" disabled>
                             Select*
@@ -1119,9 +1425,9 @@ const CreateGoxPage = () => {
                 <div className='create-gox-card-content'>
                 <PackageDimensionsForm
                   packages={packages}
-                  onChange={handlePackageChange}
-                  onAdd={handleAddPackage}
-                  onRemove={handleRemovePackage}
+                  onChange={isDetailMode ? () => {} : handlePackageChange}
+                  onAdd={isDetailMode ? () => {} : handleAddPackage}
+                  onRemove={isDetailMode ? () => {} : handleRemovePackage}
                   packageErrors={packageErrors}
                 />
                 </div>
@@ -1133,10 +1439,11 @@ const CreateGoxPage = () => {
                 <div className='create-gox-card-content'>
                 <LocationTagsInput
                   // label='Preferred Vendor Location'
-                  locations={values.preferredVendorLocations}
-                  onAdd={(location: string) => handleAddLocation(location, setFieldValue, setFieldTouched, values.preferredVendorLocations)}
-                  onRemove={(index: number) => handleRemoveLocation(index, setFieldValue, setFieldTouched, values.preferredVendorLocations)}
+                  locations={values.preferredVendorLocations || []}
+                  onAdd={isDetailMode ? () => {} : (location: string) => handleAddLocation(location, setFieldValue, setFieldTouched, values.preferredVendorLocations)}
+                  onRemove={isDetailMode ? () => {} : (index: number) => handleRemoveLocation(index, setFieldValue, setFieldTouched, values.preferredVendorLocations)}
                   placeholder='Type a city, state, or country'
+                  disabled={isDetailMode}
                   error={
                     touched.preferredVendorLocations &&
                     errors.preferredVendorLocations
@@ -1156,14 +1463,16 @@ const CreateGoxPage = () => {
                   addresses={pickupAddresses}
                   selectedAddress={values.pickupAddressId}
                   loading={addressesLoading}
-                  showMyAddressButton={true}
+                  showMyAddressButton={!isDetailMode}
                   onMyAddressClick={() => {
-                    setShowPickupAddressForm(true)
+                    if (!isDetailMode) setShowPickupAddressForm(true)
                   }}
                   onSelect={(addressId: string) => {
-                    setFieldValue('pickupAddressId', addressId)
+                    if (!isDetailMode) setFieldValue('pickupAddressId', addressId)
                   }}
-                  onAddNew={() => setShowPickupAddressForm(true)}
+                  onAddNew={() => {
+                    if (!isDetailMode) setShowPickupAddressForm(true)
+                  }}
                   error={
                     touched.pickupAddressId && errors.pickupAddressId
                       ? errors.pickupAddressId
@@ -1326,15 +1635,17 @@ const CreateGoxPage = () => {
                   loading={addressesLoading}
                   showMyAddressButton={false}
                   onMyAddressClick={() => {
-                    setShowDeliveryAddressForm(true)
+                    if (!isDetailMode) setShowDeliveryAddressForm(true)
                   }}
-                  onSelect={(addressId: string) =>
-                    setFieldValue('deliveryAddressId', addressId)
-                  }
-                  onAddNew={() => setShowDeliveryAddressForm(true)}
-                  onRemoveAddress={(addressId: string) =>
-                    handleRemoveAddress(addressId, 'delivery')
-                  }
+                  onSelect={(addressId: string) => {
+                    if (!isDetailMode) setFieldValue('deliveryAddressId', addressId)
+                  }}
+                  onAddNew={() => {
+                    if (!isDetailMode) setShowDeliveryAddressForm(true)
+                  }}
+                  onRemoveAddress={(addressId: string) => {
+                    if (!isDetailMode) handleRemoveAddress(addressId, 'delivery')
+                  }}
                   error={
                     touched.deliveryAddressId && errors.deliveryAddressId
                       ? errors.deliveryAddressId
@@ -1491,7 +1802,9 @@ const CreateGoxPage = () => {
                   <div className='create-gox-rfq-expiry-wrapper'>
                     <DatePickerField
                       selected={values.rfqExpiryDate}
-                      onChange={(date: Date | null) => setFieldValue('rfqExpiryDate', date)}
+                      onChange={(date: Date | null) => {
+                        if (!isDetailMode) setFieldValue('rfqExpiryDate', date)
+                      }}
                       placeholder='RFQ Expiry Date'
                       minDate={new Date()}
                       error={
@@ -1500,6 +1813,7 @@ const CreateGoxPage = () => {
                           : undefined
                       }
                       required
+                      disabled={isDetailMode}
                     />
                   </div>
                   <div className='create-gox-form-buttons'>
@@ -1510,13 +1824,15 @@ const CreateGoxPage = () => {
                     >
                       Cancel
                     </button>
-                    <button
-                      type='submit'
-                      className='create-gox-submit-button'
-                      disabled={creatingRfq}
-                    >
-                      {creatingRfq ? 'Submitting...' : 'Submit'}
-                    </button>
+                    {!isDetailMode && (
+                      <button
+                        type='submit'
+                        className='create-gox-submit-button'
+                        disabled={creatingRfq}
+                      >
+                        {creatingRfq ? 'Submitting...' : 'Submit'}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

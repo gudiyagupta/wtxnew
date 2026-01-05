@@ -2,8 +2,7 @@
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import { usePathname } from 'next/navigation';
-import SearchBar from 'apps/buyer/components/searchbar/SearchBar';
-import { Bot, X } from 'lucide-react';
+
 import { useEffect, useState } from 'react';
 import '../../components/chatbot-button/chatbotbutton.css';
 // import PublicHeader from '../../components/public-header/public-header';

@@ -10,6 +10,7 @@ interface LocationTagsInputProps {
   label?: string
   error?: string
   placeholder?: string
+  disabled?: boolean
 }
 
 const LocationTagsInput: React.FC<LocationTagsInputProps> = ({
@@ -19,7 +20,8 @@ const LocationTagsInput: React.FC<LocationTagsInputProps> = ({
   onSearch,
   label,
   error,
-  placeholder = 'Type a city, state, or country'
+  placeholder = 'Type a city, state, or country',
+  disabled = false
 }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const locationInputRef = useRef<HTMLInputElement>(null)
@@ -146,6 +148,7 @@ const LocationTagsInput: React.FC<LocationTagsInputProps> = ({
           onChange={handleSearchChange}
           onKeyDown={handleKeyDown}
           style={{ paddingLeft: '38px' }}
+          disabled={disabled}
         />
       </div>
       {locations.length > 0 && (

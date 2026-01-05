@@ -20,6 +20,7 @@ import { handleRequestKyc } from 'apps/buyer/utils/functions';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 import { DynamicInput, DynamicSelect } from '@wtx/shared/ui';
 import '../components/auth-layout.css';
+import MockDashboard from '../components/MockDashboard';
 interface CountryState {
   name: string;
   states: { name: string }[];
@@ -412,187 +413,170 @@ export default function RegisterControl() {
     );
   };
 
+  useEffect(() => {
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
+        document.getElementById('addressLine1') as HTMLInputElement
+      );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        const place = autocomplete.getPlace();
+        const address: any = place.address_components;
+        const newAdd: any = [];
+        const newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
+
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+        } catch (error) {
+          console.log('error');
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor':
+            case 'neighborhood':
+            case 'premise':
+            case 'room':
+            case 'route':
+            case 'street_number':
+            case 'subpremise':
+              newAdd.push(item?.long_name);
+              break;
+            case 'intersection':
+            case 'landmark':
+            case 'sublocality':
+            case 'sublocality_level_1':
+            case 'sublocality_level_2':
+            case 'sublocality_level_3':
+            case 'sublocality_level_4':
+            case 'sublocality_level_5':
+              newAdd1.push(item?.long_name);
+              break;
+            case 'country': {
+              country = item?.long_name;
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              break;
+            }
+            case 'locality': {
+              break;
+            }
+            case 'postal_code': {
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        const selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+      });
+    }, 1000);
+  }, []);
+
   return (
     <>
-      <div className="onboarding-wrapper py-5 py-md-6">
-        {fcmCalled && <FcmTokenComp />}
-        <div className="container">
-          <div className="row justify-content-center">
-            <div className="col-12 col-lg-12 col-xl-12">
-              <div className="onboarding-card shadow-sm">
-                <div className="onboarding-card-header text-center mb-4">
-                  <h2 className="onboarding-title mb-2">Buyer Onboarding</h2>
+      {!fcmCalled && <FcmTokenComp />}
+      <MockDashboard />
+        <div style={{
+          position:"fixed",
+          inset:0,
+          backgroundColor:"#0005",
+          display:"flex",
+          alignItems:"center",
+          justifyContent:"center"
+        }}>
+          <div className="onboarding-modal-card" style={{height:"80%", maxHeight:"800px", overflowX:"hidden", overflowY:"auto", width:"90%", scrollbarWidth:"none"}}>
+            <div className="onboarding-modal-header">
+              <h4 className="onboarding-title mb-2">Buyer Onboarding</h4>
+            </div>
+          
+            <Formik
+              initialValues={initialValues}
+              enableReinitialize
+              validationSchema={validationSchema}
+              onSubmit={(values) => {
+                submitForm(values);
+              }}
+            >
+              {({
+                values,
+                errors,
+                touched,
+                handleChange,
+                handleBlur,
+                handleSubmit,
+                setFieldValue,
+                /* and other goodies */
+              }) => {
+                return (
+                  <form className="onboarding-form d-flex flex-column gap-4" onSubmit={handleSubmit}>
+                    <section>
               
-                </div>
-          <Formik
-            initialValues={initialValues}
-            enableReinitialize
-            validationSchema={validationSchema}
-            onSubmit={(values) => {
-              submitForm(values);
-            }}
-          >
-            {({
-              values,
-              errors,
-              touched,
-              handleChange,
-              handleBlur,
-              handleSubmit,
-              setFieldValue,
-              /* and other goodies */
-            }) => {
-                  useEffect(() => {
-                    setTimeout(() => {
-                      const autocomplete: any = new google.maps.places.Autocomplete(
-                        document.getElementById('addressLine1') as HTMLInputElement
-                      );
-                      let state: any;
-                      let country: any;
-                      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
-                        const place = autocomplete.getPlace();
-                        const address: any = place.address_components;
-                        const newAdd: any = [];
-                        const newAdd1: any = [];
-                        let temp: any;
-                        const requestOptions = {
-                          method: 'GET',
-                          redirect: 'follow' as RequestRedirect,
-                        };
+                      <div className="field-stack onboarding-modal-field-stack">
+                        <DynamicInput
+                          name="name"
+                          label="Business Name"
+                          isRequired
+                          fullWidth
+                          inputClassName="auth-form-input"
+                          field={{ name: 'name', value: values.name, onChange: handleChange, onBlur: handleBlur }}
+                          form={{ touched, errors } as any}
+                        />
+                      </div>
+                      <div className="field-stack onboarding-modal-field-stack mt-2">
+                        <DynamicInput
+                          name="description"
+                          label="Business Description"
+                          fullWidth
+                          inputClassName="auth-form-input"
+                          tooltip="Describe your buying needs and role (e.g., retailer sourcing foods, distributor of beverages, manufacturer buying raw materials)."
+                          field={{ name: 'description', value: values.description, onChange: handleChange, onBlur: handleBlur }}
+                          form={{ touched, errors } as any}
+                        />
+                      </div>
+                    </section>
 
-                        try {
-                          const response = await fetch(
-                            'https://countriesnow.space/api/v0.1/countries/states',
-                            requestOptions
-                          );
-                          const result = await response.json();
-                          temp = result?.data;
-                        } catch (error) {
-                          console.log('error');
-                        }
-                        for (const item of place.address_components) {
-                          switch (item.types[0]) {
-                            case 'floor':
-                            case 'neighborhood':
-                            case 'premise':
-                            case 'room':
-                            case 'route':
-                            case 'street_number':
-                            case 'subpremise':
-                              newAdd.push(item?.long_name);
-                              break;
-                            case 'intersection':
-                            case 'landmark':
-                            case 'sublocality':
-                            case 'sublocality_level_1':
-                            case 'sublocality_level_2':
-                            case 'sublocality_level_3':
-                            case 'sublocality_level_4':
-                            case 'sublocality_level_5':
-                              newAdd1.push(item?.long_name);
-                              break;
-                            case 'country': {
-                              country = item?.long_name;
-                              setFieldValue('address.country', item.long_name);
-                              setFieldValue(
-                                'address.addressLine1',
-                                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
-                              );
-                              setFieldValue('address.addressLine2', newAdd1.join(' '));
-                              break;
-                            }
-                            case 'administrative_area_level_1': {
-                              state = item?.long_name;
-                              setFieldValue('address.state', item.long_name);
-                              break;
-                            }
-                            case 'locality': {
-                              setFieldValue('address.city', item.long_name);
-                              break;
-                            }
-                            case 'postal_code': {
-                              setFieldValue('address.zipCode', item.long_name);
-                              break;
-                            }
-                            default:
-                              break;
-                          }
-                        }
-                        const selectedCountryData: any = await temp.find(
-                          (item: any) => item?.name === country
-                        );
-                        setStates(selectedCountryData?.states || []);
-                        getCities(state, country);
-                      });
-                    }, 1000);
-                  }, []);
-              return (
-                <form className="onboarding-form d-flex flex-column gap-4" onSubmit={handleSubmit}>
-                  <section className="onboarding-section">
-            
-                    <div className="field-stack">
-                      <DynamicInput
-                        name="name"
-                        label="Business Name"
-                        isRequired
-                        fullWidth
-                        inputClassName="auth-form-input"
-                        field={{ name: 'name', value: values.name, onChange: handleChange, onBlur: handleBlur }}
-                        form={{ touched, errors } as any}
-                      />
-                    </div>
-                    <div className="field-stack mt-2">
-                      <DynamicInput
-                        name="description"
-                        label="Business Description"
-                        fullWidth
-                        inputClassName="auth-form-input"
-                        tooltip="Describe your buying needs and role (e.g., retailer sourcing foods, distributor of beverages, manufacturer buying raw materials)."
-                        field={{ name: 'description', value: values.description, onChange: handleChange, onBlur: handleBlur }}
-                        form={{ touched, errors } as any}
-                      />
-                    </div>
-                  </section>
+                    <section>
+                        {/* <h3 className="section-title mb-1">Business Address</h3> */}
+                        <p className="section-description mb-0">
+                          Let&apos;s get your basic business details in place.
+                        </p>
+                      <div style={{display:"grid", gap:"10px"}}>
+                        <DynamicInput
+                          name="address.addressLine1"
+                          id="addressLine1"
+                          label="Address Line"
+                          isRequired
+                          fullWidth
+                          inputClassName="auth-form-input"
+                          field={{ name: 'address.addressLine1', value: values?.address?.addressLine1, onChange: handleChange, onBlur: handleBlur }}
+                          form={{ touched, errors } as any}
+                        />
 
-                  <section className="onboarding-section">
-                    <div className="section-heading mb-3">
-                      {/* <h3 className="section-title mb-1">Business Address</h3> */}
-                      <p className="section-description mb-0">
-                        Let&apos;s get your basic business details in place.
-                      </p>
-                    </div>
-                    <div className="field-stack">
-                      <DynamicInput
-                        name="address.addressLine1"
-                        id="addressLine1"
-                        label="Address Line"
-                        isRequired
-                        fullWidth
-                        inputClassName="auth-form-input"
-                        field={{ name: 'address.addressLine1', value: values?.address?.addressLine1, onChange: handleChange, onBlur: handleBlur }}
-                        form={{ touched, errors } as any}
-                      />
-                    </div>
-                    <div className="field-stack mt-2">
-                      <DynamicInput
-                        name="address.addressLine2"
-                        id="addressLine2"
-                        label="Address Line 2"
-                        fullWidth
-                        inputClassName="auth-form-input"
-                        field={{ name: 'address.addressLine2', value: values?.address?.addressLine2, onChange: handleChange, onBlur: handleBlur }}
-                        form={{ touched, errors } as any}
-                      />
-                    </div>
-                    <div className="row g-3 mt-2">
-                      <div className="col-12 col-md-6 field-stack">
                         <DynamicSelect
                           name="address.country"
                           id="country"
                           label="Country"
+                          placeholder="Country"
                           isRequired
                           fullWidth
-                          // selectClassName="auth-form-input"
+                          selectClassName="auth-form-input onboarding-select"
                           options={countriesAndStates?.map((item: any) => ({ label: item?.name, value: item?.name })) || []}
                           field={{ 
                             name: 'address.country', 
@@ -605,15 +589,14 @@ export default function RegisterControl() {
                           }}
                           form={{ touched, errors } as any}
                         />
-                      </div>
-                      <div className="col-12 col-md-6 field-stack">
                         <DynamicSelect
                           name="address.state"
                           id="state"
                           label="Province/State"
+                          placeholder="Province/State"
                           isRequired
                           fullWidth
-                          // selectClassName="auth-form-input"
+                          selectClassName="auth-form-input onboarding-select"
                           options={
                             countriesAndStates
                               ?.find((item1: any) => item1.name === values.address?.country)
@@ -630,23 +613,19 @@ export default function RegisterControl() {
                           }}
                           form={{ touched, errors } as any}
                         />
-                      </div>
-                    </div>
-                    <div className="row g-3 mt-2">
-                      <div className="col-12 col-md-6 field-stack">
                         <DynamicSelect
                           name="address.city"
                           id="city"
                           label="City"
+                          placeholder="City"
                           isRequired
                           fullWidth
-                          // selectClassName="auth-form-input"
+                          selectClassName="auth-form-input onboarding-select"
                           options={cities?.map((item: any) => ({ label: item, value: item })) || []}
                           field={{ name: 'address.city', value: values?.address?.city, onChange: handleChange, onBlur: handleBlur }}
                           form={{ touched, errors } as any}
                         />
-                      </div>
-                      <div className="col-12 col-md-6 field-stack">
+
                         <DynamicInput
                           name="address.zipCode"
                           id="zipCode"
@@ -658,150 +637,127 @@ export default function RegisterControl() {
                           form={{ touched, errors } as any}
                         />
                       </div>
-                    </div>
-                  </section>
 
-                  <section className="onboarding-section">
-                    <div className="section-heading mb-3">
-                     
-                      <p className="section-description mb-0">
-                      Let's get your additional business details.
-                      </p>
-                    </div>
-                    <div className="field-stack">
-                      <DynamicSelect
-                        name="business_type"
-                        id="business_type"
-                        label="User Type"
-                        isRequired
-                        fullWidth
-                        // selectClassName="auth-form-input"
-                        options={[
-                          { label: 'Other', value: 'Other' },
-                          { label: 'Farmer', value: 'Farmer' },
-                          { label: 'Producer', value: 'Producer' },
-                          { label: 'Distributor', value: 'Distributor' },
-                          { label: 'Reseller', value: 'Reseller' },
-                          { label: 'Retailer', value: 'Retailer' },
-                          { label: 'Trading Company', value: 'Company' },
-                          { label: 'Manufacturer', value: 'Manufacturer' },
-                          { label: 'Individual', value: 'Individual' },
-                        ]}
-                        field={{ name: 'business_type', value: values.business_type, onChange: handleChange, onBlur: handleBlur }}
-                        form={{ touched, errors } as any}
-                      />
-                    </div>
+                    </section>
 
-                    <div className="field-stack mt-2">
-                      <label className="onboarding-label">Categories of interest</label>
-                      <div className="chip-container">
-                        {categories?.map((category: any, index: any) => (
-                          <button
-                            key={index}
-                            type="button"
-                            className={`auth-chip ${selectedCategories.includes(category?.id) ? 'auth-chip-selected' : ''} `}
-                            onClick={() => {
-                              !loading && handleSelectCategories(category?.id, setFieldValue);
-                            }}
-                          >
-                            {category?.name}
-                          </button>
-                        ))}
+                    <section>
+                      
+                      <p className="section-description mt-2px">
+                        Let&apos;s get your additional business details.
+                        </p>
+                      <div className="field-stack">
+                          <DynamicSelect
+                            name="business_type"
+                            id="business_type"
+                            label="User Type"
+                            isRequired
+                            fullWidth
+                          placeholder="User Type"
+                          selectClassName="auth-form-input onboarding-select"
+                          options={[
+                            { label: 'Other', value: 'Other' },
+                            { label: 'Farmer', value: 'Farmer' },
+                            { label: 'Producer', value: 'Producer' },
+                            { label: 'Distributor', value: 'Distributor' },
+                            { label: 'Reseller', value: 'Reseller' },
+                            { label: 'Retailer', value: 'Retailer' },
+                            { label: 'Trading Company', value: 'Company' },
+                            { label: 'Manufacturer', value: 'Manufacturer' },
+                            { label: 'Individual', value: 'Individual' },
+                          ]}
+                          field={{ name: 'business_type', value: values.business_type, onChange: handleChange, onBlur: handleBlur }}
+                          form={{ touched, errors } as any}
+                        />
                       </div>
-                      {errors.categories &&
-                        touched.categories &&
-                        errors.categories && (
-                          <p className="validation-text">{errors?.categories}</p>
+
+                      <div className="field-stack mt-2">
+                        <label className="onboarding-label">Categories of Interest</label>
+                        <div className="chip-container">
+                          {categories?.map((category: any, index: any) => (
+                            <button
+                              key={index}
+                              type="button"
+                              className={`auth-chip ${selectedCategories.includes(category?.id) ? 'auth-chip-selected' : ''} `}
+                              onClick={() => {
+                                !loading && handleSelectCategories(category?.id, setFieldValue);
+                              }}
+                            >
+                              {category?.name}
+                            </button>
+                          ))}
+                        </div>
+                        {errors.categories &&
+                          touched.categories &&
+                          errors.categories && (
+                            <p className="validation-text">{errors?.categories}</p>
+                          )}
+                      </div>
+
+                      <div className="field-stack mt-2">
+                        <label className="onboarding-label">
+                          Main Market<span className="required-indicator">*</span>
+                        </label>
+                        <div className="chip-container">
+                          {markets?.map((market: any, index: any) => (
+                            <button
+                              key={index}
+                              type="button"
+                              className={`auth-chip ${selectedMarkets.includes(market) ? 'auth-chip-selected' : ''}`}
+                              onClick={() => {
+                                !loading && handleSelectMarkets(market, setFieldValue);
+                              }}
+                            >
+                              {market}
+                            </button>
+                          ))}
+                        </div>
+                        {errors.markets && touched.markets && errors.markets && (
+                          <p className="validation-text">{errors?.markets}</p>
                         )}
-                    </div>
-
-                    <div className="field-stack mt-2">
-                      <label className="onboarding-label">
-                        Main market<span className="required-indicator">*</span>
-                      </label>
-                      <div className="chip-container">
-                        {markets?.map((market: any, index: any) => (
-                          <button
-                            key={index}
-                            type="button"
-                            className={`auth-chip ${selectedMarkets.includes(market) ? 'auth-chip-selected' : ''}`}
-                            onClick={() => {
-                              !loading && handleSelectMarkets(market, setFieldValue);
-                            }}
-                          >
-                            {market}
-                          </button>
-                        ))}
                       </div>
-                      {errors.markets && touched.markets && errors.markets && (
-                        <p className="validation-text">{errors?.markets}</p>
-                      )}
-                    </div>
-                  </section>
+                    </section>
 
-                  <div className="action-row d-flex flex-column flex-sm-row gap-3 mt-2">
-                    <button
-                      type="button"
-                      disabled={loading || isFormFilled(values)}
-                      className="auth-btn-secondary flex-fill"
-                      onClick={() => {
-                        setFCMCalled(true);
-                        Cookies.set('onboardedStatus', "true", {
-                          expires: 1,
-                          secure: true,
-                        });
-                        window.location.href = '/app/dashboard';
-                      }}
-                    >
-                      Skip
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="auth-btn-primary flex-fill"
-                    >
-                      {!loading ? (
-                        'Complete'
-                      ) : (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm loader-btn"
-                            role="status"
-                            aria-hidden="true"
-                          ></span>
-                          <span className="sr-only"> Loading...</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              );
-            }}
-          </Formik>
-              </div>
-            </div>
+                    <div className="action-row d-flex flex-column flex-sm-row gap-3 mt-2">
+                      <button
+                        type="button"
+                        disabled={loading || isFormFilled(values)}
+                        className="auth-btn-secondary flex-fill"
+                        onClick={() => {
+                          setFCMCalled(true);
+                          Cookies.set('onboardedStatus', "true", {
+                            expires: 1,
+                            secure: true,
+                          });
+                          window.location.href = '/app/dashboard';
+                        }}
+                      >
+                        Skip
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className="auth-btn-primary flex-fill"
+                      >
+                        {!loading ? (
+                          'Complete'
+                        ) : (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm loader-btn"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
+                            <span className="sr-only"> Loading...</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </form>
+                );
+              }}
+            </Formik>
           </div>
         </div>
-      </div>
-      {/* <KycStartModal
-        open={showKycModal}
-        loading={kycLoading}
-        businessType={selectedBusinessType}
-        onClose={() => {
-          setShowKycModal(false);
-          router.push('/app/dashboard');
-        }}
-        onStart={async () => {
-          try {
-            setKycLoading(true);
-            await handleRequestKyc(RequestKYC);
-            setShowKycModal(false);
-            router.push('/app/dashboard');
-          } finally {
-            setKycLoading(false);
-          }
-        }}
-      /> */}
       <Toaster />
     </>
   );
