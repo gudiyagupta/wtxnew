@@ -1581,6 +1581,15 @@ export const GET_PROFILE_INFO = gql`
         zendeskUserId
         payxAccountId
         refreshAccessToken
+        payxAccounts {
+        payxAccount
+        token
+        tokenExpiredIn
+        refreshAccessToken
+        refreshTokenExpiresIn
+        isPayxAccountLink
+        email
+      }
         isAccountAdded
         isSocialSignedUp
         kyc {

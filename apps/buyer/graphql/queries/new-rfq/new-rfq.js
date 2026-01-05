@@ -1879,3 +1879,19 @@ mutation AddOrderReview($input: OrderReviewInput!) {
   }
 }
 `
+export const LINK_PAYX=gql`
+mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
+  verifyAndLinkPayxAccount(input: $input) {
+    success
+    message
+  }
+}
+`
+export const UNLINK_PAYX=gql`
+mutation UnlinkPayxAccount($input: unlinkPayxAccountInput!) {
+  unlinkPayxAccount(input: $input) {
+    success
+    message
+  }
+}
+`
