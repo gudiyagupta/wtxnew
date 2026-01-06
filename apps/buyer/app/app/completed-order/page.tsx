@@ -11,7 +11,7 @@ import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
 import styles from '../active-order/active-order.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { ActiveOrderCard } from '@wtx/shared/ui';
+import { NewActiveOrderCard } from '@wtx/shared/ui';
 
 type StatusFilter = 'all' | string;
 
@@ -58,14 +58,25 @@ interface OrderItem {
   id: string;
   title?: string;
   productName?: string;
+  additionalNotes?: string;
   item?: {
     name?: string;
+    image?: string;
+    HSNCode?: string;
+    categoryName?: string;
+    subCategoryName?: string;
+    price?: number;
   };
   orderStatus: string;
   createdAt: string;
   updatedAt?: string;
   total: number;
+  subTotal?: number;
   poType?: string;
+  pickupDate?: string;
+  currency?: string;
+  categoryName?: string;
+  subcategoryName?: string;
   transxOrderDetail?: any[];
   transxOrderDetails?: Array<{
     id?: string;
@@ -103,12 +114,18 @@ interface OrderItem {
   }>;
   seller?: {
     businessName?: string;
+    isVerified?: boolean;
   };
   ppd?: {
     businessName?: string;
+    isVerified?: boolean;
   };
   transx?: {
     businessName?: string;
+    isVerified?: boolean;
+  };
+  buyer?: {
+    fullName?: string;
   };
   subOrders?: any[];
 }
@@ -403,8 +420,8 @@ const ActiveOrderPage = () => {
                 const isLoadingSubs = false;
 
                 return (
-                  <ActiveOrderCard
-                      key={order.id}
+                  <NewActiveOrderCard
+                    key={order.id}
                     order={order}
                     isExpanded={isExpanded}
                     subOrders={subOrders}
@@ -412,26 +429,7 @@ const ActiveOrderPage = () => {
                     onToggleSubOrders={() => toggleSubOrders(order)}
                     onViewOrder={handleViewOrder}
                     onMenuClick={() => {}}
-
-                  // key={order.id}
-                  // order={order}
-                  // isExpanded={isExpanded}
-                  // subOrders={subOrders}
-                  // isLoadingSubs={isLoadingSubs}
-                  // onToggleSubOrders={() => toggleSubOrders(order)}
-                  // onViewOrder={handleViewOrder}
-                  // onMenuClick={() => {}}
-                />
-                  // <OrderCard
-                  //   key={order.id}
-                  //   order={order}
-                  //   isExpanded={isExpanded}
-                  //   subOrders={subOrders}
-                  //   isLoadingSubs={isLoadingSubs}
-                  //   onToggleSubOrders={() => toggleSubOrders(order)}
-                  //   onViewOrder={handleViewOrder}
-                  //   onMenuClick={() => {}}
-                  // />
+                  />
                 );
               })}
             </div>

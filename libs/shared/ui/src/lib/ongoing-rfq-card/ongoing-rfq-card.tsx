@@ -87,6 +87,8 @@ export interface OngoingRfqCardProps {
   onMessageClick?: (rfqId: string) => void;
   onMenuClick?: (rfqId: string, event: React.MouseEvent) => void;
   className?: string;
+  hideBadges?: boolean;
+  prefix?: string;
 }
 
 export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
@@ -96,6 +98,8 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   onMessageClick,
   onMenuClick,
   className = '',
+  hideBadges = false,
+  prefix = 'RFQ',
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
   const rfqId = rfq.id
@@ -194,7 +198,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
             <p className={styles.rfqTimeAgo}>{dateTime}</p>
           )}
           <h2 className={styles.rfqTitle}>
-            RFQ{rfqId} - {rfq.title}
+            {prefix}{rfqId} - {rfq.title}
           </h2>
           <p className={styles.rfqSubtitle}>
             Posted by {rfq.buyer}
@@ -234,23 +238,25 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
 
       <p className={styles.rfqDescription}>{rfq.description}</p>
 
-      <div className={styles.rfqCardFooter}>
-        <div className={styles.rfqMeta}>
-          <span
-            className={`${styles.badge} ${
-              rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
-            }`}
-          >
-            {statusLabel}
-          </span>
-          <span className={`${styles.badge} ${styles.badgeViewed}`}>
-            {rfq.metrics.views} Viewed
-          </span>
-          {rfq?.preferredLocation && (
-            <span className={styles.badge}>{rfq.preferredLocation}</span>
-          )}
+      {!hideBadges && (
+        <div className={styles.rfqCardFooter}>
+          <div className={styles.rfqMeta}>
+            <span
+              className={`${styles.badge} ${
+                rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
+              }`}
+            >
+              {statusLabel}
+            </span>
+            <span className={`${styles.badge} ${styles.badgeViewed}`}>
+              {rfq.metrics.views} Viewed
+            </span>
+            {rfq?.preferredLocation && (
+              <span className={styles.badge}>{rfq.preferredLocation}</span>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className={styles.rfqDetailsSection}>
         <div className={styles.rfqDetailsGrid}>
