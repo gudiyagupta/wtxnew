@@ -4,14 +4,27 @@ import React from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { FaMinus, FaPlus } from 'react-icons/fa6';
 
+type CounterProps = {
+  count: number | string;
+  setCount: (value: number | string) => void;
+  minQuantity?: number;
+  unitType?: string;
+  disabled?: boolean;
+  hideUnitLabel?: boolean;
+  formatValue?: (value: number | string) => string;
+};
+
 const Counter = ({
   count,
   setCount,
   minQuantity = 0,
   unitType = 'Ton',
   disabled = false,
-}: any) => {
-    
+  hideUnitLabel = false,
+  formatValue,
+}: CounterProps) => {
+  const displayValue = formatValue ? formatValue(count) : count;
+
   const handleIncrement = () => {
     if (disabled) return;
     const newCount = (Number(count) || 0) + 1;
@@ -55,15 +68,16 @@ const Counter = ({
         {/* Center: Input and Unit Label Grouped */}
         <div className="input-wrapper">
           <input
-            type="number"
-            value={count}
+            type="text"
+            inputMode="numeric"
+            value={displayValue}
             onChange={handleInputChange}
             onBlur={handleBlur}
             className="counter-input"
             // Dynamic width ensures the number and text stay centered together
-            style={{ width: `${String(count).length || 1}ch` }}
+            style={{ width: `${String(displayValue ?? '').length || 1}ch` }}
           />
-          <span className="unit-label">{unitType}</span>
+          {!hideUnitLabel && <span className="unit-label">{unitType}</span>}
         </div>
 
         {/* Right Side: Plus Button */}
