@@ -22,7 +22,6 @@
   color: #0f172a;
   pointer-events: none;
   z-index: 0;
-  filter: blur(1px);
 }
 
 .mockSidebar {
@@ -137,10 +136,14 @@
 }
 
 .content {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0005;
   z-index: 1;
   width: 100%;
-  max-width: 583px;
 }
 
 .card {
@@ -251,7 +254,6 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
   overflow: hidden;
   padding-right: 0.25rem;
 }

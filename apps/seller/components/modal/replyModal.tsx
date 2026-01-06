@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useMutation } from '@apollo/client';
 // custom
 import CloseIcon from '../../assets/Close.png';
+import CloudUploadIcon from '../../../buyer/assets/cloudUploadIcon.png';
 import ButtonSpinner from '../spinner/ButtonSpinner';
 import { replyModalvalidationSchema } from 'apps/seller/validations/replyModalValidation';
 // api
@@ -103,47 +104,61 @@ const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onS
   };
 
   return (
-    <div>
-      <div className="modal show d-block" id="exampleModalCenter" role="dialog">
-        <div className="modal-dialog modal-dialog-centered" role="document">
-          <div className="modal-content position-relative">
-            <div className="position-absolute top-0 end-0 p-2">
-              <img
-                src={CloseIcon.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={onClose}
-              />
-            </div>
-            <div className="modal-header border-0 d-flex justify-content-center p-0">
-              <h5 className="modal-header border-0">Reply</h5>
-            </div>
-            <div className="modal-body px-4">
-              <Formik
-                initialValues={initialValues}
-                validationSchema={replyModalvalidationSchema}
-                onSubmit={handleSubmit}
-              >
-                {({ values, errors, touched, setFieldValue }) => (
-                  <Form>
-                    <div className="mb-3">
-                      <label htmlFor="replyContent" className="form-label-custom">
-                        Description <span className="text-danger">*</span>
-                      </label>
-                      <Field
-                        as="textarea"
-                        name="replyContent"
-                        className="form-control"
-                        rows={5}
-                      />
-                      {errors.replyContent && touched.replyContent && (
-                        <p className="text-danger">{errors.replyContent}</p>
-                      )}
-                    </div>
-                    
-                    <label className="form-label-custom">
+    <div className="modal show d-block" id="exampleModalCenter" role="dialog"
+      style={{
+        display:"flex",
+        alignItems:"center", justifyContent:"center"
+      }}
+    >
+      <div style={{width:"100%", height:"100%", display:"flex", alignItems:"center", justifyContent:"center"}}>
+        <div className="position-relative"
+          style={{borderRadius: '20px', width: '520px', height: "482px", padding:"50px", paddingTop:"20px", backgroundColor:"white", zIndex:9999, margin:"auto"}}
+        >
+          <div className="position-absolute top-0 end-0 p-2">
+            <img
+              src={CloseIcon.src}
+              alt="close"
+              className="cursor-pointer"
+              onClick={onClose}
+            />
+          </div>
+          <div className="modal-header border-0 d-flex justify-content-center p-0">
+            <h5 className="modal-header border-0" style={{paddingBottom:"10px"}}>Reply</h5>
+          </div>
+          <div className="modal-body" style={{padding:"0px"}}>
+            <Formik
+              initialValues={initialValues}
+              validationSchema={replyModalvalidationSchema}
+              onSubmit={handleSubmit}
+            >
+              {({ values, errors, touched, setFieldValue }) => (
+                <Form style={{display: "flex", flexDirection: "column", gap: "15px"}}>
+                  <div>
+                    <Field
+                      as="textarea"
+                      name="replyContent"
+                      className="form-control"
+                      rows={3}
+                      placeholder="Description"
+                      style={{borderRadius:"20px"}}
+                    />
+                    {errors.replyContent && touched.replyContent && (
+                      <p className="text-danger" style={{marginBottom:"0px"}}>{errors.replyContent}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <p className="form-label-custom">
                         Attach Supporting File (Optional)
                         <p className="text-danger p-0 m-0">(Allowed formats: .jpg, .png, .pdf, .doc, .docx).Max size: 10 MB per file, maximum 5 files.</p>
+                    </p>
+                    <label htmlFor="fileInputFieldreplyModal"
+                      style={{backgroundColor:"#E6E6E8", padding:"20px", borderRadius:"10px", cursor:"pointer", display:"inline-block", width:"100%", marginTop:"10px" }}
+                    >
+                      <div style={{padding:"10px", width:"fit-content", display:"flex", alignItems:"center", gap:"10px", backgroundColor:"white", borderRadius:"10px", marginLeft:"auto",marginRight:"auto"}}>
+                        <img src={CloudUploadIcon.src} alt="upload" width={20} height={18} />
+                        Add Document
+                      </div>
                     </label>
                     <input
                       type="file"
@@ -151,47 +166,53 @@ const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onS
                       onChange={(e) => handleUploadDocx(e, values, setFieldValue)}
                       accept=".jpg,.png,.pdf,.doc,.docx"
                       multiple
-                    />
+                      hidden
+                      id="fileInputFieldreplyModal"
+                    /> 
+                  </div>
 
-                    <div className="mt-2">
-                      {values.attachments.map((file: Attachment, index: number) => (
-                        <div
-                          key={index}
-                          className="d-flex align-items-center justify-content-between border rounded px-2 py-1 mt-1"
-                        >
-                          <span className="text-truncate" style={{ maxWidth: '75%' }}>
-                            {file.name}
-                          </span>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => {
-                              const filtered = values.attachments.filter((_: any, i: number) => i !== index);
-                              setFieldValue('attachments', filtered);
-                            }}
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="w-100">
-                      <button
-                        type="submit"
-                        className="btn-custom mb-8 mt-6 w-100"
-                        disabled={isLoading || !values.replyContent}
+                  <div>
+                    {values.attachments.map((file: Attachment, index: number) => (
+                      <div
+                        key={index}
+                        className="d-flex align-items-center justify-content-between border rounded px-2 py-1 mt-1"
                       >
-                        {!isLoading ? 'Submit' : <ButtonSpinner />}
-                      </button>
-                    </div>
-                  </Form>
-                )}
-              </Formik>
-            </div>
+                        <span className="text-truncate" style={{ maxWidth: '75%' }}>
+                          {file.name}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-danger"
+                          onClick={() => {
+                            const filtered = values.attachments.filter((_: any, i: number) => i !== index);
+                            setFieldValue('attachments', filtered);
+                          }}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="w-100"
+                    style={{display:"flex", justifyContent:"center", alignItems:"center"}}
+                  >
+                    <button
+                      type="submit"
+                      className="btn-custom"
+                      disabled={isLoading || !values.replyContent}
+                      style={{width:"fit-content", padding:"10px 40px", borderRadius:"10px"}}
+                    >
+                      {!isLoading ? 'Submit' : <ButtonSpinner />}
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
           </div>
         </div>
       </div>
+      
     </div>
   );
 };

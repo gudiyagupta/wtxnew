@@ -180,7 +180,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
     <>
       {fcmCalled && <FcmTokenComp />}
       {/* title */}
-      <h4 className="fw-bold info-title">Upload Business Documents</h4>
+      <h4 className="fw-bold info-title " style={{marginBottom:"0px"}}>Upload Business Documents</h4>
 
       <Formik
         initialValues={stepThreeInitialValues}
