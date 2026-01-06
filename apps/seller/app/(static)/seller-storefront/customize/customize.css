@@ -46,12 +46,28 @@
 }
 
 .layout-4{
+  grid-template-columns: 1fr 2fr;
   grid-template-areas:
-    "products products products products"
-    "bInfo bInfo bInfo bInfo"
-    "bDoc bDoc farmDetails farmDetails"
-    "aboutUs aboutUs farmDetails farmDetails"
-    "aboutUs aboutUs farmDetails farmDetails";
+    "products products"
+    "bInfo bInfo"
+    "bDoc farmDetails";
+  grid-auto-rows: auto;
+}
+
+.layout-4 .bDocStack {
+  grid-area: bDoc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.layout-4 .bDoc {
+  align-self: start;
+  height: auto;
+}
+
+.layout-4 .farmDetails {
+  align-self: start;
 }
 
 .bInfo { grid-area: bInfo; }
@@ -288,12 +304,22 @@
 
 .doc-preview-title {
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 2px;
   color: #0f172a;
   font-size: 13px;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
+  width: 100%;
+  justify-content: space-between;
   white-space: nowrap;
+}
+.doc-preview-title p{
+  width: 80%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .doc-download-link {
@@ -324,8 +350,7 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 10px;
-  padding: 10px 0;
+  gap: 4px;
   border-bottom: 1px solid #e5e7eb;
 }
 
@@ -396,6 +421,16 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 16px;
+}
+
+.product-grid-hero {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+  .product-grid-hero {
+    grid-template-columns: 1fr;
+  }
 }
 
 .product-card-preview {
@@ -585,7 +620,7 @@
   color: #111827;
   font-weight: 600;
   font-size: 14px;
-  text-align: left;
+  text-align: right;
 }
 
 .farm-empty {
