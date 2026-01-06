@@ -878,6 +878,7 @@ const ProfileControl = () => {
                               </div>
                             </div>
                           </ProfileCard>
+                      
                           {onboardingPending && <OnboardingWarning />}
                           <div className={profileStyles.sectionGrid}>
                             <ProfileCard
@@ -931,6 +932,14 @@ const ProfileControl = () => {
                                 />
                               </div>
                             </ProfileCard>
+                            {userDetail?.payxAccounts?.length > 0 && (
+                              <LinkedAccounts
+                                accounts={mappedPayXAccounts}
+                                onAddAccount={handleOpenPayXModal}
+                                onLink={handleLinkPayXAccount}
+                                onUnlink={handleUnlinkPayXAccount}
+                              />
+                            )}
                             <ProfileCard
                               title="Business Profile"
                               bodyClassName={profileStyles.singleColumnBody}
@@ -1038,14 +1047,7 @@ const ProfileControl = () => {
                                 </p>
                               )}
                             </ProfileCard>
-                            {userDetail?.payxAccounts?.length > 0 && (
-                              <LinkedAccounts
-                                accounts={mappedPayXAccounts}
-                                onAddAccount={handleOpenPayXModal}
-                                onLink={handleLinkPayXAccount}
-                                onUnlink={handleUnlinkPayXAccount}
-                              />
-                            )}
+                          
                           </div>
                         </div>
                       ) : (
