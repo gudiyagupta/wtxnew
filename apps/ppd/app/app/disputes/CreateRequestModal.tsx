@@ -4,11 +4,13 @@ import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { useEffect, useState } from 'react';
-import Select from 'react-select';
+import Select, { StylesConfig } from 'react-select';
 // custom
 import CloseIcon from '../../../assets/Close.png';
+import styles from './CreateRequestModal.module.css';
 import createRequestValidationSchema from 'apps/ppd/validations/createRequestValidation';
 import ButtonSpinner from 'apps/ppd/components/spinner/ButtonSpinner';
+import cloudUploadIcon from '../../../../buyer/assets/cloudUploadIcon.png';
 // api
 import { CREATE_TICKET_API, GENERATE_UPLOAD } from 'apps/ppd/graphql/mutation/disputes';
 import { GET_TRANSACTIONS, LIST_ORDERS } from 'apps/ppd/graphql/queries/disputes';
@@ -25,6 +27,71 @@ interface Attachment {
   type: string;
   url: string;
 }
+
+type OptionType = {
+  label: string;
+  value: string;
+};
+
+const selectStyles: StylesConfig<OptionType, false> = {
+  control: (provided, state) => ({
+    ...provided,
+    minHeight: 56,
+    borderRadius: 12,
+    borderColor: state.isFocused ? '#0f324f' : '#d8d8d8',
+    boxShadow: state.isFocused ? '0 0 0 3px rgba(15, 50, 79, 0.12)' : 'none',
+    backgroundColor: '#ffffff',
+    padding: '2px 4px',
+    ':hover': {
+      borderColor: state.isFocused ? '#0f324f' : '#b8b8b8',
+    },
+  }),
+  valueContainer: (provided) => ({
+    ...provided,
+    padding: '0 12px',
+  }),
+  placeholder: (provided) => ({
+    ...provided,
+    color: '#6f6f6f',
+    fontSize: 16,
+    fontWeight: 500,
+  }),
+  singleValue: (provided) => ({
+    ...provided,
+    color: '#2b2b2b',
+    fontSize: 16,
+    fontWeight: 600,
+  }),
+  input: (provided) => ({
+    ...provided,
+    color: '#2b2b2b',
+  }),
+  indicatorSeparator: () => ({
+    display: 'none',
+  }),
+  dropdownIndicator: (provided, state) => ({
+    ...provided,
+    color: '#8a8a8a',
+    paddingRight: 12,
+    transition: 'transform 0.2s ease',
+    transform: state.selectProps.menuIsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+  }),
+  menu: (provided) => ({
+    ...provided,
+    borderRadius: 12,
+    padding: 4,
+    boxShadow: '0px 18px 40px rgba(15, 50, 79, 0.12)',
+    zIndex: 10,
+  }),
+  option: (provided, state) => ({
+    ...provided,
+    borderRadius: 8,
+    color: '#2b2b2b',
+    backgroundColor: state.isSelected ? '#e7eef5' : state.isFocused ? '#f4f7fb' : '#fff',
+    fontWeight: 500,
+    padding: 12,
+  }),
+};
 
 const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
   const UserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : '';
@@ -168,157 +235,171 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
     value: t?.id,
   }));
 
+  const selectMenuPortalTarget = typeof document !== 'undefined' ? document.body : null;
+
   return (
-    <div className="modal show d-block" role="dialog" id="exampleModalCenter">
-      <div className="modal-dialog modal-dialog-centered" role="document">
-        <div className="modal-content position-relative">
-          <div className="d-flex justify-content-end m-2">
-            <img src={CloseIcon.src} alt="close" className="cursor-pointer" onClick={handleClose} />
-          </div>
+    <div className={styles.backdrop} role="dialog" aria-modal="true" id="exampleModalCenter">
+      <div className={styles.modal}>
+        <button type="button" className={styles.closeButton} onClick={handleClose} aria-label="Close modal">
+          <img src={CloseIcon.src} alt="close" />
+        </button>
+        <Formik
+          initialValues={initialValues}
+          enableReinitialize
+          validationSchema={createRequestValidationSchema}
+          onSubmit={(values, { resetForm }) => handleSubmitRequest(values, resetForm)}
+        >
+          {({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
+            <form onSubmit={handleSubmit} className={styles.form}>
+              <div className={styles.header}>
+                <h5 className={styles.title}>Create New Support Ticket</h5>
+              </div>
 
-          <Formik
-            initialValues={initialValues}
-            enableReinitialize
-            validationSchema={createRequestValidationSchema}
-            onSubmit={(values, { resetForm }) => handleSubmitRequest(values, resetForm)}
-          >
-            {({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
-              <form onSubmit={handleSubmit}>
-                <div className="modal-header p-0 justify-content-center border-0">
-                  <h5>Create New Support Ticket</h5>
+              <div className={styles.fieldGroup}>
+                <input
+                  id="email"
+                  type="text"
+                  name="email"
+                  className={styles.input}
+                  value={values.email}
+                  placeholder="Email"
+                  aria-label="Email"
+                  disabled
+                />
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <select
+                  id="issueType"
+                  className={`${styles.input} ${styles.select}`}
+                  name="issueType"
+                  value={values.issueType ?? ''}
+                  onChange={handleChange}
+                  aria-label="Issue Type"
+                  required
+                >
+                  <option value="" disabled hidden>
+                    Select Issue Type
+                  </option>
+                  {issueTypes.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+                {touched.issueType && errors.issueType && (
+                  <div className={styles.error}>{errors.issueType}</div>
+                )}
+              </div>
+
+              {values.issueType === 'Order related' && (
+                <div className={styles.fieldGroup}>
+                  <Select
+                    options={orderOptions}
+                    value={orderOptions?.find((o) => o.value === values.referenceId) || null}
+                    onChange={(selected) => setFieldValue('referenceId', selected?.value)}
+                    placeholder="Associated Order"
+                    isSearchable={false}
+                    isClearable
+                    noOptionsMessage={() => 'No orders found'}
+                    styles={selectStyles}
+                    menuPortalTarget={selectMenuPortalTarget || undefined}
+                  />
+                  {touched.referenceId && errors.referenceId && (
+                    <div className={styles.error}>{errors.referenceId}</div>
+                  )}
                 </div>
+              )}
 
-                <div className="modal-body">
-                  <div className="form-group py-2">
-                    <label>Email<span className="text-danger">*</span></label>
-                    <input
-                      type="text"
-                      name="email"
-                      className="form-control"
-                      value={values.email}
-                      disabled
-                    />
-                  </div>
-
-                  <div className="form-group py-2">
-                    <label>Issue Type<span className="text-danger">*</span></label>
-                    <select
-                      className="form-control"
-                      name="issueType"
-                      value={values.issueType}
-                      onChange={handleChange}
-                    >
-                      <option value="">Select Issue Type</option>
-                      {issueTypes.map(type => (
-                        <option key={type} value={type}>{type}</option>
-                      ))}
-                    </select>
-                    {touched.issueType && errors.issueType && (
-                      <div className="text-danger mt-1">{errors.issueType}</div>
-                    )}
-                  </div>
-
-                  {values.issueType === 'Order related' && (
-                    <div className="form-group py-2">
-                      <label>
-                        Associated Order <span className="text-danger">*</span>
-                      </label>
-                      <Select
-                        options={orderOptions}
-                        value={orderOptions?.find((o) => o.value === values.referenceId) || null}
-                        onChange={(selected) => setFieldValue('referenceId', selected?.value)}
-                        placeholder="Select Order"
-                        isClearable
-                      />
-                      {touched.referenceId && errors.referenceId && (
-                        <div className="text-danger mt-1">{errors.referenceId}</div>
-                      )}
-                    </div>
+              {values.issueType === 'Payment related' && (
+                <div className={styles.fieldGroup}>
+                  <Select
+                    options={transactionOptions}
+                    value={transactionOptions?.find((t) => t.value === values.referenceId) || null}
+                    onChange={(selected) => setFieldValue('referenceId', selected?.value)}
+                    placeholder="Select Transaction"
+                    isSearchable={false}
+                    isClearable
+                    noOptionsMessage={() => 'No transactions found'}
+                    styles={selectStyles}
+                    menuPortalTarget={selectMenuPortalTarget || undefined}
+                  />
+                  {touched.referenceId && errors.referenceId && (
+                    <div className={styles.error}>{errors.referenceId}</div>
                   )}
+                </div>
+              )}
 
-                  {values.issueType === 'Payment related' && (
-                    <div className="form-group py-2">
-                      <label>
-                        Associated Transaction <span className="text-danger">*</span>
-                      </label>
-                      <Select
-                        options={transactionOptions}
-                        value={transactionOptions?.find((t) => t.value === values.referenceId) || null}
-                        onChange={(selected) => setFieldValue('referenceId', selected?.value)}
-                        placeholder="Select Transaction"
-                        isClearable
-                      />
-                      {touched.referenceId && errors.referenceId && (
-                        <div className="text-danger mt-1">{errors.referenceId}</div>
-                      )}
-                    </div>
-                  )}
+              <div className={styles.fieldGroup}>
+                <textarea
+                  id="description"
+                  name="description"
+                  className={`${styles.input} ${styles.textarea}`}
+                  placeholder="Issue Description"
+                  value={values.description}
+                  aria-label="Issue Description"
+                  onChange={handleChange}
+                />
+                {touched.description && errors.description && (
+                  <div className={styles.error}>{errors.description}</div>
+                )}
+              </div>
 
-                  <div className="form-group py-2">
-                    <label>Issue Description<span className="text-danger">*</span></label>
-                    <textarea
-                      name="description"
-                      className="form-control"
-                      placeholder="Describe the issue in detail..."
-                      value={values.description}
-                      onChange={handleChange}
-                    />
-                    {touched.description && errors.description && (
-                      <div className="text-danger mt-1">{errors.description}</div>
-                    )}
-                  </div>
-
-                  <label className="form-label-custom">
-                    Attach Supporting File (Optional)
-                    <p className="text-danger p-0 m-0">(Allowed formats: .jpg, .png, .pdf, .doc, .docx).Max size: 10 MB per file, maximum 5 files.</p>
-                  </label>
+              <div className={styles.fieldGroup}>
+                <p className={`${styles.helperText} ${styles.attachLabel}`}>
+                  Attach Supporting File (Optional)
+                </p>
+                <p className={styles.uploadNote}>
+                  (Allowed formats: .jpg, .png, .pdf, .doc, .docx). Max size: 10 MB per file, maximum 5 files.
+                </p>
+                <div className={styles.attachSection}>
                   <input
+                    id="supporting-files"
                     type="file"
-                    className="form-control"
+                    className={styles.hiddenFileInput}
                     onChange={(e) => handleUploadDocx(e, values, setFieldValue)}
                     accept=".jpg,.png,.pdf,.doc,.docx"
                     multiple
                   />
+                  <label htmlFor="supporting-files" className={styles.uploadButton}>
+                    <img src={cloudUploadIcon.src} alt="cloudUpload Icon" width={20} height={16} />
+                    <span>Add Document</span>
+                  </label>
 
-                  <div className="mt-2">
-                    {values.attachments.map((file: any, index: number) => (
-                      <div
-                        key={index}
-                        className="d-flex align-items-center justify-content-between border rounded px-2 py-1 mt-1"
-                      >
-                        <span className="text-truncate" style={{ maxWidth: '75%' }}>
-                          {file.name}
-                        </span>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-outline-danger"
-                          onClick={() => {
-                            const filtered = values.attachments.filter((_: any, i: number) => i !== index);
-                            const updatedUploads = values.uploads.filter((_: any, i: number) => i !== index);
-                            setFieldValue('attachments', filtered);
-                            setFieldValue('uploads', updatedUploads);
-                          }}
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="d-flex justify-content-center align-items-center">
-                    <button
-                      type="submit"
-                      className="btn-custom mt-4 px-4"
-                      disabled = {createTicketLoading}
-                    >
-                      {!createTicketLoading ? 'Submit' : <ButtonSpinner />}
-                    </button>
-                  </div>
+                  {values.attachments.length > 0 && (
+                    <ul className={styles.attachList}>
+                      {values.attachments.map((file: any, index: number) => (
+                        <li key={file.id} className={styles.attachmentItem}>
+                          <span className={styles.attachmentName} title={file.name}>
+                            {file.name}
+                          </span>
+                          <button
+                            type="button"
+                            className={styles.removeBtn}
+                            onClick={() => {
+                              const filtered = values.attachments.filter((_: any, i: number) => i !== index);
+                              const updatedUploads = values.uploads.filter((_: any, i: number) => i !== index);
+                              setFieldValue('attachments', filtered);
+                              setFieldValue('uploads', updatedUploads);
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              </form>
-            )}
-          </Formik>
-        </div>
+              </div>
+
+              <div className={styles.submitRow}>
+                <button type="submit" className={styles.submitButton} disabled={createTicketLoading}>
+                  {!createTicketLoading ? 'Submit' : <ButtonSpinner />}
+                </button>
+              </div>
+            </form>
+          )}
+        </Formik>
       </div>
     </div>
   );
