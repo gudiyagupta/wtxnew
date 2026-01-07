@@ -377,10 +377,9 @@
   font-weight: 400;
 }
 .rfq-card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid #D7D7D7;
   border-radius: 12px;
   padding: 20px;
-  background: #ffffff;
 }
 
 .rfq-card-header {
@@ -534,14 +533,50 @@
   color: #374151;
 }
 
-.rfq-requirement-card {
-  padding: 16px 16px 4px;
-}
+  .rfq-requirement-card {
+    padding: 16px 16px 4px;
+  }
 
-.rfq-rich-card {
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  overflow: hidden;
+  .rfq-requirement-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .rfq-requirement-input {
+    width: 100%;
+  }
+
+  .rfq-requirement-textarea {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 15px;
+    line-height: 22px;
+    color: #4b5563;
+    background: #ffffff;
+    resize: none;
+    min-height: 170px;
+  }
+
+  .rfq-requirement-textarea::placeholder {
+    color: #9ca3af;
+    font-weight: 600;
+  }
+
+  .rfq-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rfq-rich-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
   background: #f9fafb;
 }
 
@@ -618,22 +653,18 @@
   font-weight: 600;
 }
 
-.rfq-upload-hint {
-  margin: 12px 0 0;
-  color: #6b7280;
-  font-size: 14px;
-}
+  .rfq-upload-hint {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+  }
 
-.rfq-upload-area {
-  width: 100%;
-  background: #f9f9f9;
-  border-radius: 12px;
-  padding: 18px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 10px;
-}
+  .rfq-upload-area {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    background: transparent;
+  }
 
 .rfq-upload-btn {
   display: inline-flex;
@@ -660,12 +691,54 @@
   background: #f3f4f6;
 }
 
-.rfq-upload-list {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
+  .rfq-upload-list {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .rfq-upload-files {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rfq-upload-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 12px 14px;
+  }
+
+  .rfq-upload-file-link {
+    color: #111827;
+    font-size: 14px;
+    text-decoration: none;
+    word-break: break-word;
+  }
+
+  .rfq-upload-file-link:hover {
+    text-decoration: underline;
+  }
+
+  .rfq-upload-file-remove {
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    padding: 4px;
+    line-height: 1;
+  }
+
+  .rfq-upload-file-remove-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+  }
 
 .rfq-upload-item {
   position: relative;
@@ -774,21 +847,136 @@
   overflow: visible;
 }
 
-.rfq-inline-label {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #4b5563;
-}
+  .rfq-inline-label {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #4b5563;
+  }
 
-.rfq-inline-select {
-  min-width: 120px;
-  border: none;
-  outline: none;
+  .rfq-tooltip-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .rfq-tooltip-trigger {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #3f3f46;
+    color: #ffffff;
+    font-size: smaller;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+  }
+
+  .rfq-tooltip-bubble {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 240px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    font-size: 13px;
+    color: #374151;
+    line-height: 18px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 5;
+  }
+
+  .rfq-tooltip-container:hover .rfq-tooltip-bubble {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .rfq-inline-field {
+    min-width: 120px;
+    border: none;
+    outline: none;
+    padding: 12px 14px;
+    font-size: 15px;
+    color: #111827;
+    background: transparent;
+    text-align: left;
+  }
+
+  .rfq-inline-field::placeholder {
+    color: #9ca3af;
+    font-weight: 600;
+  }
+
+  .rfq-inline-icon {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 14px;
+    color: #6b7280;
+    pointer-events: none;
+  }
+
+  .rfq-inline-icon img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .rfq-inline-date {
+    flex: 1;
+  }
+
+  .rfq-inline-date .react-datepicker-wrapper,
+  .rfq-inline-date .react-datepicker__input-container {
+    width: 100%;
+  }
+
+  .rfq-inline-date .react-datepicker__input-container {
+    position: relative;
+
+  }
+
+  .rfq-inline-date-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    padding: 12px 44px 12px 14px;
+    font-size: 15px;
+    color: #111827;
+    background: transparent;
+    margin-right: 4px;
+    
+  }
+
+  .rfq-inline-date-input::placeholder {
+    color: #9ca3af;
+    font-weight: 600;
+  }
+
+  .rfq-inline-date .react-datepicker__calendar-icon {
+    right: 12px;
+    left: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .rfq-inline-select {
+    min-width: 120px;
+    border: none;
+    outline: none;
   padding: 12px 14px;
   font-size: 15px;
   font-weight: 600;
@@ -898,36 +1086,76 @@
   color: #6b7280;
 }
 
-.rfq-actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 14px;
-}
+  .rfq-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+  }
 
-.rfq-action-secondary {
-  min-width: 120px;
-  min-height: 52px;
-  padding: 12px 26px;
-  border: 1px solid grey;
-  background: #ffffff !important; 
-  color: #3f3f46 !important;
-  font-size: 16px;
-  font-weight: 700;
-  border-radius: 12px;
-}
+  .rfq-footer {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
 
-.rfq-action-primary {
-  min-width: 130px;
-  min-height: 52px;
-  padding: 12px 30px;
-  background: #12385b !important;
-  color: #ffffff !important;
-  font-size: 16px;
-  font-weight: 600;
-  border-radius: 12px;
-  border: none;
-}
+  .rfq-footer-date {
+    min-width: 260px;
+  }
+
+  .rfq-footer-date .react-datepicker-wrapper,
+  .rfq-footer-date .react-datepicker__input-container {
+    width: 100%;
+  }
+
+  .rfq-footer-date .react-datepicker__calendar-icon {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .rfq-footer-date-input {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 44px 12px 14px;
+    font-size: 15px;
+    color: #111827;
+    background: #ffffff;
+  }
+
+  .rfq-footer-date-input::placeholder {
+    color: #6b7280;
+    font-weight: 500;
+  }
+
+  .rfq-action-secondary {
+    width: 114px;
+    height: 46px;
+    padding: 0 16px;
+    border: 1px solid grey;
+    background: #ffffff !important; 
+    color: #3f3f46 !important;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 10px;
+  }
+
+  .rfq-action-primary {
+    width: 114px;
+    height: 46px;
+    padding: 0 16px;
+    background: #12385b !important;
+    color: #ffffff !important;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 1px solid #12385b;
+  }
 
 .rfq-action-primary:disabled {
   opacity: 0.7;

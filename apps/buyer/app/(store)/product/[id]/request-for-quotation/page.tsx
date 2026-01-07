@@ -8,9 +8,9 @@ import DatePicker from 'react-datepicker';
 import { useQuery, useMutation } from '@apollo/client';
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
-import ToolTip from '../../../../../components/tooltip/variant';
 import datepickerImage from '../../../../../assets/datepicker.png';
 import cloudUploadIcon from '../../../../../assets/cloudUploadIcon.png';
+import deleteIcon from '../../../../../assets/deleteIcon.png';
 import { GET_PRODUCT, GET_PROFILE_INFO } from '../../../../../graphql/queries';
 import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
 import Counter from '../../../../../components/cartCounter/cartCounter';
@@ -38,7 +38,7 @@ const RequestForQuotation = (props: any) => {
   const totalItems = Number(window.localStorage.getItem('itemUnit')) || 1;
   const [buyerId, setBuyerId] = useState('');
   const [count, setCount] = useState(totalItems);
-  const [sourceQuantityUnit, setSourceQuantityUnit] = useState('');
+  const [formattedTotalPrice, setFormattedTotalPrice] = useState('0.00');
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
@@ -94,9 +94,6 @@ const RequestForQuotation = (props: any) => {
     setCount(Math.max(minQuantityValue, parsed));
   };
   useEffect(() => {
-    setSourceQuantityUnit(unitLabel || '');
-  }, [unitLabel]);
-  useEffect(() => {
     setCount((prev) => {
       const nextCount = Math.max(minQuantityValue, prev || 0);
       window.localStorage.setItem('itemUnit', String(nextCount));
@@ -111,16 +108,12 @@ const RequestForQuotation = (props: any) => {
     : product?.minQuantity && product?.unitType
       ? `${product.minQuantity} ${product.unitType}`
       : 'N/A';
-  const formattedUnitPrice = Number(pricePerUnit || 0).toLocaleString(
-    'en-US',
-    { minimumFractionDigits: 0, maximumFractionDigits: 2 }
-  );
-  const totalPrice =
-    (Number(pricePerUnit || 0) || 0) * (Number(selectedQuantity) || 0);
-  const formattedTotalPrice = totalPrice.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
+  const unitPriceNumber = Number(pricePerUnit || 0) || 0;
+  const formattedUnitPrice = unitPriceNumber.toLocaleString('en-US', {
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   });
+  const totalPrice = unitPriceNumber * selectedQuantity;
   const parsedAddresses = (() => {
     try {
       return buyerData?.address ? JSON.parse(buyerData.address) : [];
@@ -148,6 +141,22 @@ const RequestForQuotation = (props: any) => {
       address?.email,
     ].filter(Boolean);
     return parts.join(', ');
+  };
+  useEffect(() => {
+    setFormattedTotalPrice(
+      totalPrice.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    );
+  }, [totalPrice]);
+  const getPickupDateFromDays = (pickupDaysValue: any) => {
+    const days = Number(pickupDaysValue);
+    if (!Number.isFinite(days) || days < 0) return null;
+    const baseDate = new Date();
+    baseDate.setHours(0, 0, 0, 0);
+    baseDate.setDate(baseDate.getDate() + days);
+    return baseDate;
   };
 
   // For showing the kyb/kyc status to user
@@ -385,109 +394,88 @@ const RequestForQuotation = (props: any) => {
                           Requirement Details
                         </h5>
                       </div>
-                      <div className="rfq-requirement-card">
-                          <div className="rfq-rich-card">
-                            <div className="rfq-toolbar">
-                            <span className="rfq-toolbar-item">Normal</span>
-                            <span className="rfq-toolbar-chevron">▾</span>
-                            <span className="rfq-toolbar-divider" />
-                            <span className="rfq-toolbar-item rfq-toolbar-strong">B</span>
-                            <span className="rfq-toolbar-item rfq-toolbar-italic">I</span>
-                            <span className="rfq-toolbar-item rfq-toolbar-underline">U</span>
-                            <span className="rfq-toolbar-item rfq-toolbar-strike">S</span>
-                            <span className="rfq-toolbar-item">“ ”</span>
-                            <span className="rfq-toolbar-divider" />
-                            <span className="rfq-toolbar-item">•</span>
-                            <span className="rfq-toolbar-item">1.</span>
-                            <span className="rfq-toolbar-divider" />
-                            <span className="rfq-toolbar-item">🔗</span>
-                            <span className="rfq-toolbar-item rfq-toolbar-highlight">🖼</span>
-                            <span className="rfq-toolbar-divider" />
-                            <span className="rfq-toolbar-item">≡</span>
-                            <span className="rfq-toolbar-item">A</span>
-                            <span className="rfq-toolbar-item">{'</>'}</span>
-                            <span className="rfq-toolbar-item rfq-toolbar-subtle">Tₓ</span>
-                          </div>
+                      <div className="rfq-requirement-body">
+                        <div className="rfq-requirement-input">
                           <textarea
                             name="details"
-                            className="rfq-rich-textarea"
+                            className="rfq-requirement-textarea"
                             id="textarea-input"
                             rows={6}
-                            placeholder={`Example\nI’m looking for Sandhar salt suppliers in my region (Australia). I’m building a brand and need a reliable source who can provide high-quality Sandhar salt — approximately 1 ton per month — for product development and scaling.`}
+                            placeholder={`Example\nI'm looking for Sandhar salt suppliers in my region (Australia). I'm building a brand and need a reliable source who can provide high-quality Sandhar salt - approximately 1 ton per month - for product development and scaling.`}
                             value={values.details}
                             onChange={handleChange}
                           />
                         </div>
-                      </div>                 
-                       {/* attachments */}
-                  <div className="m-3">
-                    <div className="rfq-upload-hint">
-                      If you have any specific document you can attach here
-                    </div>
-                    <div className="rfq-upload-area">
-                      <input
-                        className="cursor-pointer"
-                        id={'idx_reg'}
-                        type="file"
-                        disabled={isLoading}
-                        style={{ display: 'none' }}
-                        accept=".png, .jpeg,.pdf, .jpg, .docx, .doc "
-                        onChange={(e) =>
-                          handleUploadDocx(e, values, setFieldValue)
-                        }
-                      />
-                      <label htmlFor={'idx_reg'} className="rfq-upload-btn">
-                        <img src={cloudUploadIcon.src} alt="upload" className="me-2 rfq-upload-icon" />
-                        Add Document
-                      </label>
-                    </div>
-                    {values?.attachments?.length > 0 && (
-                      <div className="rfq-upload-list">
-                        {values?.attachments?.map((media: any, i: any) => (
-                          <div key={i} className="rfq-upload-item">
-                            {media?.type === 'image' ? (
-                              <a href={media?.url} target="_blank">
-                                <img
-                                  alt="docx"
-                                  src={media?.url}
-                                  className="rfq-upload-thumb"
-                                />
-                              </a>
-                            ) : (
-                              <a href={media?.url} target="_blank">
-                                <img
-                                  alt="docx"
-                                  src={
-                                    media?.name?.toLowerCase().includes('pdf')
-                                      ? 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                      : 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
-                                  }
-                                  className="rfq-upload-thumb rfq-upload-thumb-file"
-                                />
-                              </a>
-                            )}
-                            <i
-                              className="bi bi-x-circle-fill rfq-upload-remove"
-                              onClick={() => {
-                                const updatedMedias =
-                                  values?.attachments?.filter(
-                                    (_item: any, ind: any) => ind !== i
-                                  );
-                                setFiles(updatedMedias);
-                                setFieldValue('attachments', updatedMedias);
-                              }}
-                            ></i>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
 
+                        {/* attachments */}
+                        <div className="rfq-upload-row">
+                          <div className="rfq-upload-area">
+                            <input
+                              className="cursor-pointer"
+                              id={'idx_reg'}
+                              type="file"
+                              disabled={isLoading}
+                              style={{ display: 'none' }}
+                              accept=".png, .jpeg,.pdf, .jpg, .docx, .doc "
+                              onChange={(e) =>
+                                handleUploadDocx(e, values, setFieldValue)
+                              }
+                            />
+                            <label htmlFor={'idx_reg'} className="rfq-upload-btn">
+                              <img
+                                src={cloudUploadIcon.src}
+                                alt="upload"
+                                className="me-2 rfq-upload-icon"
+                              />
+                              Add Document
+                            </label>
+                          </div>
+                          <p className="rfq-upload-hint m-0">
+                            You can upload up to 5 files (Images, PDF, or DOC).
+                            Maximum size: 10MB each.
+                          </p>
+                        </div>
+
+                        {values?.attachments?.length > 0 && (
+                          <div className="rfq-upload-files">
+                            {values?.attachments?.map((media: any, i: any) => (
+                              <div key={i} className="rfq-upload-file">
+                                <a
+                                  className="rfq-upload-file-link"
+                                  href={media?.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {media?.name || 'Attachment'}
+                                </a>
+                                <button
+                                  type="button"
+                                  className="rfq-upload-file-remove"
+                                  onClick={() => {
+                                    const updatedMedias =
+                                      values?.attachments?.filter(
+                                        (_item: any, ind: any) => ind !== i
+                                      );
+                                    setFiles(updatedMedias);
+                                    setFieldValue('attachments', updatedMedias);
+                                  }}
+                                >
+                                  <img
+                                    src={deleteIcon.src}
+                                    alt="Remove"
+                                    className="rfq-upload-file-remove-icon"
+                                  />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <span className="text-danger">
+                        {errors && errors?.details}
+                      </span>
                     </div>
-                    <span className="text-danger">
-                      {errors && errors?.details}
-                    </span>
-                  </div>
+                    </div>
 
                   <div className="mt-4 rfq-specify-card">
                     <div className="rfq-specify-header">
@@ -496,54 +484,63 @@ const RequestForQuotation = (props: any) => {
                     <div className="rfq-specify-body">
                       <div className="rfq-specify-field">
                         <div className="rfq-specify-input rfq-inline-input">
-                          <span className="rfq-inline-label">Source Quantity</span>
-                          <input
-                            type="number"
-                            min={minQuantityValue}
-                            value={count || minQuantityValue}
-                            className="rfq-inline-quantity"
-                            onChange={(e) => {
-                              handleSetCount(e.target.value);
-                            }}
-                            onKeyDown={(event) => {
-                              if (event.key === '-' || event.key === 'e') {
-                                event.preventDefault();
-                              }
-                            }}
-                            onWheel={(e) => e.currentTarget.blur()}
-                          />
+                          <span className="rfq-inline-label">
+                            Expected Delivery Date
+                          </span>
                           <div className="rfq-specify-divider" />
-                          <select
-                            className="rfq-inline-select"
-                            value={sourceQuantityUnit}
-                            onChange={(e) => setSourceQuantityUnit(e.target.value)}
-                          >
-                            <option value={unitLabel || ''}>{unitLabel || 'Unit'}</option>
-                            <option value="tons">Tons</option>
-                            <option value="units">Units</option>
-                          </select>
+                          <div className="rfq-inline-date">
+                            <DatePicker
+                              showIcon
+                              toggleCalendarOnIconClick
+                              minDate={new Date()}
+                              name="pickupDays"
+                              dateFormat="dd/MM/yy"
+                              placeholderText="DD/MM/YY"
+                              icon={
+                                <img
+                                  src={datepickerImage.src}
+                                  alt="calendar"
+                                  className="cursor-pointer"
+                                />
+                              }
+                              selected={getPickupDateFromDays(values.pickupDays)}
+                              className="rfq-inline-date-input"
+                              onChange={(date: any) => {
+                                if (!date) {
+                                  setFieldValue('pickupDays', '');
+                                  return;
+                                }
+                                const today = new Date();
+                                today.setHours(0, 0, 0, 0);
+                                const selectedDate = new Date(date);
+                                selectedDate.setHours(0, 0, 0, 0);
+                                const diffDays = Math.max(
+                                  0,
+                                  Math.round(
+                                    (selectedDate.getTime() - today.getTime()) /
+                                      (1000 * 60 * 60 * 24)
+                                  )
+                                );
+                                setFieldValue('pickupDays', diffDays);
+                              }}
+                            />
+                          </div>
                         </div>
                       </div>
                       <div className="rfq-specify-field">
                         <div className="rfq-specify-input rfq-inline-input">
                           <div className="rfq-inline-label">
                             <span>Integrity Tracker required?</span>
-                            <ToolTip text="aaa">
-                              <div>
-                                <p className="form-label-custom me-2">
-                                  The Integrity Tracker is a World TradeX temperature
-                                  and location sensor that provides real-time data on
-                                  your shipment.
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Real-Time Monitoring</b>, <b>Data Accuracy</b>, and
-                                  <b> Instant Alerts</b> help prevent issues during transit.
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Note:</b> Enabling the Integrity Tracker may increase cost.
-                                </p>
-                              </div>
-                            </ToolTip>
+                            <span className="rfq-tooltip-container">
+                              <span className="rfq-tooltip-trigger" aria-hidden="true">
+                                ?
+                              </span>
+                              <span className="rfq-tooltip-bubble">
+                                The Integrity Tracker is a World TradeX temperature and
+                                location sensor that provides real-time data on your
+                                shipment.
+                              </span>
+                            </span>
                           </div>
                           <div className="rfq-specify-divider" />
                           <select
@@ -563,119 +560,7 @@ const RequestForQuotation = (props: any) => {
                       </div>
                     </div>
                   </div>
-                  <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(250px,1fr))", gap:"10px", alignContent:"center",marginTop:"10px"}}>
-                    <div className="mb-3">
-                      <label
-                        className="form-small-label"
-                        htmlFor="textInput"
-                      >
-                        Expected Ready for Pickup: (Days)
-                      </label>
-                      <input
-                        type="number"
-                        id="pickupDays"
-                        name="pickupDays"
-                        // min={0}
-                        // required
-                        className="form-control"
-                        placeholder=""
-                        // value={values.pickupDays}
-                        // onChange={handleChange}
-                        value={values.pickupDays}
-                        // min={0}
-                        // max={999}
-                        step={1}
-                        onChange={(e) => {
-                          if (e?.target?.value?.length <= 3) {
-                            setFieldValue(
-                              'pickupDays',
-                              Number(e.target.value)
-                            );
-                          }
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.key == '.' || event.key === '-') {
-                            event.preventDefault();
-                          }
-                        }}
-                        onWheel={(e) => e.currentTarget.blur()}
-                      />
-                    </div>
-                    <div className="mb-3 add-vehicle">
-                      <label className="form-small-label" htmlFor="email">
-                          RFQ Expiry Date
-                        <span className="text-danger">*</span>
-                      </label>
-                      <div className="w-100">
-                        <label className="w-100">
-                          <DatePicker
-                            showIcon
-                            showTimeSelect
-                            timeFormat="HH:mm:ss"
-                            timeIntervals={15}
-                            minDate={new Date()}
-                            autoComplete="off"
-                            // minDate=}
-                            filterTime={(time) => {
-                              const now = new Date();
-                              const selectedDate = new Date(time);
-
-                              const isToday =
-                                selectedDate.toDateString() ===
-                                now.toDateString();
-
-                              // If today, allow only future times
-                              if (isToday) {
-                                return (
-                                  selectedDate.getTime() > now.getTime()
-                                );
-                              }
-
-                              // If not today, allow all times
-                              return true;
-                            }}
-                            name="date"
-                            dateFormat="dd/MM/YYYY HH:mm:ss"
-                            icon={
-                              <img
-                                src={datepickerImage.src}
-                                alt="datepicker"
-                                className="cursor-pointer"
-                              />
-                            }
-                            selected={
-                              values.date ? new Date(values.date) : null
-                            } // Set selected prop to value in Formik's state
-                            onChange={(date: any) => {
-                              const now = new Date();
-
-                              const selected = new Date(date);
-
-                              // If selected date is today and time is in the past, adjust to now
-                              const isToday =
-                                date.toDateString() === now.toDateString();
-                              if (
-                                isToday &&
-                                selected.getTime() <= now.getTime()
-                              ) {
-                                date = new Date(now.getTime()); // Or add 5 mins if needed
-                              } else if (!isToday) {
-                                // Optional: Reset time to 00:00:00 for future dates
-                                // selected.setHours(0, 0, 0, 0);
-                                date = selected;
-                              }
-
-                              setFieldValue('date', date);
-                            }}
-                          />
-                        </label>
-                      </div>
-                      {errors?.date && touched?.date && (
-                        <p className="text-danger">{errors?.date}</p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="rfq-address-card mt-4">
+                  {/* <div className="rfq-address-card mt-4">
                     <div className="rfq-specify-header">
                       <h5 className="rfq-section-title m-0">
                         Add your Delivery address
@@ -726,33 +611,97 @@ const RequestForQuotation = (props: any) => {
                         + Add new Address
                       </button>
                     </div>
-                  </div>
-                  <div className="rfq-actions mt-5">
-                    <button
-                      type="button"
-                      className=" rfq-action-secondary"
-                      onClick={() => router.back()}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className=" rfq-action-primary d-flex align-items-center justify-content-center"
-                    >
-                      {!loading ? (
-                        'Submit'
-                      ) : (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm loader-btn"
-                            role="status"
-                            aria-hidden="true"
-                          ></span>
-                          <span className="sr-only ms-2"> Loading...</span>
-                        </>
+                  </div> */}
+                  <div className="rfq-footer">
+                    <div className="rfq-footer-date">
+                      <DatePicker
+                        showIcon
+                        toggleCalendarOnIconClick
+                        showTimeSelect
+                        timeFormat="HH:mm:ss"
+                        timeIntervals={15}
+                        minDate={new Date()}
+                        autoComplete="off"
+                        filterTime={(time) => {
+                          const now = new Date();
+                          const selectedDate = new Date(time);
+
+                          const isToday =
+                            selectedDate.toDateString() ===
+                            now.toDateString();
+
+                          // If today, allow only future times
+                          if (isToday) {
+                            return selectedDate.getTime() > now.getTime();
+                          }
+
+                          // If not today, allow all times
+                          return true;
+                        }}
+                        name="date"
+                        dateFormat="dd/MM/YYYY HH:mm:ss"
+                        placeholderText="RFQ Expiry Date"
+                        icon={
+                          <img
+                            src={datepickerImage.src}
+                            alt="datepicker"
+                            className="cursor-pointer"
+                          />
+                        }
+                        selected={
+                          values.date ? new Date(values.date) : null
+                        }
+                        className="rfq-footer-date-input"
+                        onChange={(date: any) => {
+                          const now = new Date();
+
+                          const selected = new Date(date);
+
+                          // If selected date is today and time is in the past, adjust to now
+                          const isToday =
+                            date.toDateString() === now.toDateString();
+                          if (isToday && selected.getTime() <= now.getTime()) {
+                            date = new Date(now.getTime()); // Or add 5 mins if needed
+                          } else if (!isToday) {
+                            // Optional: Reset time to 00:00:00 for future dates
+                            // selected.setHours(0, 0, 0, 0);
+                            date = selected;
+                          }
+
+                          setFieldValue('date', date);
+                        }}
+                      />
+                      {errors?.date && touched?.date && (
+                        <p className="text-danger">{errors?.date}</p>
                       )}
-                    </button>
+                    </div>
+                    <div className="rfq-actions">
+                      <button
+                        type="button"
+                        className=" rfq-action-secondary"
+                        onClick={() => router.back()}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className=" rfq-action-primary d-flex align-items-center justify-content-center"
+                      >
+                        {!loading ? (
+                          'Submit'
+                        ) : (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm loader-btn"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
+                            <span className="sr-only ms-2"> Loading...</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </form>
                 {openTracker && (
@@ -786,3 +735,4 @@ const RequestForQuotation = (props: any) => {
 };
 
 export default RequestForQuotation;
+
