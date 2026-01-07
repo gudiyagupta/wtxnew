@@ -21,6 +21,15 @@ export const GET_USER_DETAILS = gql`
         typeOfBusiness
         typeOfIndustry
       }
+       payxAccounts {
+        payxAccount
+        token
+        tokenExpiredIn
+        refreshAccessToken
+        refreshTokenExpiresIn
+        isPayxAccountLink
+        email
+      }
       address {
         addressLine1
         addressLine2

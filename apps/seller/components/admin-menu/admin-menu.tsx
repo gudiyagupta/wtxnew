@@ -7,7 +7,7 @@ import { GET_MSG_UNREAD_COUNT } from '../../graphql/queries';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
 import { GET_COMBINED_RFQS } from '../../graphql/queries/rfq';
 import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
-import { UnReadCountListener } from '../../utils';
+import { slugify, UnReadCountListener } from '../../utils';
 import SellerProfileSection from './SellerProfileSection';
 import MenuCategory from './MenuCategory';
 import MenuItem from './MenuItem';
@@ -23,7 +23,8 @@ export function AdminMenu() {
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [newRfqCount, setNewRfqCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
-
+  const [currentSeller, setcurrentSeller] = useState<any>(null)
+  const [sellerDetails, setSellerDetails] = useState<any>(null)
   // Get seller ID from cookies
   useEffect(() => {
     const id = Cookies.get('userId') || null;
@@ -70,6 +71,13 @@ export function AdminMenu() {
     }
   }, [messageData]);
 
+    useEffect(() => {
+      const getToken = Cookies.get('userId');
+      if (getToken) {
+        setcurrentSeller(getToken);
+      }
+    }, []);
+
   // Listen for real-time message updates
   useEffect(() => {
     if (!Messagesocket) return;
@@ -94,6 +102,18 @@ export function AdminMenu() {
     return 4.7;
   }, []);
 
+    const {
+      loading,
+      data,
+      refetch: refetchSellerDetails,
+    } = useQuery(GET_USER_DETAILS, {
+      variables: {
+        sellerId: currentSeller,
+      },
+      skip: !currentSeller,
+      fetchPolicy: 'network-only',
+    });
+
   // Menu items configuration
   const mainMenuItems = useMemo(() => {
     const dashboardItem = items.find((item: any) => item.name === 'Dashboard');
@@ -101,14 +121,16 @@ export function AdminMenu() {
     
     return [
       { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: DASHBOARD_ICON },
-      { name: 'My Store', href: '/app/product', icon: MYSTORE_ICON},
+      { name: 'My Store', href: `/seller-storefront/${slugify(
+            sellerDetails?.step1Data?.registeredBusinessName
+          )}`, icon: MYSTORE_ICON},
       { name: 'Product', href: '/app/product', icon: PRODUCT_ICON},
       { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadCount > 0 ? unreadCount : null },
     ];
   }, [unreadCount]);
 
   const rfqItems = useMemo(() => {
-    const newRfqItem = items.find((item: any) => item.name === 'New RFQs');
+    const newRfqItem = items.find((item: any) => item.name === 'New RFQs'); 
     return [
       { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: NEW_RFQ_ICON, badge: newRfqCount > 0 ? newRfqCount : null },
       { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON},
@@ -151,6 +173,12 @@ export function AdminMenu() {
       // You can add logic here to close mobile menu
     }
   };
+
+  useEffect(() => {
+    if(data){
+      setSellerDetails(data?.getSellerDetailsById?.data)
+    }
+  }, [data])
 
   return (
     <div className="simplebar-content sidebar-menu-content">

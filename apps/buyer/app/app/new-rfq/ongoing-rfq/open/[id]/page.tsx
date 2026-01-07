@@ -1063,18 +1063,23 @@ export default function QuoteDetailPage({
                         : quoteCardData?.farmName || quoteData?.sellerName || quoteData?.ppdName || rfqData?.sellerName || 'Company Name'}
                     </h3>
                     <div className={styles.ratingStars}>
-                      {[...Array(quoteData?.averageRating || 0)].map((_, i) => (
-                        <svg
-                          key={`star-${i}`}
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="#FFB800"
-                          className={styles.starIcon}
-                        >
-                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                        </svg>
-                      ))}
+                      {Array.from({ length: 5 }).map((_, i) => {
+                        const rating = Math.floor(quoteData?.averageRating || 0);
+                        return (
+                          <svg
+                            key={`star-${i}`}
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill={i < rating ? "#FFB800" : "none"}
+                            stroke={i < rating ? "#FFB800" : "#E5E7EB"}
+                            strokeWidth={1}
+                            className={styles.starIcon}
+                          >
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                          </svg>
+                        );
+                      })}
                     </div>
                   </div>
                   <p className={styles.companyAddress}>

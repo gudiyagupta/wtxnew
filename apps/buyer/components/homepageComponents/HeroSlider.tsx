@@ -8,6 +8,7 @@ import Image from 'next/image';
 
 const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [activeTab, setActiveTab] = useState<'product' | 'seller'>('product');
 
   // Array of hero images to cycle through
   const heroImages = [HERO_IMG, HERO_IMG1, HERO_IMG2];
@@ -82,7 +83,22 @@ const HeroSlider = () => {
         
         </h1>
         <div className="position-relative ai-search-bar-width mb-8">
-          <AiSearchBar />
+          {/* Product and Seller Tabs */}
+          <div className="hero-search-tabs">
+            <div
+              onClick={() => setActiveTab('product')}
+              className={`hero-search-tab ${activeTab === 'product' ? 'active' : ''}`}
+            >
+              Product
+            </div>
+            <div
+              onClick={() => setActiveTab('seller')}
+              className={`hero-search-tab ${activeTab === 'seller' ? 'active' : ''}`}
+            >
+              Seller
+            </div>
+          </div>
+          <AiSearchBar activeTab={activeTab} />
         </div>
         {/* Search Bar */}
         {/* <div className="position-relative mb-5" style={{ maxWidth: '80px' }}>
