@@ -7,7 +7,9 @@ export { default as LocationTagsInput } from './LocationTagsInput'
 export { default as AddressSelector } from './AddressSelector'
 export { default as AddressFormModal } from './AddressFormModal'
 export { default as TransportTypeSelect } from './TransportTypeSelect'
+export { default as OrderDropdown } from './OrderDropdown'
 
 export type { Package } from './PackageDimensionsForm'
 export type { Address } from './AddressSelector'
+export type { Order } from './OrderDropdown'
 
