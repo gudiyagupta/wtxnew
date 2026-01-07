@@ -293,11 +293,18 @@ const RequestForQuotation = (props: any) => {
 
   return (
     <div
-      className={`container-fluid custom-tab-container mt-12 px-0 px-lg-7 py-5`}
+      className={`container-fluid custom-tab-container mt-10 px-0 px-lg-7 py-5`}
     >
+      <div className="breadcrumb-bar">
+        <div className=" p-0 m-0 max-width-none">
+          <span className="breadcrumb-text">
+            Home &gt; Product Details &gt; Raise Request for Quotation
+          </span>
+        </div>
+      </div>
       <div className="container p-0 m-0 max-width-none">
         <div className="row p-0 m-0">
-          <div className="col-lg-12 col-md-12 col-12  p-lg-0 d-flex align-items-center">
+          <div className="col-lg-12 col-md-12 col-12 mt-2  p-lg-0 d-flex align-items-center">
           <ArrowLeft  onClick={() => router.back()}/>
             <h2 className="m-0 p-0 ms-2">Raise Request for Quotation</h2>
           </div>
