@@ -1,0 +1,573 @@
+.container {
+  width: 100%;
+  margin-top: 24px;
+  padding: 8px 16px;
+}
+
+/* Header Section */
+.header {
+  margin-bottom: 24px;
+  padding: 0;
+}
+
+.headerText {
+  font-size: 14px;
+  font-weight: 400;
+  color: #393939;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Shipments List */
+.shipmentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Shipment Card */
+.shipmentCard {
+  background: #ffffff;
+  border: 1px solid #e6e6e8;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Shipment Header (Accordion Toggle) */
+.shipmentHeader {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-align: left;
+}
+
+.shipmentHeader:hover {
+  background-color: #f9fafb;
+}
+
+.carrierLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.logoContainer {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.logoImage {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  padding: 10px;
+}
+
+.carrierInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.carrierName {
+  font-size: 20px;
+  font-weight: 700;
+  color: #393939;
+  line-height: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.serviceTypeLabel {
+  font-size: 14px;
+  font-weight: 400;
+  color: #393939;
+  line-height: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.shipmentInfo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: #393939;
+  font-weight: 400;
+}
+
+.boxesCount {
+  font-size: 14px;
+  color: #393939;
+  font-weight: 400;
+}
+
+.pickupDate {
+  font-size: 14px;
+  color: #393939;
+  font-weight: 400;
+}
+
+.carrierActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actionDropdownWrapper {
+  position: relative;
+}
+
+.actionButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid #d7d7d7;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #393939;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.actionButton:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.dropdownIcon {
+  color: #393939;
+  transition: transform 0.2s ease;
+}
+
+.dropdownIconOpen {
+  transform: rotate(180deg);
+}
+
+.actionDropdownMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #d7d7d7;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 160px;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.actionDropdownItem {
+  width: 100%;
+  padding: 10px 16px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  font-weight: 400;
+  color: #393939;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.actionDropdownItem:hover:not(:disabled) {
+  background-color: #f9fafb;
+}
+
+.actionDropdownItem:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actionDropdownItem:not(:last-child) {
+  border-bottom: 1px solid #e6e6e8;
+}
+
+.accordionChevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid #d7d7d7;
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #393939;
+}
+
+.accordionChevron:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.chevronIcon {
+  color: #393939;
+  transition: transform 0.2s ease;
+}
+
+.chevronIconExpanded {
+  transform: rotate(180deg);
+}
+
+/* Shipment Content (Expanded) */
+.shipmentContent {
+  border-top: 1px solid #e6e6e8;
+  background: #ffffff;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding: 20px;
+}
+
+/* Left Column */
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Right Column */
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Packages Section */
+.packagesSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.packageItem {
+  border: 1px solid #e6e6e8;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.packageItem:last-child {
+  margin-bottom: 0;
+}
+
+.packageHeader {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-align: left;
+}
+
+.packageHeader:hover {
+  background-color: #f9fafb;
+}
+
+.packageTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.minusIcon,
+.plusIcon {
+  font-size: 20px;
+  font-weight: 400;
+  color: #393939;
+  line-height: 1;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.minusIcon {
+  font-size: 24px;
+}
+
+.packageContent {
+  padding: 20px;
+  border-top: 1px solid #e6e6e8;
+  background: #ffffff;
+}
+
+.packageSubsectionTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #393939;
+  margin: 0 0 16px 0;
+  padding-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.packageDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.packageRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.packageLabel {
+  color: #6b7280;
+  font-weight: 400;
+  flex-shrink: 0;
+  min-width: 140px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.packageValue {
+  color: #393939;
+  font-weight: 500;
+  text-align: right;
+  flex: 1;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.noPackages {
+  padding: 24px 20px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Address Section */
+.addressSection {
+  border: 1px solid #e6e6e8;
+  border-radius: 8px;
+  margin-top: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.addressHeader {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-align: left;
+}
+
+.addressHeader:hover {
+  background-color: #f9fafb;
+}
+
+.addressTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.addressContent {
+  padding: 20px;
+  border-top: 1px solid #e6e6e8;
+  background: #ffffff;
+}
+
+.addressRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.addressLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  flex-shrink: 0;
+  min-width: 140px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.addressValue {
+  font-size: 14px;
+  font-weight: 400;
+  color: #393939;
+  word-break: break-word;
+  text-align: right;
+  flex: 1;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Payment Column */
+.paymentStatusSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.paymentHeading {
+  font-size: 14px;
+  font-weight: 600;
+  color: #393939;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.paymentStatusContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paymentStatusText {
+  font-size: 14px;
+  font-weight: 500;
+  color: #393939;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.paymentMethodText {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6b7280;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.paymentDateText {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6b7280;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.paymentSummarySection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.paymentSummaryList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paymentSummaryItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.paymentSummaryLabel {
+  color: #6b7280;
+  font-weight: 400;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.paymentSummaryAmount {
+  color: #393939;
+  font-weight: 500;
+  text-align: right;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.paymentSummaryTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0 0 0;
+  margin-top: 8px;
+  border-top: 1px solid #e6e6e8;
+}
+
+.paymentSummaryTotalLabel {
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.paymentSummaryTotalAmount {
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  text-align: right;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .contentGrid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .shipmentHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .carrierLeft {
+    width: 100%;
+  }
+
+  .carrierActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .contentGrid {
+    padding: 16px;
+  }
+
+  .packageContent {
+    padding: 16px;
+  }
+
+  .addressContent {
+    padding: 16px;
+  }
+}
