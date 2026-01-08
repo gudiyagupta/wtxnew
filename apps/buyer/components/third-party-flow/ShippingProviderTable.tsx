@@ -2,6 +2,7 @@
 
 import React from 'react';
 import styles from './ArrangeTransport.module.css';
+import FEDEX from "../../assets/third-party/fedex.png"
 
 export interface ShippingService {
   type: string;
@@ -33,9 +34,9 @@ const ShippingProviderTable: React.FC<ShippingProviderTableProps> = ({
         {providerLogo && (
           <div className={styles.providerLogo}>
             {typeof providerLogo === 'string' ? (
-              <img src={providerLogo} alt={providerName} />
+              <img src={FEDEX.src} alt={providerName} />
             ) : typeof providerLogo === 'object' && 'src' in providerLogo ? (
-              <img src={providerLogo.src} alt={providerName} />
+              <img src={FEDEX.src} alt={providerName} />
             ) : (
               providerLogo
             )}

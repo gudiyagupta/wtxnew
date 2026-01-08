@@ -113,6 +113,11 @@ query GetOrder($getOrderId: String!) {
         poId
         transxOrderId
       }
+      buyer {
+        fullName
+        email
+        phone
+      }
       id
       integrityTracker
       fedexReadyTime

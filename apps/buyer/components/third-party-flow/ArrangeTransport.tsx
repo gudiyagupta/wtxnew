@@ -526,6 +526,7 @@ const ArrangeTransport: React.FC = () => {
         localStorage.setItem('lastFedexPickupData', JSON.stringify(pickupDataToStore));
 
         console.log('Pickup data saved to localStorage:', pickupDataToStore);
+        window.location.href = `/app/active-order/arrange-transport/confirm-booking?poId=${finalPoId.trim()}`;;
       } catch (error) {
         console.error('Error in handleProviderSelect:', error);
         // Error is already handled by mutation onError
