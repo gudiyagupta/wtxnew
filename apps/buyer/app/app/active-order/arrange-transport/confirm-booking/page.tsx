@@ -488,7 +488,8 @@ export default function ConfirmBookingPage() {
         dispatch({ type: RESET_PACKAGE_DETAILS_DATA });
         
         setTimeout(() => {
-          router.push('/app/active-order');
+          window.location.href='/app/active-order';
+         
         }, 2000);
       } else {
         toast.dismiss(toastId);

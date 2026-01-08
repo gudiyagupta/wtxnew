@@ -10,6 +10,7 @@ import styles from './new-rfq.module.css';
 import SellerOrderSummary from './seller-order-summary';
 import { OrderStatusStepper } from '@wtx/shared/ui';
 import { ThirdPartySection } from './third-party-section';
+import ThirdPartyLogisticsAccordion from './third-party-logistics-accordion';
 
 // All steps in order
 const allSteps = [
@@ -272,6 +273,11 @@ export default function RFQStatusTracker({
           </button>
         </div>
       )}
+      {
+        orderData?.logisticsBy === 'ThirdParty' && (
+          <ThirdPartyLogisticsAccordion orderData={orderData} />
+        )
+      }
 
      {/* Transport Arrangement Section */}
      {isProcessingStatus && orderData?.remainingBoxes > 0 && (
