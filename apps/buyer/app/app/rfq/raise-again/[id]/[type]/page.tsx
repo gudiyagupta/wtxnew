@@ -181,18 +181,16 @@ const ViewRaisedDetails = (props: any) => {
                             </p>
                           </h6>
                           <Counter
-                            price={
-                              // product?.discountedPrice
-                              //   ? product?.discountedPrice
-                              //   : product?.unitPrice
-                              null
-                            }
-                            setItemTotal={() => {
-                              //
-                            }}
                             count={count}
-                            setCount={setCount}
-                            ProductID={raisedDetails?.id}
+                            setCount={(value) => {
+                              if (value === '') {
+                                setCount(raisedDetails?.quantity ?? 0);
+                                return;
+                              }
+                              setCount(Number(value));
+                            }}
+                            minQuantity={raisedDetails?.quantity ?? 0}
+                            unitType={raisedDetails?.unit}
                           />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
                             USD{' '}
