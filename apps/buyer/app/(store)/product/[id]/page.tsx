@@ -325,9 +325,14 @@ export default function Id(props: Props) {
                     <div className="quantity-block">
                       <span className="label">Quantity</span>
                       <Counter
-                        price={product?.discountedPrice ?? product?.unitPrice}
                         count={count}
-                        setCount={setCount}
+                        setCount={(value) => {
+                          if (value === '') {
+                            setCount(product?.minQuantity ?? 1);
+                            return;
+                          }
+                          setCount(Number(value));
+                        }}
                         minQuantity={product?.minQuantity}
                         unitType={product?.unitType}
                       />
