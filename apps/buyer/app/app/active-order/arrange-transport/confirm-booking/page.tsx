@@ -1,0 +1,843 @@
+'use client';
+
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useQuery, useMutation } from '@apollo/client';
+import { useDispatch, useSelector } from 'react-redux';
+import moment from 'moment';
+import { CenteredLoader } from 'apps/buyer/components';
+import { THIRD_PARTY_ORDER_DETAIL, CONFIRM_BOOKING } from 'apps/buyer/graphql/queries/new-rfq/third-party';
+import ThirdPartyPaymentSection from 'apps/buyer/components/third-party-flow/ThirdPartyPaymentSection';
+import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
+import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
+import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
+import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
+import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
+import PayerModal from 'apps/buyer/app/app/rfq/shipment-option/confirm-shipment/PayerModal';
+import PackageDetailsModal from 'apps/buyer/app/app/rfq/shipment-option/confirm-shipment/PackageDetailsModal';
+import { toast } from 'react-hot-toast';
+import Cookies from 'js-cookie';
+import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import { socket } from 'apps/buyer/utils/socket';
+import { usePathname } from 'next/navigation';
+import {
+  RESET_BUYER_DATA,
+  RESET_PACKAGE_DETAILS_DATA,
+} from 'apps/buyer/app/(store)/constant';
+import styles from './page.module.css';
+import FEDEX from "../../../../../assets/third-party/fedex.png"
+
+// Constants
+const ADMIN_RECIPIENT_ID = 'ad3e07ce-c502-40fd-bce2-842616837ac9';
+const ADMIN_RECIPIENT_NAME = 'WTX ADMIN';
+const ADMIN_EMAIL = 'vani@yopmail.com';
+const LOCAL_STORAGE_KEYS = {
+  LAST_FEDEX_PICKUP: 'lastFedexPickupData',
+  PICKUP_DATA: (poId: string) => `pickupData_${poId}`,
+  FEDEX_PICKUP_DATA: (poId: string) => `fedexPickupData_${poId}`,
+} as const;
+
+// Helper to safely parse localStorage data
+const parseLocalStorageData = (key: string): any => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
+};
+
+// Helper to get pickup data from localStorage with fallback chain
+const getPickupDataFromStorage = (poId: string) => {
+  const keys = [
+    LOCAL_STORAGE_KEYS.LAST_FEDEX_PICKUP,
+    ...(poId ? [LOCAL_STORAGE_KEYS.PICKUP_DATA(poId), LOCAL_STORAGE_KEYS.FEDEX_PICKUP_DATA(poId)] : []),
+  ];
+  
+  for (const key of keys) {
+    const data = parseLocalStorageData(key);
+    if (data) return data;
+  }
+  return null;
+};
+
+export default function ConfirmBookingPage() {
+  const router = useRouter();
+  const pathName = usePathname();
+  const searchParams = useSearchParams();
+  const dispatch = useDispatch();
+  const poId = searchParams?.get('ppdPoId') || searchParams?.get('poId') || '';
+
+  // Redux state
+  const { buyerDetails, packageDetailsData } = useSelector((state: any) => state);
+
+  // State variables
+  const [DirectOpen, setDirectOpen] = useState(false);
+  const [PayxOpen, setPayxOpen] = useState(false);
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState<'bank' | 'payx'>('bank');
+  const [sendamount, setSendAmount] = useState('');
+  const [platformfeeamount, setPlatformAmount] = useState('');
+  const [payxResponse, setPayxResponse] = useState<any>([]);
+  const [packageOpenState, setPackageOpenState] = useState<Record<number, boolean>>({});
+  const [transferLoader, setTransferLoader] = useState(false);
+  
+  // Payer and Package Details Modals
+  const [openPayerDetailModal, setOpenPayerDetailModal] = useState<any>({
+    show: false,
+    payerData: null,
+  });
+  const [openPackageDetailModal, setOpenPackageDetailModal] = useState<any>({
+    show: false,
+    uuid: '',
+  });
+  
+  // Delivery Data Input
+  const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
+
+  // Socket hook
+  useSocketHook(pathName);
+
+  // Memoized user IDs (cookies don't change during render)
+  const userId = useMemo(() => Cookies.get('userId') || '', []);
+  const payxUserId = useMemo(() => Cookies.get('PayxId') || '', []);
+
+  // Fetch third party order details
+  const {
+    data: orderData,
+    loading: orderLoading,
+    error: orderError,
+  } = useQuery(THIRD_PARTY_ORDER_DETAIL, {
+    variables: {
+      getOrderId: poId || null,
+    },
+    skip: !poId,
+    fetchPolicy: 'network-only',
+  });
+
+  const order = orderData?.getOrder?.data;
+
+  // Get Platform Fee
+  const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
+  const platformFeeItem = useMemo(() => {
+    const feeDetail = platformFeeData?.getPlatFormFee?.data;
+    return feeDetail?.find((fee: any) => fee.feeType === 'Platform Fee');
+  }, [platformFeeData]);
+
+  // Get Buyer Info
+  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: userId,
+    },
+    skip: !userId,
+  });
+
+  // Mutations
+  const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
+  const [confirmBooking] = useMutation(CONFIRM_BOOKING);
+
+  // Get totalNetFedExCharge from localStorage (stored during arrange transport)
+  const totalNetFedExCharge = useMemo(() => {
+    const pickupData = getPickupDataFromStorage(poId);
+    return pickupData?.totalNetFedExCharge ? parseFloat(pickupData.totalNetFedExCharge || 0) : 0;
+  }, [poId]);
+
+  // Calculate platform fee amount separately for display
+  const platformFeeAmount = useMemo(() => {
+    if (!platformFeeItem?.feeValue || !totalNetFedExCharge) return 0;
+    return (totalNetFedExCharge * platformFeeItem.feeValue) / 100;
+  }, [platformFeeItem?.feeValue, totalNetFedExCharge]);
+
+  // Calculate total amount (totalNetFedExCharge + platform fee on totalNetFedExCharge)
+  const totalAmount = useMemo(() => {
+    return totalNetFedExCharge + platformFeeAmount;
+  }, [platformFeeAmount, totalNetFedExCharge]);
+
+  // Toggle package expand/collapse
+  const togglePackage = useCallback((index: number) => {
+    setPackageOpenState((prev) => ({
+      ...prev,
+      [index]: !(prev[index] ?? false),
+    }));
+  }, []);
+
+  // Helper to extract postal code from address
+  const getPostalCode = useCallback((address: any) => {
+    return address?.zipCode || address?.postalCode || address?.pincode || '';
+  }, []);
+
+  // Get firm name from address - format as shown in image
+  const getFirmName = useCallback((address: any) => {
+    if (!address) return 'N/A';
+    return address.addressLine1 || 'N/A';
+  }, []);
+
+  // Format address for display (country, city, state, zip) - matching image format exactly
+  const formatAddressDisplay = useCallback((address: any) => {
+    if (!address) return 'N/A';
+    const parts = [
+      address.country,
+      address.city,
+      address.state,
+      getPostalCode(address),
+    ].filter(Boolean);
+    return parts.join(' ') || 'N/A';
+  }, [getPostalCode]);
+
+  // Get contact person name - try from buyer data or address
+  const getContactPerson = useCallback((address: any) => {
+    // Try to get from buyer data first
+    if (order?.buyer?.fullName) {
+      return order.buyer.fullName;
+    }
+    // Try from address
+    if (address?.contactName || address?.contactPerson) {
+      return address.contactName || address.contactPerson;
+    }
+    // Try from assigned driver name if available
+    if (address?.assignedDriverName) {
+      return address.assignedDriverName;
+    }
+    return 'N/A';
+  }, [order?.buyer?.fullName]);
+
+  // Format phone number properly
+  const formatPhoneNumber = useCallback((phone: string | undefined) => {
+    if (!phone) return 'N/A';
+    return phone.startsWith('+') ? phone : `+${phone}`;
+  }, []);
+
+  // Format pickup date
+  const formatPickupDate = useCallback((date: string | undefined) => {
+    if (!date) return 'N/A';
+    return moment(date).format('DD MMM YYYY');
+  }, []);
+
+  // Calculate total boxes
+  const totalBoxes = useMemo(() => {
+    return order?.packageDimensions?.reduce((sum: number, pkg: any) => sum + (pkg.boxCount || 0), 0) || 0;
+  }, [order?.packageDimensions]);
+
+  // Check if international shipment
+  const isInternationalShipment = useMemo(() => {
+    const pickupCountry = order?.pickupAddress?.country;
+    const deliveryCountry = order?.deliveryAddress?.country;
+    return !!(pickupCountry && deliveryCountry && pickupCountry !== deliveryCountry);
+  }, [order?.pickupAddress?.country, order?.deliveryAddress?.country]);
+
+  // Memoize country for payment section
+  const country = useMemo(() => {
+    return order?.pickupAddress?.country || order?.deliveryAddress?.country;
+  }, [order?.pickupAddress?.country, order?.deliveryAddress?.country]);
+
+  // Memoize pickup date for display
+  const pickupDate = useMemo(() => {
+    return order?.pickupDate || order?.pickupAddress?.pickupDate;
+  }, [order?.pickupDate, order?.pickupAddress?.pickupDate]);
+
+  // Modal Handlers
+  const handleOpenPayerModal = useCallback(() => {
+    setOpenPayerDetailModal({
+      show: true,
+      payerData: null,
+    });
+  }, []);
+
+  const handleClosePayerModal = useCallback(() => {
+    setOpenPayerDetailModal({
+      show: false,
+      payerData: null,
+    });
+  }, []);
+
+  const handleOpenPackageModal = useCallback((packageIndex: number) => {
+    setOpenPackageDetailModal({
+      show: true,
+      uuid: String(packageIndex),
+    });
+  }, []);
+
+  const handleClosePackageModal = useCallback(() => {
+    setOpenPackageDetailModal({ show: false, uuid: '' });
+  }, []);
+
+  // Validation Functions
+  const checkPayerData = useCallback(() => {
+    if (!buyerDetails) return false;
+    const { personName, emailAddress, phoneNumber, companyName, payerAddressLine1, payerCity, payerState, payerCountry, payerZipCode } = buyerDetails;
+    return !!(
+      personName &&
+      emailAddress &&
+      phoneNumber &&
+      companyName &&
+      payerAddressLine1 &&
+      payerCity &&
+      payerState &&
+      payerCountry &&
+      payerZipCode
+    );
+  }, [buyerDetails]);
+
+  const REQUIRED_PACKAGE_FIELDS = [
+    'unitPrice',
+    'additionalMeasures',
+    'numberOfPieces',
+    'quantity',
+    'quantityUnits',
+    'customsValue',
+    'countryOfManufacture',
+    'cIMarksAndNumbers',
+    'harmonizedCode',
+    'description',
+    'name',
+    'weight',
+    'partNumber',
+    'purpose',
+    'originCriterion',
+    'totalCustomsValue',
+  ] as const;
+
+  const checkAdditionalData = useCallback(() => {
+    if (!isInternationalShipment || !order?.packageDimensions) return true;
+    
+    try {
+      for (let index = 0; index < order.packageDimensions.length; index++) {
+        const packageIndex = String(index);
+        const packageDetails = packageDetailsData?.[packageIndex];
+        
+        if (!packageDetails) {
+          toast.error(`Package details for Package ${index + 1} are missing.`);
+          return false;
+        }
+        
+        for (const field of REQUIRED_PACKAGE_FIELDS) {
+          const value = packageDetails[field];
+          if (value === undefined || value === '') {
+            toast.error(`Missing field "${field}" in package details for Package ${index + 1}.`);
+            return false;
+          }
+        }
+      }
+      return true;
+    } catch (error: any) {
+      console.error(error?.message);
+      return false;
+    }
+  }, [isInternationalShipment, order?.packageDimensions, packageDetailsData]);
+
+  // Get Pickup Confirmation Code - prioritize from order data
+  const pickupConfirmationCode = useMemo(() => {
+    // First priority: Get from third-party order detail API
+    if (order?.pickupConfirmationCode) {
+      return order.pickupConfirmationCode;
+    }
+    
+    // Fallback to localStorage if not available in order
+    const pickupData = getPickupDataFromStorage(poId);
+    return pickupData?.pickupConfirmationCode || null;
+  }, [order?.pickupConfirmationCode, poId]);
+
+  // Build DeliveryData from order.packageDimensions
+  useEffect(() => {
+    const packageDimensions = order?.packageDimensions;
+    if (!packageDimensions?.length) {
+      setDeliveryDataInput([]);
+      return;
+    }
+
+    const serviceType = isInternationalShipment ? 'FEDEX_INTERNATIONAL_PRIORITY' : 'FEDEX_GROUND';
+    
+    const deliveryData = packageDimensions.map((pkg: any, index: number) => {
+      const packageIndex = String(index);
+      const packageDetails = packageDetailsData?.[packageIndex];
+      
+      const deliveryItem: any = {
+        index: packageIndex,
+        fedexData: { serviceType },
+        requestedBoxCount: pkg.boxCount || 0,
+      };
+
+      // Add extraParams only if international and package details exist
+      if (isInternationalShipment && packageDetails) {
+        deliveryItem.extraParams = {
+          totalCustomsValue: packageDetails.totalCustomsValue?.toString(),
+          commodities: [
+            {
+              unitPrice: packageDetails.unitPrice?.toString(),
+              additionalMeasures: packageDetails.additionalMeasures,
+              numberOfPieces: packageDetails.numberOfPieces?.toString(),
+              quantity: parseFloat(packageDetails.quantity || 0),
+              quantityUnits: packageDetails.quantityUnits,
+              customsValue: packageDetails.customsValue?.toString(),
+              countryOfManufacture: packageDetails.countryOfManufacture,
+              cIMarksAndNumbers: packageDetails.cIMarksAndNumbers,
+              harmonizedCode: packageDetails.harmonizedCode,
+              description: packageDetails.description,
+              name: packageDetails.name,
+              weight: {
+                units: packageDetails.weightUnit,
+                value: parseFloat(packageDetails.weight || 0).toString(),
+              },
+              partNumber: packageDetails.partNumber,
+              purpose: packageDetails.purpose,
+              usmcaDetail: {
+                originCriterion: packageDetails.originCriterion,
+              },
+            },
+          ],
+        };
+      }
+
+      return deliveryItem;
+    });
+
+    setDeliveryDataInput(deliveryData);
+  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment]);
+
+  // PayX Extra Body
+  const PayxExtraBody = useMemo(() => buildPayxExtraBody(
+    payxUserId,
+    ADMIN_RECIPIENT_ID,
+    ADMIN_RECIPIENT_NAME,
+    'BUYER',
+    'SHIPMENT',
+    'ADMIN',
+    userId,
+    sendamount,
+    totalAmount.toFixed(2),
+    platformfeeamount,
+  ), [payxUserId, userId, sendamount, totalAmount, platformfeeamount]);
+             
+  // PayX Socket Listeners
+  useEffect(() => { 
+    if (!PayxOpen || !order) return;
+    
+    const amount = parseFloat(String(order.subTotal || order.total || 0)).toFixed(2);
+    const orderDate = moment(order.createdAt).local().format('YYYY-MM-DD').toString();
+    
+    return PayxSocketListeners(
+      socket,
+      poId,
+      poId,
+      amount,
+      orderDate,
+      PayxExtraBody,
+      setPayxResponse
+    );
+  }, [socket, PayxOpen, order, poId, PayxExtraBody]);
+
+  // Confirm Booking API Call
+  const handleConfirmBooking = useCallback(async (paymentId: string) => {
+    if (!order) return;
+
+    const toastId = toast.loading('Confirming booking...');
+
+    try {
+      // Build payload matching ConfirmShipment structure and user example
+      const input: any = {
+        paymentId,
+        poId,
+        pickupConfirmationCode,
+        DeliveryData: deliveryDataInput,
+        subOrderData: [],
+        total: totalAmount.toFixed(2),
+      };
+
+      // Add payorData if buyerDetails exists
+      if (buyerDetails) {
+        input.payorData = {
+          address: {
+            addressLine1: buyerDetails.payerAddressLine1,
+            addressLine2: buyerDetails.payerAddressLine2 || '',
+            city: buyerDetails.payerCity,
+            state: buyerDetails.payerState,
+            country: buyerDetails.payerCountry,
+            zipCode: buyerDetails.payerZipCode,
+          },
+          contact: {
+            personName: buyerDetails.personName,
+            emailAddress: buyerDetails.emailAddress,
+            phoneNumber: buyerDetails.phoneNumber,
+            phoneExtension: buyerDetails.phoneExtension || '',
+            companyName: buyerDetails.companyName,
+          },
+          tins: buyerDetails.tinsNumber
+            ? [
+                {
+                  number: buyerDetails.tinsNumber,
+                  type: buyerDetails.tinsType || 'EIN',
+                },
+              ]
+            : [],
+        };
+      }
+      
+      const { data } = await confirmBooking({
+        variables: { input },
+      });
+
+      const response = data?.confirmBooking;
+      if (response?.success) {
+        toast.dismiss(toastId);
+        toast.success(response.message || 'Booking confirmed successfully');
+        
+        // Reset Redux data
+        dispatch({ type: RESET_BUYER_DATA });
+        dispatch({ type: RESET_PACKAGE_DETAILS_DATA });
+        
+        setTimeout(() => {
+          router.push('/app/active-order');
+        }, 2000);
+      } else {
+        toast.dismiss(toastId);
+        toast.error(response?.message || 'Booking confirmation failed');
+      }
+    } catch (err: any) {
+      console.error('Error confirming booking:', err);
+      toast.dismiss(toastId);
+      toast.error(err.message || 'Booking confirmation failed');
+    }
+  }, [order, poId, pickupConfirmationCode, deliveryDataInput, totalAmount, buyerDetails, confirmBooking, dispatch, router]);
+
+  // Direct Bank Transfer API Call
+  const makeDirectTransferApiCall = useCallback(async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    if (!order) return;
+
+    const toastId = toast.loading('Payment Initiated');
+    setTransferLoader(true);
+
+    try {
+      const { data } = await createPayment({
+        variables: {
+          input: {
+            paymentBy: 'SHIPMENT',
+            accountId: userId,
+            amount: totalAmount.toFixed(2),
+            receipientEmail: ADMIN_EMAIL,
+            receipientId: ADMIN_RECIPIENT_ID,
+            receipientName: ADMIN_RECIPIENT_NAME,
+            receipientType: 'ADMIN',
+            image: receiptUrl,
+            referenceId: transactionId,
+          },
+        },
+      });
+
+      const response = data?.createPayment;
+      if (response?.success) {
+        setDirectOpen(false);
+        toast.dismiss(toastId);
+        toast.success('Payment submitted successfully');
+        await handleConfirmBooking(response.paymentId);
+        setTransferLoader(false);
+      } else {
+        toast.dismiss(toastId);
+        toast.error(response?.message || 'Payment failed');
+        setTransferLoader(false);
+      }
+    } catch (err: any) {
+      console.error('Payment error:', err);
+      toast.dismiss(toastId);
+      toast.error(err.message || 'Payment failed');
+      setTransferLoader(false);
+    }
+  }, [order, userId, totalAmount, createPayment, handleConfirmBooking]);
+
+  // Handle payment mode change
+  const handlePaymentModeChange = useCallback((mode: 'bank' | 'payx') => {
+    setSelectedPaymentMode(mode);
+  }, []);
+
+  // Handle pay click - opens modal based on selected payment mode
+  const handlePayClick = useCallback((paymentMode: 'bank' | 'payx') => {
+    // Validate before payment if international
+    if (isInternationalShipment) {
+      if (!checkPayerData()) {
+        toast.error('Payer data is missing some fields. Please add payer details.');
+        return;
+      }
+      if (!checkAdditionalData()) {
+        toast.error('Package details are missing some fields. Please add shipment details.');
+        return;
+      }
+    }
+    
+    if (paymentMode === 'bank') {
+      setDirectOpen(true);
+    } else {
+      setPayxOpen(true);
+    }
+  }, [isInternationalShipment, checkPayerData, checkAdditionalData]);
+
+  // Reset Redux data on unmount
+  useEffect(() => {
+    return () => {
+      dispatch({ type: RESET_BUYER_DATA });
+      dispatch({ type: RESET_PACKAGE_DETAILS_DATA });
+    };
+  }, [dispatch]);
+
+  if (orderLoading) {
+    return (
+      <div className={styles.container}>
+        <CenteredLoader />
+      </div>
+    );
+  }
+
+  if (orderError || !order) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.errorMessage}>
+          {orderError ? 'Error loading order details' : 'Order not found'}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className={styles.container}>
+        <div className={styles.inner}>
+          {/* Top Header */}
+          <div className={styles.topHeader}>
+            <div className={styles.headerLeft}>
+              <div className={styles.fedexLogoContainer}>
+                <img 
+                  src={FEDEX.src}
+                  alt="FedEx"
+                  className={styles.fedexLogoImage}
+                />
+              </div>
+              <div className={styles.fedexInfo}>
+                <div className={styles.fedexText}>FedEx</div>
+                <div className={styles.expressText}>Express</div>
+              </div>
+              <div className={styles.verticalSeparator}></div>
+              <div className={styles.headerInfo}>
+                <span className={styles.boxesCount}>{totalBoxes} Boxes</span>
+                <span className={styles.pickupDateLabel}>
+                  Pickup Date {formatPickupDate(pickupDate)}
+                </span>
+              </div>
+            </div>
+            <div className={styles.headerActions}>
+              <button
+                onClick={handleOpenPayerModal}
+                className={styles.addButton}
+              >
+                Add Payer Detail
+              </button>
+              <button 
+                className={styles.changeButton}
+                onClick={() => router.back()}
+              >
+                Change
+              </button>
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className={styles.mainContent}>
+            {/* Left Panel */}
+            <div className={styles.leftPanel}>
+              {/* Package Details */}
+              <div className={styles.packageSection}>
+                {order.packageDimensions?.length ? (
+                  order.packageDimensions.map((pkg: any, index: number) => {
+                    const isOpen = packageOpenState[index] ?? (index === 0);
+                    const dimensionUnit = pkg.dimensionUnit || pkg.unit || 'IN';
+                    const weightUnit = pkg.unit || 'KG';
+                    return (
+                      <div key={index} className={styles.packageItem}>
+                        <button
+                          className={styles.packageHeader}
+                          onClick={() => togglePackage(index)}
+                        >
+                          <span className={styles.packageTitle}>Package {index + 1}</span>
+                          <span className={isOpen ? styles.minusIcon : styles.plusIcon}>
+                            {isOpen ? '−' : '+'}
+                          </span>
+                        </button>
+                        {isOpen && (
+                          <div className={styles.packageContent}>
+                            <div className={styles.packageSubsection}>
+                              <h4 className={styles.packageSubsectionTitle}>Package dimension/weight</h4>
+                              <div className={styles.packageDetails}>
+                                <div className={styles.packageRow}>
+                                  <span className={styles.packageLabel}>Length:</span>
+                                  <span className={styles.packageValue}>
+                                    {pkg.length} {dimensionUnit}
+                                  </span>
+                                </div>
+                                <div className={styles.packageRow}>
+                                  <span className={styles.packageLabel}>Width:</span>
+                                  <span className={styles.packageValue}>
+                                    {pkg.width} {dimensionUnit}
+                                  </span>
+                                </div>
+                                <div className={styles.packageRow}>
+                                  <span className={styles.packageLabel}>Height:</span>
+                                  <span className={styles.packageValue}>
+                                    {pkg.height} {pkg.measurementUnit || dimensionUnit}
+                                  </span>
+                                </div>
+                                <div className={styles.packageRow}>
+                                  <span className={styles.packageLabel}>Weight (Per Box):</span>
+                                  <span className={styles.packageValue}>
+                                    {pkg.weight} {weightUnit}
+                                  </span>
+                                </div>
+                                <div className={styles.packageRow}>
+                                  <span className={styles.packageLabel}>No. of Boxes:</span>
+                                  <span className={styles.packageValue}>
+                                    {String(pkg.boxCount || 0).padStart(2, '0')}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            {/* Add Shipment Details Button - Show if international */}
+                            {isInternationalShipment && (
+                              <div className={styles.packageActions}>
+                                <button
+                                  onClick={() => handleOpenPackageModal(index)}
+                                  className={styles.addShipmentButton}
+                                >
+                                  Add Shipment Details
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className={styles.noPackages}>No packages available</div>
+                )}
+              </div>
+
+              {/* Delivery Details */}
+              <div className={styles.detailsSection}>
+                <h3 className={styles.sectionTitle}>Delivery Details</h3>
+                <div className={styles.detailsContent}>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Firm Name:</span>
+                    <span className={styles.detailValue}>
+                      {getFirmName(order.deliveryAddress)}
+                    </span>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Address:</span>
+                    <span className={styles.detailValue}>
+                      {formatAddressDisplay(order.deliveryAddress)}
+                    </span>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Contact Person:</span>
+                    <span className={styles.detailValue}>
+                      {getContactPerson(order.deliveryAddress)}
+                    </span>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Phone Number:</span>
+                    <span className={styles.detailValue}>
+                      {formatPhoneNumber(order.deliveryAddress?.phone)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Pickup Details */}
+              <div className={styles.detailsSection}>
+                <h3 className={styles.sectionTitle}>Pickup Details</h3>
+                <div className={styles.detailsContent}>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Firm Name:</span>
+                    <span className={styles.detailValue}>
+                      {getFirmName(order.pickupAddress)}
+                    </span>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Address:</span>
+                    <span className={styles.detailValue}>
+                      {formatAddressDisplay(order.pickupAddress)}
+                    </span>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Contact Person:</span>
+                    <span className={styles.detailValue}>
+                      {getContactPerson(order.pickupAddress)}
+                    </span>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span className={styles.detailLabel}>Phone Number:</span>
+                    <span className={styles.detailValue}>
+                      {formatPhoneNumber(order.pickupAddress?.phone)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Panel - Payment Section */}
+            <div className={styles.rightPanel}>
+                    <ThirdPartyPaymentSection
+                      orderAmount={totalNetFedExCharge}
+                      trackerCost={undefined}
+                      integrityTracker={false}
+                      country={country}
+                      selectedPaymentMode={selectedPaymentMode}
+                      onPaymentModeChange={handlePaymentModeChange}
+                      onPayClick={handlePayClick}
+                      setsendamount={setSendAmount}
+                      setplatformamount={setPlatformAmount}
+                      noShowFee={undefined}
+                      totalNetFedExCharge={totalNetFedExCharge}
+                      useNetChargeAsBase={true}
+                    />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Modals */}
+      {PayxOpen && (
+        <PayXPaymentModal
+          payxResponse={payxResponse}
+          onClose={() => setPayxOpen(false)}
+        />
+      )}
+
+      {DirectOpen && (
+        <DirectBankModal
+          onClose={() => setDirectOpen(false)}
+          country={country}
+          onSubmit={makeDirectTransferApiCall}
+        />
+      )}
+
+      {openPayerDetailModal?.show && (
+        <PayerModal handleClose={handleClosePayerModal} />
+      )}
+
+      {openPackageDetailModal.show && (
+        <PackageDetailsModal
+          handleClose={handleClosePackageModal}
+          uuid={openPackageDetailModal.uuid}
+          currencyType={order?.currency || 'USD'}
+        />
+      )}
+    </>
+  );
+}
+
