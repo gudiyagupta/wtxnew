@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Formik, Form } from 'formik'
 import * as Yup from 'yup'
 import toast from 'react-hot-toast'
-import { useQuery, useMutation } from '@apollo/client'
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client'
 import { Storage } from 'aws-amplify'
 import Cookies from 'js-cookie'
 import SucessModal from '../../../../components/modal/success-modal';
@@ -19,9 +19,11 @@ import { PackageDimensionsForm } from 'apps/buyer/components/new-rfq/create-gox-
 import { LocationTagsInput } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import { AddressSelector } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import { TransportTypeSelect } from 'apps/buyer/components/new-rfq/create-gox-rfq'
+import { OrderDropdown } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import type { Package } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import type { Address } from 'apps/buyer/components/new-rfq/create-gox-rfq'
-import { GER_ADDRESS, SAVE_ADDRESS, CREATE_GOX_RFQ, GET_TRANSX_RFQ_DETAIL } from 'apps/buyer/graphql/queries/new-rfq/new-rfq'
+import type { Order } from 'apps/buyer/components/new-rfq/create-gox-rfq'
+import { GER_ADDRESS, SAVE_ADDRESS, CREATE_GOX_RFQ, GET_TRANSX_RFQ_DETAIL, GET_ALL_SELLER_PPD_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq'
 import './styles.css'
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader'
 import { IoWarning, IoCalendarOutline } from 'react-icons/io5'
@@ -79,6 +81,15 @@ const CreateGoxPage = () => {
   const rfqId = searchParams.get('rfqId')
   const mode = searchParams.get('mode')
   const isDetailMode = Boolean(mode === 'detail' && rfqId)
+  
+  // Order dropdown state
+  const [orders, setOrders] = useState<Order[]>([])
+  const [orderSearchTerm, setOrderSearchTerm] = useState('')
+  const [orderSkip, setOrderSkip] = useState(0)
+  const [orderLimit] = useState(10)
+  const [hasMoreOrders, setHasMoreOrders] = useState(true)
+  const [isOrderDropdownOpen, setIsOrderDropdownOpen] = useState(false)
+  const [pendingPickupAddressId, setPendingPickupAddressId] = useState<string | null>(null)
   // Helper function to reset address form
   const resetAddressForm = (): Omit<Address, 'id'> => ({
     addressLine1: '',
@@ -194,6 +205,26 @@ const CreateGoxPage = () => {
   const [saveAddressMutation] = useMutation(SAVE_ADDRESS)
   const [createGoxRfqMutation, { loading: creatingRfq }] = useMutation(CREATE_GOX_RFQ)
 
+  // Order dropdown query
+  const [fetchOrders, { loading: ordersLoading }] = useLazyQuery(GET_ALL_SELLER_PPD_ORDER_LIST, {
+    fetchPolicy: 'network-only',
+    onCompleted: (data) => {
+      if (data?.getAllOrderWithoutTransx?.success) {
+        const newOrders = data.getAllOrderWithoutTransx.items || []
+        if (orderSkip === 0) {
+          setOrders(newOrders)
+        } else {
+          setOrders(prev => [...prev, ...newOrders])
+        }
+        setHasMoreOrders(data.getAllOrderWithoutTransx.pagination?.hasMore || false)
+      }
+    },
+    onError: (error) => {
+      console.error('Error fetching orders:', error)
+      toast.error('Failed to load orders')
+    }
+  })
+
   // Fetch RFQ details when in detail mode
   const {
     data: transxRFQDetailData,
@@ -302,6 +333,28 @@ const CreateGoxPage = () => {
       setDeliveryAddresses([])
     }
   }, [addressesData, isDetailMode, transxRFQDetailData])
+
+  // Set pending pickup address when it's added to the list
+  useEffect(() => {
+    if (pendingPickupAddressId && formRef.current) {
+      const addressExists = pickupAddresses.some(addr => addr.id === pendingPickupAddressId)
+      if (addressExists) {
+        // Clear error first, then set value and mark as touched
+        formRef.current.setFieldError('pickupAddressId', undefined)
+        formRef.current.setFieldValue('pickupAddressId', pendingPickupAddressId)
+        formRef.current.setFieldTouched('pickupAddressId', true)
+        
+        // Double-check to ensure error is cleared after a brief delay
+        requestAnimationFrame(() => {
+          if (formRef.current && pendingPickupAddressId) {
+            formRef.current.setFieldError('pickupAddressId', undefined)
+          }
+        })
+        
+        setPendingPickupAddressId(null)
+      }
+    }
+  }, [pickupAddresses, pendingPickupAddressId])
 
   // Initialize Google Places Autocomplete for pickup address
   useEffect(() => {
@@ -902,6 +955,127 @@ const CreateGoxPage = () => {
     setFieldValue('expectedPrice', value)
   }
 
+  // Order dropdown handlers
+  const handleOrderSearch = (searchTerm: string) => {
+    setOrderSearchTerm(searchTerm)
+    setOrderSkip(0)
+    setHasMoreOrders(true)
+    fetchOrders({
+      variables: {
+        input: {
+          search: searchTerm || null,
+          buyerId: buyerId || null,
+          skip: 0,
+          limit: orderLimit,
+          asc: false
+        }
+      }
+    })
+  }
+
+  const handleLoadMoreOrders = () => {
+    if (!ordersLoading && hasMoreOrders) {
+      const nextSkip = orderSkip + orderLimit
+      setOrderSkip(nextSkip)
+      fetchOrders({
+        variables: {
+          input: {
+            search: orderSearchTerm || null,
+            buyerId: buyerId || null,
+            skip: nextSkip,
+            limit: orderLimit,
+            asc: false
+          }
+        }
+      })
+    }
+  }
+
+  const handleOrderSelect = (order: Order, setFieldValue: (field: string, value: any) => void, setFieldTouched: (field: string, touched?: boolean) => void, setFieldError?: (field: string, message: string | undefined) => void) => {
+    try {
+      // Map package dimensions - packageDimensions is an array
+      if (order.packageDimensions && Array.isArray(order.packageDimensions) && order.packageDimensions.length > 0) {
+        const mappedPackages: Package[] = order.packageDimensions.map((pkgItem: any, index: number) => ({
+          id: index + 1,
+          dimensionUnit: (pkgItem.measurementUnit || 'CM').toUpperCase(),
+          length: pkgItem.length ? String(pkgItem.length) : '',
+          width: pkgItem.width ? String(pkgItem.width) : '',
+          height: pkgItem.height ? String(pkgItem.height) : '',
+          weightUnit: (pkgItem.unit || 'KG').toUpperCase(),
+          weight: pkgItem.weight ? String(pkgItem.weight) : '',
+          numberOfBoxes: pkgItem.boxCount ? String(pkgItem.boxCount) : ''
+        }))
+        
+        if (mappedPackages.length > 0) {
+          setPackages(mappedPackages)
+        }
+      }
+
+      // Map pickup address
+      if (order.pickupAddress) {
+        const pickupAddr = order.pickupAddress
+        const mappedAddress: Address = {
+          id: '', // Will be set after checking/adding
+          addressLine1: pickupAddr.addressLine1 || '',
+          addressLine2: pickupAddr.addressLine2 || '',
+          city: pickupAddr.city || '',
+          state: pickupAddr.state || '',
+          country: pickupAddr.country || '',
+          zipCode: pickupAddr.zipCode || '',
+          title: `${pickupAddr.city || ''}, ${pickupAddr.state || ''}`.replace(/^,\s*|,\s*$/g, '') || 'Pickup Address'
+        }
+
+        // Check if address already exists by comparing key fields
+        const existingAddress = pickupAddresses.find(addr => 
+          addr.addressLine1 === mappedAddress.addressLine1 &&
+          addr.city === mappedAddress.city &&
+          addr.state === mappedAddress.state &&
+          addr.zipCode === mappedAddress.zipCode
+        )
+
+        if (existingAddress) {
+          // Address exists - select it immediately
+          // Use formRef to ensure consistent state updates
+          if (formRef.current) {
+            formRef.current.setFieldError('pickupAddressId', undefined)
+            formRef.current.setFieldValue('pickupAddressId', existingAddress.id)
+            formRef.current.setFieldTouched('pickupAddressId', true)
+          } else {
+            // Fallback to prop methods
+            if (setFieldError) {
+              setFieldError('pickupAddressId', undefined)
+            }
+            setFieldValue('pickupAddressId', existingAddress.id)
+            setFieldTouched('pickupAddressId', true)
+          }
+        } else {
+          // Address doesn't exist - add it and select
+          const addressId = `order-pickup-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+          mappedAddress.id = addressId
+          
+          // Add address to state first
+          setPickupAddresses(prev => [...prev, mappedAddress])
+          
+          // Set pending address ID - useEffect will handle setting the form value
+          setPendingPickupAddressId(addressId)
+        }
+      }
+
+      setIsOrderDropdownOpen(false)
+    } catch (error) {
+      console.error('Error selecting order:', error)
+      toast.error('Failed to prefill order data')
+    }
+  }
+
+  const toggleOrderDropdown = () => {
+    if (!isOrderDropdownOpen && orders.length === 0 && !ordersLoading) {
+      // Initial load when opening dropdown
+      handleOrderSearch('')
+    }
+    setIsOrderDropdownOpen(!isOrderDropdownOpen)
+  }
+
   const matchTopRfq = async (values: FormValues, rfqId: any) => {
     try {
       await axios.post(
@@ -1156,7 +1330,8 @@ const CreateGoxPage = () => {
             setFieldValue,
             handleChange,
             handleBlur,
-            setFieldTouched
+            setFieldTouched,
+            setFieldError
           }) => (
             <Form>
               <TopHeader 
@@ -1429,6 +1604,20 @@ const CreateGoxPage = () => {
                   onAdd={isDetailMode ? () => {} : handleAddPackage}
                   onRemove={isDetailMode ? () => {} : handleRemovePackage}
                   packageErrors={packageErrors}
+                  orderDropdown={
+                    !isDetailMode ? (
+                      <OrderDropdown
+                        orders={orders}
+                        loading={ordersLoading}
+                        hasMore={hasMoreOrders}
+                        onSearch={handleOrderSearch}
+                        onLoadMore={handleLoadMoreOrders}
+                        onSelect={(order) => handleOrderSelect(order, setFieldValue, setFieldTouched, setFieldError)}
+                        isOpen={isOrderDropdownOpen}
+                        onToggle={toggleOrderDropdown}
+                      />
+                    ) : undefined
+                  }
                 />
                 </div>
               </div>

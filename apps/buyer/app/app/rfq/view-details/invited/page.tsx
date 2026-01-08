@@ -130,7 +130,15 @@ export default function Id({ params }: Props) {
                               {RaisedOpenDetail?.unit || 'N/A'}
                             </p>
                           </h6>
-                          <Counter ProductID={RfqId} />
+                          <Counter
+                            count={RaisedOpenDetail?.quantity ?? 0}
+                            setCount={() => {
+                              //
+                            }}
+                            minQuantity={RaisedOpenDetail?.minOrderQuantity ?? 0}
+                            unitType={RaisedOpenDetail?.unit}
+                            disabled
+                          />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
                             
                             {convertPrice(
