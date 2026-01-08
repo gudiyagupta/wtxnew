@@ -1,8 +1,11 @@
 'use client';
 import { Search } from 'lucide-react';
+import { useState } from 'react';
 import styles from './third-party.module.css';
 import CenteredLoader from '../loader/CenteredLoader';
 import moment from 'moment';
+import IoTWarningModal from '../third-party-flow/IoTWarningModal';
+
 export const ThirdPartySection = ({
   readyItems,
   rfqs,
@@ -17,8 +20,18 @@ export const ThirdPartySection = ({
   setSearchTerm,
   orderData,
 }: any) => {
+  const [showIoTModal, setShowIoTModal] = useState(false);
 
+  const handleThirdPartyClick = () => {
+    setShowIoTModal(true);
+  };
 
+  const handleProceed = () => {
+    setShowIoTModal(false);
+    window.location.href = `/app/active-order/arrange-transport?ppdPoId=${orderData.id}`;
+    // Add your proceed logic here
+    // For example, navigate to a page or trigger an action
+  };
 
   return (
     <div className={styles.transportSection}>
@@ -49,7 +62,10 @@ export const ThirdPartySection = ({
           </div>
         )}
         <div className={styles.transportActionButtons}>
-          <button className={styles.transportButton}>
+          <button 
+            className={styles.transportButton}
+            onClick={handleThirdPartyClick}
+          >
             3rd Party Transport
           </button>
           <button
@@ -151,6 +167,14 @@ export const ThirdPartySection = ({
           </div>
         )
       }
+
+      {/* IoT Warning Modal */}
+      {showIoTModal && (
+        <IoTWarningModal
+          onClose={() => setShowIoTModal(false)}
+          onProceed={handleProceed}
+        />
+      )}
     </div>
   );
 };
