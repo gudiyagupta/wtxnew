@@ -10,7 +10,7 @@ import CloseIcon from '../../../assets/Close.png';
 import styles from './CreateRequestModal.module.css';
 import createRequestValidationSchema from 'apps/ppd/validations/createRequestValidation';
 import ButtonSpinner from 'apps/ppd/components/spinner/ButtonSpinner';
-import cloudUploadIcon from '../../../../buyer/assets/cloudUploadIcon.png';
+import { CLOUD_UPLOAD_ICON } from 'apps/ppd/assets';
 // api
 import { CREATE_TICKET_API, GENERATE_UPLOAD } from 'apps/ppd/graphql/mutation/disputes';
 import { GET_TRANSACTIONS, LIST_ORDERS } from 'apps/ppd/graphql/queries/disputes';
@@ -362,7 +362,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                     multiple
                   />
                   <label htmlFor="supporting-files" className={styles.uploadButton}>
-                    <img src={cloudUploadIcon.src} alt="cloudUpload Icon" width={20} height={16} />
+                    <img src={CLOUD_UPLOAD_ICON.src} alt="cloudUpload Icon" width={20} height={16} />
                     <span>Add Document</span>
                   </label>
 

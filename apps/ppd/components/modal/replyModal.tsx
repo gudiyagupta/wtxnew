@@ -6,7 +6,7 @@ import { useMutation } from '@apollo/client';
 // custom
 import { replyModalValidationSchema } from 'apps/ppd/validations/replyModalValidation';
 import CloseIcon from '../../assets/Close.png';
-import CloudUploadIcon from '../../../buyer/assets/cloudUploadIcon.png';
+import { CLOUD_UPLOAD_ICON } from 'apps/ppd/assets';
 import ButtonSpinner from '../spinner/ButtonSpinner';
 // api
 import { GENERATE_UPLOAD } from 'apps/ppd/graphql/mutation/disputes';
@@ -156,7 +156,7 @@ const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onS
                       style={{backgroundColor:"#E6E6E8", padding:"20px", borderRadius:"10px", cursor:"pointer", display:"inline-block", width:"100%", marginTop:"10px" }}
                     >
                       <div style={{padding:"10px", width:"fit-content", display:"flex", alignItems:"center", gap:"10px", backgroundColor:"white", borderRadius:"10px", marginLeft:"auto",marginRight:"auto"}}>
-                        <img src={CloudUploadIcon.src} alt="upload" width={20} height={18} />
+                        <img src={CLOUD_UPLOAD_ICON.src} alt="upload" width={20} height={18} />
                         Add Document
                       </div>
                     </label>
