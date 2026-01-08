@@ -69,7 +69,7 @@
   font-size: 20px;
   font-weight: 600;
   color: #404040;
-  margin: 0;
+  margin: 0 0 16px 0;
   line-height: 1.4;
 }
 
@@ -95,7 +95,7 @@
   border-radius: 10px;
   background: #ffffff;
   height: 44px;
-  overflow: hidden;
+  overflow: visible;
   width: 100%;
   box-sizing: border-box;
 }
@@ -212,7 +212,7 @@
   border-radius: 10px;
   background: #ffffff;
   height: 44px;
-  overflow: hidden;
+  overflow: visible;
   width: 100%;
   box-sizing: border-box;
   position: relative;
@@ -253,6 +253,8 @@
   min-width: 0;
   max-width: 40%;
   border-left: none;
+  z-index: 1;
+  overflow: visible;
 }
 
 .datePickerWrapperClass {
@@ -276,6 +278,8 @@
   cursor: pointer !important;
   box-sizing: border-box !important;
   text-align: left !important;
+  position: relative !important;
+  z-index: 1 !important;
 }
 
 .dateInput:focus {
@@ -294,9 +298,8 @@
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  pointer-events: none;
   color: #404040;
-  z-index: 2;
+  z-index: 3;
   width: 18px;
   height: 18px;
   flex-shrink: 0;
@@ -624,17 +627,19 @@
 
 .getQuotesButton {
   padding: 12px 32px;
-  background: #0066cc;
-  color: #ffffff;
-  border: none;
+  background: #ffffff;
+  color: #0088FF;
+  border:1px solid #0088FF;
   border-radius: 10px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 16px;
+  font-family: DM Sans;
   font-weight: 500;
+  font-style: Medium;
+  font-size: 14px;
+  
   cursor: pointer;
   transition: all 0.2s ease;
   align-self: flex-start;
-  min-width: 140px;
+width:100%;
   height: 44px;
   box-sizing: border-box;
   display: flex;
@@ -642,86 +647,114 @@
   justify-content: center;
 }
 
-.getQuotesButton:hover {
-  background: #0052a3;
-}
 
-.getQuotesButton:active {
-  transform: scale(0.98);
-}
+
 
 /* Providers Section */
 .providersContainer {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  margin-top: 0;
 }
 
 .providerTableContainer {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
   background: #ffffff;
+  border: none;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid #E5E5E5;
 }
 
 .providerHeader {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 24px;
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 16px 0;
+  background: #ffffff;
+  border-bottom: 1px solid #E5E5E5;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  box-sizing: border-box;
 }
 
 .providerLogo {
-  width: 60px;
+  width: 40px;
   height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
+  background: #4c1d95;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 8px;
+  box-sizing: border-box;
 }
 
 .providerLogo img {
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  border-radius: 0;
 }
 
 .providerName {
   font-family: 'DM Sans', sans-serif;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   color: #101828;
   margin: 0;
+  line-height: 1.5;
+  letter-spacing: 0;
 }
 
 .providerTable {
   width: 100%;
   border-collapse: collapse;
+  border-spacing: 0;
   background: #ffffff;
+  margin-top: 0;
 }
 
 .providerTable thead {
-  background: #f9fafb;
+  background: #ffffff;
 }
 
 .providerTable th {
-  padding: 16px 24px;
+  padding: 14px 0;
   text-align: left;
   font-family: 'DM Sans', sans-serif;
   font-size: 14px;
-  font-weight: 600;
-  color: #101828;
-  border-bottom: 1px solid #e5e7eb;
+  font-weight: 500;
+  color: #404040;
+  border-bottom: none;
+  border-top: 1px solid #E5E5E5;
+  border-left: none;
+  border-right: none;
+  box-sizing: border-box;
 }
 
 .providerTable td {
-  padding: 16px 24px;
+  padding: 16px 0;
   text-align: left;
   font-family: 'DM Sans', sans-serif;
   font-size: 14px;
   color: #404040;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  vertical-align: middle;
+  box-sizing: border-box;
 }
 
 .providerTable tbody tr:last-child td {
@@ -737,70 +770,95 @@
 }
 
 .serviceType {
-  font-weight: 500;
-  color: #101828;
+  font-weight: 400;
+  color: #404040;
 }
 
 .expectedDelivery {
-  color: #667085;
+  font-weight: 400;
+  color: #404040;
 }
 
 .cost {
-  font-weight: 600;
-  color: #101828;
+  font-weight: 400;
+  color: #404040;
 }
 
-.actionsCell {
-  width: 200px;
+.costActionsCell {
+  padding: 16px 0;
+  box-sizing: border-box;
+}
+
+.costActionsWrapper {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.costValue {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .actionsWrapper {
   display: flex;
-  gap: 12px;
+  gap: 20px;
   align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
-.viewRateButton {
-  padding: 8px 16px;
-  background: transparent;
-  color: #0066cc;
-  border: 1px solid #0066cc;
-  border-radius: 6px;
+.viewRateLink {
   font-family: 'DM Sans', sans-serif;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
+  color: #0066cc;
+  text-decoration: underline;
   cursor: pointer;
-  transition: all 0.2s ease;
   white-space: nowrap;
+  transition: color 0.2s ease;
 }
 
-.viewRateButton:hover {
-  background: #0066cc;
-  color: #ffffff;
+.viewRateLink:hover {
+  color: #0052a3;
+  text-decoration: underline;
+}
+
+.viewRateLink:visited {
+  color: #0066cc;
 }
 
 .selectButton {
-  padding: 8px 20px;
-  background: #0066cc;
-  color: #ffffff;
-  border: 1px solid #0066cc;
-  border-radius: 6px;
+  padding: 10px 24px;
+  background: #ffffff;
+  color: #404040;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
   font-family: 'DM Sans', sans-serif;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
+  min-width: 80px;
+  box-sizing: border-box;
 }
 
 .selectButton:hover {
-  background: #0052a3;
-  border-color: #0052a3;
+  background: #f9fafb;
+  border-color: #d1d5db;
 }
 
 .selectButtonActive {
-  background: #004080;
-  border-color: #004080;
+  background: #ffffff;
+  border-color: #e5e7eb;
+  color: #404040;
 }
 
 /* Responsive Design */
@@ -888,5 +946,57 @@
     flex-direction: column;
     gap: 8px;
   }
+}
+
+/* React DatePicker Global Styles - Scoped to container for CSS Modules syntax */
+.container :global(.react-datepicker-popper) {
+  z-index: 9999 !important;
+}
+
+.container :global(.react-datepicker) {
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.container :global(.react-datepicker__header) {
+  border-bottom: 1px solid #D7D7D7;
+  background: #ffffff;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  padding-top: 8px;
+}
+
+.container :global(.react-datepicker__day--selected),
+.container :global(.react-datepicker__day--keyboard-selected) {
+  background-color: #0066cc;
+  color: #ffffff;
+}
+
+.container :global(.react-datepicker__day:hover) {
+  background-color: #f0f9ff;
+  border-radius: 4px;
+}
+
+.container :global(.react-datepicker__time-container) {
+  border-left: 1px solid #D7D7D7;
+}
+
+.container :global(.react-datepicker__time-container .react-datepicker__time) {
+  background: #ffffff;
+}
+
+.container :global(.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box) {
+  width: 100%;
+}
+
+.container :global(.react-datepicker__time-list-item--selected) {
+  background-color: #0066cc !important;
+  color: #ffffff !important;
+}
+
+.container :global(.react-datepicker__time-list-item:hover) {
+  background-color: #f0f9ff;
 }
 

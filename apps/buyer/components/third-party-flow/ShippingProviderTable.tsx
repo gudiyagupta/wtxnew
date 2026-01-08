@@ -49,7 +49,6 @@ const ShippingProviderTable: React.FC<ShippingProviderTableProps> = ({
             <th>Type of Transport</th>
             <th>Expected Delivery</th>
             <th>Cost</th>
-            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -61,25 +60,30 @@ const ShippingProviderTable: React.FC<ShippingProviderTableProps> = ({
               <tr key={serviceId} className={isSelected ? styles.selectedRow : ''}>
                 <td className={styles.serviceType}>{service.type}</td>
                 <td className={styles.expectedDelivery}>{service.expectedDelivery}</td>
-                <td className={styles.cost}>{service.cost}</td>
-                <td className={styles.actionsCell}>
-                  <div className={styles.actionsWrapper}>
-                    {onViewRateList && (
+                <td className={styles.costActionsCell}>
+                  <div className={styles.costActionsWrapper}>
+                    <span className={styles.costValue}>{service.cost}</span>
+                    <div className={styles.actionsWrapper}>
+                      {onViewRateList && (
+                        <a
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onViewRateList(providerName, service);
+                          }}
+                          className={styles.viewRateLink}
+                        >
+                          View Rate List
+                        </a>
+                      )}
                       <button
                         type="button"
-                        onClick={() => onViewRateList(providerName, service)}
-                        className={styles.viewRateButton}
+                        onClick={() => onSelect(providerName, service)}
+                        className={`${styles.selectButton} ${isSelected ? styles.selectButtonActive : ''}`}
                       >
-                        View Rate List
+                        Select
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onSelect(providerName, service)}
-                      className={`${styles.selectButton} ${isSelected ? styles.selectButtonActive : ''}`}
-                    >
-                      Select
-                    </button>
+                    </div>
                   </div>
                 </td>
               </tr>

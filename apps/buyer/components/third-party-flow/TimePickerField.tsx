@@ -44,6 +44,9 @@ const TimePickerField: React.FC<TimePickerFieldProps> = ({
           className={`${styles.timeInputInline} ${error ? styles.inputError : ''}`}
           wrapperClassName={styles.timePickerWrapperClassInline}
           disabled={disabled}
+          popperPlacement="bottom-start"
+          popperClassName="react-datepicker-popper-custom"
+          withPortal={false}
         />
         <Clock size={16} className={styles.clockIconInline} />
       </div>
@@ -70,6 +73,9 @@ const TimePickerField: React.FC<TimePickerFieldProps> = ({
           className={`${styles.timeInput} ${error ? styles.inputError : ''}`}
           wrapperClassName={styles.timePickerWrapperClass}
           disabled={disabled}
+          popperPlacement="bottom-start"
+          popperClassName="react-datepicker-popper-custom"
+          withPortal={false}
         />
         <Clock size={18} className={styles.clockIcon} />
       </div>

@@ -41,13 +41,25 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
           <DatePicker
             selected={selected}
             onChange={onChange}
-            placeholderText={placeholder}
-            dateFormat="ddMMyy"
+            placeholderText={placeholder || "Select date"}
+            dateFormat="dd/MM/yyyy"
             className={`${styles.dateInput} ${error ? styles.inputError : ''}`}
             wrapperClassName={styles.datePickerWrapperClass}
             disabled={disabled}
+            minDate={new Date()}
+            calendarStartDay={1}
+            popperPlacement="bottom-start"
+            popperClassName="react-datepicker-popper-custom"
+            shouldCloseOnSelect={true}
+            withPortal={false}
+            showYearDropdown
+            showMonthDropdown
+            dropdownMode="select"
           />
-          <Calendar size={18} className={styles.calendarIcon} />
+          <Calendar 
+            size={18} 
+            className={styles.calendarIcon}
+          />
         </div>
       </div>
     </div>
