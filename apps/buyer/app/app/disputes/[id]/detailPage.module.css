@@ -210,10 +210,13 @@
 
 .replyRow {
   display: flex;
-  justify-content: flex-end;
+  justify-content:center;
   margin-top: 12px;
   padding-bottom: 12px;
+  position: sticky;
+  bottom: 0;
 }
+ 
 
 .replyButton {
   background: #183b59;

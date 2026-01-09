@@ -7,7 +7,7 @@ import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 // custom
 import { Spinner } from '@wtx/shared/ui';
-import { capitalizeString } from 'apps/buyer/utils/functions';
+import { capitalizeString, formatDate } from 'apps/buyer/utils/functions';
 import { DisputeMessageCard, ReplyModal } from 'apps/buyer/components';
 import styles from './detailPage.module.css';
 // api
@@ -35,6 +35,8 @@ const DetailPage = () => {
     ? capitalizeString(ticketDetails?.status?.replace(/_/g, ' '))
     : 'New';
   const subjectValue = ticketDetails?.subject || 'Order related';
+  const getMessageDate = (createdAt: string) =>
+    formatDate(createdAt).split(',')[0]?.trim();
 
   // api
   const [getTicketAction, { loading: getTicketLoading }] =
@@ -157,18 +159,34 @@ const DetailPage = () => {
           </div>
           {ticketDetails?.comments?.length ? (
             <div className={styles.sectionCard}>
+              <h2 className={styles.sectionHeader}>Conversation</h2>
               <div className={styles.sectionDivider} />
               <div className={styles.messageList}>
-                {ticketDetails?.comments?.map((item: any) => {
-                  return(
-                  <DisputeMessageCard
-                    key={item?.id}
-                    from={item?.via?.channel || ''}
-                    content={item?.html_body || ''}
-                    creationTime={item?.created_at || ''}
-                    attachments={item?.attachments || []}
-                  />
-                )})}
+                {(() => {
+                  let lastDate = '';
+
+                  return ticketDetails?.comments?.map((item: any) => {
+                    const currentDate = item?.created_at
+                      ? getMessageDate(item.created_at)
+                      : '';
+                    const showDate = !!currentDate && currentDate !== lastDate;
+
+                    if (showDate) {
+                      lastDate = currentDate;
+                    }
+
+                    return (
+                      <DisputeMessageCard
+                        key={item?.id}
+                        from={item?.via?.channel || ''}
+                        content={item?.html_body || ''}
+                        creationTime={item?.created_at || ''}
+                        attachments={item?.attachments || []}
+                        showDate={showDate}
+                      />
+                    );
+                  });
+                })()}
               </div>
             </div>
           ) : null}
