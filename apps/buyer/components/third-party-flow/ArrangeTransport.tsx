@@ -436,6 +436,7 @@ const ArrangeTransport: React.FC = () => {
     onCompleted: (data) => {
       if (data?.createPickup?.success) {
         toast.success('Pickup created successfully');
+        window.location.href = `/app/active-order/arrange-transport/confirm-booking?poId=${poId}`;
       } else {
         toast.error(data?.createPickup?.message || 'Failed to create pickup');
       }
@@ -526,7 +527,7 @@ const ArrangeTransport: React.FC = () => {
         localStorage.setItem('lastFedexPickupData', JSON.stringify(pickupDataToStore));
 
         console.log('Pickup data saved to localStorage:', pickupDataToStore);
-        window.location.href = `/app/active-order/arrange-transport/confirm-booking?poId=${finalPoId.trim()}`;;
+       
       } catch (error) {
         console.error('Error in handleProviderSelect:', error);
         // Error is already handled by mutation onError

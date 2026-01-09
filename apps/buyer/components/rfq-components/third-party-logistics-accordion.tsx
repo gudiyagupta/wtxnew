@@ -5,16 +5,54 @@ import moment from 'moment';
 import { useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
 import FEDEX from '../../assets/third-party/fedex.png';
+import CROSS_ICON from '../../assets/third-party/cross.png';
 import styles from './third-party-logistics-accordion.module.css';
-import { ChevronDown } from 'lucide-react';
-import { CANCEL_ORDER, CANCEL_PICKUP } from '../../graphql/queries/new-rfq/third-party';
+import arrangeTransportStyles from '../third-party-flow/ArrangeTransport.module.css';
+import { ChevronDown, Info } from 'lucide-react';
+import { CANCEL_ORDER, CANCEL_PICKUP, RESCHEDULE_PICKUP } from '../../graphql/queries/new-rfq/third-party';
+import DatePickerField from '../third-party-flow/DatePickerField';
+import TimePickerField from '../third-party-flow/TimePickerField';
+
+// Constants for localStorage keys
+const LOCAL_STORAGE_KEYS = {
+  LAST_FEDEX_PICKUP: 'lastFedexPickupData',
+  PICKUP_DATA: (poId: string) => `pickupData_${poId}`,
+  FEDEX_PICKUP_DATA: (poId: string) => `fedexPickupData_${poId}`,
+} as const;
+
+// Helper to safely parse localStorage data
+const parseLocalStorageData = (key: string): any => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
+};
+
+// Helper to get pickup data from localStorage with fallback chain
+const getPickupDataFromStorage = (poId: string) => {
+  const keys = [
+    LOCAL_STORAGE_KEYS.LAST_FEDEX_PICKUP,
+    ...(poId ? [LOCAL_STORAGE_KEYS.PICKUP_DATA(poId), LOCAL_STORAGE_KEYS.FEDEX_PICKUP_DATA(poId)] : []),
+  ];
+  
+  for (const key of keys) {
+    const data = parseLocalStorageData(key);
+    if (data) return data;
+  }
+  return null;
+};
 
 interface ThirdPartyLogisticsAccordionProps {
-  orderData: any;
+  orderData?: any;
+  currentStatus?: string;
 }
 
 export default function ThirdPartyLogisticsAccordion({
   orderData,
+  currentStatus,
 }: ThirdPartyLogisticsAccordionProps) {
   // State for shipment cards accordion (multiple services)
   const [expandedShipments, setExpandedShipments] = useState<Record<number, boolean>>({
@@ -33,9 +71,17 @@ export default function ThirdPartyLogisticsAccordion({
   // State for action dropdown
   const [openActionDropdown, setOpenActionDropdown] = useState<Record<number, boolean>>({});
 
+  // State for reschedule form (inline in collapsible)
+  const [showRescheduleForm, setShowRescheduleForm] = useState<Record<number, boolean>>({});
+  const [newPickupDate, setNewPickupDate] = useState<Date | null>(null);
+  const [newFromTime, setNewFromTime] = useState<Date | null>(null);
+  const [newToTime, setNewToTime] = useState<Date | null>(null);
+  const [rescheduleNote, setRescheduleNote] = useState('');
+
   // Mutations
   const [cancelOrder, { loading: cancelOrderLoading }] = useMutation(CANCEL_ORDER);
   const [cancelPickup, { loading: cancelPickupLoading }] = useMutation(CANCEL_PICKUP);
+  const [reschedulePickup, { loading: rescheduleLoading }] = useMutation(RESCHEDULE_PICKUP);
 
   // Get shipment data - could be from deliveryData or create from packageDimensions
   const shipments = useMemo(() => {
@@ -43,9 +89,27 @@ export default function ThirdPartyLogisticsAccordion({
     if (orderData?.deliveryData && Array.isArray(orderData.deliveryData) && orderData.deliveryData.length > 0) {
       return orderData.deliveryData.map((delivery: any, index: number) => ({
         id: index,
+        // Map all fields from delivery data except pickupAddress (which comes from orderData)
         serviceType: delivery.serviceType || delivery.thirdPartyServiceType || 'FedEx Express',
+        thirdPartyServiceType: delivery.thirdPartyServiceType,
         packageDimensions: delivery.PackageDimesions ? [delivery.PackageDimesions] : [],
         deliveryAddress: delivery.deliveryAddress,
+        masterTrackingNumber: delivery.masterTrackingNumber,
+        trackingNumber: delivery.trackingNumber,
+        labelData: delivery.labelData,
+        packageIndex: delivery.packageIndex,
+        shippedBoxCount: delivery.shippedBoxCount,
+        packageBoxCount: delivery.packageBoxCount,
+        packageAllocatedBoxCount: delivery.packageAllocatedBoxCount,
+        packageRemainingBoxCount: delivery.packageRemainingBoxCount,
+        boxType: delivery.boxType,
+        assignLabel: delivery.assignLabel,
+        dispatchDate: delivery.dispatchDate,
+        expectedPickupTime: delivery.expectedPickupTime,
+        contactNumber: delivery.contactNumber,
+        orderNumber: delivery.orderNumber,
+        payment: delivery.payment,
+        // Pickup date comes from orderData, not delivery data
         pickupDate: orderData.pickupDate || orderData.pickupAddress?.pickupDate,
       }));
     }
@@ -55,8 +119,12 @@ export default function ThirdPartyLogisticsAccordion({
       return [{
         id: 0,
         serviceType: orderData.thirdPartyServiceType || orderData.serviceType || 'FedEx Express',
+        thirdPartyServiceType: orderData.thirdPartyServiceType,
         packageDimensions: orderData.packageDimensions,
         deliveryAddress: orderData.deliveryAddress,
+        masterTrackingNumber: orderData.masterTrackingNumber,
+        trackingNumber: orderData.trackingNumber,
+        labelData: orderData.labelData,
         pickupDate: orderData.pickupDate || orderData.pickupAddress?.pickupDate,
       }];
     }
@@ -74,6 +142,27 @@ export default function ThirdPartyLogisticsAccordion({
 
   // Calculate payment breakdown (shared across shipments)
   const paymentBreakdown = useMemo(() => {
+    // If deliveryData exists, calculate from payment amounts
+    if (orderData?.deliveryData && Array.isArray(orderData.deliveryData) && orderData.deliveryData.length > 0) {
+      const totalAmount = orderData.deliveryData.reduce((sum: number, delivery: any) => {
+        return sum + (delivery.payment?.amount || 0);
+      }, 0);
+      const itemSubtotal = totalAmount || orderData?.subTotal || 0;
+      const platformFee = orderData?.paymentFees || 0;
+      const trackerFee = orderData?.trackerFee || 0;
+      const subTotal = itemSubtotal + platformFee;
+      const total = subTotal + (trackerFee || 0);
+
+      return {
+        itemSubtotal,
+        platformFee,
+        trackerFee,
+        subTotal,
+        total: total || subTotal,
+      };
+    }
+    
+    // Otherwise use orderData values
     const itemSubtotal = orderData?.subTotal || 0;
     const platformFee = orderData?.paymentFees || 0;
     const trackerFee = orderData?.trackerFee || 0;
@@ -177,7 +266,12 @@ export default function ThirdPartyLogisticsAccordion({
       } else if (action === 'cancelPickup') {
         const poId = orderData?.id || orderData?.poId || null;
         const pickupDate = orderData?.pickupDate || orderData?.pickupAddress?.pickupDate || null;
-        const pickupConfirmationCode = orderData?.pickupConfirmationCode || null;
+        // Get pickupConfirmationCode from order data first, fallback to localStorage
+        let pickupConfirmationCode = orderData?.pickupConfirmationCode || null;
+        if (!pickupConfirmationCode && poId) {
+          const pickupData = getPickupDataFromStorage(poId);
+          pickupConfirmationCode = pickupData?.pickupConfirmationCode || null;
+        }
 
         if (!poId) {
           toast.error('Order ID is missing');
@@ -190,7 +284,7 @@ export default function ThirdPartyLogisticsAccordion({
           variables: {
             input: {
               poId: poId,
-              pickupDate: pickupDate,
+              pickupDate: pickupDate ? formatDateForAPI(new Date(pickupDate)) : null,
               pickupConfirmationCode: pickupConfirmationCode,
             },
           },
@@ -213,8 +307,32 @@ export default function ThirdPartyLogisticsAccordion({
           toast.error(data?.cancelPickup?.message || 'Failed to cancel pickup');
         }
       } else if (action === 'reschedule') {
-        // TODO: Implement reschedule functionality
-        toast('Reschedule functionality coming soon', { icon: 'ℹ️' });
+        // Ensure accordion is expanded when showing reschedule form
+        setExpandedShipments((prev) => ({
+          ...prev,
+          [shipmentIndex]: true,
+        }));
+        // Toggle reschedule form for this shipment
+        setShowRescheduleForm((prev) => ({
+          ...prev,
+          [shipmentIndex]: !prev[shipmentIndex],
+        }));
+        // Initialize with current pickup date/time if available
+        const currentShipment = shipments[shipmentIndex];
+        if (currentShipment?.pickupDate) {
+          setNewPickupDate(new Date(currentShipment.pickupDate));
+        }
+        if (currentShipment?.expectedPickupTime) {
+          // Parse expectedPickupTime if it's in format like "2PM - 9PM"
+          const timeMatch = currentShipment.expectedPickupTime.match(/(\d+)(AM|PM)/);
+          if (timeMatch) {
+            const hour = parseInt(timeMatch[1]);
+            const ampm = timeMatch[2];
+            const hour24 = ampm === 'PM' && hour !== 12 ? hour + 12 : ampm === 'AM' && hour === 12 ? 0 : hour;
+            setNewFromTime(new Date(`2000-01-01T${String(hour24).padStart(2, '0')}:00`));
+            setNewToTime(new Date(`2000-01-01T${String(hour24 + 7).padStart(2, '0')}:00`));
+          }
+        }
       }
     } catch (error: any) {
       console.error(`Error in ${action}:`, error);
@@ -274,6 +392,141 @@ export default function ThirdPartyLogisticsAccordion({
     return moment(orderData.updatedAt).format('YYYY-MM-DD HH:mm:ss');
   }, [orderData?.updatedAt]);
 
+  // Format dispatch date
+  const formatDispatchDate = (date: string | undefined) => {
+    if (!date) return 'N/A';
+    return moment(date).format('DD MMM YYYY');
+  };
+
+  // Format expected pickup time
+  const formatExpectedPickupTime = (time: string | undefined) => {
+    if (!time) return 'N/A';
+    // If time is already formatted (e.g., "2PM - 9PM"), return as is
+    if (time.includes('PM') || time.includes('AM')) return time;
+    // Otherwise try to format it
+    return time;
+  };
+
+  // Format date for API (DDMMYY format)
+  const formatDateForAPI = (date: Date): string => {
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = String(date.getFullYear()).slice(-2);
+    return `${day}${month}${year}`;
+  };
+
+  // Format time for API (HH:mm format)
+  const formatTimeForAPI = (date: Date): string => {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  };
+
+  // Handle reschedule form close
+  const handleCloseRescheduleForm = (shipmentIndex: number) => {
+    setShowRescheduleForm((prev) => ({
+      ...prev,
+      [shipmentIndex]: false,
+    }));
+    setNewPickupDate(null);
+    setNewFromTime(null);
+    setNewToTime(null);
+    setRescheduleNote('');
+  };
+
+  // Handle reschedule submit
+  const handleRescheduleSubmit = async (shipmentIndex: number) => {
+
+    const shipment = shipments[shipmentIndex];
+    const poId = orderData?.id || orderData?.poId || null;
+    const oldPickupDate = orderData?.pickupDate || orderData?.pickupAddress?.pickupDate || null;
+    // Get oldPickupConfirmationCode from order data first, fallback to localStorage
+    let oldPickupConfirmationCode = orderData?.pickupConfirmationCode || null;
+    if (!oldPickupConfirmationCode && poId) {
+      const pickupData = getPickupDataFromStorage(poId);
+      oldPickupConfirmationCode = pickupData?.pickupConfirmationCode || null;
+    }
+    const serviceType = shipment?.serviceType || shipment?.thirdPartyServiceType || null;
+
+    if (!poId) {
+      toast.error('Order ID is missing');
+      return;
+    }
+
+    if (!newPickupDate) {
+      toast.error('Please select a pickup date');
+      return;
+    }
+
+    if (!newFromTime || !newToTime) {
+      toast.error('Please select both from time and to time');
+      return;
+    }
+
+    const toastId = toast.loading('Rescheduling pickup...');
+
+    try {
+      const { data } = await reschedulePickup({
+        variables: {
+          input: {
+            poId: poId,
+            remarks: rescheduleNote || null,
+            serviceType: serviceType,
+            oldPickupDate: oldPickupDate ? formatDateForAPI(new Date(oldPickupDate)) : null,
+            oldPickupConfirmationCode: oldPickupConfirmationCode,
+            newReadyTime: formatTimeForAPI(newFromTime),
+            newPickupDate: formatDateForAPI(newPickupDate),
+            newCloseTime: formatTimeForAPI(newToTime),
+          },
+        },
+      });
+
+      if (data?.reschedulePickup?.success) {
+        toast.dismiss(toastId);
+        toast.success(data.reschedulePickup.message || 'Pickup rescheduled successfully');
+        handleCloseRescheduleForm(shipmentIndex);
+        // Optionally refresh the page or update the UI
+        window.location.reload();
+      } else {
+        toast.dismiss(toastId);
+        toast.error(data?.reschedulePickup?.message || 'Failed to reschedule pickup');
+      }
+    } catch (error: any) {
+      toast.dismiss(toastId);
+      console.error('Error rescheduling pickup:', error);
+      toast.error(error?.message || 'Failed to reschedule pickup');
+    }
+  };
+
+  // Get unique package types count from deliveryData
+  const getPackageTypesCount = (deliveryData: any[]) => {
+    if (!deliveryData || deliveryData.length === 0) return 0;
+    // Count unique package types based on dimensions
+    const uniqueTypes = new Set();
+    deliveryData.forEach((delivery: any) => {
+      const pkg = delivery.PackageDimesions;
+      if (pkg) {
+        const typeKey = `${pkg.length}x${pkg.width}x${pkg.height}`;
+        uniqueTypes.add(typeKey);
+      }
+    });
+    return uniqueTypes.size;
+  };
+
+  // Get tracking URL
+  const getTrackingUrl = (shipment: any) => {
+    if (shipment.masterTrackingNumber) {
+      return `https://www.fedex.com/fedextrack/?trknbr=${shipment.masterTrackingNumber}`;
+    }
+    if (shipment.trackingNumber) {
+      return `https://www.fedex.com/fedextrack/?trknbr=${shipment.trackingNumber}`;
+    }
+    return null;
+  };
+
+  // Check if status is IN_TRANSIT or DELIVERED
+  const isInTransit = currentStatus === 'IN_TRANSIT';
+  const isDelivered = currentStatus === 'DELIVERED';
+  const shouldShowOrderDetails = isInTransit || isDelivered;
+
   if (!orderData || shipments.length === 0) return null;
 
   return (
@@ -321,46 +574,66 @@ export default function ThirdPartyLogisticsAccordion({
                   </div>
                 </div>
                 <div className={styles.carrierActions}>
-                  <div className={styles.actionDropdownWrapper} data-action-dropdown>
+                  {(isInTransit || isDelivered )? (
                     <button 
-                      className={styles.actionButton}
+                      className={styles.trackOrderButton}
                       onClick={(e) => {
                         e.stopPropagation();
-                        toggleActionDropdown(shipmentIndex, e);
+                        const trackingUrl = getTrackingUrl(shipment);
+                        if (trackingUrl) {
+                          window.open(trackingUrl, '_blank');
+                        } else {
+                          toast.error('Tracking number not available');
+                        }
                       }}
                     >
-                      Action
-                      <ChevronDown 
-                        size={16} 
-                        className={`${styles.dropdownIcon} ${openActionDropdown[shipmentIndex] ? styles.dropdownIconOpen : ''}`}
-                      />
+                      Track Order
                     </button>
-                    {openActionDropdown[shipmentIndex] && (
-                      <div className={styles.actionDropdownMenu}>
-                        <button
-                          className={styles.actionDropdownItem}
-                          onClick={() => handleActionOptionClick(shipmentIndex, 'reschedule')}
-                          disabled={cancelOrderLoading || cancelPickupLoading}
-                        >
-                          Re-schedule
-                        </button>
-                        <button
-                          className={styles.actionDropdownItem}
-                          onClick={() => handleActionOptionClick(shipmentIndex, 'cancelPickup')}
-                          disabled={cancelOrderLoading || cancelPickupLoading}
-                        >
-                          {cancelPickupLoading ? 'Cancelling...' : 'Cancel Pickup'}
-                        </button>
-                        <button
-                          className={styles.actionDropdownItem}
-                          onClick={() => handleActionOptionClick(shipmentIndex, 'cancelOrder')}
-                          disabled={cancelOrderLoading || cancelPickupLoading}
-                        >
-                          {cancelOrderLoading ? 'Cancelling...' : 'Cancel Order'}
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  ) : (
+                    <div className={styles.actionDropdownWrapper} data-action-dropdown>
+                      <button 
+                        className={styles.actionButton}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleActionDropdown(shipmentIndex, e);
+                        }}
+                      >
+                        Action
+                        <ChevronDown 
+                          size={16} 
+                          className={`${styles.dropdownIcon} ${openActionDropdown[shipmentIndex] ? styles.dropdownIconOpen : ''}`}
+                        />
+                      </button>
+                      {openActionDropdown[shipmentIndex] && (
+                        <div className={styles.actionDropdownMenu}>
+                          <button
+                            className={styles.actionDropdownItem}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleActionOptionClick(shipmentIndex, 'reschedule');
+                            }}
+                            disabled={cancelOrderLoading || cancelPickupLoading}
+                          >
+                            Re-schedule
+                          </button>
+                          <button
+                            className={styles.actionDropdownItem}
+                            onClick={() => handleActionOptionClick(shipmentIndex, 'cancelPickup')}
+                            disabled={cancelOrderLoading || cancelPickupLoading}
+                          >
+                            {cancelPickupLoading ? 'Cancelling...' : 'Cancel Pickup'}
+                          </button>
+                          <button
+                            className={styles.actionDropdownItem}
+                            onClick={() => handleActionOptionClick(shipmentIndex, 'cancelOrder')}
+                            disabled={cancelOrderLoading || cancelPickupLoading}
+                          >
+                            {cancelOrderLoading ? 'Cancelling...' : 'Cancel Order'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <button 
                     className={styles.accordionChevron}
                     onClick={(e) => {
@@ -378,7 +651,207 @@ export default function ThirdPartyLogisticsAccordion({
 
               {/* Shipment Content (Expanded) */}
               {isShipmentExpanded && (
+                
                 <div className={styles.shipmentContent}>
+                  {/* Order Details Section - Show when IN_TRANSIT or DELIVERED */}
+                  {shouldShowOrderDetails && (
+                    <div className={styles.orderDetailsSection}>
+                      <div className={styles.orderDetailsGrid}>
+                        <div className={styles.orderDetailsLeft}>
+                          <div className={styles.orderDetailRow}>
+                            <span className={styles.orderDetailLabel}>Order Number:</span>
+                            <span className={styles.orderDetailValue}>
+                              {shipment.orderNumber || orderData?.id || 'N/A'}
+                            </span>
+                          </div>
+                          <div className={styles.orderDetailRow}>
+                            <span className={styles.orderDetailLabel}>Dispatch date:</span>
+                            <span className={styles.orderDetailValue}>
+                              {formatDispatchDate(shipment.dispatchDate)}
+                            </span>
+                          </div>
+                          <div className={styles.orderDetailRow}>
+                            <span className={styles.orderDetailLabel}>Expected Pickup time:</span>
+                            <span className={styles.orderDetailValue}>
+                              {formatExpectedPickupTime(shipment.expectedPickupTime)}
+                            </span>
+                          </div>
+                        </div>
+                        <div className={styles.orderDetailsRight}>
+                          <div className={styles.orderDetailRow}>
+                            <span className={styles.orderDetailLabel}>Service type:</span>
+                            <span className={styles.orderDetailValue}>
+                              {shipment.serviceType === 'FEDEX_GROUND' 
+                                ? 'Ground' 
+                                : shipment.serviceType === 'FEDEX_EXPRESS' || shipment.thirdPartyServiceType === 'EXPRESS' || shipment.serviceType === 'EXPRESS'
+                                ? 'Express'
+                                : shipment.serviceType || shipment.thirdPartyServiceType || 'Express'}
+                            </span>
+                          </div>
+                          <div className={styles.orderDetailRow}>
+                            <span className={styles.orderDetailLabel}>Contact Number:</span>
+                            <span className={styles.orderDetailValue}>
+                              {shipment.contactNumber 
+                                ? (shipment.contactNumber.startsWith('+') 
+                                  ? shipment.contactNumber 
+                                  : `+${shipment.contactNumber}`)
+                                : pickupAddress?.phone
+                                ? (pickupAddress.phone.startsWith('+') 
+                                  ? pickupAddress.phone 
+                                  : `+${pickupAddress.phone}`)
+                                : 'N/A'}
+                            </span>
+                          </div>
+                          <div className={styles.orderDetailRow}>
+                            <span className={styles.orderDetailLabel}>Dimensions:</span>
+                            <span className={styles.orderDetailValue}>
+                              <span className={styles.dimensionsLink}>
+                                {orderData?.deliveryData 
+                                  ? getPackageTypesCount(orderData.deliveryData) 
+                                  : getPackageTypesCount(shipments.map((s: any) => ({ PackageDimesions: s.packageDimensions?.[0] })).filter((d: any) => d.PackageDimesions))} Type
+                              </span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                     {/* Reschedule Form Section */}
+                     {showRescheduleForm[shipmentIndex] && (
+                    <div className={styles.rescheduleFormSection}>
+                      <div className={styles.rescheduleFormHeader}>
+                        <h4 className={styles.rescheduleFormTitle}>Reschedule Order</h4>
+                        <button
+                          className={styles.rescheduleCloseButton}
+                          onClick={() => handleCloseRescheduleForm(shipmentIndex)}
+                          type="button"
+                          aria-label="Close"
+                        >
+                          <img src={CROSS_ICON.src} alt="close" />
+                        </button>
+                      </div>
+
+                      <div className={styles.rescheduleForm}>
+                        <div className={arrangeTransportStyles.scheduleGrid}>
+                          <div className={arrangeTransportStyles.datePickerWrapper}>
+                            <label className={arrangeTransportStyles.fieldLabel}>
+                              Pickup Date <span className="text-danger">*</span>
+                            </label>
+                            <DatePickerField
+                              selected={newPickupDate}
+                              onChange={setNewPickupDate}
+                              placeholder="Select pickup date"
+                            />
+                          </div>
+                          <div className={arrangeTransportStyles.timeRangeContainer}>
+                            <label className={arrangeTransportStyles.fieldLabel}>Time Range</label>
+                            <div className={arrangeTransportStyles.timeRangeBox}>
+                              <div className={arrangeTransportStyles.timeRangeLabel}>
+                                Time Range
+                              </div>
+                              <div className={arrangeTransportStyles.timeRangeDivider}></div>
+                              <div className={arrangeTransportStyles.timeRangeField}>
+                                <TimePickerField
+                                  selected={newFromTime}
+                                  onChange={setNewFromTime}
+                                  placeholder="From time"
+                                  isInline={true}
+                                />
+                              </div>
+                              <div className={arrangeTransportStyles.timeRangeDivider}></div>
+                              <div className={arrangeTransportStyles.timeRangeField}>
+                                <TimePickerField
+                                  selected={newToTime}
+                                  onChange={setNewToTime}
+                                  placeholder="To time"
+                                  isInline={true}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className={styles.rescheduleFormField}>
+                          <div className={styles.noteLabelBox}>
+                            <label className={styles.noteLabel} htmlFor={`rescheduleNote-${shipmentIndex}`}>
+                              Add Note
+                            </label>
+                          </div>
+                          <textarea
+                            id={`rescheduleNote-${shipmentIndex}`}
+                            value={rescheduleNote}
+                            onChange={(e) => setRescheduleNote(e.target.value)}
+                            placeholder="Add note"
+                            className={styles.modalTextarea}
+                            rows={3}
+                          />
+                        </div>
+
+                        <div className={styles.modalNoteBox}>
+                          <p className={styles.modalNoteText}>
+                            Note: If you miss this pickup, a change fee of $15 will apply on your next order, and your order will be cancelled without a refund.
+                          </p>
+                        </div>
+
+                        <div className={styles.rescheduleFormActions}>
+                          <button
+                            className={styles.modalSubmitButton}
+                            onClick={() => handleRescheduleSubmit(shipmentIndex)}
+                            type="button"
+                            disabled={rescheduleLoading}
+                          >
+                            {rescheduleLoading ? 'Submitting...' : 'Submit'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Packages Information Table - Show when IN_TRANSIT or DELIVERED */}
+                  {shouldShowOrderDetails && orderData?.deliveryData && orderData.deliveryData.length > 0 && (
+                    <div className={styles.packagesInfoSection}>
+                      <h5 className={styles.packagesInfoTitle}>Packages Information</h5>
+                      <div className={styles.packagesTable}>
+                        <div className={styles.packagesTableHeader}>
+                          <div className={styles.packagesTableHeaderCell}>Box Type</div>
+                          <div className={styles.packagesTableHeaderCell}>Assign Label</div>
+                          <div className={styles.packagesTableHeaderCell}>No of Boxes</div>
+                          <div className={styles.packagesTableHeaderCell}>Dimension</div>
+                          <div className={styles.packagesTableHeaderCell}>Total Weight</div>
+                        </div>
+                        <div className={styles.packagesTableBody}>
+                          {orderData.deliveryData.map((delivery: any, index: number) => {
+                            const packageDim = delivery.PackageDimesions;
+                            const packageDetails = delivery.payment?.packageDetails;
+                            const dimension = packageDetails?.dimension || 
+                              `${packageDim?.length || ''}${packageDim?.measurementUnit || 'IN'} x ${packageDim?.width || ''}${packageDim?.measurementUnit || 'IN'} ${packageDim?.weight || ''}${packageDim?.unit || 'KG'}`;
+                            const totalWeight = packageDetails?.totalWeight || 
+                              `${(packageDim?.weight || 0) * (packageDim?.boxCount || 0)} ${packageDim?.unit || 'KG'}`;
+                            
+                            return (
+                              <div key={index} className={styles.packagesTableRow}>
+                                <div className={styles.packagesTableCell}>
+                                  {delivery.boxType || `Package ${index + 1}`}
+                                </div>
+                                <div className={styles.packagesTableCell}>
+                                  {delivery.assignLabel || delivery.masterTrackingNumber || 'N/A'}
+                                </div>
+                                <div className={styles.packagesTableCell}>
+                                  {delivery.packageBoxCount || packageDim?.boxCount || delivery.shippedBoxCount || 0}
+                                </div>
+                                <div className={styles.packagesTableCell}>
+                                  {dimension}
+                                </div>
+                                <div className={styles.packagesTableCell}>
+                                  {totalWeight}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   <div className={styles.contentGrid}>
                     {/* Left Column - Packages and Addresses */}
                     <div className={styles.leftColumn}>
@@ -555,66 +1028,72 @@ export default function ThirdPartyLogisticsAccordion({
                       )}
                     </div>
 
-                    {/* Right Column - Payment Details (only for first shipment) */}
-                    {shipmentIndex === 0 && (
-                      <div className={styles.rightColumn}>
-                        <div className={styles.paymentStatusSection}>
-                          <h5 className={styles.paymentHeading}>Payment status</h5>
-                          <div className={styles.paymentStatusContent}>
-                            <div className={styles.paymentStatusText}>
-                              Full payment ({currency} {formatCurrency(paymentBreakdown.total)})
-                            </div>
-                            <div className={styles.paymentMethodText}>
-                              Credit/debit card
-                            </div>
-                            {paymentDate && (
-                              <div className={styles.paymentDateText}>
-                                Paid on {paymentDate}
-                              </div>
-                            )}
+                    {/* Right Column - Payment Details (show for all shipments) */}
+                    <div className={styles.rightColumn}>
+                      <div className={styles.paymentStatusSection}>
+                        <h5 className={styles.paymentHeading}>Payment status</h5>
+                        <div className={styles.paymentStatusContent}>
+                          <div className={styles.paymentStatusText}>
+                            {shipment.payment?.paymentStatus === 'PENDING' 
+                              ? `Pending payment (${currency} ${formatCurrency(shipment.payment?.amount || paymentBreakdown.total)})`
+                              : `Full payment (${currency} ${formatCurrency(shipment.payment?.amount || paymentBreakdown.total)})`}
                           </div>
+                          <div className={styles.paymentMethodText}>
+                            {shipment.payment?.paymentMethod === 'Online' 
+                              ? 'Credit/debit card' 
+                              : shipment.payment?.paymentMethod || 'Credit/debit card'}
+                          </div>
+                          {(shipment.payment?.paidDate || paymentDate) && (
+                            <div className={styles.paymentDateText}>
+                              Paid on {shipment.payment?.paidDate 
+                                ? moment(shipment.payment.paidDate).format('YYYY-MM-DD HH:mm:ss')
+                                : paymentDate}
+                            </div>
+                          )}
                         </div>
+                      </div>
 
-                        <div className={styles.paymentSummarySection}>
-                          <h5 className={styles.paymentHeading}>Payment Summery</h5>
-                          <div className={styles.paymentSummaryList}>
-                            <div className={styles.paymentSummaryItem}>
-                              <span className={styles.paymentSummaryLabel}>
-                                Item subtotal:
-                              </span>
-                              <span className={styles.paymentSummaryAmount}>
-                                ${formatCurrency(paymentBreakdown.itemSubtotal)}
-                              </span>
-                            </div>
-                            <div className={styles.paymentSummaryItem}>
-                              <span className={styles.paymentSummaryLabel}>
-                                Platform Fee:
-                              </span>
-                              <span className={styles.paymentSummaryAmount}>
-                                ${formatCurrency(paymentBreakdown.platformFee)}
-                              </span>
-                            </div>
-                            <div className={styles.paymentSummaryItem}>
-                              <span className={styles.paymentSummaryLabel}>
-                                SubTotal:
-                              </span>
-                              <span className={styles.paymentSummaryAmount}>
-                                {currency} {formatCurrency(paymentBreakdown.subTotal)}
-                              </span>
-                            </div>
-                            <div className={styles.paymentSummaryTotal}>
-                              <span className={styles.paymentSummaryTotalLabel}>
-                                Total
-                              </span>
-                              <span className={styles.paymentSummaryTotalAmount}>
-                                ${formatCurrency(paymentBreakdown.total)}
-                              </span>
-                            </div>
+                      <div className={styles.paymentSummarySection}>
+                        <h5 className={styles.paymentHeading}>Payment Summery</h5>
+                        <div className={styles.paymentSummaryList}>
+                          <div className={styles.paymentSummaryItem}>
+                            <span className={styles.paymentSummaryLabel}>
+                              Item subtotal:
+                            </span>
+                            <span className={styles.paymentSummaryAmount}>
+                              ${formatCurrency(shipment.payment?.amount || paymentBreakdown.itemSubtotal)}
+                            </span>
+                          </div>
+                          <div className={styles.paymentSummaryItem}>
+                            <span className={styles.paymentSummaryLabel}>
+                              Platform Fee:
+                            </span>
+                            <span className={styles.paymentSummaryAmount}>
+                              ${formatCurrency(paymentBreakdown.platformFee)}
+                            </span>
+                          </div>
+                          <div className={styles.paymentSummaryItem}>
+                            <span className={styles.paymentSummaryLabel}>
+                              SubTotal:
+                            </span>
+                            <span className={styles.paymentSummaryAmount}>
+                              {currency} {formatCurrency((shipment.payment?.amount || paymentBreakdown.itemSubtotal) + paymentBreakdown.platformFee)}
+                            </span>
+                          </div>
+                          <div className={styles.paymentSummaryTotal}>
+                            <span className={styles.paymentSummaryTotalLabel}>
+                              Total
+                            </span>
+                            <span className={styles.paymentSummaryTotalAmount}>
+                              ${formatCurrency((shipment.payment?.amount || paymentBreakdown.itemSubtotal) + paymentBreakdown.platformFee)}
+                            </span>
                           </div>
                         </div>
                       </div>
-                    )}
+                    </div>
                   </div>
+
+               
                 </div>
               )}
             </div>

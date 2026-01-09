@@ -275,7 +275,12 @@ export default function RFQStatusTracker({
       )}
       {
         orderData?.logisticsBy === 'ThirdParty' && (
-          <ThirdPartyLogisticsAccordion orderData={orderData} />
+          <ThirdPartyLogisticsAccordion orderData={orderData} 
+          currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus 
+            
+          }
+         
+          />
         )
       }
 

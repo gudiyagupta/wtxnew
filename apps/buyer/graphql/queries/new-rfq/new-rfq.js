@@ -1278,6 +1278,44 @@ query Data($getOrderId: String!) {
           city
           phone
         }
+        masterTrackingNumber
+        serviceType
+        thirdPartyServiceType
+        trackingNumber
+        labelData
+        packageIndex
+        shippedBoxCount
+        packageBoxCount
+        packageAllocatedBoxCount
+        packageRemainingBoxCount
+        boxType
+        assignLabel
+        dispatchDate
+        expectedPickupTime
+        contactNumber
+        orderNumber
+        payment {
+          contact {
+            personName
+            emailAddress
+            phoneNumber
+            companyName
+            phone
+            email
+          }
+          packageDetails {
+            boxType
+            assignLabel
+            noOfBoxes
+            dimension
+            totalWeight
+            estimatedPreparationTime
+          }
+          paymentStatus
+          paymentMethod
+          paidDate
+          amount
+        }
       }
       changeLog {
         userId
