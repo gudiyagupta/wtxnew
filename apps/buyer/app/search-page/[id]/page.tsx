@@ -384,15 +384,15 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
         <div className="d-flex gap-2 mt-4 mb-5 mb-md-0 flex-column flex-sm-row">
           <button 
-            className="btn w-100 fw-bold" 
+            className=" w-100 fw-bold" 
             style={{backgroundColor: navyBlue, color:"white", borderRadius:"10px", height:"46px"}} 
             onClick={applyAndClose}
           >
             Apply
           </button>
           <button 
-            className="btn btn-outline-secondary w-100 fw-bold" 
-            style={{ borderRadius:"10px", height:"46px"}} 
+            className=" btn-outline-secondary w-100 fw-bold" 
+            style={{ borderRadius:"10px", height:"46px",border:"none"}} 
             onClick={handleReset}
           >
             Reset

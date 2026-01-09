@@ -16,4 +16,5 @@ export const FALLBACK_PROFILE_ICON =
 
 export { default as BACK_ARROW_ICON } from './back_arrow_icon.png';
 export { default as EXCEL_ICON } from './xls.png';
+export { default as CLOUD_UPLOAD_ICON } from './cloudUploadIcon.png';
 

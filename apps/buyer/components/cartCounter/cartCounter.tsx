@@ -4,14 +4,33 @@ import React from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { FaMinus, FaPlus } from 'react-icons/fa6';
 
+type CounterProps = {
+  count: number | string;
+  setCount: (value: number | string) => void;
+  minQuantity?: number;
+  unitType?: string;
+  disabled?: boolean;
+  hideUnitLabel?: boolean;
+  formatValue?: (value: number | string) => string;
+};
+
 const Counter = ({
   count,
   setCount,
   minQuantity = 0,
   unitType = 'Ton',
   disabled = false,
-}: any) => {
-    
+  hideUnitLabel = false,
+  formatValue,
+}: CounterProps) => {
+  const displayValue = formatValue ? formatValue(count) : count;
+
+  const toIntOrNaN = (value: number | string) => {
+    if (typeof value === 'number') return value;
+    if (value === '') return NaN;
+    return parseInt(value, 10);
+  };
+
   const handleIncrement = () => {
     if (disabled) return;
     const newCount = (Number(count) || 0) + 1;
@@ -20,8 +39,9 @@ const Counter = ({
 
   const handleDecrement = () => {
     if (disabled) return;
-    if (count > minQuantity) {
-      const newCount = count - 1;
+    const numericCount = Number(count) || 0;
+    if (numericCount > minQuantity) {
+      const newCount = numericCount - 1;
       setCount(newCount);
     }
   };
@@ -32,7 +52,7 @@ const Counter = ({
   };
 
   const handleBlur = () => {
-    const num = parseInt(count, 10);
+    const num = toIntOrNaN(count);
     if (isNaN(num) || num < minQuantity) {
       toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
       setCount(minQuantity);
@@ -47,7 +67,7 @@ const Counter = ({
             type="button" 
             onClick={handleDecrement} 
             className="counter-btn"
-            disabled={count <= minQuantity}
+            disabled={(Number(count) || 0) <= minQuantity}
         >
           <FaMinus size={14} />
         </button>
@@ -55,15 +75,16 @@ const Counter = ({
         {/* Center: Input and Unit Label Grouped */}
         <div className="input-wrapper">
           <input
-            type="number"
-            value={count}
+            type="text"
+            inputMode="numeric"
+            value={displayValue}
             onChange={handleInputChange}
             onBlur={handleBlur}
             className="counter-input"
             // Dynamic width ensures the number and text stay centered together
-            style={{ width: `${String(count).length || 1}ch` }}
+            style={{ width: `${String(displayValue ?? '').length || 1}ch` }}
           />
-          <span className="unit-label">{unitType}</span>
+          {!hideUnitLabel && <span className="unit-label">{unitType}</span>}
         </div>
 
         {/* Right Side: Plus Button */}

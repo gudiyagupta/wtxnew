@@ -1994,3 +1994,32 @@ mutation UnlinkPayxAccount($input: unlinkPayxAccountInput!) {
   }
 }
 `
+export const GET_ALL_SELLER_PPD_ORDER_LIST=gql`
+query GetAllOrderWithoutTransx($input: OrdersListInput!) {
+  getAllOrderWithoutTransx(input: $input) {
+    message
+    pagination {
+      lastEvaluatedKey
+      totalCount
+      hasMore
+    }
+    success
+    items {
+      id
+      packageDimensions
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      remainingBoxes
+    }
+  }
+}
+`

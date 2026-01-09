@@ -1,0 +1,230 @@
+.paymentSection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Price Breakdown */
+.priceBreakdown {
+  background: #ffffff;
+  border: 1px solid #e6e6e8;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.panelTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  margin: 0 0 16px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6e6e8;
+}
+
+.loadingText {
+  padding: 20px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.priceList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.priceItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  padding: 6px 0;
+}
+
+.priceLabel {
+  color: #6b7280;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-transform: capitalize;
+}
+
+.helpIcon {
+  color: #9ca3af;
+  cursor: help;
+}
+
+.priceValue {
+  color: #393939;
+  font-weight: 500;
+}
+
+.totalAmount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid #e6e6e8;
+  margin-top: 8px;
+}
+
+.totalLabel {
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+}
+
+.totalValue {
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+}
+
+/* Payment Mode Selection */
+.paymentMode {
+  background: #ffffff;
+  border: 1px solid #e6e6e8;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.paymentOptions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.paymentOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid #d7d7d7;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #ffffff;
+  flex: 1;
+  min-width: 180px;
+}
+
+.paymentOption:hover {
+  border-color: #9ca3af;
+  background: #f9fafb;
+}
+
+.paymentOptionActive {
+  border-color: #4d148c;
+  background: #f5f3ff;
+}
+
+.radioInput {
+  margin: 0;
+  cursor: pointer;
+  accent-color: #4d148c;
+}
+
+.optionIcon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.paymentOption span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #393939;
+}
+
+/* Bank Details Section */
+.bankDetailsSection {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #e6e6e8;
+}
+
+.bankDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bankDetailRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-size: 14px;
+  padding: 8px 0;
+}
+
+.bankLabel {
+  color: #6b7280;
+  font-weight: 400;
+  margin-right: 16px;
+  flex-shrink: 0;
+  min-width: 160px;
+}
+
+.bankValue {
+  color: #393939;
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+  flex: 1;
+}
+
+/* Payment Note */
+.paymentNote {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.6;
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 6px;
+  margin-top: 8px;
+}
+
+/* Payment Button */
+.paymentButtonContainer {
+  margin-top: 8px;
+}
+
+.payButton {
+  width: 100%;
+  padding: 14px 24px;
+  background: #404040;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.payButton:hover:not(:disabled) {
+  background: #2d2d2d;
+}
+
+.payButton:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .paymentOptions {
+    flex-direction: column;
+  }
+
+  .paymentOption {
+    min-width: 100%;
+  }
+}
+

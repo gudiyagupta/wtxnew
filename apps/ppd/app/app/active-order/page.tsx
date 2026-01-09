@@ -9,7 +9,7 @@ import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
 import { useDebounce } from 'apps/ppd/hooks/useDebounce';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
-import { ActiveOrderCard } from '@wtx/shared/ui';
+import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/ppd/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/ppd/utils/functions';
 import styles from './active-order.module.css';
@@ -66,6 +66,7 @@ interface OrderItem {
   updatedAt?: string;
   total: number;
   poType?: string;
+  ppdNotes?: string;
   seller?: {
     businessName?: string;
   };
@@ -86,6 +87,45 @@ const formatCountLabel = (count: number) => {
   const padded = count.toString().padStart(2, '0');
   const suffix = count === 1 ? 'Active Order' : 'Active Orders';
   return `${padded} ${suffix}`;
+};
+
+const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
+  // Map order status to RfqStatus
+  const statusMap: Record<string, RfqStatus> = {
+    'OPEN': 'Open',
+    'PAYMENT_INITIATED': 'pending',
+    'ON_HOLD': 'pending',
+    'PAYMENT_FAILED': 'pending',
+    'READY_FOR_PICKUP_SELLER': 'pending',
+    'READY_FOR_PICKUP_BUYER': 'pending',
+    'IN_TRANSIT_PPD': 'pending',
+    'IN_TRANSIT': 'pending',
+    'PROCESS': 'pending',
+    'PROCESSING': 'pending',
+    'READY_FOR_PICKUP_PPD': 'pending',
+    'DELIVERED': 'awarded',
+    'RETURNED': 'pending',
+    'CANCELLED': 'expired',
+  };
+
+  const productName = order.productName || order.item?.name || 'N/A';
+  const buyerName = order.seller?.businessName || order.ppd?.businessName || order.transx?.businessName || 'N/A';
+
+  return {
+    id: order.id,
+    title: productName,
+    buyer: buyerName,
+    description: order.ppdNotes || '',
+    status: statusMap[order.orderStatus] || 'pending',
+    createdAt: order.createdAt,
+    metrics: {
+      views: 0,
+      replies: 0,
+      quotations: 0,
+    },
+    totalEstimatedValue: order.total,
+    hasChangeRequest: false,
+  };
 };
 
 const ActiveOrderPage = () => {
@@ -347,19 +387,15 @@ const ActiveOrderPage = () => {
           <>
             <div className={styles.orderList + ' cursor-pointer'}>
               {orders.map((order) => {
-                const isExpanded = expandedOrders[order.id];
-                const subOrders = subOrdersData[order.id] || [];
-                const isLoadingSubs = loadingSubOrders[order.id];
+                const rfqItem = mapOrderToRfqItem(order);
 
                 return (
-                  <ActiveOrderCard
+                  <OngoingRfqCard
                     key={order.id}
-                    order={order}
-                    isExpanded={isExpanded}
-                    subOrders={subOrders}
-                    isLoadingSubs={isLoadingSubs}
-                    onToggleSubOrders={() => toggleSubOrders(order.id)}
-                    onViewOrder={handleViewOrder}
+                    rfq={rfqItem}
+                    prefix="PO"
+                    hideBadges={true}
+                    onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMenuClick={() => {}}
                   />
                 );

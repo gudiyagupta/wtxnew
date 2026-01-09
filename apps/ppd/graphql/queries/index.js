@@ -980,6 +980,15 @@ query GetUser($getUserId: String!) {
         vatGstApplicable
         vatGstRegistrationNo
       }
+          payxAccounts {
+        payxAccount
+        token
+        tokenExpiredIn
+        refreshAccessToken
+        refreshTokenExpiresIn
+        isPayxAccountLink
+        email
+      }
       additionalBusinessInformation {
         typeOfBusiness
         typeOfIndustry

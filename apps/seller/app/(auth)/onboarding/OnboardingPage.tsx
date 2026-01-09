@@ -65,6 +65,7 @@ const OnboardingPage = () => {
       });
     }
   }, [userDetails]);
+
   useEffect(() => {
     if (userDetails && !hasHydratedCompletedCount.current) {
       const initiallyCompleted = [
@@ -76,11 +77,13 @@ const OnboardingPage = () => {
       hasHydratedCompletedCount.current = true;
     }
   }, [userDetails]);
+
   useEffect(() => {
     if (ConsentData && Object.keys(ConsentData).length > 0) {
       setShowAutofillPopup(true);
     }
   }, [ConsentData]);
+  
   const handleAutofillYes = () => {
     setStepData({
       step1Data: ConsentData?.step1Data,

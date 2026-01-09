@@ -6,7 +6,9 @@ import '../seller-storefront.tailwind.min.css';
 export default function Page() {
   return (
     <ThemeProvider>
-    <StorefrontCustomizer/>
+      <div style={{overflow:"hidden"}}>
+        <StorefrontCustomizer/>
+      </div>
     </ThemeProvider>
   );
 }

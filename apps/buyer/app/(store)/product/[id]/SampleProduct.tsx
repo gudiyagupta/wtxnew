@@ -58,13 +58,16 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
             {/* Quantity Input */}
             <div className="d-flex align-items-center mb-3">
               <Counter
-                price={productData?.samplePricePerPiece}
                 count={sampleCount}
-                setCount={setSampleCount}
+                setCount={(value) => {
+                  if (value === '') {
+                    setSampleCount(1);
+                    return;
+                  }
+                  setSampleCount(Number(value));
+                }}
                 minQuantity={1}
-                disableIncrement={
-                  sampleCount === productData?.sampleQuantityMax
-                }
+                disabled={sampleCount === productData?.sampleQuantityMax}
               />
             </div>
 

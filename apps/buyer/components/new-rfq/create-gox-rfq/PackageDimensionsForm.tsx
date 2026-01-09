@@ -20,6 +20,7 @@ interface PackageDimensionsFormProps {
   onRemove: (index: number) => void
   error?: string
   packageErrors?: Record<number, Partial<Record<keyof Package, string>>>
+  orderDropdown?: React.ReactNode
 }
 
 const PackageDimensionsForm: React.FC<PackageDimensionsFormProps> = ({
@@ -28,13 +29,21 @@ const PackageDimensionsForm: React.FC<PackageDimensionsFormProps> = ({
   onAdd,
   onRemove,
   error,
-  packageErrors = {}
+  packageErrors = {},
+  orderDropdown
 }) => {
   return (
     <div className='rfq-form-field package-dimensions-form'>
       {/* <div className='package-dimensions-header'> */}
         {/* <h6 className='package-dimensions-title'>Package Dimensions & Weight</h6> */}
-        <h5 className='create-gox-card-heading mb-4'>Package Dimensions & Weight</h5>
+        <div className='create-gox-card-heading mb-4 d-flex align-items-center'>
+          <h5 className='mb-0'>Package Dimensions & Weight</h5>
+          {orderDropdown && (
+            <div className='ms-3'>
+              {orderDropdown}
+            </div>
+          )}
+        </div>
       {/* </div> */}
       {error && (
         <div className='rfq-error-message mb-3'>

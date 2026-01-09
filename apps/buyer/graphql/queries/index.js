@@ -10,6 +10,41 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
+
+export const TopRankings = gql`
+ query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
+  topRankingProducts(categoryId: $categoryId, isCallFromHome: $isCallFromHome) {
+    items {
+      subcategoryId
+      subcategoryName
+      categoryId
+      categoryName
+      products {
+        id
+        name
+        image
+        unitPrice
+        discountedPrice
+        minQuantity
+        unitType
+        createdAt
+        rating
+        averageRating
+        wtxApprovedFarm
+        wtxApprovedSeller
+        productCategoryName
+        productSubCategoryName
+      }
+    }
+    categoryList {
+      categoryId
+      categoryName
+    }
+    success
+    message
+  }
+}
+`;
 export const GET_MSG_UNREAD_COUNT = gql`
   query UnreadCount {
     unreadCount {

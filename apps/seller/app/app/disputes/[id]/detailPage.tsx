@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 // custom
 import { Spinner } from '@wtx/shared/ui';
 import { DisputeMessageCard, ReplyModal } from 'apps/seller/components';
-import { capitalizeString } from 'apps/seller/utils/functions';
+import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
 import styles from './detailPage.module.css';
 // api
 import {
@@ -103,6 +103,8 @@ const DetailPage = () => {
     }
   }, [id]);
 
+  console.log(ticketDetails)
+
   return (
     <>
       <Spinner show={getTicketLoading}>
@@ -154,7 +156,7 @@ const DetailPage = () => {
             </div>
           </div>
 
-          <div className={styles.sectionCard}>
+          {/* <div className={styles.sectionCard}>
             <div className={styles.sectionHeader}>Attachments</div>
             <div className={styles.sectionDivider} />
             <div className={styles.attachmentWrap}>
@@ -207,25 +209,36 @@ const DetailPage = () => {
                 <p className={styles.emptyText}>No attachments added.</p>
               )}
             </div>
-          </div>
+          </div> */}
 
-          {/* {ticketDetails?.comments?.length ? (
+           {ticketDetails?.comments?.length ? (
             <div className={styles.sectionCard}>
               <div className={styles.sectionHeader}>Conversation</div>
               <div className={styles.sectionDivider} />
               <div className={styles.messageList}>
-                {ticketDetails?.comments?.map((item: any) => (
-                  <DisputeMessageCard
-                    key={item?.id}
-                    from={item?.via?.channel}
-                    content={item?.html_body}
-                    creationTime={item?.created_at}
-                    attachments={item?.attachments}
-                  />
-                ))}
+                {ticketDetails?.comments?.map((item: any, index: number) => {
+                  const datePart =
+                    formatDate(item?.created_at).split(',')[0] || '';
+                  const prevDate =
+                    index > 0
+                      ? formatDate(ticketDetails?.comments?.[index - 1]?.created_at).split(',')[0]
+                      : '';
+                  const showDate = datePart !== prevDate;
+
+                  return (
+                    <DisputeMessageCard
+                      key={item?.id}
+                      from={item?.via?.channel}
+                      content={item?.html_body}
+                      attachments={item?.attachments}
+                      creationTime={item?.created_at}
+                      showDate={showDate}
+                    />
+                  );
+                })}
               </div>
             </div>
-          ) : null} */}
+          ) : null} 
 
           {ticketDetails?.status !== 'solved' && (
             <div className={styles.replyRow}>

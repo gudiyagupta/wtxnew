@@ -1,0 +1,1002 @@
+/* Container */
+.container {
+  width: 100%;
+  min-height: calc(100vh - 140px);
+  padding: 0;
+  background: #ffffff;
+}
+
+.content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header Right Content */
+.headerRightContent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.languageSelector {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #101828;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.languageSelector:hover {
+  background: #f9fafb;
+}
+
+.bellButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #101828;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bellButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+/* Sections */
+.section {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  border: 1px solid #D7D7D7;
+}
+
+.sectionTitle {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #404040;
+  margin: 0 0 16px 0;
+  line-height: 1.4;
+}
+
+/* Schedule Time and Date */
+.scheduleGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.timeRangeContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.timeRangeBox {
+  display: flex;
+  align-items: center;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  background: #ffffff;
+  height: 44px;
+  overflow: visible;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.timeRangeLabel {
+  padding: 0 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #404040;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  flex-shrink: 0;
+  min-width: 120px;
+}
+
+.timeRangeDivider {
+  width: 1px;
+  height: 28px;
+  background-color: #D7D7D7;
+  flex-shrink: 0;
+}
+
+.timeRangeField {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  position: relative;
+  padding: 0;
+  min-width: 0;
+}
+
+.timePickerInline {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.timePickerWrapperClassInline {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.timeInputInline {
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+  padding: 0 32px 0 16px !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 14px !important;
+  color: #404040 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  text-align: left !important;
+}
+
+.timeInputInline:focus {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.timeInputInline::placeholder {
+  color: #98a2b3 !important;
+  opacity: 1 !important;
+}
+
+.clockIconInline {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #404040;
+  z-index: 2;
+}
+
+.timePickerField {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  width: 100%;
+}
+
+.datePickerWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.datePickerField {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+
+.datePickerBox {
+  display: flex;
+  align-items: center;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  background: #ffffff;
+  height: 44px;
+  overflow: visible;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  gap: 0;
+}
+
+.datePickerLabel {
+  padding: 0 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #666666;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 100%;
+  flex: 2;
+  min-width: 0;
+  border-right: none;
+}
+
+.datePickerDivider {
+  width: 1px;
+  height: 28px;
+  background-color: #E0E0E0;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.datePickerInputSection {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  position: relative;
+  padding: 0;
+  min-width: 0;
+  max-width: 40%;
+  border-left: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.datePickerWrapperClass {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.dateInput {
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+  padding: 0 40px 0 12px !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: #666666 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  text-align: left !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.dateInput:focus {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.dateInput::placeholder {
+  color: #666666 !important;
+  opacity: 1 !important;
+}
+
+.calendarIcon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #404040;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.fieldLabel {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #404040;
+  margin-bottom: 10px;
+  display: block;
+  line-height: 1.4;
+}
+
+.timePickerWrapper {
+  position: relative;
+  width: 100%;
+  display: block;
+}
+
+.timePickerWrapperClass {
+  width: 100% !important;
+  position: relative;
+  display: block;
+}
+
+.timeInput {
+  width: 100%;
+  padding: 12px 40px 12px 16px;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: #404040;
+  background: #ffffff;
+  transition: all 0.2s ease;
+  height: 44px;
+  box-sizing: border-box;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.timeInput:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+.timeInput:hover {
+  border-color: #98a2b3;
+}
+
+.timeInput::placeholder {
+  color: #98a2b3;
+  opacity: 1;
+}
+
+.timeInput:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+.timeInput:hover {
+  border-color: #98a2b3;
+}
+
+.timeInput::placeholder {
+  color: #98a2b3;
+}
+
+.inputError {
+  border-color: #f04438;
+}
+
+.clockIcon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #404040;
+  z-index: 2;
+}
+
+.errorMessage {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #f04438;
+  margin-top: 4px;
+}
+
+.noteContainer {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.noteInput {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: #404040;
+  background: #ffffff;
+  transition: all 0.2s ease;
+  min-height: 80px;
+  box-sizing: border-box;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.noteInput::placeholder {
+  color: #98a2b3;
+}
+
+.noteInput:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+.noteInput:hover {
+  border-color: #98a2b3;
+}
+
+.addressSelect:hover {
+  border-color: #98a2b3;
+}
+
+.noteInput::placeholder {
+  color: #98a2b3;
+}
+
+/* Address Section */
+.addressBox {
+  display: flex;
+  align-items: stretch;
+  border: none;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.addressSection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 8px;
+  position: relative;
+}
+
+.addressTitle {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #404040;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.addressContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.addressText {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevronIcon {
+  color: #0066cc;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.addressDivider {
+  width: 1px;
+  background-color: #D7D7D7;
+  flex-shrink: 0;
+  margin: 8px 0;
+}
+
+/* Delivery Items Section */
+.deliveryItemsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #E5E5E5;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.packageInfo {
+  display: flex;
+  gap: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  align-items: center;
+}
+
+.packageInfoSeparator {
+  color: #D7D7D7;
+  font-weight: 300;
+}
+
+.packagesList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 16px 0 20px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.packageItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #E5E5E5;
+  background: #ffffff;
+  gap: 20px;
+}
+
+.packageItem:first-child {
+  border-top: none;
+}
+
+.packageItem:last-child {
+  border-bottom: none;
+}
+
+.packageDetails {
+  font-family: 'DM Sans', sans-serif;
+  color: #404040;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.packageName {
+  font-size: 14px;
+  font-weight: 600;
+  color: #404040;
+  margin: 0;
+}
+
+.packageSpecs {
+  font-size: 13px;
+  font-weight: 400;
+  color: #404040;
+  line-height: 1.4;
+}
+
+/* Quantity Control */
+.quantityControl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #ffffff;
+}
+
+.quantityButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: #ffffff;
+  color: #404040;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.quantityButton:hover:not(.quantityButtonDisabled) {
+  background: #f9fafb;
+}
+
+.quantityButtonDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quantityValue {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #101828;
+  min-width: 40px;
+  text-align: center;
+}
+
+.getQuotesButton {
+  padding: 12px 32px;
+  background: #ffffff;
+  color: #0088FF;
+  border:1px solid #0088FF;
+  border-radius: 10px;
+  font-family: DM Sans;
+  font-weight: 500;
+  font-style: Medium;
+  font-size: 14px;
+  
+  cursor: pointer;
+  transition: all 0.2s ease;
+  align-self: flex-start;
+width:100%;
+  height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+
+/* Providers Section */
+.providersContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  margin-top: 0;
+}
+
+.providerTableContainer {
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  background: #ffffff;
+  border: none;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid #E5E5E5;
+}
+
+.providerHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  background: #ffffff;
+  border-bottom: 1px solid #E5E5E5;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  box-sizing: border-box;
+}
+
+.providerLogo {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #4c1d95;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.providerLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.providerName {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #101828;
+  margin: 0;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.providerTable {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: #ffffff;
+  margin-top: 0;
+}
+
+.providerTable thead {
+  background: #ffffff;
+}
+
+.providerTable th {
+  padding: 14px 0;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #404040;
+  border-bottom: none;
+  border-top: 1px solid #E5E5E5;
+  border-left: none;
+  border-right: none;
+  box-sizing: border-box;
+}
+
+.providerTable td {
+  padding: 16px 0;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: #404040;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.providerTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.providerTable tbody tr:hover {
+  background: #f9fafb;
+}
+
+.selectedRow {
+  background: #eff6ff !important;
+}
+
+.serviceType {
+  font-weight: 400;
+  color: #404040;
+}
+
+.expectedDelivery {
+  font-weight: 400;
+  color: #404040;
+}
+
+.cost {
+  font-weight: 400;
+  color: #404040;
+}
+
+.costActionsCell {
+  padding: 16px 0;
+  box-sizing: border-box;
+}
+
+.costActionsWrapper {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.costValue {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.actionsWrapper {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.viewRateLink {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #0066cc;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.viewRateLink:hover {
+  color: #0052a3;
+  text-decoration: underline;
+}
+
+.viewRateLink:visited {
+  color: #0066cc;
+}
+
+.selectButton {
+  padding: 10px 24px;
+  background: #ffffff;
+  color: #404040;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  min-width: 80px;
+  box-sizing: border-box;
+}
+
+.selectButton:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.selectButtonActive {
+  background: #ffffff;
+  border-color: #e5e7eb;
+  color: #404040;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .scheduleGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .addressBox {
+    flex-direction: column;
+  }
+
+  .addressDivider {
+    width: 100%;
+    height: 1px;
+    margin: 0 8px;
+  }
+
+  .timeRangeInputs {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: 16px;
+    gap: 24px;
+  }
+
+  .section {
+    padding: 16px;
+  }
+
+  .sectionTitle {
+    font-size: 18px;
+  }
+
+  .deliveryItemsHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .packageItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .providerTable {
+    font-size: 12px;
+  }
+
+  .providerTable th,
+  .providerTable td {
+    padding: 12px 16px;
+  }
+
+  .actionsWrapper {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .viewRateButton,
+  .selectButton {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .headerRightContent {
+    gap: 8px;
+  }
+
+  .languageSelector {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .bellButton {
+    width: 36px;
+    height: 36px;
+  }
+
+  .packageInfo {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* React DatePicker Global Styles - Scoped to container for CSS Modules syntax */
+.container :global(.react-datepicker-popper) {
+  z-index: 9999 !important;
+}
+
+.container :global(.react-datepicker) {
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.container :global(.react-datepicker__header) {
+  border-bottom: 1px solid #D7D7D7;
+  background: #ffffff;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  padding-top: 8px;
+}
+
+.container :global(.react-datepicker__day--selected),
+.container :global(.react-datepicker__day--keyboard-selected) {
+  background-color: #0066cc;
+  color: #ffffff;
+}
+
+.container :global(.react-datepicker__day:hover) {
+  background-color: #f0f9ff;
+  border-radius: 4px;
+}
+
+.container :global(.react-datepicker__time-container) {
+  border-left: 1px solid #D7D7D7;
+}
+
+.container :global(.react-datepicker__time-container .react-datepicker__time) {
+  background: #ffffff;
+}
+
+.container :global(.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box) {
+  width: 100%;
+}
+
+.container :global(.react-datepicker__time-list-item--selected) {
+  background-color: #0066cc !important;
+  color: #ffffff !important;
+}
+
+.container :global(.react-datepicker__time-list-item:hover) {
+  background-color: #f0f9ff;
+}
+
