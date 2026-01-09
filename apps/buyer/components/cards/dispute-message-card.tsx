@@ -16,13 +16,14 @@ interface MessageCardProps {
   content: string;
   creationTime: string;
   attachments?: Attachment[];
+  showDate?: boolean;
 }
 
 // function to render media content
 const RenderMedia = (item: Attachment) => {
   return (
     <div className="attachment-item">
-      {['.png', '.jpg', '.jpeg'].some(ext =>
+      {['.png', '.jpg', '.jpeg'].some((ext) =>
         item?.content_url?.toLowerCase().endsWith(ext)
       ) ? (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
@@ -74,36 +75,47 @@ const RenderMedia = (item: Attachment) => {
   );
 };
 
-// reusable message card
 const DisputeMessageCard: React.FC<MessageCardProps> = ({
   from,
   content,
   creationTime,
   attachments = [],
+  showDate = false,
 }) => {
+  const isUser = from === 'api';
+  const [messageDate, messageTime] = formatDate(creationTime)
+    .split(',')
+    .map((item) => item.trim());
+
   return (
-    <div style={{padding:"10px"}}>
-      <div style={{display:"flex", justifyContent:"center", backgroundColor:"white"}}>
-        <p className="message-date" style={{marginLeft:"auto", marginRight:"auto"}}>{formatDate(creationTime).split(",")[0]}</p>
+    <div className={`message-row ${isUser ? 'user' : 'admin'}`}>
+      {showDate && (
+        <div className="message-date-row">
+          <span className="message-date-chip">{messageDate}</span>
+        </div>
+      )}
+
+      <div className="message-meta">
+        <p className="message-label">{!isUser && 'From: Support Team'}</p>
       </div>
 
-      <p>To: Support Team</p>
-      <div className="message-body">
-        {parseHtmlString(content)}
-        <p style={{margin:"0px", fontSize:"12px", fontWeight:"100", color:"#8C8C8C"}}>{formatDate(creationTime).split(",")[1]}</p>
-      </div>
+      <div className={`message-content ${isUser ? 'user' : 'admin'}`}>
+        <div className={`message-bubble ${isUser ? 'user' : 'admin'}`}>
+          <div className="message-body">{parseHtmlString(content)}</div>
+        </div>
 
-      {attachments.length > 0 && (
-        <div className="attachments">
-          {attachments.map((attachment, index) => {
-            return (
+        {attachments.length > 0 && (
+          <div className="attachments">
+            {attachments.map((attachment, index) => (
               <div key={index} className="attachment-item">
                 {RenderMedia(attachment)}
               </div>
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+
+        <p className="message-time">{messageTime}</p>
+      </div>
     </div>
   );
 };
