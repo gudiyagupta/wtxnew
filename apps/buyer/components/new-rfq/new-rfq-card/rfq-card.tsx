@@ -122,11 +122,15 @@ export const RfqCard = ({
   variant = 'default',
   handleCardClick,
   handlerfqclick,
+  showPostButton = false,
+  onPostClick,
 }: {
   rfq: RfqItem;
   variant?: CardVariant;
   handleCardClick?: (id: string, typename: any) => void;
   handlerfqclick?: (rfqId: string, typename: any) => void;
+  showPostButton?: boolean;
+  onPostClick?: (rfqId: string, typename: string) => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -159,7 +163,7 @@ export const RfqCard = ({
               </p>
             )}
             <h2 className={styles.rfqTitle}>
-              {`RFQ${rfq?.id} - `}{rfq?.title}
+              {rfq?.title?.startsWith('PO ') ? '' : `RFQ${rfq?.id} - `}{rfq?.title}
             </h2>
             <p className={styles.rfqDateTime}>For {createdForLabel}</p>
           </div>
@@ -174,6 +178,18 @@ export const RfqCard = ({
                   </span>
                 )}
             </div>
+            {showPostButton && (
+              <button
+                className={styles.postButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPostClick?.(rfq.id, rfq.typename || '');
+                }}
+                aria-label="Post on Secondary Market"
+              >
+                Post on Secondary Market
+              </button>
+            )}
             <button className={styles.menuButton} aria-label="RFQ options">
               {/* <MoreIcon /> */}
               <EllipsisVertical size={20} />

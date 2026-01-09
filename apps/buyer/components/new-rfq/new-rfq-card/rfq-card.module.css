@@ -59,6 +59,24 @@
   /* gap: 8px; */
 }
 
+.postButton {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: none;
+  background: #404040;
+  color: #ffffff;
+  font-family: DM Sans;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  margin-right: 8px;
+}
+
+.postButton:hover {
+  background: #2d2d2d;
+}
+
 .menuButton {
   width: 32px;
   height: 32px;

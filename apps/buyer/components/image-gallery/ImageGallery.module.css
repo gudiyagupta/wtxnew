@@ -1,0 +1,308 @@
+/* Image Gallery Component - 5 images: 2x2 grid on left, 5th image on rightmost */
+.imageGallery {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: calc((350px - 10px) / 2) calc((350px - 10px) / 2);
+  gap: 10px;
+  height: 350px;
+  max-height: 350px;
+  min-height: 350px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  align-items: stretch;
+  overflow: visible;
+  position: relative;
+  grid-auto-flow: row;
+  box-sizing: border-box;
+}
+
+.imageContainer {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.imageContainerSmall {
+  /* Small image containers */
+  overflow: hidden;
+}
+
+.imageContainerWide {
+  /* Wide image container for bottom-left */
+  overflow: hidden;
+}
+
+.imageContainerRight {
+  /* Rightmost image container (5th image) - spans full height */
+  overflow: hidden;
+}
+
+.galleryImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background-color: #f3f4f6;
+  display: block;
+}
+
+.galleryImage:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Highlighted image (top-right, large) */
+.galleryImageHighlighted {
+  border: 2px solid #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* Remaining images overlay */
+.remainingOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 10;
+  backdrop-filter: blur(2px);
+}
+
+.remainingOverlay:hover {
+  background: rgba(0, 0, 0, 0.8);
+  transform: scale(1.01);
+}
+
+.remainingContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  text-align: center;
+  gap: 2px;
+}
+
+.remainingIcon {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.remainingText {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Image container positioning - 12 columns × 2 rows layout */
+/* Left side: 2x2 grid (columns 1-8) */
+/* Top row: equal width images (reduced width to make room for rightmost) */
+.imageContainerSmall[data-index="0"] {
+  grid-column: 1 / 5 !important;
+  grid-row: 1 !important;
+}
+
+.imageContainerSmall[data-index="1"] {
+  grid-column: 5 / 9 !important;
+  grid-row: 1 !important;
+}
+
+/* Bottom row: unequal widths - left wider, right narrower (reduced width) */
+.imageContainerWide[data-index="2"] {
+  grid-column: 1 / 6 !important;
+  grid-row: 2 !important;
+}
+
+.imageContainerSmall[data-index="3"] {
+  grid-column: 6 / 9 !important;
+  grid-row: 2 !important;
+  position: relative;
+  visibility: visible !important;
+  display: block !important;
+  opacity: 1 !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Rightmost: 5th image (spans full height, columns 9-12) */
+.imageContainerRight[data-index="4"] {
+  grid-column: 9 / 13 !important;
+  grid-row: 1 / 3 !important;
+  position: relative;
+  visibility: visible !important;
+  display: block !important;
+  opacity: 1 !important;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.galleryPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  border-radius: 8px;
+  color: #6b7280;
+  font-size: 14px;
+  min-height: 120px;
+  border: 1px dashed #d1d5db;
+  width: 100%;
+  height: 100%;
+}
+
+/* Placeholder positioning - 12 columns × 2 rows using data-index */
+.galleryPlaceholder[data-index="0"] {
+  grid-column: 1 / 5 !important;
+  grid-row: 1 !important;
+}
+
+.galleryPlaceholder[data-index="1"] {
+  grid-column: 5 / 9 !important;
+  grid-row: 1 !important;
+}
+
+.galleryPlaceholder[data-index="2"] {
+  grid-column: 1 / 6 !important;
+  grid-row: 2 !important;
+}
+
+.galleryPlaceholder[data-index="3"] {
+  grid-column: 6 / 9 !important;
+  grid-row: 2 !important;
+  position: relative;
+  visibility: visible !important;
+  display: flex !important;
+  opacity: 1 !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.galleryPlaceholder[data-index="4"] {
+  grid-column: 9 / 13 !important;
+  grid-row: 1 / 3 !important;
+  position: relative;
+  visibility: visible !important;
+  display: flex !important;
+  opacity: 1 !important;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.galleryPlaceholder span {
+  text-align: center;
+  padding: 8px;
+}
+
+
+/* Responsive Design */
+@media (max-width: 992px) {
+  .contentGrid {
+    height: auto;
+  }
+
+  .nftSection {
+    height: auto;
+  }
+
+  .nftSection > * {
+    height: auto;
+  }
+
+  .imageGallery {
+    height: auto;
+    min-height: 400px;
+    max-height: none;
+  }
+
+  .imageContainerLarge[data-index="2"] {
+    height: auto;
+  }
+
+  .imageContainerSmall[data-index="0"],
+  .imageContainerSmall[data-index="1"],
+  .imageContainerSmall[data-index="3"],
+  .imageContainerSmall[data-index="4"] {
+    height: auto;
+    max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .imageGallery {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+    min-height: 400px;
+    height: auto;
+    max-height: none;
+  }
+
+  /* On mobile: rearrange to 2 columns with equal widths */
+  .imageContainerSmall[data-index="0"] {
+    grid-column: 1 / 2;
+    grid-row: 1;
+    height: auto;
+  }
+
+  .imageContainerSmall[data-index="1"] {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    height: auto;
+  }
+
+  .imageContainerWide[data-index="2"] {
+    grid-column: 1 / 2;
+    grid-row: 2;
+    height: auto;
+  }
+
+  .imageContainerSmall[data-index="3"] {
+    grid-column: 2 / 3;
+    grid-row: 2;
+    height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .imageGallery {
+    min-height: 300px;
+    gap: 6px;
+  }
+
+  .galleryImage {
+    border-radius: 8px;
+  }
+
+  .imageContainer {
+    border-radius: 8px;
+  }
+
+  .galleryPlaceholder {
+    font-size: 12px;
+    min-height: 100px;
+  }
+
+  .remainingIcon {
+    font-size: 28px;
+  }
+
+  .remainingText {
+    font-size: 18px;
+  }
+}
+

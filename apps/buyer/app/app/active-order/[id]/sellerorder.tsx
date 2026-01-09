@@ -259,7 +259,7 @@ export default function SellerOrder({
           rfqData={rfqData}
           refetchOrderDetails={refetchOrderDetails}
           onPostSecondaryMarket={() => {
-            window.location.href = '/app/secondary-market';
+            window.location.href = `/app/list-secondary/${orderData.id}`;
           }}
           onStatusUpdate={() => {
             // Refetch order details if needed

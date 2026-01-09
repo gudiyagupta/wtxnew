@@ -1,0 +1,371 @@
+/* Product Detail Page Layout */
+.productDetailContainer {
+  padding: 24px 0;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  cursor: pointer;
+}
+
+.backButton h5 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #404040;
+}
+
+/* Main Content Grid */
+.contentGrid {
+  display: grid;
+  grid-template-columns: 250px 1fr 390px;
+  gap: 20px;
+  margin-bottom: 32px;
+  align-items: start;
+  height: 350px;
+  overflow: visible;
+  margin-top: 16px;
+}
+
+/* Ensure middle column (image gallery) displays all content */
+.contentGrid > *:nth-child(2) {
+  min-width: 0;
+  overflow: visible;
+}
+
+/* Left Section - NFT Card */
+.nftSection {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 250px;
+  height: 350px;
+}
+
+.nftSection > * {
+  height: 350px !important;
+  max-height: 350px !important;
+}
+
+/* Override NFT card height for product detail page */
+.nftSection :global(.nft-card-2.large) {
+  height: 350px !important;
+  max-height: 350px !important;
+}
+
+/* Middle Section - Image Gallery (now handled by ImageGallery component) */
+
+/* Right Section - Purchase Card */
+.purchaseCard {
+  background: #E1FFEF;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 350px;
+  height: 350px;
+  position: sticky;
+  top: 100px;
+  border: 1px solid #c8e6c9;
+  width: 100%;
+  max-width: 390px;
+  visibility: visible;
+  opacity: 1;
+}
+
+.price {
+  font-size: 60px;
+  font-weight: 700;
+  color: #404040;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.quantitySection {
+  margin-bottom: 16px;
+}
+
+.quantityText {
+  font-size: 16px;
+  color: #183B59;
+  font-weight: 400;
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detailLabel {
+  font-size: 16px;
+  color: #404040;
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+
+.detailValue {
+  font-size: 16px;
+  color: #393939;
+  font-weight: 500;
+}
+
+.buyButton {
+  width: 100%;
+  padding: 16px 24px;
+  background: #00B555;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 8px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.buyButton:hover:not(:disabled) {
+  background: #059669;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.buyButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.buyButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Buyer Info Layout - 70% left, 30% right */
+.buyerInfoLayout {
+  display: grid;
+  grid-template-columns: 70% 28%;
+  gap: 24px;
+  align-items: start;
+}
+
+.detailsSection {
+  width: 100%;
+}
+
+.descriptionSection {
+  background: #ffffff;
+  border-radius: 15px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border: 1px solid #E6E6E8;
+}
+
+.descriptionText {
+  font-size: 15px;
+  color: #404040;
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+}
+
+.seeMoreButton {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #3b82f6;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  font-family: 'DM Sans', sans-serif;
+  transition: color 0.2s ease;
+}
+
+.seeMoreButton:hover {
+  color: #2563eb;
+}
+
+.chevronRotated {
+  transform: rotate(180deg);
+  transition: transform 0.2s ease;
+}
+
+.chevronRotated {
+  transform: rotate(180deg);
+  transition: transform 0.2s ease;
+  margin: 0;
+}
+
+.howItWorksSection {
+  width: 100%;
+  position: sticky;
+  top: 100px;
+}
+
+.stepsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stepItem {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.stepContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 6px 0;
+  line-height: 1.4;
+}
+
+.stepDescription {
+  font-size: 14px;
+  color: #404040;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Override ContentCard styles for How it works */
+.howItWorksSection :global(.card) {
+  margin-bottom: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.howItWorksSection :global(.header) {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.howItWorksSection :global(.title) {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.howItWorksSection :global(.content) {
+  padding: 20px 24px;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .contentGrid {
+    grid-template-columns: 220px 1fr 340px;
+    gap: 18px;
+    height: 350px;
+  }
+
+  .price {
+    font-size: 42px;
+  }
+}
+
+@media (max-width: 992px) {
+  .contentGrid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    height: auto;
+  }
+
+  .buyerInfoLayout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .howItWorksSection {
+    position: static;
+  }
+
+  .nftSection {
+    order: 1;
+    max-width: 100%;
+    justify-content: center;
+    height: auto;
+  }
+
+  .nftSection > * {
+    height: auto;
+  }
+
+  .purchaseCard {
+    position: static;
+    order: 3;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .imageGallery {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 8px;
+    min-height: 350px;
+  }
+
+  .purchaseCard {
+    padding: 20px;
+  }
+
+  .price {
+    font-size: 36px;
+  }
+
+  .detailsGrid {
+    gap: 12px;
+  }
+
+  .detailValue {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .imageGallery {
+    min-height: 300px;
+  }
+
+  .purchaseCard {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .price {
+    font-size: 32px;
+  }
+
+  .buyButton {
+    padding: 14px 20px;
+    font-size: 16px;
+  }
+}
+

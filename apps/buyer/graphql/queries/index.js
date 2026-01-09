@@ -10,378 +10,9 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
-export const GET_MSG_UNREAD_COUNT = gql`
-  query UnreadCount {
-    unreadCount {
-      message
-      notificationCount
-      success
-      total
-    }
-  }
-`;
-// Secondary market
-export const SECONDARY_PRODUCT_LIST = gql`
-  query SecondaryProductList($filter: ProductFilterInput) {
-    secondaryProductList(filter: $filter) {
-      success
-      message
-      data {
-        id
-        productName
-        highestBid
-        highestBidderId
-        highestBidderName
-        lastBidAt
-        description
-        price
-        orderType
-        auctionDetails {
-          startTime
-          endTime
-          startingBid
-        }
-        fixedPriceDetails {
-          price
-          availableUntil
-        }
-        poDetails {
-          id
-          createdAt
-          notes
-          currency
-          item {
-            id
-            name
-            HSNCode
-            image
-            extraImage {
-              url
-              name
-              type
-            }
-            price
-            unit
-            quantity
-            categoryName
-            subCategoryName
-          }
-          orderStatus
-          currentLocationStatus
-          packageDimensions {
-            boxCount
-            height
-            length
-            weight
-            width
-            measurementUnit
-            unit
-            dimensionUnit
-          }
-          integrityTracker
-          pickupDate
-          productData {
-            productName
-            attributes {
-              brand
-              cultivationType
-              expiryDate
-              manufacturerDate
-              packing
-              placeOfOrigin
-              productType
-              shelfLife
-              sku
-              storageTypeId
-              variety
-              hsnCode
-              value
-              customAttributes
-            }
-          }
-          categoryName
-          subcategoryName
-          additionalRequiredProduct {
-            productId
-            name
-            HSNCode
-            image
-            price
-            unit
-            quantity
-            sellerPoId
-            seller
-            orderStatus
-            isSellerOrderRequired
-          }
-          transxOrderId
-          transXOrderType
-          transxNotes
-          subOrders {
-            id
-            transxId
-            poType
-            transxOrderId
-            transXOrderType
-            hubName
-            modeOfTransport
-            createdAt
-            orderStatus
-            total
-          }
-          subDeliveryOrders {
-            id
-            orderStatus
-            deliveryAddress {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-              phone
-            }
-          }
-          bstPOId
-          isBST
-          isBuyerToBuyerDelivery
-          deliveryTotal
-          farmData {
-            farmNumber
-            farmName
-            location {
-              latitude
-              longitude
-              zipCode
-              state
-              country
-              city
-              addressLine2
-              addressLine1
-            }
-          }
-          buyer {
-            fullName
-            email
-            phone
-            address {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-          ppd {
-            businessName
-            email
-            phone
-            address {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-          seller {
-            businessName
-            email
-            phone
-            address {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-          transx {
-            businessName
-            email
-            phone
-            address {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-        }
-      }
-      totalCount
-    }
-  }
-`;
-export const SECONDARY_PRODUCT_DETAIL = gql`
-  query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
-    secondaryProductDetails(id: $secondaryProductDetailsId) {
-      success
-      message
-      data {
-        id
-        country
-        productName
-        highestBid
-        createdBy
-        highestBidderId
-        highestBidderName
-        description
-        price
-        orderType
-        auctionDetails {
-          startTime
-          endTime
-          startingBid
-        }
-        fixedPriceDetails {
-          price
-          availableUntil
-        }
-        unit
-        sku
-        brand
-        productType
-        shelfLife
-        variety
-        poDetails {
-          id
-          createdAt
-          notes
-          currency
-          total
-          subTotal
-          item {
-            id
-            name
-            HSNCode
-            image
-            extraImage {
-              url
-              name
-              type
-            }
-            price
-            unit
-            quantity
-            categoryName
-            subCategoryName
-          }
-          buyer {
-            fullName
-            email
-            phone
-            address {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-          isReviewAdded
-          reviewAt
-          productData {
-            productName
-            attributes {
-              brand
-              cultivationType
-              expiryDate
-              manufacturerDate
-              packing
-              placeOfOrigin
-              productType
-              shelfLife
-              sku
-              storageTypeId
-              variety
-              hsnCode
-              value
-              customAttributes
-            }
-          }
-          categoryName
-          subcategoryName
-          isBST
-          isBuyerToBuyerDelivery
-          pickupDate
-        }
-      }
-    }
-  }
-`;
-export const SECONDARY_PO_LIST = gql`
-  query ListOrdersForMarketPlace {
-    listOrdersForMarketPlace {
-      success
-      message
-      data {
-        id
-        productId
-        buyerId
-        status
-        totalPrice
-        createdAt
-      }
-    }
-  }
-`;
-export const CREATE_SECONDARY_ORDER = gql`
-  mutation CreateSecondaryOrder($input: CreateProductInput!) {
-    createSecondaryOrder(input: $input) {
-      success
-      message
-    }
-  }
-`;
-export const SEARCH_PRODUCTS = gql`
-  query SearchProducts($input: SearchProductsInput!) {
-    searchProducts(input: $input) {
-      items {
-        id
-        name
-        image
-        unitPrice
-        discountedPrice
-        minQuantity
-        unitType
-        createdAt
-        rating
-        averageRating
-      }
-      lastKey
-      message
-      success
-    }
-  }
-`;
 
 export const TopRankings = gql`
-query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
+ query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
   topRankingProducts(categoryId: $categoryId, isCallFromHome: $isCallFromHome) {
     items {
       subcategoryId
@@ -399,6 +30,10 @@ query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
         createdAt
         rating
         averageRating
+        wtxApprovedFarm
+        wtxApprovedSeller
+        productCategoryName
+        productSubCategoryName
       }
     }
     categoryList {
@@ -407,10 +42,956 @@ query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
     }
     success
     message
-    
   }
 }
 `;
+export const GET_MSG_UNREAD_COUNT = gql`
+  query UnreadCount {
+    unreadCount {
+      message
+      notificationCount
+      success
+      total
+    }
+  }
+`;
+// Secondary market
+export const SECONDARY_PRODUCT_LIST = gql`
+query SecondaryProductList($filter: ProductFilterInput) {
+  secondaryProductList(filter: $filter) {
+    success
+    message
+    data {
+      id
+      productName
+      description
+      price
+      orderType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
+        price
+        availableUntil
+      }
+      unit
+      sku
+      brand
+      productType
+      shelfLife
+      variety
+      poDetails {
+        id
+        createdAt
+        title
+        notes
+        currency
+        total
+        assignedDriverId
+        assignedDriverName
+        assignedDriverContactNumber
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleNo
+        assignedVehicleType
+        transxImage
+        averageRating
+        attachments {
+          url
+          name
+          desc
+          type
+        }
+        subTotal
+        taxTotal
+        deliveryTotal
+        deliveryData {
+          PackageDimesions {
+            unit
+            boxCount
+            length
+            width
+            weight
+            measurementUnit
+            height
+          }
+          deliveryAddress {
+            addressLine1
+            country
+            zipCode
+            addressLine2
+            state
+            city
+            phone
+          }
+          masterTrackingNumber
+          serviceType
+          thirdPartyServiceType
+          trackingNumber
+          labelData
+          packageIndex
+          shippedBoxCount
+          packageBoxCount
+          packageAllocatedBoxCount
+          packageRemainingBoxCount
+        }
+        changeLog {
+          userId
+          message
+          timestamp
+          orderStatus
+        }
+        rfqType
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            desc
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        seller {
+          businessName
+          email
+          phone
+        }
+        transx {
+          businessName
+          email
+          phone
+        }
+        ppd {
+          businessName
+          email
+          phone
+        }
+        transportedBy
+        orderStatus
+        pickupAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+        deliveryAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        ppdPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        transxPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        currentLocationStatus
+        nftCardId
+        nftDetails {
+          nftHolder
+          tokenId
+          nftHash
+          holderId
+        }
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+          allocatedBoxCount
+          remainingBoxCount
+        }
+        integrityTracker
+        pickupDate
+        pickupConfirmationCode
+        pickupLocation
+        fedexPickupDate
+        fedexReadyTime
+        fedexCloseTime
+        shipmentDetails {
+          trackingNumber
+          trackingLink
+          insuranceCost {
+            amount
+            currency
+          }
+          shipmentCost
+          isInternational
+          isReturnLabel
+          labelDownload {
+            href
+            pdf
+            png
+            zpl
+          }
+          labelFormat
+          labelId
+          labelLayout
+          packages {
+            packageCode
+            packageId
+            sequence
+            trackingNumber
+            weight {
+              unit
+              value
+            }
+          }
+        }
+        isReviewAdded
+        isPPDReviewAdded
+        isTransxReviewAdded
+        reviewAt
+        farmData {
+          farmNumber
+          farmName
+          location {
+            latitude
+            longitude
+            zipCode
+            state
+            country
+            city
+            addressLine2
+            addressLine1
+          }
+        }
+        productData {
+          productName
+          attributes {
+            brand
+            cultivationType
+            expiryDate
+            manufacturerDate
+            packing
+            placeOfOrigin
+            productType
+            shelfLife
+            sku
+            storageTypeId
+            variety
+            hsnCode
+            value
+            customAttributes
+          }
+        }
+        categoryName
+        subcategoryName
+        trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+          trackerOrderStatus
+          trackingLink
+        }
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
+          unit
+          quantity
+          sellerPoId
+          seller
+          orderStatus
+          isSellerOrderRequired
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+          provider
+          mandatory
+          title
+          createdAt
+          rfqId
+          connectedAt
+          isPending
+          hubName
+          connectedOrder
+        }
+        sellerPoIds
+        transxOrderId
+        transXOrderType
+        transxNotes
+        subOrders {
+          id
+          transxId
+          poType
+          transxOrderId
+          transXOrderType
+          hubName
+          modeOfTransport
+          createdAt
+          orderStatus
+          total
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+        }
+        subDeliveryOrders {
+          id
+          orderStatus
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          deliveryAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+            phone
+          }
+        }
+        bstPOId
+        isBST
+        isBuyerToBuyerDelivery
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+        paymentFees
+        trackerFee
+        isSampleOrder
+        isFutureHarvest
+        futureHarvestStatus
+        futureHarvestDateRange {
+          startDate
+          endDate
+        }
+        buyerId
+        ppdId
+        sellerId
+        transxId
+        quoteData
+        easyPostShipment
+        easyPostShipmentStatus
+        easyPostClaim
+        easyPostClaimStatus
+        remainingBoxes
+        packageDetails
+        transxOrders
+        transxOrderDetails
+        sellerOrderDetails
+        materialsDeliveryAddress
+        expectedDeliveryDate
+      }
+      highestBid
+      highestBidderId
+      highestBidderName
+      lastBidAt
+      createdBy
+      country
+      totalView
+      buyerDetails {
+        id
+        businessName
+        fullName
+        email
+        phone
+        address {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          latitude
+          longitude
+        }
+        rating
+        logo
+      }
+      sellerDetails {
+        id
+        businessName
+        email
+        phone
+        rating
+        logo
+        verified
+      }
+      preferredVendorLocations
+      estimatedPreparationTime
+      expiresIn
+      expiryDate
+      listedPrice
+      quantity
+      categoryId
+    }
+    totalCount
+  }
+}
+`;
+export const SECONDARY_PRODUCT_DETAIL = gql`
+ query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
+  secondaryProductDetails(id: $secondaryProductDetailsId) {
+    success
+    message
+    data {
+      id
+      productName
+      description
+      price
+      orderType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
+        price
+        availableUntil
+      }
+      unit
+      sku
+      brand
+      productType
+      shelfLife
+      variety
+      poDetails {
+        id
+        createdAt
+        title
+        notes
+        currency
+        total
+        assignedDriverId
+        assignedDriverName
+        assignedDriverContactNumber
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleNo
+        assignedVehicleType
+        transxImage
+        averageRating
+        attachments {
+          url
+          name
+          desc
+          type
+        }
+        subTotal
+        taxTotal
+        deliveryTotal
+        deliveryData {
+          PackageDimesions {
+            unit
+            boxCount
+            length
+            width
+            weight
+            measurementUnit
+            height
+          }
+          deliveryAddress {
+            addressLine1
+            country
+            zipCode
+            addressLine2
+            state
+            city
+            phone
+          }
+          masterTrackingNumber
+          serviceType
+          thirdPartyServiceType
+          trackingNumber
+          labelData
+          packageIndex
+          shippedBoxCount
+          packageBoxCount
+          packageAllocatedBoxCount
+          packageRemainingBoxCount
+        }
+        changeLog {
+          userId
+          message
+          timestamp
+          orderStatus
+        }
+        rfqType
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            desc
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        seller {
+          businessName
+          email
+          phone
+        }
+        transx {
+          businessName
+          email
+          phone
+        }
+        ppd {
+          businessName
+          email
+          phone
+        }
+        transportedBy
+        orderStatus
+        pickupAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+        deliveryAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        ppdPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        transxPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        currentLocationStatus
+        nftCardId
+        nftDetails {
+          nftHolder
+          tokenId
+          nftHash
+          holderId
+        }
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+          allocatedBoxCount
+          remainingBoxCount
+        }
+        integrityTracker
+        pickupDate
+        pickupConfirmationCode
+        pickupLocation
+        fedexPickupDate
+        fedexReadyTime
+        fedexCloseTime
+        shipmentDetails {
+          trackingNumber
+          trackingLink
+          insuranceCost {
+            amount
+            currency
+          }
+          shipmentCost
+          isInternational
+          isReturnLabel
+          labelDownload {
+            href
+            pdf
+            png
+            zpl
+          }
+          labelFormat
+          labelId
+          labelLayout
+          packages {
+            packageCode
+            packageId
+            sequence
+            trackingNumber
+            weight {
+              unit
+              value
+            }
+          }
+        }
+        isReviewAdded
+        isPPDReviewAdded
+        isTransxReviewAdded
+        reviewAt
+        farmData {
+          farmNumber
+          farmName
+          location {
+            latitude
+            longitude
+            zipCode
+            state
+            country
+            city
+            addressLine2
+            addressLine1
+          }
+        }
+        productData {
+          productName
+          attributes {
+            brand
+            cultivationType
+            expiryDate
+            manufacturerDate
+            packing
+            placeOfOrigin
+            productType
+            shelfLife
+            sku
+            storageTypeId
+            variety
+            hsnCode
+            value
+            customAttributes
+          }
+        }
+        categoryName
+        subcategoryName
+        trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+          trackerOrderStatus
+          trackingLink
+        }
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
+          unit
+          quantity
+          sellerPoId
+          seller
+          orderStatus
+          isSellerOrderRequired
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+          provider
+          mandatory
+          title
+          createdAt
+          rfqId
+          connectedAt
+          isPending
+          hubName
+          connectedOrder
+        }
+        sellerPoIds
+        transxOrderId
+        transXOrderType
+        transxNotes
+        subOrders {
+          id
+          transxId
+          poType
+          transxOrderId
+          transXOrderType
+          hubName
+          modeOfTransport
+          createdAt
+          orderStatus
+          total
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+        }
+        subDeliveryOrders {
+          id
+          orderStatus
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          deliveryAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+            phone
+          }
+        }
+        bstPOId
+        isBST
+        isBuyerToBuyerDelivery
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+        paymentFees
+        trackerFee
+        isSampleOrder
+        isFutureHarvest
+        futureHarvestStatus
+        futureHarvestDateRange {
+          startDate
+          endDate
+        }
+        buyerId
+        ppdId
+        sellerId
+        transxId
+        quoteData
+        easyPostShipment
+        easyPostShipmentStatus
+        easyPostClaim
+        easyPostClaimStatus
+        remainingBoxes
+        packageDetails
+        transxOrders
+        transxOrderDetails
+        sellerOrderDetails
+        materialsDeliveryAddress
+        expectedDeliveryDate
+        estimatedPreparationTime
+      }
+      highestBid
+      highestBidderId
+      highestBidderName
+      lastBidAt
+      createdBy
+      country
+      totalView
+      buyerDetails {
+        id
+        businessName
+        fullName
+        email
+        phone
+        address {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          latitude
+          longitude
+        }
+        rating
+        logo
+      }
+      sellerDetails {
+        id
+        businessName
+        email
+        phone
+        rating
+        logo
+        verified
+        address {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          latitude
+          longitude
+        }
+      }
+      preferredVendorLocations
+      estimatedPreparationTime
+      expiresIn
+      expiryDate
+      listedPrice
+      quantity
+      categoryId
+      subCategoryId
+      productImages
+    }
+  }
+}`
+;
 
 // AKSHAY QUERIES STARTS HERE
 export const GET_PRODUCT_CATEGORY = gql`
@@ -978,25 +1559,119 @@ export const SEARCH_MESSAGES = gql`
 // AKSHAY QUERIES ENDS HERE
 
 export const GET_ORDER = gql`
-  query GetOrder($getOrderId: String!) {
-    getOrder(id: $getOrderId) {
-      success
-      message
-      data {
-        userId
-        total
-        subTotal
-        sellerId
+ query SearchOrders($input: OrdersListInput!) {
+  searchOrders(input: $input) {
+    success
+    message
+    items {
+      id
+      title
+      notes
+      item {
         id
-        orderStatus
-        deliveryAddress
-        createdAt
-        billingAddress
-        taxTotal
-        items
+        farmId
+        image
+        name
+        price
+        quantity
+        unit
+        weight
+        categoryName
+        subcategoryName
       }
+      sellerId
+      ppdId
+      transxId
+      seller {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      transx {
+        businessName
+        email
+        phone
+      }
+      productName
+      transxPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      transXOrderType
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      transportedBy
+      total
+      createdAt
+      orderStatus
+      ppd {
+        businessName
+        email
+        phone
+      }
+      poType
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      serviceType
+      masterTrackingNumber
+      thirdPartyServiceType
+      thirdPartyOrderType
+      logisticsBy
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      labelData
+      easyPostShipment
+      easyPostShipmentStatus
+      easyPostClaim
+      easyPostClaimStatus
+      transxOrders
+      transxOrderDetails
+      sellerOrderDetails
+    }
+    pagination {
+      lastEvaluatedKey
+      totalCount
+      hasMore
     }
   }
+}
 `;
 
 export const GET_TRANSACTION = gql`
@@ -1608,11 +2283,14 @@ export const GET_PROFILE_INFO = gql`
 `;
 
 export const GET_ORDERS = gql`
-query Items($input: OrdersListInput!) {
+query SearchOrders($input: OrdersListInput!) {
   searchOrders(input: $input) {
+    success
+    message
     items {
       id
       title
+      notes
       item {
         id
         farmId
@@ -1708,6 +2386,13 @@ query Items($input: OrdersListInput!) {
       easyPostClaim
       easyPostClaimStatus
       transxOrders
+      transxOrderDetails
+      sellerOrderDetails
+    }
+    pagination {
+      lastEvaluatedKey
+      totalCount
+      hasMore
     }
   }
 }
@@ -2036,288 +2721,909 @@ export const GET_ORDER_DETAILS = gql`
 
 export const SECONDARY_ORDER_HISTORY_LIST = gql`
   query SecondaryOrderHistory($filter: ProductFilterInput) {
-    SecondaryOrderHistory(filter: $filter) {
-      success
-      message
-      data {
-        createdBy
-        productName
-        orderId
-        description
+  SecondaryOrderHistory(filter: $filter) {
+    success
+    message
+    data {
+      createdBy
+      productName
+      orderId
+      description
+      price
+      unit
+      sku
+      brand
+      productType
+      shelfLife
+      variety
+      orderType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
         price
-        unit
-        sku
-        brand
-        poDetails {
-          item {
-            id
-            name
-            HSNCode
-            image
-            extraImage {
-              url
-              name
-              type
-            }
-            price
+        availableUntil
+      }
+      poDetails {
+        id
+        createdAt
+        title
+        notes
+        currency
+        total
+        assignedDriverId
+        assignedDriverName
+        assignedDriverContactNumber
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleNo
+        assignedVehicleType
+        transxImage
+        averageRating
+        attachments {
+          url
+          name
+          desc
+          type
+        }
+        subTotal
+        taxTotal
+        deliveryTotal
+        deliveryData {
+          PackageDimesions {
             unit
-            quantity
-            categoryName
-            subCategoryName
+            boxCount
+            length
+            width
+            weight
+            measurementUnit
+            height
+          }
+          deliveryAddress {
+            addressLine1
+            country
+            zipCode
+            addressLine2
+            state
+            city
+            phone
+          }
+          masterTrackingNumber
+          serviceType
+          thirdPartyServiceType
+          trackingNumber
+          labelData
+          packageIndex
+          shippedBoxCount
+          packageBoxCount
+          packageAllocatedBoxCount
+          packageRemainingBoxCount
+        }
+        changeLog {
+          userId
+          message
+          timestamp
+          orderStatus
+        }
+        rfqType
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            desc
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
           }
         }
-        productType
-        shelfLife
-        variety
-        orderType
-        auctionDetails {
-          startTime
-          endTime
-          startingBid
+        seller {
+          businessName
+          email
+          phone
         }
-        fixedPriceDetails {
+        transx {
+          businessName
+          email
+          phone
+        }
+        ppd {
+          businessName
+          email
+          phone
+        }
+        transportedBy
+        orderStatus
+        pickupAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+        deliveryAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        ppdPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        transxPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        currentLocationStatus
+        nftCardId
+        nftDetails {
+          nftHolder
+          tokenId
+          nftHash
+          holderId
+        }
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+          allocatedBoxCount
+          remainingBoxCount
+        }
+        integrityTracker
+        pickupDate
+        pickupConfirmationCode
+        pickupLocation
+        fedexPickupDate
+        fedexReadyTime
+        fedexCloseTime
+        shipmentDetails {
+          trackingNumber
+          trackingLink
+          insuranceCost {
+            amount
+            currency
+          }
+          shipmentCost
+          isInternational
+          isReturnLabel
+          labelDownload {
+            href
+            pdf
+            png
+            zpl
+          }
+          labelFormat
+          labelId
+          labelLayout
+          packages {
+            packageCode
+            packageId
+            sequence
+            trackingNumber
+            weight {
+              unit
+              value
+            }
+          }
+        }
+        isReviewAdded
+        isPPDReviewAdded
+        isTransxReviewAdded
+        reviewAt
+        farmData {
+          farmNumber
+          farmName
+          location {
+            latitude
+            longitude
+            zipCode
+            state
+            country
+            city
+            addressLine2
+            addressLine1
+          }
+        }
+        productData {
+          productName
+          attributes {
+            brand
+            cultivationType
+            expiryDate
+            manufacturerDate
+            packing
+            placeOfOrigin
+            productType
+            shelfLife
+            sku
+            storageTypeId
+            variety
+            hsnCode
+            value
+            customAttributes
+          }
+        }
+        categoryName
+        subcategoryName
+        trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+          trackerOrderStatus
+          trackingLink
+        }
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
           price
-          availableUntil
-        }
-        createdAt
-        updatedAt
-        status
-        bidData {
-          bidPrice
-          createdBy
+          unit
+          quantity
+          sellerPoId
+          seller
+          orderStatus
+          isSellerOrderRequired
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+          provider
+          mandatory
+          title
           createdAt
+          rfqId
+          connectedAt
+          isPending
+          hubName
+          connectedOrder
         }
-        highestBid
-        highestBidderId
-        highestBidderName
-        lastBidAt
-        id
+        sellerPoIds
+        transxOrderId
+        transXOrderType
+        transxNotes
+        subOrders {
+          id
+          transxId
+          poType
+          transxOrderId
+          transXOrderType
+          hubName
+          modeOfTransport
+          createdAt
+          orderStatus
+          total
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+        }
+        subDeliveryOrders {
+          id
+          orderStatus
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          deliveryAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+            phone
+          }
+        }
+        bstPOId
+        isBST
+        isBuyerToBuyerDelivery
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+        paymentFees
+        trackerFee
+        isSampleOrder
+        isFutureHarvest
+        futureHarvestStatus
+        futureHarvestDateRange {
+          startDate
+          endDate
+        }
+        buyerId
+        ppdId
+        sellerId
+        transxId
+        quoteData
+        easyPostShipment
+        easyPostShipmentStatus
+        easyPostClaim
+        easyPostClaimStatus
+        remainingBoxes
+        packageDetails
+        transxOrders
+        transxOrderDetails
+        sellerOrderDetails
+        materialsDeliveryAddress
+        expectedDeliveryDate
       }
+      createdAt
+      updatedAt
+      status
+      bidData {
+        bidPrice
+        createdBy
+        createdAt
+      }
+      highestBid
+      highestBidderId
+      highestBidderName
+      lastBidAt
+      id
+      totalAmount
+      dsrFees
+      estimatedPreparationTime
+      expiresIn
+      expiryDate
+      listedPrice
+      quantity
+      categoryId
+      totalView
     }
+    totalCount
   }
+}
 `;
 export const SECONDARY_ORDER_DETAIL = gql`
   query SecondaryOrderDetailsForBuyer($secondaryOrderDetailsForBuyerId: ID!) {
-    SecondaryOrderDetailsForBuyer(id: $secondaryOrderDetailsForBuyerId) {
-      message
-      success
-      data {
-        createdBy
-        totalAmount
-        dsrFees
-        productName
-        orderId
-        description
+  SecondaryOrderDetailsForBuyer(id: $secondaryOrderDetailsForBuyerId) {
+    message
+    success
+    data {
+      createdBy
+      productName
+      orderId
+      description
+      price
+      unit
+      sku
+      brand
+      productType
+      shelfLife
+      variety
+      orderType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
         price
-        unit
-        sku
-        brand
-        productType
-        shelfLife
-        variety
-        orderType
-        auctionDetails {
-          startTime
-          endTime
-          startingBid
+        availableUntil
+      }
+      poDetails {
+        id
+        createdAt
+        title
+        notes
+        currency
+        total
+        assignedDriverId
+        assignedDriverName
+        assignedDriverContactNumber
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleNo
+        assignedVehicleType
+        transxImage
+        averageRating
+        attachments {
+          url
+          name
+          desc
+          type
         }
-        fixedPriceDetails {
-          price
-          availableUntil
-        }
-        poDetails {
-          item {
-            id
-            name
-            HSNCode
-            image
-            extraImage {
-              url
-              name
-              type
-            }
-            price
+        subTotal
+        taxTotal
+        deliveryTotal
+        deliveryData {
+          PackageDimesions {
             unit
-            quantity
-            categoryName
-            subCategoryName
-          }
-          paymentFees
-          trackerFee
-          isBuyerToBuyerDelivery
-          isBST
-          bstPOId
-          nftDetails {
-            nftHolder
-          }
-          subDeliveryOrders {
-            id
-            orderStatus
-            deliveryAddress {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-              phone
-            }
-          }
-          subOrders {
-            id
-            transxId
-            poType
-            transxOrderId
-            transXOrderType
-            hubName
-            modeOfTransport
-            createdAt
-            orderStatus
-            total
-          }
-          id
-          createdAt
-          notes
-          currency
-          total
-          subTotal
-          taxTotal
-          deliveryTotal
-          buyer {
-            fullName
-            email
-            phone
-            address {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-          seller {
-            businessName
-            email
-            phone
-            address {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-          transx {
-            businessName
-            email
-            phone
-            address {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-          ppd {
-            businessName
-            email
-            phone
-            address {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-          orderStatus
-          pickupAddress {
-            pickupDate
-            addressLine1
-            addressLine2
-            city
-            country
-            latitude
-            longitude
-            postalCode
-            state
-            phone
-            pincode
-            assignedDriverId
-            assignedDriverName
-            assignedVehicleNumber
-            assignedVehicleType
-            assignedVehicleId
-            assignedHubId
-            assignedSubHubId
-            assignedHubName
-            assignedSubHubName
+            boxCount
+            length
+            width
+            weight
+            measurementUnit
+            height
           }
           deliveryAddress {
-            pickupDate
+            addressLine1
+            country
+            zipCode
+            addressLine2
+            state
+            city
+            phone
+          }
+          masterTrackingNumber
+          serviceType
+          thirdPartyServiceType
+          trackingNumber
+          labelData
+          packageIndex
+          shippedBoxCount
+          packageBoxCount
+          packageAllocatedBoxCount
+          packageRemainingBoxCount
+        }
+        changeLog {
+          userId
+          message
+          timestamp
+          orderStatus
+        }
+        rfqType
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            desc
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
             addressLine1
             addressLine2
             city
-            country
-            latitude
-            longitude
-            postalCode
             state
-            phone
-            pincode
-            assignedDriverId
-            assignedDriverName
-            assignedVehicleNumber
-            assignedVehicleType
-            assignedVehicleId
-            assignedHubId
-            assignedSubHubId
-            assignedHubName
-            assignedSubHubName
+            country
+            zipCode
+            longitude
+            latitude
           }
         }
-        createdAt
-        updatedAt
-        status
-        bidData {
-          bidPrice
-          createdBy
-          createdAt
+        seller {
+          businessName
+          email
+          phone
         }
-        highestBid
-        highestBidderId
-        highestBidderName
-        lastBidAt
-        id
+        transx {
+          businessName
+          email
+          phone
+        }
+        ppd {
+          businessName
+          email
+          phone
+        }
+        transportedBy
+        orderStatus
+        pickupAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+        deliveryAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        ppdPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        transxPo {
+          rfqId
+          quoteId
+          date
+          poId
+          transxOrderId
+        }
+        currentLocationStatus
+        nftCardId
+        nftDetails {
+          nftHolder
+          tokenId
+          nftHash
+          holderId
+        }
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+          allocatedBoxCount
+          remainingBoxCount
+        }
+        integrityTracker
+        pickupDate
+        pickupConfirmationCode
+        pickupLocation
+        fedexPickupDate
+        fedexReadyTime
+        fedexCloseTime
+        shipmentDetails {
+          trackingNumber
+          trackingLink
+          insuranceCost {
+            amount
+            currency
+          }
+          shipmentCost
+          isInternational
+          isReturnLabel
+          labelDownload {
+            href
+            pdf
+            png
+            zpl
+          }
+          labelFormat
+          labelId
+          labelLayout
+          packages {
+            packageCode
+            packageId
+            sequence
+            trackingNumber
+            weight {
+              unit
+              value
+            }
+          }
+        }
+        isReviewAdded
+        isPPDReviewAdded
+        isTransxReviewAdded
+        reviewAt
+        farmData {
+          farmNumber
+          farmName
+          location {
+            latitude
+            longitude
+            zipCode
+            state
+            country
+            city
+            addressLine2
+            addressLine1
+          }
+        }
+        productData {
+          productName
+          attributes {
+            brand
+            cultivationType
+            expiryDate
+            manufacturerDate
+            packing
+            placeOfOrigin
+            productType
+            shelfLife
+            sku
+            storageTypeId
+            variety
+            hsnCode
+            value
+            customAttributes
+          }
+        }
+        categoryName
+        subcategoryName
+        trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+          trackerOrderStatus
+          trackingLink
+        }
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
+          unit
+          quantity
+          sellerPoId
+          seller
+          orderStatus
+          isSellerOrderRequired
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+          provider
+          mandatory
+          title
+          createdAt
+          rfqId
+          connectedAt
+          isPending
+          hubName
+          connectedOrder
+        }
+        sellerPoIds
+        transxOrderId
+        transXOrderType
+        transxNotes
+        subOrders {
+          id
+          transxId
+          poType
+          transxOrderId
+          transXOrderType
+          hubName
+          modeOfTransport
+          createdAt
+          orderStatus
+          total
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+        }
+        subDeliveryOrders {
+          id
+          orderStatus
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          deliveryAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+            phone
+          }
+        }
+        bstPOId
+        isBST
+        isBuyerToBuyerDelivery
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+        paymentFees
+        trackerFee
+        isSampleOrder
+        isFutureHarvest
+        futureHarvestStatus
+        futureHarvestDateRange {
+          startDate
+          endDate
+        }
+        buyerId
+        ppdId
+        sellerId
+        transxId
+        quoteData
+        easyPostShipment
+        easyPostShipmentStatus
+        easyPostClaim
+        easyPostClaimStatus
+        remainingBoxes
+        packageDetails
+        transxOrders
+        transxOrderDetails
+        sellerOrderDetails
+        materialsDeliveryAddress
+        expectedDeliveryDate
+        estimatedPreparationTime
       }
+      createdAt
+      updatedAt
+      status
+      bidData {
+        bidPrice
+        createdBy
+        createdAt
+      }
+      highestBid
+      highestBidderId
+      highestBidderName
+      lastBidAt
+      id
+      totalAmount
+      dsrFees
+      estimatedPreparationTime
+      expiresIn
+      expiryDate
+      listedPrice
+      quantity
+      categoryId
+      subCategoryId
+      totalView
+      productImages
     }
   }
+}
 `;
 export const DELETE_SECONDARY_ORDER = gql`
   mutation DeleteOrder($deleteOrderId: ID!) {
     deleteOrder(id: $deleteOrderId) {
       success
       message
+    }
+  }
+`;
+export const TRACK_MARKETPLACE_ORDER_VIEW = gql`
+  mutation TrackMarketplaceOrderView($orderId: ID!) {
+    trackMarketplaceOrderView(orderId: $orderId) {
+      success
+      message
+      data {
+        totalView
+        viewed
+      }
     }
   }
 `;
