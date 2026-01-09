@@ -9,6 +9,7 @@ export { default as GOX_TAB_ICON } from './gox_tab_icon.png';
 export { default as TRASH_ICON } from './trash.png';
 export { default as SEARCH_ICON } from './searchIcon.png';
 export { default as DATEPICKER_ICON } from './datepicker.png';
+export { default as BACK_ARROW_ICON } from './backButton.png';
 export { default as STEP1_ICON } from './step1-icon.png';
 export { default as STEP2_ICON } from './step2-icon.png';
 export { default as STEP3_ICON } from './step3-icon.png';

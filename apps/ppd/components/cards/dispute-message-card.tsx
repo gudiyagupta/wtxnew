@@ -98,23 +98,21 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
   };
 
   const borderStyle = !isUserMessage
-    ? { borderBottomLeftRadius: '0px' }
-    : { borderBottomRightRadius: '0px' };
+    ? { borderBottomRightRadius: '0px' }
+    : { borderBottomLeftRadius: '0px' };
 
   return (
-    <div className={`message-row ${isUserMessage ? 'align-right' : 'align-left'}`}>
+    <div className={`message-row ${!isUserMessage ? 'align-right' : 'align-left'}`}>
       <div className="message-meta">
         {isUserMessage ? (
-          <span className="meta-text">From: {userEmail || 'You'}</span>
+          <span className="meta-text">From: Support Team</span>
         ) : (
-          <span className="meta-text">To: Support Team</span>
+          <span></span>
         )}
       </div>
-      <div className={`message-block ${isUserMessage ? 'user' : 'admin'}`} style={borderStyle}>
+      <div className={`message-block ${!isUserMessage ? 'user' : 'admin'}`} style={borderStyle}>
         <div className="message-body">{parseHtmlString(content)}</div>
       </div>
-      <p className="message-time" >{formatTime(creationTime)}</p>
-
       {attachments.length > 0 && (
         <div className="attachments mt-2 d-flex flex-wrap gap-2">
           {attachments.map((attachment, index) => (
@@ -122,6 +120,8 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
           ))}
         </div>
       )}
+      <p className="message-time" >{formatTime(creationTime)}</p>
+
     </div>
   );
 };

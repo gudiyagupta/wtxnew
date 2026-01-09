@@ -3,7 +3,7 @@ import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import parse from 'html-react-parser';
 import { GET_TUTORIAL_BY_ID } from 'apps/buyer/graphql/queries';
-import { BACK_ARROW_ICON } from 'apps/ppd/assets';
+import { BACK_ARROW_ICON } from 'apps/buyer/assets';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
 import '../trainingMod.css';
