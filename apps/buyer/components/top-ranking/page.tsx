@@ -1,13 +1,13 @@
 'use client';
 
 import { useQuery } from '@apollo/client';
-import { TopRankings } from '../../graphql/queries/index';
+import { SEARCH_PRODUCTS } from '../../graphql/queries/index';
 import Loader from '../../components/Loader';
 import { useState } from 'react';
 
 export default function TopRanking(props: any) {
   const [show, setShow] = useState<any>([]);
-  const { data: listTopRankings, loading } = useQuery(TopRankings, {
+  const { data: listTopRankings, loading } = useQuery(SEARCH_PRODUCTS, {
     variables: {
       input: {
         sort: { direction: 'desc', field: 'rating' },
