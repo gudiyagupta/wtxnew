@@ -55,6 +55,26 @@
     width: 100%;
 }
 
+/* Adjust overlay for secondary-market card size */
+.nft-card-container.secondary-market-card .nft-hover-overlay .overlay-content {
+    margin-top: 140px;
+    padding: 12px;
+}
+
+.nft-card-container.secondary-market-card .nft-hover-overlay .overlay-product-name {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.nft-card-container.secondary-market-card .nft-hover-overlay .overlay-quantity {
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.nft-card-container.secondary-market-card .nft-hover-overlay .overlay-price {
+    font-size: 18px;
+}
+
 .overlay-product-name {
     font-size: 18px;
     font-weight: 600;
@@ -108,21 +128,21 @@
   font-weight: bold;
   margin: 5px 0;
 }
+/* Legacy badge styles for non-detailed layout */
 .nft-card-badge {
     padding: 2px 20px;
     font-size: 12px;
     font-weight: bold;
     position: absolute;
     transform: rotate(-45deg);
-    /* This rotates the badge */
     top: 60px;
     left: 0px;
     color: black;
     background-color: #ffdb43;
     z-index: 1;
     transform-origin: left center;
-    /* This ensures the rotation happens from the left center */
 }
+
 .badge-2 {
   border: 2px solid darkturquoise;
   padding: 5px 10px;
@@ -131,3 +151,4 @@
   position: absolute;
   color: black;
 }
+

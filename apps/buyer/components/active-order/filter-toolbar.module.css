@@ -1,15 +1,29 @@
 .toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
   background: #ffffff;
   border-radius: 12px;
-  /* padding: 16px; */
+  width: 100%;
+  flex-wrap: nowrap;
 }
 
 .searchField {
   position: relative;
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.searchField::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 24px;
+  background-color: #d7d7d7;
 }
 
 .searchIcon {
@@ -42,17 +56,27 @@
 
 .selectGroup {
   display: flex;
-  /* flex-wrap: wrap; */
+  flex-wrap: nowrap;
   gap: 12px;
   align-items: center;
-  width: 100%;
+  flex-shrink: 0;
 }
 
 .selectWrapper {
   position: relative;
-  width:100%;
-  /* min-width: 140px; */
-  flex: 0 1 auto;
+  flex: 0 0 auto;
+  min-width: 140px;
+}
+
+.selectWrapper:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 24px;
+  background-color: #d7d7d7;
 }
 
 .select {
@@ -161,26 +185,70 @@
 }
 
 @media (max-width: 900px) {
-  .selectGroup {
+  .toolbar {
     gap: 10px;
   }
 
   .selectWrapper {
-    min-width: 130px;
-    flex: 1 1 auto;
+    min-width: 120px;
+  }
+
+  .select {
+    font-size: 14px;
+    padding: 8px 32px 8px 12px;
+  }
+
+  .searchInput {
+    font-size: 14px;
+    padding: 8px 12px 8px 38px;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .searchField {
+    flex: 1 1 100%;
+    min-width: 100%;
+  }
+
   .selectGroup {
+    flex: 1 1 auto;
     width: 100%;
-    flex-direction: column;
-    gap: 12px;
+    justify-content: space-between;
   }
 
   .selectWrapper {
-    width: 100%;
-    min-width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 }
+
+@media (max-width: 480px) {
+  .toolbar {
+    gap: 8px;
+  }
+
+  .selectGroup {
+    gap: 8px;
+  }
+
+  .selectWrapper {
+    min-width: 100px;
+  }
+
+  .select {
+    font-size: 13px;
+    padding: 7px 28px 7px 10px;
+  }
+
+  .searchInput {
+    font-size: 13px;
+    padding: 7px 10px 7px 36px;
+  }
+}
+
 

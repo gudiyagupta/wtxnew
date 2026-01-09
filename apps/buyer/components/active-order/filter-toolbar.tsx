@@ -247,7 +247,7 @@ export const FilterToolbar = ({
         <SearchIcon className={styles.searchIcon} />
         <input
           type="search"
-          placeholder="Search by product name"
+          placeholder="Search by product name, title"
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
           className={styles.searchInput}
@@ -269,7 +269,8 @@ export const FilterToolbar = ({
           </select>
         </label>
 
-        <div ref={postedDropdownRef} className={styles.selectWrapper}>
+        {/* Date filters hidden - keeping only 3 filters: Search, Sort By, Status */}
+        {/* <div ref={postedDropdownRef} className={styles.selectWrapper}>
           <button
             type="button"
             className={`${styles.select} ${styles.selectButton}`}
@@ -320,9 +321,9 @@ export const FilterToolbar = ({
               )}
             </div>
           )}
-        </div>
+        </div> */}
 
-        <div ref={updateDropdownRef} className={styles.selectWrapper}>
+        {/* <div ref={updateDropdownRef} className={styles.selectWrapper}>
           <button
             type="button"
             className={`${styles.select} ${styles.selectButton}`}
@@ -373,7 +374,7 @@ export const FilterToolbar = ({
               )}
             </div>
           )}
-        </div>
+        </div> */}
 
         {/* <label className={styles.selectWrapper}>
           <select

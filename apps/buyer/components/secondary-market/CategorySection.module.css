@@ -1,0 +1,152 @@
+.categorySection {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 12px;
+  height: fit-content;
+  position: sticky;
+  top: 100px;
+}
+
+.section {
+  margin-bottom: 0;
+}
+
+.sectionTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #404040;
+  margin: 0;
+}
+
+.expandIcon {
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.expandIcon:hover {
+  color: #183B59;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.categoriesList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: calc(100vh - 250px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.categoriesList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.categoriesList::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 3px;
+}
+
+.categoriesList::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+.categoriesList::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+.categoryItem {
+  margin-bottom: 0;
+}
+
+.categoryHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.categoryHeader:hover {
+  background-color: #f9fafb;
+}
+
+.categoryHeaderSelected {
+  background-color: #e0f2fe;
+  border-left: 3px solid #183B59;
+}
+
+.categoryChevron {
+  color: #6b7280;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.categoryName {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #404040;
+  cursor: pointer;
+  flex: 1;
+  transition: color 0.2s ease;
+}
+
+.categoryName:hover {
+  color: #183B59;
+}
+
+.categoryNameSelected {
+  color: #183B59;
+  font-weight: 600;
+}
+
+.subcategoriesList {
+  margin-left: 22px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+  padding-left: 0;
+}
+
+.subcategoryItem {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #6b7280;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-radius: 6px;
+  margin-bottom: 2px;
+}
+
+.subcategoryItem:hover {
+  color: #183B59;
+  background-color: #f9fafb;
+}
+
+.subcategoryItemSelected {
+  color: #183B59;
+  font-weight: 600;
+  background-color: #e0f2fe;
+  border-left: 3px solid #183B59;
+}
+
+.loadingText {
+  padding: 16px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+

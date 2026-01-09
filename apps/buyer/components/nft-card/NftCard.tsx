@@ -5,7 +5,7 @@ import wtxlogo from '../../assets/wtx-logo.png';
 import qr from '../../assets/qr.png';
 
 export const NFTCard = (props: any) => {
-  const { name, id, quantity, unit, size } = props;
+  const { name, id, quantity, unit, size = '', productImage } = props;
 
   return (
     <div className={`nft-card-2 ${size}`}>
@@ -43,6 +43,19 @@ export const NFTCard = (props: any) => {
               />
             </div>
           </div>
+          {/* Product Image Section at Bottom */}
+          {productImage && (
+            <div className="nft-product-image-section">
+              <img
+                src={productImage}
+                alt={name || 'Product'}
+                className="nft-product-image"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = 'none';
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

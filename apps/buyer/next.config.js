@@ -21,7 +21,7 @@ const nextConfig = {
     return config;
   },
   images: {
-    domains: ['picsum.photos'],
+    domains: ['picsum.photos', 'wtx101702-prod.s3.us-east-1.amazonaws.com'],
   },
 };
 
