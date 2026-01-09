@@ -284,6 +284,11 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
     : (directExpectedPrice || 'N/A');
 
   const formatPreferredVendorLocation = (): string[] => {
+    // Always prioritize directPreferredVendorLocation prop when provided
+    if (directPreferredVendorLocation) {
+      return directPreferredVendorLocation.split(',').map(loc => loc.trim()).filter(Boolean);
+    }
+    
     if (isRawDataMode) {
       // Process from rfqDetails data - get addresses from buyerData
       const buyerAddresses = (rfqDetails as any)?.buyerData?.address || [];
@@ -299,17 +304,8 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
           })
           .filter(Boolean);
       }
-      // If no addresses in buyerData, check if directPreferredVendorLocation was passed
-      if (directPreferredVendorLocation) {
-        return directPreferredVendorLocation.split(',').map(loc => loc.trim()).filter(Boolean);
-      }
-      return [];
     }
     
-    // Direct mode - parse from directPreferredVendorLocation string
-    if (directPreferredVendorLocation) {
-      return directPreferredVendorLocation.split(',').map(loc => loc.trim()).filter(Boolean);
-    }
     return [];
   };
 

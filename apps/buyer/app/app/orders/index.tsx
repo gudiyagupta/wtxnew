@@ -46,11 +46,11 @@ const OrderHistoryTab = () => {
 
   return (
     <div className="table-tabs rounded poContainer mt-10 mt-md-0">
-      <h4 className="mb-3 "
+      {/* <h4 className="mb-3 "
       style={{ marginLeft: '17px' }}
       >
         Secondary Orders
-      </h4>
+      </h4> */}
       {/* <Tabs
         options={tabOptions}
         updateState={updateOptions}

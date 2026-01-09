@@ -12,7 +12,7 @@ import {
 } from 'apps/buyer/graphql/queries';
 import { useMutation, useQuery } from '@apollo/client';
 import { STORE_PLAID_CREDENTIALS } from 'apps/buyer/graphql/mutation';
-import Loader from 'apps/buyer/components/Loader';
+import CenteredLoader from 'apps/buyer/components/loader/CenteredLoader';
 import BankListModal from '../../../components/modal/select-bank';
 import toast from 'react-hot-toast';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
@@ -49,6 +49,13 @@ import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
 import Cookies from 'js-cookie';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { ImageGallery } from '../../../components/image-gallery';
+import { RFQDetailsCard, TransportDetailsCard, ContentCard, PageHeader, Badge } from '@wtx/shared/ui';
+import { AdditionalNotesBySeller } from '../../../components/additional-notes-by-seller';
+import { Breadcrumb } from '../../../components/breadcrumb';
+import BuyerProfileModal from '../../../components/new-rfq/BuyerProfileModal';
+import { Download, ChevronDown } from 'lucide-react';
+import styles from './productdetailpage.module.css';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -62,7 +69,7 @@ interface Profile {
 export default function ProductDetailsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState('product-details');
+  const [showFullDescription, setShowFullDescription] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
@@ -86,6 +93,9 @@ export default function ProductDetailsPage() {
   const [platformfeeamount,setplatformamount]=useState('')
   const [payxResponse,setPayxResponse]=useState<any>([])
   const [open, setOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [profileUserId, setProfileUserId] = useState<string>('');
+  const [profileUserType, setProfileUserType] = useState<string>('buyer');
   const currentTime = new Date();
   const pathName = usePathname();
   const getUserId = () => {
@@ -458,87 +468,181 @@ export default function ProductDetailsPage() {
     return cleanup;
   }, [socket]);
   const { convertPrice } = useConvertedPrice();
+
+  // Prepare image gallery URLs
+  const getImageGalleryUrls = (): string[] => {
+    if (SecondaryProductDetail?.productImages && Array.isArray(SecondaryProductDetail.productImages)) {
+      return SecondaryProductDetail.productImages.filter((img: string) => img && typeof img === 'string' && img.trim() !== '');
+    }
+    
+    // Fallback to old method (poDetails.item.image and extraImage)
+    const images: string[] = [];
+    const mainImage = SecondaryProductDetail?.poDetails?.item?.image;
+    const extraImages = SecondaryProductDetail?.poDetails?.item?.extraImage || [];
+
+    if (mainImage) {
+      images.push(mainImage);
+    }
+
+    extraImages.forEach((img: any) => {
+      if (img?.url) {
+        images.push(img.url);
+      }
+    });
+
+    return images;
+  };
+
+  const imageGalleryUrls = getImageGalleryUrls();
+
+  // Calculate days until expiry
+  const calculateDaysUntilExpiry = () => {
+    const expiryDate = SecondaryProductDetail?.fixedPriceDetails?.availableUntil;
+    if (!expiryDate) return 0;
+    const expiry = moment(expiryDate);
+    const now = moment();
+    const diffInDays = expiry.diff(now, 'days');
+    return diffInDays > 0 ? diffInDays : 0;
+  };
+
+  // Format quantity
+  const formatQuantity = () => {
+    const qty = SecondaryProductDetail?.quantity || SecondaryProductDetail?.poDetails?.item?.quantity || 0;
+    const unit = SecondaryProductDetail?.unit || SecondaryProductDetail?.poDetails?.item?.unit || '';
+    if (!qty) return 'N/A';
+    // Convert to Ton if quantity is large enough
+    if (qty >= 1000 && (unit.toLowerCase().includes('kilogram') || unit.toLowerCase().includes('kg'))) {
+      return `${(qty / 1000).toFixed(1)} Ton`;
+    }
+    return `${qty} ${unit}`;
+  };
+
+  const daysUntilExpiry = calculateDaysUntilExpiry();
+  const expiryDate = SecondaryProductDetail?.expiryDate || SecondaryProductDetail?.fixedPriceDetails?.availableUntil || SecondaryProductDetail?.auctionDetails?.endTime;
+  const isExpired = daysUntilExpiry === 0 && expiryDate ? true : false;
+  const preparationTime = SecondaryProductDetail?.preparationTime || SecondaryProductDetail?.estimatedPreparationTime || 0;
+  const price = SecondaryProductDetail?.listedPrice || SecondaryProductDetail?.fixedPriceDetails?.price || 0;
+
+  // Description with character limit
+  const description = SecondaryProductDetail?.description || 
+    `N/A`;
+  const charLimit = 150;
+  const shouldTruncate = description.length > charLimit;
+  const displayDescription = shouldTruncate && !showFullDescription 
+    ? `${description.substring(0, charLimit)}...` 
+    : description;
+
   return (
     <>
       {loading ? (
-        <Loader />
+        <CenteredLoader size="lg" minHeight="60vh" />
       ) : (
-        <div className="container py-4 mt-16 mt-md-15">
-          {/* Back Button */}
-          <div className="col-lg-8 col-md-6 col-12 py-4 d-flex align-items-center">
-            <img
-              src="/data/backButton.png"
-              alt="back"
-              height="15px"
-              width="15px"
-              className=" cursor-pointer"
-              onClick={() => (window.location.href = '/secondary-market')}
-            />
-            <h5 className="m-0 p-0 ms-2">Back</h5>
-          </div>
+        <div className={`container-fluid mt-14 ${styles.productDetailContainer}`}>
+          {/* Breadcrumb */}
+          <Breadcrumb
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Secondary Markets', href: '/secondary-market' },
+              { label: SecondaryProductDetail?.productName || 'Product' },
+            ]}
+          />
 
-          {/* Content Row */}
-          <div className="d-flex flex-column flex-md-row justify-content-between">
-            {/* Left Side: NFT Card */}
-            <div className="col-md-6 border p-4">
-              <h3>
-                {SecondaryProductDetail?.productName ||
-                  SecondaryProductDetail?.poDetails?.item?.name}
-              </h3>
-              <div className="d-flex flex-row justify-content-center align-items-center">
-                <div>
-                  <NFTCard
-                    size="large"
-                    id={id}
-                    name={SecondaryProductDetail?.productName}
-                    quantity={SecondaryProductDetail?.poDetails?.item?.quantity}
-                    unit={SecondaryProductDetail?.poDetails?.item?.unit}
-                  />
-                </div>
-              </div>
+          {/* Page Header with Badges and Download Button */}
+          <PageHeader
+            title={SecondaryProductDetail?.productName || 'Product'}
+            // onBack={() => router.push('/secondary-market')}
+            leftBadges={
+              <>
+                <Badge>
+                  {SecondaryProductDetail?.poDetails?.item?.categoryName || 'N/A'}
+                </Badge>
+                <Badge>
+                  {SecondaryProductDetail?.poDetails?.item?.subCategoryName || 'N/A'}
+                </Badge>
+              </>
+            }
+            rightBadges={
+              <button
+                onClick={() => {
+                  // Print functionality
+                  window.print();
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                }}
+              >
+                <Badge>
+                  <Download size={16} className='me-2'/>
+                  Download as PDF
+                </Badge>
+              </button>
+            }
+          />
+
+          {/* Main Content Grid */}
+          <div className={styles.contentGrid}>
+            {/* Left Section - NFT Card */}
+            <div className={styles.nftSection}>
+              <NFTCard
+                size="large"
+                id={id}
+                name={SecondaryProductDetail?.productName}
+                quantity={SecondaryProductDetail?.quantity || SecondaryProductDetail?.poDetails?.item?.quantity}
+                unit={SecondaryProductDetail?.unit || SecondaryProductDetail?.poDetails?.item?.unit}
+                productImage={SecondaryProductDetail?.poDetails?.item?.image}
+              />
             </div>
 
-            {/* Right Side: Product Info */}
-            <div className="d-flex justify-content-center align-items-start mt-6">
+            {/* Middle Section - Image Gallery */}
+            <ImageGallery
+              images={imageGalleryUrls}
+              maxImages={5}
+              onImageClick={(imageUrl, index) => {
+                // Optional: Handle image click (e.g., open lightbox)
+                console.log('Image clicked:', imageUrl, index);
+              }}
+            />
+
+            {/* Right Section - Purchase Card */}
+            <div className={styles.purchaseCard}>
               {SecondaryProductDetail?.orderType === 'AUCTION' ? (
                 // Auction Product Layout
-                <div
-                  className="p-6 card rounded shadow-sm d-flex flex-column gap-4"
-                  style={{ width: '350px' }}
-                >
-                  <h5>
-                    {SecondaryProductDetail?.productName ||
-                      SecondaryProductDetail?.poDetails?.item?.name ||
-                      'N/A'}
-                  </h5>
-                  <h5>
-                    QTY: {SecondaryProductDetail?.poDetails?.item?.quantity}{' '}
-                    {SecondaryProductDetail?.poDetails?.item?.unit}
-                  </h5>
-                  <div className="border-top border-bottom border-secondary py-3">
-                    <h6 className="mb-2">
-                      Highest Bid:{' '}
-                      <span className="fw-bold">
-                        
-                        {convertPrice(  SecondaryProductDetail.highestBid === '0'
-                          ? convertPrice(SecondaryProductDetail?.auctionDetails?.startingBid)
-                          : convertPrice(SecondaryProductDetail?.highestBid) || 'N/A')}
-                      </span>
-                    </h6>
-                    <h6 className=" mb-0">
-                      Auction end date:{' '}
-                      <span>
+                <>
+                  <div className={styles.priceSection}>
+                    <p className={styles.price}>
+                      {convertPrice(
+                        SecondaryProductDetail.highestBid === '0'
+                          ? SecondaryProductDetail?.auctionDetails?.startingBid
+                          : SecondaryProductDetail?.highestBid
+                      ) || 'N/A'}
+                    </p>
+                  </div>
+                  <div className={styles.quantitySection}>
+                    <span className={styles.quantityText}>Quantity: {formatQuantity()}</span>
+                  </div>
+                  <div className={styles.detailsGrid}>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Expires In</span>
+                      <span className={styles.detailValue}>
                         {SecondaryProductDetail?.auctionDetails?.endTime
-                          ? formatDate(
-                              SecondaryProductDetail?.auctionDetails?.endTime
-                            )
-                          : 'N/A'}
+                          ? moment(SecondaryProductDetail?.auctionDetails?.endTime).diff(moment(), 'days')
+                          : 0}{' '}
+                        Days
                       </span>
-                    </h6>
+                    </div>
+                    <div className={styles.detailItem}>
+                      {/* Empty space for alignment */}
+                    </div>
                   </div>
                   <button
                     onClick={() => setIsModalOpen(true)}
-                    className="btn btn-primary mt-3"
+                    className={styles.buyButton}
                     disabled={
                       new Date(
                         SecondaryProductDetail?.auctionDetails?.endTime
@@ -554,186 +658,215 @@ export default function ProductDetailsPage() {
                       SecondaryProductDetail?.auctionDetails?.startTime
                     }
                   />
-                </div>
+                </>
               ) : (
-                // Standard Product Layout
-                <div
-                  className="p-6 card rounded shadow-sm d-flex flex-column gap-4"
-                  style={{ width: '350px' }}
-                >
-                  <h5>{SecondaryProductDetail?.productName || 'N/A'}</h5>
-                  <h5>
-                    QTY: {SecondaryProductDetail?.poDetails?.item?.quantity}{' '}
-                    {SecondaryProductDetail?.poDetails?.item?.unit}
-                  </h5>
-                  <h5 className="border-top border-bottom border-secondary py-3">
-                    Price: {convertPrice(SecondaryProductDetail?.fixedPriceDetails?.price) || 'N/A'}
-                  </h5>
+                // Fixed Price Product Layout
+                <>
+                  <div className={styles.priceSection}>
+                    <p className={styles.price}>{convertPrice(price) || 'N/A'}</p>
+                  </div>
+                  <div className={styles.quantitySection}>
+                    <span className={styles.quantityText}>Quantity: {formatQuantity()}</span>
+                  </div>
+                  <div className={styles.detailsGrid}>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Est. Preparation Time</span>
+                      <span className={styles.detailValue}>
+                        {preparationTime} {preparationTime === 1 ? 'Day' : 'Days'}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Expires In</span>
+                      <span className={styles.detailValue}>
+                        {daysUntilExpiry} {daysUntilExpiry === 1 ? 'Day' : 'Days'}
+                      </span>
+                    </div>
+                  </div>
                   <button
                     onClick={() => {
-                      setAcceptOpen(true);
                       trackMixpanelEvent(BUYER_SECONDARY_ORDER_BUYNOW, {
                         orderId: id,
                       });
+                      router.push(`/productdetailpage/${id}/checkout`);
                     }}
-                    disabled={transferLoader}
-                    className="btn btn-primary mt-3"
+                    disabled={transferLoader || isExpired}
+                    className={styles.buyButton}
                   >
                     Buy Now
                   </button>
-                </div>
+                </>
               )}
             </div>
           </div>
 
-          {/* Tabs Section */}
-          <ul className="nav nav-tabs mt-4" role="tablist">
-            <li className="nav-item">
-              <button
-                className={`nav-link ${
-                  activeTab === 'product-details' ? 'active' : ''
-                }`}
-                onClick={() => setActiveTab('product-details')}
-              >
-                Product Details
-              </button>
-            </li>
-            <li className="nav-item">
-              <button
-                className={`nav-link ${
-                  activeTab === 'buyer-info' ? 'active' : ''
-                }`}
-                onClick={() => setActiveTab('buyer-info')}
-              >
-                Buyer Info
-              </button>
-            </li>
-            {/* <li className="nav-item">
-              <button
-                className={`nav-link ${
-                  activeTab === 'reviews' ? 'active' : ''
-                }`}
-                onClick={() => setActiveTab('reviews')}
-              >
-                Reviews
-              </button>
-            </li> */}
-          </ul>
+          {/* Buyer Info Content - No Tabs */}
+          <div className="mt-4">
+                <div className={styles.buyerInfoLayout}>
+                  {/* Left Section - 70% width */}
+                  <div className={styles.detailsSection}>
+                    {/* Description Section */}
+                    <div className={styles.descriptionSection}>
+                      <p className={styles.descriptionText}>
+                        {displayDescription}
+                      </p>
+                      {shouldTruncate && (
+                        <button
+                          className={styles.seeMoreButton}
+                          onClick={() => setShowFullDescription(!showFullDescription)}
+                        >
+                          {showFullDescription ? 'See Less' : 'See More'}
+                          <ChevronDown size={16} className={showFullDescription ? styles.chevronRotated : ''} />
+                        </button>
+                      )}
+                    </div>
 
-          <div className="tab-content mt-3">
-            {/* Product Details Tab */}
-            {activeTab === 'product-details' && (
-            <>
-            <h6 className="mt-2">{SecondaryProductDetail?.description}</h6>
-              <div className="tab-pane fade show active">
-                <h6 className="mt-2">{SecondaryProductDetail?.description}</h6>
-                <table className="table">
-                  <tbody>
-                    
-                    {SecondaryProductDetail?.poDetails?.item?.HSNCode && (
-                      <tr>
-                        <td>HS Code</td>
-                        <td>
-                          {SecondaryProductDetail?.poDetails?.item?.HSNCode ||
-                            'N/A'}
-                        </td>
-                      </tr>
-                    )}
-                    {SecondaryProductDetail?.poDetails?.item?.categoryName && (
-                      <tr>
-                        <td>Category</td>
-                        <td>
-                          {SecondaryProductDetail?.poDetails?.item
-                            ?.categoryName || 'N/A'}
-                        </td>
-                      </tr>
-                    )}
-                    {SecondaryProductDetail?.poDetails?.item
-                      ?.subCategoryName && (
-                      <tr>
-                        <td>Sub Category</td>
-                        <td>
-                          {SecondaryProductDetail?.poDetails?.item
-                            ?.subCategoryName || 'N/A'}
-                        </td>
-                      </tr>
-                    )}
-                    <tr>
-                      <td>Shell Life</td>
-                      <td>{SecondaryProductDetail?.shelfLife || 'N/A'}</td>
-                    </tr>
-                    <tr>
-                      <td>Variety</td>
-                      <td>{SecondaryProductDetail?.variety || 'N/A'}</td>
-                    </tr>
-                    <tr>
-                      <td>Quantity</td>
-                      <td>{SecondaryProductDetail?.unit || 'N/A'}</td>
-                    </tr>
-                    <tr>
-                      <td>productType</td>
-                      <td>{SecondaryProductDetail?.productType || 'N/A'}</td>
-                    </tr>
-                    <tr>
-                      <td>SKU</td>
-                      <td>{SecondaryProductDetail?.sku || 'N/A'}</td>
-                    </tr>
-                    <tr>
-                      <td>Brand</td>
-                      <td>{SecondaryProductDetail?.brand || 'N/A'}</td>
-                    </tr>
-                  </tbody>
-                </table>
-               
-              </div>
-            </>
-            )}
+                    {/* RFQ Details Card */}
+                    <RFQDetailsCard
+                      rfqDetails={{
+                        id: SecondaryProductDetail?.poDetails?.sellerPo?.rfqId,
+                        productName: SecondaryProductDetail?.productName,
+                        categoryName: SecondaryProductDetail?.poDetails?.item?.categoryName,
+                        createdAt: SecondaryProductDetail?.poDetails?.createdAt,
+                        expiryDate: SecondaryProductDetail?.expiryDate || SecondaryProductDetail?.fixedPriceDetails?.availableUntil || SecondaryProductDetail?.auctionDetails?.endTime,
+                        quantity: SecondaryProductDetail?.quantity?.toString() || SecondaryProductDetail?.poDetails?.item?.quantity?.toString(),
+                        unit: SecondaryProductDetail?.unit || SecondaryProductDetail?.poDetails?.item?.unit,
+                        detailRequirements: SecondaryProductDetail?.description,
+                        integrityTracker: SecondaryProductDetail?.poDetails?.integrityTracker,
+                        expectedPrice: SecondaryProductDetail?.listedPrice || SecondaryProductDetail?.fixedPriceDetails?.price || SecondaryProductDetail?.auctionDetails?.startingBid,
+                        buyerData: {
+                          image: SecondaryProductDetail?.buyerDetails?.logo || SecondaryProductDetail?.poDetails?.buyer?.image,
+                          address: SecondaryProductDetail?.buyerDetails?.address ? [SecondaryProductDetail.buyerDetails.address] : (SecondaryProductDetail?.poDetails?.buyer?.address ? [SecondaryProductDetail.poDetails.buyer.address] : []),
+                          buyerRating: SecondaryProductDetail?.buyerDetails?.rating || SecondaryProductDetail?.poDetails?.buyer?.rating,
+                          buyerName: SecondaryProductDetail?.buyerDetails?.fullName || SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.poDetails?.buyer?.fullName,
+                        },
+                      }}
+                      preferredVendorLocation={SecondaryProductDetail?.preferredVendorLocations && Array.isArray(SecondaryProductDetail.preferredVendorLocations) 
+                        ? SecondaryProductDetail.preferredVendorLocations.join(', ') 
+                        : undefined}
+                      businessDetails={{
+                        businessName: SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.buyerDetails?.fullName || SecondaryProductDetail?.poDetails?.buyer?.fullName || 'Buyer Company Pvt. LTD',
+                        rating: SecondaryProductDetail?.buyerDetails?.rating || SecondaryProductDetail?.poDetails?.buyer?.rating || 0,
+                        address: SecondaryProductDetail?.buyerDetails?.address ? [SecondaryProductDetail.buyerDetails.address] : (SecondaryProductDetail?.poDetails?.buyer?.address ? [SecondaryProductDetail.poDetails.buyer.address] : []),
+                      }}
+                      businessAddress={SecondaryProductDetail?.buyerDetails?.address || SecondaryProductDetail?.poDetails?.buyer?.address}
+                      attachments={SecondaryProductDetail?.poDetails?.item?.extraImage || []}
+                      formatDate={formatDate}
+                      onViewProfile={() => {
+                        const buyerId = SecondaryProductDetail?.buyerDetails?.id || SecondaryProductDetail?.poDetails?.buyerId;
+                        if (buyerId) {
+                          setProfileUserId(buyerId);
+                          setProfileUserType('buyer');
+                          setIsProfileModalOpen(true);
+                        }
+                      }}
+                    />
 
-            {/* Buyer Info Tab */}
-            {activeTab === 'buyer-info' && (
-              <div className="tab-pane fade show active">
-                <table className="table">
-                  <tbody>
-                    <tr>
-                      <td>Name</td>
-                      <td>
-                        {SecondaryProductDetail?.poDetails?.buyer?.fullName ||
-                          'N/A'}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Email</td>
-                      <td>
-                        {SecondaryProductDetail?.poDetails?.buyer?.email ||
-                          'N/A'}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Phone</td>
-                      <td>
-                        {SecondaryProductDetail?.poDetails?.buyer?.phone ||
-                          'N/A'}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Address</td>
-                      <td>
-                        {formattedAddress(
-                          SecondaryProductDetail?.poDetails?.buyer?.address
-                        )}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            )}
+                    {/* Transport Details Card */}
+                    <div className="mt-4">
+                      <TransportDetailsCard
+                        packages={SecondaryProductDetail?.poDetails?.packageDimensions && Array.isArray(SecondaryProductDetail.poDetails.packageDimensions) && SecondaryProductDetail.poDetails.packageDimensions.length > 0
+                          ? SecondaryProductDetail.poDetails.packageDimensions.map((pkg: any) => ({
+                              length: pkg.length,
+                              width: pkg.width,
+                              height: pkg.height,
+                              measurementUnit: pkg.measurementUnit,
+                              weight: pkg.weight,
+                              unit: pkg.unit,
+                              boxCount: pkg.boxCount,
+                            }))
+                          : []}
+                        trackerData={SecondaryProductDetail?.poDetails?.integrityTracker ? {
+                          trackerRequired: SecondaryProductDetail?.poDetails?.trackerFee ? '1' : '0',
+                          trackerCost: SecondaryProductDetail?.poDetails?.trackerFee?.toString(),
+                        } : null}
+                        pickupAddress={SecondaryProductDetail?.poDetails?.pickupAddress ? {
+                          firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
+                          addressLine1: SecondaryProductDetail.poDetails.pickupAddress.addressLine1,
+                          addressLine2: SecondaryProductDetail.poDetails.pickupAddress.addressLine2,
+                          city: SecondaryProductDetail.poDetails.pickupAddress.city,
+                          state: SecondaryProductDetail.poDetails.pickupAddress.state,
+                          country: SecondaryProductDetail.poDetails.pickupAddress.country,
+                          zipCode: SecondaryProductDetail.poDetails.pickupAddress.postalCode || SecondaryProductDetail.poDetails.pickupAddress.zipCode,
+                          contactPerson: SecondaryProductDetail.poDetails.seller?.fullName,
+                          phoneNumber: SecondaryProductDetail.poDetails.pickupAddress.phone,
+                        } : (SecondaryProductDetail?.poDetails?.seller?.address ? {
+                          firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
+                          addressLine1: SecondaryProductDetail.poDetails.seller.address.addressLine1,
+                          addressLine2: SecondaryProductDetail.poDetails.seller.address.addressLine2,
+                          city: SecondaryProductDetail.poDetails.seller.address.city,
+                          state: SecondaryProductDetail.poDetails.seller.address.state,
+                          country: SecondaryProductDetail.poDetails.seller.address.country,
+                          zipCode: SecondaryProductDetail.poDetails.seller.address.zipCode,
+                          contactPerson: SecondaryProductDetail.poDetails.seller?.businessName,
+                          phoneNumber: SecondaryProductDetail.poDetails.seller?.phone,
+                        } : null)}
+                        integrityTracker={SecondaryProductDetail?.poDetails?.integrityTracker}
+                        farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}
+                      />
+                    </div>
 
-            {/* Reviews Tab */}
-            {/* {activeTab === 'reviews' && (
-              <div className="tab-pane fade show active">
-                <p>No reviews yet.</p>
-              </div>
-            )} */}
+                    {/* Additional Notes by Seller Card */}
+                    <div className="mt-4">
+                      <AdditionalNotesBySeller
+                        notes={SecondaryProductDetail?.poDetails?.notes}
+                        // description={SecondaryProductDetail?.description}
+                        seller={{
+                          ...SecondaryProductDetail?.poDetails?.seller,
+                          businessName: SecondaryProductDetail?.sellerDetails?.businessName || SecondaryProductDetail?.poDetails?.seller?.businessName,
+                          email: SecondaryProductDetail?.sellerDetails?.email || SecondaryProductDetail?.poDetails?.seller?.email,
+                          phone: SecondaryProductDetail?.sellerDetails?.phone || SecondaryProductDetail?.poDetails?.seller?.phone,
+                          rating: SecondaryProductDetail?.sellerDetails?.rating,
+                          verified: SecondaryProductDetail?.sellerDetails?.verified,
+                          address: SecondaryProductDetail?.sellerDetails?.address || SecondaryProductDetail?.poDetails?.seller?.address,
+                          logo: SecondaryProductDetail?.sellerDetails?.logo || SecondaryProductDetail?.poDetails?.seller?.logo,
+                        }}
+                        onViewProfile={() => {
+                          const sellerId = SecondaryProductDetail?.sellerDetails?.id || SecondaryProductDetail?.poDetails?.sellerId;
+                          if (sellerId) {
+                            setProfileUserId(sellerId);
+                            setProfileUserType('seller');
+                            setIsProfileModalOpen(true);
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Right Section - 30% width - How it works */}
+                  <div className={styles.howItWorksSection}>
+                    <ContentCard title="How it works?">
+                      <div className={styles.stepsContainer}>
+                        <div className={styles.stepItem}>
+                          {/* <div className={styles.stepNumber}>1</div> */}
+                          <div className={styles.stepContent}>
+                            <h6 className={styles.stepTitle}>Buy & Order Creation</h6>
+                            <p className={styles.stepDescription}>
+                              Purchase the order, and it will be automatically added to your Orders page.
+                            </p>
+                          </div>
+                        </div>
+                        <div className={styles.stepItem}>
+                          {/* <div className={styles.stepNumber}>2</div> */}
+                          <div className={styles.stepContent}>
+                            <h6 className={styles.stepTitle}>Arrange Transport & Assign Seller</h6>
+                            <p className={styles.stepDescription}>
+                              Arrange transport, and the seller will ship the product to the assigned transport provider.
+                            </p>
+                          </div>
+                        </div>
+                        <div className={styles.stepItem}>
+                          {/* <div className={styles.stepNumber}>3</div> */}
+                          <div className={styles.stepContent}>
+                            <h6 className={styles.stepTitle}>Final Pickup & Completion</h6>
+                            <p className={styles.stepDescription}>
+                              The transport provider picks up the product from the seller, delivers it to the specified delivery address, and the order is marked as completed.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </ContentCard>
+                  </div>
+                </div>
           </div>
           {isModalOpen && (
             <PlaceBidModal
@@ -889,6 +1022,12 @@ export default function ProductDetailsPage() {
               btnName={modalType === 'kyc' ? 'Verify Now' : 'Add Bank Account'}
             />
           )}
+          <BuyerProfileModal
+            isOpen={isProfileModalOpen}
+            onClose={() => setIsProfileModalOpen(false)}
+            userId={profileUserId}
+            userType={profileUserType}
+          />
         </div>
       )}
     </>

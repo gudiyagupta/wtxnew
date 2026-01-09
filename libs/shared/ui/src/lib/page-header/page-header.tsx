@@ -62,14 +62,16 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     <header className={`${styles.pageHeader} ${className}`}>
       <div className={styles.headerContent}>
         <div className={styles.headerLeft}>
-          <button
-            type="button"
-            onClick={handleBack}
-            className={styles.backButton}
-            aria-label="Go back"
-          >
-            {backIcon || <ArrowLeft size={20} className={styles.backIcon} />}
-          </button>
+          {onBack && (
+            <button
+              type="button"
+              onClick={handleBack}
+              className={styles.backButton}
+              aria-label="Go back"
+            >
+              {backIcon || <ArrowLeft size={20} className={styles.backIcon} />}
+            </button>
+          )}
           <div className={styles.titleWrapper}>
             <h1 className={styles.pageTitle}>{title}</h1>
           </div>

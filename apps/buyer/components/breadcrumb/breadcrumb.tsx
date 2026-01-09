@@ -1,30 +1,34 @@
-import Link from 'next/link';
-import './breadcrumb.css';
+'use client';
 
-interface BreadcrumbItem {
+import React from 'react';
+import Link from 'next/link';
+import styles from './breadcrumb.module.css';
+
+export interface BreadcrumbItem {
   label: string;
   href?: string;
 }
 
-interface BreadcrumbProps {
+export interface BreadcrumbProps {
   items: BreadcrumbItem[];
+  className?: string;
 }
 
-const Breadcrumb: React.FC<BreadcrumbProps> = ({ items }) => {
+export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className }) => {
   return (
-    <nav aria-label="breadcrumb" className="breadcrumb">
-      <ol className="breadcrumb-list">
+    <nav aria-label="breadcrumb" className={`${styles.breadcrumb} ${className || ''}`}>
+      <ol className={styles.breadcrumbList}>
         {items.map((item, index) => (
-          <li key={index}>
+          <li key={index} className={styles.breadcrumbItem}>
             {item.href ? (
-              <Link href={item.href} className="breadcrumb-link">
+              <Link href={item.href} className={styles.breadcrumbLink}>
                 {item.label}
               </Link>
             ) : (
-              <span className="breadcrumb-current">{item.label}</span>
+              <span className={styles.breadcrumbCurrent}>{item.label}</span>
             )}
             {index < items.length - 1 && (
-              <span className="breadcrumb-separator">{'>'}</span>
+              <span className={styles.breadcrumbSeparator}>{'>'}</span>
             )}
           </li>
         ))}

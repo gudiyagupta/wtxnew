@@ -1,0 +1,75 @@
+.tabContainer {
+  display: inline-flex;
+  border: 1px solid #D0D5DD;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #FFFFFF;
+  width: fit-content;
+}
+
+.tabButton {
+  padding: 10px 20px;
+  border: none;
+  background-color: #FFFFFF;
+  color: #404040;
+  font-family: DM Sans, sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  white-space: nowrap;
+}
+
+.tabButton:first-child {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+.tabButton:last-child {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+/* Active tab styling - dark blue border on top, bottom, and outer edge */
+.tabButtonActive {
+  border-top: 2px solid #183B59;
+  border-bottom: 2px solid #183B59;
+  color: #404040;
+}
+
+.tabButtonActive:first-child {
+  border-left: 2px solid #183B59;
+  border-right: 1px solid #183B59;
+}
+
+.tabButtonActive:last-child {
+  border-right: 2px solid #183B59;
+  border-left: 1px solid #183B59;
+}
+
+/* Inactive tab styling - light gray border on all sides */
+.tabButtonInactive {
+  border-top: 1px solid #D0D5DD;
+  border-bottom: 1px solid #D0D5DD;
+  color: #404040;
+}
+
+.tabButtonInactive:first-child {
+  border-left: 1px solid #D0D5DD;
+  border-right: 1px solid #E6E6E8;
+}
+
+.tabButtonInactive:last-child {
+  border-right: 1px solid #D0D5DD;
+  border-left: 1px solid #E6E6E8;
+}
+
+.tabButton:hover:not(.tabButtonActive) {
+  background-color: #F9FAFB;
+}
+
+.tabButton:focus {
+  outline: none;
+}
+

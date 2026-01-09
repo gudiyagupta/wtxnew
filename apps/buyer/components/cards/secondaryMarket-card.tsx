@@ -6,7 +6,7 @@ import { BUYER_SECONDARY_ORDER_VIEWDETAIL } from 'apps/buyer/constants/mix_panel
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 export const SecondaryMarketCard = (props: any) => {
-  const { item, endTime, startTime } = props;
+  const { item, endTime, startTime, nftCardSize } = props;
 
   const { days, hours, minutes, seconds } = useCountdownTimer(
     endTime,
@@ -47,12 +47,13 @@ export const SecondaryMarketCard = (props: any) => {
             </span>
           )}
           <div className="custom-card-body">
-            <div className="custom-card-image nft-card-container">
+            <div className={`custom-card-image nft-card-container ${nftCardSize === 'secondary-market' ? 'secondary-market-card' : ''}`}>
               <NFTCard
                 id={item?.id}
                 name={item?.productName}
                 quantity={item?.poDetails?.item?.quantity}
                 unit={item?.poDetails?.item?.unit}
+                size={nftCardSize || ''}
               />
               
               {/* Hover Overlay */}

@@ -6,15 +6,12 @@ import { usePathname } from 'next/navigation';
 import { NetworkStatus, useQuery } from '@apollo/client';
 import moment from 'moment';
 
-import { SECONDARY_ORDER_HISTORY_LIST } from '../../../graphql/queries';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import DynamicTable, {
-  DynamicTableColumn,
-} from 'apps/buyer/components/table/dynamic-table';
+import { SECONDARY_ORDER_HISTORY_LIST, GET_ORDERS } from '../../../graphql/queries';
+import CustomPagination from 'apps/buyer/components/pagination/CustomPagination';
 import FilterToolbar from 'apps/buyer/components/table-header/filter-toolbar';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
-import dynamicTableStyles from 'apps/buyer/components/table/dynamic-table.module.css';
+import { ProductListingCard } from '../../../components/cards/ProductListingCard';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
@@ -25,28 +22,95 @@ import {
   BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_LIST,
 } from 'apps/buyer/constants/mix_panel_constant';
 import Cookies from 'js-cookie';
+import { RfqCard } from '../../../components/new-rfq/new-rfq-card/rfq-card';
+import { RfqItem, RfqStatus } from '../../../components/new-rfq/types';
+import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
+import { SegmentedTabs } from '../../../components/tabs/SegmentedTabs';
 
 type SecondaryFilterState = {
   asc: boolean;
-  listingType?: string;
 };
 
 interface SecondaryListProps {
   onCountChange?: (count: number) => void;
 }
 
+// Map GraphQL RFQ to RfqItem format
+const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
+  const title = rfq?.productName || rfq?.title || 'N/A';
+  const buyer = rfq?.buyerName || 'N/A';
+  const description = rfq?.detailRequirements?.trim() || rfq?.additionalNotes?.trim() || 'N/A';
+  const rfqType: 'open' | 'invited' = rfq?.openRFQ === true ? 'open' : 'invited';
+  
+  const metrics = {
+    views: rfq?.totalView || 0,
+    replies: rfq?.currentBids || 0,
+    quotations: rfq?.totalNewQuote || 0,
+    applied: rfq?.currentBids || 0,
+  };
+
+  const createdAt = rfq?.createdAt || rfq?.updatedAt || new Date().toISOString();
+
+  let status: RfqStatus = 'active';
+  const expiryDate = rfq?.expiryDate;
+  if (expiryDate) {
+    try {
+      const now = new Date();
+      const expiry = new Date(expiryDate);
+      if (!isNaN(expiry.getTime())) {
+        status = expiry < now ? 'expired' : 'active';
+      }
+    } catch (e) {
+      status = 'active';
+    }
+  }
+
+  return {
+    id: rfq?.id || '',
+    title,
+    buyer,
+    description,
+    isSampleOrder: rfq?.isSampleOrder || false,
+    rfqStatus: rfq?.status || '',
+    status,
+    expiresOn: expiryDate || undefined,
+    createdAt,
+    metrics,
+    rfqType,
+    pendingActions: rfq?.currentBids || 0,
+    createdFor: rfq?.createdFor || '',
+    typename: rfq?.typename || rfq?.__typename || '',
+  };
+};
+
 const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   const pathName = usePathname();
+  const [activeTab, setActiveTab] = useState<'listed' | 'ready'>('listed');
   const [secondaryOrders, setSecondaryOrders] = useState<any[]>([]);
+  const [readyToListRfqs, setReadyToListRfqs] = useState<RfqItem[]>([]);
   const [userId, setUserId] = useState('');
-  const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10);
-  const [searchValue, setSearchValue] = useState<string>('');
-  const [secondaryFilter, setSecondaryFilter] = useState<SecondaryFilterState>({
+  const [listedPage, setListedPage] = useState<number>(1);
+  const [readyPage, setReadyPage] = useState<number>(1);
+  const [listedTotalCount, setListedTotalCount] = useState<number>(0);
+  const [readyTotalCount, setReadyTotalCount] = useState<number>(0);
+  
+  // Separate search and filter states for each tab
+  const [listedSearchValue, setListedSearchValue] = useState<string>('');
+  const [readySearchValue, setReadySearchValue] = useState<string>('');
+  const [listedFilter, setListedFilter] = useState<SecondaryFilterState>({
     asc: false,
   });
+  const [readyFilter, setReadyFilter] = useState<SecondaryFilterState>({
+    asc: false,
+  });
+  
+  const [rfqLoading, setRfqLoading] = useState(false);
+  const { fetchRFQs } = useGetAllRFQs();
 
-  const debouncedSearch = useDebounce(searchValue, 600);
+  // Debounced search for each tab
+  const debouncedListedSearch = useDebounce(listedSearchValue, 600);
+  const debouncedReadySearch = useDebounce(readySearchValue, 600);
 
   useSocketHook(pathName);
 
@@ -55,46 +119,48 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
     setUserId(userid);
   }, []);
 
-  const filterVariables = useMemo(() => {
+  // Filter variables for "Listed" tab
+  const listedFilterVariables = useMemo(() => {
     const filter: Record<string, any> = {
-      asc: secondaryFilter.asc,
+      asc: listedFilter.asc,
+      skip: (listedPage - 1) * itemsPerPage,
+      limit: itemsPerPage,
     };
 
-    if (secondaryFilter.listingType) {
-      filter.listingType = secondaryFilter.listingType;
-    }
-
-    if (debouncedSearch) {
-      filter.search = debouncedSearch.toLowerCase();
+    if (debouncedListedSearch) {
+      filter.search = debouncedListedSearch.toLowerCase();
     }
 
     return filter;
-  }, [debouncedSearch, secondaryFilter]);
+  }, [debouncedListedSearch, listedFilter, listedPage, itemsPerPage]);
 
   const { data, loading, networkStatus } = useQuery(
     SECONDARY_ORDER_HISTORY_LIST,
     {
       variables: {
-        filter: filterVariables,
+        filter: listedFilterVariables,
       },
+      skip: activeTab !== 'listed',
       fetchPolicy: 'network-only',
       notifyOnNetworkStatusChange: true,
     }
   );
 
   const getSecondaryData = data?.SecondaryOrderHistory?.data ?? [];
+  const totalCount = data?.SecondaryOrderHistory?.totalCount;
 
   useEffect(() => {
     setSecondaryOrders(getSecondaryData);
-  }, [getSecondaryData]);
-
-  const totalSecondaryRecords = secondaryOrders.length;
+    if (totalCount !== undefined) {
+      setListedTotalCount(totalCount);
+    }
+  }, [getSecondaryData, totalCount]);
 
   useEffect(() => {
     if (typeof onCountChange === 'function') {
-      onCountChange(totalSecondaryRecords);
+      onCountChange(listedTotalCount);
     }
-  }, [onCountChange, totalSecondaryRecords]);
+  }, [onCountChange, listedTotalCount]);
 
   useEffect(() => {
     const cleanup = initializeSocketListeners(
@@ -106,67 +172,199 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
     return cleanup;
   }, []);
 
-  useEffect(() => {
-    setItemOffset(0);
-  }, [debouncedSearch, secondaryFilter]);
 
   useEffect(() => {
     trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_LIST);
   }, []);
 
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const secondaryCurrentItems = secondaryOrders.slice(
-    indexOfFirstItem,
-    indexOfLastItem
+  // Filter variables for "Ready to List" tab
+  const readyFilterVariables = useMemo(() => {
+    return {
+      skip: (readyPage - 1) * itemsPerPage,
+      search: debouncedReadySearch.trim() || null,
+      limit: itemsPerPage,
+      onlySellerOrder: true,
+      buyerId: userId || null,
+      asc: readyFilter.asc !== undefined ? readyFilter.asc : true,
+      orderStatus: ['ON_HOLD'],
+    };
+  }, [debouncedReadySearch, readyFilter, userId, readyPage, itemsPerPage]);
+
+  // Fetch orders for "Ready to List" tab using GET_ORDERS query
+  const { data: ordersData, loading: ordersLoading, refetch: refetchOrders } = useQuery(
+    GET_ORDERS,
+    {
+      variables: {
+        input: readyFilterVariables,
+      },
+      skip: activeTab !== 'ready' || !userId,
+      fetchPolicy: 'network-only',
+    }
   );
 
+  // Map orders to RfqItem format for RfqCard
+  const mapOrderToRfqItem = (order: any): RfqItem => {
+    const productName = order?.productName || order?.item?.name || '';
+    const title = `PO ${order?.id || 'N/A'}${productName ? ` - ${productName}` : ''}`;
+    const buyer = order?.seller?.businessName || order?.seller?.email || 'N/A';
+    const description = order?.notes || 'N/A';
+    // Don't set rfqType to avoid showing "Open" badge
+    
+    const metrics = {
+      views: 0,
+      replies: 0,
+      quotations: 0,
+      applied: 0,
+    };
+
+    const createdAt = order?.createdAt || new Date().toISOString();
+
+    let status: RfqStatus = 'active';
+
+    return {
+      id: order?.id || '',
+      title,
+      buyer,
+      description,
+      isSampleOrder: false,
+      rfqStatus: order?.orderStatus || '',
+      status,
+      expiresOn: undefined,
+      createdAt,
+      metrics,
+      rfqType: undefined, // Don't show "Open" badge
+      pendingActions: 0,
+      createdFor: '',
+      typename: order?.__typename || '',
+    };
+  };
+
+  useEffect(() => {
+    if (activeTab === 'ready' && ordersData?.searchOrders?.items) {
+      const orders = ordersData.searchOrders.items;
+      const mappedItems: RfqItem[] = orders.map((order: any) => mapOrderToRfqItem(order));
+      setReadyToListRfqs(mappedItems);
+      const readyPagination = ordersData?.searchOrders?.pagination;
+      if (readyPagination?.totalCount !== undefined) {
+        setReadyTotalCount(readyPagination.totalCount);
+      }
+    } else if (activeTab === 'ready') {
+      setReadyToListRfqs([]);
+      setReadyTotalCount(0);
+    }
+  }, [activeTab, ordersData]);
+
+  // Helper function to get status for card
+  const getStatusForCard = (row: any): 'active' | 'inactive' => {
+    if (row?.status === 'onGoing' || row?.status === 'ON_HOLD') {
+      return 'active';
+    }
+    return 'inactive';
+  };
+
+  // Helper function to get status label
+  const getStatusLabel = (row: any): string => {
+    if (row?.status === 'ON_HOLD' || row?.status === 'onGoing') {
+      return 'Ongoing';
+    }
+    if (row?.createdBy !== userId && row?.status === 'sold') {
+      return 'Received';
+    }
+    if (
+      row?.orderType === 'AUCTION' &&
+      row?.status === 'onGoing' &&
+      row?.highestBidderId === userId
+    ) {
+      return 'Auction Ongoing';
+    }
+    if (
+      row?.orderType === 'AUCTION' &&
+      row?.status === 'onGoing' &&
+      row?.highestBidderId !== userId &&
+      row?.createdBy !== userId
+    ) {
+      return 'Outbid';
+    }
+    if (row?.createdBy === userId && row?.status === 'onGoing') {
+      return 'Ongoing';
+    }
+    if (row?.createdBy === userId && row?.status === 'sold') {
+      return 'Sold';
+    }
+    return row?.status || 'N/A';
+  };
+
+  // Helper function to get listed price
+  const getListedPrice = (row: any): number => {
+    if (row?.orderType === 'AUCTION') {
+      if (row?.highestBid && row?.highestBid !== '0') {
+        return parseFloat(row?.highestBid);
+      }
+      return row?.auctionDetails?.startingBid ?? 0;
+    }
+    return row?.fixedPriceDetails?.price ?? row?.price ?? 0;
+  };
+
+  // Helper function to get expiry date or days
+  const getExpiryDate = (row: any): string | number | undefined => {
+    // If expiresIn is provided as a number, use it directly
+    if (row?.expiresIn !== undefined && typeof row?.expiresIn === 'number') {
+      return row.expiresIn;
+    }
+    // Otherwise, calculate from expiryDate
+    if (row?.expiryDate) {
+      return row.expiryDate;
+    }
+    if (row?.orderType === 'AUCTION') {
+      return row?.auctionDetails?.endTime;
+    }
+    return row?.fixedPriceDetails?.availableUntil;
+  };
+
+  // Handle page changes
+  const handleListedPageChange = (selectedPage: number) => {
+    setListedPage(selectedPage + 1); // ReactPaginate uses 0-based index
+  };
+
+  const handleReadyPageChange = (selectedPage: number) => {
+    setReadyPage(selectedPage + 1); // ReactPaginate uses 0-based index
+  };
+
   const handleSearchChange = useCallback((value: string) => {
-    setSearchValue(value);
-    trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_SECONDARY_ORDER_LIST, {
-      searchKeyword: value,
-    });
-  }, []);
+    if (activeTab === 'listed') {
+      setListedSearchValue(value);
+      trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_SECONDARY_ORDER_LIST, {
+        searchKeyword: value,
+      });
+    } else {
+      setReadySearchValue(value);
+    }
+  }, [activeTab]);
 
   const handleSortChange = useCallback(
     (value: string | number | readonly string[]) => {
       const nextValue = Array.isArray(value) ? value[0] : value;
-      setSecondaryFilter((prev) => ({
-        ...prev,
-        asc: nextValue === 'asc',
-      }));
+      if (activeTab === 'listed') {
+        setListedFilter((prev) => ({
+          ...prev,
+          asc: nextValue === 'asc',
+        }));
+      } else {
+        setReadyFilter((prev) => ({
+          ...prev,
+          asc: nextValue === 'asc',
+        }));
+      }
     },
-    []
+    [activeTab]
   );
 
-  const handleListingMethodChange = useCallback(
-    (value: string | number | readonly string[]) => {
-      const nextValue = Array.isArray(value) ? value[0] : value;
-      setSecondaryFilter((prev) => {
-        const next: SecondaryFilterState = { ...prev };
-        if (typeof nextValue === 'string' && nextValue) {
-          next.listingType = nextValue;
-        } else {
-          delete next.listingType;
-        }
-        return next;
-      });
-    },
-    []
-  );
-
-  const isLoading = loading || networkStatus === NetworkStatus.refetch;
-  const sortValue = secondaryFilter.asc ? 'asc' : 'desc';
-  const listingValue = secondaryFilter.listingType ?? '';
-
-  const listingMethodOptions = useMemo(
-    () => [
-
-      { label: 'Fixed Price', value: 'FIXED_PRICE' },
-      { label: 'Auction', value: 'AUCTION' },
-    ],
-    []
-  );
+  const isLoading = (activeTab === 'listed' && (loading || networkStatus === NetworkStatus.refetch)) || 
+                    (activeTab === 'ready' && ordersLoading);
+  const sortValue = activeTab === 'listed' 
+    ? (listedFilter.asc ? 'asc' : 'desc')
+    : (readyFilter.asc ? 'asc' : 'desc');
+  const searchValue = activeTab === 'listed' ? listedSearchValue : readySearchValue;
 
   const sortOptions = useMemo(
     () => [
@@ -176,210 +374,163 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
     []
   );
 
-  const columns = useMemo<DynamicTableColumn<any>[]>(() => {
-    return [
-      {
-        key: 'orderTypeDisplay',
-        header: 'Order Type',
-        mobileLabel: 'Order Type',
-        render: (row) => (row?.createdBy === userId ? 'Sell' : 'Buy'),
-      },
-      {
-        key: 'orderId',
-        header: 'PO ID',
-        mobileLabel: 'PO ID',
-        render: (row) => row?.orderId || 'N/A',
-      },
-      {
-        key: 'productName',
-        header: 'Product Name',
-        mobileLabel: 'Product',
-        render: (row) => row?.productName || 'N/A',
-      },
-      {
-        key: 'quantity',
-        header: 'Quantity',
-        mobileLabel: 'Quantity',
-        render: (row) => {
-          const quantity = row?.poDetails?.item?.quantity;
-          const unit = row?.poDetails?.item?.unit;
-          if (quantity) {
-            return `${quantity} ${unit ?? ''}`.trim();
-          }
-          return 'N/A';
-        },
-      },
-      {
-        key: 'listingMethod',
-        header: 'Listing Method',
-        mobileLabel: 'Listing Method',
-        render: (row) => row?.orderType || 'N/A',
-      },
-      {
-        key: 'priceOrBid',
-        header: 'Price/Bid',
-        mobileLabel: 'Price/Bid',
-        render: (row) => {
-          if (row?.orderType === 'AUCTION') {
-            if (row?.highestBid && row?.highestBid !== '0') {
-              return formatDecimalPrice(parseFloat(row?.highestBid));
-            }
-            return formatDecimalPrice(row?.auctionDetails?.startingBid ?? 0);
-          }
-          return formatDecimalPrice(
-            row?.fixedPriceDetails?.price ?? row?.price ?? 0
-          );
-        },
-      },
-      {
-        key: 'createdAt',
-        header: 'Created At',
-        mobileLabel: 'Created At',
-        render: (row) =>
-          row?.createdAt ? moment(row?.createdAt).format('lll') : 'N/A',
-      },
-      {
-        key: 'endDate',
-        header: 'End Date',
-        mobileLabel: 'End Date',
-        render: (row) => {
-          const endDate =
-            row?.orderType === 'AUCTION'
-              ? row?.auctionDetails?.endTime
-              : row?.fixedPriceDetails?.availableUntil;
-          return endDate ? moment(endDate).format('lll') : 'N/A';
-        },
-      },
-      {
-        key: 'status',
-        header: 'Status',
-        mobileLabel: 'Status',
-        render: (row) => {
-          if (row?.createdBy !== userId && row?.status === 'sold') {
-            return 'Received';
-          }
-          if (
-            row?.orderType === 'AUCTION' &&
-            row?.status === 'onGoing' &&
-            row?.highestBidderId === userId
-          ) {
-            return 'Auction Ongoing';
-          }
-          if (
-            row?.orderType === 'AUCTION' &&
-            row?.status === 'onGoing' &&
-            row?.highestBidderId !== userId &&
-            row?.createdBy !== userId
-          ) {
-            return 'Outbid';
-          }
-          if (row?.createdBy === userId && row?.status === 'onGoing') {
-            return 'Ongoing';
-          }
-          if (row?.createdBy === userId && row?.status === 'sold') {
-            return 'Sold';
-          }
-          return row?.status || 'N/A';
-        },
-      },
-      {
-        key: 'action',
-        header: 'Action',
-        align: 'center',
-        hideOnMobile: true,
-        render: (row) => (
-          <button
-          type="button"
-          className={dynamicTableStyles.viewButton}
-          onClick={(event) => {
-            event.stopPropagation();
-            window.location.href = `/app/orders/${row?.id}?PoType=Secondary`;
-            trackMixpanelEvent(
-              BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_DETAIL,
-              {
-                orderId: row?.id,
-                orderType: 'Secondary',
-              }
-            );
-          }}
-        >
-          View
-        </button>
-       
-        ),
-      },
-    ];
-  }, [trackMixpanelEvent, userId]);
-
-  const emptyState = useMemo(
-    () => (
-      <tr className="text-center py-3">
-        <td colSpan={columns.length}>
-          <h3 className="m-0 text-muted py-4">
-            <i className="fa fa-warning me-2" />
-            No Orders Available
-          </h3>
-        </td>
-      </tr>
-    ),
-    [columns.length]
-  );
 
   return (
     <>
-      <Spinner show={isLoading}>
-        <div className="container mt-4 mb-4 bg-white">
-          <div className="w-100">  
-            <div className="row mb-4 align-items-center">
-              <div className="col-12">
-                <FilterToolbar
-                  className="justify-content-md-end flex-wrap gap-2 gap-lg-3"
-                  searchConfig={{
-                    placeholder: 'Search by product name',
-                    value: searchValue,
-                    widthClassName: 'w-100 w-lg-50',
-                    onChange: (value) => handleSearchChange(value),
-                    onSubmit: (value) => handleSearchChange(value),
-                  }}
-                  dropdowns={[
-                    {
-                      id: 'secondary-order-sort',
-                      placeholder: 'Sort By',
-                      value: sortValue,
-                      widthClassName: 'w-100 w-md-auto',
-                      options: sortOptions,
-                      onChange: (value) => handleSortChange(value),
-                    },
-                    {
-                      id: 'secondary-order-listing',
-                      placeholder: 'Listing Method',
-                      value: listingValue,
-                      widthClassName: 'w-100 w-md-auto',
-                      options: listingMethodOptions,
-                      onChange: (value) => handleListingMethodChange(value),
-                    },
-                  ]}
-                />
-              </div>
-            </div>
-            <div className="card-body p-0 pb-4">
-              <DynamicTable
-                columns={columns}
-                data={secondaryCurrentItems}
-                emptyState={emptyState}
-                rowKey={(row: any) => row?.id ?? row?.orderId ?? ''}
+      <div className="container mt-4 mb-4 bg-white">
+        <div className="w-100">
+          {/* Tab Navigation */}
+          <div className="row mb-4">
+            <div className="col-12">
+              <SegmentedTabs
+                options={[
+                  { label: 'Listed Orders', value: 'listed' },
+                  { label: 'Ready to List', value: 'ready' },
+                ]}
+                activeValue={activeTab}
+                onChange={(value) => setActiveTab(value as 'listed' | 'ready')}
               />
-              {secondaryOrders.length > itemsPerPage && (
-                <PaginatedItems
-                  itemsPerPage={itemsPerPage}
-                  items={secondaryOrders}
-                  setItemOffset={setItemOffset}
-                />
-              )}
             </div>
           </div>
+          <div className="row mb-4 align-items-center">
+            <div className="col-12">
+              <FilterToolbar
+                className="justify-content-md-end flex-wrap gap-2 gap-lg-3"
+                searchConfig={{
+                  placeholder: 'Search by product name',
+                  value: searchValue,
+                  widthClassName: 'w-100 w-lg-50',
+                  onChange: (value) => handleSearchChange(value),
+                  onSubmit: (value) => handleSearchChange(value),
+                }}
+                dropdowns={[
+                  {
+                    id: 'secondary-order-sort',
+                    placeholder: 'Sort By',
+                    value: sortValue,
+                    widthClassName: 'w-100 w-md-auto',
+                    options: sortOptions,
+                    onChange: (value) => handleSortChange(value),
+                  },
+                ]}
+              />
+            </div>
+          </div>
+          <Spinner show={isLoading}>
+                    <div className="card-body p-0 pb-4">
+                      {activeTab === 'listed' ? (
+                        // Listed Orders Tab
+                        secondaryOrders.length === 0 ? (
+                          <div className="text-center py-5">
+                            <h3 className="m-0 text-muted py-4">
+                              <i className="fa fa-warning me-2" />
+                              No Orders Available
+                            </h3>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="d-flex flex-column gap-3 mb-4">
+                              {secondaryOrders.map((order: any) => {
+                        const isCreatedByUser = order?.createdBy === userId;
+                        const badgeText = isCreatedByUser ? 'Sell' : 'Buy';
+                        
+                        return (
+                          <ProductListingCard
+                            key={order?.id ?? order?.orderId ?? ''}
+                            id={order?.id ?? order?.orderId ?? ''}
+                            productName={order?.productName || 'N/A'}
+                            productId={order?.orderId}
+                            quantity={(order?.quantity || order?.poDetails?.item?.quantity) ?? 0}
+                            unit={(order?.unit || order?.poDetails?.item?.unit) ?? ''}
+                            productImage={order?.poDetails?.item?.image}
+                            description={order?.description || 'No description available'}
+                            categoryName={undefined}
+                            subcategoryName={undefined}
+                            listedPrice={order?.listedPrice || getListedPrice(order)}
+                            actualCost={order?.poDetails?.total || order?.totalAmount}
+                            createdAt={order?.createdAt}
+                            expiresIn={order?.expiresIn !== undefined ? order?.expiresIn : getExpiryDate(order)}
+                            preparationTime={
+                              order?.estimatedPreparationTime 
+                                ? parseInt(order.estimatedPreparationTime) 
+                                : (order?.preparationTime || 0)
+                            }
+                            status={getStatusForCard(order)}
+                            statusLabel={getStatusLabel(order)}
+                            orderType={order?.orderType || 'FIXED_PRICE'}
+                            showFooterBadge={true}
+                            footerBadgeText={badgeText}
+                            viewCount={order?.totalView || order?.viewCount || 0}
+                            onClick={() => {
+                              window.location.href = `/app/secondary-orders/${order?.id}`;
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_DETAIL,
+                                {
+                                  orderId: order?.id,
+                                  orderType: 'Secondary',
+                                }
+                              );
+                            }}
+                            onMenuClick={() => {
+                              // Handle menu click if needed
+                            }}
+                          />
+                        );
+                              })}
+                            </div>
+                            {listedTotalCount > itemsPerPage && (
+                              <CustomPagination
+                                totalItems={listedTotalCount}
+                                currentPage={listedPage - 1}
+                                pageSize={itemsPerPage}
+                                onPageChange={handleListedPageChange}
+                              />
+                            )}
+                          </>
+                        )
+              ) : (
+                // Ready to List Tab
+                readyToListRfqs.length === 0 ? (
+                  <div className="text-center py-5">
+                    <h3 className="m-0 text-muted py-4">
+                      <i className="fa fa-warning me-2" />
+                      No Orders Ready to List
+                    </h3>
+                  </div>
+                        ) : (
+                          <>
+                            <div className="d-flex flex-column gap-3 mb-4">
+                              {readyToListRfqs.map((rfq: RfqItem) => (
+                                <RfqCard
+                                  key={rfq.id}
+                                  rfq={rfq}
+                                  showPostButton={true}
+                                  onPostClick={(rfqId: string, typename: string) => {
+                                    // Navigate to list order on secondary marketplace page
+                                    window.location.href = `/app/list-secondary/${rfqId}`;
+                                  }}
+                                  handlerfqclick={(rfqId: string, typename: string) => {
+                                    // Navigate to order details page
+                                    console.log('Navigate to Order:', rfqId, typename);
+                                  }}
+                                />
+                              ))}
+                            </div>
+                            {readyTotalCount > itemsPerPage && (
+                              <CustomPagination
+                                totalItems={readyTotalCount}
+                                currentPage={readyPage - 1}
+                                pageSize={itemsPerPage}
+                                onPageChange={handleReadyPageChange}
+                              />
+                            )}
+                          </>
+                        )
+              )}
+            </div>
+          </Spinner>
         </div>
-      </Spinner>
+      </div>
     </>
   );
 };
