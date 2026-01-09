@@ -11,6 +11,38 @@ export const VERIFY_SOCIAL_LOGIN = gql`
   }
 `;
 
+export const SEARCH_PRODUCTS = gql`
+ query SearchProducts($input: SearchProductsInput!) {
+  searchProducts(input: $input) {
+    items {
+      id
+      name
+      image
+      unitPrice
+      discountedPrice
+      minQuantity
+      unitType
+      createdAt
+      rating
+      averageRating
+      wtxApprovedFarm
+      wtxApprovedSeller
+      productCategoryName
+      productSubCategoryName
+    }
+    lastKey
+    success
+    message
+    totalCount
+    pagination {
+      lastEvaluatedKey
+      totalCount
+      hasMore
+    }
+  }
+}
+`;
+
 export const TopRankings = gql`
  query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
   topRankingProducts(categoryId: $categoryId, isCallFromHome: $isCallFromHome) {
