@@ -151,6 +151,28 @@
   border-color: #9ca3af;
 }
 
+.trackOrderButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid #d7d7d7;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #393939;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.trackOrderButton:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+}
+
 .dropdownIcon {
   color: #393939;
   transition: transform 0.2s ease;
@@ -231,6 +253,127 @@
 .shipmentContent {
   border-top: 1px solid #e6e6e8;
   background: #ffffff;
+}
+
+/* Order Details Section */
+.orderDetailsSection {
+  padding: 20px;
+  border-bottom: 1px solid #e6e6e8;
+  background: #ffffff;
+}
+
+.orderDetailsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.orderDetailsLeft,
+.orderDetailsRight {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.orderDetailRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.orderDetailLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  flex-shrink: 0;
+  min-width: 140px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.orderDetailValue {
+  font-size: 14px;
+  font-weight: 500;
+  color: #393939;
+  text-align: right;
+  flex: 1;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.dimensionsLink {
+  color: #2563eb;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Packages Information Table */
+.packagesInfoSection {
+  padding: 20px;
+  border-bottom: 1px solid #e6e6e8;
+  background: #ffffff;
+}
+
+.packagesInfoTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  margin: 0 0 16px 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.packagesTable {
+  width: 100%;
+  border: 1px solid #e6e6e8;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.packagesTableHeader {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr 1.5fr 1fr;
+  gap: 16px;
+  padding: 12px 16px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e6e6e8;
+}
+
+.packagesTableHeaderCell {
+  font-size: 14px;
+  font-weight: 600;
+  color: #393939;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.packagesTableBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.packagesTableRow {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr 1.5fr 1fr;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e6e6e8;
+  transition: background-color 0.2s;
+}
+
+.packagesTableRow:last-child {
+  border-bottom: none;
+}
+
+.packagesTableRow:hover {
+  background-color: #f9fafb;
+}
+
+.packagesTableCell {
+  font-size: 14px;
+  font-weight: 400;
+  color: #393939;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  word-break: break-word;
 }
 
 .contentGrid {
@@ -540,6 +683,26 @@
     grid-template-columns: 1fr;
     gap: 24px;
   }
+
+  .orderDetailsGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .packagesTableHeader,
+  .packagesTableRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .packagesTableHeaderCell {
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .packagesTableCell {
+    padding-left: 0;
+  }
 }
 
 @media (max-width: 768px) {
@@ -569,5 +732,242 @@
 
   .addressContent {
     padding: 16px;
+  }
+}
+
+/* Reschedule Form Section (Inline in collapsible) */
+.rescheduleFormSection {
+  margin-top: 24px;
+  padding: 24px 28px;
+  border-top: 1px solid #e6e6e8;
+  background: #ffffff;
+}
+
+.rescheduleFormHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.rescheduleFormTitle {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  color: #404040;
+  margin: 0;
+  padding: 0;
+  line-height: 1.2;
+}
+
+.rescheduleCloseButton {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+  color: #404040;
+}
+
+.rescheduleCloseButton:hover {
+  opacity: 0.7;
+}
+
+.rescheduleCloseButton img {
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: brightness(0) saturate(100%) invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%) contrast(100%);
+}
+
+.rescheduleForm {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rescheduleFormRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.rescheduleFormField {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+
+.noteLabelBox {
+  background: #F9FAFB;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px 10px 0 0;
+  padding: 0 16px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  border-bottom: none;
+}
+
+.noteLabel {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #404040;
+  margin: 0;
+  cursor: text;
+  line-height: 1.4;
+}
+
+.modalTextarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #D7D7D7;
+  border-radius: 0 0 10px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  resize: vertical;
+  min-height: 100px;
+  background: #ffffff;
+  border-top: none;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+
+.modalTextarea:focus {
+  outline: none;
+  border-color: #404040;
+}
+
+.modalTextarea::placeholder {
+  color: #98a2b3;
+  opacity: 1;
+  font-weight: 400;
+}
+
+.modalNoteBox {
+  background: #F3F5F7;
+  padding: 14px 16px;
+  border-radius: 8px;
+  margin-top: 0;
+  border: none;
+}
+
+.modalNoteText {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.rescheduleFormActions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.modalSubmitButton {
+  padding: 12px 32px;
+  border-radius: 8px;
+  border: none;
+  background: #404040;
+  color: #ffffff;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 120px;
+  line-height: 1.5;
+}
+
+.modalSubmitButton:hover:not(:disabled) {
+  background: #2d2d2d;
+}
+
+.modalSubmitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Ensure datepicker and timepicker popups display correctly */
+.rescheduleFormSection :global(.react-datepicker-popper) {
+  z-index: 10000 !important;
+}
+
+.rescheduleFormSection :global(.react-datepicker) {
+  z-index: 10000 !important;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.rescheduleFormSection :global(.react-datepicker__header) {
+  border-bottom: 1px solid #D7D7D7;
+  background: #ffffff;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  padding-top: 8px;
+}
+
+.rescheduleFormSection :global(.react-datepicker__day--selected),
+.rescheduleFormSection :global(.react-datepicker__day--keyboard-selected) {
+  background-color: #0066cc;
+  color: #ffffff;
+}
+
+.rescheduleFormSection :global(.react-datepicker__day:hover) {
+  background-color: #f0f9ff;
+  border-radius: 4px;
+}
+
+.rescheduleFormSection :global(.react-datepicker__time-container) {
+  border-left: 1px solid #D7D7D7;
+}
+
+.rescheduleFormSection :global(.react-datepicker__time-container .react-datepicker__time) {
+  background: #ffffff;
+}
+
+.rescheduleFormSection :global(.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box) {
+  width: 100%;
+}
+
+.rescheduleFormSection :global(.react-datepicker__time-list-item--selected) {
+  background-color: #0066cc !important;
+  color: #ffffff !important;
+}
+
+.rescheduleFormSection :global(.react-datepicker__time-list-item:hover) {
+  background-color: #f0f9ff;
+}
+
+@media (max-width: 768px) {
+  .rescheduleFormRow {
+    grid-template-columns: 1fr;
+  }
+
+  .rescheduleFormSection {
+    padding: 16px;
+  }
+
+  .rescheduleFormTitle {
+    font-size: 18px;
   }
 }
