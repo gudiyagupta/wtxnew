@@ -10,6 +10,7 @@ import styles from './new-rfq.module.css';
 import SellerOrderSummary from './seller-order-summary';
 import { PpdStepper } from '@wtx/shared/ui';
 import { ThirdPartySection } from './third-party-section';
+import ThirdPartyLogisticsAccordion from './third-party-logistics-accordion';
 // PPD RFQ steps with "Deliver to PPD"
 const ppdSteps = [
   'Accepted',
@@ -284,7 +285,16 @@ export default function RFQStatusTrackerPpd({
           </div>
         </div>
       )}
-
+  {
+        orderData?.logisticsBy === 'ThirdParty' && (
+          <ThirdPartyLogisticsAccordion orderData={orderData} 
+          currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
+            
+          }
+         
+          />
+        )
+      }
       {/* Transport Arrangement Section */}
       {isProcessingStatus && orderData?.remainingBoxes > 0 && (
         <ThirdPartySection
