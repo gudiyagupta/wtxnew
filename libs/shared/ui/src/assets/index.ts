@@ -7,4 +7,5 @@ export { default as deleteIcon } from './delete-icon.png';
 export { default as uploadIcon } from './upload.png';
 export { default as messageIcon } from './message-icon.png';
 export { default as printIcon } from './print-icon.png';
+export { default as fedexIcon } from './fedex.png';
 export { default as verifiedProfileIcon } from './verified-profile.png';

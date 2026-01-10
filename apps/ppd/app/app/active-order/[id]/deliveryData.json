@@ -1,0 +1,168 @@
+[
+    {
+        "PackageDimesions": {
+            "unit": "kg",
+            "boxCount": 5,
+            "length": 33,
+            "width": 33,
+            "weight": 16,
+            "measurementUnit": "cm",
+            "height": 33
+        },
+        "deliveryAddress": {
+            "addressLine1": "New York",
+            "country": "United States",
+            "zipCode": "07008",
+            "addressLine2": "",
+            "state": "New York",
+            "city": "New York",
+            "phone": "+18767867867"
+        },
+        "masterTrackingNumber": "794975956345",
+        "serviceType": "FEDEX_GROUND",
+        "thirdPartyServiceType": "FEDEX",
+        "trackingNumber": "794975956345",
+        "labelData": [
+            {
+                "contentType": "LABEL",
+                "url": "https://wtx101702-prod.s3.amazonaws.com/public/labels/fedex/794975956345-box1-1767946380401.pdf",
+                "docType": "PDF",
+                "copiesToPrint": 1
+            },
+            {
+                "contentType": "LABEL",
+                "url": "https://wtx101702-prod.s3.amazonaws.com/public/labels/fedex/794975956345-box2-1767946380576.pdf",
+                "docType": "PDF",
+                "copiesToPrint": 1
+            },
+            {
+                "contentType": "LABEL",
+                "url": "https://wtx101702-prod.s3.amazonaws.com/public/labels/fedex/794975956345-box3-1767946380870.pdf",
+                "docType": "PDF",
+                "copiesToPrint": 1
+            },
+            {
+                "contentType": "LABEL",
+                "url": "https://wtx101702-prod.s3.amazonaws.com/public/labels/fedex/794975956345-box4-1767946380422.pdf",
+                "docType": "PDF",
+                "copiesToPrint": 1
+            },
+            {
+                "contentType": "LABEL",
+                "url": "https://wtx101702-prod.s3.amazonaws.com/public/labels/fedex/794975956345-box5-1767946380782.pdf",
+                "docType": "PDF",
+                "copiesToPrint": 1
+            }
+        ],
+        "packageIndex": 0,
+        "shippedBoxCount": 5,
+        "packageBoxCount": 5,
+        "packageAllocatedBoxCount": 5,
+        "packageRemainingBoxCount": 0,
+        "boxType": "Package 1",
+        "assignLabel": "794975956345",
+        "dispatchDate": "2026-01-19T07:29:39.851Z",
+        "expectedPickupTime": "10:00AM - 4:00PM",
+        "contactNumber": "9876543219",
+        "orderNumber": "794975956345",
+        "payment": {
+            "contact": {
+                "personName": "Bikram Seller",
+                "emailAddress": "devselleruser@yopmail.com",
+                "phoneNumber": "9876543219",
+                "companyName": "Bikram Seller",
+                "phone": null,
+                "email": null
+            },
+            "packageDetails": {
+                "boxType": "Package 1",
+                "assignLabel": "794975956345",
+                "noOfBoxes": 5,
+                "dimension": "33IN x 33IN 33cm",
+                "totalWeight": "16 kg",
+                "estimatedPreparationTime": null
+            },
+            "paymentStatus": "PENDING",
+            "paymentMethod": "Online",
+            "paidDate": "2026-01-09T10:33:43.644Z",
+            "amount": 5.1
+        }
+    },
+    {
+        "PackageDimesions": {
+            "unit": "kg",
+            "boxCount": 3,
+            "length": 32,
+            "width": 32,
+            "weight": 17,
+            "measurementUnit": "cm",
+            "height": 32
+        },
+        "deliveryAddress": {
+            "addressLine1": "New York",
+            "country": "United States",
+            "zipCode": "07008",
+            "addressLine2": "",
+            "state": "New York",
+            "city": "New York",
+            "phone": "+18767867867"
+        },
+        "masterTrackingNumber": "794975956390",
+        "serviceType": "FEDEX_GROUND",
+        "thirdPartyServiceType": "FEDEX",
+        "trackingNumber": "794975956390",
+        "labelData": [
+            {
+                "contentType": "LABEL",
+                "url": "https://wtx101702-prod.s3.amazonaws.com/public/labels/fedex/794975956390-box1-1767946383362.pdf",
+                "docType": "PDF",
+                "copiesToPrint": 1
+            },
+            {
+                "contentType": "LABEL",
+                "url": "https://wtx101702-prod.s3.amazonaws.com/public/labels/fedex/794975956390-box2-1767946383291.pdf",
+                "docType": "PDF",
+                "copiesToPrint": 1
+            },
+            {
+                "contentType": "LABEL",
+                "url": "https://wtx101702-prod.s3.amazonaws.com/public/labels/fedex/794975956390-box3-1767946383309.pdf",
+                "docType": "PDF",
+                "copiesToPrint": 1
+            }
+        ],
+        "packageIndex": 1,
+        "shippedBoxCount": 3,
+        "packageBoxCount": 3,
+        "packageAllocatedBoxCount": 3,
+        "packageRemainingBoxCount": 0,
+        "boxType": "Package 2",
+        "assignLabel": "794975956390",
+        "dispatchDate": "2026-01-19T07:29:39.851Z",
+        "expectedPickupTime": "10:00AM - 4:00PM",
+        "contactNumber": "9876543219",
+        "orderNumber": "794975956390",
+        "payment": {
+            "contact": {
+                "personName": "Bikram Seller",
+                "emailAddress": "devselleruser@yopmail.com",
+                "phoneNumber": "9876543219",
+                "companyName": "Bikram Seller",
+                "phone": null,
+                "email": null
+            },
+            "packageDetails": {
+                "boxType": "Package 2",
+                "assignLabel": "794975956390",
+                "noOfBoxes": 3,
+                "dimension": "32IN x 32IN 32cm",
+                "totalWeight": "17 kg",
+                "estimatedPreparationTime": null
+            },
+            "paymentStatus": "PENDING",
+            "paymentMethod": "Online",
+            "paidDate": "2026-01-09T10:33:43.644Z",
+            "amount": 5.1
+        }
+    }
+]

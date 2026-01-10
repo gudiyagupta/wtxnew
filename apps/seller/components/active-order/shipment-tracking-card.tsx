@@ -5,6 +5,8 @@ import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { GET_CURRENT_ORDER_STATUS, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,CONFIRM_PICKUP_DATE } from 'apps/seller/graphql/queries/new-rfq';
 import { OrderStatusStepper } from '@wtx/shared/ui';
+import { DynamicThirdPartyLogisticsAccordion } from '@wtx/shared/ui';
+import DeliveryData from 'apps/seller/app/app/active-order/[id]/deliveryData.json';
 import styles from './shipment-tracking-card.module.css';
 import { UPDATE_ORDER_STATUS } from 'apps/seller/graphql/queries/order';
 import DatePicker from 'react-datepicker';
@@ -115,10 +117,12 @@ interface ShipmentTrackingCardProps {
     quoteId?: string;
   };
   productImage?: string; // Product image URL from extraImage array
+  orderDetailsData?: any;
 }
 
 export default function ShipmentTrackingCard({
   poId,
+  orderDetailsData,
   nftHolder,
   orderStatus,
   transxOrderDetails,
@@ -251,6 +255,12 @@ export default function ShipmentTrackingCard({
       <div className={styles.progressSection}>
         <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
       </div>
+      {
+        orderDetailsData?.logisticsBy === 'ThirdParty' && (
+          <DynamicThirdPartyLogisticsAccordion orderData={orderDetailsData} currentStatus={statusToUse}
+          DeliveryData={DeliveryData} />
+        )
+      }
           {/* Date Selection Section - Show when status is OPEN */}
           {statusToUse=== 'PROCESSING' && (
         <div className={styles.paymentVerifiedSection}>
