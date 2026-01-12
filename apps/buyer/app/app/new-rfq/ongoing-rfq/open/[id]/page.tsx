@@ -53,7 +53,7 @@ import {
   BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT,
   BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED,
 } from 'apps/buyer/constants/mix_panel_constant';
-import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
+import { buildPayxExtraBody, getMatchBreakdownTooltip } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { PROFILE_LOG_ICON } from 'libs/shared/new-rfq/assets';
@@ -101,6 +101,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     productId: quote?.productId || rfq?.productId || '',
     productName: productName,
     productImage: quote?.productImage || rfq?.productImage || '',
+    tooltipText :getMatchBreakdownTooltip(quote),
     sellerName: sellerName,
     sellerImage: quote?.sellerImage?.image || quote?.ppdImage?.image || quote?.transxImage?.image || '',
     isVerified: false, // Not available in current query
