@@ -1119,13 +1119,22 @@ export default function StorefrontCustomizer() {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
               Storefront Disabled
             </h2>
-                  <button
+            <p className="text-gray-600 dark:text-gray-300">
+              This storefront is currently Unpublished and not accessible to visitors.
+            </p>
+             <button
+                    style={{backgroundColor:"white", padding:"10px 20px", borderRadius:"5px", color:"black",border:"1px solid lightgray",marginRight:"12px",marginTop:"5px"}}
+                    onClick={()=>{
+                      window.location.href="/app/profile"
+                    }}
+                  >Back to Profile
+            </button>
+            <button
                     style={{backgroundColor:"#183B59", padding:"10px 20px", borderRadius:"5px", color:"white"}}
                     onClick={handleToggleStorefront}
-                  >{storefrontEnabled ? "Unpublish":"Publish"}</button>
-            <p className="text-gray-600 dark:text-gray-300">
-              This storefront is currently disabled and not accessible to visitors.
-            </p>
+                  >{storefrontEnabled ? "Unpublish":"Publish"}
+            </button>
+            
           </div>
         </div>
       )}
