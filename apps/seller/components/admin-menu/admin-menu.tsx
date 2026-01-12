@@ -96,11 +96,8 @@ export function AdminMenu() {
   // Extract seller data
   const seller = sellerData?.getSellerDetailsById?.data || null;
 
-  // Calculate rating (default to 4.7 if not available)
-  const rating = useMemo(() => {
-    // You can add logic here to calculate average rating from reviews if available
-    return 4.7;
-  }, []);
+  // Get rating from seller data
+  const rating = seller?.rating || seller?.averageRating || null;
 
     const {
       loading,

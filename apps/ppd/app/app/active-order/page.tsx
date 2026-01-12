@@ -60,6 +60,8 @@ interface OrderItem {
   productName?: string;
   item?: {
     name?: string;
+    quantity?: number;
+    unit?: string;
   };
   orderStatus: string;
   createdAt: string;
@@ -77,6 +79,21 @@ interface OrderItem {
     businessName?: string;
   };
   subOrders?: any[];
+  ppdPo?: {
+    poId?: string;
+    rfqId?: string;
+    date?: string;
+    quoteId?: string;
+  };
+  acceptedBidDate?: string;
+  productQuotePrice?: number | null;
+  totalEstimatedValue?: number | null;
+  estimatedDeliveryTime?: number;
+  integrityTracker?: boolean | null;
+  packageDimensions?: Array<{
+    boxCount?: number;
+  }>;
+  additionalRequiredProduct?: Array<any>;
 }
 
 interface ExpandedOrders {
@@ -87,6 +104,86 @@ const formatCountLabel = (count: number) => {
   const padded = count.toString().padStart(2, '0');
   const suffix = count === 1 ? 'Active Order' : 'Active Orders';
   return `${padded} ${suffix}`;
+};
+
+const formatDateTime = (dateString?: string) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleString('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
+
+const buildCustomMetricColumns = (rfq: RfqItem): Array<Array<{ label: string; value: string }>> => {
+  const quantityLabel =
+    typeof rfq.quantity === 'number'
+      ? `${rfq.quantity}${rfq.unit ? ` ${rfq.unit}` : ''}`
+      : 'N/A';
+
+  const integrityLabel =
+    rfq.integrityTracker === true
+      ? 'Yes'
+      : rfq.integrityTracker === false
+      ? 'No'
+      : 'N/A';
+
+  const quotePriceLabel =
+    typeof rfq.productQuotePrice === 'number'
+      ? `$${rfq.productQuotePrice.toLocaleString('en-US', {
+          maximumFractionDigits: 2,
+        })}`
+      : 'N/A';
+
+  const totalValueLabel =
+    typeof rfq.totalEstimatedValue === 'number'
+      ? `$${rfq.totalEstimatedValue.toLocaleString('en-US', {
+          maximumFractionDigits: 2,
+        })}`
+      : 'N/A';
+
+  const estimateDaysLabel =
+    typeof rfq.estimatedPreparationTimeDays === 'number'
+      ? `${rfq.estimatedPreparationTimeDays} days`
+      : 'N/A';
+
+  const acceptedBidLabel = rfq.acceptedBidDate
+    ? formatDateTime(rfq.acceptedBidDate)
+    : 'N/A';
+
+  const numberOfBoxesLabel =
+    typeof rfq.numberOfBoxes === 'number'
+      ? rfq.numberOfBoxes.toString().padStart(2, '0')
+      : 'N/A';
+
+  const requiredMaterialsLabel =
+    typeof rfq.requiredMaterials === 'number'
+      ? rfq.requiredMaterials.toString().padStart(2, '0')
+      : 'N/A';
+
+  const rfqId = rfq.rfqId || rfq.id;
+
+  return [
+    [
+      { label: 'Quotation Date', value: formatDateTime(rfq.createdAt) },
+      { label: 'Estimated Preparation Time (days)', value: estimateDaysLabel },
+      { label: 'Product Quote Price ($)', value: quotePriceLabel },
+      { label: 'Total Estimated Value ($)', value: totalValueLabel },
+      { label: 'Required Materials', value: requiredMaterialsLabel },
+    ],
+    [
+      { label: 'RFQ ID', value: rfqId || 'N/A' },
+      { label: 'Qty for quote', value: quantityLabel },
+      { label: 'Integrity Tracker Required', value: integrityLabel },
+      { label: 'Accepted Bid', value: acceptedBidLabel },
+      { label: 'No. of Boxes', value: numberOfBoxesLabel },
+    ],
+  ];
 };
 
 const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
@@ -110,6 +207,15 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
 
   const productName = order.productName || order.item?.name || 'N/A';
   const buyerName = order.seller?.businessName || order.ppd?.businessName || order.transx?.businessName || 'N/A';
+  
+  // Calculate total number of boxes from packageDimensions
+  const numberOfBoxes = order.packageDimensions?.reduce((sum, pkg) => sum + (pkg.boxCount || 0), 0) || 0;
+  
+  // Get required materials count from additionalRequiredProduct array length
+  const requiredMaterials = order.additionalRequiredProduct?.length || 0;
+  
+  // Use ppdPo.date for quotation date if available, otherwise createdAt
+  const quotationDate = order.ppdPo?.date || order.createdAt;
 
   return {
     id: order.id,
@@ -117,13 +223,22 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     buyer: buyerName,
     description: order.ppdNotes || '',
     status: statusMap[order.orderStatus] || 'pending',
-    createdAt: order.createdAt,
+    createdAt: quotationDate,
     metrics: {
       views: 0,
       replies: 0,
       quotations: 0,
     },
-    totalEstimatedValue: order.total,
+    quantity: order.item?.quantity,
+    unit: order.item?.unit,
+    integrityTracker: order.integrityTracker ?? null,
+    productQuotePrice: order.productQuotePrice ?? undefined,
+    totalEstimatedValue: order.totalEstimatedValue ?? order.total,
+    estimatedPreparationTimeDays: order.estimatedDeliveryTime,
+    acceptedBidDate: order.acceptedBidDate,
+    numberOfBoxes: numberOfBoxes > 0 ? numberOfBoxes : undefined,
+    requiredMaterials: requiredMaterials > 0 ? requiredMaterials : undefined,
+    rfqId: order.ppdPo?.rfqId,
     hasChangeRequest: false,
   };
 };
@@ -388,6 +503,7 @@ const ActiveOrderPage = () => {
             <div className={styles.orderList + ' cursor-pointer'}>
               {orders.map((order) => {
                 const rfqItem = mapOrderToRfqItem(order);
+                const customMetricColumns = buildCustomMetricColumns(rfqItem);
 
                 return (
                   <OngoingRfqCard
@@ -395,6 +511,7 @@ const ActiveOrderPage = () => {
                     rfq={rfqItem}
                     prefix="PO"
                     hideBadges={true}
+                    customMetricColumns={customMetricColumns}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMenuClick={() => {}}
                   />

@@ -89,6 +89,7 @@ export interface OngoingRfqCardProps {
   className?: string;
   hideBadges?: boolean;
   prefix?: string;
+  customMetricColumns?: Array<Array<{ label: string; value: string }>>;
 }
 
 export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
@@ -100,9 +101,10 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   className = '',
   hideBadges = false,
   prefix = 'RFQ',
+  customMetricColumns,
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
-  const rfqId = rfq.id
+  const rfqId = rfq.id;
   const isNew = isNewRfq(rfq.createdAt);
   const dateTime = formatDateTimeDisplay(rfq.createdAt);
 
@@ -170,7 +172,8 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
       ? `${rfq.estimatedPreparationTimeDays} days`
       : 'N/A';
 
-  const metricColumns = [
+  // Use custom metric columns if provided, otherwise use default
+  const metricColumns = customMetricColumns || [
     [
       { label: 'Quotation Date', value: formatDateTime(rfq.createdAt) },
       { label: 'Estimated Preparation Time (days)', value: estimateDaysLabel },

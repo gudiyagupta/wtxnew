@@ -5,4 +5,5 @@ export interface StepOnboardingProps {
   isStepCompleted: boolean;
   stepData: any;
   refetchUserDetail: () => void;
+  userDetails?: any;
 }

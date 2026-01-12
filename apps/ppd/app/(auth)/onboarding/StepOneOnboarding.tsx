@@ -24,9 +24,9 @@ import {
   CustomInput,
 } from 'apps/ppd/components';
 import CustomAddressInput from './CustomAddressInput';
-import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 import layoutStyles from './OnboardingLayout.module.css';
 import headerTooltipStyles from './StepOneOnboarding.module.css';
+import stepOneStyles from './StepOneOnboarding.module.css';
 
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -187,7 +187,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       {/* title */}
       <div className="d-flex align-items-center gap-2 mb-3">
         <h4 className="fw-bold info-title mb-0">Business Identification</h4>
-        <div className={headerTooltipStyles.tooltipWrapper}>
+        {/* <div className={headerTooltipStyles.tooltipWrapper}>
           <button
             type="button"
             className={headerTooltipStyles.tooltipIcon}
@@ -206,7 +206,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
               helps us verify your identity before progressing to document uploads.
             </p>
           </div>
-        </div>
+        </div> */}
       </div>
 
       <Formik
@@ -236,22 +236,42 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                   showInputBelow
                 />
 
-                <Field
-                  component={CustomInput}
-                  label={
-                    <span className="d-flex align-items-center gap-1">
-                      Business Association Number
-                      <span className="text-danger">*</span>
-                      <Tooltip>If your business is registered with a trade body, cooperative, or industry association for packers, processors, or distributors, enter the membership number here. If you are not a member, you may leave this blank.</Tooltip>
-                    </span>
-                  }
-                  name="businessAssociationNumber"
-                  placeHolder="Business Association Number"
-                  className="form-control"
-                  type="string"
-                  showInputBelow
-                  isRequired={false}
-                />
+                <div className={stepOneStyles.aboutCompanyWrapper}>
+                  <Field
+                    component={CustomInput}
+                    label={
+                      <span className="d-flex align-items-center gap-1">
+                        Business Association Number
+                        <span className="text-danger">*</span>
+                      </span>
+                    }
+                    name="businessAssociationNumber"
+                    placeHolder="Business Association Number"
+                    className="form-control"
+                    type="string"
+                    showInputBelow
+                    isRequired={false}
+                  />
+                  <div className={stepOneStyles.tooltipWrapper}>
+                    <button
+                      type="button"
+                      aria-label="Business Association Number guidance"
+                      aria-describedby="business-association-tooltip"
+                      className={stepOneStyles.tooltipIcon}
+                    >
+                      ?
+                    </button>
+                    <div
+                      className={stepOneStyles.tooltipTip}
+                      role="tooltip"
+                      id="business-association-tooltip"
+                    >
+                      <p className="mb-0">
+                        If your business is registered with a trade body, cooperative, or industry association for packers, processors, or distributors, enter the membership number here. If you are not a member, you may leave this blank.
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
                 <div className="d-flex flex-column gap-1">
                   <label className="form-label-custom fw-semibold text-nowrap">

@@ -24,6 +24,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   isStepCompleted,
   stepData,
   refetchUserDetail,
+  userDetails,
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -37,8 +38,8 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
     businessRegistrationNumber: stepData?.businessRegistrationNumber || '',
     typeOfBusiness: stepData?.typeOfBusiness || '',
     typeOfIndustry: stepData?.typeOfIndustry || '',
-    businessEmailId: stepData?.businessEmailId || '',
-    businessPhoneNumber: stepData?.businessPhoneNumber || '',
+    businessEmailId: stepData?.businessEmailId || userDetails?.email || '',
+    businessPhoneNumber: stepData?.businessPhoneNumber || userDetails?.phoneNo || '',
     companyWebsite: stepData?.companyWebsite || '',
     aboutCompany: stepData?.aboutCompany || '',
   };

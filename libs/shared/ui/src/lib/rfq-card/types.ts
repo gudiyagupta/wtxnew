@@ -25,6 +25,10 @@ export interface RfqItem {
   estimatedPreparationTimeDays?: number;
   hasChangeRequest?: boolean;
   isSampleOrder?: boolean;
+  acceptedBidDate?: string;
+  numberOfBoxes?: number;
+  requiredMaterials?: number;
+  rfqId?: string;
 }
 
 export interface RfqCardProps {

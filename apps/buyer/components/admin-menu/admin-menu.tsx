@@ -91,11 +91,15 @@ export function AdminMenu() {
   // Extract seller data
   const seller = sellerData?.getBuyer?.data || null;
 
-  // Calculate rating (default to 4.7 if not available)
+  // Get rating from buyer data (if available in future)
   const rating = useMemo(() => {
-    // You can add logic here to calculate average rating from reviews if available
-    return 4.7;
-  }, []);
+    const avgRating = seller?.averageRating;
+    // Return rating only if it exists and is greater than 0
+    if (avgRating != null && avgRating > 0) {
+      return avgRating;
+    }
+    return undefined;
+  }, [seller?.averageRating]);
 
   // Menu items configuration
   const mainMenuItems = useMemo(() => {

@@ -455,7 +455,20 @@ const TrackerManagerPage = () => {
               >
                 -
               </button>
-              <span className={styles.quantityValue}>{trackerQuantity}</span>
+              <input
+                type="number"
+                className={styles.quantityValue}
+                value={trackerQuantity}
+                onChange={(e) => {
+                  const value = parseInt(e.target.value, 10);
+                  if (!isNaN(value) && value >= 1) {
+                    setTrackerQuantity(value);
+                  } else if (e.target.value === '') {
+                    setTrackerQuantity(1);
+                  }
+                }}
+                min={1}
+              />
               <button className={styles.quantityBtn} onClick={() => handleQuantityChange(1)}>
                 +
               </button>
