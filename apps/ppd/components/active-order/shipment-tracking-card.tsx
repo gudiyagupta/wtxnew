@@ -4,7 +4,7 @@ import { useState, forwardRef } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE,GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
-import { PpdStepper } from '@wtx/shared/ui';
+import { DynamicThirdPartyLogisticsAccordion, PpdStepper } from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
 import { UPDATE_ORDER_STATUS ,UPDATE_PPD_PROCESSING} from 'apps/ppd/graphql/queries/new-rfq';
 import DatePicker from 'react-datepicker';
@@ -89,6 +89,7 @@ interface ShipmentTrackingCardProps {
   orderStatus: string;
   orderId: string;
   rfqType: string;
+  orderDetailsData?: any;
   title?: string; // Transport company name
   transx?: TransxData;
   pickupAddress?: {
@@ -137,6 +138,7 @@ const PPD_COMMUNICATION_STAGE_COUNT = 6;
 export default function ShipmentTrackingCard({
   additionalRequiredProduct,
   transxOrderDetails,
+  orderDetailsData,
   poId,
   nftHolder,
   orderStatus,
@@ -248,6 +250,12 @@ export default function ShipmentTrackingCard({
           communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
         />
       </div>
+      {
+        orderDetailsData?.logisticsBy === 'ThirdParty' && (
+          <DynamicThirdPartyLogisticsAccordion orderData={orderDetailsData} currentStatus={statusToUse}
+          />
+        )
+      }
 
       {/* Additional Required Products Section - Show when status is PROCESS */}
       {statusToUse === 'PROCESS' && (

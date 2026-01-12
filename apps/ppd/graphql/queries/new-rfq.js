@@ -418,6 +418,63 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       id
       assignedDriverId
       assignedVehicleId
+       deliveryData {
+        PackageDimesions {
+          unit
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
+        }
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        masterTrackingNumber
+        serviceType
+        thirdPartyServiceType
+        trackingNumber
+        labelData
+        packageIndex
+        shippedBoxCount
+        packageBoxCount
+        packageAllocatedBoxCount
+        packageRemainingBoxCount
+        boxType
+        assignLabel
+        dispatchDate
+        expectedPickupTime
+        contactNumber
+        orderNumber
+        transportStatus
+        payment {
+          contact {
+            personName
+            emailAddress
+            phoneNumber
+            companyName
+          }
+          packageDetails {
+            boxType
+            assignLabel
+            noOfBoxes
+            dimension
+            totalWeight
+            estimatedPreparationTime
+          }
+          paymentStatus
+          paymentMethod
+          paidDate
+          amount
+        }
+      }
       buyer {
         address {
           addressLine1

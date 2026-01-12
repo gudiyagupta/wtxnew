@@ -454,7 +454,7 @@ export default function ConfirmBookingPage() {
             city: buyerDetails.payerCity,
             state: buyerDetails.payerState,
             country: buyerDetails.payerCountry,
-            zipCode: buyerDetails.payerZipCode,
+            zipCode: buyerDetails.payerZipCode.toString(),
           },
           contact: {
             personName: buyerDetails.personName,

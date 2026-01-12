@@ -495,6 +495,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <ShipmentTrackingCard
                   key={transxDetail?.id || index}
                   poId={detailPoId || orderData.id}
+                  orderDetailsData={orderData}
                   nftHolder={orderData.nftDetails?.nftHolder}
                   orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                   orderId={orderData.id}
@@ -532,6 +533,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             <ShipmentTrackingCard
               poId={poId || orderData.id}
               orderStatus={orderData.orderStatus}
+              orderDetailsData={orderData}
               orderId={orderData.id}
               nftHolder={orderData.nftDetails?.nftHolder}
               rfqType={rfqType}
