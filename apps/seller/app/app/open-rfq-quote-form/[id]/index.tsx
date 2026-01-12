@@ -1425,11 +1425,11 @@ console.log("formdata",formData)
                               onAddPackage={addPackage}
                               onRemovePackage={removePackage}
                               packageError={packageError ? PACKAGE_DETAILS_REQUIRED : undefined}
-                              // tooltipContent={
-                              //   <Tooltip>
-                              //     <RecommendedDimensions />
-                              //   </Tooltip>
-                              // }
+                              tooltipContent={
+                                <Tooltip>
+                                  <RecommendedDimensions />
+                                </Tooltip>
+                              }
                               removeIcon={<img src={trash.src} alt="delete" style={{ width: '20px', height: '20px' }} />}
                             />
 

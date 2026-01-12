@@ -222,7 +222,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                 <UploadSection
                   title="Business Registration Certificate"
                   description="Upload a valid copy of your business registration certificate."
-                  tooltipText="Upload your official business registration document. For international sellers, provide the equivalent certificate used in your country."
+                  // tooltipText="Upload your official business registration document. For international sellers, provide the equivalent certificate used in your country."
                 >
                   <Field
                     name="businessRegistrationCertificate"

@@ -114,11 +114,15 @@ export function AdminMenu() {
   // Extract PPD data
   const ppd = ppdData?.getUser?.data || null;
 
-  // Calculate rating (default to 4.7 if not available)
+  // Get rating from PPD data
   const rating = useMemo(() => {
-    // You can add logic here to calculate average rating from reviews if available
-    return 4.7;
-  }, []);
+    const avgRating = ppd?.averageRating;
+    // Return rating only if it exists and is greater than 0
+    if (avgRating != null && avgRating > 0) {
+      return avgRating;
+    }
+    return undefined;
+  }, [ppd?.averageRating]);
 
   const handleMenuClick = () => {
     // Close mobile menu if needed

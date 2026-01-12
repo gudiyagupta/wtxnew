@@ -9,7 +9,7 @@ import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
-import { ActiveOrderCard } from '@wtx/shared/ui';
+import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
 import styles from './active-order.module.css';
@@ -60,12 +60,21 @@ interface OrderItem {
   productName?: string;
   item?: {
     name?: string;
+    quantity?: number;
+    unit?: string;
   };
   orderStatus: string;
   createdAt: string;
   updatedAt?: string;
   total: number;
   poType?: string;
+  notes?: string;
+  additionalNotes?: string;
+  detailRequirements?: string;
+  buyer?: {
+    fullName?: string;
+    name?: string;
+  };
   seller?: {
     businessName?: string;
   };
@@ -76,6 +85,21 @@ interface OrderItem {
     businessName?: string;
   };
   subOrders?: any[];
+  sellerPo?: {
+    poId?: string;
+    rfqId?: string;
+    date?: string;
+    quoteId?: string;
+  };
+  acceptedBidDate?: string;
+  productQuotePrice?: number | null;
+  totalEstimatedValue?: number | null;
+  estimatedDeliveryTime?: number;
+  integrityTracker?: boolean | null;
+  packageDimensions?: Array<{
+    boxCount?: number;
+  }>;
+  additionalRequiredProduct?: Array<any>;
 }
 
 interface ExpandedOrders {
@@ -86,6 +110,63 @@ const formatCountLabel = (count: number) => {
   const padded = count.toString().padStart(2, '0');
   const suffix = count === 1 ? 'Completed Order' : 'Completed Orders';
   return `${padded} ${suffix}`;
+};
+
+const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
+  // Map order status to RfqStatus
+  const statusMap: Record<string, RfqStatus> = {
+    'OPEN': 'Open',
+    'PAYMENT_INITIATED': 'pending',
+    'ON_HOLD': 'pending',
+    'PAYMENT_FAILED': 'pending',
+    'READY_FOR_PICKUP_SELLER': 'pending',
+    'READY_FOR_PICKUP_BUYER': 'pending',
+    'IN_TRANSIT_PPD': 'pending',
+    'IN_TRANSIT': 'pending',
+    'PROCESS': 'pending',
+    'PROCESSING': 'pending',
+    'READY_FOR_PICKUP_PPD': 'pending',
+    'DELIVERED': 'awarded',
+    'RETURNED': 'pending',
+    'CANCELLED': 'expired',
+  };
+
+  const productName = order.productName || order.item?.name || 'N/A';
+  const buyerName = order.buyer?.fullName || order.buyer?.name || 'N/A';
+  
+  // Calculate total number of boxes from packageDimensions
+  const numberOfBoxes = order.packageDimensions?.reduce((sum, pkg) => sum + (pkg.boxCount || 0), 0) || 0;
+  
+  // Get required materials count from additionalRequiredProduct array length
+  const requiredMaterials = order.additionalRequiredProduct?.length || 0;
+  
+  // Use sellerPo.date for quotation date if available, otherwise createdAt
+  const quotationDate = order.sellerPo?.date || order.createdAt;
+
+  return {
+    id: order.id,
+    title: productName,
+    buyer: buyerName,
+    description: order.notes || order.additionalNotes || order.detailRequirements || '',
+    status: statusMap[order.orderStatus] || 'pending',
+    createdAt: quotationDate,
+    metrics: {
+      views: 0,
+      replies: 0,
+      quotations: 0,
+    },
+    quantity: order.item?.quantity,
+    unit: order.item?.unit,
+    integrityTracker: order.integrityTracker ?? null,
+    productQuotePrice: order.productQuotePrice ?? undefined,
+    totalEstimatedValue: order.totalEstimatedValue ?? order.total,
+    estimatedPreparationTimeDays: order.estimatedDeliveryTime,
+    acceptedBidDate: order.acceptedBidDate || order.sellerPo?.date,
+    numberOfBoxes: numberOfBoxes > 0 ? numberOfBoxes : undefined,
+    requiredMaterials: requiredMaterials > 0 ? requiredMaterials : undefined,
+    rfqId: order.sellerPo?.rfqId,
+    hasChangeRequest: false,
+  };
 };
 
 const ActiveOrderPage = () => {
@@ -325,9 +406,9 @@ const ActiveOrderPage = () => {
           customUpdateTimeRange={customUpdateDateRange}
         />
 
-        {!loading && orders.length === 0 && (
+        {!loading && completedOrders?.length === 0 && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders Found</h2>
+            <h2 className={styles.emptyResultTitle}>No Completed Orders Found</h2>
           </div>
         )}
 
@@ -335,19 +416,15 @@ const ActiveOrderPage = () => {
           <>
             <div className={styles.orderList + ' cursor-pointer'}>
               {completedOrders?.map((order) => {
-                const isExpanded = expandedOrders[order.id];
-                const subOrders = subOrdersData[order.id] || [];
-                const isLoadingSubs = loadingSubOrders[order.id];
+                const rfqItem = mapOrderToRfqItem(order);
 
                 return (
-                  <ActiveOrderCard
+                  <OngoingRfqCard
                     key={order.id}
-                    order={order}
-                    isExpanded={isExpanded}
-                    subOrders={subOrders}
-                    isLoadingSubs={isLoadingSubs}
-                    onToggleSubOrders={() => toggleSubOrders(order.id)}
-                    onViewOrder={handleViewOrder}
+                    rfq={rfqItem}
+                    prefix="PO"
+                    hideBadges={true}
+                    onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMenuClick={() => {}}
                   />
                 );

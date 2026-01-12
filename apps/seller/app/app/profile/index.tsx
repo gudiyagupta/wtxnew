@@ -618,7 +618,18 @@ const UserProfile = () => {
       : SellerDetail?.ssoConsent === false
       ? 'Re-Grant Consent'
       : 'Grant Consent';
-  const businessAddress = formattedAddress(SellerDetail?.step1Data);
+  // Map address from addresses array structure
+  const addressFromStepData = SellerDetail?.step1Data?.addresses?.[0];
+  const businessAddress = addressFromStepData 
+    ? formattedAddress({
+        addressLine1: addressFromStepData?.addressLine1,
+        addressLine2: addressFromStepData?.addressLine2,
+        city: addressFromStepData?.city,
+        provinceState: addressFromStepData?.provinceState,
+        country: addressFromStepData?.country,
+        zipPostalCode: addressFromStepData?.zipPostalCode,
+      })
+    : formattedAddress(SellerDetail?.step1Data);
 
   // Map payxAccounts array to LinkedAccount format
   const mappedPayXAccounts = useMemo(() => {
@@ -821,11 +832,6 @@ const UserProfile = () => {
       visible: true,
       onClick: () => setOpenChangePassword(true),
     },
-    {
-      label: 'Bank Payouts',
-      visible: canManageAccount && onboardingComplete,
-      onClick: () => handleAddBankClick(),
-    },
   ].filter((item) => item.visible);
 
   const actionButtons = [
@@ -836,11 +842,24 @@ const UserProfile = () => {
       variant: 'secondary',
     },
     {
+      label: 'Bank Payouts',
+      visible: true,
+      onClick: () => handleAddBankClick(),
+    },
+    {
       label: 'Switch to PPD',
       visible: SellerDetail?.generatedFromPPD === true,
       onClick: handleSwitchToPPD,
       loading: switchToPpdLoading,
       variant: 'secondary',
+    },
+    {
+      label: 'Verify Profile',
+      visible: getKycStatus(SellerDetail?.kyc) && SellerDetail?.onboardedStatus,
+      onClick: () => {
+        handleRequestKyc(RequestKYC);
+      },
+      variant: 'primary',
     },
     {
       label: 'Manage Account',

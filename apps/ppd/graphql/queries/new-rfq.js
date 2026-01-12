@@ -31,8 +31,8 @@ mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
 
 `
 export const GET_ORDER_LIST = gql`
-query GetOrderHistory($search: String, $sort: SortingKey, $skip: Int, $limit: Int, $filter: OrderFilter) {
-  getOrderHistory(search: $search, sort: $sort, skip: $skip, limit: $limit, filter: $filter) {
+query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, $skip: Int, $limit: Int) {
+  getOrderHistory(search: $search, filter: $filter, sort: $sort, skip: $skip, limit: $limit) {
     data {
       id
       assignedDriverId
@@ -110,6 +110,7 @@ query GetOrderHistory($search: String, $sort: SortingKey, $skip: Int, $limit: In
         unit
         HSNCode
       }
+      isReviewAdded
       notes
       orderAcceptance
       orderStatus
@@ -387,6 +388,10 @@ query GetOrderHistory($search: String, $sort: SortingKey, $skip: Int, $limit: In
       rfqRaisedDate
       expectedDeliveryDate
       preferredLocation
+      trackerRequired
+      trackerCost
+      trackerOn
+      trackerList
       orderId
       date
       totalAmount
@@ -395,13 +400,13 @@ query GetOrderHistory($search: String, $sort: SortingKey, $skip: Int, $limit: In
     success
     message
     pagination {
-      lastEvaluatedKey
-      totalCount
-      hasMore
       total
       limit
       skip
       pages
+      lastEvaluatedKey
+      totalCount
+      hasMore
     }
   }
 }

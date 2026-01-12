@@ -130,6 +130,7 @@ const OnboardingPage = () => {
             isStepCompleted={userDetails?.step2Completed}
             stepData={stepData?.step2Data}
             refetchUserDetail={refetchUserDetail}
+            userDetails={userDetails}
           />
         );
       case 3:

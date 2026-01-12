@@ -34,7 +34,7 @@ interface SellerProfileSectionProps {
 
 export default function SellerProfileSection({
   sellerData,
-  rating = 4.7,
+  rating,
   isLoading = false,
 }: SellerProfileSectionProps) {
   const [imageError, setImageError] = useState(false);
@@ -81,7 +81,7 @@ export default function SellerProfileSection({
   }, [sellerData]);
 
   const isPPD = sellerData?.generatedFromPPD === true;
-  const displayRating = rating?.toFixed(1) || '4.7';
+  const displayRating = rating?.toFixed(1) || 'N/A';
 
   const handleImageError = () => {
     setImageError(true);
@@ -130,12 +130,14 @@ export default function SellerProfileSection({
           </div>
           <div className={styles.location}>{location}</div>
         </div>
-        <div className={styles.ratingBadge}>
-          <span className={styles.ratingValue}>{displayRating}</span>
-          <span className={styles.starIcon}>
-            <Image src={starIcon} alt="Star" width={8} height={7} />
-          </span>
-        </div>
+        {rating && rating > 0 && (
+          <div className={styles.ratingBadge}>
+            <span className={styles.ratingValue}>{displayRating}</span>
+            <span className={styles.starIcon}>
+              <Image src={starIcon} alt="Star" width={8} height={7} />
+            </span>
+          </div>
+        )}
       </div>
       {isPPD && (
         <div className={styles.ppdTag}>

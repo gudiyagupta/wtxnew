@@ -60,6 +60,8 @@ interface OrderItem {
   productName?: string;
   item?: {
     name?: string;
+    quantity?: number;
+    unit?: string;
   };
   orderStatus: string;
   createdAt: string;
@@ -67,6 +69,8 @@ interface OrderItem {
   total: number;
   poType?: string;
   notes?: string;
+  additionalNotes?: string;
+  detailRequirements?: string;
   buyer?: {
     fullName?: string;
     name?: string;
@@ -81,6 +85,21 @@ interface OrderItem {
     businessName?: string;
   };
   subOrders?: any[];
+  sellerPo?: {
+    poId?: string;
+    rfqId?: string;
+    date?: string;
+    quoteId?: string;
+  };
+  acceptedBidDate?: string;
+  productQuotePrice?: number | null;
+  totalEstimatedValue?: number | null;
+  estimatedDeliveryTime?: number;
+  integrityTracker?: boolean | null;
+  packageDimensions?: Array<{
+    boxCount?: number;
+  }>;
+  additionalRequiredProduct?: Array<any>;
 }
 
 interface ExpandedOrders {
@@ -114,20 +133,38 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
 
   const productName = order.productName || order.item?.name || 'N/A';
   const buyerName = order.buyer?.fullName || order.buyer?.name || 'N/A';
+  
+  // Calculate total number of boxes from packageDimensions
+  const numberOfBoxes = order.packageDimensions?.reduce((sum, pkg) => sum + (pkg.boxCount || 0), 0) || 0;
+  
+  // Get required materials count from additionalRequiredProduct array length
+  const requiredMaterials = order.additionalRequiredProduct?.length || 0;
+  
+  // Use sellerPo.date for quotation date if available, otherwise createdAt
+  const quotationDate = order.sellerPo?.date || order.createdAt;
 
   return {
     id: order.id,
     title: productName,
     buyer: buyerName,
-    description: order.notes || '',
+    description: order.notes || order.additionalNotes || order.detailRequirements || '',
     status: statusMap[order.orderStatus] || 'pending',
-    createdAt: order.createdAt,
+    createdAt: quotationDate,
     metrics: {
       views: 0,
       replies: 0,
       quotations: 0,
     },
-    totalEstimatedValue: order.total,
+    quantity: order.item?.quantity,
+    unit: order.item?.unit,
+    integrityTracker: order.integrityTracker ?? null,
+    productQuotePrice: order.productQuotePrice ?? undefined,
+    totalEstimatedValue: order.totalEstimatedValue ?? order.total,
+    estimatedPreparationTimeDays: order.estimatedDeliveryTime,
+    acceptedBidDate: order.acceptedBidDate || order.sellerPo?.date,
+    numberOfBoxes: numberOfBoxes > 0 ? numberOfBoxes : undefined,
+    requiredMaterials: requiredMaterials > 0 ? requiredMaterials : undefined,
+    rfqId: order.sellerPo?.rfqId,
     hasChangeRequest: false,
   };
 };

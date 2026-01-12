@@ -691,9 +691,17 @@ const ProfileControl = () => {
       variant: 'secondary',
     },
     {
-      label: 'Manage Account',
+      label: 'Verify Profile',
+      visible: getKycStatus(userDetail?.kyc) && userDetail?.onboardedStatus,
+      onClick: () => {
+        handleRequestKyc(RequestKYC);
+      },
+      variant: 'primary',
+    },
+    {
+      label: 'Bank Payouts',
       visible: true,
-      onClick: () => setManageAccount(true),
+      onClick: handleAddBankClick,
       variant: 'primary',
     },
   ].filter((action) => action.visible);
@@ -703,6 +711,11 @@ const ProfileControl = () => {
       label: consentLabel,
       visible: onboardingComplete,
       onClick: () => setOpenConsenrModal(true),
+    },
+    {
+      label: 'Manage Account',
+      visible: true,
+      onClick: () => setManageAccount(true),
     },
     {
       label: 'View Storefront',
@@ -723,11 +736,7 @@ const ProfileControl = () => {
       visible: true,
       onClick: () => setForgotPasswordOpen(true),
     },
-    {
-      label: 'Bank Payouts',
-      visible: getKycStatus(userDetail?.kyc) === false,
-      onClick: handleAddBankClick,
-    },
+   
   ].filter((item) => item.visible);
 
   const handleMenuSelection = (callback: () => void) => {
@@ -901,23 +910,6 @@ const ProfileControl = () => {
                                   columns={1}
                                   layout="inline"
                                 />
-                                {onboardingComplete &&
-                                  getKycStatus(userDetail?.kyc) && (
-                                    <div style={{ marginTop: 16 }}>
-                                      <button
-                                        type="button"
-                                        className={clsx(
-                                          profileStyles.button,
-                                          profileStyles.buttonPrimary
-                                        )}
-                                        onClick={()=>{
-                                          window.location.href="/app/dashboard"
-                                        }}
-                                      >
-                                        Verify Profile
-                                      </button>
-                                    </div>
-                                  )}
                               </div>
                               <div className={profileStyles.pairedColumn}>
                                 <div className={profileStyles.columnHeader}>

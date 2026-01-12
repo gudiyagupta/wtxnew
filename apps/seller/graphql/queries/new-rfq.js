@@ -105,6 +105,7 @@ export const GET_ORDER_LIST = gql`
           desc
           name
           type
+          id
         }
         name
         price
@@ -113,7 +114,10 @@ export const GET_ORDER_LIST = gql`
         weight
         hsnCode
       }
+      isReviewAdded
       notes
+      additionalNotes
+      detailRequirements
       orderAcceptance
       orderStatus
       packageDimensions {
@@ -142,6 +146,11 @@ export const GET_ORDER_LIST = gql`
         state
       }
       pickupDate
+      pickupConfirmationCode
+      pickupLocation
+      fedexPickupDate
+      fedexReadyTime
+      fedexCloseTime
       poType
       remarks
       rfqType
@@ -317,6 +326,10 @@ export const GET_ORDER_LIST = gql`
         trackerOrderStatus
         trackingLink
         trackerOrderDate
+        driverName
+        driverPhone
+        driverEmail
+        vehicleNumber
       }
       trackerList {
         trackerId
@@ -344,11 +357,91 @@ export const GET_ORDER_LIST = gql`
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign
+      deliveryData {
+        PackageDimesions {
+          unit
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
+        }
+        deliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          phone
+        }
+        masterTrackingNumber
+        serviceType
+        thirdPartyServiceType
+        trackingNumber
+        labelData
+        packageIndex
+        shippedBoxCount
+        packageBoxCount
+        packageAllocatedBoxCount
+        packageRemainingBoxCount
+        boxType
+        assignLabel
+        dispatchDate
+        expectedPickupTime
+        contactNumber
+        orderNumber
+        transportStatus
+        payment {
+          contact {
+            email
+            phone
+            personName
+            emailAddress
+            phoneNumber
+            companyName
+          }
+          packageDetails {
+            boxType
+            assignLabel
+            noOfBoxes
+            dimension
+            totalWeight
+            estimatedPreparationTime
+          }
+          paymentStatus
+          paymentMethod
+          paidDate
+          amount
+        }
+      }
+      transportStatus
+      statusCounts {
+        processing
+        readyForPickup
+        inTransit
+        outForDelivery
+        delivered
+        onHold
+        total
+        quoteAcceptedDate
+        acceptedBid
+        estimatedPreparationTime
+        productQuotePrice
+        averageRating
+        attachments {
+          url
+          desc
+          name
+          type
+          id
+        }
+      }
     }
     lastKey
     success
     message
-    
   }
 }
 `;

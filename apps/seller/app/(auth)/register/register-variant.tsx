@@ -635,6 +635,11 @@ export default function RegisterControl() {
                           defaultCountry="US"
                           value={values.mobileNumber}
                           onChange={(e) => setFieldValue('mobileNumber', e)}
+                          onCountryChange={(country) => {
+                            if (country) {
+                              setFieldValue('country', country);
+                            }
+                          }}
                           className="auth-form-input"
                         />
                       </div>

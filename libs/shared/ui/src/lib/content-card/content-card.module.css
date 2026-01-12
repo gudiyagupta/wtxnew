@@ -3,7 +3,7 @@
   border-radius: 15px;
   background: #fff;
   font-family: 'DM Sans', sans-serif;
-  overflow: hidden;
+  overflow: visible;
   color: #404040;
   margin-bottom: 20px;
 }

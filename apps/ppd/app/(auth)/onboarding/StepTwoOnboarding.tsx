@@ -27,6 +27,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   isStepCompleted,
   stepData,
   refetchUserDetail,
+  userDetails,
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -40,8 +41,8 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
     businessRegistrationNumber: stepData?.businessRegistrationNumber || '',
     typeOfBusiness: stepData?.typeOfBusiness || '',
     typeOfIndustry: stepData?.typeOfIndustry || '',
-    businessEmailId: stepData?.businessEmailId || '',
-    businessPhoneNumber: stepData?.businessPhoneNumber || '',
+    businessEmailId: stepData?.businessEmailId || userDetails?.email || '',
+    businessPhoneNumber: stepData?.businessPhoneNumber || userDetails?.phone || '',
     companyWebsite: stepData?.companyWebsite || '',
     aboutCompany: stepData?.aboutCompany || '',
   };
@@ -260,9 +261,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                     id="about-company-tooltip"
                   >
                     <p className="mb-0 ">
-                      Briefly describe what your business does, the products you sell, and your main
-                      market focus (e.g., farmer growing organic vegetables, dairy producer supplying
-                      local markets, or exporter of grains).
+                       Describe your core business activities, products/services, and target customers.
                     </p>
                   </div>
                 </div>

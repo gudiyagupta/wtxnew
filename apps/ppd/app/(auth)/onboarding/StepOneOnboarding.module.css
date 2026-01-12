@@ -1,21 +1,28 @@
-.tooltipWrapper {
+.aboutCompanyWrapper {
   position: relative;
-  display: inline-flex;
+  width: 100%;
+}
+
+.tooltipWrapper {
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 2px;
+  z-index: 10;
 }
 
 .tooltipIcon {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background-color: #0d1c3f;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 16px;
   border: none;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
@@ -31,8 +38,8 @@
 
 .tooltipTip {
   position: absolute;
-  top: calc(100% + 10px);
-  right: -150px;
+  top: calc(100% + 12px);
+  right: 0;
   width: 320px;
   max-width: 90vw;
   background: #ffffff;
@@ -45,6 +52,8 @@
   line-height: 1.5;
   opacity: 0;
   visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
   pointer-events: none;
   z-index: 20;
 }
@@ -70,18 +79,31 @@
 }
 
 @media (max-width: 768px) {
+  .tooltipWrapper {
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+  }
+
+  .tooltipIcon {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+
   .tooltipTip {
     top: auto;
-    bottom: calc(100% + 10px);
+    bottom: calc(100% + 8px);
     left: 0;
     right: auto;
-    transform: translateY(0);
+    width: 280px;
+    transform: translateX(0);
   }
 
   .tooltipTip::after {
     top: auto;
     bottom: -6px;
-    right: 16px;
+    right: 14px;
     border-width: 6px 6px 0 6px;
     border-color: #ffffff transparent transparent transparent;
   }
