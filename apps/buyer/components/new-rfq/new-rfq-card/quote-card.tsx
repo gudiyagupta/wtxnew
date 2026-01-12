@@ -4,6 +4,7 @@ import { NO_IMAGE_AVAILABLE_ICON, NO_PROFILE_IMAGE } from '../../../assets';
 import PERCENT_ARC from '../../../assets/rfq/percentArc.svg';
 import VERIFY_BADGE from '../../../assets/verify-badge.png';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import Tooltip from '../../tooltip/DynamicTooltip';
 
 export interface QuoteCardData {
   id: string;
@@ -11,6 +12,7 @@ export interface QuoteCardData {
   productId: string;
   productImage?: string;
   type?: string;
+  tooltipText?: string;
   sellerName: string;
   sellerImage?: string;
   isVerified: boolean;
@@ -143,7 +145,6 @@ export const QuoteCard = ({
     if (type === 'rail') return 'Rail Transport';
     return quote.transportType;
   };
-
   const showEstimatedRow = !isTransxRFQ || (quote.estimatedDays && quote.estimatedDays > 0);
   const showQuotePriceRow =
     !isTransxRFQ ||
@@ -194,40 +195,50 @@ export const QuoteCard = ({
               </span>
               <span className={styles.aiMatchValue}>{quote.aiMatch}%</span>
               <div className={styles.aiMatchGauge}>
-                <div className={styles.gaugeWrapper}>
-                  {/* Arc background image */}
-                  <img
-                    src={PERCENT_ARC.src}
-                    alt="gauge"
-                    className={styles.gaugeArc}
-                  />
-                  {/* Tick/needle overlay */}
-                  <svg
-                    width="41"
-                    height="21"
-                    viewBox="0 0 41 21"
-                    className={styles.gaugeTick}
-                  >
-                    {/* Needle/tick based on percentage - moves based on aiMatch */}
-                    <line
-                      x1="20.5"
-                      y1="20.5"
-                      x2={
-                        20.5 +
-                        16 * Math.cos(Math.PI - (quote.aiMatch / 100) * Math.PI)
-                      }
-                      y2={
-                        20.5 -
-                        16 * Math.sin(Math.PI - (quote.aiMatch / 100) * Math.PI)
-                      }
-                      stroke="#404040"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                    {/* Center dot */}
-                    <circle cx="20.5" cy="20.5" r="2" fill="#404040" />
-                  </svg>
-                </div>
+                <Tooltip
+                  customTrigger={
+                    <div className={styles.gaugeWrapper}>
+                      {/* Arc background image */}
+                      <img
+                        src={PERCENT_ARC.src}
+                        alt="gauge"
+                        className={styles.gaugeArc}
+                      />
+                      {/* Tick/needle overlay */}
+                      <svg
+                        width="41"
+                        height="21"
+                        viewBox="0 0 41 21"
+                        className={styles.gaugeTick}
+                      >
+                        {/* Needle/tick based on percentage - moves based on aiMatch */}
+                        <line
+                          x1="20.5"
+                          y1="20.5"
+                          x2={
+                            20.5 +
+                            16 * Math.cos(Math.PI - (quote.aiMatch / 100) * Math.PI)
+                          }
+                          y2={
+                            20.5 -
+                            16 * Math.sin(Math.PI - (quote.aiMatch / 100) * Math.PI)
+                          }
+                          stroke="#404040"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                        />
+                        {/* Center dot */}
+                        <circle cx="20.5" cy="20.5" r="2" fill="#404040" />
+                      </svg>
+                    </div>
+                  }
+                >
+                  {quote?.tooltipText ? (
+                    quote.tooltipText
+                  ) : (
+                    <h6 className="text-center mt-2">No match details available</h6>
+                  )}
+                </Tooltip>
               </div>
             </div>
           )}
