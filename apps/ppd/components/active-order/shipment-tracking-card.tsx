@@ -5,7 +5,6 @@ import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE,GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
 import { DynamicThirdPartyLogisticsAccordion, PpdStepper } from '@wtx/shared/ui';
-import DeliveryData from 'apps/ppd/app/app/active-order/[id]/deliveryData.json';
 import styles from './shipment-tracking-card.module.css';
 import { UPDATE_ORDER_STATUS ,UPDATE_PPD_PROCESSING} from 'apps/ppd/graphql/queries/new-rfq';
 import DatePicker from 'react-datepicker';
@@ -254,7 +253,7 @@ export default function ShipmentTrackingCard({
       {
         orderDetailsData?.logisticsBy === 'ThirdParty' && (
           <DynamicThirdPartyLogisticsAccordion orderData={orderDetailsData} currentStatus={statusToUse}
-          DeliveryData={DeliveryData} />
+          />
         )
       }
 

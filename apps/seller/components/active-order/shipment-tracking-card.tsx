@@ -6,7 +6,6 @@ import { useMutation, useQuery } from '@apollo/client';
 import { GET_CURRENT_ORDER_STATUS, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,CONFIRM_PICKUP_DATE } from 'apps/seller/graphql/queries/new-rfq';
 import { OrderStatusStepper } from '@wtx/shared/ui';
 import { DynamicThirdPartyLogisticsAccordion } from '@wtx/shared/ui';
-import DeliveryData from 'apps/seller/app/app/active-order/[id]/deliveryData.json';
 import styles from './shipment-tracking-card.module.css';
 import { UPDATE_ORDER_STATUS } from 'apps/seller/graphql/queries/order';
 import DatePicker from 'react-datepicker';
@@ -258,7 +257,7 @@ export default function ShipmentTrackingCard({
       {
         orderDetailsData?.logisticsBy === 'ThirdParty' && (
           <DynamicThirdPartyLogisticsAccordion orderData={orderDetailsData} currentStatus={statusToUse}
-          DeliveryData={DeliveryData} />
+          />
         )
       }
           {/* Date Selection Section - Show when status is OPEN */}

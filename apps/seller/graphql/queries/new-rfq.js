@@ -358,6 +358,65 @@ query GetOrderDetailsById($orderId: String!) {
     data {
       id
       assignedDriverId
+         deliveryData {
+        PackageDimesions {
+          unit
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
+        }
+        deliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          phone
+        }
+        masterTrackingNumber
+        serviceType
+        thirdPartyServiceType
+        trackingNumber
+        labelData
+        packageIndex
+        shippedBoxCount
+        packageBoxCount
+        packageAllocatedBoxCount
+        packageRemainingBoxCount
+        boxType
+        assignLabel
+        dispatchDate
+        expectedPickupTime
+        contactNumber
+        orderNumber
+        transportStatus
+        payment {
+          contact {
+            email
+            phone
+            personName
+            emailAddress
+            phoneNumber
+            companyName
+          }
+          packageDetails {
+            boxType
+            assignLabel
+            noOfBoxes
+            dimension
+            totalWeight
+            estimatedPreparationTime
+          }
+          paymentStatus
+          paymentMethod
+          paidDate
+          amount
+        }
+      }
       assignedVehicleId
        driverData {
         assignedVehicleNumber

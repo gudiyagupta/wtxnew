@@ -11,20 +11,18 @@ import Image from 'next/image';
 interface ThirdPartyLogisticsAccordionProps {
   orderData?: any;
   currentStatus?: string;
-  DeliveryData?: any;
 }
 
 export const DynamicThirdPartyLogisticsAccordion=({
   orderData,
   currentStatus,
-  DeliveryData,
 }: ThirdPartyLogisticsAccordionProps) => {
   // State for shipment cards accordion (multiple services)
   const [expandedShipments, setExpandedShipments] = useState<Record<number, boolean>>({
     0: true, // First shipment expanded by default
   });
   
-  const deliveryData = DeliveryData || orderData?.deliveryData;
+  const deliveryData =  orderData?.deliveryData;
 
   // Get shipment data from deliveryData
   const shipments = useMemo(() => {
