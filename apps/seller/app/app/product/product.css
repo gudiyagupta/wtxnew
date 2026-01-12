@@ -81,6 +81,8 @@
   font-size: 22px;
   font-weight: 600;
   color: #0f172a;
+  margin: 5px !important;
+  padding-top: 4px;
 }
 
 .product-detail-header-container {

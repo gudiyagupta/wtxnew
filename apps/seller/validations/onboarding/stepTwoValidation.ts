@@ -22,7 +22,7 @@ const stepTwoValidationSchema = yup.object({
   businessPhoneNumber: yup.string().min(8, PHONE_VALID)
     .max(13, PHONE_VALID), 
   companyWebsite: yup.string(),
-  aboutCompany: yup.string(),
+  aboutCompany: yup.string().max(800, 'About Company cannot exceed 800 characters.'),
 });
 
 export default stepTwoValidationSchema;

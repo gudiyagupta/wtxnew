@@ -1454,7 +1454,6 @@ button:disabled {
 }
 
 .quotation-table td {
-  padding: 12px 24px;
   vertical-align: middle;
 }
 
@@ -1472,14 +1471,15 @@ button:disabled {
   font-weight: 500;
   font-size: 14px;
   width: 30%; /* Wider for values */
+  text-align: end;
 }
 
-/* The vertical divider exactly in the middle */
+
 .divider-left {
   border-left: 1px solid #e0e0e0 !important;
 }
 
-/* Remove padding-left on the very first column for a cleaner look if desired */
+
 .quotation-table tr td:first-child {
   padding-left: 30px;
 }
@@ -3152,7 +3152,7 @@ input:disabled {
 
 .tooltip-1 {
   width: 500px !important;
-  right: -745px !important;
+  right: -550px !important;
   min-height: 330px !important;
 }
 
@@ -3589,8 +3589,8 @@ input:disabled {
 .top-ranking-card__price-row {
   display: flex;
   align-items: center;
-  gap: 10px;
   flex-wrap: nowrap;
+  gap: 5px;
 }
 
 .top-ranking-card__price-row > span {
@@ -3646,24 +3646,24 @@ input:disabled {
 }
 
 .top-ranking-card__price-current {
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 700;
   color: #111827;
 }
 
 .top-ranking-card__price-old {
-  font-size: 13px;
+  font-size: 10px;
   color: #9ca3af;
   text-decoration: line-through;
 }
 
 .top-ranking-card__price-unit {
-  font-size: 13px;
+  font-size: 10px;
   color: #6b7280;
 }
 
 .top-ranking-card__meta {
-  font-size: 13px;
+  font-size: x-small;
   color: #6b7280;
 }
 

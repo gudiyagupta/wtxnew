@@ -231,6 +231,17 @@
   display: none;
 }
 
+.pi-input-select .pi-select__menu {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.12);
+  z-index: 5;
+}
+
+.pi-input-select .pi-select__menu-list {
+  background: #ffffff;
+}
+
 .pi-ghost-btn {
   border: 1px solid #e5e7eb;
   background: #f5f6f7;
@@ -314,6 +325,7 @@
   top: 5px;
 }
 
+
 .pi-editor-shell--ai .pi-ai-divider {
   position: absolute;
   top: 46px;
@@ -348,6 +360,26 @@
 .logistics-select option.placeholder-option, .pi-input option.placeholder-option {
   color: #9ca3af; /* light gray */
 }
+
+.trade-input option.placeholder-option {
+  color: #8b9097;
+}
+.trade-input option span{
+  color: #8b9097 !important;
+}
+.trade-input {
+  color: #111827; /* normal selected value */
+}
+
+/* When placeholder is selected */
+.trade-input:has(option[value=""]:checked),
+.trade-input[value=""] {
+  color: #8b9097;
+}
+.trade-input:invalid {
+  color: #8b9097;
+}
+  
 
 
 .visually-hidden {

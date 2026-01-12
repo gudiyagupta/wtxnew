@@ -51,15 +51,19 @@ const FilterModal = ({ onClose, onApply, currentFilters, currentSort, }: FilterM
                         initialValues={{
                             subject: currentFilters.subject || '',
                             status: currentFilters.status || '',
-                            sortOrder: currentSort || 'desc',
+                            sortOrder: currentSort ?? '',
                         }}
                         onSubmit={(values) => {
+                            const sortOrder =
+                                values.sortOrder && values.sortOrder !== ''
+                                    ? (values.sortOrder as 'asc' | 'desc')
+                                    : null;
                             onApply(
                                 {
                                     subject: values.subject || null,
                                     status: values.status || null,
                                 },
-                                values.sortOrder as 'asc' | 'desc' | null
+                                sortOrder
                             );
                             onClose();
                         }}
@@ -140,7 +144,7 @@ const FilterModal = ({ onClose, onApply, currentFilters, currentSort, }: FilterM
                                             values: {
                                                 subject: '',
                                                 status: '',
-                                                sortOrder: 'desc',
+                                                sortOrder: '',
                                             },
                                         });
                                     }}>

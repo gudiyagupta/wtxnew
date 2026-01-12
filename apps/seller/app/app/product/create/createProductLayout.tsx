@@ -1553,14 +1553,19 @@ setAttributes(updatedAttributes);
                                       className="pi-input-select"
                                       classNamePrefix="pi-select"
                                       value={selectedAdminProduct}
-                                      onChange={(e) => {
-                                        handleSelectAdminProduct(e);
-                                      }}
+                                      onChange={handleSelectAdminProduct}
                                       placeholder="Product Name"
                                       options={adminProductNamesList}
-                                      // isDisabled={!id}
                                       isDisabled={disbaledproduct}
+                                      styles={{
+                                        menuList: (base) => ({
+                                          ...base,
+                                          maxHeight: '180px',  
+                                          overflowY: 'auto', 
+                                        }),
+                                      }}
                                     />
+
                                     {errors.productName &&
                                       touched.productName && (
                                         <p className="text-danger mt-2 mb-0">
@@ -1860,30 +1865,36 @@ setAttributes(updatedAttributes);
                                 Product Description
                               </span>
                             </div>
-                                <div className="pi-editor-shell position-relative pi-editor-shell--ai">
-                                  <button
-                                    type="button"
-                                    className="pi-ghost-btn pi-ai-btn"
-                                    onClick={handleGenerateDescription}
-                                    disabled={AIDescriptionLoading}
-                                  >
-                                    {AIDescriptionLoading
-                                      ? 'Generating...'
-                                      : 'Generate Description using AI'}
-                                  </button>
-                                  <div className="pi-ai-divider" aria-hidden="true" />
-                              <TextEditor
-                                defaultContent={values?.description}
-                                type="product"
-                                hideToolbar
-                                onChange={(val: string) => {
-                                  setFieldValue('description', val);
-                                  setFormData((prev: any) => ({
-                                    ...prev,
-                                    description: val,
-                                  }));
-                                }}
-                              />
+                            <div>
+                                <div className="pi-editor-shell position-relative pi-editor-shell--ai"
+                                > <div style={{borderBottom:'1px solid lightgray', padding:'5px'}}>
+                                    <button
+                                      type="button"
+                                      className="pi-ghost-btn pi-ai-btn"
+                                      onClick={handleGenerateDescription}
+                                      disabled={AIDescriptionLoading}
+                                      style={{margin:"0px"}}
+                                    >
+                                      {AIDescriptionLoading
+                                        ? 'Generating...'
+                                        : 'Generate Description using AI'}
+                                    </button>
+                                </div>
+
+                                  <TextEditor
+                                  defaultContent={values?.description}
+                                  type="product"
+                                  hideToolbar
+                                  onChange={(val: string) => {
+                                    setFieldValue('description', val);
+                                    setFormData((prev: any) => ({
+                                      ...prev,
+                                      description: val,
+                                    }));
+                                  }}
+                                />
+                            </div>
+
                             </div>
 
                             {errors.description && touched.description && (
@@ -1916,32 +1927,26 @@ setAttributes(updatedAttributes);
                                       : ''
                                   }`}
                                 >
-                                  <select
-                                    className="trade-input"
-                                    id="unitType"
-                                    name="unitType"
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        unitType: e.target.value,
-                                      }));
-                                    }}
-                                    defaultValue={selectedUnitType}
-                                    disabled={disableForm}
-                                  >
-                                    <option value=""> </option>
-                                    {unitsDropdownOption?.map((item, index: number) => (
-                                      <option
-                                        value={item?.value}
-                                        key={index}
-                                        selected={item?.value === selectedUnitType}
-                                        disabled={disableForm}
-                                      >
-                                        {item?.label ? item?.label : ''}
-                                      </option>
-                                    ))}
-                                  </select>
-                                  <span className="trade-input-label">Select Units</span>
+                                <select
+                                  className="trade-input"
+                                  value={formData.unitType || ""}
+                                  onChange={(e) =>
+                                    setFormData(prev => ({ ...prev, unitType: e.target.value }))
+                                  }
+                                >
+                                  <option value="" disabled hidden>
+                                    Select Units
+                                  </option>
+
+                                  {unitsDropdownOption.map((item, index) => (
+                                    <option key={index} value={item.value} style={{
+                                      color: "#8b9097"
+                                    }}>
+                                      {item.label}
+                                    </option>
+                                  ))}
+                                </select>
+
                                 </div>
                                 {errors.unitType && touched.unitType && (
                                   <p className="text-danger">{errors.unitType}</p>
@@ -2119,11 +2124,6 @@ setAttributes(updatedAttributes);
                               <span className="trade-certificates__label">Product Certificates</span>
                               <div
                                 className={'trade-dropzone' + (disableForm ? ' disabled' : '')}
-                                onClick={() => {
-                                  if (!disableForm) {
-                                    CertificateRef?.current?.click();
-                                  }
-                                }}
                               >
                                 <input
                                   className="trade-file-input"

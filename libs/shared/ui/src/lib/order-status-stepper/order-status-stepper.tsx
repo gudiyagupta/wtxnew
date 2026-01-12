@@ -16,8 +16,8 @@ const allSteps = [
 ];
 
 // Communication Stage: first 3 steps (0-2): Accepted, Payment Initiated, Payment Verified
-// Delivery Stage: remaining 5 steps (3-7): Process, Processing, Ready for Pickup, In Transport, Delivered
-const COMMUNICATION_STAGE_COUNT = 2;
+// Delivery Stage: remaining 5 steps (3-7): On Hold, Processing, Ready for Pickup, In Transport, Delivered
+const COMMUNICATION_STAGE_COUNT = 3;
 
 interface Timeline {
   ACCEPTED?: boolean;
@@ -81,6 +81,13 @@ export function OrderStatusStepper({
     left: '7px',
     width: 'calc(100% - 14px)',
   });
+  const [stageLabelPositions, setStageLabelPositions] = useState<{
+    communicationLeft: string;
+    deliveryLeft: string;
+  }>({
+    communicationLeft: '0px',
+    deliveryLeft: '0px',
+  });
 
   // Map current status to step name
   const currentStepName = mapApiStatusToStep(currentStatus);
@@ -115,15 +122,18 @@ export function OrderStatusStepper({
 
       const firstStep = steps[0] as HTMLElement;
       const lastStep = steps[steps.length - 1] as HTMLElement;
+      const processingStep = steps[4] as HTMLElement;
       
       // Find markers using data attribute for reliable selection
       const firstMarker = firstStep.querySelector('[data-marker="true"]') as HTMLElement;
       const lastMarker = lastStep.querySelector('[data-marker="true"]') as HTMLElement;
+      const processingMarker = processingStep?.querySelector('[data-marker="true"]') as HTMLElement;
       
       if (!firstMarker || !lastMarker) return;
 
       const firstMarkerRect = firstMarker.getBoundingClientRect();
       const lastMarkerRect = lastMarker.getBoundingClientRect();
+      const processingMarkerRect = processingMarker?.getBoundingClientRect();
       // Calculate relative to stepperContainer (where the line is positioned)
       const containerRect = stepperContainerRef.current.getBoundingClientRect();
 
@@ -137,6 +147,17 @@ export function OrderStatusStepper({
         left: `${firstMarkerCenter}px`,
         width: `${lineWidth}px`,
       });
+
+      if (processingMarkerRect) {
+        const processingMarkerCenter =
+          processingMarkerRect.left +
+          processingMarkerRect.width / 2 -
+          containerRect.left;
+        setStageLabelPositions({
+          communicationLeft: `${firstMarkerCenter}px`,
+          deliveryLeft: `${processingMarkerCenter}px`,
+        });
+      }
     };
 
     // Small delay to ensure DOM is fully rendered
@@ -243,10 +264,16 @@ export function OrderStatusStepper({
   return (
     <div className={`${styles.progressTracker} ${className}`}>
       <div className={styles.stageLabelsContainer}>
-        <div className={styles.stageLabelWrapper} style={{ flex: COMMUNICATION_STAGE_COUNT }}>
+        <div
+          className={`${styles.stageLabelWrapper} ${styles.stageLabelCommunication}`}
+          style={{ left: stageLabelPositions.communicationLeft }}
+        >
           <div className={styles.stageLabel}>Communication Stage</div>
         </div>
-        <div className={styles.stageLabelWrapper} style={{ flex: allSteps.length - COMMUNICATION_STAGE_COUNT }}>
+        <div
+          className={`${styles.stageLabelWrapper} ${styles.stageLabelDelivery}`}
+          style={{ left: stageLabelPositions.deliveryLeft }}
+        >
           <div className={styles.stageLabel}>Delivery Stage</div>
         </div>
       </div>

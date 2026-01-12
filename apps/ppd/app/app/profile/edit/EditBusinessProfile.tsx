@@ -25,6 +25,7 @@ import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
   const { stepWiseOnboardingAction, stepWiseOnboardingLoading } = useProfile();
+  const aboutCompanyLimit = 800;
 
   // form values - step 2
   const stepTwoInitialValues = {
@@ -210,7 +211,11 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
                 showLabel
                 showInputBelow
                 isRequired={false}
+                maxLength={aboutCompanyLimit}
               />
+              <div className="text-muted text-end small">
+                {(values?.aboutCompany?.length || 0)}/{aboutCompanyLimit}
+              </div>
             </div>
 
             {/* skip & next button */}

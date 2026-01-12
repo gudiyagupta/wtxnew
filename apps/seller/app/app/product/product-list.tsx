@@ -432,7 +432,7 @@ const ProductList = () => {
 
   return (
     <>
-      <h2 className="product-page-title mb-3">Products</h2>
+      <h2 className="product-page-title">Products</h2>
       <div className="mb-3">
         <TableHeader
           dropdown={true}

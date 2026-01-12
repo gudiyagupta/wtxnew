@@ -88,6 +88,7 @@ const defaultValues: FormValues = {
 
 const SellerProfileEditPage = () => {
   const router = useRouter();
+  const aboutCompanyLimit = 800;
   const [sellerId, setSellerId] = useState('');
   const [initialValues, setInitialValues] = useState<FormValues>(defaultValues);
   const [countriesAndStates, setCountriesAndStates] = useState<any[]>([]);
@@ -966,7 +967,11 @@ const SellerProfileEditPage = () => {
                       value={values.aboutCompany}
                       onChange={handleChange}
                       onBlur={handleBlur}
+                      maxLength={aboutCompanyLimit}
                     />
+                    <p className={styles.characterCount}>
+                      {(values.aboutCompany?.length || 0)}/{aboutCompanyLimit}
+                    </p>
                   </div>
                 </div>
               </section>

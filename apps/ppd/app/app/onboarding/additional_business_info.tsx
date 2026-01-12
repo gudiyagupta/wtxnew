@@ -7,6 +7,7 @@ import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 // import dropdown from '../../../assets/dropdown.png';
 
 const AdditionalBusinessInfo = (props: any) => {
+  const aboutCompanyLimit = 800;
   const {
     handleChange,
     values,
@@ -318,7 +319,11 @@ const AdditionalBusinessInfo = (props: any) => {
           rows={4}
           onChange={handleChange}
           value={values.company_description}
+          maxLength={aboutCompanyLimit}
         />
+        <div className="text-muted text-end small">
+          {(values.company_description?.length || 0)}/{aboutCompanyLimit}
+        </div>
         {errors.company_description &&
           touched.company_description &&
           errors.company_description && (

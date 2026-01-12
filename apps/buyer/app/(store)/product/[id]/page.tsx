@@ -8,10 +8,8 @@ import React from 'react';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
-import Link from 'next/link';
 import { useQuery } from '@apollo/client';
 import Modal from 'react-bootstrap/Modal';
-import ReactCountryFlag from 'react-country-flag';
 import { v4 as uuidv4 } from 'uuid';
 import { PaginatorPageChangeEvent } from 'primereact/paginator';
 import toast from 'react-hot-toast';
@@ -265,7 +263,7 @@ export default function Id(props: Props) {
         <div className="info-grid">
           {/* Min Order Section */}
           <div className="info-column min-order-col">
-            <span className="info-label">Min order</span>
+            <span className="info-label" spellCheck={false}>Min. order</span>
             <span className="info-value">
               {product?.minQuantity || '5'} {product?.unitType || 'Ton'}
             </span>
@@ -496,9 +494,6 @@ export default function Id(props: Props) {
               {product?.seller?.step2Data?.businessPhoneNumber}, {product?.seller?.step2Data?.businessEmailId}
             </div>
           </div>
-
-          <hr className="my-4 opacity-10" />
-
           {/* Seller Detail */}
           <div className="d-flex justify-content-between align-items-start mb-4">
             <div>

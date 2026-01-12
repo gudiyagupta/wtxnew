@@ -989,6 +989,30 @@ const UserProfile = () => {
           </div>
         </ProfileCard>
 
+        {(!onboardingComplete || onboardingPending) && (
+          <div className={profileStyles.onboardingNotice}>
+            <div>
+              <h5 className={profileStyles.noticeTitle}>Onboarding Incomplete</h5>
+              <p className={profileStyles.noticeText}>
+                You must complete your Seller Onboarding and KYB to access
+                product listing and other WTX platform features.
+              </p>
+            </div>
+            <button
+              type="button"
+              className={clsx(
+                profileStyles.button,
+                profileStyles.buttonPrimary
+              )}
+              onClick={() => {
+                window.location.href = '/onboarding';
+              }}
+            >
+              Complete Onboarding
+            </button>
+          </div>
+        )}
+
         <div className={profileStyles.sectionGrid}>
           <ProfileCard
             className={profileStyles.pairedCard}
@@ -1080,7 +1104,7 @@ const UserProfile = () => {
                 </div>
               ))
             ) : (
-              <p className={profileStyles.summarySub}>
+              <p className={clsx(profileStyles.summarySub, profileStyles.emptyState)}>
                 No documents uploaded yet.
               </p>
             )}
@@ -1135,30 +1159,6 @@ const UserProfile = () => {
             )}
           </ProfileCard>
         </div>
-
-        {(!onboardingComplete || onboardingPending) && (
-          <div className={profileStyles.onboardingNotice}>
-            <div>
-              <h5 className={profileStyles.noticeTitle}>Onboarding Incomplete</h5>
-              <p className={profileStyles.noticeText}>
-                You must complete your Seller Onboarding and KYB to access
-                product listing and other WTX platform features.
-              </p>
-            </div>
-            <button
-              type="button"
-              className={clsx(
-                profileStyles.button,
-                profileStyles.buttonPrimary
-              )}
-              onClick={() => {
-                window.location.href = '/onboarding';
-              }}
-            >
-              Complete Onboarding
-            </button>
-          </div>
-        )}
       </div>
       {showFarmModal && (
         <AddSellerFarm

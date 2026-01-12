@@ -119,7 +119,7 @@ interface ExpandedOrders {
 
 const formatCountLabel = (count: number) => {
   const padded = count.toString().padStart(2, '0');
-  const suffix = count === 1 ? 'Active Order' : 'Active Orders';
+  const suffix = count === 1 ? 'Active Order' : 'Active Order';
   return `${padded} ${suffix}`;
 };
 
@@ -218,7 +218,7 @@ const ActiveOrderPage = () => {
 
   useEffect(() => {
     if (data?.searchOrders?.items) {
-      let processedOrders = [...data.searchOrders.items];
+      const processedOrders = [...data.searchOrders.items];
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
@@ -411,7 +411,6 @@ const ActiveOrderPage = () => {
                     isLoadingSubs={isLoadingSubs}
                     onToggleSubOrders={() => toggleSubOrders(order)}
                     onViewOrder={handleViewOrder}
-                    onMenuClick={() => {}}
                     // notificationCount={3}
                   />
                 );
