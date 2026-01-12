@@ -18,6 +18,7 @@ const Onboarding = () => {
   Amplify.configure(awsExports);
   const path = usePathname();
   const edit = path?.includes('edit');
+  const aboutCompanyLimit = 800;
   const [listSpinner, showListSpinner] = useState<boolean>(false);
   const certificateNames = [
     'Trade Certificate',
@@ -730,7 +731,11 @@ const Onboarding = () => {
                         onChange={(e) => handleChange(e, 'about_company')}
                         value={formData?.about_company}
                         rows={4}
+                        maxLength={aboutCompanyLimit}
                       />
+                      <div className="text-muted text-end small">
+                        {(formData?.about_company?.length || 0)}/{aboutCompanyLimit}
+                      </div>
                     </div>
 
                     <div>

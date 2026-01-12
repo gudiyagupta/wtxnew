@@ -198,6 +198,13 @@ const ViewRaisedDetails = () => {
     getBuyerID();
   }, []);
 
+  useEffect(() => {
+    document.documentElement.style.setProperty('--ai-search-bar-offset', '96px');
+    return () => {
+      document.documentElement.style.removeProperty('--ai-search-bar-offset');
+    };
+  }, []);
+
   // Map seller RFQ data to form values
   const mapSellerRFQDataToForm = (data: any): Partial<RaiseOpenRfqFormValues> => {
     if (!data?.getRFQDetails?.data) return {};

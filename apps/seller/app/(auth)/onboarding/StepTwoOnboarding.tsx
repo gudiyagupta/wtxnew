@@ -32,6 +32,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
     skipStep,
     setSkipStep,
   } = useOnboarding();
+  const aboutCompanyLimit = 800;
 
   // form values - step 2
   const stepTwoInitialValues = {
@@ -232,7 +233,11 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                   className="form-control onboarding-long-input"
                   type="string"
                   isRequired={false}
+                  maxLength={aboutCompanyLimit}
                 />
+                <div className={stepTwoStyles.characterCount}>
+                  {(values?.aboutCompany?.length || 0)}/{aboutCompanyLimit}
+                </div>
                 <div className={stepTwoStyles.tooltipWrapper}>
                   <button
                     type="button"

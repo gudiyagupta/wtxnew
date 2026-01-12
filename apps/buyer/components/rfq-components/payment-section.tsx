@@ -304,11 +304,11 @@ export default function PaymentSection({
               <span>PayX</span>
             </label>
           </div>
-<hr className={styles.panelTitleLine}/>
-<div className={styles.paymentNote}>
-Please ensure you mention your RFQ or Invoice Number in the payment reference. Once payment is completed, kindly Upload the transaction id or payment receipt for confirmation.
-</div>
-          {/* Payment Button */}
+              <hr className={styles.panelTitleLine}/>
+              <div className={styles.paymentNote}>
+              Please ensure you mention your RFQ or Invoice Number in the payment reference. Once payment is completed, kindly Upload the transaction id or payment receipt for confirmation.
+              </div>
+                        {/* Payment Button */}
           <div className={styles.paymentButtonContainer}>
             <button 
               className={styles.payButtonPayment}

@@ -422,7 +422,7 @@ export default function RootLayout({
                             !hide &&
                             !isAuthRoute && <Footer />}
                           {!pathname.includes('/ai') && pathname !== '/' && (
-                            <div className="ai-search-bar mb-5">
+                            <div className="ai-search-bar">
                               {!hide && <SearchBar />}
                             </div>
                           )}

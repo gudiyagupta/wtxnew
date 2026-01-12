@@ -4,15 +4,26 @@
 }
 
 .stageLabelsContainer {
-  display: flex;
-  width: 91%;
+  display: block;
+  width: 100%;
   position: relative;
+  box-sizing: border-box;
+  height: 18px;
 }
 
 .stageLabelWrapper {
+  position: absolute;
+  top: 0;
   display: flex;
-  justify-content: center;
   align-items: center;
+}
+
+.stageLabelCommunication {
+  transform: translateX(0);
+}
+
+.stageLabelDelivery {
+  transform: translateX(-50%);
 }
 
 .stageLabel {
@@ -148,10 +159,10 @@
   font-weight: 400;
   font-family: 'DM Sans', sans-serif;
   word-wrap: break-word;
-  max-width: 90px;
+  max-width: 140px;
   padding: 0 4px;
   margin-top: 0;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .stepLabelActive {
@@ -169,6 +180,7 @@
   .stepLabel {
     font-size: 10px;
     max-width: 70px;
+    white-space: normal;
   }
 
   .stepMarker {

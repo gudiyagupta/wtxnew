@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { StaticImageData } from 'next/image';
-import { Save, ExternalLink, Globe2, Plus, Trash2, Search, Check, ArrowLeft, FileText } from 'lucide-react';
+import { Save, ExternalLink, Globe2, Plus, Trash2, Search, Check, ArrowLeft, FileText, Undo, Redo, Eye, Pencil, Globe } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import { useRouter } from 'next/navigation';
@@ -28,8 +28,10 @@ import Standard from "../../../../assets/layoutstandard.png"
 import CertificationFocus from "../../../../assets/layoutCertificationFocus.png"
 import HeroBanner from "../../../../assets/layoutHeroBanner.png"
 import ProductFirst from "../../../../assets/layoutProductFirst.png"
+import HeroBannerImage from "../../../../assets/HeroBanner.png";
 import PdfIcon from "../../../../assets/Frame.png";
 import DownloadVector from "../../../../assets/DownloadVector.png";
+import { BiGlobe, BiRedo, BiUndo } from 'react-icons/bi';
 
 // Theme presets matching the UI
 // const THEME_PRESETS = [
@@ -167,6 +169,7 @@ const FarmDetailsSection = ({
 
 export default function StorefrontCustomizer() {
   const { colorTheme,setColorTheme } = useTheme();
+  const aboutUsLimit = 800;
   const [layout, setLayout] = useState<string | null>("layout-1")
   const [storefrontEnabled, setStorefrontEnabled] = useState(true);
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
@@ -242,6 +245,11 @@ export default function StorefrontCustomizer() {
     if (themeData?.getStoreFrontThemeBySellerId?.success) {
       const savedTheme = themeData.getStoreFrontThemeBySellerId.data;
       setAboutText(savedTheme.aboutUs || '');
+      setAboutError(
+        savedTheme.aboutUs && savedTheme.aboutUs.length > aboutUsLimit
+          ? 'About Us cannot exceed 800 characters.'
+          : ''
+      );
       setStorefrontEnabled(savedTheme.isStoreFrontEnabled ?? true)
       setAssets(savedTheme.media ? [savedTheme.media] : []);
       setColorTheme(savedTheme.colorTheme || 'classic');
@@ -379,45 +387,43 @@ export default function StorefrontCustomizer() {
   const handleAboutTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
     setAboutText(value);
-    if (value.length < 800) {
-      setAboutError('About Us must be at least 800 characters');
-    } else if (value.length > 2000) {
-      setAboutError('About Us cannot exceed 2000 characters');
+    if (value.length > aboutUsLimit) {
+      setAboutError('About Us cannot exceed 800 characters.');
     } else {
       setAboutError('');
     }
   };
 
-  const handleBulkUnpublish = async () => {
-    if (unselectedFeaturedProductIds.length === 0) {
-      toast('No products to unpublish.');
-      return;
-    }
+  // const handleBulkUnpublish = async () => {
+  //   if (unselectedFeaturedProductIds.length === 0) {
+  //     toast('No products to unpublish.');
+  //     return;
+  //   }
 
-    try {
-      const { data } = await unpublishProductsMutation({
-        variables: { productIds: unselectedFeaturedProductIds }
-      });
+  //   try {
+  //     const { data } = await unpublishProductsMutation({
+  //       variables: { productIds: unselectedFeaturedProductIds }
+  //     });
 
-      if (data?.unpublishProducts?.success) {
-        toast.success('Selected products unpublished successfully!');
-        // Clear the unselected IDs array
-        setUnselectedFeaturedProductIds([]);
+  //     if (data?.unpublishProducts?.success) {
+  //       toast.success('Selected products unpublished successfully!');
+  //       // Clear the unselected IDs array
+  //       setUnselectedFeaturedProductIds([]);
 
-        // Reload your featured products list to reflect changes
-        loadProducts({ variables: { input: { isPublished: true, skip: 0, limit: 100 } } });
+  //       // Reload your featured products list to reflect changes
+  //       loadProducts({ variables: { input: { isPublished: true, skip: 0, limit: 100 } } });
 
-        // Optionally, remove unpublished products from selectedProducts as well
-        setSelectedProducts(prev =>
-          prev.filter(id => !unselectedFeaturedProductIds.includes(id))
-        );
-      } else {
-        toast.error(data?.unpublishProducts?.message || 'Failed to unpublish products');
-      }
-    } catch (err) {
-      toast.error('Error unpublishing products');
-    }
-  };
+  //       // Optionally, remove unpublished products from selectedProducts as well
+  //       setSelectedProducts(prev =>
+  //         prev.filter(id => !unselectedFeaturedProductIds.includes(id))
+  //       );
+  //     } else {
+  //       toast.error(data?.unpublishProducts?.message || 'Failed to unpublish products');
+  //     }
+  //   } catch (err) {
+  //     toast.error('Error unpublishing products');
+  //   }
+  // };
 
   // Asset upload handler
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -492,13 +498,8 @@ export default function StorefrontCustomizer() {
       return;
     }
     const aboutLength = aboutText.trim().length;
-    if (aboutLength < 800) {
-      toast.error('About Us must be at least 800 characters.');
-      return;
-    }
-
-    if (aboutLength > 2000) {
-      toast.error('About Us cannot exceed 2000 characters.');
+    if (aboutLength > aboutUsLimit) {
+      toast.error('About Us cannot exceed 800 characters.');
       return;
     }
 
@@ -525,6 +526,7 @@ export default function StorefrontCustomizer() {
       if (!prodRes.data?.publishProducts?.success) {
         toast.error(prodRes.data?.publishProducts?.message);
       }
+      localStorage.setItem("storeFrontSavedLayout", JSON.stringify(layout))
       toast.success('Storefront settings saved');
     } catch (err: any) {
       toast.error(err.message || 'Failed to save!');
@@ -541,18 +543,18 @@ export default function StorefrontCustomizer() {
           <button
             type="button"
             className="icon-circle"
-            onClick={() => router.back()}
+            onClick={() => {
+              window.location.href=`/seller-storefront/${sellerData?.businessName}`
+            }}
             aria-label="Back"
           >
             <ArrowLeft size={18} />
           </button>
           <p className="customize-title">Storefront</p>
-          <button type="button" className="icon-circle muted" aria-label="Change locale">
-            <Globe2 size={18} />
-          </button>
+            <BiGlobe size={18}/>
         </div>
 
-        <div className="left-panel-content">
+        <div className="left-panel-content" >
           <section className="section-block">
             <div className="section-header-row">
               <span>General</span>
@@ -564,7 +566,11 @@ export default function StorefrontCustomizer() {
                 placeholder="Apart from counting words and characters, our online editor can help you to improve word choice and writing style, and, optionally, help you to detect..."
                 value={aboutText}
                 onChange={handleAboutTextChange}
+                maxLength={aboutUsLimit}
               />
+              <div className="character-count">
+                {aboutText.length}/{aboutUsLimit}
+              </div>
               {aboutError && (
                 <p className="error-text" role="alert">
                   {aboutError}
@@ -609,14 +615,6 @@ export default function StorefrontCustomizer() {
                   )}
                 </div>
               )}
-              <div className="action-row general-actions">
-                <button type="button" className="ghost-button" onClick={() => router.push('/app/profile')}>
-                  Cancel
-                </button>
-                <Button onClick={handleSave} className="primary-button">
-                  Save
-                </Button>
-              </div>
             </div>
           </section>
 
@@ -632,7 +630,8 @@ export default function StorefrontCustomizer() {
                 return (
                   <button
                     key={layoutOption.id}
-                    onClick={() => setLayout(layoutOption.id as any)}
+                    onClick={() => {setLayout(layoutOption.id as any)
+                    }}
                     className={`layout-card`}
                     type="button"
                   >
@@ -644,7 +643,7 @@ export default function StorefrontCustomizer() {
             </div>
           </section>
 
-          <section className="section-block">
+          <section className="section-block sidebar-products-container">
             <div className="section-header-row">
               <span>Products</span>
               <Plus size={16} className="muted-icon" />
@@ -662,7 +661,7 @@ export default function StorefrontCustomizer() {
                 className={`tab-chip ${activeProductTab === 'featured' ? 'active' : ''}`}
                 onClick={() => setActiveProductTab('featured')}
               >
-                Featured Products.
+                Featured Products
               </button>
             </div>
             <div className="search-row">
@@ -724,15 +723,24 @@ export default function StorefrontCustomizer() {
                 })()}
               </div>
             )}
-            {activeProductTab === 'featured' && unselectedFeaturedProductIds.length > 0 && (
+            {/* {activeProductTab === 'featured' && unselectedFeaturedProductIds.length > 0 && (
               <div className="action-row compact">
                 <Button onClick={handleBulkUnpublish} className="primary-button w-full">
                   <Save className="h-4 w-4 mr-2" />
                   Publish
                 </Button>
               </div>
-            )}
+            )} */}
           </section>
+        </div>
+
+        <div className="action-row general-actions" >
+          <button type="button" className="ghost-button" onClick={() => router.push('/app/profile')}>
+            Cancel
+          </button>
+          <Button onClick={handleSave} className="primary-button">
+            Save
+          </Button>
         </div>
       </div>
 
@@ -741,32 +749,34 @@ export default function StorefrontCustomizer() {
         <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0"
           style={{position:"sticky", top:"0", zIndex:"99"}}
         >
-          <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">Live Preview</h2>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link href={`/seller-storefront/${slugify(registeredBusinessName)}`}>
-              <Button variant="outline" size="sm" className="text-xs sm:text-sm">
-                <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Visit storefront</span>
-              </Button>
-            </Link>
-          </div>
+          <div className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white" style={{display:"flex", alignItems:"center", gap:"5px"}}><Pencil size={20}/><h2>{sellerData?.businessName}</h2></div>
+
+            <div
+              style={{display:"flex", alignItems:"center", gap:"15px"}}
+            >
+              <Link href={`/seller-storefront/${sellerData?.businessName}`}>
+                <Eye size={25}/>
+              </Link>
+              
+              <button
+                style={{backgroundColor:"#183B59", padding:"10px 20px", borderRadius:"5px", color:"white"}}
+                onClick={handleToggleStorefront}
+              >Publish</button>
+            </div>
         </div>
 
         <div className={`gridWrap ${layout}`}>
           {storefrontEnabled ? (
-            // <div className="min-h-full bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-            //   <LayoutComponents
-            //     businessInfo={kycData?.businessInfo}
-            //     certificatesAndAwards={kycData?.certificatesAndAwards}
-            //     aboutUs={aboutText}
-            //     media={assets}
-            //     productsData={mergedPreviewProducts}
-            //     farmData={farmData}
-            //     farmLoading={farmLoading}
-            //     farmError={farmError}
-            //   />
-            // </div>
             <>
+              {layout === 'layout-3' && (
+                <section className="hero-banner">
+                  <img
+                    src={HeroBannerImage.src}
+                    alt="Hero banner"
+                    className="hero-banner-image"
+                  />
+                </section>
+              )}
               <section style={{ width:"100%", height:"auto", overflow:"hidden"}} className="bInfo business-card">
                 {/* Header */}
                 <div className="business-card-header">
@@ -778,18 +788,20 @@ export default function StorefrontCustomizer() {
                   <div className="business-top-row">
                     {/* Avatar */}
                     <div className="business-avatar">
-                      {(kycData?.businessInfo?.registeredBusinessName || "NA").charAt(0)}
+                      {sellerData?.avatar ? (
+                        <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)}/>
+                      ):(kycData?.businessInfo?.registeredBusinessName  || sellerData?.businessName|| "NA").charAt(0)}
                     </div>
 
                     {/* Name + address */}
                     <div>
                       <div className="business-name">
-                        {kycData?.businessInfo?.registeredBusinessName || "NA"}
+                        {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName|| "NA"}
                         <span className="business-verified"><MdVerifiedUser/></span>
                       </div>
 
                       <div className="business-address">
-                        {kycData?.businessInfo?.businessAddress || "NA"}
+                        {kycData?.businessInfo?.businessAddress || sellerData?.address || "NA"}
                       </div>
                     </div>
                   </div>

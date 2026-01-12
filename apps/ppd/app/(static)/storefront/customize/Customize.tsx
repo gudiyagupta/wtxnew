@@ -153,6 +153,7 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset[
 export default function StorefrontCustomizer() {
   const router = useRouter();
   const { layout, colorTheme, setTheme, setLayout, setColorTheme } = useTheme();
+  const aboutUsLimit = 800;
   const [storefrontEnabled, setStorefrontEnabled] = useState(true);
   const [aboutUs, setAboutUs] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
@@ -219,6 +220,11 @@ export default function StorefrontCustomizer() {
     if (data?.getStoreFrontThemeByPPDId?.success) {
       const saved = data?.getStoreFrontThemeByPPDId?.data;
       setAboutUs(saved?.aboutUs || "");
+      setAboutError(
+        saved?.aboutUs && saved.aboutUs.length > aboutUsLimit
+          ? 'About Us cannot exceed 800 characters.'
+          : ''
+      );
       setLayout(saved?.layout || "layout-1");
       setColorTheme("classic");
       setMedia(saved?.media ? [saved.media] : []);
@@ -243,13 +249,8 @@ export default function StorefrontCustomizer() {
     }
 
     const aboutLength = aboutUs.trim().length;
-    if (aboutLength < 800) {
-      toast.error("About Us must be at least 800 characters.");
-      return;
-    }
-
-    if (aboutLength > 2000) {
-      toast.error("About Us cannot exceed 2000 characters.");
+    if (aboutLength > aboutUsLimit) {
+      toast.error("About Us cannot exceed 800 characters.");
       return;
     }
 
@@ -349,10 +350,8 @@ export default function StorefrontCustomizer() {
   const handleAboutTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
     setAboutUs(value);
-    if (value.length < 800) {
-      setAboutError('About Us must be at least 800 characters');
-    } else if (value.length > 2000) {
-      setAboutError('About Us cannot exceed 2000 characters');
+    if (value.length > aboutUsLimit) {
+      setAboutError('About Us cannot exceed 800 characters.');
     } else {
       setAboutError('');
     }
@@ -404,7 +403,11 @@ export default function StorefrontCustomizer() {
                   placeholder="Tell visitors about your business, mission, and what makes you unique....."
                   value={aboutUs}
                   onChange={handleAboutTextChange}
+                  maxLength={aboutUsLimit}
                 />
+                <div className="text-muted text-end text-sm mt-1">
+                  {aboutUs.length}/{aboutUsLimit}
+                </div>
                 {aboutError && (
                   <p className="text-sm mt-1" role="alert" style={{ color: 'red' }}>
                     {aboutError}

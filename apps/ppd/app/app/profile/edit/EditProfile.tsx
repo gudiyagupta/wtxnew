@@ -117,6 +117,7 @@ const fallbackProfile =
   'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
 const EditProfile = () => {
   const router = useRouter();
+  const aboutCompanyLimit = 800;
   const [userId, setUserId] = useState('');
   const [initialValues, setInitialValues] = useState<FormValues>(defaultValues);
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
@@ -1009,7 +1010,11 @@ const EditProfile = () => {
                       value={values.aboutCompany}
                       onChange={handleChange}
                       onBlur={handleBlur}
+                      maxLength={aboutCompanyLimit}
                     />
+                    <p className={styles.characterCount}>
+                      {(values.aboutCompany?.length || 0)}/{aboutCompanyLimit}
+                    </p>
                   </div>
                 </div>
               </section>

@@ -70,6 +70,11 @@ export default function TopRanking(props: any) {
     setSubcategorySearch(e.target.value);
   };
 
+  const searchTerm = subcategorySearch.trim();
+  const noResultsMessage = searchTerm
+    ? `No results found for "${searchTerm}".`
+    : 'No data found.';
+
   return (
     <div className={`container-fluid custom-tab-container mt-14 ${!props?.limit ? 'my-5' : ''} px-7`}>
       <div>
@@ -114,9 +119,9 @@ export default function TopRanking(props: any) {
         <Loader />
       ) : listData?.length > 0 && listData[0]?.products?.length > 0 ? (
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
-          <div className="row g-4 p-0">
+          <div className="row g-8 p-0">
             {listData?.map((item: any) => (
-              <div key={item.categoryId} className="col-12 col-md-6 col-lg-4 p-0">
+              <div key={item.categoryId} className="col-12 col-md-6 col-lg-4">
                 <div className="card top-ranking-card h-100">
                   <div className="top-ranking-card__header">
                     <p className="top-ranking-card__title text-truncate mb-0">{item?.categoryName}</p>
@@ -202,7 +207,7 @@ export default function TopRanking(props: any) {
           </div>
         </div>
       ) : (
-        <NoDataFound type="Data" />
+        <NoDataFound message={noResultsMessage} />
       )}
       <div className="position-relative">
         <div />

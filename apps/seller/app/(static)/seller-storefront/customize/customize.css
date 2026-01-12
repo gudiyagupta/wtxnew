@@ -17,6 +17,11 @@
   grid-auto-rows: auto;
   padding:30px
 }
+.sidebar-products-container{
+  max-height: 800px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 
 .layout-1{
   grid-template-areas:
@@ -38,6 +43,7 @@
 
 .layout-3{
   grid-template-areas:
+    "heroBanner heroBanner heroBanner heroBanner"
     "bInfo bInfo bInfo bInfo"
     "products products farmDetails farmDetails"
     "products products farmDetails farmDetails"
@@ -75,6 +81,22 @@
 .products { grid-area: products; }
 .aboutUs { grid-area: aboutUs; }
 .farmDetails { grid-area: farmDetails; }
+.hero-banner { grid-area: heroBanner; }
+
+.hero-banner {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.hero-banner-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
 
 
 /* Card wrapper */
@@ -758,6 +780,11 @@
 
 .general-actions {
   margin-top: 6px;
+  position: sticky;
+  bottom:0px;
+  background-color: white;
+  padding:10px;
+
 }
 
 .general-actions .ghost-button,
@@ -823,6 +850,13 @@
   color: #111827;
   line-height: 1.5;
   resize: none;
+}
+
+.character-count {
+  font-size: 12px;
+  color: #6b7280;
+  text-align: right;
+  margin-top: -6px;
 }
 
 .error-text {
@@ -990,11 +1024,15 @@
 .product-tabs {
   display: flex;
   width: 240px;
-  height: 40px;
   border: 1px solid #d9d9d9;
   border-radius: 10px;
-  overflow: hidden;
   background: white;
+}
+.product-tabs button{
+  padding: 10px !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 8px !important;
 }
 
 .tab-chip {
@@ -1005,7 +1043,7 @@
   font-weight: 700;
   color: #404040;
   transition: all 0.2s ease;
-  font-size: smaller !important;
+  font-size: x-small !important;
 }
 
 .tab-chip.active {
