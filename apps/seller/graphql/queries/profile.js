@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
 export const GET_USER_DETAILS = gql`
-  query GetSellerDetailsById($sellerId: ID!) {
+ query GetSellerDetailsById($sellerId: ID!) {
   getSellerDetailsById(sellerId: $sellerId) {
     data {
       id
@@ -20,15 +20,6 @@ export const GET_USER_DETAILS = gql`
         companyWebsite
         typeOfBusiness
         typeOfIndustry
-      }
-       payxAccounts {
-        payxAccount
-        token
-        tokenExpiredIn
-        refreshAccessToken
-        refreshTokenExpiresIn
-        isPayxAccountLink
-        email
       }
       address {
         addressLine1
@@ -105,6 +96,15 @@ export const GET_USER_DETAILS = gql`
         timestamp
       }
       payxAccountId
+      payxAccounts {
+        payxAccount
+        token
+        tokenExpiredIn
+        refreshAccessToken
+        refreshTokenExpiresIn
+        isPayxAccountLink
+        email
+      }
       refreshAccessToken
       usdaSignUp
       isAccountAdded
@@ -118,10 +118,10 @@ export const GET_USER_DETAILS = gql`
         addresses {
           addressLine1
           addressLine2
-          city
-          provinceState
-          zipPostalCode
           country
+          city
+          zipPostalCode
+          provinceState
         }
       }
       step2Data {
@@ -139,34 +139,43 @@ export const GET_USER_DETAILS = gql`
           desc
           name
           type
+          id
         }
         additionalCertifications {
           url
           desc
           name
           type
+          id
         }
         companyLogo {
           url
           desc
           name
           type
+          id
         }
         companyImagesVideos {
           url
           desc
           name
           type
+          id
         }
         awardsRecognition {
           url
           desc
           name
           type
+          id
         }
       }
       ssoConsent
       isStoreFrontEnabled
+      wtxApprovedSeller
+      wtxApprovedSellerStatus
+      verificationExpiredAt
+      verificationStatus
     }
     success
     message
@@ -175,24 +184,42 @@ export const GET_USER_DETAILS = gql`
 `;
 
 export const GET_SELLER_FARM_DETAIL = gql`
-  query GetFarmDetails($sellerId: ID) {
-    getFarmDetails(sellerId: $sellerId) {
-      data {
-        location {
-          addressLine1
-          addressLine2
-          city
-          country
-          state
-          zipCode
-        }
-        farmName
-        farmNumber
-        id
+query GetFarmDetails($sellerId: ID, $farmId: ID) {
+  getFarmDetails(sellerId: $sellerId, farmId: $farmId) {
+    data {
+      farmNumber
+      contactInfo {
+        email
+        phone
+        personName
+        emailAddress
+        phoneNumber
+        companyName
       }
+      location {
+        addressLine1
+        addressLine2
+        city
+        country
+        state
+        zipCode
+        latitude
+        longitude
+      }
+      farmName
+      sellerId
+      createdAt
+      description
+      id
+      wtxApprovedFarm
+      wtxFarmStatus
+      verificationExpiryDate
+      applicationSubmitDate
     }
+    success
+    message
   }
-`;
+}`;
 export const DELETE_SELLER_FARM = gql`
   mutation DeleteFarmDetails($farmId: ID!) {
     deleteFarmDetails(farmId: $farmId) {
@@ -214,6 +241,16 @@ export const UPDATE_SELLER_PROFILE = gql`
 export const UPDATE_BANK_DETAILS = gql`
   mutation UpdateBankDetails($input: SellerBankDetailsInput!) {
     updateBankDetails(input: $input) {
+      success
+      message
+    }
+  }
+`;
+
+// apply for seller verification
+export const APPLY_FOR_SELLER_VERIFICATION = gql`
+  mutation ApplyForSellerVerification {
+    applyForSellerVerification {
       success
       message
     }

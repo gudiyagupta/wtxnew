@@ -49,3 +49,7 @@ export { default as OPEN_ACCOUNT } from './how to sell/openAccount.png';
 export { default as OPTIMIZE_SALES } from './how to sell/optimizeSales.png';
 export { default as START_SELLING } from './how to sell/startSelling.jpeg';
 export { default as STAY_CONNECTED } from './how to sell/stayConnected.png';
+
+//verified seller
+export { default as VERIFIED_SELLER_BADGE } from './verified_seller_badge.png';
+export { default as VERIFIED_FARM_BADGE } from './verified_farm_badge.png';
