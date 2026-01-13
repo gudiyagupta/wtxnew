@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import moment from 'moment';
 import styles from './new-active-order-card.module.css';
+import { NO_PROFILE_IMAGE } from 'apps/buyer/assets';
 
 export interface NewActiveOrderCardProps {
   order: {
@@ -138,21 +139,39 @@ const formatCurrency = (amount: number, currency: string = 'USD') => {
 };
 
 const getProductName = (order: NewActiveOrderCardProps['order']) => {
-  return order.productName || order.item?.name || order?.title || 'N/A';
+  return order?.productName || order?.item?.name || order?.title || 'N/A';
 };
 
 const getVendorInfo = (order: NewActiveOrderCardProps['order']) => {
-  if (order.poType === 'Ppd' || order.poType === 'PPD') {
+  const poType = order.poType?.toLowerCase();
+  
+  if (poType === 'ppd') {
     return {
       name: order.ppd?.businessName || 'N/A',
       isVerified: order.ppd?.isVerified || false,
       type: 'PPD',
+      displayType: 'PPD',
+      companyLabel: 'PPD Company',
     };
   }
+  
+  if (poType === 'transx') {
+    return {
+      name: order.transx?.businessName || 'N/A',
+      isVerified: order.transx?.isVerified || false,
+      type: 'Transx',
+      displayType: 'Gox',
+      companyLabel: 'Gox Company',
+    };
+  }
+  
+  // Default to seller
   return {
     name: order.seller?.businessName || 'N/A',
     isVerified: order.seller?.isVerified || false,
     type: 'Seller',
+    displayType: 'seller',
+    companyLabel: 'Seller Company',
   };
 };
 
@@ -185,9 +204,10 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const vendorInfo = getVendorInfo(order);
   const subOrdersCount = subOrders?.length || 0;
   const hasSubOrders = subOrdersCount > 0;
+  const imageErrorRef = useRef(false);
 
   // Product details
-  const productImage = order.item?.image || '/noimage.jpg';
+  const productImage = order.item?.image || NO_PROFILE_IMAGE;
   const hsCode = order.item?.HSNCode || '';
   const category = order.categoryName || order.item?.categoryName || '';
   const subCategory = order.subcategoryName || order.item?.subCategoryName || '';
@@ -227,10 +247,10 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
               {moment(quotationDate).format('DD MMM YYYY h:mm A')}
             </span>
             <h3 className={styles.orderTitle}>
-              {orderPrefix}{order.id} - {productName}
+              {orderPrefix}{order.id} - {order.title || 'N/A'}
             </h3>
             <span className={styles.forLabel}>
-              For {vendorInfo.type === 'PPD' ? 'PPD' : 'Seller'}
+              For {vendorInfo.displayType}
             </span>
           </div>
           <div className={styles.headerRight}>
@@ -265,16 +285,25 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
           <div className={styles.productSection}>
             <div className={styles.productImageWrapper}>
               <img
-                src={productImage || '/noimage.jpg'}
+                src={productImage}
                 alt='Product Image'
                 className={styles.productImage}
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/noimage.jpg';
+                  if (!imageErrorRef.current) {
+                    imageErrorRef.current = true;
+                    const imgElement = e.target as HTMLImageElement;
+                    if (imgElement.src !== NO_PROFILE_IMAGE) {
+                      imgElement.src = NO_PROFILE_IMAGE;
+                    }
+                  }
+                }}
+                onLoad={() => {
+                  imageErrorRef.current = false;
                 }}
               />
             </div>
             <div className={styles.productInfo}>
-              <h4 className={styles.productName}>{productName}</h4>
+              <h4 className={styles.productName}>{order.productName || order.item?.name || 'N/A'}</h4>
               <p className={styles.productId}>{productId || 'N/A'}</p>
             </div>
             <div className={styles.ratingBadge}>
@@ -284,7 +313,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
           </div>
           <div className={styles.vendorSection}>
             <div className={styles.vendorLabel}>
-              {vendorInfo.type === 'PPD' ? 'PPD Company' : 'Seller Company'}
+              {vendorInfo.companyLabel}
             </div>
             <div className={styles.vendorName}>
               {vendorInfo.name}
@@ -319,7 +348,9 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
             </div>
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>
-                {vendorInfo.type === 'PPD' ? 'Service Quote Price ($):' : 'Product Quote Price ($):'}
+                {vendorInfo.type === 'PPD' || vendorInfo.type === 'Transx' 
+                  ? 'Service Quote Price ($):' 
+                  : 'Product Quote Price ($):'}
               </span>
               <span className={styles.detailValue}>{formatCurrency(productQuotePrice, currency)}</span>
             </div>

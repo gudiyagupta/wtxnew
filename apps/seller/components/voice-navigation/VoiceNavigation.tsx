@@ -3,10 +3,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { Mic, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { IoInformationCircleSharp } from "react-icons/io5";
-import { FaMicrophone } from "react-icons/fa6";
 import { BsArrowRepeat } from "react-icons/bs";
 import { PiNavigationArrowFill } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
@@ -20,6 +20,7 @@ import './VoiceNavigation.css';
 import Cookies from 'js-cookie';
 import { TOP_MICROPHONE_URL } from 'apps/seller/constants/env';
 import { VOICE_ICON } from 'libs/shared/new-rfq/assets';
+import microphoneIcon from 'libs/shared/ui/src/assets/microphone-icon.png';
 
 interface VoiceNavigationProps {
   onClose?: () => void;
@@ -657,7 +658,13 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         return (
           <div className="voice-nav-permission">
             <div className="permission-icon">
-              <Mic size={64} />
+              <Image
+                src={microphoneIcon}
+                alt="Microphone"
+                width={64}
+                height={64}
+                style={{ objectFit: 'contain' }}
+              />
             </div>
             <h3>Microphone Access Required</h3>
             <p>Please allow microphone access to use voice navigation. Click "Allow" when your browser asks for permission.</p>
@@ -668,7 +675,13 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
             </div>
             <div className="permission-actions">
               <button className="voice-nav-request-permission" onClick={requestMicrophonePermission}>
-                  <FaMicrophone size={20} /> Request Permission
+                  <Image
+                    src={microphoneIcon}
+                    alt="Microphone"
+                    width={20}
+                    height={20}
+                    style={{ objectFit: 'contain', display: 'inline-block', verticalAlign: 'middle', marginRight: '8px' }}
+                  /> Request Permission
               </button>
               <button className="voice-nav-cancel" onClick={handleClose}>
                 Cancel
@@ -704,7 +717,14 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           <div className="voice-nav-listening">
             <div className="voice-nav-mic-container">
               <button className="voice-nav-mic-button active">
-                <Mic size={32} />
+                <Image
+                  src={microphoneIcon}
+                  alt="Microphone"
+                  width={32}
+                  height={32}
+                  className="voice-nav-mic-white"
+                  style={{ objectFit: 'contain' }}
+                />
               </button>
               <div className="voice-nav-pulse-rings">
                 <div className="pulse-ring"></div>
@@ -714,7 +734,15 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
             </div>
 
             <div className="listening-status">
-              <span className="listening-icon"><FaMicrophone size={20} /></span>
+              <span className="listening-icon">
+                <Image
+                  src={microphoneIcon}
+                  alt="Microphone"
+                  width={20}
+                  height={20}
+                  style={{ objectFit: 'contain' }}
+                />
+              </span>
               <span>Listening for voice commands...</span>
             </div>
             <p className="voice-nav-subtitle">Speak clearly and naturally</p>
@@ -841,7 +869,13 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         onClick={handleMicClick}
         title="Voice Navigation"
       >
-        <Mic size={18} />
+        <Image
+          src={microphoneIcon}
+          alt="Microphone"
+          width={18}
+          height={18}
+          style={{ objectFit: 'contain' }}
+        />
       </button> */}
       <img src={VOICE_ICON.src} alt="Voice Navigation" width={26} height={26}
        onClick={handleMicClick}

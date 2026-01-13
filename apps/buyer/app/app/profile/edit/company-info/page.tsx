@@ -544,7 +544,7 @@ export default function RegisterControl() {
                   <div className={styles.sectionHeader}>
                     <h2 className={styles.sectionTitle}>Personal Details</h2>
                   </div>
-                  <div className={styles.fieldGrid}>
+                  <div className={clsx(styles.fieldGrid, styles.personalDetailsGrid)}>
                     <div className={styles.fieldGroup}>
                       <DynamicInput
                         name="full_name"
@@ -574,9 +574,6 @@ export default function RegisterControl() {
                     <div
                       className={clsx(styles.fieldGroup, styles.fieldGroupWide)}
                     >
-                      {/* <label className={styles.label} htmlFor="mobileNumber">
-                        Phone Number<span className={styles.required}>*</span>
-                      </label> */}
                       <PhoneInput
                         name="mobileNumber"
                         placeholder="Phone Number*"
