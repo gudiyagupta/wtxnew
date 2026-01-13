@@ -349,18 +349,38 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             flex: '0 0 auto'
           }}
         >
+          <style>{`
+            .mention_class:focus,
+            .form-control.mention_class:focus,
+            input.mention_class:focus {
+              outline: none !important;
+              border: none !important;
+              box-shadow: none !important;
+            }
+          `}</style>
           <input
             type="text"
             className="form-control mention_class padding-0"
             value={value}
             onChange={handleInputChange}
-            onFocus={handleInputFocus}
-            onBlur={handleInputBlur}
+            onFocus={(e) => {
+              e.target.style.outline = 'none';
+              e.target.style.border = 'none';
+              e.target.style.boxShadow = 'none';
+              handleInputFocus();
+            }}
+            onBlur={(e) => {
+              e.target.style.outline = 'none';
+              e.target.style.border = 'none';
+              e.target.style.boxShadow = 'none';
+              handleInputBlur();
+            }}
             placeholder={replyToMessage ? "Reply message" : "Write a message..."}
             onKeyUp={(event) => event.key === 'Enter' && handleSend()}
             style={{
               border: 'none',
               outline: 'none',
+              boxShadow: 'none',
               flex: 1,
               fontSize: '1rem',
               backgroundColor: 'transparent'
@@ -450,7 +470,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 <img
                   src={attachmentIcon.src}
                   alt="attachment"
-                  style={{ width: '14px', height: '10px' }}
+                  style={{ width: '20px', height: '10px' }}
                 />
               </label>
             </button>

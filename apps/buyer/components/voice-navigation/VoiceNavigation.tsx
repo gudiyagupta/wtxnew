@@ -3,10 +3,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { Mic, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { IoInformationCircleSharp } from "react-icons/io5";
-import { FaMicrophone } from "react-icons/fa6";
 import { BsArrowRepeat } from "react-icons/bs";
 import { PiNavigationArrowFill } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
@@ -672,7 +672,13 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
                 Cancel
               </button>
               <button className="voice-nav-request-permission text-nowrap" onClick={requestMicrophonePermission}>
-                  <FaMicrophone size={20} /> Request Permission
+                  <Image
+                    src={microphoneIcon}
+                    alt="Microphone"
+                    width={20}
+                    height={20}
+                    style={{ objectFit: 'contain', display: 'inline-block', verticalAlign: 'middle', marginRight: '8px' }}
+                  /> Request Permission
               </button>
             </div>
           </div>
@@ -705,7 +711,13 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           <div className="voice-nav-listening">
             <div className="voice-nav-mic-container">
               <button className="voice-nav-mic-button active">
-                <Mic size={32} />
+                <Image
+                  src={microphoneIcon}
+                  alt="Microphone"
+                  width={32}
+                  height={32}
+                  style={{ objectFit: 'contain', filter: 'brightness(0) invert(1)' }}
+                />
               </button>
               {/* <div className="voice-nav-pulse-rings">
                 <div className="pulse-ring"></div>
@@ -715,7 +727,15 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
             </div>
 
             <div className="listening-status">
-              <span className="listening-icon"><FaMicrophone size={20} /></span>
+              <span className="listening-icon">
+                <Image
+                  src={microphoneIcon}
+                  alt="Microphone"
+                  width={20}
+                  height={20}
+                  style={{ objectFit: 'contain' }}
+                />
+              </span>
               <span>Listening for voice commands...</span>
             </div>
             <p className="voice-nav-subtitle">Speak clearly and naturally</p>
@@ -842,7 +862,13 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         onClick={handleMicClick}
         title="Voice Navigation"
       >
-        <Mic size={18} />
+        <Image
+          src={microphoneIcon}
+          alt="Microphone"
+          width={18}
+          height={18}
+          style={{ objectFit: 'contain' }}
+        />
       </button> */}
       <img src={VOICE_ICON.src} alt="Voice Navigation" width={26} height={26}
       onClick={handleMicClick}
