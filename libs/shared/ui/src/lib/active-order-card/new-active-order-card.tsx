@@ -5,6 +5,12 @@ import moment from 'moment';
 import styles from './new-active-order-card.module.css';
 import NO_IMAGE from '../../../../noimage.jpg';
 
+// Helper function to get image source string
+const getImageSrc = (image: string | { src: string } | undefined): string => {
+  if (!image) return '';
+  return typeof image === 'string' ? image : image.src;
+};
+
 export interface NewActiveOrderCardProps {
   order: {
     id: string;
@@ -207,7 +213,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const imageErrorRef = useRef(false);
 
   // Product details
-  const productImage = order.item?.image || NO_IMAGE;
+  const productImage = order.item?.image || getImageSrc(NO_IMAGE);
   const hsCode = order.item?.HSNCode || '';
   const category = order.categoryName || order.item?.categoryName || '';
   const subCategory = order.subcategoryName || order.item?.subCategoryName || '';
@@ -292,8 +298,9 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                   if (!imageErrorRef.current) {
                     imageErrorRef.current = true;
                     const imgElement = e.target as HTMLImageElement;
-                    if (imgElement.src !== NO_IMAGE) {
-                      imgElement.src = NO_IMAGE;
+                    const noImageSrc = getImageSrc(NO_IMAGE);
+                    if (imgElement.src !== noImageSrc) {
+                      imgElement.src = noImageSrc;
                     }
                   }
                 }}
