@@ -18,7 +18,7 @@ import MoreProducts from './MoreProducts';
 import Counter from '../../../../components/cartCounter/cartCounter';
 import Star from '../../../../components/star/star';
 import NoDataFound from '../../../../components/no-data-found';
-import Loading from '../../category/loading';
+import ProductDetailLoader from 'apps/buyer/components/loader/product-detail-loader';
 import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
 import useProduct from '../useProduct';
 import SampleProduct from './SampleProduct';
@@ -36,6 +36,7 @@ import Cookies from 'js-cookie';
 import CountTimer from 'apps/buyer/components/timer/timer';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import AlbyData from 'apps/buyer/components/alby/alby';
+import { formattedAddress } from 'apps/buyer/utils/functions';
 import "../styles.css"
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
@@ -62,6 +63,7 @@ export default function Id(props: Props) {
   const [count, setCount] = useState(1);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const { convertPrice } = useConvertedPrice();
 
   // api - get product details
@@ -222,12 +224,48 @@ export default function Id(props: Props) {
   }, [product]);
 
   useEffect(() => {
+    if (!product?.sampleAvailability && requestType === 'sample') {
+      setRequestType('quotation');
+    }
+  }, [product?.sampleAvailability, requestType]);
+
+  useEffect(() => {
     const price = product?.discountedPrice
       ? product?.discountedPrice
       : product?.unitPrice;
     setItemTotal(count * price);
   }, [count, product]);
 
+  const reviews = fetchCount(reviewType, true) || [];
+  const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 2);
+  const showMoreReviews = reviews.length > 2 && !showAllReviews;
+  const showLessReviews = reviews.length > 2 && showAllReviews;
+  const rawSellerAddress =
+    product?.seller?.address ||
+    product?.seller?.step1Data?.addresses?.[0] ||
+    product?.seller?.step1Data?.address;
+  const normalizedSellerAddress = (() => {
+    if (!rawSellerAddress) return null;
+    if (Array.isArray(rawSellerAddress)) return rawSellerAddress[0] || null;
+    if (typeof rawSellerAddress === 'string') {
+      try {
+        return JSON.parse(rawSellerAddress);
+      } catch {
+        return null;
+      }
+    }
+    return rawSellerAddress;
+  })();
+  const sellerAddressText = normalizedSellerAddress
+    ? formattedAddress(normalizedSellerAddress)
+    : 'N/A';
+
+  useEffect(() => {
+    const baseTitle = 'World TradeX';
+    document.title = product?.name
+      ? `${product.name} | ${baseTitle}`
+      : `Product | ${baseTitle}`;
+  }, [product?.name]);
   return (
     <>
       {!loading ? (
@@ -309,12 +347,14 @@ export default function Id(props: Props) {
                     Request a Quotation
                   </button>
 
-                  <button
-                    className={`tab-btn ${requestType === 'sample' ? 'active' : ''}`}
-                    onClick={() => setRequestType('sample')}
-                  >
-                    Request for Sample
-                  </button>
+                  {product?.sampleAvailability && (
+                    <button
+                      className={`tab-btn ${requestType === 'sample' ? 'active' : ''}`}
+                      onClick={() => setRequestType('sample')}
+                    >
+                      Request for Sample
+                    </button>
+                  )}
                 </div>
 
                 {/* Content */}
@@ -329,9 +369,10 @@ export default function Id(props: Props) {
                             setCount(product?.minQuantity ?? 1);
                             return;
                           }
-                          setCount(Number(value));
+                        setCount(Number(value));
                         }}
                         minQuantity={product?.minQuantity}
+                        maxQuantity={9999999}
                         unitType={product?.unitType}
                       />
                     </div>
@@ -366,7 +407,7 @@ export default function Id(props: Props) {
 
               </div>
 
-              <div className="d-flex gap-2 mb-4">
+              <div className="pdp-cta-row mb-4">
                 <button className="btn btn-outline-primary" onClick={handleChat}>
                   <i className="bi bi-chat-dots me-2"></i>
                   Chat Now
@@ -438,7 +479,7 @@ export default function Id(props: Props) {
                 <p className="mb-0">{parse(product?.description)} </p>
 }
               </div>
-
+              <hr style={{border:"0.5px solid lightgrey",margin:"0px"}}/>
          <div className="quotation-card">
   <div className="table-responsive">
     <table className="quotation-table">
@@ -494,6 +535,7 @@ export default function Id(props: Props) {
               {product?.seller?.step2Data?.businessPhoneNumber}, {product?.seller?.step2Data?.businessEmailId}
             </div>
           </div>
+          <hr className="my-3" />
           {/* Seller Detail */}
           <div className="d-flex justify-content-between align-items-start mb-4">
             <div>
@@ -502,7 +544,7 @@ export default function Id(props: Props) {
                 {product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName || 'N/A'}
               </div>
               <div className="text-secondary small">
-                120 Maple Street, Riverside, California, USA — 92501
+                {sellerAddressText}
               </div>
               <div className="text-secondary small">
                 {product?.seller?.step2Data?.businessPhoneNumber}, {product?.seller?.step2Data?.businessEmailId}
@@ -577,7 +619,7 @@ export default function Id(props: Props) {
 
     {/* Review Body */}
     <div className="review-content-body">
-      {fetchCount(reviewType, true)?.length>0?fetchCount(reviewType, true).map((item: any) => (
+      {reviews.length > 0 ? visibleReviews.map((item: any) => (
         <div className="individual-review" key={item?.buyerId}>
           <h6 className="reviewer-name">{item?.buyer?.fullName || 'Person name'}</h6>
           
@@ -602,7 +644,29 @@ export default function Id(props: Props) {
             ))}
           </div>
         </div>
-      )):( <NoDataFound message="No reviews found." />)}
+      )) : ( <NoDataFound message="No reviews found." />)}
+      {showMoreReviews && (
+        <div className="text-end">
+          <button
+            type="button"
+            className="btn btn-link p-0"
+            onClick={() => setShowAllReviews(true)}
+          >
+            See more
+          </button>
+        </div>
+      )}
+      {showLessReviews && (
+        <div className="text-end">
+          <button
+            type="button"
+            className="btn btn-link p-0"
+            onClick={() => setShowAllReviews(false)}
+          >
+            See less
+          </button>
+        </div>
+      )}
     </div>
 
   
@@ -662,13 +726,6 @@ export default function Id(props: Props) {
             }
           </section>
 
-          <div className="mt-5">
-            <MoreProducts
-              sellerId={id}
-              tab="product-tab"
-              ProductDetail={product}
-            />
-          </div>
           {buyerToken && (
             <div className="mt-5">
               <MoreProducts
@@ -679,9 +736,16 @@ export default function Id(props: Props) {
               />
             </div>
           )}
+          <div className="mt-5">
+            <MoreProducts
+              sellerId={id}
+              tab="product-tab"
+              ProductDetail={product}
+            />
+          </div>
         </div>
       ) : (
-        <Loading />
+        <ProductDetailLoader />
       )}
       {openAuthModal && <AuthModal onClose={() => setOpenAuthModal(false)} />}
       <Modal size="sm" centered show={show} onHide={handleClose}>
@@ -697,3 +761,4 @@ export default function Id(props: Props) {
     </>
   );
 }
+

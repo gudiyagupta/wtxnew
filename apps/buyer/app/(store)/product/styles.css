@@ -88,3 +88,9 @@
 .ask-btn:disabled {
   opacity: 0.6;
 }
+
+.pdp-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}

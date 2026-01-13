@@ -148,6 +148,57 @@ awsExports.oauth.redirectSignOut =
   process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
 Amplify.configure(awsExports);
 
+function getRouteTitle(pathname: string, appLabel: string) {
+  if (!pathname || pathname === '/') {
+    return `World TradeX | ${appLabel}`;
+  }
+
+  const cleanPath = pathname.split('?')[0].split('#')[0];
+
+  const titleMap: Array<{ prefix: string; title: string }> = [
+    { prefix: '/login', title: 'Login' },
+    { prefix: '/register', title: 'Register' },
+    { prefix: '/forgot-password', title: 'Forgot Password' },
+    { prefix: '/update-password', title: 'Update Password' },
+    { prefix: '/user-selection', title: 'User Selection' },
+    { prefix: '/onboarding', title: 'Onboarding' },
+    { prefix: '/app/dashboard', title: 'Dashboard' },
+    { prefix: '/app/new-rfq', title: 'Manage RFQs' },
+    { prefix: '/app/message', title: 'Messages' },
+    { prefix: '/app/orders', title: 'My Listed Orders' },
+    { prefix: '/app/ongoing-rfq', title: 'Ongoing RFQs' },
+    { prefix: '/app/active-order', title: 'Active Orders' },
+    { prefix: '/app/completed-order', title: 'Completed Orders' },
+    { prefix: '/app/transactions', title: 'Transaction History' },
+    { prefix: '/app/training', title: 'Training Resources' },
+    { prefix: '/app/review', title: 'My Reviews' },
+    { prefix: '/app/disputes', title: 'Disputes' },
+    { prefix: '/app/profile', title: 'Profile' },
+    { prefix: '/search-page', title: 'Products' },
+  ];
+
+  const mapped = titleMap.find((entry) => cleanPath.startsWith(entry.prefix));
+  if (mapped) {
+    return `${mapped.title} | World TradeX`;
+  }
+
+  const parts = cleanPath.split('/').filter(Boolean);
+  if (!parts.length) {
+    return `World TradeX | ${appLabel}`;
+  }
+
+  const primary = parts[0] === 'app' ? parts[1] : parts[0];
+  if (!primary) {
+    return `World TradeX | ${appLabel}`;
+  }
+
+  const pretty = primary
+    .replace(/[-_]/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+
+  return `${pretty} | World TradeX`;
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -178,6 +229,10 @@ export default function RootLayout({
   useEffect(() => {
     setHide(platform === 'flutter');
   }, [platform]);
+
+  useEffect(() => {
+    document.title = getRouteTitle(pathname, 'Buyer');
+  }, [pathname]);
 
   let hasLoggedOut = false;
 
@@ -232,9 +287,9 @@ export default function RootLayout({
     if (typeof window !== 'undefined') {
       // Resize logic
       setWidth(window.innerWidth);
-      function handleResize() {
+      const handleResize = () => {
         setWidth(window.innerWidth);
-      }
+      };
       window.addEventListener('resize', handleResize);
 
       // Dynamic Tailwind CSS injection
