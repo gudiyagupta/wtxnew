@@ -8,6 +8,7 @@ type CounterProps = {
   count: number | string;
   setCount: (value: number | string) => void;
   minQuantity?: number;
+  maxQuantity?: number;
   unitType?: string;
   disabled?: boolean;
   hideUnitLabel?: boolean;
@@ -18,6 +19,7 @@ const Counter = ({
   count,
   setCount,
   minQuantity = 0,
+  maxQuantity = Number.MAX_SAFE_INTEGER,
   unitType = 'Ton',
   disabled = false,
   hideUnitLabel = false,
@@ -34,6 +36,11 @@ const Counter = ({
   const handleIncrement = () => {
     if (disabled) return;
     const newCount = (Number(count) || 0) + 1;
+    if (newCount > maxQuantity) {
+      toast.error(`Maximum order quantity is ${maxQuantity.toLocaleString()} ${unitType}`);
+      setCount(maxQuantity);
+      return;
+    }
     setCount(newCount);
   };
 
@@ -48,7 +55,21 @@ const Counter = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
-    setCount(newValue === '' ? '' : parseInt(newValue, 10));
+    if (newValue === '') {
+      setCount('');
+      return;
+    }
+    const parsedValue = parseInt(newValue, 10);
+    if (isNaN(parsedValue)) {
+      setCount('');
+      return;
+    }
+    if (parsedValue > maxQuantity) {
+      toast.error(`Maximum order quantity is ${maxQuantity.toLocaleString()} ${unitType}`);
+      setCount(maxQuantity);
+      return;
+    }
+    setCount(parsedValue);
   };
 
   const handleBlur = () => {
@@ -56,6 +77,11 @@ const Counter = ({
     if (isNaN(num) || num < minQuantity) {
       toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
       setCount(minQuantity);
+      return;
+    }
+    if (num > maxQuantity) {
+      toast.error(`Maximum order quantity is ${maxQuantity.toLocaleString()} ${unitType}`);
+      setCount(maxQuantity);
     }
   };
 
@@ -92,6 +118,7 @@ const Counter = ({
             type="button" 
             onClick={handleIncrement} 
             className="counter-btn"
+            disabled={(Number(count) || 0) >= maxQuantity}
         >
           <FaPlus size={14} />
         </button>
