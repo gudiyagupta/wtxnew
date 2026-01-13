@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import moment from 'moment';
 import styles from './new-active-order-card.module.css';
-import { NO_PROFILE_IMAGE } from 'apps/buyer/assets';
+import NO_IMAGE from '../../../../noimage.jpg';
 
 export interface NewActiveOrderCardProps {
   order: {
@@ -207,7 +207,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const imageErrorRef = useRef(false);
 
   // Product details
-  const productImage = order.item?.image || NO_PROFILE_IMAGE;
+  const productImage = order.item?.image || NO_IMAGE;
   const hsCode = order.item?.HSNCode || '';
   const category = order.categoryName || order.item?.categoryName || '';
   const subCategory = order.subcategoryName || order.item?.subCategoryName || '';
@@ -292,8 +292,8 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                   if (!imageErrorRef.current) {
                     imageErrorRef.current = true;
                     const imgElement = e.target as HTMLImageElement;
-                    if (imgElement.src !== NO_PROFILE_IMAGE) {
-                      imgElement.src = NO_PROFILE_IMAGE;
+                    if (imgElement.src !== NO_IMAGE) {
+                      imgElement.src = NO_IMAGE;
                     }
                   }
                 }}
