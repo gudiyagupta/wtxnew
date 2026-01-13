@@ -4,18 +4,14 @@ import React from 'react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { StaticImageData } from 'next/image';
-import { Save, ExternalLink, Globe2, Plus, Trash2, Search, Check, ArrowLeft, FileText, Undo, Redo, Eye, Pencil, Globe } from 'lucide-react';
+import {  Plus, Trash2, Search, Check, ArrowLeft, FileText,  Eye, Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import { useRouter } from 'next/navigation';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 // custom imports
 import { useTheme } from '../theme-context';
-import { SellerHeader } from 'apps/seller/components/seller-storefront/SellerHeader';
-import { KYCSection } from 'apps/seller/components/seller-storefront/KYCSection';
-import { ProductCarousel } from 'apps/seller/components/seller-storefront/ProductCarousel';
 import { Button } from 'apps/seller/components/seller-storefront/ui/button';
-import { slugify } from 'apps/seller/utils';
 import uploadIcon from '../../../../../../libs/shared/ui/src/assets/upload.png';
 // graphql imports
 import { GET_PRODUCT_LIST_STOREFRONT, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
@@ -31,7 +27,7 @@ import ProductFirst from "../../../../assets/layoutProductFirst.png"
 import HeroBannerImage from "../../../../assets/HeroBanner.png";
 import PdfIcon from "../../../../assets/Frame.png";
 import DownloadVector from "../../../../assets/DownloadVector.png";
-import { BiGlobe, BiRedo, BiUndo } from 'react-icons/bi';
+import { BiGlobe} from 'react-icons/bi';
 
 // Theme presets matching the UI
 // const THEME_PRESETS = [
@@ -537,595 +533,611 @@ export default function StorefrontCustomizer() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
-      {/* Left Panel - Settings */}
-      <div className="left-section-wrapper">
-        <div className="customize-topbar">
-          <button
-            type="button"
-            className="icon-circle"
-            onClick={() => {
-              window.location.href=`/seller-storefront/${sellerData?.businessName}`
-            }}
-            aria-label="Back"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <p className="customize-title">Storefront</p>
-            <BiGlobe size={18}/>
-        </div>
-
-        <div className="left-panel-content" >
-          <section className="section-block">
-            <div className="section-header-row">
-              <span>General</span>
-              <Plus size={16} className="muted-icon" />
-            </div>
-            <div className="general-stack">
-              <textarea
-                className="about-textarea general-card"
-                placeholder="Apart from counting words and characters, our online editor can help you to improve word choice and writing style, and, optionally, help you to detect..."
-                value={aboutText}
-                onChange={handleAboutTextChange}
-                maxLength={aboutUsLimit}
-              />
-              <div className="character-count">
-                {aboutText.length}/{aboutUsLimit}
-              </div>
-              {aboutError && (
-                <p className="error-text" role="alert">
-                  {aboutError}
-                </p>
-              )}
+      
+      {storefrontEnabled ? (
+        <>
+        {/* Left Panel - Settings */}
+          <div className="left-section-wrapper">
+            <div className="customize-topbar">
               <button
                 type="button"
-                className="pill-button general-card"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={assets.length > 0}
+                className="icon-circle"
+                onClick={() => {
+                  window.location.href="/app/profile"
+                }}
+                aria-label="Back"
               >
-                <img src={uploadIcon.src} alt="Add media" className="upload-icon" />
-                Add Media
+                <ArrowLeft size={18} />
               </button>
-              <input
-                type="file"
-                ref={fileInputRef}
-                style={{ display: 'none' }}
-                accept="image/*,video/mp4,video/mov,video/avi"
-                onChange={e => handleFileChange(e)}
-              />
-              {assets.length > 0 && (
-                <div className="file-pill general-card">
-                  <div className="file-label">
-                    <FileText size={18} />
-                    <div className="file-details">
-                      <p className="file-name">{assets[0].name || 'Uploaded media'}</p>
-                      <span className="file-subtext">{assets[0].type === 'video' ? 'Video file' : 'Image file'}</span>
-                    </div>
-                  </div>
-                  <button type="button" className="icon-circle muted" onClick={handleRemoveAsset} aria-label="Remove media">
-                    <Trash2 size={16} />
-                  </button>
+              <p className="customize-title">Storefront</p>
+                <BiGlobe size={18}/>
+            </div>
+            <div className="left-panel-content" >
+              <section className="section-block">
+                <div className="section-header-row">
+                  <span>General</span>
+                  <Plus size={16} className="muted-icon" />
                 </div>
-              )}
-              {assets.length > 0 && (
-                <div className="media-preview general-card">
-                  {assets[0].type === 'image' ? (
-                    <img src={assets[0].url} alt="Uploaded media" className="media-thumb" />
-                  ) : (
-                    <video src={assets[0].url} controls className="media-thumb" />
-                  )}
-                </div>
-              )}
-            </div>
-          </section>
-
-          <section className="section-block">
-            <div className="section-header-row">
-              <span>Layouts</span>
-              <Plus size={16} className="muted-icon" />
-            </div>
-            <div className="layout-grid">
-              {LAYOUT_OPTIONS.map((layoutOption) => {
-                const previewSrc = typeof layoutOption.image === 'string' ? layoutOption.image : layoutOption.image.src;
-
-                return (
-                  <button
-                    key={layoutOption.id}
-                    onClick={() => {setLayout(layoutOption.id as any)
-                    }}
-                    className={`layout-card`}
-                    type="button"
-                  >
-                      <img src={previewSrc} alt={`${layoutOption.name} layout`} />
-                    <span className="layout-name">{layoutOption.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="section-block sidebar-products-container">
-            <div className="section-header-row">
-              <span>Products</span>
-              <Plus size={16} className="muted-icon" />
-            </div>
-            <div className="product-tabs">
-              <button
-                type="button"
-                className={`tab-chip ${activeProductTab === 'all' ? 'active' : ''}`}
-                onClick={() => setActiveProductTab('all')}
-              >
-                All Products
-              </button>
-              <button
-                type="button"
-                className={`tab-chip ${activeProductTab === 'featured' ? 'active' : ''}`}
-                onClick={() => setActiveProductTab('featured')}
-              >
-                Featured Products
-              </button>
-            </div>
-            <div className="search-row">
-              <Search size={16} className="muted-icon" />
-              <input
-                type="search"
-                id="product"
-                placeholder="Search products..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-            {productsLoading && <p className="muted-label">Loading products...</p>}
-            {productsError && <p className="muted-label">Error loading products</p>}
-
-            {!productsLoading && productsData && (
-              <div className="product-list">
-                {(() => {
-                  const list: Product[] = (productsData?.getProductListStoreFront?.data ?? []) as Product[];
-
-                  const visibleProducts =
-                    activeProductTab === 'all'
-                      ? list.filter((p) => !p.isFeatureProductInStoreFront)
-                      : list.filter((p) => p.isFeatureProductInStoreFront);
-
-                  if (visibleProducts.length === 0) {
-                    return <p className="muted-label">No products found.</p>;
-                  }
-
-                  return visibleProducts.map((product) => {
-                    const isSelected = selectedProducts.includes(product.id);
-                    return (
-                      <div
-                        key={product.id}
-                        className={`product-row ${isSelected ? 'selected' : ''}`}
-                      >
-                        <img
-                          src={product.image ?? ''}
-                          alt={product.name ?? 'Product'}
-                          className="product-thumb"
-                        />
-
-                        <div className="product-copy">
-                          <div className="product-name">{product.name ?? product.productName}</div>
-                          <div className="product-price">${product.unitPrice}</div>
-                        </div>
-                        <button
-                          type="button"
-                          className={`product-select ${isSelected ? 'active' : ''}`}
-                          onClick={() => onProductCheckChange(product.id, !isSelected)}
-                          aria-pressed={isSelected}
-                          aria-label={isSelected ? 'Remove from selection' : 'Select product'}
-                        >
-                          {isSelected ? <Check size={16} strokeWidth={3} /> : null}
-                        </button>
-                      </div>
-                    );
-                  });
-                })()}
-              </div>
-            )}
-            {/* {activeProductTab === 'featured' && unselectedFeaturedProductIds.length > 0 && (
-              <div className="action-row compact">
-                <Button onClick={handleBulkUnpublish} className="primary-button w-full">
-                  <Save className="h-4 w-4 mr-2" />
-                  Publish
-                </Button>
-              </div>
-            )} */}
-          </section>
-        </div>
-
-        <div className="action-row general-actions" >
-          <button type="button" className="ghost-button" onClick={() => router.push('/app/profile')}>
-            Cancel
-          </button>
-          <Button onClick={handleSave} className="primary-button">
-            Save
-          </Button>
-        </div>
-      </div>
-
-      {/* Right Panel - Live Preview */}
-      <div className="w-full" style={{overflowY:"auto", height:"100vh", overflowX:"hidden"}}>
-        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0"
-          style={{position:"sticky", top:"0", zIndex:"99"}}
-        >
-          <div className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white" style={{display:"flex", alignItems:"center", gap:"5px"}}><Pencil size={20}/><h2>{sellerData?.businessName}</h2></div>
-
-            <div
-              style={{display:"flex", alignItems:"center", gap:"15px"}}
-            >
-              <Link href={`/seller-storefront/${sellerData?.businessName}`}>
-                <Eye size={25}/>
-              </Link>
-              
-              <button
-                style={{backgroundColor:"#183B59", padding:"10px 20px", borderRadius:"5px", color:"white"}}
-                onClick={handleToggleStorefront}
-              >Publish</button>
-            </div>
-        </div>
-
-        <div className={`gridWrap ${layout}`}>
-          {storefrontEnabled ? (
-            <>
-              {layout === 'layout-3' && (
-                <section className="hero-banner">
-                  <img
-                    src={HeroBannerImage.src}
-                    alt="Hero banner"
-                    className="hero-banner-image"
+                <div className="general-stack">
+                  <textarea
+                    className="about-textarea general-card"
+                    placeholder="Apart from counting words and characters, our online editor can help you to improve word choice and writing style, and, optionally, help you to detect..."
+                    value={aboutText}
+                    onChange={handleAboutTextChange}
+                    maxLength={aboutUsLimit}
                   />
-                </section>
-              )}
-              <section style={{ width:"100%", height:"auto", overflow:"hidden"}} className="bInfo business-card">
-                {/* Header */}
-                <div className="business-card-header">
-                  <h3>Business Information</h3>
-                </div>
-
-                {/* Top section */}
-                <div className="business-top">
-                  <div className="business-top-row">
-                    {/* Avatar */}
-                    <div className="business-avatar">
-                      {sellerData?.avatar ? (
-                        <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)}/>
-                      ):(kycData?.businessInfo?.registeredBusinessName  || sellerData?.businessName|| "NA").charAt(0)}
-                    </div>
-
-                    {/* Name + address */}
-                    <div>
-                      <div className="business-name">
-                        {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName|| "NA"}
-                        <span className="business-verified"><MdVerifiedUser/></span>
-                      </div>
-
-                      <div className="business-address">
-                        {kycData?.businessInfo?.businessAddress || sellerData?.address || "NA"}
-                      </div>
-                    </div>
+                  <div className="character-count">
+                    {aboutText.length}/{aboutUsLimit}
                   </div>
-
-                  <div className="business-divider" />
-                </div>
-
-                {/* Details grid */}
-                <div className="business-details">
-                  <div className="business-field">
-                    <span className="business-label">Registered Business Name</span>
-                    <span className="business-value">
-                      {kycData?.businessInfo?.registeredBusinessName || "NA"}
-                    </span>
-                  </div>
-
-                  <div className="business-field">
-                    <span className="business-label">Business Email ID</span>
-                    <span className="business-value">
-                      {kycData?.businessInfo?.businessEmailId || "NA"}
-                    </span>
-                  </div>
-
-                  <div className="business-field">
-                    <span className="business-label">USDA (FSA) Farm Number</span>
-                    <span className="business-value">
-                      {kycData?.businessInfo?.usdaNumber || "NA"}
-                    </span>
-                  </div>
-
-                  <div className="business-field">
-                    <span className="business-label">Business Phone Number</span>
-                    <span className="business-value">
-                      {kycData?.businessInfo?.businessPhoneNumber || "NA"}
-                    </span>
-                  </div>
-
-                  <div className="business-field">
-                    <span className="business-label">Business Registration Number</span>
-                    <span className="business-value">
-                      {kycData?.businessInfo?.businessRegistrationNumber || "NA"}
-                    </span>
-                  </div>
-
-                  <div className="business-field">
-                    <span className="business-label">Company Website</span>
-                    <span className="business-value">
-                      {kycData?.businessInfo?.companyWebsite || "NA"}
-                    </span>
-                  </div>
-
-                  <div className="business-field">
-                    <span className="business-label">Type of Business</span>
-                    <span className="business-value">
-                      {kycData?.businessInfo?.typeOfBusiness || "NA"}
-                    </span>
-                  </div>
-
-                  <div className="business-field">
-                    <span className="business-label">About Company</span>
-                    <span className="business-value">
-                      {kycData?.businessInfo?.aboutCompany || "NA"}
-                    </span>
-                  </div>
-
-                  <div className="business-field">
-                    <span className="business-label">Type of Industry</span>
-                    <span className="business-value">
-                      {kycData?.businessInfo?.typeOfIndustry || "NA"}
-                    </span>
-                  </div>
-                </div>
-              </section>
-
-              {layout === 'layout-4' ? (
-                <div className="bDocStack">
-                  <section className="bDoc storefront-card">
-                    <div className="section-title-row">
-                      <div> 
-                        <h3>Business Documents</h3>
-                      </div>
-                    </div>
-                    {hasDocumentTiles ? (
-                      <div className="doc-list">
-                        {documentTiles.map((tile, idx) =>
-                          tile.files
-                            .filter((file: any) => Boolean(file?.url))
-                            .map((file: any, fileIdx: number) => {
-                              const key = `${tile.title}-${idx}-${fileIdx}`;
-                              const label = file?.name || file?.desc || tile.title;
-                              return (
-                                <div key={key} className="doc-list-row">
-                                  <div className="doc-list-icon">
-                                    <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
-                                  </div>
-                               <div className="doc-preview-title"><p>{label}</p>
-                                  <a
-                                    href={DownloadVector.src}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="doc-download-icon-only"
-                                    download={label}
-                                  >
-                                    <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
-                                  </a>
-                                  </div>
-                                </div>
-                              );
-                            })
-                        )}
-                      </div>
-                    ) : (
-                      <p className="empty-state">Upload certificates and awards to preview them here.</p>
-                    )}
-                  </section>
-
-                  <section className="aboutUs storefront-card">
-                    <div className="section-title-row">
-                      <div>
-                        <h3>About Us</h3>
-                      </div>
-                  
-                    </div>
-                    {aboutText ? (
-                      <p className="about-copy">{aboutText}</p>
-                    ) : (
-                      <p className="empty-state">Add your About Us content to see it here.</p>
-                    )}
-                    {aboutMedia && (
-                      <div className="about-media">
-                        {aboutMedia.type === 'video' ? (
-                          <video src={aboutMedia.url} controls />
-                        ) : (
-                          <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
-                        )}
-                      </div>
-                    )}
-                  </section>
-                </div>
-              ) : (
-                <section className="bDoc storefront-card">
-                  <div className="section-title-row">
-                    <div> 
-                      <h3>Business Documents</h3>
-                    </div>
-                  </div>
-                  {hasDocumentTiles ? (
-                    layout === 'layout-2' ? (
-                      <div className="doc-preview-grid">
-                        {documentTiles.flatMap((tile, idx) =>
-                          tile.files
-                            .filter((file: any) => Boolean(file?.url))
-                            .map((file: any, fileIdx: number) => {
-                              const isVideo = (file?.type || '').includes('video');
-                              const key = `${tile.title}-${idx}-${fileIdx}`;
-                              const label = file?.name || file?.desc || tile.title;
-                              return (
-                                <div key={key} className="doc-preview-card doc-preview-card-minimal">
-                                  <a
-                                    href={file?.url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="doc-preview-thumb"
-                                  >
-                                    {isVideo ? (
-                                      <video src={file?.url} controls />
-                                    ) : (
-                                      <img src={file?.url} alt={label} />
-                                    )}
-                                  </a>
-                                  <div className="doc-preview-title"><p>{label}</p>
-                                   <a
-                                    href={DownloadVector.src}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="doc-download-icon-only"
-                                    download={label}
-                                  >
-                                    <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
-                                  </a>
-                                  </div>
-                                </div>
-                              );
-                            })
-                        )}
-                      </div>
-                    ) : (
-                      <div className="doc-list">
-                        {documentTiles.map((tile, idx) =>
-                          tile.files
-                            .filter((file: any) => Boolean(file?.url))
-                            .map((file: any, fileIdx: number) => {
-                              const key = `${tile.title}-${idx}-${fileIdx}`;
-                              const label = file?.name || file?.desc || tile.title;
-                              return (
-                                <div key={key} className="doc-list-row">
-                                  <div className="doc-list-icon">
-                                    <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
-                                  </div>
-                               <div className="doc-preview-title"><p>{label}</p>
-                                  <a
-                                    href={DownloadVector.src}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="doc-download-icon-only"
-                                    download={label}
-                                  >
-                                    <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
-                                  </a>
-                                  </div>
-                                </div>
-                              );
-                            })
-                        )}
-                      </div>
-                    )
-                  ) : (
-                    <p className="empty-state">Upload certificates and awards to preview them here.</p>
+                  {aboutError && (
+                    <p className="error-text" role="alert">
+                      {aboutError}
+                    </p>
                   )}
-                </section>
-              )}
-
-              <section className="products storefront-card">
-                <div className="section-title-row">
-                  <div>
-                    <h3>Products</h3>
-                  </div>
-                </div>
-                {productCount > 0 ? (
-                  <div className={`product-grid-preview ${layout === 'layout-3' ? 'product-grid-hero' : ''}`}>
-                    {mergedPreviewProducts.map((product) => {
-                      const name = product.name || product.productName || 'Product';
-                      const image = product.image;
-                      const ratingValue =
-                        product.averageRating === 0 || product.averageRating
-                          ? Number(product.averageRating).toFixed(1)
-                          : null;
-                      const priceUnitLabel = product.unitType ? `Per ${product.unitType}` : null;
-                      const minOrder =
-                        product.stock !== undefined && product.stock !== null
-                          ? `Min order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''}`
-                          : null;
-                      return (
-                        <div key={product.id} className="product-card-preview">
-                          <div className="product-image-wrap">
-                            {image ? (
-                              <img src={image} alt={name} className="product-image" />
-                            ) : (
-                              <div className="product-placeholder">{name.charAt(0)}</div>
-                            )}
-                            {ratingValue && (
-                              <span className="product-rating-pill">
-                                <i className="fa fa-star" aria-hidden="true" /> {ratingValue}
-                              </span>
-                            )}
-                          </div>
-                          <div className="product-body">
-                            <p className="product-title">{name}</p>
-                            {product.unitType && (
-                              <p className="product-subtitle">{product.unitType}</p>
-                            )}
-                            <div className="product-price-row">
-                              {formatPrice(product.unitPrice) && (
-                                <span className="product-price-main">{formatPrice(product.unitPrice)}</span>
-                              )}
-                              {priceUnitLabel && (
-                                <span className="product-price-unit">{priceUnitLabel}</span>
-                              )}
-                            </div>
-                            {minOrder && <p className="product-meta">{minOrder}</p>}
-                          </div>
+                  <button
+                    type="button"
+                    className="pill-button general-card"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={assets.length > 0}
+                  >
+                    <img src={uploadIcon.src} alt="Add media" className="upload-icon" />
+                    Add Media
+                  </button>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    style={{ display: 'none' }}
+                    accept="image/*,video/mp4,video/mov,video/avi"
+                    onChange={e => handleFileChange(e)}
+                  />
+                  {assets.length > 0 && (
+                    <div className="file-pill general-card">
+                      <div className="file-label">
+                        <FileText size={18} />
+                        <div className="file-details">
+                          <p className="file-name">{assets[0].name || 'Uploaded media'}</p>
+                          <span className="file-subtext">{assets[0].type === 'video' ? 'Video file' : 'Image file'}</span>
                         </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="empty-state">Select products from the left panel to preview them here.</p>
-                )}
-              </section>
-
-              {layout !== 'layout-4' && (
-                <section className="aboutUs storefront-card">
-                  <div className="section-title-row">
-                    <div>
-                      <h3>About Us</h3>
+                      </div>
+                      <button type="button" className="icon-circle muted" onClick={handleRemoveAsset} aria-label="Remove media">
+                        <Trash2 size={16} />
+                      </button>
                     </div>
-                  </div>
-                  {aboutText ? (
-                    <p className="about-copy">{aboutText}</p>
-                  ) : (
-                    <p className="empty-state">Add your About Us content to see it here.</p>
                   )}
-                  {aboutMedia && (
-                    <div className="about-media">
-                      {aboutMedia.type === 'video' ? (
-                        <video src={aboutMedia.url} controls />
+                  {assets.length > 0 && (
+                    <div className="media-preview general-card">
+                      {assets[0].type === 'image' ? (
+                        <img src={assets[0].url} alt="Uploaded media" className="media-thumb" />
                       ) : (
-                        <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
+                        <video src={assets[0].url} controls className="media-thumb" />
                       )}
                     </div>
                   )}
-                </section>
-              )}
-
-              <section className="farmDetails">
-                <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={layout === 'layout-2'} />
+                </div>
               </section>
 
-            </>
-          ) : (
-            <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-              <div className="text-center p-8">
-                <div className="text-6xl mb-4">🚫</div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  Storefront Disabled
-                </h2>
-                <p className="text-gray-600 dark:text-gray-300">
-                  This storefront is currently disabled and not accessible to visitors.
-                </p>
-              </div>
+              <section className="section-block">
+                <div className="section-header-row">
+                  <span>Layouts</span>
+                  <Plus size={16} className="muted-icon" />
+                </div>
+                <div className="layout-grid">
+                  {LAYOUT_OPTIONS.map((layoutOption) => {
+                    const previewSrc = typeof layoutOption.image === 'string' ? layoutOption.image : layoutOption.image.src;
+
+                    return (
+                      <button
+                        key={layoutOption.id}
+                        onClick={() => {setLayout(layoutOption.id as any)
+                        }}
+                        className={`layout-card`}
+                        type="button"
+                      >
+                          <img src={previewSrc} alt={`${layoutOption.name} layout`} />
+                        <span className="layout-name">{layoutOption.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className="section-block sidebar-products-container">
+                <div className="section-header-row">
+                  <span>Products</span>
+                  <Plus size={16} className="muted-icon" />
+                </div>
+                <div className="product-tabs">
+                  <button
+                    type="button"
+                    className={`tab-chip ${activeProductTab === 'all' ? 'active' : ''}`}
+                    onClick={() => setActiveProductTab('all')}
+                  >
+                    All Products
+                  </button>
+                  <button
+                    type="button"
+                    className={`tab-chip ${activeProductTab === 'featured' ? 'active' : ''}`}
+                    onClick={() => setActiveProductTab('featured')}
+                  >
+                    Featured Products
+                  </button>
+                </div>
+                <div className="search-row">
+                  <Search size={16} className="muted-icon" />
+                  <input
+                    type="search"
+                    id="product"
+                    placeholder="Search products..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+                {productsLoading && <p className="muted-label">Loading products...</p>}
+                {productsError && <p className="muted-label">Error loading products</p>}
+
+                {!productsLoading && productsData && (
+                  <div className="product-list">
+                    {(() => {
+                      const list: Product[] = (productsData?.getProductListStoreFront?.data ?? []) as Product[];
+
+                      const visibleProducts =
+                        activeProductTab === 'all'
+                          ? list.filter((p) => !p.isFeatureProductInStoreFront)
+                          : list.filter((p) => p.isFeatureProductInStoreFront);
+
+                      if (visibleProducts.length === 0) {
+                        return <p className="muted-label">No products found.</p>;
+                      }
+
+                      return visibleProducts.map((product) => {
+                        const isSelected = selectedProducts.includes(product.id);
+                        return (
+                          <div
+                            key={product.id}
+                            className={`product-row ${isSelected ? 'selected' : ''}`}
+                          >
+                            <img
+                              src={product.image ?? ''}
+                              alt={product.name ?? 'Product'}
+                              className="product-thumb"
+                            />
+
+                            <div className="product-copy">
+                              <div className="product-name">{product.name ?? product.productName}</div>
+                              <div className="product-price">${product.unitPrice}</div>
+                            </div>
+                            <button
+                              type="button"
+                              className={`product-select ${isSelected ? 'active' : ''}`}
+                              onClick={() => onProductCheckChange(product.id, !isSelected)}
+                              aria-pressed={isSelected}
+                              aria-label={isSelected ? 'Remove from selection' : 'Select product'}
+                            >
+                              {isSelected ? <Check size={16} strokeWidth={3} /> : null}
+                            </button>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+                )}
+                {/* {activeProductTab === 'featured' && unselectedFeaturedProductIds.length > 0 && (
+                  <div className="action-row compact">
+                    <Button onClick={handleBulkUnpublish} className="primary-button w-full">
+                      <Save className="h-4 w-4 mr-2" />
+                      Publish
+                    </Button>
+                  </div>
+                )} */}
+              </section>
             </div>
-          )}
+
+            <div className="action-row general-actions" >
+              <button type="button" className="ghost-button" onClick={() => router.push('/app/profile')}>
+                Cancel
+              </button>
+              <Button onClick={handleSave} className="primary-button">
+                Save
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Panel - Live Preview */}
+          <div className="w-full" style={{overflowY:"auto", height:"100vh", overflowX:"hidden"}}>
+            <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0"
+              style={{position:"sticky", top:"0", zIndex:"99"}}
+            >
+              <div className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white" style={{display:"flex", alignItems:"center", gap:"5px"}}><Pencil size={20}/><h2>{sellerData?.businessName}</h2></div>
+
+                <div
+                  style={{display:"flex", alignItems:"center", gap:"15px",border:"none"}}
+                >
+                <Eye size={25} onClick={() => {
+                  window.location.href=`/seller-storefront/${sellerData?.businessName}`
+                }}/>
+              
+                  <button
+                    style={{backgroundColor:"#183B59", padding:"10px 20px", borderRadius:"5px", color:"white"}}
+                    onClick={handleToggleStorefront}
+                  >{storefrontEnabled ? "Unpublish":"Publish"}</button>
+                </div>
+            </div>
+
+            <div className={`gridWrap ${layout}`}>
+              
+                <>
+                  {layout === 'layout-3' && (
+                    <section className="hero-banner">
+                      <img
+                        src={HeroBannerImage.src}
+                        alt="Hero banner"
+                        className="hero-banner-image"
+                      />
+                    </section>
+                  )}
+                  <section style={{ width:"100%", height:"auto", overflow:"hidden"}} className="bInfo business-card">
+                    {/* Header */}
+                    <div className="business-card-header">
+                      <h3>Business Information</h3>
+                    </div>
+
+                    {/* Top section */}
+                    <div className="business-top">
+                      <div className="business-top-row">
+                        {/* Avatar */}
+                        <div className="business-avatar">
+                          {sellerData?.avatar ? (
+                            <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)}/>
+                          ):(kycData?.businessInfo?.registeredBusinessName  || sellerData?.businessName|| "NA").charAt(0)}
+                        </div>
+
+                        {/* Name + address */}
+                        <div>
+                          <div className="business-name">
+                            {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName|| "NA"}
+                            <span className="business-verified"><MdVerifiedUser/></span>
+                          </div>
+
+                          <div className="business-address">
+                            {kycData?.businessInfo?.businessAddress || sellerData?.address || "NA"}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="business-divider" />
+                    </div>
+
+                    {/* Details grid */}
+                    <div className="business-details">
+                      <div className="business-field">
+                        <span className="business-label">Registered Business Name</span>
+                        <span className="business-value">
+                          {kycData?.businessInfo?.registeredBusinessName || "NA"}
+                        </span>
+                      </div>
+
+                      <div className="business-field">
+                        <span className="business-label">Business Email ID</span>
+                        <span className="business-value">
+                          {kycData?.businessInfo?.businessEmailId || "NA"}
+                        </span>
+                      </div>
+
+                      <div className="business-field">
+                        <span className="business-label">USDA (FSA) Farm Number</span>
+                        <span className="business-value">
+                          {kycData?.businessInfo?.usdaNumber || "NA"}
+                        </span>
+                      </div>
+
+                      <div className="business-field">
+                        <span className="business-label">Business Phone Number</span>
+                        <span className="business-value">
+                          {kycData?.businessInfo?.businessPhoneNumber || "NA"}
+                        </span>
+                      </div>
+
+                      <div className="business-field">
+                        <span className="business-label">Business Registration Number</span>
+                        <span className="business-value">
+                          {kycData?.businessInfo?.businessRegistrationNumber || "NA"}
+                        </span>
+                      </div>
+
+                      <div className="business-field">
+                        <span className="business-label">Company Website</span>
+                        <span className="business-value">
+                          {kycData?.businessInfo?.companyWebsite || "NA"}
+                        </span>
+                      </div>
+
+                      <div className="business-field">
+                        <span className="business-label">Type of Business</span>
+                        <span className="business-value">
+                          {kycData?.businessInfo?.typeOfBusiness || "NA"}
+                        </span>
+                      </div>
+
+                      <div className="business-field">
+                        <span className="business-label">About Company</span>
+                        <span className="business-value">
+                          {kycData?.businessInfo?.aboutCompany || "NA"}
+                        </span>
+                      </div>
+
+                      <div className="business-field">
+                        <span className="business-label">Type of Industry</span>
+                        <span className="business-value">
+                          {kycData?.businessInfo?.typeOfIndustry || "NA"}
+                        </span>
+                      </div>
+                    </div>
+                  </section>
+
+                  {layout === 'layout-4' ? (
+                    <div className="bDocStack">
+                      <section className="bDoc storefront-card">
+                        <div className="section-title-row">
+                          <div> 
+                            <h3>Business Documents</h3>
+                          </div>
+                        </div>
+                        {hasDocumentTiles ? (
+                          <div className="doc-list">
+                            {documentTiles.map((tile, idx) =>
+                              tile.files
+                                .filter((file: any) => Boolean(file?.url))
+                                .map((file: any, fileIdx: number) => {
+                                  const key = `${tile.title}-${idx}-${fileIdx}`;
+                                  const label = file?.name || file?.desc || tile.title;
+                                  return (
+                                    <div key={key} className="doc-list-row">
+                                      <div className="doc-list-icon">
+                                        <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
+                                      </div>
+                                  <div className="doc-preview-title"><p>{label}</p>
+                                      <a
+                                        href={DownloadVector.src}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="doc-download-icon-only"
+                                        download={label}
+                                      >
+                                        <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
+                                      </a>
+                                      </div>
+                                    </div>
+                                  );
+                                })
+                            )}
+                          </div>
+                        ) : (
+                          <p className="empty-state">Upload certificates and awards to preview them here.</p>
+                        )}
+                      </section>
+
+                      <section className="aboutUs storefront-card">
+                        <div className="section-title-row">
+                          <div>
+                            <h3>About Us</h3>
+                          </div>
+                      
+                        </div>
+                        {aboutText ? (
+                          <p className="about-copy">{aboutText}</p>
+                        ) : (
+                          <p className="empty-state">Add your About Us content to see it here.</p>
+                        )}
+                        {aboutMedia && (
+                          <div className="about-media">
+                            {aboutMedia.type === 'video' ? (
+                              <video src={aboutMedia.url} controls />
+                            ) : (
+                              <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
+                            )}
+                          </div>
+                        )}
+                      </section>
+                    </div>
+                  ) : (
+                    <section className="bDoc storefront-card">
+                      <div className="section-title-row">
+                        <div> 
+                          <h3>Business Documents</h3>
+                        </div>
+                      </div>
+                      {hasDocumentTiles ? (
+                        layout === 'layout-2' ? (
+                          <div className="doc-preview-grid">
+                            {documentTiles.flatMap((tile, idx) =>
+                              tile.files
+                                .filter((file: any) => Boolean(file?.url))
+                                .map((file: any, fileIdx: number) => {
+                                  const isVideo = (file?.type || '').includes('video');
+                                  const key = `${tile.title}-${idx}-${fileIdx}`;
+                                  const label = file?.name || file?.desc || tile.title;
+                                  return (
+                                    <div key={key} className="doc-preview-card doc-preview-card-minimal">
+                                      <a
+                                        href={file?.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="doc-preview-thumb"
+                                      >
+                                        {isVideo ? (
+                                          <video src={file?.url} controls />
+                                        ) : (
+                                          <img src={file?.url} alt={label} />
+                                        )}
+                                      </a>
+                                      <div className="doc-preview-title"><p>{label}</p>
+                                      <a
+                                        href={DownloadVector.src}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="doc-download-icon-only"
+                                        download={label}
+                                      >
+                                        <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
+                                      </a>
+                                      </div>
+                                    </div>
+                                  );
+                                })
+                            )}
+                          </div>
+                        ) : (
+                          <div className="doc-list">
+                            {documentTiles.map((tile, idx) =>
+                              tile.files
+                                .filter((file: any) => Boolean(file?.url))
+                                .map((file: any, fileIdx: number) => {
+                                  const key = `${tile.title}-${idx}-${fileIdx}`;
+                                  const label = file?.name || file?.desc || tile.title;
+                                  return (
+                                    <div key={key} className="doc-list-row">
+                                      <div className="doc-list-icon">
+                                        <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
+                                      </div>
+                                  <div className="doc-preview-title"><p>{label}</p>
+                                      <a
+                                        href={DownloadVector.src}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="doc-download-icon-only"
+                                        download={label}
+                                      >
+                                        <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
+                                      </a>
+                                      </div>
+                                    </div>
+                                  );
+                                })
+                            )}
+                          </div>
+                        )
+                      ) : (
+                        <p className="empty-state">Upload certificates and awards to preview them here.</p>
+                      )}
+                    </section>
+                  )}
+
+                  <section className="products storefront-card">
+                    <div className="section-title-row">
+                      <div>
+                        <h3>Products</h3>
+                      </div>
+                    </div>
+                    {productCount > 0 ? (
+                      <div className={`product-grid-preview ${layout === 'layout-3' ? 'product-grid-hero' : ''}`}>
+                        {mergedPreviewProducts.map((product) => {
+                          const name = product.name || product.productName || 'Product';
+                          const image = product.image;
+                          const ratingValue =
+                            product.averageRating === 0 || product.averageRating
+                              ? Number(product.averageRating).toFixed(1)
+                              : null;
+                          const priceUnitLabel = product.unitType ? `Per ${product.unitType}` : null;
+                          const minOrder =
+                            product.stock !== undefined && product.stock !== null
+                              ? `Min order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''}`
+                              : null;
+                          return (
+                            <div key={product.id} className="product-card-preview">
+                              <div className="product-image-wrap">
+                                {image ? (
+                                  <img src={image} alt={name} className="product-image" />
+                                ) : (
+                                  <div className="product-placeholder">{name.charAt(0)}</div>
+                                )}
+                                {ratingValue && (
+                                  <span className="product-rating-pill">
+                                    <i className="fa fa-star" aria-hidden="true" /> {ratingValue}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="product-body">
+                                <p className="product-title">{name}</p>
+                                {product.unitType && (
+                                  <p className="product-subtitle">{product.unitType}</p>
+                                )}
+                                <div className="product-price-row">
+                                  {formatPrice(product.unitPrice) && (
+                                    <span className="product-price-main">{formatPrice(product.unitPrice)}</span>
+                                  )}
+                                  {priceUnitLabel && (
+                                    <span className="product-price-unit">{priceUnitLabel}</span>
+                                  )}
+                                </div>
+                                {minOrder && <p className="product-meta">{minOrder}</p>}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="empty-state">Select products from the left panel to preview them here.</p>
+                    )}
+                  </section>
+
+                  {layout !== 'layout-4' && (
+                    <section className="aboutUs storefront-card">
+                      <div className="section-title-row">
+                        <div>
+                          <h3>About Us</h3>
+                        </div>
+                      </div>
+                      {aboutText ? (
+                        <p className="about-copy">{aboutText}</p>
+                      ) : (
+                        <p className="empty-state">Add your About Us content to see it here.</p>
+                      )}
+                      {aboutMedia && (
+                        <div className="about-media">
+                          {aboutMedia.type === 'video' ? (
+                            <video src={aboutMedia.url} controls />
+                          ) : (
+                            <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
+                          )}
+                        </div>
+                      )}
+                    </section>
+                  )}
+
+                  <section className="farmDetails">
+                    <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={layout === 'layout-2'} />
+                  </section>
+
+                </>       
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-900" style={{width:"100vw",height:"100vh"}}>
+          <div className="text-center p-8">
+            <div className="text-6xl mb-4">🚫</div>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+              Storefront Disabled
+            </h2>
+            <p className="text-gray-600 dark:text-gray-300">
+              This storefront is currently Unpublished and not accessible to visitors.
+            </p>
+             <button
+                    style={{backgroundColor:"white", padding:"10px 20px", borderRadius:"5px", color:"black",border:"1px solid lightgray",marginRight:"12px",marginTop:"5px"}}
+                    onClick={()=>{
+                      window.location.href="/app/profile"
+                    }}
+                  >Back to Profile
+            </button>
+            <button
+                    style={{backgroundColor:"#183B59", padding:"10px 20px", borderRadius:"5px", color:"white"}}
+                    onClick={handleToggleStorefront}
+                  >{storefrontEnabled ? "Unpublish":"Publish"}
+            </button>
+            
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

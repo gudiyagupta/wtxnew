@@ -17,6 +17,7 @@ import styles from './page.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { TopStatusSection } from 'apps/buyer/components/new-rfq/common/top-status-section';
 import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
+import { getMatchBreakdownTooltip } from 'apps/buyer/utils/functions';
 
 type StatusValue = 'all' | 'active' | 'pending' | 'closed';
 type SortKey = 'Sort By' | 'asc' | 'desc';
@@ -32,7 +33,6 @@ const mapQuoteToCardData = (
   rfqDetails?: any
 ): QuoteCardData => {
   const isTransxRFQ = sourcing === 'TransxRFQ';
-
   // Calculate AI match score from totalScore
   const aiMatch = quote?.totalScore ? Math.round(quote.totalScore) : 0;
 
@@ -99,7 +99,6 @@ const mapQuoteToCardData = (
       ? rfqDetails.transportedBy
       : undefined;
   const transxName = isTransxRFQ ? quote?.transxName : undefined;
-
   return {
     id: quote?.id || '',
     productName: quote?.productName || 'N/A',
@@ -107,6 +106,7 @@ const mapQuoteToCardData = (
     productId: quote?.productId || '',
     sellerName: quote?.sellerName || 'N/A',
     sellerImage: quote?.sellerImage?.image || '',
+    tooltipText :getMatchBreakdownTooltip(quote),
     isVerified: quote?.sellerVerified || true,
     rating: rating,
     isSelectedForPayment: quote?.isSelectedForPayment || false,
