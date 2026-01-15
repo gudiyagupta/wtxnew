@@ -253,7 +253,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
               {moment(quotationDate).format('DD MMM YYYY h:mm A')}
             </span>
             <h3 className={styles.orderTitle}>
-              {orderPrefix}{order.id} - {order.title || 'N/A'}
+              {orderPrefix} {order.id} - {order.title || 'N/A'}
             </h3>
             <span className={styles.forLabel}>
               For {vendorInfo.displayType}

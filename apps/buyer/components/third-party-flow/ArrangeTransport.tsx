@@ -646,7 +646,7 @@ const ArrangeTransport: React.FC = () => {
               <DatePickerField
                 selected={pickupDate}
                 onChange={setPickupDate}
-                placeholder="Select pickup date"
+                placeholder="DD/MM/YY"
               />
             </div>
             <div className={styles.timeRangeContainer}>

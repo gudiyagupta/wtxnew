@@ -205,7 +205,7 @@ export const RfqCard: React.FC<RfqCardProps> = ({
             <p className={styles.rfqTimeAgo}>{relativeTime}</p>
           )}
           <h2 className={styles.rfqTitle}>
-            {rfq?.id ? `RFQ${rfq?.id} - ` : ''}{rfq.title}
+            {rfq?.id ? `RFQ ${rfq?.id} - ` : ''}{rfq.title}
           </h2>
           <p className={styles.rfqSubtitle}>
             Posted by {rfq.buyer}
