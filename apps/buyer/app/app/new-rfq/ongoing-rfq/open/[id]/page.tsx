@@ -321,7 +321,7 @@ export default function QuoteDetailPage({
       // Cleanup listeners on unmount or socket change
       return cleanup;
     }
-  }, [socket, PayxOpen, QuoteDetail, Rfq_Quote_Detail, sourcing, quoteId, rfqId, PayxExtraBody]);
+  }, [socket, PayxOpen, sourcing, quoteId, rfqId]);
 
   const makeDirectTransferApiCall = async ({
     transactionId,
