@@ -83,6 +83,10 @@ export const GET_SELLER_DASHBOARD = gql`
         updatedAt
         total
         orderStatus
+        rfqId
+        buyerCountry
+        rfqType
+        description
       }
       totalEarnings
       stockAlerts {

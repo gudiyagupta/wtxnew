@@ -147,17 +147,46 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
           <form onSubmit={handleSubmit} className={layoutStyles.form}>
             <div className={`modal-body ${layoutStyles.scrollArea}`}>
               {/* Business Registration Number - Required */}
-              <Field
-                component={CustomInput}
-                label="Registered Business Number"
-                name="businessRegistrationNumber"
-                placeHolder="Registered Business Number"
-                className="form-control"
-                type="string"
-                icon={<PiHashBold size={16} />}
-                showInputBelow
-                showLabel={false}
-              />
+              <div className={stepTwoStyles.fieldWithTooltip}>
+                <Field
+                  component={CustomInput}
+                  label="Registered Business Number"
+                  name="businessRegistrationNumber"
+                  placeHolder="Registered Business Number"
+                  className="form-control"
+                  type="string"
+                  icon={<PiHashBold size={16} />}
+                  showInputBelow
+                  showLabel={false}
+                />
+                <div className={stepTwoStyles.tooltipWrapper}>
+                  <button
+                    type="button"
+                    aria-label="Business registration number guidance"
+                    aria-describedby="brn-tooltip"
+                    className={stepTwoStyles.tooltipIcon}
+                  >
+                    ?
+                  </button>
+                  <div className={stepTwoStyles.tooltipTip} role="tooltip" id="brn-tooltip">
+                    <p className="mb-2">
+                      Your Business Registration Number is issued by the government when your business is registered.
+                    </p>
+                    <p className="mb-2">
+                      You can usually find it on:
+                      <br />
+                      • Your Business Registration Certificate
+                      <br />
+                      • Official company incorporation documents
+                      <br />
+                      • Government business portals or emails
+                    </p>
+                    <p className="mb-0">
+                      It is often called BRN, Company Registration Number, or Incorporation Number.
+                    </p>
+                  </div>
+                </div>
+              </div>
 
               {/* Type of Business (Input field) - Required */}
               <Field

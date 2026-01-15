@@ -7,9 +7,8 @@ import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
 
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
-import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
+import {  getKycStatus } from 'apps/seller/utils/functions';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
-import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import Cookies from 'js-cookie';
 import { UPDATE_STOCK } from 'apps/seller/graphql/mutation';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
@@ -349,12 +348,13 @@ const DashboardControl = () => {
                   : SellerDetail?.country || 'Location pending';
                 const acceptedLabel = getAcceptedLabel(order?.createdAt);
                 const chips = [
-                  { label: order?.orderStatus },
-                  { label: 'Open RFQ' },
+                  { label: `${order?.rfqType} RFQ`},
                   { label: sellerLocation },
-                  {label: order?.buyerName}
+                  {label: order?.buyerName},
+                  {label: order?.orderStatus},
+                  {label: order?.buyerCountry}
                 ];
-                const heroTitle = order?.buyerName ? `Request for ${order.buyerName}` : 'Required items request';
+                const heroTitle = order?.buyerName ? `${order.buyerName}` : 'Required items request';
                 return (
                   <article className="recent-order-card" key={order?.orderNumber ?? index}>
                     <div className="recent-order-card__header">
@@ -364,28 +364,20 @@ const DashboardControl = () => {
                       </div>
                       <div className="recent-order-card__actions">
                         <button
-                          style={{
-                            border:"none",
-                            background:"transparent"
-                          }}
                           onClick={() => {
                             window.location.href = `/app/order/${order?.orderNumber}`;
                           }}
                           type="button"
                         >
-                          <img src={orderIcon.src} alt="Order Icon"  width={25} height={25}/>
+                          <img src={orderIcon.src} alt="Order Icon"  width={16.54} height={20.94}/>
                         </button>
                         <button
-                          style={{
-                            border:"none",
-                            background:"transparent"
-                          }}
                           onClick={() => {
-                            toast('Chat coming soon!');
+                             window.location.href = `/app/message`;
                           }}
                           type="button"
                         >
-                          <img src={messageIcon.src} alt="Message Icon" width={25} height={25} />
+                          <img src={messageIcon.src} alt="Message Icon" width={21.33} height={21.33} />
                         </button>
                       </div>
                     </div>

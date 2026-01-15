@@ -3,6 +3,11 @@
   width: 100%;
 }
 
+.fieldWithTooltip {
+  position: relative;
+  width: 100%;
+}
+
 .characterCount {
   margin-top: 6px;
   font-size: 12px;

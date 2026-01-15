@@ -4,7 +4,6 @@ import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { useEffect, useState } from 'react';
-import Select, { StylesConfig } from 'react-select';
 // custom
 import { ButtonSpinner } from 'apps/seller/components';
 import CloseIcon from '../../../assets/Close.png';
@@ -27,71 +26,6 @@ interface Attachment {
   type: string;
   url: string;
 }
-
-type OptionType = {
-  label: string;
-  value: string;
-};
-
-const selectStyles: StylesConfig<OptionType, false> = {
-  control: (provided, state) => ({
-    ...provided,
-    minHeight: 56,
-    borderRadius: 12,
-    borderColor: state.isFocused ? '#0f324f' : '#d8d8d8',
-    boxShadow: state.isFocused ? '0 0 0 3px rgba(15, 50, 79, 0.12)' : 'none',
-    backgroundColor: '#ffffff',
-    padding: '2px 4px',
-    ':hover': {
-      borderColor: state.isFocused ? '#0f324f' : '#b8b8b8',
-    },
-  }),
-  valueContainer: (provided) => ({
-    ...provided,
-    padding: '0 12px',
-  }),
-  placeholder: (provided) => ({
-    ...provided,
-    color: '#6f6f6f',
-    fontSize: 16,
-    fontWeight: 500,
-  }),
-  singleValue: (provided) => ({
-    ...provided,
-    color: '#2b2b2b',
-    fontSize: 16,
-    fontWeight: 600,
-  }),
-  input: (provided) => ({
-    ...provided,
-    color: '#2b2b2b',
-  }),
-  indicatorSeparator: () => ({
-    display: 'none',
-  }),
-  dropdownIndicator: (provided, state) => ({
-    ...provided,
-    color: '#8a8a8a',
-    paddingRight: 12,
-    transition: 'transform 0.2s ease',
-    transform: state.selectProps.menuIsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-  }),
-  menu: (provided) => ({
-    ...provided,
-    borderRadius: 12,
-    padding: 4,
-    boxShadow: '0px 18px 40px rgba(15, 50, 79, 0.12)',
-    zIndex: 10,
-  }),
-  option: (provided, state) => ({
-    ...provided,
-    borderRadius: 8,
-    color: '#2b2b2b',
-    backgroundColor: state.isSelected ? '#e7eef5' : state.isFocused ? '#f4f7fb' : '#fff',
-    fontWeight: 500,
-    padding: 12,
-  }),
-};
 
 const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
   const UserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : '';
@@ -238,11 +172,9 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
 
 
   const transactionOptions = transactions.map((t: any) => ({
-    label: `${t?.id} (PO: ${t?.orderNumber || 'N/A'}, Type: ${t?.paymentBy || 'N/A'})`,
+    label: `(PO: ${t?.orderNumber || 'N/A'}, Type: ${t?.paymentBy || 'N/A'})`,
     value: t?.id,
   }));
-
-  const selectMenuPortalTarget = typeof document !== 'undefined' ? document.body : null;
 
   return (
     <div className={styles.backdrop} role="dialog" aria-modal="true" id="exampleModalCenter">
@@ -301,36 +233,63 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
 
                 {values.issueType === 'Order related' && (
                   <div className={styles.fieldGroup}>
-                    <Select
-                      options={orderOptions}
-                      value={orderOptions?.find((o) => o.value === values.referenceId) || null}
-                      onChange={(selected) => setFieldValue('referenceId', selected?.value)}
-                      placeholder="Associated Order"
-                      isSearchable={false}
-                      isClearable
-                      noOptionsMessage={() => 'No orders found'}
-                      styles={selectStyles}
-                      menuPortalTarget={selectMenuPortalTarget || undefined}
-                    />
-                    {touched.referenceId && errors.referenceId && (
-                      <div className={styles.error}>{errors.referenceId}</div>
+                    {orderOptions.length > 0 && (
+                      <>
+                        <select
+                          name="referenceId"
+                          value={values.referenceId || ''}
+                          onChange={(e) => setFieldValue('referenceId', e.target.value)}
+                          className={`${styles.input} ${styles.select}`}
+                        >
+                          <option value="" disabled hidden>
+                            Associated Order
+                          </option>
+                          {orderOptions?.length > 0 ? (
+                            orderOptions.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))
+                          ) : (
+                            <option disabled>No orders found</option>
+                          )}
+                        </select>
+                        {touched.referenceId && errors.referenceId && (
+                          <div className={styles.error}>{errors.referenceId}</div>
+                        )}
+                      </>
                     )}
                   </div>
                 )}
 
                 {values.issueType === 'Payment related' && (
                   <div className={styles.fieldGroup}>
-                    <Select
-                      options={transactionOptions}
-                      value={transactionOptions?.find((t) => t.value === values.referenceId) || null}
-                      onChange={(selected) => setFieldValue('referenceId', selected?.value)}
-                      placeholder="Select Transaction"
-                      isSearchable={false}
-                      isClearable
-                      noOptionsMessage={() => 'No transactions found'}
-                      styles={selectStyles}
-                      menuPortalTarget={selectMenuPortalTarget || undefined}
-                    />
+                    <select
+                      name="referenceId"
+                      value={values.referenceId || ''}
+                      onChange={(e) => setFieldValue('referenceId', e.target.value)}
+                      required
+                      className={`${styles.input} ${styles.select}`}
+                    >
+                      <option value="" disabled hidden>
+                        Select Transaction
+                      </option>
+                      {transactionOptions?.length > 0 ? (
+                        transactionOptions.map((opt) => (
+                          <option
+                            key={opt.value}
+                            value={opt.value}
+                            style={{ color: 'black', padding: '3px', textOverflow: 'ellipsis' }}
+                            title={opt.value}
+                          >
+                            {opt.label}
+                          </option>
+                        ))
+                      ) : (
+                        <option disabled>No transactions found</option>
+                      )}
+                    </select>
+
                     {touched.referenceId && errors.referenceId && (
                       <div className={styles.error}>{errors.referenceId}</div>
                     )}
