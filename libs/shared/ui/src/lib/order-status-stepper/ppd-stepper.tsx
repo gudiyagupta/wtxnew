@@ -112,6 +112,13 @@ export function PpdStepper({
     left: '7px',
     width: 'calc(100% - 14px)',
   });
+  const [stageLabelPositions, setStageLabelPositions] = useState<{
+    communicationLeft: string;
+    deliveryLeft: string;
+  }>({
+    communicationLeft: '0px',
+    deliveryLeft: '0px',
+  });
 
   // Map timeline keys to step names, then find index in steps array
   const getStepIndexFromTimeline = useMemo((): number => {
@@ -250,6 +257,37 @@ export function PpdStepper({
         left: `${firstMarkerCenter}px`,
         width: `${lineWidth}px`,
       });
+
+      // Calculate stage label positions
+      // Communication stage ends at communicationStageCount - 1
+      // Delivery stage starts at communicationStageCount
+      const communicationEndIndex = Math.min(communicationStageCount - 1, stepElements.length - 1);
+      const deliveryStartIndex = Math.min(communicationStageCount, stepElements.length - 1);
+      
+      const communicationEndStep = stepElements[communicationEndIndex] as HTMLElement;
+      const deliveryStartStep = stepElements[deliveryStartIndex] as HTMLElement;
+      
+      const communicationEndMarker = communicationEndStep?.querySelector(
+        '[data-marker="true"]'
+      ) as HTMLElement;
+      const deliveryStartMarker = deliveryStartStep?.querySelector(
+        '[data-marker="true"]'
+      ) as HTMLElement;
+
+      if (communicationEndMarker && deliveryStartMarker) {
+        const communicationEndMarkerRect = communicationEndMarker.getBoundingClientRect();
+        const deliveryStartMarkerRect = deliveryStartMarker.getBoundingClientRect();
+        
+        const communicationEndCenter =
+          communicationEndMarkerRect.left + communicationEndMarkerRect.width / 2 - containerRect.left;
+        const deliveryStartCenter =
+          deliveryStartMarkerRect.left + deliveryStartMarkerRect.width / 2 - containerRect.left;
+        
+        setStageLabelPositions({
+          communicationLeft: `${firstMarkerCenter}px`,
+          deliveryLeft: `${deliveryStartCenter}px`,
+        });
+      }
     };
 
     // Small delay to ensure DOM is fully rendered
@@ -272,7 +310,7 @@ export function PpdStepper({
         resizeObserver.unobserve(stepperContainerRef.current);
       }
     };
-  }, [currentStatus, steps]);
+  }, [currentStatus, steps, communicationStageCount]);
 
   // Use timeline data if available to determine completed steps
   const isStepCompleted = (index: number): boolean => {
@@ -390,68 +428,66 @@ export function PpdStepper({
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
-      <div className={styles.stageLabelsContainer}>
-        <div
-          className={styles.stageLabelWrapper}
-          style={{ flex: communicationStageCount }}
-        >
-          <div className={styles.stageLabel}>Communication Stage</div>
-        </div>
-        <div
-          className={styles.stageLabelWrapper}
-          style={{ flex: steps.length - communicationStageCount }}
-        >
-          <div className={styles.stageLabel}>Delivery Stage</div>
-        </div>
+    <div className={styles.stageLabelsContainer}>
+      <div
+        className={`${styles.stageLabelWrapper} ${styles.stageLabelCommunication}`}
+        style={{ left: stageLabelPositions.communicationLeft }}
+      >
+        <div className={styles.stageLabel}>Communication Stage</div>
       </div>
-      <div ref={stepperContainerRef} className={styles.stepperContainer}>
-        <div ref={stepperStepsRef} className={styles.stepperSteps}>
-          {steps.map((step, index) => {
-            const completed = isStepCompleted(index);
-            const active = isStepActive(index);
-            // Special handling: steps beyond "Ready for Pickup" show as inactive even when active
-            // Progress line stops at "Ready for Pickup"
-            const shouldShowAsActive =
-              completed ||
-              (active &&
-                (readyForPickupIndex < 0 || index <= readyForPickupIndex));
-
-            return (
-              <div key={`${step}-${index}`} className={styles.stepperStep}>
-                <div
-                  data-marker="true"
-                  className={`${styles.stepMarker} ${
-                    shouldShowAsActive
-                      ? styles.stepMarkerActive
-                      : styles.stepMarkerInactive
-                  }`}
-                ></div>
-                <span
-                  className={`${styles.stepLabel} ${
-                    shouldShowAsActive
-                      ? styles.stepLabelActive
-                      : styles.stepLabelInactive
-                  }`}
-                >
-                  {step}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        {/* Base line and progress fill overlay */}
-        <div className={styles.stepperLine} style={lineStyle}>
-          <div
-            className={styles.stepperLineFill}
-            style={{
-              width: calculateProgressWidth(),
-            }}
-          >
-            {showCutoffLine && <div className={styles.cutoffLine}></div>}
-          </div>
+      <div
+        className={`${styles.stageLabelWrapper} ${styles.stageLabelDelivery}`}
+        style={{ left: stageLabelPositions.deliveryLeft }}
+      >
+        <div className={styles.stageLabel}>Delivery Stage</div>
+      </div>
+    </div>
+    <div ref={stepperContainerRef} className={styles.stepperContainer}>
+      <div ref={stepperStepsRef} className={styles.stepperSteps}>
+        {steps.map((step: string, index: number) => {
+          const completed = isStepCompleted(index);
+          const active = isStepActive(index);
+          // Special handling: "In Transport" (index 6) and later steps show as inactive even when active
+          // Progress line stops at "Ready for Pickup" (index 5)
+          const shouldShowAsActive = completed || (active && index <= 5);
+          
+          return (
+            <div key={step} className={styles.stepperStep}>
+              <div 
+                data-marker="true"
+                className={`${styles.stepMarker} ${
+                  shouldShowAsActive ? styles.stepMarkerActive : styles.stepMarkerInactive
+                }`}
+              ></div>
+              <span 
+                className={`${styles.stepLabel} ${
+                  shouldShowAsActive ? styles.stepLabelActive : styles.stepLabelInactive
+                }`}
+              >
+                {step}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {/* Base line and progress fill overlay */}
+      <div 
+        className={styles.stepperLine}
+        style={lineStyle}
+      >
+        <div 
+          className={styles.stepperLineFill}
+          style={{ 
+            width: calculateProgressWidth()
+          }}
+        >
+          {showCutoffLine && (
+            <div className={styles.cutoffLine}></div>
+          )}
         </div>
       </div>
     </div>
+  </div>
   );
 }
 

@@ -201,7 +201,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
             <p className={styles.rfqTimeAgo}>{dateTime}</p>
           )}
           <h2 className={styles.rfqTitle}>
-            {prefix}{rfqId} - {rfq.title}
+            {prefix} {rfqId} - {rfq.title}
           </h2>
           <p className={styles.rfqSubtitle}>
             Posted by {rfq.buyer}

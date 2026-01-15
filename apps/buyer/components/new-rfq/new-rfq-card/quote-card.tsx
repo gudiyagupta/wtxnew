@@ -183,7 +183,7 @@ export const QuoteCard = ({
         <div className={styles.topLeft}>
           {/* Quotation ID */}
           {showQuotationId && (
-            <span className={styles.quotationId}>QTI{quoteId?quoteId:quote.id}</span>
+            <span className={styles.quotationId}>QTI {quoteId?quoteId:quote.id}</span>
           )}
 
           {/* AI Match */}
@@ -420,7 +420,7 @@ export const QuoteCard = ({
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>{
 isTransxRFQ ? 'Qty for quote' : 'Qty for Boxes'}
-                Quantity for quote</span>
+                </span>
                 <span className={styles.detailValue}>
                   {quote.quantity || 'N/A'} {quote.unit || ''}
                 </span>
