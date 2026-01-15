@@ -70,7 +70,7 @@ const TrackerInformation = ({ trackerData }: TrackerInformationProps) => {
             <tr>
               <th>Box</th>
               <th>Tracker Info</th>
-              <th>Temperate Date</th>
+              <th>Temperate Data</th>
               <th>Last Update</th>
               <th></th>
             </tr>
