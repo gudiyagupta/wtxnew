@@ -75,7 +75,6 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
   border-radius: 24px;
-  padding: 1.5rem;
   background: #fff;
 }
 
@@ -183,8 +182,21 @@
 }
 
 .recent-order-card__actions {
-  display: flex;
-  gap: 0.65rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 102px;
+  gap: 1px;
+  border:1px solid lightgray;
+  border-radius: 10px;
+  background-color: lightgray;
+  overflow: hidden;
+
+}
+.recent-order-card__actions  button{
+  background-color: white;
+  width: 100%;
+  padding: 10px;
+  border: none;
 }
 
 .recent-order-card__separator {
@@ -317,6 +329,9 @@
 .stock-overview__table .table {
   margin-bottom: 0;
   border-radius: 16px;
+}
+.stock-overview__table div table tbody tr{
+  background-color:  white !important;
 }
 
 @media (max-width: 992px) {

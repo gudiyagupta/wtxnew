@@ -176,6 +176,11 @@
   font-weight: 600;
 }
 
+.currentStep {
+  font-weight: 700;
+  color: #000000;
+}
+
 .progressLabel {
   color: #111322;
   font-weight: 600;

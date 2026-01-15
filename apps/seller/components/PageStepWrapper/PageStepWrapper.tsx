@@ -52,7 +52,7 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
           </div>
           <div className={styles.metaRow}>
             <span className={styles.stepLabel}>
-              Step {currentStep} of {totalSteps}
+              Step <span className={styles.currentStep}>{currentStep}</span> of {totalSteps}
             </span>
             <span className={styles.progressLabel}>{percentage}% Complete</span>
           </div>
