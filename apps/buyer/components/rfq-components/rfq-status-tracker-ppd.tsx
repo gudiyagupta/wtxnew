@@ -257,10 +257,10 @@ export default function RFQStatusTrackerPpd({
                           'Failed to update order status'
                       );
                     } else {
-                      toast.success(
-                        data?.updateOrder?.message ||
-                          'Order status updated to Processing'
-                      );
+                      // toast.success(
+                      //   data?.updateOrder?.message ||
+                      //     'Order status updated to Processing'
+                      // );
                       // Refetch order status to update the tracker
                       await refetchOrderStatus();
                     }
@@ -380,10 +380,10 @@ export default function RFQStatusTrackerPpd({
                               'Failed to update order status'
                           );
                         } else {
-                          toast.success(
-                            data?.updateOrder?.message ||
-                              'Order status updated to Processing'
-                          );
+                          // toast.success(
+                          //   data?.updateOrder?.message ||
+                          //     'Order status updated to Processing'
+                          // );
                           refetchOrderDetails?.();
                           // Refetch order status to update the tracker
                           await refetchOrderStatus();

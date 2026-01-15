@@ -602,7 +602,12 @@ const ArrangeTransport: React.FC = () => {
   );
 
   const handleBack = useCallback(() => router.back(), [router]);
-
+useEffect(() => {
+  const pickupDate = localStorage.getItem('pickupDate');
+  if (pickupDate) {
+    setPickupDate(new Date(pickupDate));
+  }
+}, []);
   if (loadingOrder) {
     return (
       <div className={styles.container}>

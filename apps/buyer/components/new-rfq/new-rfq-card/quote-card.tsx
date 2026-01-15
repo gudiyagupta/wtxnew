@@ -247,7 +247,7 @@ export const QuoteCard = ({
         {/* Right: Action Buttons */}
         {hasAnyTopButtons && (
           <div className={styles.topRight}>
-            {(showAllTopButtons || showViewProductButton) && (
+            {(sourcing === 'SellerRFQ') && (
               <button
                 className={styles.actionButton}
                 onClick={(e) => {
@@ -262,7 +262,7 @@ export const QuoteCard = ({
                   }
                 }}
               >
-                {viewProductLabel}
+                View Product
               </button>
             )}
 

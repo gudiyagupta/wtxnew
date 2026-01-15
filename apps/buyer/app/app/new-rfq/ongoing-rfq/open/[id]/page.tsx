@@ -1236,7 +1236,7 @@ export default function QuoteDetailPage({
         <MovingCard
           PoIDData={PoIDData}
           showNFTCard={showNFTCard}
-          OngoingInviteDetail={Rfq_Quote_Detail}
+          OngoingInviteDetail={QuoteDetail}
           isCardMove={isCardMove}
           countdown={countdown}
           showRedirectButton={showRedirectButton}

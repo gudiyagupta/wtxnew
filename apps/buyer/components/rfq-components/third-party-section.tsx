@@ -7,6 +7,7 @@ import moment from 'moment';
 import IoTWarningModal from '../third-party-flow/IoTWarningModal';
 
 export const ThirdPartySection = ({
+  pickupDate,
   readyItems,
   rfqs,
   getVendorName,
@@ -24,6 +25,7 @@ export const ThirdPartySection = ({
 
   const handleThirdPartyClick = () => {
     setShowIoTModal(true);
+    localStorage.setItem('pickupDate', pickupDate);
   };
 
   const handleProceed = () => {
@@ -46,10 +48,11 @@ export const ThirdPartySection = ({
       {/* Search and Action Buttons */}
       <div
         className={`${styles.transportControls} ${
-          rfqs?.length === 0 ? styles.transportControlsRight : ''
+          rfqs?.length === 0 && !searchTerm ? styles.transportControlsRight : ''
         }`}
       >
-        {rfqs?.length > 0 && (
+        {/* Show search bar if there are RFQs OR if user has searched (to keep it visible during search) */}
+        {(rfqs?.length > 0 || searchTerm) && (
           <div className={styles.searchWrapper}>
             <Search size={20} className={styles.searchIcon} />
             <input
@@ -87,9 +90,9 @@ export const ThirdPartySection = ({
       </div>
 
       {/* Table */}
-      {
-        rfqs?.length > 0 && (
-          <div className={styles.transportTable}>
+      {(rfqs?.length > 0 || searchTerm) && (
+        <div className={styles.transportTable}>
+          {rfqs?.length > 0 ? (
             <table className={styles.table}>
               <thead>
                 <tr>
@@ -164,9 +167,13 @@ export const ThirdPartySection = ({
                 })}
               </tbody>
             </table>
-          </div>
-        )
-      }
+          ) : (
+            <div style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
+              No results found for "{searchTerm}"
+            </div>
+          )}
+        </div>
+      )}
 
       {/* IoT Warning Modal */}
       {showIoTModal && (
