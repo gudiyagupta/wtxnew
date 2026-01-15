@@ -145,7 +145,7 @@ const formatCurrency = (amount: number, currency: string = 'USD') => {
 };
 
 const getProductName = (order: NewActiveOrderCardProps['order']) => {
-  return order?.productName || order?.item?.name || order?.title || 'N/A';
+  return order?.title || order?.productName || order?.item?.name || 'N/A';
 };
 
 const getVendorInfo = (order: NewActiveOrderCardProps['order']) => {

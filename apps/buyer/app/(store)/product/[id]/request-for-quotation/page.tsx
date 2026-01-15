@@ -71,7 +71,7 @@ const RequestForQuotation = (props: any) => {
     details: '',
     date: '',
     specification: '',
-    integrity_tracker: 'Yes',
+    integrity_tracker: '',
     attachments: files,
   };
 
@@ -151,6 +151,7 @@ const RequestForQuotation = (props: any) => {
     );
   }, [totalPrice]);
   const getPickupDateFromDays = (pickupDaysValue: any) => {
+    if (!pickupDaysValue || pickupDaysValue === '') return null;
     const days = Number(pickupDaysValue);
     if (!Number.isFinite(days) || days < 0) return null;
     const baseDate = new Date();
@@ -226,7 +227,8 @@ const RequestForQuotation = (props: any) => {
         toast.error(data?.createInvitedRFQ?.message);
       } else {
         toast.success('Request for quotation raised successfully');
-        router.push(`/product/${id}`);
+        window.location.href = `/app/new-rfq`;
+        
       }
       setLoading(false);
     } catch (err: any) {
@@ -560,6 +562,7 @@ const RequestForQuotation = (props: any) => {
                               setOpenTracker(val === 'No');
                             }}
                           >
+                            <option value="">Select</option>
                             <option value="Yes">Yes</option>
                             <option value="No">No</option>
                           </select>

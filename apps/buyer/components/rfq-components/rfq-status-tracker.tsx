@@ -291,6 +291,7 @@ export default function RFQStatusTracker({
     rfqs={rfqs}
     getVendorName={getVendorName}
     getBoxCount={getBoxCount}
+    pickupDate={orderData?.pickupDate}
     rfqloading={rfqloading}
     handleToggleSelect={handleToggleSelect}
     handleAssign={handleassign || handleAssign}
@@ -339,7 +340,7 @@ export default function RFQStatusTracker({
                   if (!data?.updateOrder?.success) {
                     toast.error(data?.updateOrder?.message || 'Failed to update order status');
                   } else {
-                    toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
+                    // toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
                     // Refetch order status to update the tracker
                     await refetchOrderStatus();
                     // Call custom handler if provided
@@ -407,7 +408,7 @@ export default function RFQStatusTracker({
                     if (!data?.updateOrder?.success) {
                       toast.error(data?.updateOrder?.message || 'Failed to update order status');
                     } else {
-                      toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
+                      // toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
                       refetchOrderDetails?.();
                       // Refetch order status to update the tracker
                       await refetchOrderStatus();

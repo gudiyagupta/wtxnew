@@ -212,6 +212,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         toast.success(
           mutationData.connectOrderToRFQ.message || 'RFQ connected successfully'
         );
+        refetchOrderDetails();
         // Clear selection after successful connection
         setSelectedRFQ(null);
         // Refetch RFQs after connection
