@@ -118,9 +118,7 @@ export function AdminMenu() {
     
     return [
       { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: DASHBOARD_ICON },
-      { name: 'My Store', href: `/seller-storefront/${slugify(
-            sellerDetails?.step1Data?.registeredBusinessName
-          )}`, icon: MYSTORE_ICON},
+      { name: 'My Store', href: `/seller-storefront/user`, icon: MYSTORE_ICON},
       { name: 'Product', href: '/app/product', icon: PRODUCT_ICON},
       { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadCount > 0 ? unreadCount : null },
     ];

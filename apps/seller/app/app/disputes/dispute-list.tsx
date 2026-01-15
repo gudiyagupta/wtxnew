@@ -409,33 +409,36 @@ const DisputeList = () => {
                 <p className={styles.filterSectionTitle}>Sort Order</p>
                 <div className={styles.filterRadioList}>
                   {sortOptions.map((option) => (
-                        <label
-                          key={option.value}
-                          className={styles.filterRadioLabel}
-                        >
-                          <input
-                            type="radio"
-                            name="filter-sort-order"
-                            value={option.value}
-                            checked={filterDraft.sortOrder === option.value}
-                            onChange={() => {
-                              setSortSelectionApplied(true);
-                              setFilterDraft((prev) => ({
-                                ...prev,
-                                sortOrder: option.value,
-                              }));
-                            }}
-                          />
-                          <span>{option.label}</span>
-                        </label>
-                      ))}
+                      <label
+                        key={option.value}
+                        className={styles.filterRadioLabel}
+                      >
+                        <input
+                          type="radio"
+                          name="filter-sort-order"
+                          value={option.value}
+                          checked={filterDraft.sortOrder === option.value || option.value === "desc"}
+                          onChange={() => {
+                            console.log("Event triggred")
+                            setSortSelectionApplied(true);
+                            setFilterDraft((prev) => ({
+                              ...prev,
+                              sortOrder: option.value,
+                            }));
+                          }}
+                        />
+                        <span>{option.label}</span>
+                      </label>
+                    ))}
                 </div>
               </div>
 
               <div className={styles.filterSection}>
                 <p className={styles.filterSectionTitle}>Issue Type</p>
                 <div className={styles.filterRadioList}>
-                  {issueTypeOptions.map((option) => (
+                  {issueTypeOptions.map((option) => {
+                    const checked = filterDraft.issueType === option.value;
+                    return(
                     <label
                       key={option.value}
                       className={styles.filterRadioLabel}
@@ -444,7 +447,7 @@ const DisputeList = () => {
                         type="radio"
                         name="filter-issue-type"
                         value={option.value}
-                        checked={filterDraft.issueType === option.value}
+                        checked={checked}
                         onChange={() =>
                           setFilterDraft((prev) => ({
                             ...prev,
@@ -454,7 +457,7 @@ const DisputeList = () => {
                       />
                       <span>{option.label}</span>
                     </label>
-                  ))}
+                  )})}
                 </div>
               </div>
 

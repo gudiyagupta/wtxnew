@@ -133,7 +133,7 @@ const KycCompleteModal: React.FC<KycCompleteModalProps> = ({ onClose }) => {
     <div style={backdropStyle} role="dialog" aria-modal="true">
       <div style={cardStyle}>
         <div style={headerStyle}>
-          <p style={titleStyle}>KYC Verification</p>
+          <p style={titleStyle}>KYB Verification</p>
 
           <button type="button" onClick={onClose} style={closeBtnStyle} aria-label="Close">
             ✕
@@ -158,7 +158,7 @@ const KycCompleteModal: React.FC<KycCompleteModalProps> = ({ onClose }) => {
             </div>
           </div>
 
-          <p style={subtitleStyle}>Congratulations! Your KYC verification is complete</p>
+          <p style={subtitleStyle}>Congratulations! Your KYB verification is complete</p>
         </div>
 
         <div style={footerStyle}>
