@@ -52,25 +52,6 @@ const formatDateTimeDisplay = (dateString?: string): string => {
   });
 };
 
-const formatExpiryLabel = (expiresOn?: string) => {
-  if (!expiresOn) return 'No expiry date';
-
-  const now = new Date();
-  const expiry = new Date(expiresOn);
-  const diffInMs = expiry.getTime() - now.getTime();
-  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
-
-  if (Number.isNaN(diffInDays)) return 'No expiry date';
-  if (diffInDays > 1) return `Expiring in ${diffInDays} days`;
-  if (diffInDays === 1) return 'Expiring tomorrow';
-  if (diffInDays === 0) return 'Expiring today';
-
-  const absDays = Math.abs(diffInDays);
-  if (absDays === 1) return 'Expired 1 day ago';
-  return `Expired ${absDays} days ago`;
-};
-
-
 const isNewRfq = (createdAt: string): boolean => {
   if (!createdAt) return false;
   const now = new Date();
@@ -171,6 +152,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
     typeof rfq.estimatedPreparationTimeDays === 'number'
       ? `${rfq.estimatedPreparationTimeDays} days`
       : 'N/A';
+      console.log(rfq,"69")
 
   // Use custom metric columns if provided, otherwise use default
   const metricColumns = customMetricColumns || [
@@ -184,7 +166,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
       { label: 'RFQ ID', value: rfqId || 'N/A' },
       { label: 'Qty for quote', value: quantityLabel },
       { label: 'Integrity Tracker Required', value: integrityLabel },
-      { label: 'Expiring in', value: formatExpiryLabel(rfq.expiresOn) },
+      { label: 'Accepted Bid', value: formatDateTime(rfq.acceptedBidDate) },
     ],
   ];
 

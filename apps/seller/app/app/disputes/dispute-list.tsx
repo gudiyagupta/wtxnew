@@ -96,7 +96,7 @@ type FilterDraft = {
 };
 
 const defaultFilterDraft: FilterDraft = {
-  sortOrder: '',
+  sortOrder: 'desc',
   issueType: 'all',
   status: 'all',
 };
@@ -116,7 +116,6 @@ const DisputeList = () => {
   const [filterDraft, setFilterDraft] = useState<FilterDraft>(() => ({
     ...defaultFilterDraft,
   }));
-  const [sortSelectionApplied, setSortSelectionApplied] = useState<boolean>(false);
   // pagination
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
@@ -130,7 +129,6 @@ const DisputeList = () => {
 
   const toggleSortOrder = () => {
     setSortingParam((current) => (current === 'asc' ? 'desc' : 'asc'));
-    setSortSelectionApplied(true);
     setItemOffset(0);
   };
 
@@ -230,7 +228,7 @@ const DisputeList = () => {
 
   const openFilterModal = () => {
     setFilterDraft({
-      sortOrder: sortSelectionApplied ? sortingParam : '',
+      sortOrder: sortingParam,
       issueType: issueTypeFilter,
       status: statusFilter,
     });
@@ -243,12 +241,10 @@ const DisputeList = () => {
 
   const resetDraftFilters = () => {
     setFilterDraft({ ...defaultFilterDraft });
-    setSortSelectionApplied(false);
   };
 
   const applyFilters = () => {
     setSortingParam(filterDraft.sortOrder || 'desc');
-    setSortSelectionApplied(Boolean(filterDraft.sortOrder));
     setIssueTypeFilter(filterDraft.issueType);
     setStatusFilter(filterDraft.status);
     setItemOffset(0);
@@ -417,10 +413,8 @@ const DisputeList = () => {
                           type="radio"
                           name="filter-sort-order"
                           value={option.value}
-                          checked={filterDraft.sortOrder === option.value || option.value === "desc"}
+                          checked={filterDraft.sortOrder === option.value}
                           onChange={() => {
-                            console.log("Event triggred")
-                            setSortSelectionApplied(true);
                             setFilterDraft((prev) => ({
                               ...prev,
                               sortOrder: option.value,

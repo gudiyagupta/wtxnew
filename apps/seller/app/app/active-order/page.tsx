@@ -108,7 +108,7 @@ interface ExpandedOrders {
 
 const formatCountLabel = (count: number) => {
   const padded = count.toString().padStart(2, '0');
-  const suffix = count === 1 ? 'Active Order' : 'Active Orders';
+  const suffix = count === 1 ? 'Active Order Found' : 'Active Orders Found';
   return `${padded} ${suffix}`;
 };
 
@@ -397,6 +397,8 @@ const ActiveOrderPage = () => {
           ratingValue={ratingFilter}
           onRatingChange={setRatingFilter}
           ratingOptions={RATING_OPTIONS}
+          showPostedOn={false}
+          showUpdateTime={false}
           postedOnValue={datePreset}
           onPostedOnChange={handlePostedOnChange}
           updateTimeValue={updateDatePreset}
