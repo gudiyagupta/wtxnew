@@ -32,6 +32,8 @@ export interface FilterToolbarProps {
   ratingValue: string;
   onRatingChange: (value: string) => void;
   ratingOptions: FilterOption[];
+  showPostedOn?: boolean;
+  showUpdateTime?: boolean;
   postedOnValue: DatePresetKey;
   onPostedOnChange: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
   updateTimeValue: DatePresetKey;
@@ -64,6 +66,8 @@ export const FilterToolbar = ({
   ratingValue,
   onRatingChange,
   ratingOptions,
+  showPostedOn = true,
+  showUpdateTime = true,
   postedOnValue,
   onPostedOnChange,
   updateTimeValue,
@@ -271,111 +275,115 @@ export const FilterToolbar = ({
           </select>
         </label>
 
-        <div ref={postedDropdownRef} className={styles.selectWrapper}>
-          <button
-            type="button"
-            className={`${styles.select} ${styles.selectButton}`}
-            onClick={() => setIsPostedDropdownOpen(!isPostedDropdownOpen)}
-          >
-            <span>{dateLabel}</span>
-          </button>
-          {isPostedDropdownOpen && (
-            <div className={styles.dateDropdown}>
-              {datePresets.map((preset) => (
-                <label key={preset.value} className={styles.radioOption}>
-                  <input
-                    type="radio"
-                    name="posted-on-filter"
-                    checked={postedOnValue === preset.value}
-                    onChange={() => handleDatePresetSelect(preset.value, false)}
-                  />
-                  <span>{preset.label}</span>
-                </label>
-              ))}
-              {postedOnValue === 'custom' && (
-                <div className={styles.customDateRange}>
-                  <DatePicker
-                    selected={localPostedRange.startDate}
-                    onChange={(date) => handleCustomDateChange('startDate', date, false)}
-                    placeholderText="From"
-                    maxDate={localPostedRange.endDate ?? new Date()}
-                    className={styles.dateInput}
-                  />
-                  <DatePicker
-                    selected={localPostedRange.endDate}
-                    onChange={(date) => handleCustomDateChange('endDate', date, false)}
-                    placeholderText="To"
-                    minDate={localPostedRange.startDate ?? undefined}
-                    maxDate={new Date()}
-                    className={styles.dateInput}
-                  />
-                  <div className={styles.dateActions}>
-                    <button
-                      type="button"
-                      onClick={() => handleApplyCustomDates(false)}
-                      className={styles.applyButton}
-                    >
-                      Apply
-                    </button>
+        {showPostedOn && (
+          <div ref={postedDropdownRef} className={styles.selectWrapper}>
+            <button
+              type="button"
+              className={`${styles.select} ${styles.selectButton}`}
+              onClick={() => setIsPostedDropdownOpen(!isPostedDropdownOpen)}
+            >
+              <span>{dateLabel}</span>
+            </button>
+            {isPostedDropdownOpen && (
+              <div className={styles.dateDropdown}>
+                {datePresets.map((preset) => (
+                  <label key={preset.value} className={styles.radioOption}>
+                    <input
+                      type="radio"
+                      name="posted-on-filter"
+                      checked={postedOnValue === preset.value}
+                      onChange={() => handleDatePresetSelect(preset.value, false)}
+                    />
+                    <span>{preset.label}</span>
+                  </label>
+                ))}
+                {postedOnValue === 'custom' && (
+                  <div className={styles.customDateRange}>
+                    <DatePicker
+                      selected={localPostedRange.startDate}
+                      onChange={(date) => handleCustomDateChange('startDate', date, false)}
+                      placeholderText="From"
+                      maxDate={localPostedRange.endDate ?? new Date()}
+                      className={styles.dateInput}
+                    />
+                    <DatePicker
+                      selected={localPostedRange.endDate}
+                      onChange={(date) => handleCustomDateChange('endDate', date, false)}
+                      placeholderText="To"
+                      minDate={localPostedRange.startDate ?? undefined}
+                      maxDate={new Date()}
+                      className={styles.dateInput}
+                    />
+                    <div className={styles.dateActions}>
+                      <button
+                        type="button"
+                        onClick={() => handleApplyCustomDates(false)}
+                        className={styles.applyButton}
+                      >
+                        Apply
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
-        <div ref={updateDropdownRef} className={styles.selectWrapper}>
-          <button
-            type="button"
-            className={`${styles.select} ${styles.selectButton}`}
-            onClick={() => setIsUpdateDropdownOpen(!isUpdateDropdownOpen)}
-          >
-            <span>{updateDateLabel}</span>
-          </button>
-          {isUpdateDropdownOpen && (
-            <div className={styles.dateDropdown}>
-              {datePresets.map((preset) => (
-                <label key={preset.value} className={styles.radioOption}>
-                  <input
-                    type="radio"
-                    name="update-time-filter"
-                    checked={updateTimeValue === preset.value}
-                    onChange={() => handleDatePresetSelect(preset.value, true)}
-                  />
-                  <span>{preset.label}</span>
-                </label>
-              ))}
-              {updateTimeValue === 'custom' && (
-                <div className={styles.customDateRange}>
-                  <DatePicker
-                    selected={localUpdateRange.startDate}
-                    onChange={(date) => handleCustomDateChange('startDate', date, true)}
-                    placeholderText="From"
-                    maxDate={localUpdateRange.endDate ?? new Date()}
-                    className={styles.dateInput}
-                  />
-                  <DatePicker
-                    selected={localUpdateRange.endDate}
-                    onChange={(date) => handleCustomDateChange('endDate', date, true)}
-                    placeholderText="To"
-                    minDate={localUpdateRange.startDate ?? undefined}
-                    maxDate={new Date()}
-                    className={styles.dateInput}
-                  />
-                  <div className={styles.dateActions}>
-                    <button
-                      type="button"
-                      onClick={() => handleApplyCustomDates(true)}
-                      className={styles.applyButton}
-                    >
-                      Apply
-                    </button>
+        {showUpdateTime && (
+          <div ref={updateDropdownRef} className={styles.selectWrapper}>
+            <button
+              type="button"
+              className={`${styles.select} ${styles.selectButton}`}
+              onClick={() => setIsUpdateDropdownOpen(!isUpdateDropdownOpen)}
+            >
+              <span>{updateDateLabel}</span>
+            </button>
+            {isUpdateDropdownOpen && (
+              <div className={styles.dateDropdown}>
+                {datePresets.map((preset) => (
+                  <label key={preset.value} className={styles.radioOption}>
+                    <input
+                      type="radio"
+                      name="update-time-filter"
+                      checked={updateTimeValue === preset.value}
+                      onChange={() => handleDatePresetSelect(preset.value, true)}
+                    />
+                    <span>{preset.label}</span>
+                  </label>
+                ))}
+                {updateTimeValue === 'custom' && (
+                  <div className={styles.customDateRange}>
+                    <DatePicker
+                      selected={localUpdateRange.startDate}
+                      onChange={(date) => handleCustomDateChange('startDate', date, true)}
+                      placeholderText="From"
+                      maxDate={localUpdateRange.endDate ?? new Date()}
+                      className={styles.dateInput}
+                    />
+                    <DatePicker
+                      selected={localUpdateRange.endDate}
+                      onChange={(date) => handleCustomDateChange('endDate', date, true)}
+                      placeholderText="To"
+                      minDate={localUpdateRange.startDate ?? undefined}
+                      maxDate={new Date()}
+                      className={styles.dateInput}
+                    />
+                    <div className={styles.dateActions}>
+                      <button
+                        type="button"
+                        onClick={() => handleApplyCustomDates(true)}
+                        className={styles.applyButton}
+                      >
+                        Apply
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 {/* 
         <label className={styles.selectWrapper}>
           <select
