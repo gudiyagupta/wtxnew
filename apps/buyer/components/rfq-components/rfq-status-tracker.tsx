@@ -285,6 +285,7 @@ export default function RFQStatusTracker({
       }
 
      {/* Transport Arrangement Section */}
+     
      {isProcessingStatus && orderData?.remainingBoxes > 0 && (
     <ThirdPartySection
     readyItems={readyItems}
