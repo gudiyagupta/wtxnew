@@ -124,6 +124,20 @@ html {
   padding: 8px 16px 8px 16px;
   width: fit-content;
 }
+
+/* Sender (ppd) chat bubble - dark background, white text */
+.chat-bubble-sender {
+  background-color: #404040 !important;
+  border-radius: 10px 10px 0 10px;
+  color: #ffffff !important;
+}
+
+/* Receiver chat bubble - white background, dark text */
+.chat-bubble-receiver {
+  background-color: #ffffff !important;
+  border-radius: 10px 10px 10px 0;
+  color: #404040 !important;
+}
 .close_icon {
   right: 3%;
   top: 3%;
@@ -286,74 +300,103 @@ html {
 
 /* Integrated Reply Message Styles */
 .reply-message-container {
-  max-width: 400px;
+  border: 1px solid #e9ecef;
+  padding: 12px 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   position: relative;
-  margin-bottom: 8px;
+}
+
+/* Sender (ppd) reply message container */
+.reply-message-sender {
+  background: #404040 !important;
+  border-radius: 10px 10px 0 10px;
+}
+
+/* Receiver reply message container */
+.reply-message-receiver {
+  background: #f5f5f5 !important;
+  border-radius: 10px 10px 10px 0;
 }
 
 .integrated-reply-bubble {
-  background-color: #f8f9fa;
-  border-radius: 12px;
-  padding: 12px 16px;
+  background: #969696;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  position: relative;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.replied-message-box {
+  background: #969696;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  position: relative;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .replied-message-header {
-  gap: 10px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .replied-sender-name {
+  color: black;
   font-weight: 600;
-  font-size: 12px;
-  color: #0d6efd;
+  font-size: 0.85rem;
+  margin-right: 10px;
 }
 
 .replied-timestamp {
-  font-size: 10px;
-  color: #6c757d;
+  color: black;
+  font-size: 0.75rem;
 }
 
 .replied-message-content {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-/* Hover effect for replied message content */
-.replied-message-content:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
+  position: relative;
 }
 
 .replied-line {
   width: 3px;
-  min-height: 20px;
-  background-color: #0d6efd;
+  background: #007bff;
   border-radius: 2px;
-  flex-shrink: 0;
-  margin-top: 2px;
+  margin-right: 10px;
+  min-height: 16px;
 }
 
 .replied-text {
-  font-size: 13px;
-  color: #495057;
+  color: black;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  flex: 1;
+}
+
+.reply-message-text {
+  color: #fff;
+  font-size: 0.9rem;
   line-height: 1.4;
-  word-break: break-word;
-  margin-left: 4px;
+  margin-top: 4px;
 }
 
 .current-reply-content {
-  font-size: 14px;
-  color: #212529;
-  line-height: 1.5;
-  word-break: break-word;
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
   margin-top: 4px;
+}
+
+/* Sender reply message text - light gray */
+.reply-message-text-sender {
+  color: #f5f5f5 !important;
+}
+
+/* Receiver reply message text - dark gray */
+.reply-message-text-receiver {
+  color: #404040 !important;
 }
 
 /* Typing Indicator Styles */

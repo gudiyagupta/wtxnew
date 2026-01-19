@@ -302,7 +302,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
 
                         {/* Reply Message with Integrated Reply */}
                         {message?.replyMessageId ? (
-                          <div className="reply-message-container mb-2">
+                          <div className={`reply-message-container mb-2 ${message?.sender === 'buyer' ? 'reply-message-sender' : 'reply-message-receiver'}`}>
                             {/* Replied Message Box - Clickable to scroll to original */}
                             <div 
                               className="replied-message-box cursor-pointer"
@@ -350,13 +350,13 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                             
                             {/* Current Reply Message */}
                             {message?.content?.text && (
-                              <div className="reply-message-text">
+                              <div className={`reply-message-text ${message?.sender === 'buyer' ? 'reply-message-text-sender' : 'reply-message-text-receiver'}`}>
                                 {message.content.text}
                               </div>
                             )}
                           </div>
                         ) : message?.content?.text && (
-                          <div className="chat-bubble mb-2">
+                          <div className={`chat-bubble mb-2 ${message?.sender === 'buyer' ? 'chat-bubble-sender' : 'chat-bubble-receiver'}`}>
                             <p className="mb-0 ms-3">
                               {message?.content?.text}
                             </p>

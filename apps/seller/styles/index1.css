@@ -661,12 +661,24 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .chat-bubble {
   font-family: 'Inter';
-  background: #f5f5f5;
-  border-radius: 24px;
+  background: #f5f5f5 !important;
   margin: 20px 0 10px 0;
   color: black;
   padding: 8px 16px 8px 16px;
   width: fit-content;
+}
+
+.chat-bubble-sender {
+  background-color: #404040 !important;
+  border-radius: 10px 10px 0 10px !important;
+  color: #f5f5f5 !important;
+}
+
+/* Receiver chat bubble - white background, dark text */
+.chat-bubble-receiver {
+  background-color: #f5f5f5 !important;
+  border-radius: 10px 10px 10px 0 !important;
+  color: #404040 !important;
 }
 .chat-box {
   position: absolute !important;

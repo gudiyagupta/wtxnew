@@ -1251,7 +1251,7 @@ const Message = () => {
   return (
     <Spinner show={loading}>
       {!loading && chatList?.length > 0 ? (
-        <div className="container-fluid">
+        <div className="">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 h-100">
               <div className="card chat-fixed-height p-0 pe-2" style={{border: 'none'}}>

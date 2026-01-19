@@ -213,7 +213,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                       >
                         {/* Reply Message with Integrated Reply */}
                         {message?.replyMessage ? (
-                          <div className="reply-message-container mb-2">
+                          <div className={`reply-message-container mb-2 ${message?.sender === 'seller' ? 'reply-message-sender' : 'reply-message-receiver'}`}>
                             {/* Reply button positioned above reply message */}
                             {setReplyToMessage && (
                               <button
@@ -271,14 +271,14 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                   )}
                                 </span>
                               </div>
-
-                              {/* Current Reply Message */}
-                              {message?.content?.text && (
-                                <div className="current-reply-content">
-                                  {message.content.text}
-                                </div>
-                              )}
                             </div>
+
+                            {/* Current Reply Message - Below the replied message box */}
+                            {message?.content?.text && (
+                              <div className={`reply-message-text ${message?.sender === 'seller' ? 'reply-message-text-sender' : 'reply-message-text-receiver'}`}>
+                                {message.content.text}
+                              </div>
+                            )}
                           </div>
                         ) : null}
 
@@ -361,7 +361,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
 
                         {/* Regular message text (only if not a reply) */}
                         {!message?.replyMessage && message?.content?.text && (
-                          <div className="chat-bubble mb-2 position-relative">
+                          <div className={`chat-bubble mb-2 position-relative ${message?.sender === 'seller' ? 'chat-bubble-sender' : 'chat-bubble-receiver'}`}>
                             {/* Reply button for regular messages */}
                             {setReplyToMessage && (
                               <button
