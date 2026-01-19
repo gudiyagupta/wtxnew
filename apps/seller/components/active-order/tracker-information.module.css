@@ -17,8 +17,8 @@
 .table th {
   padding: 14px 16px;
   font-weight: 600;
-  font-size: 14px;
-  color: #111827;
+  font-size: 13px;
+  color: #6b7280;
   text-align: left;
   border-bottom: 1px solid #e5e7eb;
   white-space: nowrap;
@@ -92,20 +92,43 @@
   align-items: center;
   justify-content: center;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 999px;
   font-weight: 600;
   font-size: 13px;
   white-space: nowrap;
+  border: 1px solid transparent;
+  background: #ffffff;
 }
 
 .statusActive {
-  background: #e6f6eb;
-  color: #2d8a46;
+  border-color: #bdebcf;
+  color: #2f8f54;
 }
 
 .statusNotFound {
-  background: #e6f6eb;
-  color: #2d8a46;
+  border-color: #d1d5db;
+  color: #6b7280;
+}
+
+.emptyRow {
+  background: #ffffff;
+}
+
+.emptyCell {
+  padding: 24px 16px;
+  text-align: center;
+  color: #6b7280;
+}
+
+.emptyStateTitle {
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 4px;
+}
+
+.emptyStateHint {
+  font-size: 13px;
+  color: #6b7280;
 }
 
 .connectLink {

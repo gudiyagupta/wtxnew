@@ -1517,6 +1517,11 @@ const ViewRaisedDetails = () => {
                                     setFieldTouched('expectedDeliveryDate', true);
                                   }}
                                   minDate={new Date()}
+                                  popperPlacement="bottom-start"
+                                  popperModifiers={[
+                                    { name: 'offset', options: { offset: [0, 8] } },
+                                  ]}
+                                  popperClassName={styles.expectedDatePopper}
                                   disabled={isDetailMode}
                                 />
                               </div>

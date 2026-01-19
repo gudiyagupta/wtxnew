@@ -796,6 +796,10 @@ select.specifySelectInline {
   flex: 1;
 }
 
+.expectedDatePopper {
+  z-index: 9999;
+}
+
 .datePickerIconRight {
   color: #666;
   font-size: 16px;
