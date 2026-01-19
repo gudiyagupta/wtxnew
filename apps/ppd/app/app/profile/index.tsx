@@ -55,7 +55,7 @@ import {
   LOGIN_PAYX_USER,
   VERIFY_PAYX_TOKEN,
 } from 'apps/ppd/graphql/queries/gdpr';
-import { LINK_PAYX, UNLINK_PAYX } from 'apps/ppd/graphql/queries/new-rfq';
+import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from 'apps/ppd/graphql/queries/new-rfq';
 import LinkedAccounts from 'apps/ppd/components/profile/LinkedAccounts';
 
 const ProfileControl = () => {
@@ -88,6 +88,7 @@ const ProfileControl = () => {
   const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
   const [linkPayXAccount] = useMutation(LINK_PAYX);
   const [unlinkPayXAccount] = useMutation(UNLINK_PAYX);
+  const [removePayxAccountByIndex] = useMutation(REMOVE_PAYX_ACCOUNT_BY_INDEX);
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
   const [switchToSellerAction, { loading: switchToSellerLoading }] =
@@ -121,6 +122,30 @@ const ProfileControl = () => {
   const handleAddBankClick = () => {
     setSelectBankOption(true)
     // setAddBankModal(true); // Open the modal
+  };
+  const handleRemobePayxAccount = async (Index: any) => {
+    setIsLoading(true);
+    try {
+      const response = await removePayxAccountByIndex({
+        variables: {
+          input: {
+            "index": Index
+          },
+        },
+      });
+
+      if (response?.data?.removePayxAccountByIndex?.success) {
+        toast.success(response?.data?.removePayxAccountByIndex?.message);
+        refetchUserDetails();
+      } else {
+        toast.error(response?.data?.removePayxAccountByIndex?.message);
+      }
+    } catch (err: any) {
+      console.error('PayX link error:', err);
+      toast.error(err?.message || 'Error linking PayX account');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -930,6 +955,7 @@ const ProfileControl = () => {
                                 onAddAccount={handleOpenPayXModal}
                                 onLink={handleLinkPayXAccount}
                                 onUnlink={handleUnlinkPayXAccount}
+                                onRemovePayxAccount={handleRemobePayxAccount}
                               />
                             )}
                             <ProfileCard
