@@ -15,6 +15,7 @@ export interface RfqItem {
   status: RfqStatus;
   expiresOn?: string;
   createdAt: string;
+  updatedAt?: string;
   metrics: RfqMetrics;
   // Optional extended fields
   quantity?: number;

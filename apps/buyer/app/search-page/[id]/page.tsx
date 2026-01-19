@@ -332,7 +332,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
         </section>
 
         <section className="mb-4">
-          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Min. Order</h5>
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Min Order</h5>
           <div className="filter-inline-row">
             <input type="number" placeholder="Quantity" className="form-control" value={minOrder} onChange={(e) => setMinOrder(e.target.value)} />
             <span className="filter-inline-dash" style={{ color: navyBlue }}>-</span>

@@ -30,58 +30,41 @@ export const ProductCard1 = (props: any) => {
         href="#"
         className="text-decoration-none text-inherit"
       >
-        <div className="card card-product card-1">
-          <div className="card-body text-center py-3 text-center bg-transparent">
-            <img
-              onError={({ currentTarget }) => {
-                currentTarget.onerror = null; // prevents looping
-                currentTarget.src =
-                  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-              }}
-              src={
-                item?.image ||
-                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-              }
-              alt="Grocery Ecommerce Template"
-              className="mb-3 img-fluid card-1-image"
-            />
-            <div className="d-flex flex-column align-items-start">
-              <p className="text-truncate card-1-label1 w-100 text-left">
-                {item?.name || 'Product Name'}
-              </p>
-
-              {/* {item?.discountedPrice!==null ? ( */}
-
-              {/* <p className="card-1-label">
-                  Price:{' '}
-                  <span className="text-strike-through">
-                    ${item?.unitPrice}
-                  </span>
-                  <span className="ms-2 fw-bold">${item?.discountedPrice && item?.discountedPrice}</span>
-                </p> */}
-              {/* ) : ( */}
-                   <div className="price-section">
-  {item?.discountedPrice > 0 ? (
-    <>
-      <span className="current-price">{convertPrice(item?.discountedPrice)}</span>
-      {item?.unitPrice && (
-        <span className="original-price">{convertPrice(item?.unitPrice)}</span>
-      )}
-    </>
-  ) : (
-    item?.unitPrice && (
-      <span className="current-price">{convertPrice(item?.unitPrice)}</span>
-    )
-  )}
-  <span className="price-unit">Per {item?.unitType}</span>
-</div>
-                {/* <p className="card-1-label">
-                  {item?.unitPrice
-                    ? `Price: $${item?.unitPrice}`
-                    : 'Price: N/A'}
-                </p> */}
-              {/* )}  */}
-
+        <div style={{backgroundColor:"white", border:"1px solid lightgray", borderRadius:"20px", overflow:"hidden"}}>
+          <img
+            onError={({ currentTarget }) => {
+              currentTarget.onerror = null; // prevents looping
+              currentTarget.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+            }}
+            src={
+              item?.image ||
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+            }
+            alt="Grocery Ecommerce Template"
+            className="mb-3 img-fluid card-1-image"
+          />
+          <div className="d-flex flex-column align-items-start">
+            <p className="text-truncate card-1-label1 w-100 text-left" style={{fontSize:"24px", padding:"5px 15px"}}>
+              {item?.name || 'Product Name'}
+            </p>
+            <div style={{border:"1px solid lightgray", flexGrow:"1", width:"100%"}}></div>
+            <div style={{padding:"5px 15px", paddingBottom:"15px"}}>
+              <div className="price-section" >
+                {item?.discountedPrice > 0 ? (
+                  <>
+                    <span className="current-price">{convertPrice(item?.discountedPrice)}</span>
+                    {item?.unitPrice && (
+                      <span className="original-price">{convertPrice(item?.unitPrice)}</span>
+                    )}
+                  </>
+                ) : (
+                  item?.unitPrice && (
+                    <span className="current-price">{convertPrice(item?.unitPrice)}</span>
+                  )
+                )}
+                <span className="price-unit">Per {item?.unitType}</span>
+              </div>
               <p className="mb-0 font-size-14">
                 Min. Order : {item?.minQuantity || '0'}{' '}
               </p>
@@ -91,6 +74,7 @@ export const ProductCard1 = (props: any) => {
                 </p>
               )}
             </div>
+
           </div>
         </div>
       </a>

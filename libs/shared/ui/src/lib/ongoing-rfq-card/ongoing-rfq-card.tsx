@@ -61,6 +61,15 @@ const isNewRfq = (createdAt: string): boolean => {
   return diffInHours <= 24 && !Number.isNaN(diffInHours);
 };
 
+const isRecentlyUpdated = (updatedAt?: string): boolean => {
+  if (!updatedAt) return false;
+  const now = new Date();
+  const updated = new Date(updatedAt);
+  const diffInMs = now.getTime() - updated.getTime();
+  const diffInHours = diffInMs / (1000 * 60 * 60);
+  return diffInHours <= 24 && !Number.isNaN(diffInHours);
+};
+
 export interface OngoingRfqCardProps {
   rfq: RfqItem;
   onCardClick?: (rfqId: string) => void;
@@ -87,6 +96,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   const { label: statusLabel, tone } = statusMeta[rfq.status];
   const rfqId = rfq.id;
   const isNew = isNewRfq(rfq.createdAt);
+  const isUpdated = isRecentlyUpdated(rfq.updatedAt);
   const dateTime = formatDateTimeDisplay(rfq.createdAt);
 
   const handleCardClick = useCallback(() => {
@@ -172,7 +182,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
 
   return (
     <article
-      className={`${styles.rfqCard} ${rfq.hasChangeRequest ? styles.rfqCardChangeRequest : ''} ${className}`}
+      className={`${styles.rfqCard} ${isUpdated ? styles.rfqCardUpdated : ''} ${rfq.hasChangeRequest ? styles.rfqCardChangeRequest : ''} ${className}`}
       onClick={handleCardClick}
       role="button"
       tabIndex={0}
