@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import { usePathname } from 'next/navigation';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import '../../components/chatbot-button/chatbotbutton.css';
 // import PublicHeader from '../../components/public-header/public-header';
 export default function RootLayout({
@@ -14,12 +14,32 @@ export default function RootLayout({
   const pathname = usePathname();
   const [showSearch, setShowSearch] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [offcanvasOpen, setOffcanvasOpen] = useState(false);
+  const offcanvasRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     // Detect screen size once and on resize
     const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Listen for Bootstrap offcanvas events
+  useEffect(() => {
+    const offcanvasElement = document.getElementById('offcanvasExampleMobile');
+    if (!offcanvasElement) return;
+
+    const handleShow = () => setOffcanvasOpen(true);
+    const handleHide = () => setOffcanvasOpen(false);
+
+    offcanvasElement.addEventListener('shown.bs.offcanvas', handleShow);
+    offcanvasElement.addEventListener('hidden.bs.offcanvas', handleHide);
+
+    return () => {
+      offcanvasElement.removeEventListener('shown.bs.offcanvas', handleShow);
+      offcanvasElement.removeEventListener('hidden.bs.offcanvas', handleHide);
+    };
   }, []);
 
   return (
@@ -55,7 +75,7 @@ export default function RootLayout({
         </nav> */}
 
         <div className="main-wrapper overflow-x-hidden">
-          <nav className="navbar-vertical-nav d-none d-xl-block" id="offcanvasExample"
+          <nav className="navbar-vertical-nav d-none d-xl-block"
             aria-labelledby="offcanvasExampleLabel">
             <div className="navbar-vertical">
               <div className="px-4 pt-4 pb-2">
@@ -117,9 +137,10 @@ export default function RootLayout({
           </nav>
 
           <nav
+            ref={offcanvasRef}
             className="navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac"
             tabIndex={-1}
-            id="offcanvasExample"
+            id="offcanvasExampleMobile"
           >
             <div className="navbar-vertical">
               <div className="px-4 py-5 d-flex justify-content-between align-items-center">
@@ -151,7 +172,10 @@ export default function RootLayout({
                         tabIndex={0}
                         role="region"
                         aria-label="scrollable content"
-                        style={{ height: '100%', overflow: 'hidden scroll' }}
+                        style={{ 
+                          height: '100%', 
+                          overflow: 'hidden scroll',
+                        }}
                       >
                         <AdminMenu />
                       </div>

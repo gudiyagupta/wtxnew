@@ -2494,6 +2494,19 @@ input:disabled {
   width: fit-content;
 }
 
+/* Sender (buyer) chat bubble - dark background, white text */
+.chat-bubble-sender {
+  background-color: #404040 !important;
+  border-radius: 10px 10px 0 10px;
+  color: #ffffff !important;
+}
+
+/* Receiver chat bubble - white background, dark text */
+.chat-bubble-receiver {
+  border-radius: 10px 10px 10px 0;
+  color: #404040 !important;
+}
+
 .filter-title {
   font-size: 24px;
   color: black;
@@ -2723,8 +2736,8 @@ input:disabled {
 
 .chat-header {
   display: flex;
-  padding: 20px;
-  border-bottom: 1px solid #e0e0e0;
+  padding: 20px 0px 0px 0px;
+  /* border-bottom: 1px solid #e0e0e0; */
 }
 
 .product-img {

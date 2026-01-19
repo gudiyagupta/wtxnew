@@ -418,7 +418,7 @@ export const QuoteCard = ({
             </div>
             {isTransxRFQ && quote.quantity !== undefined && (
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>{
+                <span className={styles.detailLabel} no-translate>{
 isTransxRFQ ? 'Qty for quote' : 'Qty for Boxes'}
                 </span>
                 <span className={styles.detailValue}>
