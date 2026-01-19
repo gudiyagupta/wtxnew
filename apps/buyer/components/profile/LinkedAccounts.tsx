@@ -19,6 +19,7 @@ interface LinkedAccountsProps {
   onAddAccount?: () => void;
   onUnlink?: (email: string) => void;
   onLink?: (account: LinkedAccount) => void;
+  onRemovePayxAccount?:any;
 }
 
 const LinkedAccounts: React.FC<LinkedAccountsProps> = ({
@@ -26,6 +27,7 @@ const LinkedAccounts: React.FC<LinkedAccountsProps> = ({
   onAddAccount,
   onUnlink,
   onLink,
+  onRemovePayxAccount,
 }) => {
   const displayAccounts = accounts;
 
@@ -60,7 +62,7 @@ const LinkedAccounts: React.FC<LinkedAccountsProps> = ({
 
       <div className={styles.accountsList}>
         {displayAccounts.length > 0 ? (
-          displayAccounts.map((account) => (
+          displayAccounts.map((account, index) => (
             <div key={account.id} className={styles.accountItem}>
               <div className={styles.accountIcon}>
                 <svg
@@ -119,6 +121,13 @@ const LinkedAccounts: React.FC<LinkedAccountsProps> = ({
                     Link
                   </button>
                 )}
+                <button
+                    type="button"
+                    className={styles.unlinkButton}
+                    onClick={() => onRemovePayxAccount(index)}
+                  >
+                    Remove 
+                  </button>
               </div>
             </div>
           ))

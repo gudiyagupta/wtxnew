@@ -53,7 +53,7 @@ import { GDPR_DELETE_USER } from 'apps/seller/graphql/queries/gdpr';
 import { MixpanelUserReset } from 'apps/seller/utils';
 import BankPayoutModal from 'apps/seller/components/modal/BankPayoutModal';
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/seller/graphql/mutation/auth';
-import { LINK_PAYX, UNLINK_PAYX } from '../../../graphql/queries/new-rfq';
+import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from '../../../graphql/queries/new-rfq';
 import LinkedAccounts from '../../../components/profile/LinkedAccounts';
 
 const UserProfile = () => {
@@ -172,7 +172,7 @@ const UserProfile = () => {
     }
   }, []);
   const [deleteFarmDetails] = useMutation(DELETE_SELLER_FARM);
-
+  const [removePayxAccountByIndex] = useMutation(REMOVE_PAYX_ACCOUNT_BY_INDEX);
   const {
     loading,
     data,
@@ -873,6 +873,30 @@ const UserProfile = () => {
     callback();
     setIsActionMenuOpen(false);
   };
+  const handleRemobePayxAccount = async (Index: any) => {
+    setIsLoading(true);
+    try {
+      const response = await removePayxAccountByIndex({
+        variables: {
+          input: {
+            "index": Index
+          },
+        },
+      });
+
+      if (response?.data?.removePayxAccountByIndex?.success) {
+        toast.success(response?.data?.removePayxAccountByIndex?.message);
+        refetchSellerDetails();
+      } else {
+        toast.error(response?.data?.removePayxAccountByIndex?.message);
+      }
+    } catch (err: any) {
+      console.error('PayX link error:', err);
+      toast.error(err?.message || 'Error linking PayX account');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <Spinner show={loading || farmLoading || onboardingProgressDataLoading}>
@@ -1050,6 +1074,7 @@ const UserProfile = () => {
               onAddAccount={handlePayXModal}
               onLink={handleLinkPayXAccount}
               onUnlink={handleUnlinkPayXAccount}
+              onRemovePayxAccount={handleRemovePayxAccount}
             />
           )}
 

@@ -43,7 +43,7 @@ import {
   FETCH_BANK_LIST,
 } from '../../../graphql/queries';
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
-import { LINK_PAYX, UNLINK_PAYX } from '../../../graphql/queries/new-rfq/new-rfq';
+import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from '../../../graphql/queries/new-rfq/new-rfq';
 // css
 import 'react-toastify/dist/ReactToastify.css';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
@@ -86,6 +86,7 @@ const BuyerProfile = () => {
   const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
   const [linkPayXAccount] = useMutation(LINK_PAYX);
   const [unlinkPayXAccount] = useMutation(UNLINK_PAYX);
+  const [removePayxAccountByIndex] = useMutation(REMOVE_PAYX_ACCOUNT_BY_INDEX);
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
   const {
@@ -424,6 +425,30 @@ const BuyerProfile = () => {
       setIsLoading(false);
     }
   };
+  const handleRemobePayxAccount = async (Index: any) => {
+    setIsLoading(true);
+    try {
+      const response = await removePayxAccountByIndex({
+        variables: {
+          input: {
+            "index": Index
+          },
+        },
+      });
+
+      if (response?.data?.removePayxAccountByIndex?.success) {
+        toast.success(response?.data?.removePayxAccountByIndex?.message);
+        getprofile();
+      } else {
+        toast.error(response?.data?.removePayxAccountByIndex?.message);
+      }
+    } catch (err: any) {
+      console.error('PayX link error:', err);
+      toast.error(err?.message || 'Error linking PayX account');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   // function to handle unlink PayX account
   const handleUnlinkPayXAccount = async (email: string) => {
@@ -704,6 +729,7 @@ const BuyerProfile = () => {
                 onAddAccount={handlePayXModal}
                 onLink={handleLinkPayXAccount}
                 onUnlink={handleUnlinkPayXAccount}
+                onRemovePayxAccount={handleRemobePayxAccount}
               />
             )
           }
