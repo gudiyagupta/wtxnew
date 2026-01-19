@@ -83,7 +83,10 @@
   flex-direction: column;
   gap: 0;
   /* margin-bottom: 15px; */
+}
 
+.preferredLocationSection .fieldGroup {
+  gap: 0;
 }
 
 .fieldLabel {
@@ -156,6 +159,22 @@
   display: flex;
   flex-direction: column;
   gap: 0;
+  min-height: fit-content;
+}
+
+.specifyNeedsItem .errorMessage {
+  min-height: 20px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: DM Sans;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 160%;
+  letter-spacing: 0%;
+  color: #FF383C;
+  box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
@@ -1010,10 +1029,23 @@ select.specifySelectInline {
   border-color: #c7d2fe;
 }
 
+.preferredLocationSection {
+  margin-top: 27px;
+}
+
 .tagList {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  margin-top: 16px;
+}
+
+.locationCount {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #64748b;
+  font-family: DM Sans;
+  font-weight: 400;
 }
 
 .tag {

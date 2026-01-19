@@ -261,6 +261,15 @@ export default function ShipmentTrackingCard({
         )
       }
           {/* Date Selection Section - Show when status is OPEN */}
+          {
+            statusToUse === 'READY_FOR_PICKUP_SELLER' && (
+              <div className={styles.paymentVerifiedSection}>
+              <p className={styles.paymentVerifiedMessage}>
+                Please wait while buyer arranges for transport
+              </p>
+              </div>
+            )
+          }
           {statusToUse=== 'PROCESSING' && (
         <div className={styles.paymentVerifiedSection}>
           {showDatePicker && !isDateConfirmed ? (
@@ -524,7 +533,7 @@ export default function ShipmentTrackingCard({
   </>
 }
       {/* View Items Link */}
-      {packageDetails?.length > 0 && (
+      {packageDetails?.length > 0  && isAllItemsAdded && (
         <div className={styles.viewItemsSection}>
           {/* Items Table */}
           {showItems && (
@@ -614,12 +623,16 @@ export default function ShipmentTrackingCard({
               </table>
             </div>
           )}
+        
+            {
+
           <button
             className={styles.viewItemsLink}
             onClick={() => setShowItems(!showItems)}
           >
             {showItems ? 'Close Items' : 'View Items'}
           </button>
+            }
         </div>
       )}
     </div>
