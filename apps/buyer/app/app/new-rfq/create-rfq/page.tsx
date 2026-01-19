@@ -9,6 +9,7 @@ import { toast } from 'react-hot-toast';
 import ReactDatePicker from 'react-datepicker';
 import { IoWarning, IoCalendarOutline } from 'react-icons/io5';
 import { RiDeleteBinLine } from 'react-icons/ri';
+import { offset } from '@floating-ui/dom';
 
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
@@ -1518,9 +1519,7 @@ const ViewRaisedDetails = () => {
                                   }}
                                   minDate={new Date()}
                                   popperPlacement="bottom-start"
-                                  popperModifiers={[
-                                    { name: 'offset', options: { offset: [0, 8] } },
-                                  ]}
+                                  popperModifiers={[offset(8)]}
                                   popperClassName={styles.expectedDatePopper}
                                   disabled={isDetailMode}
                                 />
