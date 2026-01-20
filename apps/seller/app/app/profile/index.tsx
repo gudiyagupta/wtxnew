@@ -1074,7 +1074,7 @@ const UserProfile = () => {
               onAddAccount={handlePayXModal}
               onLink={handleLinkPayXAccount}
               onUnlink={handleUnlinkPayXAccount}
-              onRemovePayxAccount={handleRemovePayxAccount}
+              onRemovePayxAccount={handleRemobePayxAccount}
             />
           )}
 
