@@ -151,6 +151,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     description: order.notes || order.additionalNotes || order.detailRequirements || '',
     status: statusMap[order.orderStatus] || 'pending',
     createdAt: quotationDate,
+    updatedAt: order.updatedAt,
     metrics: {
       views: 0,
       replies: 0,

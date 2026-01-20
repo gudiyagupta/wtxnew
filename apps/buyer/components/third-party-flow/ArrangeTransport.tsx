@@ -17,7 +17,10 @@ import {
   CHECK_PICKUP_AVAILABILITY,
   GET_RATES,
   CREATE_PICKUP_DATE,
+  UPDATE_ORDER_ADDRESS,
 } from '../../graphql/queries/new-rfq/third-party';
+import { GER_ADDRESS } from '../../graphql/queries/new-rfq/new-rfq';
+import Cookies from 'js-cookie';
 import styles from './ArrangeTransport.module.css';
 
 // Constants
@@ -183,6 +186,24 @@ const ArrangeTransport: React.FC = () => {
   // Address state
   const [pickupAddress, setPickupAddress] = useState<string>('');
   const [deliveryAddress, setDeliveryAddress] = useState<string>('');
+  
+  // Address dropdown state
+  const [addresses, setAddresses] = useState<Array<{
+    id: string;
+    addressLine1: string;
+    addressLine2?: string;
+    city: string;
+    state: string;
+    country: string;
+    zipCode: string;
+  }>>([]);
+  const [selectedPickupAddressId, setSelectedPickupAddressId] = useState<string | null>(null);
+  const [selectedDeliveryAddressId, setSelectedDeliveryAddressId] = useState<string | null>(null);
+  const [showPickupDropdown, setShowPickupDropdown] = useState(false);
+  const [showDeliveryDropdown, setShowDeliveryDropdown] = useState(false);
+  
+  // Get userId from cookies
+  const userId = useMemo(() => Cookies.get('userId') || '', []);
 
   // Package state
   const [packages, setPackages] = useState<Package[]>([]);
@@ -201,6 +222,51 @@ const ArrangeTransport: React.FC = () => {
   // Loading states
   const [loadingRates, setLoadingRates] = useState(false);
 
+  // Helper function to match addresses
+  const matchAddress = useCallback((orderAddress: any, addressList: Array<any>): string | null => {
+    if (!orderAddress || !addressList.length) return null;
+    
+    return addressList.find(addr => 
+      addr.addressLine1 === orderAddress.addressLine1 &&
+      addr.city === orderAddress.city &&
+      addr.state === orderAddress.state &&
+      addr.country === orderAddress.country &&
+      addr.zipCode === (orderAddress.zipCode || orderAddress.postalCode || orderAddress.pincode)
+    )?.id || null;
+  }, []);
+
+  // Fetch addresses
+  const { data: addressesData, loading: loadingAddresses } = useQuery(GER_ADDRESS, {
+    skip: !userId,
+    fetchPolicy: 'network-only',
+    onCompleted: (data) => {
+      if (data?.getMyAddresses?.success && Array.isArray(data.getMyAddresses.items)) {
+        const fetchedAddresses = data.getMyAddresses.items;
+        setAddresses(fetchedAddresses);
+        
+        // Match and set initial selected addresses from order data
+        if (orderData) {
+          if (orderData.pickupAddress) {
+            const matchedPickupId = matchAddress(orderData.pickupAddress, fetchedAddresses);
+            if (matchedPickupId) {
+              setSelectedPickupAddressId(matchedPickupId);
+            }
+          }
+          if (orderData.deliveryAddress) {
+            const matchedDeliveryId = matchAddress(orderData.deliveryAddress, fetchedAddresses);
+            if (matchedDeliveryId) {
+              setSelectedDeliveryAddressId(matchedDeliveryId);
+            }
+          }
+        }
+      }
+    },
+    onError: (error) => {
+      console.error('Error fetching addresses:', error);
+      toast.error('Failed to load addresses');
+    },
+  });
+
   // Fetch order details
   const { data: orderDetailData, loading: loadingOrder, error: orderError } = useQuery(
     THIRD_PARTY_ORDER_DETAIL,
@@ -216,12 +282,30 @@ const ArrangeTransport: React.FC = () => {
 
         // Map pickup address
         if (order.pickupAddress) {
-          setPickupAddress(formatAddressLabel(order.pickupAddress));
+          const pickupAddr = formatAddressLabel(order.pickupAddress);
+          setPickupAddress(pickupAddr);
         }
 
         // Map delivery address
         if (order.deliveryAddress) {
-          setDeliveryAddress(formatAddressLabel(order.deliveryAddress));
+          const deliveryAddr = formatAddressLabel(order.deliveryAddress);
+          setDeliveryAddress(deliveryAddr);
+        }
+        
+        // If addresses are already loaded, match them
+        if (addresses.length > 0) {
+          if (order.pickupAddress) {
+            const matchedPickupId = matchAddress(order.pickupAddress, addresses);
+            if (matchedPickupId) {
+              setSelectedPickupAddressId(matchedPickupId);
+            }
+          }
+          if (order.deliveryAddress) {
+            const matchedDeliveryId = matchAddress(order.deliveryAddress, addresses);
+            if (matchedDeliveryId) {
+              setSelectedDeliveryAddressId(matchedDeliveryId);
+            }
+          }
         }
 
         // Map package dimensions - only show packages with remaining boxes
@@ -346,36 +430,140 @@ const ArrangeTransport: React.FC = () => {
     },
   });
 
-  // Address options from order data
-  const pickupAddressOptions: AddressOption[] = useMemo(() => {
-    if (!orderData?.pickupAddress) return [];
-    const label = formatAddressLabel(orderData.pickupAddress);
-    return [
-      {
-        id: 1,
-        name: 'pickup',
-        label: label.length > ADDRESS_LABEL_MAX_LENGTH 
-          ? `${label.substring(0, ADDRESS_TRUNCATE_LENGTH)}...` 
-          : label,
-        address: label,
-      },
-    ];
-  }, [orderData?.pickupAddress]);
+  // Update order address mutation
+  const [updateOrderAddress, { loading: updatingAddress }] = useMutation(UPDATE_ORDER_ADDRESS, {
+    onCompleted: (data) => {
+      if (data?.updateOrderAddresses?.success) {
+        toast.success('Address updated successfully');
+      } else {
+        toast.error(data?.updateOrderAddresses?.message || 'Failed to update address');
+      }
+    },
+    onError: (error) => {
+      console.error('Error updating order address:', error);
+      toast.error('Failed to update address');
+    },
+  });
 
-  const deliveryAddressOptions: AddressOption[] = useMemo(() => {
-    if (!orderData?.deliveryAddress) return [];
-    const label = formatAddressLabel(orderData.deliveryAddress);
-    return [
-      {
-        id: 1,
-        name: 'delivery',
-        label: label.length > ADDRESS_LABEL_MAX_LENGTH 
-          ? `${label.substring(0, ADDRESS_TRUNCATE_LENGTH)}...` 
-          : label,
-        address: label,
-      },
-    ];
-  }, [orderData?.deliveryAddress]);
+  // Format address for display
+  const formatAddressDisplay = useCallback((address: {
+    addressLine1: string;
+    addressLine2?: string;
+    city: string;
+    state: string;
+    country: string;
+    zipCode: string;
+  }): string => {
+    return [address.addressLine1, address.city, address.state, address.country]
+      .filter(Boolean)
+      .join(', ');
+  }, []);
+
+  // Handle address selection
+  const handleAddressSelection = useCallback(async (
+    addressId: string,
+    addressType: 'pickup' | 'delivery'
+  ) => {
+    // Prevent duplicate calls - check if already selected
+    if (addressType === 'pickup' && selectedPickupAddressId === addressId) return;
+    if (addressType === 'delivery' && selectedDeliveryAddressId === addressId) return;
+
+    const selectedAddress = addresses.find(addr => addr.id === addressId);
+    if (!selectedAddress) return;
+
+    const finalPoId = orderData?.ppdPo?.poId || poId;
+    if (!finalPoId?.trim()) {
+      toast.error('Order ID is missing');
+      return;
+    }
+
+    // Update local state
+    if (addressType === 'pickup') {
+      setSelectedPickupAddressId(addressId);
+      setPickupAddress(formatAddressDisplay(selectedAddress));
+      setShowPickupDropdown(false);
+    } else {
+      setSelectedDeliveryAddressId(addressId);
+      setDeliveryAddress(formatAddressDisplay(selectedAddress));
+      setShowDeliveryDropdown(false);
+    }
+
+    // Prepare payload
+    const addressPayload = {
+      addressLine1: selectedAddress.addressLine1 || null,
+      addressLine2: selectedAddress.addressLine2 || null,
+      city: selectedAddress.city || null,
+      country: selectedAddress.country || null,
+      state: selectedAddress.state || null,
+      zipCode: selectedAddress.zipCode || null,
+    };
+
+    try {
+      await updateOrderAddress({
+        variables: {
+          input: {
+            poId: finalPoId.trim(),
+            ...(addressType === 'pickup' 
+              ? { pickupAddress: addressPayload, deliveryAddress: null }
+              : { deliveryAddress: addressPayload, pickupAddress: null }
+            ),
+          },
+        },
+      });
+    } catch (error) {
+      console.error('Error updating address:', error);
+      // Error is handled by mutation onError
+    }
+  }, [addresses, orderData?.ppdPo?.poId, poId, formatAddressDisplay, selectedPickupAddressId, selectedDeliveryAddressId]);
+
+  // Sync selected addresses when orderData or addresses change
+  useEffect(() => {
+    if (orderData && addresses.length > 0) {
+      // Match pickup address
+      if (orderData.pickupAddress && !selectedPickupAddressId) {
+        const matchedPickupId = matchAddress(orderData.pickupAddress, addresses);
+        if (matchedPickupId) {
+          setSelectedPickupAddressId(matchedPickupId);
+        }
+      }
+      
+      // Match delivery address
+      if (orderData.deliveryAddress && !selectedDeliveryAddressId) {
+        const matchedDeliveryId = matchAddress(orderData.deliveryAddress, addresses);
+        if (matchedDeliveryId) {
+          setSelectedDeliveryAddressId(matchedDeliveryId);
+        }
+      }
+    }
+  }, [orderData, addresses, matchAddress, selectedPickupAddressId, selectedDeliveryAddressId]);
+
+  // Handle click outside to close dropdowns
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      
+      // Check if click is inside any address dropdown or content
+      const isInsideDropdown = target.closest('[data-address-dropdown]') !== null;
+      const isInsideContent = target.closest('[data-address-content]') !== null;
+      
+      if (!isInsideDropdown && !isInsideContent) {
+        setShowPickupDropdown(false);
+        setShowDeliveryDropdown(false);
+      }
+    };
+
+    if (showPickupDropdown || showDeliveryDropdown) {
+      // Use a small delay to allow the dropdown to render first
+      const timeoutId = setTimeout(() => {
+        document.addEventListener('mousedown', handleClickOutside);
+      }, 10);
+      
+      return () => {
+        clearTimeout(timeoutId);
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }
+  }, [showPickupDropdown, showDeliveryDropdown]);
 
   // Check pickup availability when ALL date/time fields are set (with debounce)
   useEffect(() => {
@@ -701,21 +889,131 @@ useEffect(() => {
           <div className={styles.addressBox}>
             <div className={styles.addressSection}>
               <div className={styles.addressTitle}>Pickup Details</div>
-              <div className={styles.addressContent}>
-                <span className={styles.addressText}>
-                  {pickupAddressOptions[0]?.label || 'Firm Name 58 Eastport Manor Road Ju...'}
-                </span>
-                <ChevronDown size={16} className={styles.chevronIcon} />
+              <div className={styles.addressDropdown} data-address-dropdown>
+                <div 
+                  className={styles.addressContent}
+                  data-address-content
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowPickupDropdown(!showPickupDropdown);
+                    setShowDeliveryDropdown(false);
+                  }}
+                >
+                  <span className={styles.addressText}>
+                    {pickupAddress || (loadingAddresses ? 'Loading addresses...' : 'Select pickup address')}
+                  </span>
+                  <ChevronDown 
+                    size={16} 
+                    className={`${styles.chevronIcon} ${showPickupDropdown ? styles.chevronIconOpen : ''}`} 
+                  />
+                </div>
+                {showPickupDropdown && (
+                  <div className={styles.addressDropdownList} data-address-dropdown>
+                    {loadingAddresses ? (
+                      <div className={styles.addressDropdownItem}>Loading addresses...</div>
+                    ) : addresses.length === 0 ? (
+                      <div className={styles.addressDropdownItem}>No addresses available</div>
+                    ) : (
+                      addresses.map((address) => {
+                        const addressDisplay = formatAddressDisplay(address);
+                        const truncatedDisplay = addressDisplay.length > ADDRESS_LABEL_MAX_LENGTH
+                          ? `${addressDisplay.substring(0, ADDRESS_TRUNCATE_LENGTH)}...`
+                          : addressDisplay;
+                        return (
+                          <div
+                            key={address.id}
+                            className={`${styles.addressDropdownItem} ${
+                              selectedPickupAddressId === address.id ? styles.addressDropdownItemSelected : ''
+                            }`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (selectedPickupAddressId !== address.id) {
+                                handleAddressSelection(address.id, 'pickup');
+                              }
+                            }}
+                          >
+                            <label htmlFor={`pickup-${address.id}`} className={styles.addressLabel}>
+                              {truncatedDisplay}
+                            </label>
+                            <input
+                              type="radio"
+                              name="pickupAddress"
+                              id={`pickup-${address.id}`}
+                              checked={selectedPickupAddressId === address.id}
+                              readOnly
+                              className={styles.addressRadioButton}
+                            />
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
               </div>
             </div>
             <div className={styles.addressDivider}></div>
             <div className={styles.addressSection}>
               <div className={styles.addressTitle}>Delivery Details</div>
-              <div className={styles.addressContent}>
-                <span className={styles.addressText}>
-                  {deliveryAddressOptions[0]?.label || 'Firm Name 58 Eastport Manor Road Juleau Uni...'}
-                </span>
-                <ChevronDown size={16} className={styles.chevronIcon} />
+              <div className={styles.addressDropdown} data-address-dropdown>
+                <div 
+                  className={styles.addressContent}
+                  data-address-content
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowDeliveryDropdown(!showDeliveryDropdown);
+                    setShowPickupDropdown(false);
+                  }}
+                >
+                  <span className={styles.addressText}>
+                    {deliveryAddress || (loadingAddresses ? 'Loading addresses...' : 'Select delivery address')}
+                  </span>
+                  <ChevronDown 
+                    size={16} 
+                    className={`${styles.chevronIcon} ${showDeliveryDropdown ? styles.chevronIconOpen : ''}`} 
+                  />
+                </div>
+                {showDeliveryDropdown && (
+                  <div className={styles.addressDropdownList} data-address-dropdown>
+                    {loadingAddresses ? (
+                      <div className={styles.addressDropdownItem}>Loading addresses...</div>
+                    ) : addresses.length === 0 ? (
+                      <div className={styles.addressDropdownItem}>No addresses available</div>
+                    ) : (
+                      addresses.map((address) => {
+                        const addressDisplay = formatAddressDisplay(address);
+                        const truncatedDisplay = addressDisplay.length > ADDRESS_LABEL_MAX_LENGTH
+                          ? `${addressDisplay.substring(0, ADDRESS_TRUNCATE_LENGTH)}...`
+                          : addressDisplay;
+                        return (
+                          <div
+                            key={address.id}
+                            className={`${styles.addressDropdownItem} ${
+                              selectedDeliveryAddressId === address.id ? styles.addressDropdownItemSelected : ''
+                            }`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (selectedDeliveryAddressId !== address.id) {
+                                handleAddressSelection(address.id, 'delivery');
+                              }
+                            }}
+                          >
+                            <label htmlFor={`delivery-${address.id}`} className={styles.addressLabel}>
+                              {truncatedDisplay}
+                            </label>
+                            <input
+                              type="radio"
+                              name="deliveryAddress"
+                              id={`delivery-${address.id}`}
+                              checked={selectedDeliveryAddressId === address.id}
+                              readOnly
+                              className={styles.addressRadioButton}
+                            />
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>

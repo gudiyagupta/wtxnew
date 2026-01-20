@@ -10,6 +10,7 @@ import { elasticSearchRequest } from 'apps/buyer/utils/functions';
 import {
   GET_PRODUCT,
 } from '../../../../graphql/queries/index';
+import ProductCard3 from 'apps/buyer/components/cards/product-card-3';
 
 export default function MoreProducts(props: any) {
   const [loading, setLoading] = useState<boolean>(false);
@@ -87,7 +88,8 @@ export default function MoreProducts(props: any) {
         <Loader />
       ) : (
         <>
-          <div className="d-flex justify-content-between">
+          <div className="d-flex justify-content-between"
+          >
             <h2 className="p-0 mb-5">
               {props?.sellerName}{' '}
               {props.tab == 'seller-tab'
