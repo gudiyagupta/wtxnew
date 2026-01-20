@@ -16,7 +16,7 @@ export interface QuoteCardData {
   sellerName: string;
   sellerImage?: string;
   isVerified: boolean;
-  rating: number;
+  averageRating: number;
   address: string;
   farmName?: string;
   aiMatch?: number;
@@ -37,6 +37,7 @@ export interface QuoteCardData {
   ppdName?: string;
   quantity?: number;
   unit?: string;
+  businessInfo?: any;
   integrityTracker?: boolean;
   transportQuotePrice?: number;
 }
@@ -69,6 +70,7 @@ interface QuoteCardProps {
   showAiMatch?: boolean;
   quoteId?: string;
   type?: string;
+  businessInfo?: any;
 }
 
 export const QuoteCard = ({
@@ -80,6 +82,7 @@ export const QuoteCard = ({
   onViewProduct,
   handleMore,
   sourcing,
+  businessInfo,
   showAllTopButtons,
   showViewProductButton,
   showViewQuotationButton,
@@ -107,8 +110,8 @@ export const QuoteCard = ({
   const isPpdrRFQ = sourcing === 'PpdrRFQ';
 
   // Calculate star fill
-  const fullStars = Math.floor(quote.rating);
-  const hasHalfStar = quote.rating % 1 >= 0.5;
+  const fullStars = Math.floor(quote.averageRating);
+  const hasHalfStar = quote.averageRating % 1 >= 0.5;
   const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
 
   // Label adjustments
@@ -144,6 +147,23 @@ export const QuoteCard = ({
     if (type === 'sea') return 'Sea Transport';
     if (type === 'rail') return 'Rail Transport';
     return quote.transportType;
+  };
+
+  // Format address from address object
+  const formatAddress = () => {
+    const addressObj = businessInfo?.address || quote.businessInfo?.address;
+    if (addressObj) {
+      const parts = [
+        addressObj.addressLine1,
+        addressObj.addressLine2,
+        addressObj.city,
+        addressObj.state,
+        addressObj.country,
+        addressObj.zipCode,
+      ].filter(Boolean);
+      return parts.length > 0 ? parts.join(', ') : quote.address || 'N/A';
+    }
+    return quote.address || 'N/A';
   };
   const showEstimatedRow = !isTransxRFQ || (quote.estimatedDays && quote.estimatedDays > 0);
   const showQuotePriceRow =
@@ -326,7 +346,7 @@ export const QuoteCard = ({
 
               <div className={styles.ratingBox}>
                 <span className={styles.ratingValue}>
-                  {quote.rating.toFixed(1)}
+                  {quote?.averageRating?.toFixed(1)}
                 </span>
                 <svg
                   viewBox="0 0 24 24"
@@ -342,12 +362,13 @@ export const QuoteCard = ({
             <div className={styles.leftBottom}>
               <div className={styles.firmNameRow}>
                 <p className={styles.firmName}>
-                  {isTransxRFQ? quote.transxName
+                  {(businessInfo || quote.businessInfo)?.businessName || 
+                    (isTransxRFQ? quote.transxName
                     : isPpdrRFQ ? quote.ppdName 
-                    : quote.sellerName||'N/A'}
+                    : quote.sellerName||'N/A')}
                   
                 </p>
-                <div className={styles.stars}>
+                {/* <div className={styles.stars}>
                   {[...Array(5)].map((_, i) => (
                     <svg
                       key={`star-${i}`}
@@ -360,13 +381,13 @@ export const QuoteCard = ({
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
                   ))}
-                </div>
+                </div> */}
               </div>
               <p className={styles.firmAddress}>
                 {quote.farmName && !isTransxRFQ && (
                   <span>{quote.farmName}, </span>
                 )}
-                {quote.address}
+                {formatAddress()}
               </p>
             </div>
           </div>

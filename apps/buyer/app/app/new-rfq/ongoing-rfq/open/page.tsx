@@ -108,7 +108,7 @@ const mapQuoteToCardData = (
     sellerImage: quote?.sellerImage?.image || '',
     tooltipText :getMatchBreakdownTooltip(quote),
     isVerified: quote?.sellerVerified || true,
-    rating: rating,
+    averageRating: quote?.averageRating || 0,
     isSelectedForPayment: quote?.isSelectedForPayment || false,
     address: address,
     farmName: quote?.farmName || '',
