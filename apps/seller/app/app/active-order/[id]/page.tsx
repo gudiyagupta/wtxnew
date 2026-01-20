@@ -333,33 +333,69 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const isInTransit = orderData?.orderStatus === 'IN_TRANSIT';
   const itemsAdded = selectedPackages.length > 0;
 
-  // Combine trackerList with selected packages for display
+  // Combine trackerList with packageDetails for display
   const displayTrackerData = () => {
-    const trackerList = orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0
-      ? orderData.trackerList.map((tracker: any) => ({
-          box: tracker.packageName || tracker.name || '--',
+    // Get all packageNames from packageDetails
+    const packageDetailsList = parsePackageDetails(
+      transxOrderDetail?.packageDetails || orderData?.packageDetails
+    );
+    const packageNames = packageDetailsList.map((pkg: any) => pkg.packageName).filter(Boolean);
+
+    // Create a map of trackerList by packageName for quick lookup
+    const trackerMap = new Map<string, any>();
+    if (orderData?.trackerList && Array.isArray(orderData.trackerList)) {
+      orderData.trackerList.forEach((tracker: any) => {
+        const pkgName = tracker.packageName || tracker.name;
+        if (pkgName) {
+          trackerMap.set(pkgName, tracker);
+        }
+      });
+    }
+
+    // Helper function to parse temperature from string like "25.35 °C" or number
+    const parseTemperature = (tempStr: string | number | null | undefined): number | null => {
+      if (tempStr === null || tempStr === undefined) return null;
+      if (typeof tempStr === 'number') return tempStr;
+      const match = tempStr.toString().trim().match(/([\d.]+)/);
+      return match ? parseFloat(match[1]) : null;
+    };
+
+    // Helper function to parse humidity from string like "68.18 %" or number
+    const parseHumidity = (humStr: string | number | null | undefined): number | null => {
+      if (humStr === null || humStr === undefined) return null;
+      if (typeof humStr === 'number') return humStr;
+      const match = humStr.toString().trim().match(/([\d.]+)/);
+      return match ? parseFloat(match[1]) : null;
+    };
+
+    // Process each packageName from packageDetails
+    const trackerData = packageNames.map((packageName: string) => {
+      const tracker = trackerMap.get(packageName);
+      
+      if (tracker) {
+        // Tracker found - use tracker data
+        return {
+          box: packageName,
           trackerInfo: tracker.trackerId || tracker.name || null,
-          temperature: tracker.temperature ?? null,
-          humidity: tracker.humidity ?? null,
+          temperature: parseTemperature(tracker.temperature),
+          humidity: parseHumidity(tracker.humidity),
           lastUpdate: tracker.lastUpdatedAt || null,
-          status: tracker.trackerId ? 'Active' : 'Not Found',
-        }))
-      : [];
+          status: tracker.trackerId ? ('Active' as const) : ('Not Found' as const),
+        };
+      } else {
+        // Tracker not found - show packageName with "Not Found" status
+        return {
+          box: packageName,
+          trackerInfo: null,
+          temperature: null,
+          humidity: null,
+          lastUpdate: null,
+          status: 'Not Found' as const,
+        };
+      }
+    });
 
-    // Add selected packages that aren't already in trackerList
-    const selectedPackageNames = new Set(trackerList.map((t: any) => t.box));
-    const additionalPackages = selectedPackages
-      .filter((pkg: any) => !selectedPackageNames.has(pkg.packageName))
-      .map((pkg: any) => ({
-        box: pkg.packageName,
-        trackerInfo: pkg.transxId || null,
-        temperature: null,
-        humidity: null,
-        lastUpdate: null,
-        status: 'Active' as const,
-      }));
-
-    return [...trackerList, ...additionalPackages];
+    return trackerData;
   };
 
   return (

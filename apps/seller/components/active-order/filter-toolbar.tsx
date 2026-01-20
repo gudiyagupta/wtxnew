@@ -26,18 +26,18 @@ export interface FilterToolbarProps {
   placeholder?: string;
   onStatusChange: (value: string) => void;
   statusOptions: FilterOption[];
-  amountValue: string;
-  onAmountChange: (value: string) => void;
-  amountOptions: FilterOption[];
-  ratingValue: string;
-  onRatingChange: (value: string) => void;
-  ratingOptions: FilterOption[];
+  amountValue?: string;
+  onAmountChange?: (value: string) => void;
+  amountOptions?: FilterOption[];
+  ratingValue?: string;
+  onRatingChange?: (value: string) => void;
+  ratingOptions?: FilterOption[];
   showPostedOn?: boolean;
   showUpdateTime?: boolean;
-  postedOnValue: DatePresetKey;
-  onPostedOnChange: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
-  updateTimeValue: DatePresetKey;
-  onUpdateTimeChange: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
+  postedOnValue?: DatePresetKey;
+  onPostedOnChange?: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
+  updateTimeValue?: DatePresetKey;
+  onUpdateTimeChange?: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
   customPostedOnRange?: { startDate: Date | null; endDate: Date | null };
   customUpdateTimeRange?: { startDate: Date | null; endDate: Date | null };
 }
@@ -49,6 +49,8 @@ const datePresets = [
   { label: 'This Month', value: 'this_month' as DatePresetKey, range: ThisMonthDate },
   { label: 'Custom', value: 'custom' as DatePresetKey },
 ];
+
+const DEFAULT_DATE_RANGE = { startDate: null, endDate: null };
 
 export const FilterToolbar = ({
   searchValue,
@@ -66,39 +68,64 @@ export const FilterToolbar = ({
   ratingValue,
   onRatingChange,
   ratingOptions,
-  showPostedOn = true,
-  showUpdateTime = true,
+  showPostedOn = false,
+  showUpdateTime = false,
   postedOnValue,
   onPostedOnChange,
   updateTimeValue,
   onUpdateTimeChange,
-  customPostedOnRange = { startDate: null, endDate: null },
-  customUpdateTimeRange = { startDate: null, endDate: null },
+  customPostedOnRange,
+  customUpdateTimeRange,
 }: FilterToolbarProps) => {
   const [isPostedDropdownOpen, setIsPostedDropdownOpen] = useState(false);
   const [isUpdateDropdownOpen, setIsUpdateDropdownOpen] = useState(false);
-  const [localPostedRange, setLocalPostedRange] = useState(customPostedOnRange);
-  const [localUpdateRange, setLocalUpdateRange] = useState(customUpdateTimeRange);
+  const [localPostedRange, setLocalPostedRange] = useState(customPostedOnRange || DEFAULT_DATE_RANGE);
+  const [localUpdateRange, setLocalUpdateRange] = useState(customUpdateTimeRange || DEFAULT_DATE_RANGE);
   
   const postedDropdownRef = useRef<HTMLDivElement | null>(null);
   const updateDropdownRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    setLocalPostedRange(customPostedOnRange);
-  }, [customPostedOnRange]);
+  const prevPostedRangeRef = useRef<{ startDate: Date | null; endDate: Date | null } | undefined>(customPostedOnRange);
+  const prevUpdateRangeRef = useRef<{ startDate: Date | null; endDate: Date | null } | undefined>(customUpdateTimeRange);
 
   useEffect(() => {
-    setLocalUpdateRange(customUpdateTimeRange);
-  }, [customUpdateTimeRange]);
+    if (showPostedOn && customPostedOnRange && onPostedOnChange) {
+      const prevRange = prevPostedRangeRef.current;
+      const prevStartTime = prevRange?.startDate?.getTime() ?? null;
+      const prevEndTime = prevRange?.endDate?.getTime() ?? null;
+      const currentStartTime = customPostedOnRange.startDate?.getTime() ?? null;
+      const currentEndTime = customPostedOnRange.endDate?.getTime() ?? null;
+      
+      if (prevStartTime !== currentStartTime || prevEndTime !== currentEndTime) {
+        setLocalPostedRange(customPostedOnRange);
+        prevPostedRangeRef.current = customPostedOnRange;
+      }
+    }
+  }, [showPostedOn, customPostedOnRange?.startDate?.getTime(), customPostedOnRange?.endDate?.getTime(), onPostedOnChange]);
+
+  useEffect(() => {
+    if (showUpdateTime && customUpdateTimeRange && onUpdateTimeChange) {
+      const prevRange = prevUpdateRangeRef.current;
+      const prevStartTime = prevRange?.startDate?.getTime() ?? null;
+      const prevEndTime = prevRange?.endDate?.getTime() ?? null;
+      const currentStartTime = customUpdateTimeRange.startDate?.getTime() ?? null;
+      const currentEndTime = customUpdateTimeRange.endDate?.getTime() ?? null;
+      
+      if (prevStartTime !== currentStartTime || prevEndTime !== currentEndTime) {
+        setLocalUpdateRange(customUpdateTimeRange);
+        prevUpdateRangeRef.current = customUpdateTimeRange;
+      }
+    }
+  }, [showUpdateTime, customUpdateTimeRange?.startDate?.getTime(), customUpdateTimeRange?.endDate?.getTime(), onUpdateTimeChange]);
 
   const handleDatePresetSelect = useCallback(
     (presetKey: DatePresetKey, isUpdate = false) => {
       if (presetKey === 'all') {
         if (isUpdate) {
-          onUpdateTimeChange('all');
+          onUpdateTimeChange?.('all');
           setIsUpdateDropdownOpen(false);
         } else {
-          onPostedOnChange('all');
+          onPostedOnChange?.('all');
           setIsPostedDropdownOpen(false);
         }
         return;
@@ -120,11 +147,11 @@ export const FilterToolbar = ({
           endDate: moment(preset.range.endDate).toDate(),
         };
         if (isUpdate) {
-          onUpdateTimeChange(presetKey, customRange);
+          onUpdateTimeChange?.(presetKey, customRange);
           setLocalUpdateRange(customRange);
           setIsUpdateDropdownOpen(false);
         } else {
-          onPostedOnChange(presetKey, customRange);
+          onPostedOnChange?.(presetKey, customRange);
           setLocalPostedRange(customRange);
           setIsPostedDropdownOpen(false);
         }
@@ -167,10 +194,10 @@ export const FilterToolbar = ({
       }
 
       if (isUpdate) {
-        onUpdateTimeChange('custom', range);
+        onUpdateTimeChange?.('custom', range);
         setIsUpdateDropdownOpen(false);
       } else {
-        onPostedOnChange('custom', range);
+        onPostedOnChange?.('custom', range);
         setIsPostedDropdownOpen(false);
       }
     },
@@ -249,18 +276,18 @@ export const FilterToolbar = ({
 
   return (
     <div className={styles.toolbar}>
-      <div className={styles.searchField}>
-        <SearchIcon className={styles.searchIcon} />
-        <input
-          type="search"
-          placeholder={placeholder || "Search by product name"}
-          value={searchValue}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className={styles.searchInput}
-        />
-      </div>
+      <div className={styles.filterRow}>
+        <div className={styles.searchField}>
+          <SearchIcon className={styles.searchIcon} />
+          <input
+            type="search"
+            placeholder={placeholder || "Search by product name"}
+            value={searchValue}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
 
-      <div className={styles.selectGroup}>
         <label className={styles.selectWrapper}>
           <select
             value={sortValue}
@@ -274,144 +301,6 @@ export const FilterToolbar = ({
             ))}
           </select>
         </label>
-
-        {showPostedOn && (
-          <div ref={postedDropdownRef} className={styles.selectWrapper}>
-            <button
-              type="button"
-              className={`${styles.select} ${styles.selectButton}`}
-              onClick={() => setIsPostedDropdownOpen(!isPostedDropdownOpen)}
-            >
-              <span>{dateLabel}</span>
-            </button>
-            {isPostedDropdownOpen && (
-              <div className={styles.dateDropdown}>
-                {datePresets.map((preset) => (
-                  <label key={preset.value} className={styles.radioOption}>
-                    <input
-                      type="radio"
-                      name="posted-on-filter"
-                      checked={postedOnValue === preset.value}
-                      onChange={() => handleDatePresetSelect(preset.value, false)}
-                    />
-                    <span>{preset.label}</span>
-                  </label>
-                ))}
-                {postedOnValue === 'custom' && (
-                  <div className={styles.customDateRange}>
-                    <DatePicker
-                      selected={localPostedRange.startDate}
-                      onChange={(date) => handleCustomDateChange('startDate', date, false)}
-                      placeholderText="From"
-                      maxDate={localPostedRange.endDate ?? new Date()}
-                      className={styles.dateInput}
-                    />
-                    <DatePicker
-                      selected={localPostedRange.endDate}
-                      onChange={(date) => handleCustomDateChange('endDate', date, false)}
-                      placeholderText="To"
-                      minDate={localPostedRange.startDate ?? undefined}
-                      maxDate={new Date()}
-                      className={styles.dateInput}
-                    />
-                    <div className={styles.dateActions}>
-                      <button
-                        type="button"
-                        onClick={() => handleApplyCustomDates(false)}
-                        className={styles.applyButton}
-                      >
-                        Apply
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {showUpdateTime && (
-          <div ref={updateDropdownRef} className={styles.selectWrapper}>
-            <button
-              type="button"
-              className={`${styles.select} ${styles.selectButton}`}
-              onClick={() => setIsUpdateDropdownOpen(!isUpdateDropdownOpen)}
-            >
-              <span>{updateDateLabel}</span>
-            </button>
-            {isUpdateDropdownOpen && (
-              <div className={styles.dateDropdown}>
-                {datePresets.map((preset) => (
-                  <label key={preset.value} className={styles.radioOption}>
-                    <input
-                      type="radio"
-                      name="update-time-filter"
-                      checked={updateTimeValue === preset.value}
-                      onChange={() => handleDatePresetSelect(preset.value, true)}
-                    />
-                    <span>{preset.label}</span>
-                  </label>
-                ))}
-                {updateTimeValue === 'custom' && (
-                  <div className={styles.customDateRange}>
-                    <DatePicker
-                      selected={localUpdateRange.startDate}
-                      onChange={(date) => handleCustomDateChange('startDate', date, true)}
-                      placeholderText="From"
-                      maxDate={localUpdateRange.endDate ?? new Date()}
-                      className={styles.dateInput}
-                    />
-                    <DatePicker
-                      selected={localUpdateRange.endDate}
-                      onChange={(date) => handleCustomDateChange('endDate', date, true)}
-                      placeholderText="To"
-                      minDate={localUpdateRange.startDate ?? undefined}
-                      maxDate={new Date()}
-                      className={styles.dateInput}
-                    />
-                    <div className={styles.dateActions}>
-                      <button
-                        type="button"
-                        onClick={() => handleApplyCustomDates(true)}
-                        className={styles.applyButton}
-                      >
-                        Apply
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-{/* 
-        <label className={styles.selectWrapper}>
-          <select
-            value={amountValue}
-            onChange={(e) => onAmountChange(e.target.value)}
-            className={styles.select}
-          >
-            {amountOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label> */}
-
-        {/* <label className={styles.selectWrapper}>
-          <select
-            value={ratingValue}
-            onChange={(e) => onRatingChange(e.target.value)}
-            className={styles.select}
-          >
-            {ratingOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label> */}
 
         <label className={styles.selectWrapper}>
           <select

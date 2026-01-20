@@ -94,9 +94,10 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   customMetricColumns,
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
-  const rfqId = rfq.id;
+  const orderId = rfq.id; // Order ID for title
+  const rfqIdFromSellerPo = rfq.rfqId; // RFQ ID from sellerPo for RFQ ID field
   const isNew = isNewRfq(rfq.createdAt);
-  const isUpdated = isRecentlyUpdated(rfq.updatedAt);
+  // const isUpdated = isRecentlyUpdated(rfq.updatedAt);
   const dateTime = formatDateTimeDisplay(rfq.createdAt);
 
   const handleCardClick = useCallback(() => {
@@ -173,7 +174,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
       { label: 'Total Estimated Value ($)', value: totalValueLabel },
     ],
     [
-      { label: 'RFQ ID', value: rfqId || 'N/A' },
+      { label: 'RFQ ID', value: rfqIdFromSellerPo || 'N/A' },
       { label: 'Qty for quote', value: quantityLabel },
       { label: 'Integrity Tracker Required', value: integrityLabel },
       { label: 'Accepted Bid', value: formatDateTime(rfq.acceptedBidDate) },
@@ -182,7 +183,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
 
   return (
     <article
-      className={`${styles.rfqCard} ${isUpdated ? styles.rfqCardUpdated : ''} ${rfq.hasChangeRequest ? styles.rfqCardChangeRequest : ''} ${className}`}
+      className={`${styles.rfqCard} ${rfq.hasChangeRequest ? styles.rfqCardChangeRequest : ''} ${className}`}
       onClick={handleCardClick}
       role="button"
       tabIndex={0}
@@ -193,7 +194,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
             <p className={styles.rfqTimeAgo}>{dateTime}</p>
           )}
           <h2 className={styles.rfqTitle}>
-            {prefix} {rfqId} - {rfq.title}
+            {prefix} {orderId} - {rfq.title}
           </h2>
           <p className={styles.rfqSubtitle}>
             Posted by {rfq.buyer}

@@ -393,20 +393,6 @@ const ActiveOrderPage = () => {
           statusValue={statusFilter}
           onStatusChange={setStatusFilter}
           statusOptions={STATUS_OPTIONS}
-          amountValue={amountSort}
-          onAmountChange={setAmountSort}
-          amountOptions={AMOUNT_OPTIONS}
-          ratingValue={ratingFilter}
-          onRatingChange={setRatingFilter}
-          ratingOptions={RATING_OPTIONS}
-          showPostedOn={false}
-          showUpdateTime={false}
-          postedOnValue={datePreset}
-          onPostedOnChange={handlePostedOnChange}
-          updateTimeValue={updateDatePreset}
-          onUpdateTimeChange={handleUpdateTimeChange}
-          customPostedOnRange={customDateRange}
-          customUpdateTimeRange={customUpdateDateRange}
         />
 
         {!loading && orders.length === 0 && (
