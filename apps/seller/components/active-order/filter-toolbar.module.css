@@ -191,9 +191,18 @@
   /* padding: 16px; */
 }
 
+.filterRow {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+}
+
 .searchField {
   position: relative;
-  width: 100%;
+  flex: 1 1 0;
+  min-width: 200px;
 }
 
 .searchIcon {
@@ -224,19 +233,10 @@
   outline: none;
 } */
 
-.selectGroup {
-  display: flex;
-  /* flex-wrap: wrap; */
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-}
-
 .selectWrapper {
   position: relative;
-  width:100%;
-  /* min-width: 140px; */
-  flex: 0 1 auto;
+  min-width: 140px;
+  flex: 1 1 0;
 }
 
 .select {

@@ -113,12 +113,12 @@ const ProductCard3 = (props: any) => {
                 )}
               </span>
               {hasDiscount && (
-                <span className="product-card3__old-price">
+                <span className="product-card3__old-price no-translate">
                   {convertPrice(props?.items?.price)}
                 </span>
               )}
               {props?.items?.unit && (
-                <span className="product-card3__unit">Per {props?.items?.unit}</span>
+                <span className="product-card3__unit no-translate">Per-{props?.items?.unit}</span>
               )}
             </p>
             <p className="product-card3__min-order" style={{margin:"0px"}}>
