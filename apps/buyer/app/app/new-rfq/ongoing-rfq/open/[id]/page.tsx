@@ -105,7 +105,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     sellerName: sellerName,
     sellerImage: quote?.sellerImage?.image || quote?.ppdImage?.image || quote?.transxImage?.image || '',
     isVerified: false, // Not available in current query
-    rating: quote?.averageRating || 0, // Not available in current query
+    averageRating: quote?.averageRating || 0, // Not available in current query
     address: address,
     farmName: quote?.farmName || rfq?.farmName || '',
     isSelectedForPayment: (quote?.isSelectedForPayment || rfq?.isSelectedForPayment || false),
@@ -1141,7 +1141,15 @@ export default function QuoteDetailPage({
                 quote={quoteCardData} 
                 type="rfq-payment"
                 quoteId={quoteId}
-                
+                businessInfo={
+                  sourcing === 'PpdrRFQ' 
+                    ? rfqData?.ppdBusinessInfo 
+                    : sourcing === 'SellerRFQ'
+                    ? rfqData?.sellerBusinessInfo
+                    : sourcing === 'TransxRFQ'
+                    ? rfqData?.transxBusinessInfo
+                    : undefined
+                }
                 sourcing={sourcing}
                 handlequoteclick={(quote: any) => {
                   router.push(`/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId || quoteId}`);

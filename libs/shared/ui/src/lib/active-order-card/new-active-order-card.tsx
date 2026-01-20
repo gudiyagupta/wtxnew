@@ -53,6 +53,7 @@ export interface NewActiveOrderCardProps {
   };
   isExpanded?: boolean;
   subOrders?: any[];
+  averageRating?: number;
   isLoadingSubs?: boolean;
   onToggleSubOrders?: () => void;
   onViewOrder?: (orderId: string, poType?: string) => void;
@@ -204,6 +205,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   onViewOrder,
   onMenuClick,
   notificationCount = 0,
+  averageRating,
 }) => {
   const orderPrefix = order.poType === 'Transx' ? 'POI' : 'PO';
   const productName = getProductName(order);
@@ -219,7 +221,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const subCategory = order.subcategoryName || order.item?.subCategoryName || '';
   const productIdParts = [hsCode, category, subCategory].filter(Boolean);
   const productId = productIdParts.length > 0 ? productIdParts.join(', ') : 'N/A';
-  const rating = 4.7; // Default rating
+  const rating = averageRating ?? null;
 
   // Dates
   const quotationDate = order.createdAt;
@@ -313,10 +315,12 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
               <h4 className={styles.productName}>{order.productName || order.item?.name || 'N/A'}</h4>
               <p className={styles.productId}>{productId || 'N/A'}</p>
             </div>
-            <div className={styles.ratingBadge}>
-              <span className={styles.ratingValue}>{rating}</span>
-              <StarIcon />
-            </div>
+            {rating !== null && rating !== 0 && (
+              <div className={styles.ratingBadge}>
+                <span className={styles.ratingValue}>{rating}</span>
+                <StarIcon />
+              </div>
+            )}
           </div>
           <div className={styles.vendorSection}>
             <div className={styles.vendorLabel}>

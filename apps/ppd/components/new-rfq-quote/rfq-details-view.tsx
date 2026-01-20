@@ -310,7 +310,7 @@ const RfqDetailsView: React.FC = () => {
                   {
                     label: 'Cancel Quote',
                     onClick: handleCancelQuote,
-                    danger: true,
+                    // danger: true,
                   },
                 ]}
                 align="right"
