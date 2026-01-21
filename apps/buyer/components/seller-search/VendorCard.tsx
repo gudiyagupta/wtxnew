@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { SellerProductCard } from './SellerProductCard';
 import { VendorActionButtons } from './VendorActionButtons';
 import { CustomerReviewsModal } from './CustomerReviewsModal';
-import NO_IMAGE from '../../../../libs/shared/noimage.jpg';
+import NO_IMAGE from '../../../../libs/shared/ui/src/assets/noimage.jpg';
 import styles from './VendorCard.module.css';
 
 export interface Product {

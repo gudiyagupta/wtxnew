@@ -73,6 +73,7 @@ interface SellerOrderProps {
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
   refetchOrderDetails: () => void;
+  poType:'Transx'|'Ppd'|'Seller';
 }
 
 export default function SellerOrder({
@@ -99,6 +100,7 @@ export default function SellerOrder({
   getBoxCount,
   getVendorName,
   refetchOrderDetails,
+  poType,
 }: SellerOrderProps) {
   if (!orderData) return null;
 
@@ -270,7 +272,7 @@ export default function SellerOrder({
    
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
+      <OrderOverview orderData={{ ...orderData, platformFeeItem }} poType={poType} />
       {/* <OrderOverview orderData={orderData} /> */}
       {(quoteData.packageDimensions?.length > 0 ||
           quoteData.pickUpAddress ||

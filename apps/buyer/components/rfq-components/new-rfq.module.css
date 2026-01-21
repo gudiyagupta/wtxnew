@@ -438,7 +438,7 @@
 /* RFQ Status Tracker */
 .progressTracker {
   width: 100%;
-  border: 3px solid lightgray;
+  /* border: 3px solid lightgray; */
   border-radius: 12px;
   padding: 12px 16px 16px;
   background: #ffffff;

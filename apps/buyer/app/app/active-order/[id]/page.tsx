@@ -451,7 +451,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             handleAssign={handleAssign}
             getBoxCount={getBoxCount}
             getVendorName={getVendorName}
-            refetchOrderDetails={refetchOrderDetails}
+            refetchOrderDetails={refetchOrderDetails}poType={poType}
           />
         )}
         {poType === 'Ppd' && (
@@ -484,6 +484,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           getBoxCount={getBoxCount}
           getVendorName={getVendorName}
           refetchOrderDetails={refetchOrderDetails}
+          poType={poType}
           />
         )}
         {(poType === 'Transx' || poType === 'GOX') && (
@@ -514,7 +515,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             handleToggleSelect={handleToggleSelect}
             handleAssign={handleAssign}
             getBoxCount={getBoxCount}
-            getVendorName={getVendorName}
+            getVendorName={getVendorName}poType={poType}
           />
         )}
 

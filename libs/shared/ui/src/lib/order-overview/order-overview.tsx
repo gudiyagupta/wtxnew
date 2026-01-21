@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 import moment from 'moment';
 import { CheckCircle2 } from 'lucide-react';
 import styles from './order-overview.module.css';
-
+import NO_IMAGE from '../../assets/noimage.jpg';
 export interface OrderOverviewProps {
   orderData: {
     seller?: any;
@@ -56,10 +56,16 @@ export interface OrderOverviewProps {
     platformFeeItem?: {
       feeValue?: number;
     };
+    transxImage?: string;
   };
+  poType?: 'Transx' |'Ppd' |'Seller';
   className?: string;
 }
-
+const TypeHeader={
+  Transx:'GoX Solution ',
+  Ppd:'PPD Company',
+  Seller:'Seller Company',
+}
 // Format currency value
 const formatCurrency = (value: number, currency= 'USD'): string => {
   return new Intl.NumberFormat('en-US', {
@@ -76,10 +82,10 @@ const formatCurrencyWithDecimals = (value: number, currency = 'USD'): string => 
   }).format(value);
 };
 
-export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, className = '' }) => {
+export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData,poType='Seller', className = '' }) => {
   const hasOrderData = Boolean(orderData);
   const safeOrderData = orderData ?? {};
-
+console.log(safeOrderData,NO_IMAGE);
   // Get vendor information
   const vendor = safeOrderData.seller || safeOrderData.ppd || safeOrderData.transx;
   const vendorName = vendor?.businessName || 'N/A';
@@ -89,7 +95,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
 
   // Product information
   const productName = safeOrderData.item?.name || safeOrderData.productName || safeOrderData.title || 'N/A';
-  const productImage = safeOrderData.item?.image || '';
+  const productImage =safeOrderData.item?.image ||safeOrderData?.transxImage || NO_IMAGE.src;
   const hsCode = safeOrderData.item?.HSNCode || safeOrderData?.transportedBy || null;
   const category = safeOrderData.categoryName || safeOrderData.item?.categoryName || null;
   const subCategory =
@@ -193,7 +199,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
     : 'Pending payment';
 
   if (!hasOrderData) return null;
-
+console.log(poType);
   return (
     <div className={`${styles.orderOverview} ${className}`}>
       <h2 className={styles.sectionTitle}>Order Overview</h2>
@@ -227,7 +233,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
 
           {/* Seller Company */}
           <div className={styles.sellerInfo}>
-            <span className={styles.sellerLabel}>{safeOrderData.poType === 'Ppd' ? 'PPD Company:' : 'Seller Company:'}</span>
+            <span className={styles.sellerLabel}>{TypeHeader[poType as keyof typeof TypeHeader]}:</span>
             <div className={styles.sellerNameContainer}>
               <span className={styles.sellerName}>{vendorName}</span>
               {isVerified && (

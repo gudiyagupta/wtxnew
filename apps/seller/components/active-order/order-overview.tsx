@@ -30,7 +30,7 @@ const formatCurrencyWithDecimals = (value: number, currency: string = 'USD'): st
 
 export default function OrderOverview({ orderData }: OrderOverviewProps) {
   if (!orderData) return null;
-
+console.log(orderData);
   // Get vendor information
   const vendor = orderData.seller || orderData.ppd || orderData.transx;
   const vendorName = vendor?.businessName || 'N/A';
