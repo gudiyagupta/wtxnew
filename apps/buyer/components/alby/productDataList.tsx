@@ -102,7 +102,7 @@ const ProductDetailsWithFaq: React.FC<ProductDetailsWithFaqProps> = ({
   };
 
   return (
-    <Card className="faq-card-container  border-1">
+    <Card className="faq-card-container">
       {/* Chat History Section */}
       <div
         ref={chatContainerRef}

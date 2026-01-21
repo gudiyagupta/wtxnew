@@ -92,6 +92,46 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+.moreMenuWrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.moreMenu {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  min-width: 180px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 12px 24px rgba(16, 24, 40, 0.12);
+  z-index: 20;
+  padding: 6px;
+}
+
+.moreMenuItem {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #101828;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.moreMenuItem:hover:not(:disabled) {
+  background: #f9fafb;
+}
+
+.moreMenuItem:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 /* Status and Action Bar */
 .statusBar {
   display: flex;
@@ -254,7 +294,7 @@
 }
 
 .quoteCardWrapper {
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 
 /* Profile Section */
@@ -263,30 +303,18 @@
   margin-bottom: 12px;
 }
 
-
-
-.verifiedBadge {
+.verifiedBadgeContainer {
   position: absolute;
   top: -12px;
   left: 20px;
-  background-image: url('../../../../../../assets//verify-badge.png');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  color: #ffffff;
-  padding: 8px 16px 10px 16px;
-  width: 122px;
-  height: 23px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
   z-index: 1;
-  line-height: 1.2;
-  white-space: nowrap;
-  font-family: 'DM Sans', sans-serif;
+}
+
+.verifiedBadge {
+  display: block;
+  height: 23px;
+  width: auto;
+  object-fit: contain;
 }
 
 /* Profile Card */

@@ -99,6 +99,8 @@ export interface SearchBarProps {
   onSearchChange: (value: string) => void;
   placeholder: string;
   onSearch?: () => void;
+  showSearchIcon?: boolean;
+  showSearchButton?: boolean;
   showFilters?: boolean;
   actionButtons?: React.ReactNode;
   statusFilter?: StatusFilter;
