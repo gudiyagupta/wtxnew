@@ -6,10 +6,16 @@ import styles from './Logout.module.css';
 import { LOGOUT_ICON } from 'libs/shared/new-rfq/assets';
 
 export default function LogoutBtn() {
-  const handleLogout = () => {
+  const handleLogout = () => {  
+    const keysToKeep = ["kycCompleted"];  
+    Object.keys(localStorage).forEach((key) => {
+      if (!keysToKeep.includes(key)) {
+        localStorage.removeItem(key);
+      }
+    });
     Auth.signOut();
     clearUserData();
-    window.localStorage.clear();
+
     window.sessionStorage.clear();
     clearAllCookies();
     window.location.href = '/';

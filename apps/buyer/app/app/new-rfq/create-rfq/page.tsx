@@ -7,9 +7,9 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import ReactDatePicker from 'react-datepicker';
+import { offset } from '@floating-ui/dom';
 import { IoWarning, IoCalendarOutline } from 'react-icons/io5';
 import { RiDeleteBinLine } from 'react-icons/ri';
-import { offset } from '@floating-ui/dom';
 
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
@@ -1518,7 +1518,7 @@ const ViewRaisedDetails = () => {
                                     setFieldTouched('expectedDeliveryDate', true);
                                   }}
                                   minDate={new Date()}
-                                  popperPlacement="bottom-start"
+                                  popperPlacement="top-end"
                                   popperModifiers={[offset(8)]}
                                   popperClassName={styles.expectedDatePopper}
                                   disabled={isDetailMode}

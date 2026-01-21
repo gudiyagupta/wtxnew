@@ -53,10 +53,11 @@ import {
   BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT,
   BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED,
 } from 'apps/buyer/constants/mix_panel_constant';
-import { buildPayxExtraBody, getMatchBreakdownTooltip } from 'apps/buyer/utils/functions';
+import { buildPayxExtraBody, getMatchBreakdownTooltip, getUserData } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { PROFILE_LOG_ICON } from 'libs/shared/new-rfq/assets';
+import VERIFY_BADGE from 'apps/buyer/assets/verify-badge.png';
 import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
 
@@ -182,6 +183,9 @@ export default function QuoteDetailPage({
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileUserId, setProfileUserId] = useState<string>('');
   const [profileUserType, setProfileUserType] = useState<string>('seller');
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [profileImageOverride, setProfileImageOverride] = useState<string>('');
+  const [profileAddressOverride, setProfileAddressOverride] = useState<string>('');
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
@@ -265,6 +269,85 @@ export default function QuoteDetailPage({
   const quoteData = rfqData?.quote;
   const Rfq_Quote_Detail = rfqData;
   const QuoteDetail = quoteData;
+
+  useEffect(() => {
+    const userId =
+      sourcing === 'TransxRFQ'
+        ? quoteData?.transxId
+        : sourcing === 'PpdrRFQ'
+        ? quoteData?.ppdId
+        : quoteData?.sellerId;
+
+    const userType =
+      sourcing === 'TransxRFQ'
+        ? 'transx'
+        : sourcing === 'PpdrRFQ'
+        ? 'ppd'
+        : 'seller';
+
+    if (!userId) {
+      setProfileImageOverride('');
+      setProfileAddressOverride('');
+      return;
+    }
+
+    let isMounted = true;
+
+    const formatAddress = (addressObj: any) => {
+      if (!addressObj) return '';
+      const parts = [
+        addressObj.addressLine1 || addressObj.addressLine,
+        addressObj.addressLine2,
+        addressObj.city,
+        addressObj.state || addressObj.provinceState,
+        addressObj.country,
+        addressObj.zipCode || addressObj.zipPostalCode,
+      ].filter(Boolean);
+      return parts.join(', ');
+    };
+
+    const fetchProfileImage = async () => {
+      try {
+        const response = await getUserData(userId, userType);
+        const userData =
+          response?.data?.getBuyer?.data ||
+          response?.data?.getSeller?.data ||
+          response?.data?.getPpd?.data ||
+          response?.data?.getTransx?.data ||
+          response?.items ||
+          response ||
+          {};
+        const image =
+          response?.data?.getBuyer?.data?.image ||
+          response?.data?.getSeller?.data?.image ||
+          response?.data?.getPpd?.data?.image ||
+          response?.data?.getTransx?.data?.image ||
+          response?.items?.image ||
+          response?.image ||
+          '';
+        const address =
+          formatAddress(userData?.address) ||
+          formatAddress(userData?.step1Data) ||
+          formatAddress(userData?.step1Data?.addresses?.[0]);
+
+        if (isMounted) {
+          setProfileImageOverride(image || '');
+          setProfileAddressOverride(address || '');
+        }
+      } catch (err) {
+        if (isMounted) {
+          setProfileImageOverride('');
+          setProfileAddressOverride('');
+        }
+      }
+    };
+
+    fetchProfileImage();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [quoteData?.sellerId, quoteData?.ppdId, quoteData?.transxId, sourcing]);
 
   const PayxExtraBody = buildPayxExtraBody(
     PaXUserId(),
@@ -519,106 +602,10 @@ export default function QuoteDetailPage({
     setShowRedirectButton(false);
   };
 
-  // Download HTML function
-  const downloadHTML = () => {
-    try {
-      // Get the main container element
-      const container = document.querySelector(`.${styles.container}`);
-      if (!container) {
-        toast.error('Content not found');
-        return;
-      }
-
-      // Clone the container to avoid modifying the original
-      const clonedContainer = container.cloneNode(true) as HTMLElement;
-
-      // Get all stylesheets and inline styles
-      const allStyles: string[] = [];
-      
-      // Get styles from all stylesheets
-      const styleSheets = Array.from(document.styleSheets);
-      styleSheets.forEach((sheet) => {
-        try {
-          const rules = Array.from(sheet.cssRules || sheet.rules || []);
-          rules.forEach((rule) => {
-            if (rule instanceof CSSStyleRule) {
-              allStyles.push(rule.cssText);
-            } else if (rule instanceof CSSMediaRule) {
-              allStyles.push(rule.cssText);
-            } else if (rule instanceof CSSKeyframesRule) {
-              allStyles.push(rule.cssText);
-            }
-          });
-        } catch (e) {
-          // Cross-origin stylesheets may throw errors, skip them
-        }
-      });
-
-      // Get inline styles from style tags
-      const styleTags = Array.from(document.querySelectorAll('style'));
-      styleTags.forEach((styleTag) => {
-        if (styleTag.textContent) {
-          allStyles.push(styleTag.textContent);
-        }
-      });
-
-      // Create a complete HTML document
-      const htmlContent = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RFQ Quote Details - ${rfqData?.productName || 'Quote'}</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            padding: 20px;
-            background-color: #f5f5f5;
-            line-height: 1.6;
-        }
-        ${allStyles.join('\n')}
-        @media print {
-            body {
-                background-color: white;
-                padding: 0;
-            }
-            @page {
-                margin: 1cm;
-            }
-        }
-    </style>
-</head>
-<body>
-    ${clonedContainer.innerHTML}
-</body>
-</html>
-      `.trim();
-
-      // Create a blob and download
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      const fileName = `RFQ-Quote-${quoteId || 'details'}-${new Date().toISOString().split('T')[0]}.html`;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      
-      toast.success('HTML file downloaded successfully');
-    } catch (error: any) {
-      console.error('Error downloading HTML:', error);
-      toast.error('Failed to download HTML file');
-    }
+  const handlePrint = () => {
+    if (typeof window === 'undefined') return;
+    setShowMoreMenu(false);
+    window.print();
   };
   // Mark as Read
   const MarkQuoteRead = async () => {
@@ -656,7 +643,7 @@ export default function QuoteDetailPage({
       });
 
       if (data?.unSelectQuoteForPayment?.success) {
-        toast.success(data?.unSelectQuoteForPayment?.message);
+        toast.success('Quote marked as unselected for payment');
         // Refetch the API
         sourcing === 'TransxRFQ' 
           ? await refetchTransxRFQDetails() 
@@ -672,6 +659,7 @@ export default function QuoteDetailPage({
       toast.error(err.message || 'Failed to unselect quote for payment');
     } finally {
       setLoading(false);
+      setShowMoreMenu(false);
     }
   };
 
@@ -726,6 +714,23 @@ export default function QuoteDetailPage({
 
   // Get current order status
   const currentOrderStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
+  const isVerifiedProfile = Boolean(
+    quoteData?.sellerVerified ||
+    quoteData?.ppdVerified ||
+    quoteData?.transxVerified ||
+    rfqData?.sellerVerified ||
+    rfqData?.ppdVerified ||
+    rfqData?.transxVerified
+  );
+  const profileImage =
+      profileImageOverride ||
+      quoteData?.sellerImage?.image ||
+      quoteData?.sellerImage ||
+      quoteData?.ppdImage?.image ||
+    quoteData?.ppdImage ||
+    quoteData?.transxImage?.image ||
+    quoteData?.transxImage ||
+    PROFILE_LOG_ICON.src;
 
   // Map to QuoteCardData
   const quoteCardData = useMemo(() => {
@@ -740,7 +745,7 @@ export default function QuoteDetailPage({
 
   if (dataLoader) {
     return (
-      <div className={styles.container}>
+    <div className={styles.container} translate="no">
         <CenteredLoader />
       </div>
     );
@@ -875,10 +880,10 @@ export default function QuoteDetailPage({
                     Change Request
                   </button>
                 )}
-                 <button 
+                <button 
                   className={styles.statusButton} 
                   aria-label="Print"
-                  onClick={downloadHTML}
+                  onClick={handlePrint}
                 >
                   <img src={printIcon.src} alt="Print" width={21} height={21} />
                 </button>
@@ -915,16 +920,32 @@ export default function QuoteDetailPage({
                 </button>
               )}
             </div>
-            {(quoteData?.isSelectedForPayment||rfqData?.isSelectedForPayment )? (
+            {(quoteData?.isSelectedForPayment||rfqData?.isSelectedForPayment ) ? (
+              <div className={styles.moreMenuWrapper}>
                 <button
-                  onClick={handleUnselectPayment}
+                  onClick={() => setShowMoreMenu((prev) => !prev)}
                   className={styles.moreButton}
-                  aria-label="Unselect payment"
+                  aria-label="More options"
+                  aria-expanded={showMoreMenu}
                   disabled={loading}
                 >
                   <MoreVertical size={20} />
                 </button>
-              ) : null}
+                {showMoreMenu ? (
+                  <div className={styles.moreMenu} role="menu">
+                    <button
+                      className={styles.moreMenuItem}
+                      onClick={handleUnselectPayment}
+                      type="button"
+                      role="menuitem"
+                      disabled={loading}
+                    >
+                      Mark as unselect
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </div>
 
           {/* Status Tracker with Pay Button - Always show when selected for payment */}
@@ -1035,22 +1056,22 @@ export default function QuoteDetailPage({
           {quoteData && (
             <div className={styles.profileSection}>
               {/* Verified Profile Badge */}
-              {
-                quoteData?.sellerVerified && (
-              <div className={styles.verifiedBadgeContainer}>
-                <div className={styles.verifiedBadge}>
-                 
-                 
+              {isVerifiedProfile && (
+                <div className={styles.verifiedBadgeContainer}>
+                  <img
+                    src={VERIFY_BADGE.src}
+                    alt="Verified Profile"
+                    className={styles.verifiedBadge}
+                  />
                 </div>
-              </div>
-             ) }
+              )}
 
               {/* Profile Card */}
               <div className={styles.profileCard}>
                 {/* Logo Section */}
                
                    
-                      <img src={quoteData?.sellerImage?.image||quoteData?.ppdImage?.image||quoteData?.transxImage?.image || PROFILE_LOG_ICON.src} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
+                      <img src={profileImage} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
                    
                     
               
@@ -1084,18 +1105,19 @@ export default function QuoteDetailPage({
                     </div>
                   </div>
                   <p className={styles.companyAddress}>
-                    {(quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)
-                      ? [
-                          (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.addressLine1,
-                          (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.addressLine2,
-                          (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.city,
-                          (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.state,
-                          (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.country,
-                          (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.zipCode,
-                        ]
-                          .filter(Boolean)
-                          .join(' ')
-                      : quoteCardData?.address || 'Address not available'}
+                    {profileAddressOverride ||
+                      ((quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)
+                        ? [
+                            (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.addressLine1,
+                            (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.addressLine2,
+                            (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.city,
+                            (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.state,
+                            (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.country,
+                            (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.zipCode,
+                          ]
+                            .filter(Boolean)
+                            .join(' ')
+                        : quoteCardData?.address || 'Address not available')}
                   </p>
                 </div>
 

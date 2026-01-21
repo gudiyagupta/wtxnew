@@ -3,6 +3,7 @@ import styles from './quote-card.module.css';
 import { NO_IMAGE_AVAILABLE_ICON, NO_PROFILE_IMAGE } from '../../../assets';
 import PERCENT_ARC from '../../../assets/rfq/percentArc.svg';
 import VERIFY_BADGE from '../../../assets/verify-badge.png';
+import VERIFIED_CHECK from '../../../assets/rightVerified.png';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import Tooltip from '../../tooltip/DynamicTooltip';
 
@@ -93,6 +94,7 @@ export const QuoteCard = ({
     !!showViewProductButton ||
     !!showViewQuotationButton ||
     !!showMoreButton;
+  const showTopRight = showAiMatch || hasAnyTopButtons;
   const cardClasses = [styles.quoteCard];
   // Add light green border for verified sellers
   if (quote.isVerified) {
@@ -163,6 +165,15 @@ export const QuoteCard = ({
     }).format(value);
   };
 
+  const tooltipContent = quote?.tooltipText ? (
+    <div className={styles.aiTooltipContent}>
+      <div className={styles.aiTooltipTitle}>AI Match: {quote.aiMatch}%</div>
+      <div>{quote.tooltipText}</div>
+    </div>
+  ) : (
+    <h6 className="text-center mt-2">No match details available</h6>
+  );
+
   return (
     <div className={`${cardClasses.join(' ')} position-relative`}>
       {/* Verified Profile Badge - Outside Top Left Corner */}
@@ -181,22 +192,26 @@ export const QuoteCard = ({
         }`}>
         {/* Left: Quotation ID + AI Match */}
         <div className={styles.topLeft}>
-          {/* Quotation ID */}
-          {showQuotationId && (
-            <span className={styles.quotationId}>QTI {quoteId?quoteId:quote.id}</span>
-          )}
+          <div className={styles.topLeftRow}>
+            {/* Quotation ID */}
+            {showQuotationId && (
+              <span className={styles.quotationId}>QTI {quoteId?quoteId:quote.id}</span>
+            )}
+          </div>
+        </div>
 
-          {/* AI Match */}
-          {showAiMatch && quote.aiMatch !== undefined && quote.aiMatch !== null && (
-            <div className={styles.aiMatchContainer}>
-              <div className={styles.aiSquare}>AI</div>
-              <span className={styles.aiMatchLabel}>
-                {quote.aiMatch === 0 ? 'Bad match' : 'Good match'}
-              </span>
-              <span className={styles.aiMatchValue}>{quote.aiMatch}%</span>
-              <div className={styles.aiMatchGauge}>
-                <Tooltip
-                  customTrigger={
+        {/* Right: Action Buttons */}
+        {showTopRight && (
+          <div className={styles.topRight}>
+            {showAiMatch && quote.aiMatch !== undefined && quote.aiMatch !== null && (
+              <Tooltip customTrigger={
+                <div className={styles.aiMatchContainer}>
+                  <div className={styles.aiSquare}>AI</div>
+                  <span className={styles.aiMatchLabel}>
+                    {quote.aiMatch === 0 ? 'Bad match' : 'Good match'}
+                  </span>
+                  <span className={styles.aiMatchValue}>{quote.aiMatch}%</span>
+                  <div className={styles.aiMatchGauge}>
                     <div className={styles.gaugeWrapper}>
                       {/* Arc background image */}
                       <img
@@ -231,22 +246,12 @@ export const QuoteCard = ({
                         <circle cx="20.5" cy="20.5" r="2" fill="#404040" />
                       </svg>
                     </div>
-                  }
-                >
-                  {quote?.tooltipText ? (
-                    quote.tooltipText
-                  ) : (
-                    <h6 className="text-center mt-2">No match details available</h6>
-                  )}
-                </Tooltip>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Right: Action Buttons */}
-        {hasAnyTopButtons && (
-          <div className={styles.topRight}>
+                  </div>
+                </div>
+              }>
+                {tooltipContent}
+              </Tooltip>
+            )}
             {(sourcing === 'SellerRFQ') && (
               <button
                 className={styles.actionButton}
@@ -369,6 +374,21 @@ export const QuoteCard = ({
                 {quote.address}
               </p>
             </div>
+            {isPpdrRFQ && quote.ppdName && (
+              <div className={styles.ppdMetaRow}>
+                <span className={styles.ppdLabel}>PPD Company</span>
+                <span className={styles.ppdValue}>
+                  {quote.ppdName}
+                  {quote.isVerified && (
+                    <img
+                      src={VERIFIED_CHECK.src}
+                      alt="Verified PPD"
+                      className={styles.ppdVerifiedIcon}
+                    />
+                  )}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Divider */}

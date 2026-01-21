@@ -80,10 +80,18 @@
   min-height: 200px;
 }
 
+.materialTabContentCompact {
+  min-height: auto;
+}
+
 .materialTabPanel {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.materialTabPanelCompact {
+  gap: 0;
 }
 
 .materialSearchBar {
@@ -93,15 +101,33 @@
   flex-wrap: wrap;
 }
 
-.materialSearchInput {
+.materialSearchInputWrapper {
+  position: relative;
   flex: 1;
   min-width: 200px;
+}
+
+.materialSearchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b7280;
+  pointer-events: none;
+}
+
+.materialSearchInput {
+  width: 100%;
   padding: 10px 16px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
   font-size: 14px;
   font-family: 'DM Sans', sans-serif;
   color: #101828;
+}
+
+.materialSearchInputWithIcon {
+  padding-left: 40px;
 }
 
 .materialSearchInput:focus {
@@ -141,6 +167,9 @@
   cursor: pointer;
   transition: background 0.2s ease;
   font-family: 'DM Sans', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .materialSearchButton:hover {

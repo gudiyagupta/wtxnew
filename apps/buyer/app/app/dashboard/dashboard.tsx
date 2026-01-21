@@ -250,13 +250,13 @@ const Dashboard = () => {
 
     if (buyerData.kyc.status === "verification.accepted") {
 
-      const alreadyShown = localStorage.getItem("kycCompleteShown");
+      const alreadyShown = localStorage.getItem("kycCompleted");
 
       if (!alreadyShown) {
         setShowKycModal(false);
         setShowKycCompleteModal(true);
 
-        localStorage.setItem("kycCompleteShown", "true");
+        localStorage.setItem("kycCompleted", "true");
 
         setTimeout(() => {
           setShowKycCompleteModal(false);
@@ -522,7 +522,10 @@ const { convertPrice } = useConvertedPrice();
       )}
 
       {showKycCompleteModal && (
-        <KycCompleteModal close={() => setShowKycCompleteModal(false)}/>
+        <KycCompleteModal close={() => {
+          setShowKycCompleteModal(false)
+
+        }}/>
       )}
     {/* KYC modal - shown when KYC not completed */}
     <KycStartModal

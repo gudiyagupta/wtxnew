@@ -83,7 +83,6 @@ export default function GoxOrder({
   rfqData,
   router,
 }: GoxOrderProps) {
-  if (!orderData) return null;
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
   const [qrLoading, setQrLoading] = useState(false);
@@ -199,10 +198,9 @@ export default function GoxOrder({
     } catch (error: any) {
       toast.error(error?.message || 'Failed to generate label');
       toast.dismiss(toastId);
-    } finally {
-    
     }
   };
+  if (!orderData) return null;
   return (
     <>
       {/* Header Section */}

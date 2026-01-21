@@ -65,7 +65,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     setOpenPackageIndex(openPackageIndex === index ? null : index);
   };
 
-  const formatUnit = (unit?: string, fallback: string = '') =>
+  const formatUnit = (unit?: string, fallback = '') =>
     unit ? unit.toUpperCase() : fallback;
 
   const formatCurrency = (value?: number | string) => {

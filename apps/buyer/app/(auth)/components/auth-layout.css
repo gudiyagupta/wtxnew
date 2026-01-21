@@ -875,6 +875,20 @@ select.auth-form-input option[disabled][value=""] {
     border-radius: 20px;
     border: 1px solid #e6e8ed;
     box-shadow: 0 30px 80px rgba(30, 41, 59, 0.15);
+    scrollbar-color: #d1d5db transparent;
+}
+
+.onboarding-modal-card::-webkit-scrollbar {
+    width: 8px;
+}
+
+.onboarding-modal-card::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.onboarding-modal-card::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 10px;
 }
 
 .onboarding-modal-header {
@@ -924,12 +938,12 @@ select.auth-form-input option[disabled][value=""] {
 
 .dashboard-mock-bg::-webkit-scrollbar-thumb,
 .dashboard-mock-shell::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.12);
+    background: #d1d5db;
     border-radius: 10px;
 }
 
 .dashboard-mock-bg {
-    scrollbar-color: rgba(0, 0, 0, 0.12) transparent;
+    scrollbar-color: #d1d5db transparent;
 }
 
 .dashboard-mock-shell {
