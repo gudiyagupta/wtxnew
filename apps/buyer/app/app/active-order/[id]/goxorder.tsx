@@ -301,6 +301,9 @@ export default function GoxOrder({
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
+            deliveryAddress={orderData?.deliveryAddress?.[0]}
+            transx={orderData?.transx}
+            buyer={orderData?.buyer}
           />
         )}
 
