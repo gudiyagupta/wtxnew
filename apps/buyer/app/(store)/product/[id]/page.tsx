@@ -180,6 +180,12 @@ export default function Id(props: Props) {
     getBuyerID();
   }, []);
 
+  useEffect(() => {
+    if (requestType === 'sample' && !product?.sampleAvailability) {
+      setRequestType('quotation');
+    }
+  }, [product?.sampleAvailability, requestType]);
+
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
       case 'media':
@@ -382,12 +388,14 @@ export default function Id(props: Props) {
                       Request a Quotation
                     </button>
 
-                    <button
-                      className={`tab-btn ${requestType === 'sample' ? 'active' : ''}`}
-                      onClick={() => setRequestType('sample')}
-                    >
-                      Request for Sample
-                    </button>
+                    {product?.sampleAvailability && (
+                      <button
+                        className={`tab-btn ${requestType === 'sample' ? 'active' : ''}`}
+                        onClick={() => setRequestType('sample')}
+                      >
+                        Request for Sample
+                      </button>
+                    )}
                   </div>
                   <button className="btn btn-outline-primary quotation-chat-btn" onClick={handleChat}>
                     <i className="bi bi-chat-dots me-2"></i>
@@ -397,57 +405,51 @@ export default function Id(props: Props) {
 
                 {/* Content */}
                 <div className="quotation-body">
-                  {requestType === 'sample' && !product?.sampleAvailability ? (
-                    <p className="text-danger mb-0" style={{ textAlign: 'center' }}>
-                      No sample available for this product.
-                    </p>
-                  ) : (
-                    <>
-                      <div className='quotation-body-inner'>
-                        <div className="quantity-block">
-                          <span className="label">Quantity</span>
-                          <Counter
-                            count={count}
-                            setCount={(value) => {
-                              if (value === '') {
-                                setCount(product?.minQuantity ?? 1);
-                                return;
-                              }
-                            setCount(Number(value));
-                            }}
-                            minQuantity={product?.minQuantity}
-                            maxQuantity={9999999}
-                            unitType={product?.unitType}
-                          />
-                        </div>
-
-                        <div className="price-block">
-                          <div>
-                            <div className="small">Item subtotal</div>
-                            <div className="value">{convertPrice(itemTotal)}</div>
-                          </div>
-
-                          <div className="divider" />
-
-                          <div>
-                            <div className="small">Subtotal</div>
-                            <div className="value">
-                              {convertPrice(itemTotal + subTotal)}
-                            </div>
-                          </div>
-                        </div>
-
-                        <button
-                          className="ask-btn"
-                          onClick={() => handleRequest(requestType)}
-                        >
-                          {requestType === 'sample' ? 'Request Sample' : 'Ask Quotation'}
-                        </button>
+                  <>
+                    <div className='quotation-body-inner'>
+                      <div className="quantity-block">
+                        <span className="label">Quantity</span>
+                        <Counter
+                          count={count}
+                          setCount={(value) => {
+                            if (value === '') {
+                              setCount(product?.minQuantity ?? 1);
+                              return;
+                            }
+                          setCount(Number(value));
+                          }}
+                          minQuantity={product?.minQuantity}
+                          maxQuantity={9999999}
+                          unitType={product?.unitType}
+                        />
                       </div>
 
-                      <p style={{textAlign:"right", paddingRight:"15px", paddingTop:"5px"}}>To be negotiated</p>
-                    </>
-                  )}
+                      <div className="price-block">
+                        <div>
+                          <div className="small">Item subtotal</div>
+                          <div className="value">{convertPrice(itemTotal)}</div>
+                        </div>
+
+                        <div className="divider" />
+
+                        <div>
+                          <div className="small">Subtotal</div>
+                          <div className="value">
+                            {convertPrice(itemTotal + subTotal)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        className="ask-btn"
+                        onClick={() => handleRequest(requestType)}
+                      >
+                        {requestType === 'sample' ? 'Request Sample' : 'Ask Quotation'}
+                      </button>
+                    </div>
+
+                    <p style={{textAlign:"right", paddingRight:"15px", paddingTop:"5px"}}>To be negotiated</p>
+                  </>
                 </div>
 
               </div>
@@ -571,9 +573,6 @@ export default function Id(props: Props) {
     </div>
   </div>
 </div>
-
-
-
           <div className="review-section-container">
   <div className="review-card-main">
     {/* Header Section */}
@@ -711,13 +710,20 @@ export default function Id(props: Props) {
                 ))}
               </div>
             </div>
-            {
-              product?.aiPromptManagement && (
-                <div className="alby-card-wrap">
-                  <AlbyData productDetail={product} buyerToken={buyerToken}/>
-                </div>
-              )
-            }
+              </section>
+            </div>
+          </div>
+
+          <div className="row gx-4 gy-0 mt-1">
+            <div className="col-12">
+              <section className="mt-0">
+                {
+                  product?.aiPromptManagement && (
+                    <div className="alby-card-wrap">
+                      <AlbyData productDetail={product} buyerToken={buyerToken}/>
+                    </div>
+                  )
+                }
               </section>
             </div>
           </div>
