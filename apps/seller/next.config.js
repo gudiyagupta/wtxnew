@@ -13,6 +13,16 @@ const nextConfig = {
     svgr: false,
   },
   reactStrictMode: false,
+  images: {
+    domains: ['wtx101702-prod.s3.us-east-1.amazonaws.com'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'wtx101702-prod.s3.us-east-1.amazonaws.com',
+        pathname: '/**',
+      },
+    ],
+  },
   
     webpack: (config, { isServer }) => {
     // Only run this for client-side bundles.

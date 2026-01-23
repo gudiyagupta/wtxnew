@@ -1342,8 +1342,9 @@ const UserProfile = () => {
                 const farmDaysUntilExpiry = getDaysUntilExpiry(farm?.verificationExpiryDate);
                 const farmExpiryDate = formatExpiryDate(farm?.verificationExpiryDate);
                 const showFarmExpiryWarning = farmDaysUntilExpiry !== null && farmDaysUntilExpiry <= 30 && farmDaysUntilExpiry > 0;
-                const showFarmApplyButton = farmVerificationStatus !== VerificationStatus.PENDING;
+                const showFarmApplyButton = true; // Always show button, but change text based on status
                 const farmButtonText = 
+                  farmVerificationStatus === VerificationStatus.PENDING ? 'View Status' :
                   farmVerificationStatus === VerificationStatus.APPROVED ? 'View Detail' :
                   farmVerificationStatus === VerificationStatus.EXPIRED ? 'Renew' :
                   'Apply for Verification';
@@ -1457,22 +1458,16 @@ const UserProfile = () => {
                       <button
                         type="button"
                         className={clsx(profileStyles.button, profileStyles.buttonPrimary)}
-                        onClick={async () => {
-                          if (farmVerificationStatus === VerificationStatus.APPROVED) {
-                            // TODO: Implement view detail flow
-                            toast('View Detail functionality will be implemented', {
-                              icon: 'ℹ️',
-                            });
-                          } else if (farmVerificationStatus === VerificationStatus.EXPIRED) {
-                            // TODO: Implement renew flow
-                            toast('Renew functionality will be implemented', {
-                              icon: 'ℹ️',
-                            });
+                        onClick={() => {
+                          if (farmVerificationStatus === VerificationStatus.PENDING) {
+                            // Navigate to status page when pending
+                            window.location.href = `/app/profile/farm-verification/${farm?.id}/status`;
+                          } else if (farmVerificationStatus === VerificationStatus.APPROVED) {
+                            // Navigate to view detail page
+                            window.location.href = `/app/profile/farm-verification/${farm?.id}/details`;
                           } else {
-                            // TODO: Implement apply for farm verification flow
-                            toast('Apply for Farm Verification functionality will be implemented', {
-                              icon: 'ℹ️',
-                            });
+                            // Navigate to apply/renew verification page
+                            window.location.href = `/app/profile/farm-verification/${farm?.id}`;
                           }
                         }}
                         style={{ alignSelf: 'flex-end', marginTop: '8px' }}

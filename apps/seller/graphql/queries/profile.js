@@ -220,6 +220,46 @@ query GetFarmDetails($sellerId: ID, $farmId: ID) {
     message
   }
 }`;
+
+export const GET_WTX_VERIFICATION_BY_FARM_ID = gql`
+  query GetWtxVerificationByFarmId($farmId: String!, $filter: requestFilterInput) {
+    getWtxVerificationByFarmId(farmId: $farmId, filter: $filter) {
+      success
+      message
+      data {
+        id
+        sellerId
+        verificationType
+        farmId
+        farmName
+        sellerName
+        status
+        farmApplicationData {
+          ownerShipProof
+          complianceCertificate
+          farmVideo
+          otherDocuments
+        }
+        approvedBy
+        expiredAt
+        approvedAt
+        createdAt
+        updatedAt
+      }
+      totalCount
+      farmLocation {
+        addressLine1
+        addressLine2
+        city
+        country
+        state
+        zipCode
+        latitude
+        longitude
+      }
+    }
+  }
+`;
 export const DELETE_SELLER_FARM = gql`
   mutation DeleteFarmDetails($farmId: ID!) {
     deleteFarmDetails(farmId: $farmId) {
