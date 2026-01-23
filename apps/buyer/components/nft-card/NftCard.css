@@ -192,6 +192,11 @@ p.nft-id-2 font {
   justify-content: center;
   align-items: center;
   padding: 12px;
+  margin-top: 64px;
+}
+
+/* Override margin-top for secondary-market cards */
+.nft-card-2.secondary-market .nft-product-image-section {
   margin-top: auto;
 }
 

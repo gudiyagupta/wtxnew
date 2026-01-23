@@ -2,7 +2,7 @@
 import { Toaster, toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import PhoneInput from 'react-phone-number-input';
 // Static imports
@@ -16,8 +16,6 @@ import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeg
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import Cookies from 'js-cookie';
 import { REQUEST_KYC } from '../../../graphql/mutation/shufti-pro';
-import { handleRequestKyc } from 'apps/buyer/utils/functions';
-import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 import { DynamicInput, DynamicSelect } from '@wtx/shared/ui';
 import '../components/auth-layout.css';
 import MockDashboard from '../components/MockDashboard';
@@ -54,6 +52,7 @@ export default function RegisterControl() {
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   // const [showKycModal, setShowKycModal] = useState(false);
   const [selectedBusinessType, setSelectedBusinessType] = useState<string>('');
+  const setFieldValueRef = useRef<any>(null);
 
   // List out of all categories api call
   const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
@@ -415,11 +414,15 @@ export default function RegisterControl() {
 
   useEffect(() => {
     setTimeout(() => {
-      const autocomplete: any = new google.maps.places.Autocomplete(
-        document.getElementById('addressLine1') as HTMLInputElement
-      );
+      const addressInput = document.getElementById('addressLine1') as HTMLInputElement;
+      if (!addressInput) return;
+      
+      const autocomplete: any = new google.maps.places.Autocomplete(addressInput);
       let state: any;
       let country: any;
+      let city: any;
+      let postalCode: any;
+      
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
         const place = autocomplete.getPlace();
         const address: any = place.address_components;
@@ -431,6 +434,12 @@ export default function RegisterControl() {
           redirect: 'follow' as RequestRedirect,
         };
 
+        // Reset variables
+        state = '';
+        country = '';
+        city = '';
+        postalCode = '';
+
         try {
           const response = await fetch(
             'https://countriesnow.space/api/v0.1/countries/states',
@@ -441,6 +450,7 @@ export default function RegisterControl() {
         } catch (error) {
           console.log('error');
         }
+        
         for (const item of place.address_components) {
           switch (item.types[0]) {
             case 'floor':
@@ -471,20 +481,53 @@ export default function RegisterControl() {
               break;
             }
             case 'locality': {
+              city = item?.long_name;
               break;
             }
             case 'postal_code': {
+              postalCode = item?.long_name;
               break;
             }
             default:
               break;
           }
         }
-        const selectedCountryData: any = await temp.find(
-          (item: any) => item?.name === country
-        );
-        setStates(selectedCountryData?.states || []);
-        getCities(state, country);
+        
+        // Set address line 1
+        const addressLine1 = newAdd.length > 0 ? newAdd.join(' ') : (address[0]?.long_name || '');
+        const addressLine2 = newAdd1.join(' ');
+        
+        // Use setFieldValue from ref to update form values
+        if (setFieldValueRef.current) {
+          setFieldValueRef.current('address.addressLine1', addressLine1);
+          if (addressLine2) {
+            setFieldValueRef.current('address.addressLine2', addressLine2);
+          }
+          if (country) {
+            setFieldValueRef.current('address.country', country);
+          }
+          if (state) {
+            setFieldValueRef.current('address.state', state);
+          }
+          if (city) {
+            setFieldValueRef.current('address.city', city);
+          }
+          if (postalCode) {
+            setFieldValueRef.current('address.zipCode', postalCode);
+          }
+        }
+        
+        // Update states and cities dropdowns
+        if (country) {
+          const selectedCountryData: any = temp?.find(
+            (item: any) => item?.name === country
+          );
+          setStates(selectedCountryData?.states || []);
+          
+          if (state) {
+            getCities(state, country);
+          }
+        }
       });
     }, 1000);
   }, []);
@@ -501,7 +544,7 @@ export default function RegisterControl() {
           alignItems:"center",
           justifyContent:"center"
         }}>
-          <div className="onboarding-modal-card" style={{height:"80%", maxHeight:"800px", overflowX:"hidden", overflowY:"auto", width:"90%", scrollbarWidth:"none"}}>
+          <div className="onboarding-modal-card" style={{height:"90%", maxHeight:"900px", overflowX:"hidden", overflowY:"auto", width:"90%"}}>
             <div className="onboarding-modal-header">
               <h4 className="onboarding-title mb-2">Buyer Onboarding</h4>
             </div>
@@ -524,6 +567,9 @@ export default function RegisterControl() {
                 setFieldValue,
                 /* and other goodies */
               }) => {
+                // Store setFieldValue in ref for autocomplete listener
+                setFieldValueRef.current = setFieldValue;
+                
                 return (
                   <form className="onboarding-form d-flex flex-column gap-4" onSubmit={handleSubmit}>
                     <section>

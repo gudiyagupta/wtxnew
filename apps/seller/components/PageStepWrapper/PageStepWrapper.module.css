@@ -22,6 +22,7 @@
   color: #0f172a;
   pointer-events: none;
   z-index: 0;
+  filter: blur(4px);
 }
 
 .mockSidebar {
@@ -174,6 +175,11 @@
 .stepLabel {
   color: #475467;
   font-weight: 600;
+}
+
+.currentStep {
+  font-weight: 700;
+  color: #000000;
 }
 
 .progressLabel {

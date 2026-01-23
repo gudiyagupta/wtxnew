@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback } from 'react';
+import { Search } from 'lucide-react';
 import { SearchBarProps } from '../types';
 import materialStyles from '../../material-provisioning-card.module.css';
 
@@ -10,6 +11,8 @@ export const SearchBar: React.FC<SearchBarProps> = React.memo(
     onSearchChange,
     placeholder,
     onSearch,
+    showSearchIcon = false,
+    showSearchButton = false,
     showFilters = false,
     actionButtons,
     statusFilter,
@@ -28,15 +31,31 @@ export const SearchBar: React.FC<SearchBarProps> = React.memo(
 
     return (
       <div className={materialStyles.materialSearchBar}>
-        <input
-          type="text"
-          placeholder={placeholder}
-          className={materialStyles.materialSearchInput}
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          aria-label={placeholder}
-        />
+        <div className={materialStyles.materialSearchInputWrapper}>
+          {showSearchIcon && (
+            <Search size={18} className={materialStyles.materialSearchIcon} />
+          )}
+          <input
+            type="text"
+            placeholder={placeholder}
+            className={`${materialStyles.materialSearchInput} ${
+              showSearchIcon ? materialStyles.materialSearchInputWithIcon : ''
+            }`}
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            onKeyDown={handleKeyDown}
+            aria-label={placeholder}
+          />
+        </div>
+        {showSearchButton && onSearch && (
+          <button
+            type="button"
+            className={materialStyles.materialSearchButton}
+            onClick={onSearch}
+          >
+            Search
+          </button>
+        )}
         {showFilters && (
           <>
             {onStatusFilterChange && (

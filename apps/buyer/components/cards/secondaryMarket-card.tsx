@@ -5,6 +5,7 @@ import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 import { BUYER_SECONDARY_ORDER_VIEWDETAIL } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { NO_PROFILE_IMAGE } from '../../assets';
 export const SecondaryMarketCard = (props: any) => {
   const { item, endTime, startTime, nftCardSize } = props;
 
@@ -54,6 +55,7 @@ export const SecondaryMarketCard = (props: any) => {
                 quantity={item?.poDetails?.item?.quantity}
                 unit={item?.poDetails?.item?.unit}
                 size={nftCardSize || ''}
+                productImage={item?.poDetails?.item?.image || NO_PROFILE_IMAGE}
               />
               
               {/* Hover Overlay */}

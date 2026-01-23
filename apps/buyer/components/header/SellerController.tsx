@@ -245,8 +245,8 @@ const SellerController = () => {
                   className="text-inherit d-block d-xl-none me-4 btn btn-link p-0"
                   type="button"
                   data-bs-toggle="offcanvas"
-                  data-bs-target="#offcanvasExample"
-                  aria-controls="offcanvasExample"
+                  data-bs-target="#offcanvasExampleMobile"
+                  aria-controls="offcanvasExampleMobile"
                   aria-label="Open sidebar"
                 >
                   <svg

@@ -14,6 +14,8 @@ import moment from 'moment'
 import Cookies from 'js-cookie'
 import { socket } from 'apps/seller/utils/socket'
 import { useSocketHook } from 'apps/seller/utils/useSocketHook'
+import { selectColor } from 'apps/seller/utils/functions'
+import Select from 'react-select'
 import styles from './page.module.css'
 
 type Tracker = {
@@ -29,6 +31,12 @@ type Tracker = {
 }
 
 type TrackPoint = { lat: number; lng: number }
+
+interface TemperatureData {
+  temp: string
+  timeStamp: string
+  alert: boolean
+}
 
 interface TemperatureRecord {
   timeStamp: string
@@ -64,6 +72,12 @@ export default function TrackOrderPage() {
   const routeIndexRef = useRef(0)
   const [mapPath, setMapPath] = useState<TrackPoint[]>([])
   const [mapLatLngs, setMapLatLngs] = useState<[number, number][]>([])
+  const [trackerId, setTackerId] = useState<any>({
+    label: 'All Summary',
+    value: 'AllSummary',
+  })
+  const [MaxTemp, setMaxTemp] = useState('')
+  const [MinTemp, setMinTemp] = useState('')
 
   useSocketHook()
 
@@ -239,10 +253,42 @@ export default function TrackOrderPage() {
 
   // Process track data
   const TrackOrderDetail = trackData
-  const LiveTempData = trackData?.liveTemperature || []
+  const LiveTempData: TemperatureData[] = trackData?.liveTemperature || []
   const liveLocation = trackData?.liveLocation || []
   const humidityRecords: HumidityRecord[] = trackData?.humidity || []
   const batteryRecords: BatteryRecord[] = trackData?.battery || []
+
+  // Map display logic from provided page
+  const hasLiveLocation = Array.isArray(TrackOrderDetail?.liveLocation) && TrackOrderDetail.liveLocation.length > 0
+  const isAllSummary = trackDataId === 'AllSummary'
+  const integrityTracker = !!TrackOrderDetail?.integrityTracker
+  const trackerListExists = Array.isArray(trackerList) && trackerList.length > 0
+
+  // Map center logic
+  let mapCenter = { lat: 0, lng: 0 }
+  if (hasLiveLocation) {
+    const lastLoc = TrackOrderDetail.liveLocation[TrackOrderDetail.liveLocation.length - 1]
+    mapCenter = { lat: +lastLoc.lat, lng: +lastLoc.lan }
+  } else if (TrackOrderDetail?.farmLocation) {
+    mapCenter = {
+      lat: +TrackOrderDetail.farmLocation.lat,
+      lng: +TrackOrderDetail.farmLocation.lan,
+    }
+  }
+
+  // Map display condition
+  let shouldShowMap = false
+  if (!integrityTracker) {
+    shouldShowMap = true
+  } else if (isAllSummary) {
+    if (!trackerListExists) {
+      shouldShowMap = true
+    } else {
+      shouldShowMap = false
+    }
+  } else {
+    shouldShowMap = true
+  }
 
   // Process trackers from API
   const processedTrackers: Tracker[] = useMemo(() => {
@@ -270,10 +316,56 @@ export default function TrackOrderPage() {
     }
   }, [processedTrackers])
 
+  // Last transmitted data calculation (from provided page)
+  const LastTransmittedData: any =
+    TrackOrderDetail?.liveTemperature?.length > 0 &&
+    moment(
+      TrackOrderDetail?.liveTemperature?.sort((a: any, b: any) => {
+        return (
+          new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime()
+        )
+      })[0]?.timeStamp
+    )?.format('MM/DD/YY HH mm')
+
+  const LastBatteryData = TrackOrderDetail?.battery?.length > 0
+    ? TrackOrderDetail?.battery
+        ?.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
+    : null
+
   // Process temperature data for chart
   const truncateToMinute = (timestamp: string): string => {
     return moment(timestamp)?.startOf('minute')?.toISOString()
   }
+
+  // Find min/max temperatures (from provided page)
+  const findMinMaxTemperatures = (LiveTempData: TemperatureData[]) => {
+    if (LiveTempData?.length === 0) {
+      return { minTemp: null, maxTemp: null }
+    }
+
+    let minTemp = LiveTempData?.[0]
+    let maxTemp = LiveTempData?.[0]
+    let alertCount = 0
+
+    LiveTempData?.forEach((item) => {
+      const temperature = parseFloat(item?.temp?.split(' ')?.[0])
+
+      if (parseFloat(minTemp?.temp?.split(' ')?.[0]) > temperature) {
+        minTemp = item
+      }
+
+      if (parseFloat(maxTemp?.temp?.split(' ')?.[0]) < temperature) {
+        maxTemp = item
+      }
+      if (item.alert) {
+        alertCount++
+      }
+    })
+
+    return { minTemp, maxTemp, alertCount }
+  }
+
+  const { minTemp: minTempObj, maxTemp: maxTempObj, alertCount: calculatedAlertCount } = findMinMaxTemperatures(LiveTempData)
 
   const uniqueRecords: TemperatureRecord[] = useMemo(() => {
     if (!TrackOrderDetail?.liveTemperature) return []
@@ -311,62 +403,62 @@ export default function TrackOrderPage() {
     })
   }, [uniqueRecords, humidityRecords, batteryRecords])
 
-  // Process chart data from API
+  // Process chart data from API (using logic from provided page)
   const chartData = useMemo(() => {
-    if (selectedTrackerId === 'AllSummary' || !selectedTrackerId) {
-      // Use all temperature data
-      if (uniqueRecords.length === 0) {
-        // Fallback to empty data
-        return { data: [], temps: [] }
-      }
-      const sortedTemps = [...uniqueRecords]
-        .sort((a, b) => new Date(a.timeStamp).getTime() - new Date(b.timeStamp).getTime())
-        .slice(-5) // Get last 5 records
-      
-      const temps = sortedTemps.map((item) => {
-        const tempStr = typeof item.temp === 'string' ? item.temp : item.temp.toString()
-        return parseFloat(tempStr.split(' ')[0] || '0')
-      })
-      
-      const timeLabels = sortedTemps.map((item) =>
-        moment(item.timeStamp).format('HH:mm')
-      )
-      
-      const data = timeLabels.map((time, idx) => ({
-        time,
-        temp: temps[idx] ?? (temps.length > 0 ? temps[temps.length - 1] : 0)
-      }))
-      
-      return { data, temps }
-    } else {
-      // Use data for specific tracker
-      const trackerTemps = uniqueRecords.filter((item: any) => 
-        item.trackerId === selectedTrackerId
-      )
-      if (trackerTemps.length === 0) {
-        return { data: [], temps: [] }
-      }
-      const sortedTemps = [...trackerTemps]
-        .sort((a, b) => new Date(a.timeStamp).getTime() - new Date(b.timeStamp).getTime())
-        .slice(-5)
-      
-      const temps = sortedTemps.map((item) => {
-        const tempStr = typeof item.temp === 'string' ? item.temp : item.temp.toString()
-        return parseFloat(tempStr.split(' ')[0] || '0')
-      })
-      
-      const timeLabels = sortedTemps.map((item) =>
-        moment(item.timeStamp).format('HH:mm')
-      )
-      
-      const data = timeLabels.map((time, idx) => ({
-        time,
-        temp: temps[idx] ?? (temps.length > 0 ? temps[temps.length - 1] : 0)
-      }))
-      
-      return { data, temps }
+    if (!TrackOrderDetail?.liveTemperature?.length) {
+      return { labels: [], datasets: [{ data: [] }] }
     }
-  }, [selectedTrackerId, uniqueRecords])
+
+    const sortedTemps = [...TrackOrderDetail.liveTemperature].sort((a: any, b: any) => {
+      return new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime()
+    })
+
+    const labels = sortedTemps.map((item: any) => {
+      return moment(item?.timeStamp)?.format('MM/DD/YY HH mm')
+    })
+
+    const temps = sortedTemps.map((item: any) => {
+      return +item?.temp?.split(' ')[0]
+    })
+
+    return {
+      labels,
+      datasets: [
+        {
+          label: '',
+          backgroundColor: 'rgba(76, 223, 232, 1)',
+          borderColor: 'rgba(76, 223, 232, 1)',
+          data: temps,
+        },
+      ],
+    }
+  }, [TrackOrderDetail])
+
+  // Chart data for Recharts (keeping existing format)
+  const rechartsData = useMemo(() => {
+    if (uniqueRecords.length === 0) {
+      return { data: [], temps: [] }
+    }
+    const sortedTemps = [...uniqueRecords]
+      .sort((a, b) => new Date(a.timeStamp).getTime() - new Date(b.timeStamp).getTime())
+      .slice(-5)
+    
+    const temps = sortedTemps.map((item) => {
+      const tempStr = typeof item.temp === 'string' ? item.temp : item.temp.toString()
+      return parseFloat(tempStr.split(' ')[0] || '0')
+    })
+    
+    const timeLabels = sortedTemps.map((item) =>
+      moment(item.timeStamp).format('HH:mm')
+    )
+    
+    const data = timeLabels.map((time, idx) => ({
+      time,
+      temp: temps[idx] ?? (temps.length > 0 ? temps[temps.length - 1] : 0)
+    }))
+    
+    return { data, temps }
+  }, [uniqueRecords])
 
   // Update map path from live location data
   useEffect(() => {
@@ -406,55 +498,111 @@ export default function TrackOrderPage() {
     }
   }, [liveLocation, TrackOrderDetail])
 
+  // Update max/min temp from API data
+  useEffect(() => {
+    if (TrackOrderDetail?.liveTemperature?.length > 0) {
+      const tempData = TrackOrderDetail?.liveTemperature.map((item: any) => {
+        return +item.temp?.split(' ')[0]
+      })
+      const min: any = Math.min(...tempData)
+      const max: any = Math.max(...tempData)
+      setMaxTemp(TrackOrderDetail?.maxTemp || maxTempObj?.temp || '')
+      setMinTemp(TrackOrderDetail?.minTemp || minTempObj?.temp || '')
+    }
+  }, [TrackOrderDetail, maxTempObj, minTempObj])
+
   const maxTemp = useMemo(() => {
-    if (chartData.temps.length === 0) return 0
-    return Math.max(...chartData.temps)
-  }, [chartData])
+    if (rechartsData.temps.length === 0) {
+      if (MaxTemp && typeof MaxTemp === 'string') {
+        return parseFloat(MaxTemp.split(' ')[0] || '0')
+      }
+      if (maxTempObj?.temp) {
+        return parseFloat(maxTempObj.temp.split(' ')[0] || '0')
+      }
+      return 0
+    }
+    return Math.max(...rechartsData.temps)
+  }, [rechartsData, MaxTemp, maxTempObj])
 
   const minTemp = useMemo(() => {
-    if (chartData.temps.length === 0) return 0
-    return Math.min(...chartData.temps)
-  }, [chartData])
+    if (rechartsData.temps.length === 0) {
+      if (MinTemp && typeof MinTemp === 'string') {
+        return parseFloat(MinTemp.split(' ')[0] || '0')
+      }
+      if (minTempObj?.temp) {
+        return parseFloat(minTempObj.temp.split(' ')[0] || '0')
+      }
+      return 0
+    }
+    return Math.min(...rechartsData.temps)
+  }, [rechartsData, MinTemp, minTempObj])
 
-  // Calculate alert count
+  // Calculate alert count (using calculatedAlertCount from findMinMaxTemperatures)
   const alertCount = useMemo(() => {
-    return uniqueRecords.filter((item) => item.alert).length
-  }, [uniqueRecords])
+    return calculatedAlertCount || uniqueRecords.filter((item) => item.alert).length
+  }, [calculatedAlertCount, uniqueRecords])
 
-  // Get last transmitted data
+  // Get last transmitted data (using format from provided page)
   const lastTransmittedData = useMemo(() => {
+    if (LastTransmittedData) {
+      return LastTransmittedData
+    }
     if (LiveTempData.length > 0) {
       const sorted = [...LiveTempData].sort(
         (a: any, b: any) =>
           new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime()
       )
-      return moment(sorted[0]?.timeStamp)?.format('MM/DD/YYYY | HH:mm')
+      return moment(sorted[0]?.timeStamp)?.format('MM/DD/YY HH mm')
     }
-    return moment().format('MM/DD/YYYY | HH:mm')
-  }, [LiveTempData])
+    return 'N/A'
+  }, [LastTransmittedData, LiveTempData])
 
-  // Get last battery data
-  const lastBatteryData = useMemo(() => {
-    if (batteryRecords.length > 0) {
-      const sorted = [...batteryRecords].sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      )
-      return sorted[0]
+  // Get order status (from provided page)
+  const getOrderStatus = () => {
+    const status = TrackOrderDetail?.orderStatus
+    switch (status) {
+      case 'OPEN':
+        return { name: 'Open', class: 'status_open' }
+      case 'READY_FOR_PICKUP_SELLER':
+        return { name: 'Ready for pickup', class: 'status_pickup' }
+      case 'IN_TRANSIT_PPD':
+        return { name: 'In Transit PPD', class: 'status_transnit' }
+      case 'IN_TRANSIT':
+        return { name: 'In Transit', class: 'status_transnit' }
+      case 'PROCESSING':
+        return { name: 'Processing', class: 'status_open' }
+      case 'READY_FOR_PICKUP_PPD':
+        return { name: 'Ready for pickup', class: 'status_pickup' }
+      case 'DELIVERED':
+        return { name: 'Delivered', class: 'status_delivered' }
+      case 'RETURNED':
+        return { name: 'Returned', class: 'status_returned' }
+      case 'CANCELLED':
+        return { name: 'Cancelled', class: 'status_returned' }
+      default:
+        return { name: status || 'N/A', class: '' }
     }
-    return null
-  }, [batteryRecords])
-  const vehicleIcon = useMemo(() => {
-    if (typeof window === 'undefined') return null
-    const L = (window as any).L
-    return L?.icon
-      ? L.icon({
-          iconUrl: 'https://cdn-icons-png.flaticon.com/512/744/744465.png',
-          iconSize: [40, 40],
-          iconAnchor: [30, 20]
-        })
-      : null
-  }, [])
+  }
+
+  const handleTrackerChange = (selectedOption: any) => {
+    setTackerId(selectedOption)
+    setTrackDataId(selectedOption?.value)
+    setSelectedTrackerId(selectedOption?.value)
+  }
+  // Create vehicle icon helper - will be called after Leaflet is loaded
+  const createVehicleIcon = (L: any) => {
+    if (!L || !L.icon) return undefined
+    try {
+      return L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/744/744465.png',
+        iconSize: [40, 40],
+        iconAnchor: [30, 20]
+      })
+    } catch (error) {
+      console.warn('Error creating vehicle icon:', error)
+      return undefined
+    }
+  }
 
   const loadLeaflet = useCallback(async () => {
     if (typeof window === 'undefined') return null
@@ -510,53 +658,79 @@ export default function TrackOrderPage() {
     loadLeaflet().then(L => {
       if (!L || !isMounted || !mapContainerRef.current || mapLatLngs.length === 0) return
 
-      const map = L.map(mapContainerRef.current, {
-        zoomControl: false
-      })
-      mapInstanceRef.current = map
+      try {
+        const map = L.map(mapContainerRef.current, {
+          zoomControl: false
+        })
+        mapInstanceRef.current = map
 
-      L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        {
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap &copy; CARTO'
-        }
-      ).addTo(map)
+        L.tileLayer(
+          'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+          {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap &copy; CARTO'
+          }
+        ).addTo(map)
 
-      if (mapLatLngs.length > 0) {
-        const routeLine = L.polyline(mapLatLngs, {
-          color: '#111',
-          weight: 4,
-          opacity: 0.9
-        }).addTo(map)
-
-        map.fitBounds(routeLine.getBounds(), { padding: [30, 30] })
-
-        if (mapLatLngs.length > 1) {
-          L.circleMarker(mapLatLngs[0], {
-            radius: 5,
+        if (mapLatLngs.length > 0) {
+          const routeLine = L.polyline(mapLatLngs, {
             color: '#111',
-            fillColor: '#111',
-            fillOpacity: 1
-          })
-            .addTo(map)
-            .bindPopup('Point A')
+            weight: 4,
+            opacity: 0.9
+          }).addTo(map)
 
-          L.circleMarker(mapLatLngs[mapLatLngs.length - 1], {
-            radius: 5,
-            color: '#111',
-            fillColor: '#111',
-            fillOpacity: 1
-          })
-            .addTo(map)
-            .bindPopup('Point B')
+          map.fitBounds(routeLine.getBounds(), { padding: [30, 30] })
+
+          if (mapLatLngs.length > 1) {
+            try {
+              L.circleMarker(mapLatLngs[0], {
+                radius: 5,
+                color: '#111',
+                fillColor: '#111',
+                fillOpacity: 1
+              })
+                .addTo(map)
+                .bindPopup('Point A')
+
+              L.circleMarker(mapLatLngs[mapLatLngs.length - 1], {
+                radius: 5,
+                color: '#111',
+                fillColor: '#111',
+                fillOpacity: 1
+              })
+                .addTo(map)
+                .bindPopup('Point B')
+            } catch (error) {
+              console.warn('Error creating circle markers:', error)
+            }
+          }
+
+          // Create icon only after Leaflet is confirmed loaded
+          const icon = createVehicleIcon(L)
+          const markerOptions: any = {}
+          if (icon) {
+            markerOptions.icon = icon
+          }
+
+          try {
+            const marker = L.marker(mapLatLngs[0], markerOptions).addTo(map)
+            vehicleMarkerRef.current = marker
+          } catch (error) {
+            console.warn('Error creating vehicle marker:', error)
+            // Try without icon as fallback
+            try {
+              const marker = L.marker(mapLatLngs[0]).addTo(map)
+              vehicleMarkerRef.current = marker
+            } catch (fallbackError) {
+              console.error('Error creating marker without icon:', fallbackError)
+            }
+          }
         }
-
-        const marker = L.marker(mapLatLngs[0], {
-          icon: vehicleIcon || undefined
-        }).addTo(map)
-        vehicleMarkerRef.current = marker
+      } catch (error) {
+        console.error('Error initializing map:', error)
       }
+    }).catch(error => {
+      console.error('Error loading Leaflet:', error)
     })
 
     return () => {
@@ -572,7 +746,7 @@ export default function TrackOrderPage() {
       }
       vehicleMarkerRef.current = null
     }
-  }, [loadLeaflet, stopMoving, vehicleIcon, mapLatLngs])
+  }, [loadLeaflet, stopMoving, mapLatLngs])
 
   // Update vehicle position when location data changes
   useEffect(() => {
@@ -592,32 +766,65 @@ export default function TrackOrderPage() {
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
-        <Link href='/app/active-order' className={styles.backLink}>
+        <Link href={`/app/active-order`} className={styles.backLink}>
           Back to Order Page
         </Link>
       </div>
 
       <div className={styles.topGrid}>
-        <div className={`${styles.card} ${styles.mapCard}`}>
-          <div className={styles.mapContainer}>
-            <div ref={mapContainerRef} className={styles.map} />
-          </div>
+        {shouldShowMap && (
+          <div className={`${styles.card} ${styles.mapCard}`}>
+            <div className={styles.mapContainer}>
+              <div ref={mapContainerRef} className={styles.map} />
+            </div>
 
-          <div className={styles.alertRow}>
-              <span className={styles.alertLabel}>Set Alert</span>
-              <div className={styles.alertPill}>
-                <span className={styles.alertValue}>{maxTemp > 0 ? maxTemp.toFixed(2) : '28.91'}°C</span>
-                <span className={styles.alertDivider} />
-                <span className={styles.alertValue}>{minTemp > 0 ? minTemp.toFixed(2) : '24.91'}°C</span>
-              </div>
+            <div className={styles.alertRow}>
+                <span className={styles.alertLabel}>Set Alert</span>
+                <div className={styles.alertPill}>
+                  <span className={styles.alertValue}>{maxTemp > 0 ? maxTemp.toFixed(2) : '28.91'}°C</span>
+                  <span className={styles.alertDivider} />
+                  <span className={styles.alertValue}>{minTemp > 0 ? minTemp.toFixed(2) : '24.91'}°C</span>
+                </div>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className={`${styles.card} ${styles.monitorCard}`}>
           <div className={styles.monitorHeader + ' p-3'}>
             <div className={styles.monitorTitle}>Temperature Monitor</div>
-            <div className={styles.monitorTimestamp}>{lastTransmittedData}</div>
+            <div className={styles.monitorTimestamp}>
+              Last data transmitted on {lastTransmittedData || 'N/A'}{' '}
+              {LastBatteryData?.battery &&
+                ` with ${LastBatteryData?.battery}% Battery`}
+            </div>
           </div>
+
+          {/* Tracker Select Dropdown (from provided page) */}
+          {integrityTracker && (
+            <div style={{ padding: '0 12px', marginBottom: '12px' }}>
+              <Select
+                value={trackerId}
+                onChange={handleTrackerChange}
+                theme={selectColor}
+                styles={{
+                  control: (base) => ({
+                    ...base,
+                    width: '100%',
+                  }),
+                }}
+                placeholder="Tracker(Summary)"
+                options={[
+                  { label: 'All Summary', value: 'AllSummary' },
+                  ...(trackerList?.length > 0
+                    ? trackerList.map((item: any) => ({
+                        label: item.name || item.trackerId || 'Tracker',
+                        value: item.trackerId,
+                      }))
+                    : []),
+                ]}
+              />
+            </div>
+          )}
 
           <div className={styles.trackerList}>
             {processedTrackers.length > 0 ? (
@@ -661,7 +868,7 @@ export default function TrackOrderPage() {
           <div className={styles.chartSection}>
             <ResponsiveContainer width='100%' height={220}>
               <AreaChart
-                data={chartData.data}
+                data={rechartsData.data}
                 margin={{ top: 8, right: 16, bottom: 8, left: 4 }}
               >
                 <defs>
@@ -686,9 +893,9 @@ export default function TrackOrderPage() {
                   minTickGap={0}
                 />
                 <YAxis
-                  domain={chartData.temps.length > 0 && chartData.temps.some(t => t > 0) ? [
-                    Math.max(0, Math.floor(Math.min(...chartData.temps.filter(t => t > 0)) - 2)),
-                    Math.ceil(Math.max(...chartData.temps) + 2)
+                  domain={rechartsData.temps.length > 0 && rechartsData.temps.some(t => t > 0) ? [
+                    Math.max(0, Math.floor(Math.min(...rechartsData.temps.filter(t => t > 0)) - 2)),
+                    Math.ceil(Math.max(...rechartsData.temps) + 2)
                   ] : [20, 30]}
                   tickFormatter={(value: number | string) => `${value}°`}
                   axisLine={false}

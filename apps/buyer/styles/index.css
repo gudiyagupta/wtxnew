@@ -447,6 +447,10 @@
   color: #393939 !important;
 }
 
+.navbar-vertical-nav {
+  height: 90vh !important;
+}
+
 .menu-active {
   color: white;
 }
@@ -2500,6 +2504,14 @@ z-index: 1000;
     --fc-offcanvas-zindex: 99999 !important;
     --fc-offcanvas-width: 280px !important;
     max-width: var(--fc-offcanvas-width);
+}
+
+/* Ensure AdminMenu is visible when offcanvas is shown */
+.offcanvas.show .simplebar-content-wrapper,
+.offcanvas.show .navbar-vertical-content {
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: block !important;
 }
 
 

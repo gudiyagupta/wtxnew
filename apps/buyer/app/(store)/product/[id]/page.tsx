@@ -18,7 +18,7 @@ import MoreProducts from './MoreProducts';
 import Counter from '../../../../components/cartCounter/cartCounter';
 import Star from '../../../../components/star/star';
 import NoDataFound from '../../../../components/no-data-found';
-import Loading from '../../category/loading';
+import ProductDetailLoader from 'apps/buyer/components/loader/product-detail-loader';
 import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
 import useProduct from '../useProduct';
 import SampleProduct from './SampleProduct';
@@ -36,6 +36,7 @@ import Cookies from 'js-cookie';
 import CountTimer from 'apps/buyer/components/timer/timer';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import AlbyData from 'apps/buyer/components/alby/alby';
+import { formattedAddress } from 'apps/buyer/utils/functions';
 import "../styles.css"
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
@@ -62,6 +63,7 @@ export default function Id(props: Props) {
   const [count, setCount] = useState(1);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const { convertPrice } = useConvertedPrice();
 
   // api - get product details
@@ -146,12 +148,11 @@ export default function Id(props: Props) {
     router.push('/app/message');
   };
 
-  const mediaItems =
-    product?.images && product?.images.length > 0
-      ? product.images
-      : product?.image
-      ? [{ url: product?.image }]
-      : [];
+  const mainImage =
+    product?.image || product?.images?.[0]?.url || NO_IMAGE_AVAILABLE_ICON;
+  const galleryImages = (product?.images || []).filter(
+    (item: any) => item?.url && item.url !== mainImage
+  );
 
   const getAttributeValue = (data: any) => {
     if (!data) return 'N/A';
@@ -178,6 +179,12 @@ export default function Id(props: Props) {
   useEffect(() => {
     getBuyerID();
   }, []);
+
+  useEffect(() => {
+    if (requestType === 'sample' && !product?.sampleAvailability) {
+      setRequestType('quotation');
+    }
+  }, [product?.sampleAvailability, requestType]);
 
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
@@ -228,6 +235,36 @@ export default function Id(props: Props) {
     setItemTotal(count * price);
   }, [count, product]);
 
+  const reviews = fetchCount(reviewType, true) || [];
+  const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 2);
+  const showMoreReviews = reviews.length > 2 && !showAllReviews;
+  const showLessReviews = reviews.length > 2 && showAllReviews;
+  const rawSellerAddress =
+    product?.seller?.address ||
+    product?.seller?.step1Data?.addresses?.[0] ||
+    product?.seller?.step1Data?.address;
+  const normalizedSellerAddress = (() => {
+    if (!rawSellerAddress) return null;
+    if (Array.isArray(rawSellerAddress)) return rawSellerAddress[0] || null;
+    if (typeof rawSellerAddress === 'string') {
+      try {
+        return JSON.parse(rawSellerAddress);
+      } catch {
+        return null;
+      }
+    }
+    return rawSellerAddress;
+  })();
+  const sellerAddressText = normalizedSellerAddress
+    ? formattedAddress(normalizedSellerAddress)
+    : 'N/A';
+
+  useEffect(() => {
+    const baseTitle = 'World TradeX';
+    document.title = product?.name
+      ? `${product.name} | ${baseTitle}`
+      : `Product | ${baseTitle}`;
+  }, [product?.name]);
   return (
     <>
       {!loading ? (
@@ -237,7 +274,48 @@ export default function Id(props: Props) {
             <h3 className="mb-0">{product?.name || 'N/A'}</h3>
           </div>
           <div className="row g-4">
-            <div className="col-lg-8 col-md-7">
+            <div className="col-lg-5 col-md-6 order-lg-2">
+              <div className="product-media">
+                <div className="product-media-main">
+                  {mainImage ? (
+                    <img
+                      src={mainImage}
+                      alt="product_main"
+                      onError={(e: any) => {
+                        e.target.src = NO_IMAGE_AVAILABLE_ICON;
+                        e.target.onerror = null;
+                      }}
+                    />
+                  ) : (
+                    <div className="product-media-empty">No media available</div>
+                  )}
+                </div>
+
+                <div className="product-media-grid">
+                  {galleryImages?.slice(0, 4).map((item: any, index: number) => (
+                    <div className="product-media-thumb" key={item?.url || index}>
+                      <img
+                        src={item?.url || NO_IMAGE_AVAILABLE_ICON}
+                        alt="product_media"
+                        onError={(e: any) => {
+                          e.target.src = NO_IMAGE_AVAILABLE_ICON;
+                          e.target.onerror = null;
+                        }}
+                      />
+                    </div>
+                  ))}
+                  {!galleryImages?.length && (
+                    <div className="product-media-empty small">
+                      No additional media
+                    </div>
+                  )}
+                </div>
+              </div>
+
+
+            </div>
+
+            <div className="col-lg-7 col-md-6 order-lg-1">
               <div className="d-flex flex-wrap gap-2 mb-3">
                 {product?.productCategory?.name && (
                   <span className="badge bg-light text-dark px-3 py-2">
@@ -301,76 +379,79 @@ export default function Id(props: Props) {
 
               <div className="quotation-card">
                 {/* Tabs */}
-                <div className="quotation-tabs">
-                  <button
-                    className={`tab-btn ${requestType === 'quotation' ? 'active' : ''}`}
-                    onClick={() => setRequestType('quotation')}
-                  >
-                    Request a Quotation
-                  </button>
+                <div className="quotation-tabs-row">
+                  <div className="quotation-tabs">
+                    <button
+                      className={`tab-btn ${requestType === 'quotation' ? 'active' : ''}`}
+                      onClick={() => setRequestType('quotation')}
+                    >
+                      Request a Quotation
+                    </button>
 
-                  <button
-                    className={`tab-btn ${requestType === 'sample' ? 'active' : ''}`}
-                    onClick={() => setRequestType('sample')}
-                  >
-                    Request for Sample
+                    {product?.sampleAvailability && (
+                      <button
+                        className={`tab-btn ${requestType === 'sample' ? 'active' : ''}`}
+                        onClick={() => setRequestType('sample')}
+                      >
+                        Request for Sample
+                      </button>
+                    )}
+                  </div>
+                  <button className="btn btn-outline-primary quotation-chat-btn" onClick={handleChat}>
+                    <i className="bi bi-chat-dots me-2"></i>
+                    Chat Now
                   </button>
                 </div>
 
                 {/* Content */}
                 <div className="quotation-body">
-                  <div className='quotation-body-inner'>
-                    <div className="quantity-block">
-                      <span className="label">Quantity</span>
-                      <Counter
-                        count={count}
-                        setCount={(value) => {
-                          if (value === '') {
-                            setCount(product?.minQuantity ?? 1);
-                            return;
-                          }
+                  <>
+                    <div className='quotation-body-inner'>
+                      <div className="quantity-block">
+                        <span className="label">Quantity</span>
+                        <Counter
+                          count={count}
+                          setCount={(value) => {
+                            if (value === '') {
+                              setCount(product?.minQuantity ?? 1);
+                              return;
+                            }
                           setCount(Number(value));
-                        }}
-                        minQuantity={product?.minQuantity}
-                        unitType={product?.unitType}
-                      />
-                    </div>
-
-                    <div className="price-block">
-                      <div>
-                        <div className="small">Item subtotal</div>
-                        <div className="value">{convertPrice(itemTotal)}</div>
+                          }}
+                          minQuantity={product?.minQuantity}
+                          maxQuantity={9999999}
+                          unitType={product?.unitType}
+                        />
                       </div>
 
-                      <div className="divider" />
+                      <div className="price-block">
+                        <div>
+                          <div className="small">Item subtotal</div>
+                          <div className="value">{convertPrice(itemTotal)}</div>
+                        </div>
 
-                      <div>
-                        <div className="small">Subtotal</div>
-                        <div className="value">
-                          {convertPrice(itemTotal + subTotal)}
+                        <div className="divider" />
+
+                        <div>
+                          <div className="small">Subtotal</div>
+                          <div className="value">
+                            {convertPrice(itemTotal + subTotal)}
+                          </div>
                         </div>
                       </div>
+
+                      <button
+                        className="ask-btn"
+                        onClick={() => handleRequest(requestType)}
+                      >
+                        {requestType === 'sample' ? 'Request Sample' : 'Ask Quotation'}
+                      </button>
                     </div>
 
-                    <button
-                      className="ask-btn"
-                      onClick={() => handleRequest(requestType)}
-                      disabled={requestType === 'sample' && !product?.sampleAvailability}
-                    >
-                      {requestType === 'sample' ? 'Request Sample' : 'Ask Quotation'}
-                    </button>
-                  </div>
-                  
-                   <p style={{textAlign:"right", paddingRight:"15px", paddingTop:"5px"}}>To be negotiated</p>
+                    <p style={{textAlign:"right", paddingRight:"15px", paddingTop:"5px"}}>To be negotiated</p>
+                  </>
                 </div>
 
-              </div>
-
-              <div className="d-flex gap-2 mb-4">
-                <button className="btn btn-outline-primary" onClick={handleChat}>
-                  <i className="bi bi-chat-dots me-2"></i>
-                  Chat Now
-                </button>
               </div>
 
               {product?.isFutureHarvest && (
@@ -385,60 +466,16 @@ export default function Id(props: Props) {
               {product?.sampleAvailability && (
                 <SampleProduct productData={product} />
               )}
-            </div>
 
-            <div className="col-lg-4 col-md-5">
-              <div
-                className="d-grid"
-                style={{
-                  gridTemplateColumns: 'repeat(2, 1fr)',
-                  gap: '12px',
-                }}
-              >
-                {mediaItems?.slice(0, 5).map((item: any, index: number) => (
-                  <div
-                    key={item?.url || index}
-                    className="position-relative overflow-hidden rounded-3"
-                    style={{
-                      gridColumn: index === 0 ? 'span 2' : 'auto',
-                      gridRow: index === 0 ? 'span 2' : 'auto',
-                      minHeight: index === 0 ? '260px' : '130px',
-                      backgroundColor: '#f8f9fa',
-                    }}
-                  >
-                    <img
-                      src={item?.url || NO_IMAGE_AVAILABLE_ICON}
-                      alt="product_media"
-                      className="w-100 h-100"
-                      style={{ objectFit: 'cover' }}
-                      onError={(e: any) => {
-                        e.target.src = NO_IMAGE_AVAILABLE_ICON;
-                        e.target.onerror = null;
-                      }}
-                    />
-                  </div>
-                ))}
-                {!mediaItems?.length && (
-                  <div
-                    className="d-flex align-items-center justify-content-center bg-light rounded-3 border"
-                    style={{ gridColumn: 'span 2', minHeight: '260px' }}
-                  >
-                    <span className="text-muted">No media available</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        
-          <section className=" mt-4">
-            <div className="card border rounded-3 p-3 w-100" style={{ maxWidth: '66.5%' }}>
+              <section className="mt-4">
+                <div className="card border rounded-3 p-3 w-100" style={{ maxWidth: '100%' }}>
               <h4 className="mb-3">Product Details</h4>
               <div className="mb-3">
                 {product?.description &&
                 <p className="mb-0">{parse(product?.description)} </p>
 }
               </div>
-
+              <hr style={{border:"0.5px solid lightgrey",margin:"0px"}}/>
          <div className="quotation-card">
   <div className="table-responsive">
     <table className="quotation-table">
@@ -472,7 +509,7 @@ export default function Id(props: Props) {
               </div>
 
  <div className="mt-4">
-  <div className="card border rounded-3 shadow-sm w-100 farm-seller-info-card" style={{ maxWidth: "66.5%" }}>
+  <div className="card border rounded-3 shadow-sm w-100 farm-seller-info-card" style={{ maxWidth: '100%' }}>
     {/* Header */}
     <div className="card-header bg-white py-3 border-bottom-0">
       <h5 className="mb-0 fw-bold text-dark opacity-75">Farm & Seller Info</h5>
@@ -494,6 +531,7 @@ export default function Id(props: Props) {
               {product?.seller?.step2Data?.businessPhoneNumber}, {product?.seller?.step2Data?.businessEmailId}
             </div>
           </div>
+          <hr className="my-3" />
           {/* Seller Detail */}
           <div className="d-flex justify-content-between align-items-start mb-4">
             <div>
@@ -502,7 +540,7 @@ export default function Id(props: Props) {
                 {product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName || 'N/A'}
               </div>
               <div className="text-secondary small">
-                120 Maple Street, Riverside, California, USA — 92501
+                {sellerAddressText}
               </div>
               <div className="text-secondary small">
                 {product?.seller?.step2Data?.businessPhoneNumber}, {product?.seller?.step2Data?.businessEmailId}
@@ -535,9 +573,6 @@ export default function Id(props: Props) {
     </div>
   </div>
 </div>
-
-
-
           <div className="review-section-container">
   <div className="review-card-main">
     {/* Header Section */}
@@ -577,7 +612,7 @@ export default function Id(props: Props) {
 
     {/* Review Body */}
     <div className="review-content-body">
-      {fetchCount(reviewType, true)?.length>0?fetchCount(reviewType, true).map((item: any) => (
+      {reviews.length > 0 ? visibleReviews.map((item: any) => (
         <div className="individual-review" key={item?.buyerId}>
           <h6 className="reviewer-name">{item?.buyer?.fullName || 'Person name'}</h6>
           
@@ -602,7 +637,29 @@ export default function Id(props: Props) {
             ))}
           </div>
         </div>
-      )):( <NoDataFound message="No reviews found." />)}
+      )) : ( <NoDataFound message="No reviews found." />)}
+      {showMoreReviews && (
+        <div className="text-end">
+          <button
+            type="button"
+            className="btn btn-link p-0"
+            onClick={() => setShowAllReviews(true)}
+          >
+            See more
+          </button>
+        </div>
+      )}
+      {showLessReviews && (
+        <div className="text-end">
+          <button
+            type="button"
+            className="btn btn-link p-0"
+            onClick={() => setShowAllReviews(false)}
+          >
+            See less
+          </button>
+        </div>
+      )}
     </div>
 
   
@@ -653,22 +710,24 @@ export default function Id(props: Props) {
                 ))}
               </div>
             </div>
-            {
-              product?.aiPromptManagement && (
-                <div  style={{ maxWidth: '100%' }}>
-                  <AlbyData productDetail={product} buyerToken={buyerToken}/>
-                </div>
-              )
-            }
-          </section>
-
-          <div className="mt-5">
-            <MoreProducts
-              sellerId={id}
-              tab="product-tab"
-              ProductDetail={product}
-            />
+              </section>
+            </div>
           </div>
+
+          <div className="row gx-4 gy-0 mt-1">
+            <div className="col-12">
+              <section className="mt-0">
+                {
+                  product?.aiPromptManagement && (
+                    <div className="alby-card-wrap">
+                      <AlbyData productDetail={product} buyerToken={buyerToken}/>
+                    </div>
+                  )
+                }
+              </section>
+            </div>
+          </div>
+
           {buyerToken && (
             <div className="mt-5">
               <MoreProducts
@@ -679,9 +738,16 @@ export default function Id(props: Props) {
               />
             </div>
           )}
+          <div className="mt-5">
+            <MoreProducts
+              sellerId={id}
+              tab="product-tab"
+              ProductDetail={product}
+            />
+          </div>
         </div>
       ) : (
-        <Loading />
+        <ProductDetailLoader />
       )}
       {openAuthModal && <AuthModal onClose={() => setOpenAuthModal(false)} />}
       <Modal size="sm" centered show={show} onHide={handleClose}>
@@ -697,3 +763,5 @@ export default function Id(props: Props) {
     </>
   );
 }
+
+

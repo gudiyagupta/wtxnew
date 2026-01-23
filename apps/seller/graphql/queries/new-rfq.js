@@ -842,3 +842,10 @@ query GetOrderDetailsById($orderId: String!) {
    }
  }
  `
+ export const REMOVE_PAYX_ACCOUNT_BY_INDEX=gql`
+mutation RemovePayxAccountByIndex($input: removePayxAccountByIndexInput!) {
+  removePayxAccountByIndex(input: $input) {
+    success
+    message
+  }
+}`

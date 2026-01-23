@@ -61,7 +61,7 @@ export interface OrderOverviewProps {
 }
 
 // Format currency value
-const formatCurrency = (value: number, currency: string = 'USD'): string => {
+const formatCurrency = (value: number, currency= 'USD'): string => {
   return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
@@ -69,7 +69,7 @@ const formatCurrency = (value: number, currency: string = 'USD'): string => {
 };
 
 // Format currency with decimals
-const formatCurrencyWithDecimals = (value: number, currency: string = 'USD'): string => {
+const formatCurrencyWithDecimals = (value: number, currency = 'USD'): string => {
   return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -77,20 +77,23 @@ const formatCurrencyWithDecimals = (value: number, currency: string = 'USD'): st
 };
 
 export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, className = '' }) => {
-  if (!orderData) return null;
+  const hasOrderData = Boolean(orderData);
+  const safeOrderData = orderData ?? {};
 
   // Get vendor information
-  const vendor = orderData.seller || orderData.ppd || orderData.transx;
+  const vendor = safeOrderData.seller || safeOrderData.ppd || safeOrderData.transx;
   const vendorName = vendor?.businessName || 'N/A';
-  const isVerified = vendor?.isVerified || false;
+  const isVerified = Boolean(
+    vendor?.isVerified ?? vendor?.is_verified ?? vendor?.verified
+  );
 
   // Product information
-  const productName = orderData.item?.name || orderData.productName || orderData.title || 'N/A';
-  const productImage = orderData.item?.image || '';
-  const hsCode = orderData.item?.HSNCode || orderData?.transportedBy || null;
-  const category = orderData.categoryName || orderData.item?.categoryName || null;
+  const productName = safeOrderData.item?.name || safeOrderData.productName || safeOrderData.title || 'N/A';
+  const productImage = safeOrderData.item?.image || '';
+  const hsCode = safeOrderData.item?.HSNCode || safeOrderData?.transportedBy || null;
+  const category = safeOrderData.categoryName || safeOrderData.item?.categoryName || null;
   const subCategory =
-    orderData.subcategoryName || orderData.item?.subCategoryName || null;
+    safeOrderData.subcategoryName || safeOrderData.item?.subCategoryName || null;
   const productCode = hsCode !== 'N/A' && hsCode ? hsCode : null;
   const productCategories = [
     category !== 'N/A' ? category : null,
@@ -98,61 +101,61 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
   ].filter(Boolean).join(', ') || null;
 
   // Rating - default to 4.7 if not available
-  const rating = orderData.averageRating || 0;
+  const rating = safeOrderData.averageRating || 0;
 
   // Order identifiers
   const quoteId =
-    orderData.sellerPo?.quoteId ||
-    orderData.transxPo?.quoteId ||
-    orderData.ppdPo?.quoteId ||
+    safeOrderData.sellerPo?.quoteId ||
+    safeOrderData.transxPo?.quoteId ||
+    safeOrderData.ppdPo?.quoteId ||
     'N/A';
 
   // Dates
-  const quotationDate = orderData.createdAt || orderData.quoteCreatedAt || '';
+  const quotationDate = safeOrderData.createdAt || safeOrderData.quoteCreatedAt || '';
   const formattedQuotationDate = quotationDate
     ? moment(quotationDate).format('DD MMM YYYY h:mm A')
     : 'N/A';
 
   // Buyer accepted date
-  const buyerAcceptedDate = orderData.updatedAt || orderData.createdAt || '';
+  const buyerAcceptedDate = safeOrderData.updatedAt || safeOrderData.createdAt || '';
   const formattedBuyerAcceptedDate = buyerAcceptedDate
     ? moment(buyerAcceptedDate).format('DD MMM YYYY h:mm A')
     : 'N/A';
 
   // Estimated preparation time (pickup date)
-  const estimatedDate = orderData.pickupDate
-    ? moment(orderData.pickupDate).format('DD MMM YYYY')
+  const estimatedDate = safeOrderData.pickupDate
+    ? moment(safeOrderData.pickupDate).format('DD MMM YYYY')
     : 'N/A';
 
   // Pricing
-  const currency = orderData.currency || 'USD';
-  const productQuotePrice = orderData.item?.price || orderData.subTotal || 0;
-  const totalEstimatedValue = orderData.total || 0;
+  const currency = safeOrderData.currency || 'USD';
+  const productQuotePrice = safeOrderData.item?.price || safeOrderData.subTotal || 0;
+  const totalEstimatedValue = safeOrderData.total || 0;
 
   // Payment information
-  const paymentMethod = orderData.paymentMethod || 'Credit/debit card';
+  const paymentMethod = safeOrderData.paymentMethod || 'Credit/debit card';
   const isPaymentCompleted =
-    orderData.orderStatus === 'PAYMENT_INITIATED' ||
-    orderData.orderStatus === 'PAYMENT_VERIFIED' ||
-    orderData.orderStatus === 'ON_HOLD' ||
-    orderData.orderStatus === 'PROCESSING' ||
-    orderData.orderStatus === 'PROCESS';
+    safeOrderData.orderStatus === 'PAYMENT_INITIATED' ||
+    safeOrderData.orderStatus === 'PAYMENT_VERIFIED' ||
+    safeOrderData.orderStatus === 'ON_HOLD' ||
+    safeOrderData.orderStatus === 'PROCESSING' ||
+    safeOrderData.orderStatus === 'PROCESS';
 
   // Payment date
-  const paymentDate = orderData.updatedAt || orderData.createdAt || '';
+  const paymentDate = safeOrderData.updatedAt || safeOrderData.createdAt || '';
   const formattedPaymentDate = paymentDate
     ? moment(paymentDate).format('YYYY-MM-DD HH:mm:ss')
     : 'N/A';
 
   // Platform fee - can be passed as prop or calculated
-  const platformFeeItem = orderData.platformFeeItem || null;
+  const platformFeeItem = safeOrderData.platformFeeItem || null;
 
   // Integrity tracker information
-  const integrityTracker = orderData.integrityTracker || false;
-  const trackerCost = orderData.trackerData?.trackerCost 
-    ? parseFloat(String(orderData.trackerData.trackerCost))
+  const integrityTracker = safeOrderData.integrityTracker || false;
+  const trackerCost = safeOrderData.trackerData?.trackerCost 
+    ? parseFloat(String(safeOrderData.trackerData.trackerCost))
     : 0;
-  const actualPaymentAmount = orderData.paymentAmount;
+  const actualPaymentAmount = safeOrderData.paymentAmount;
 
   // Calculate payment breakdown
   const paymentBreakdown = useMemo(() => {
@@ -189,6 +192,8 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
     ? `Full payment (${currency} ${formatPaymentAmount(paymentAmount)})`
     : 'Pending payment';
 
+  if (!hasOrderData) return null;
+
   return (
     <div className={`${styles.orderOverview} ${className}`}>
       <h2 className={styles.sectionTitle}>Order Overview</h2>
@@ -200,7 +205,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
           <div className={styles.productHeader}>
             {productImage && (
               <div className={styles.productImageContainer}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {}
                 <img
                   src={productImage}
                   alt={productName}
@@ -212,7 +217,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
             )}
             <div className={styles.productInfo}>
               <h3 className={styles.productName}>{productName}</h3>
-              <p className={styles.productCode}>{productCode}, {productCategories}</p>
+              <p className={styles.productCode}>{productCode} {productCategories}</p>
             </div>
             <div className={styles.ratingContainer}>
               <span className={styles.ratingValue}>{rating}</span>
@@ -222,7 +227,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
 
           {/* Seller Company */}
           <div className={styles.sellerInfo}>
-            <span className={styles.sellerLabel}>{orderData.poType === 'Ppd' ? 'PPD Company:' : 'Seller Company:'}</span>
+            <span className={styles.sellerLabel}>{safeOrderData.poType === 'Ppd' ? 'PPD Company:' : 'Seller Company:'}</span>
             <div className={styles.sellerNameContainer}>
               <span className={styles.sellerName}>{vendorName}</span>
               {isVerified && (

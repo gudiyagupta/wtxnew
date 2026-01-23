@@ -13,8 +13,8 @@
 
 .headerContent {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: center;
+  gap: 8px;
 }
 
 .titleWrapper {
@@ -28,10 +28,10 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border: 1px solid #e2e8f0;
+  border: none;
   border-radius: 10px;
   background: #ffffff;
-  color: #475569;
+  color: #404040;
   cursor: pointer;
   transition: all 0.2s ease;
   flex-shrink: 0;
@@ -142,6 +142,10 @@
   padding: 14px 20px;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   overflow: hidden;
+}
+
+.personalDetailsGrid {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .fieldGroup {
@@ -324,6 +328,10 @@
     grid-template-columns: 1fr;
     padding: 14px 12px;
     gap: 16px;
+  }
+
+  .personalDetailsGrid {
+    grid-template-columns: 1fr;
   }
 
   .label {

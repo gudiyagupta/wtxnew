@@ -49,14 +49,38 @@ const getActiveRfqTitle = (rfq: any): string =>
   rfq?.title || rfq?.productName || rfq?.buyerName || 'RFQ';
 
 const getExpiresInText = (expiryDate?: string): string => {
-  if (!expiryDate) return 'N/A';
-  const deadline = new Date(expiryDate);
-  if (Number.isNaN(deadline.getTime())) return 'N/A';
-  const diffMs = deadline.getTime() - Date.now();
-  if (diffMs <= 0) return 'Expired';
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  if (diffDays === 0) return 'Today';
-  return diffDays === 1 ? '1 day' : `${diffDays} days`;
+  if (!expiryDate) {
+    return 'N/A';
+  }
+
+  const expiry = new Date(expiryDate);
+  if (Number.isNaN(expiry.getTime())) {
+    return 'N/A';
+  }
+
+  // Normalize both dates to start of the day (prevents time issues)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const expiryDateObj = new Date(expiry);
+  expiryDateObj.setHours(0, 0, 0, 0);
+
+  const diffInMs = expiryDateObj.getTime() - today.getTime();
+  const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
+
+  if (diffInDays > 1) {
+    return `${diffInDays} days`;
+  }
+
+  if (diffInDays === 1) {
+    return '1 day';
+  }
+
+  if (diffInDays === 0) {
+    return 'Today';
+  }
+
+  return 'Expired';
 };
 
 const PRODUCT_PLACEHOLDER_IMAGE =
@@ -226,13 +250,13 @@ const Dashboard = () => {
 
     if (buyerData.kyc.status === "verification.accepted") {
 
-      const alreadyShown = localStorage.getItem("kycCompleteShown");
+      const alreadyShown = localStorage.getItem("kycCompleted");
 
       if (!alreadyShown) {
         setShowKycModal(false);
         setShowKycCompleteModal(true);
 
-        localStorage.setItem("kycCompleteShown", "true");
+        localStorage.setItem("kycCompleted", "true");
 
         setTimeout(() => {
           setShowKycCompleteModal(false);
@@ -498,7 +522,10 @@ const { convertPrice } = useConvertedPrice();
       )}
 
       {showKycCompleteModal && (
-        <KycCompleteModal close={() => setShowKycCompleteModal(false)}/>
+        <KycCompleteModal close={() => {
+          setShowKycCompleteModal(false)
+
+        }}/>
       )}
     {/* KYC modal - shown when KYC not completed */}
     <KycStartModal

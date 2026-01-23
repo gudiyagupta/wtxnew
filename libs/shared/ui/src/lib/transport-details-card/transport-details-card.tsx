@@ -27,7 +27,10 @@ export interface TransportPickupAddress {
   country?: string;
   zipCode?: string;
   contactPerson?: string;
+  contactName?: string;
+  name?: string;
   phoneNumber?: string;
+  phone?: string;
 }
 
 export interface TransportDetailsCardProps {
@@ -62,7 +65,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     setOpenPackageIndex(openPackageIndex === index ? null : index);
   };
 
-  const formatUnit = (unit?: string, fallback: string = '') =>
+  const formatUnit = (unit?: string, fallback = '') =>
     unit ? unit.toUpperCase() : fallback;
 
   const formatCurrency = (value?: number | string) => {
@@ -84,6 +87,16 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         .filter(Boolean)
         .join(' ')
     : '';
+
+  const pickupContactName =
+    pickupAddress?.contactPerson ||
+    pickupAddress?.contactName ||
+    pickupAddress?.name ||
+    '';
+  const pickupPhone =
+    pickupAddress?.phoneNumber ||
+    pickupAddress?.phone ||
+    '';
 
   const fullDeliveryAddress = deliveryAddress
     ? [
@@ -198,14 +211,15 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                 <div className={styles.addressLine}>{fullAddress || 'N/A'}</div>
               </div>
 
-              {pickupAddress?.contactPerson && (
-                <div className={styles.contactName}>{pickupAddress.contactPerson}</div>
-              )}
-              {pickupAddress?.phoneNumber && (
-                <div className={styles.contactPhone}>
-                  {pickupAddress.phoneNumber}
-                </div>
-              )}
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Contact Name</span>
+                <span className={styles.value}>{pickupContactName || 'N/A'}</span>
+              </div>
+
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Phone</span>
+                <span className={styles.value}>{pickupPhone || 'N/A'}</span>
+              </div>
             </div>
           )}
           

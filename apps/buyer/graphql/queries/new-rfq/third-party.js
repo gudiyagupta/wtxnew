@@ -790,3 +790,22 @@ mutation CreatePayment($input: TransferInputs!) {
   }
 }
 `
+export const UPDATE_ORDER_ADDRESS=gql`
+mutation UpdateOrderAddresses($input: UpdateOrderAddressesInput!) {
+  updateOrderAddresses(input: $input) {
+    success
+    message
+    isBankAdded
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+    
+  }
+}
+`

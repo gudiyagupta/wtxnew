@@ -247,7 +247,7 @@ export const FilterToolbar = ({
         <SearchIcon className={styles.searchIcon} />
         <input
           type="search"
-          placeholder="Search by product name, title"
+          placeholder="Search by id, title, product name"
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
           className={styles.searchInput}

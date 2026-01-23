@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import ReactDatePicker from 'react-datepicker';
+import { offset } from '@floating-ui/dom';
 import { IoWarning, IoCalendarOutline } from 'react-icons/io5';
 import { RiDeleteBinLine } from 'react-icons/ri';
 
@@ -952,6 +953,11 @@ const ViewRaisedDetails = () => {
       errors.integrityTracker = 'This is a required field';
     }
 
+    // Preferred Locations validation
+    if (values.preferredLocations.length > 5) {
+      errors.preferredLocations = 'Maximum 5 preferred locations can be added.';
+    }
+
     return errors;
   };
 
@@ -1039,6 +1045,11 @@ const ViewRaisedDetails = () => {
                       location.toLowerCase() === normalized.toLowerCase()
                   )
                 ) {
+                  toast.error('This location has already been added.');
+                  return;
+                }
+                if (values.preferredLocations.length >= 5) {
+                  toast.error('Maximum 5 preferred locations can be added.');
                   return;
                 }
                 const updated = [...values.preferredLocations, normalized];
@@ -1073,6 +1084,10 @@ const ViewRaisedDetails = () => {
                 setSelectedAddressId(address.id);
                 setFieldValue('selectedDeliveryAddressId', address.id);
                 setFieldTouched('selectedDeliveryAddressId', true);
+                // Clear the error immediately when an address is selected
+                if (formRef.current && formRef.current.setFieldError) {
+                  formRef.current.setFieldError('selectedDeliveryAddressId', undefined);
+                }
               };
 
               const handleRemoveAddress = (
@@ -1315,23 +1330,21 @@ const ViewRaisedDetails = () => {
                       <div className={styles.sectionCardBody}>
                         <div className={styles.specifyNeedsGrid}>
                           <div className={styles.specifyNeedsItem}>
-                            {(errors.quantity || errors.unit) &&
-                              (touched.quantity || touched.unit) && (
-                                <div className={styles.errorMessage}>
+                            <div className={styles.errorMessage}>
+                              {((errors.quantity && touched.quantity) || (errors.unit && touched.unit)) ? (
+                                <>
                                   <IoWarning className={styles.errorIcon} size={15} />
-                                  <span>{errors.quantity || errors.unit}</span>
-                                </div>
-                              )}
-                            <div
-                              className={`${styles.specifyPillContainer} ${(errors.quantity || errors.unit) &&
-                                (touched.quantity || touched.unit)
-                                ? styles.pillError
-                                : ''
-                                }`}
-                            >
+                                  <span>{errors.quantity && touched.quantity ? errors.quantity : errors.unit}</span>
+                                </>
+                              ) : null}
+                            </div>
+                            <div className={styles.specifyPillContainer}>
                               <input
                                 id="quantity"
-                                className={styles.specifyInput}
+                                className={`${styles.specifyInput} ${errors.quantity && touched.quantity
+                                  ? styles.inputError
+                                  : ''
+                                  }`}
                                 name="quantity"
                                 placeholder="Required Quantity*"
                                 type="number"
@@ -1353,6 +1366,12 @@ const ViewRaisedDetails = () => {
                                   setFieldValue('quantity', values.quantity);
                                   setFieldTouched('quantity', true);
                                 }}
+                                onFocus={() => {
+                                  // Clear unit touched state when quantity is focused
+                                  if (touched.unit && !values.unit) {
+                                    setFieldTouched('unit', false);
+                                  }
+                                }}
                                 onKeyDown={(event) => {
                                   if (event.key === '.' || event.key === '-') {
                                     event.preventDefault();
@@ -1361,7 +1380,10 @@ const ViewRaisedDetails = () => {
                                 disabled={isDetailMode}
                               />
                               <select
-                                className={styles.specifySelectInline}
+                                className={`${styles.specifySelectInline} ${errors.unit && touched.unit
+                                  ? styles.inputError
+                                  : ''
+                                  }`}
                                 name="unit"
                                 onChange={handleChange}
                                 value={values.unit || ''}
@@ -1384,13 +1406,14 @@ const ViewRaisedDetails = () => {
                           </div>
 
                           <div className={styles.specifyNeedsItem}>
-                            {errors.integrityTracker &&
-                              touched.integrityTracker && (
-                                <div className={styles.errorMessage}>
+                            <div className={styles.errorMessage}>
+                              {errors.integrityTracker && touched.integrityTracker ? (
+                                <>
                                   <IoWarning className={styles.errorIcon} size={15} />
                                   <span>{errors.integrityTracker}</span>
-                                </div>
-                              )}
+                                </>
+                              ) : null}
+                            </div>
                             <div
                               className={`${styles.specifyPillContainer} ${styles.integrityTrackerPill} ${errors.integrityTracker && touched.integrityTracker
                                 ? styles.pillError
@@ -1464,13 +1487,14 @@ const ViewRaisedDetails = () => {
                           </div>
 
                           <div className={styles.specifyNeedsItem}>
-                            {errors.expectedDeliveryDate &&
-                              touched.expectedDeliveryDate && (
-                                <div className={styles.errorMessage}>
+                            <div className={styles.errorMessage}>
+                              {errors.expectedDeliveryDate && touched.expectedDeliveryDate ? (
+                                <>
                                   <IoWarning className={styles.errorIcon} size={15} />
                                   <span>{errors.expectedDeliveryDate}</span>
-                                </div>
-                              )}
+                                </>
+                              ) : null}
+                            </div>
                             <div
                               className={`${styles.specifyPillContainer} ${errors.expectedDeliveryDate &&
                                 touched.expectedDeliveryDate
@@ -1494,6 +1518,9 @@ const ViewRaisedDetails = () => {
                                     setFieldTouched('expectedDeliveryDate', true);
                                   }}
                                   minDate={new Date()}
+                                  popperPlacement="top-end"
+                                  popperModifiers={[offset(8)]}
+                                  popperClassName={styles.expectedDatePopper}
                                   disabled={isDetailMode}
                                 />
                               </div>
@@ -1506,12 +1533,14 @@ const ViewRaisedDetails = () => {
                           </div>
                           {/* {sourcing === 'ppd' && ( */}
                           <div className={styles.specifyNeedsItem}>
-                            {errors.expectedPrice && touched.expectedPrice && (
-                              <div className={styles.errorMessage}>
-                                <IoWarning className={styles.errorIcon} size={15} />
-                                <span>{errors.expectedPrice}</span>
-                              </div>
-                            )}
+                            <div className={styles.errorMessage}>
+                              {errors.expectedPrice && touched.expectedPrice ? (
+                                <>
+                                  <IoWarning className={styles.errorIcon} size={15} />
+                                  <span>{errors.expectedPrice}</span>
+                                </>
+                              ) : null}
+                            </div>
                             <div
                               className={`${styles.specifyPillContainer} ${errors.expectedPrice && touched.expectedPrice
                                 ? styles.pillError
@@ -1545,7 +1574,7 @@ const ViewRaisedDetails = () => {
                       </div>
                     </section>
 
-                    <section className={styles.sectionCard}>
+                    <section className={`${styles.sectionCard} ${styles.preferredLocationSection}`}>
                       <header className={styles.sectionHeader}>
                         <div>
                           <h2 className={styles.sectionTitle}>
@@ -1555,6 +1584,12 @@ const ViewRaisedDetails = () => {
                       </header>
                       <div className={styles.sectionCardBody}>
                         <div className={styles.fieldGroup}>
+                          {errors.preferredLocations && typeof errors.preferredLocations === 'string' && (
+                            <div className={styles.errorMessage}>
+                              <IoWarning className={styles.errorIcon} size={15} />
+                              <span>{errors.preferredLocations}</span>
+                            </div>
+                          )}
                           <div className={styles.locationInputWrapper}>
                             <i className={`bi bi-search ${styles.locationSearchIcon}`}></i>
                             <input
@@ -1568,7 +1603,7 @@ const ViewRaisedDetails = () => {
                                 setPreferredLocationInput(event.target.value)
                               }
                               onKeyDown={handlePreferredLocationKeyDown}
-                              disabled={isDetailMode}
+                              disabled={isDetailMode || values.preferredLocations.length >= 5}
                             />
                           </div>
                           {values.preferredLocations.length > 0 && (
@@ -1590,6 +1625,11 @@ const ViewRaisedDetails = () => {
                               ))}
                             </div>
                           )}
+                          {values.preferredLocations.length > 0 && (
+                            <div className={styles.locationCount}>
+                              {values.preferredLocations.length} of 5 locations added
+                            </div>
+                          )}
                         </div>
                       </div>
                     </section>
@@ -1601,7 +1641,8 @@ const ViewRaisedDetails = () => {
                         <div className={styles.sectionCardBody}>
                           <div className={styles.addressSelectorWrapper}>
                             {errors.selectedDeliveryAddressId &&
-                              touched.selectedDeliveryAddressId && (
+                              touched.selectedDeliveryAddressId &&
+                              !values.selectedDeliveryAddressId && (
                                 <div className={styles.errorMessage}>
                                   <IoWarning className={styles.errorIcon} size={15} />
                                   <span>{errors.selectedDeliveryAddressId}</span>

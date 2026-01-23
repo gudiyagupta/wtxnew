@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
-import { ArrowUpRight, CheckCircle2, Clock, } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 // custom
 import { Spinner } from '@wtx/shared/ui';
 import CreateRequestModal from './CreateRequestModal';
@@ -14,7 +14,6 @@ import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import { CREATE_CLIENT_API } from 'apps/buyer/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/buyer/graphql/queries/disputes';
-import FilterModal from 'apps/buyer/components/modal/DisputeFilter';
 import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
 import archiveIcon from "../../../assets/Vector.png"
@@ -59,6 +58,50 @@ const summaryIconMap: Record<string, JSX.Element> = {
 
 const normalizeStatus = (status: string | null) =>
   status?.toLowerCase().replace(/\s+/g, '_') || null;
+
+type IssueTypeFilterValue = 'all' | 'payment related' | 'order related' | 'generic';
+type StatusFilterValue =
+  | 'all'
+  | 'new'
+  | 'open'
+  | 'pending'
+  | 'closed'
+  | 'hold'
+  | 'in_progress';
+type SortOrderValue = 'asc' | 'desc';
+type SortOrderDraftValue = SortOrderValue | '';
+
+const issueTypeOptions: Array<{ label: string; value: IssueTypeFilterValue }> = [
+  { label: 'Payment related', value: 'payment related' },
+  { label: 'Order related', value: 'order related' },
+  { label: 'Generic', value: 'generic' },
+];
+
+const statusFilterOptions: Array<{ label: string; value: StatusFilterValue }> = [
+  { label: 'New', value: 'new' },
+  { label: 'Open', value: 'open' },
+  { label: 'Pending', value: 'pending' },
+  { label: 'closed', value: 'closed' },
+  { label: 'Hold', value: 'hold' },
+  { label: 'In progress', value: 'in_progress' },
+];
+
+const sortOptions: Array<{ label: string; value: SortOrderValue }> = [
+  { label: 'Latest To Oldest', value: 'desc' },
+  { label: 'Oldest To Latest', value: 'asc' },
+];
+
+type FilterDraft = {
+  sortOrder: SortOrderDraftValue;
+  issueType: IssueTypeFilterValue;
+  status: StatusFilterValue;
+};
+
+const defaultFilterDraft: FilterDraft = {
+  sortOrder: 'desc',
+  issueType: 'all',
+  status: 'all',
+};
 const DisputeList = () => {
   // states
   const [openCreateRequestModal, setOpenCreateRequestModal] =
@@ -70,12 +113,15 @@ const DisputeList = () => {
   // pagination
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
-  const [open, setOpen] = useState<boolean>(false);
+  const [showFilterModal, setShowFilterModal] = useState<boolean>(false);
+  const [filterDraft, setFilterDraft] = useState<FilterDraft>(() => ({
+    ...defaultFilterDraft,
+  }));
   const [filters, setFilters] = useState<{ subject: string | null; status: string | null }>({
     subject: null,
     status: null,
   });
-  const [sortingParam, setSortingParam] = useState<'asc' | 'desc'>('desc');
+  const [sortingParam, setSortingParam] = useState<SortOrderValue>('desc');
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const mergedList = [
@@ -111,6 +157,59 @@ const DisputeList = () => {
     setSortingParam((current) => (current === 'asc' ? 'desc' : 'asc'));
     setItemOffset(0);
   };
+
+  const openFilterModal = () => {
+    const currentIssueType =
+      issueTypeOptions.find(
+        (option) =>
+          option.value.toLowerCase() === (filters.subject ?? '').toLowerCase()
+      )?.value ?? 'all';
+    const currentStatus =
+      statusFilterOptions.find(
+        (option) =>
+          option.value.toLowerCase() === (filters.status ?? '').toLowerCase()
+      )?.value ?? 'all';
+
+    setFilterDraft({
+      sortOrder: sortingParam,
+      issueType: currentIssueType,
+      status: currentStatus,
+    });
+    setShowFilterModal(true);
+  };
+
+  const closeFilterModal = () => {
+    setShowFilterModal(false);
+  };
+
+  const resetDraftFilters = () => {
+    setFilterDraft({ ...defaultFilterDraft });
+  };
+
+  const applyFilters = () => {
+    setSortingParam(filterDraft.sortOrder || 'desc');
+    setFilters({
+      subject: filterDraft.issueType === 'all' ? null : filterDraft.issueType,
+      status: filterDraft.status === 'all' ? null : filterDraft.status,
+    });
+    setItemOffset(0);
+    setShowFilterModal(false);
+  };
+
+  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const body = document.body;
+    if (showFilterModal) {
+      body.style.overflow = 'hidden';
+    } else {
+      body.style.overflow = '';
+    }
+    return () => {
+      body.style.overflow = '';
+    };
+  }, [showFilterModal]);
 
   // api - create client
   const [createClientAction] = useMutation(CREATE_CLIENT_API);
@@ -305,16 +404,14 @@ const DisputeList = () => {
             <button
               type="button"
               className={styles.filterButton}
-              onClick={() => {
-                setOpen(true);
-              }}
+              onClick={openFilterModal}
             >
               <span className={styles.filterButtonIcon} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
                   <path
                     d="M3 4h18l-7 9.5v6l-4-3.5v-2L3 4Z"
                     stroke="currentColor"
-                    strokeWidth="1.4"
+                    strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -324,6 +421,128 @@ const DisputeList = () => {
             </button>
           </div>
         </div>
+
+        {showFilterModal && (
+          <div
+            className={styles.filterModalBackdrop}
+            onClick={closeFilterModal}
+          >
+            <div
+              className={styles.filterModal}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className={styles.filterModalHeader}>
+                <h3>Filter Tickets</h3>
+                <button
+                  type="button"
+                  className={styles.filterModalClose}
+                  onClick={closeFilterModal}
+                  aria-label="Close filter modal"
+                >
+                  <i className="bi bi-x-lg" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className={styles.filterSection}>
+                <p className={styles.filterSectionTitle}>Sort Order</p>
+                <div className={styles.filterRadioList}>
+                  {sortOptions.map((option) => (
+                    <label
+                      key={option.value}
+                      className={styles.filterRadioLabel}
+                    >
+                      <input
+                        type="radio"
+                        name="filter-sort-order"
+                        value={option.value}
+                        checked={filterDraft.sortOrder === option.value}
+                        onChange={() => {
+                          setFilterDraft((prev) => ({
+                            ...prev,
+                            sortOrder: option.value,
+                          }));
+                        }}
+                      />
+                      <span>{option.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.filterSection}>
+                <p className={styles.filterSectionTitle}>Issue Type</p>
+                <div className={styles.filterRadioList}>
+                  {issueTypeOptions.map((option) => {
+                    const checked = filterDraft.issueType === option.value;
+                    return (
+                      <label
+                        key={option.value}
+                        className={styles.filterRadioLabel}
+                      >
+                        <input
+                          type="radio"
+                          name="filter-issue-type"
+                          value={option.value}
+                          checked={checked}
+                          onChange={() =>
+                            setFilterDraft((prev) => ({
+                              ...prev,
+                              issueType: option.value,
+                            }))
+                          }
+                        />
+                        <span>{option.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className={styles.filterSection}>
+                <p className={styles.filterSectionTitle}>Status</p>
+                <div className={styles.filterRadioList}>
+                  {statusFilterOptions.map((option) => (
+                    <label
+                      key={option.value}
+                      className={styles.filterRadioLabel}
+                    >
+                      <input
+                        type="radio"
+                        name="filter-status"
+                        value={option.value}
+                        checked={filterDraft.status === option.value}
+                        onChange={() =>
+                          setFilterDraft((prev) => ({
+                            ...prev,
+                            status: option.value,
+                          }))
+                        }
+                      />
+                      <span>{option.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.filterFooter}>
+                <button
+                  type="button"
+                  className={styles.filterResetButton}
+                  onClick={resetDraftFilters}
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  className={styles.filterApplyButton}
+                  onClick={applyFilters}
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className={` h-100 card-lg  disputes-card ${styles.card}`} style={{padding:"0px", border: "1px solid #e8ecf4", background: "#ffffff"}}>
           <Spinner show={ticketListLoading}>
@@ -443,25 +662,6 @@ const DisputeList = () => {
             refetchTicketList();
           }}
           handleClose={() => setOpenCreateRequestModal(false)}
-        />
-      )}
-
-      {open && (
-        <FilterModal
-          onClose={() => {
-            setOpen(false);
-          }}
-          currentFilters={filters}
-          currentSort={sortingParam}
-          onApply={(newFilters, newSort) => {
-            setFilters({
-              subject: newFilters.subject,
-              status: normalizeStatus(newFilters.status),
-            });
-            setSortingParam(newSort || 'desc');
-            setItemOffset(0);
-            setOpen(false);
-          }}
         />
       )}
     </>

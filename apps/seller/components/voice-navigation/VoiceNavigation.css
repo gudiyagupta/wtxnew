@@ -747,6 +747,10 @@
   .listening-icon {
     font-size: 20px;
   }
+
+  .voice-nav-mic-white {
+    filter: brightness(0) invert(1);
+  }
   
   .voice-nav-subtitle {
     color: #6b7280;

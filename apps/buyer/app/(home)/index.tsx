@@ -9,10 +9,7 @@ import SearchProduct from '../../components/search-producet/search-product-varia
 import ViewBrowsingHistory from '../../components/browsing-history/page';
 import SecondaryMarket from 'apps/buyer/components/secondary-market/page';
 import HomePageCard from 'apps/buyer/components/cards/homePage-card';
-import takeFactory from '../../assets/takeFactory.png';
-import manufacture from '../../assets/manufacturerImg.png';
-import getSamples from '../../assets/getSamples.png';
-import image4 from '../../assets/image 4.png';
+
 import homePageFrame from '../../assets/homePageFrame.png';
 import { PPD_URL, SELLER_URL, TRANSX_URL } from 'apps/buyer/constants/env';
 import Cookies from 'js-cookie';

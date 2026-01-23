@@ -22,7 +22,7 @@
   color: #0f172a;
   pointer-events: none;
   z-index: 0;
-  filter: saturate(0.8) contrast(0.95) blur(1px);
+  filter: saturate(0.8) contrast(0.95) blur(4px);
   overflow: hidden;
   height: 100vh;
 }
@@ -177,6 +177,11 @@
 .stepLabel {
   color: #475467;
   font-weight: 600;
+}
+
+.currentStep {
+  font-weight: 700;
+  color: #000000;
 }
 
 .progressLabel {

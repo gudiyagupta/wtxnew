@@ -35,9 +35,6 @@ const openRfqFormValidation = yup.object().shape({
       /^[^\s\W\d]/,
       'Additional Notes must not start with a space, special character, or number'
     ),
-  furtherNegotiationPossible: yup
-    .string()
-    .required('Further negotiation is required'),
 });
 
 export default openRfqFormValidation;

@@ -233,7 +233,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
   }));
 
   const transactionOptions = transactions.map((t: any) => ({
-    label: `${t?.id} (PO: ${t?.orderId || 'N/A'}, Type: ${t?.paymentBy || 'N/A'})`,
+    label: `(PO: ${t?.orderId || 'N/A'}, Type: ${t?.paymentBy || 'N/A'})`,
     value: t?.id,
   }));
 
@@ -273,25 +273,25 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
               </div>
 
               <div className={styles.fieldGroup}>
-                      <select
-                            id="issueType"
-                            className={`${styles.input} ${styles.select}`}
-                            name="issueType"
-                            value={values.issueType ?? ""}
-                            onChange={handleChange}
-                            aria-label="Issue Type"
-                            required
-                          >
-                            <option value="" disabled hidden>
-                              Select Issue Type
-                            </option>
+                <select
+                      id="issueType"
+                      className={`${styles.input} ${styles.select}`}
+                      name="issueType"
+                      value={values.issueType ?? ""}
+                      onChange={handleChange}
+                      aria-label="Issue Type"
+                      required
+                    >
+                      <option value="" disabled hidden>
+                        Select Issue Type
+                      </option>
 
-                            {issueTypes.map((type) => (
-                              <option key={type} value={type}>
-                                {type}
-                              </option>
-                            ))}
-                          </select>
+                      {issueTypes.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                </select>
 
                 {touched.issueType && errors.issueType && (
                   <div className={styles.error}>{errors.issueType}</div>
@@ -300,36 +300,61 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
 
               {values.issueType === 'Order related' && (
                 <div className={styles.fieldGroup}>
-                  <Select
-                    options={orderOptions}
-                    value={orderOptions?.find((o) => o.value === values.referenceId) || null}
-                    onChange={(selected) => setFieldValue('referenceId', selected?.value)}
-                    placeholder="Associated Order"
-                    isSearchable={false}
-                    isClearable
-                    noOptionsMessage={() => 'No orders found'}
-                    styles={selectStyles}
-                    menuPortalTarget={selectMenuPortalTarget || undefined}
-                  />
-                  {touched.referenceId && errors.referenceId && (
-                    <div className={styles.error}>{errors.referenceId}</div>
+                  {orderOptions.length >0  && (
+                    <>
+                      <select
+                        name="referenceId"
+                        value={values.referenceId || ''}
+                        onChange={(e) => setFieldValue('referenceId', e.target.value)}
+                        className={`${styles.input} ${styles.select}`}
+                      >
+                        <option value="" disabled hidden>
+                          Associated Order
+                        </option>
+
+                        {orderOptions?.length > 0 ? (
+                          orderOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))
+                        ) : (
+                          <option disabled>No orders found</option>
+                        )}
+                      </select>
+                      {touched.referenceId && errors.referenceId && (
+                        <div className={styles.error}>{errors.referenceId}</div>
+                      )}
+                    </>
                   )}
+
                 </div>
               )}
 
               {values.issueType === 'Payment related' && (
                 <div className={styles.fieldGroup}>
-                  <Select
-                    options={transactionOptions}
-                    value={transactionOptions?.find((t) => t.value === values.referenceId) || null}
-                    onChange={(selected) => setFieldValue('referenceId', selected?.value)}
-                    placeholder="Select Transaction"
-                    isSearchable={false}
-                    isClearable
-                    noOptionsMessage={() => 'No transactions found'}
-                    styles={selectStyles}
-                    menuPortalTarget={selectMenuPortalTarget || undefined}
-                  />
+                  <select
+                    name="referenceId"
+                    value={values.referenceId || ''}
+                    onChange={(e) => setFieldValue('referenceId', e.target.value)}
+                    required
+                    className={`${styles.input} ${styles.select}`}
+                  >
+
+                    <option value="" disabled hidden>
+                      Select Transaction
+                    </option>
+                    {transactionOptions?.length > 0 ? (
+                      transactionOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value} style={{color:"black", padding:"3px", textOverflow:"ellipsis"}} title={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))
+                    ) : (
+                      <option disabled>No transactions found</option>
+                    )}
+                  </select>
+
                   {touched.referenceId && errors.referenceId && (
                     <div className={styles.error}>{errors.referenceId}</div>
                   )}

@@ -1393,8 +1393,10 @@ button:disabled {
 .old-price-text {
   color: #333333;
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 600;
   margin-right: 15px;
+  size: 18px;
+  line-height: 150%;
 }
 
 .old-price-text del {
@@ -1441,48 +1443,49 @@ button:disabled {
 }
 
 .quotation-card {
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
   overflow: hidden;
   background-color: #ffffff;
   width:100%;
 }
 
 .quotation-table {
-  border-collapse: collapse;
-  table-layout: fixed; /* Ensures perfect 50/50 split */
-}
-
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed; /* Ensures perfect 50/50 split */
+  }
+  
 .quotation-table td {
-  vertical-align: middle;
-}
+    padding: 6px 12px;
+    vertical-align: top;
+  }
 
 /* Label Styling - Slightly muted but clear */
 .attr-name {
-  color: #666666;
-  font-weight: 400;
-  font-size: 14px;
-  width: 20%; /* Narrower for labels */
-}
+    color: #3f3f3f;
+    font-weight: 500;
+    font-size: 16px;
+    width: 25%;
+  }
 
 /* Value Styling - Darker and bolder */
 .attr-value {
-  color: #1a1a1a;
-  font-weight: 500;
-  font-size: 14px;
-  width: 30%; /* Wider for values */
-  text-align: end;
-}
+    color: #1a1a1a;
+    font-weight: 500;
+    font-size: 16px;
+    width: 25%;
+    text-align: left;
+  }
 
 
 .divider-left {
-  border-left: 1px solid #e0e0e0 !important;
-}
+      border-left: 1px solid #d7d7d7 !important;
+      padding-left: 24px !important;
+  }
 
 
 .quotation-table tr td:first-child {
-  padding-left: 30px;
-}
+    padding-left: 24px;
+  }
 
 /* Responsive adjustment */
 @media (max-width: 768px) {
@@ -2491,6 +2494,19 @@ input:disabled {
   width: fit-content;
 }
 
+/* Sender (buyer) chat bubble - dark background, white text */
+.chat-bubble-sender {
+  background-color: #404040 !important;
+  border-radius: 10px 10px 0 10px;
+  color: #ffffff !important;
+}
+
+/* Receiver chat bubble - white background, dark text */
+.chat-bubble-receiver {
+  border-radius: 10px 10px 10px 0;
+  color: #404040 !important;
+}
+
 .filter-title {
   font-size: 24px;
   color: black;
@@ -2720,8 +2736,8 @@ input:disabled {
 
 .chat-header {
   display: flex;
-  padding: 20px;
-  border-bottom: 1px solid #e0e0e0;
+  padding: 20px 0px 0px 0px;
+  /* border-bottom: 1px solid #e0e0e0; */
 }
 
 .product-img {

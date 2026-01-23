@@ -205,7 +205,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                       >
                             {/* Reply Message with Integrated Reply */}
                         {message?.replyMessage ? (
-                          <div className="reply-message-container mb-2">
+                          <div className={`reply-message-container mb-2 ${message?.sender === 'ppd' ? 'reply-message-sender' : 'reply-message-receiver'}`}>
                             {/* Reply button positioned above reply message */}
                             {setReplyToMessage && (
                               <button
@@ -229,7 +229,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                 <span className="replied-sender-name">
                                   {message.replyMessage.sender === 'ppd' ? 'You' : 
                                    message.replyMessage.sender === 'buyer' ? 'Buyer' :
-                                   message.replyMessage.sender === 'ppd' ? 'PPD' :
+                                   message.replyMessage.sender === 'seller' ? 'Seller' :
                                    message.replyMessage.sender === 'transx' ? 'TransX' : 'User'}
                                 </span>
                                 <span className="replied-timestamp">
@@ -263,14 +263,14 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                   )}
                                 </span>
                               </div>
-
-                              {/* Current Reply Message */}
-                              {message?.content?.text && (
-                                <div className="current-reply-content">
-                                  {message.content.text}
-                                </div>
-                              )}
                             </div>
+
+                            {/* Current Reply Message - Below the replied message box */}
+                            {message?.content?.text && (
+                              <div className={`reply-message-text ${message?.sender === 'ppd' ? 'reply-message-text-sender' : 'reply-message-text-receiver'}`}>
+                                {message.content.text}
+                              </div>
+                            )}
                           </div>
                         ) : null}                       
                         {message?.media?.map((item: any, index: number) => (
@@ -351,7 +351,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         </p>                        
 
                          {!message?.replyMessage && message?.content?.text && (
-                          <div className="chat-bubble mb-2 position-relative">
+                          <div className={`chat-bubble mb-2 position-relative ${message?.sender === 'ppd' ? 'chat-bubble-sender' : 'chat-bubble-receiver'}`}>
                             {/* Reply button for regular messages */}
                             {setReplyToMessage && (
                               <button

@@ -80,8 +80,13 @@ export default function SellerProfileSection({
     return parts.length > 0 ? parts.join(', ') : 'Location not set';
   }, [sellerData]);
 
-  const displayRating = rating && rating > 0 ? rating.toFixed(1) : null;
-  const shouldShowRating = rating != null && rating > 0;
+  const normalizedRating =
+    typeof rating === 'number' ? rating : rating != null ? Number(rating) : null;
+  const hasValidRating =
+    typeof normalizedRating === 'number' && Number.isFinite(normalizedRating);
+  const displayRating =
+    hasValidRating && normalizedRating > 0 ? normalizedRating.toFixed(1) : null;
+  const shouldShowRating = hasValidRating && normalizedRating > 0;
 
   const handleImageError = () => {
     setImageError(true);

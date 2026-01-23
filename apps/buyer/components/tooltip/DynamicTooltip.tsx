@@ -1,20 +1,25 @@
 'use client';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { useRef, useState, ReactElement, cloneElement } from 'react';
 import styles from './Tooltip.module.css';
 
-const Tooltip = ({ children }: { children: React.ReactNode }) => {
+interface TooltipProps {
+  children: React.ReactNode;
+  customTrigger?: ReactElement;
+}
+
+const Tooltip = ({ children, customTrigger }: TooltipProps) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const [openAbove, setOpenAbove] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const iconRef = useRef<HTMLSpanElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
 
   const handleMouseEnter = () => {
-    if (!iconRef.current) return;
+    if (!triggerRef.current) return;
 
-    const iconRect = iconRef.current.getBoundingClientRect();
+    const triggerRect = triggerRef.current.getBoundingClientRect();
     const tooltipHeight = 250; // estimated height
-    const spaceBelow = window.innerHeight - iconRect.bottom;
+    const spaceBelow = window.innerHeight - triggerRect.bottom;
 
     setOpenAbove(spaceBelow < tooltipHeight + 16);
     setShowTooltip(true);
@@ -42,9 +47,15 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
       >
         {children}
       </div>
-      <span ref={iconRef} className="cursor-pointer">
-        <Image src="/data/alert.png" height={24} width={24} alt="help" />
-      </span>
+      {customTrigger ? (
+        <div ref={triggerRef} style={{ display: 'inline-block' }}>
+          {customTrigger}
+        </div>
+      ) : (
+        <span ref={triggerRef} className="cursor-pointer">
+          <Image src="/data/alert.png" height={24} width={24} alt="help" />
+        </span>
+      )}
     </div>
   );
 };

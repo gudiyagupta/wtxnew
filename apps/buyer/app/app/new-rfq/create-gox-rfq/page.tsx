@@ -89,6 +89,8 @@ const CreateGoxPage = () => {
   const [orderLimit] = useState(10)
   const [hasMoreOrders, setHasMoreOrders] = useState(true)
   const [isOrderDropdownOpen, setIsOrderDropdownOpen] = useState(false)
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
+  const [boxCountError, setBoxCountError] = useState<{ available: number; selected: number } | null>(null)
   const [pendingPickupAddressId, setPendingPickupAddressId] = useState<string | null>(null)
   // Helper function to reset address form
   const resetAddressForm = (): Omit<Address, 'id'> => ({
@@ -993,6 +995,7 @@ const CreateGoxPage = () => {
 
   const handleOrderSelect = (order: Order, setFieldValue: (field: string, value: any) => void, setFieldTouched: (field: string, touched?: boolean) => void, setFieldError?: (field: string, message: string | undefined) => void) => {
     try {
+      setSelectedOrder(order)
       // Map package dimensions - packageDimensions is an array
       if (order.packageDimensions && Array.isArray(order.packageDimensions) && order.packageDimensions.length > 0) {
         const mappedPackages: Package[] = order.packageDimensions.map((pkgItem: any, index: number) => ({
@@ -1103,6 +1106,63 @@ const CreateGoxPage = () => {
     }
   }
 
+  const getSelectedBoxesTotal = (items: Package[]) => {
+    return items.reduce((sum, pkg) => {
+      const value = Number(pkg.numberOfBoxes)
+      return Number.isFinite(value) ? sum + value : sum
+    }, 0)
+  }
+
+  const getAvailableBoxesFromOrder = (order: Order | null) => {
+    if (!order) return null
+    if (typeof order.remainingBoxes === 'number') {
+      return order.remainingBoxes
+    }
+    if (Array.isArray(order.packageDimensions)) {
+      const total = order.packageDimensions.reduce((sum, pkg) => {
+        if (typeof pkg.remainingBoxCount === 'number') {
+          return sum + pkg.remainingBoxCount
+        }
+        if (typeof pkg.boxCount === 'number' && typeof pkg.allocatedBoxCount === 'number') {
+          return sum + Math.max(pkg.boxCount - pkg.allocatedBoxCount, 0)
+        }
+        if (typeof pkg.boxCount === 'number') {
+          return sum + pkg.boxCount
+        }
+        return sum
+      }, 0)
+      return total
+    }
+    return null
+  }
+
+  const isBoxCountExceededMessage = (message?: string | null) => {
+    if (!message) return false
+    const normalized = message.toLowerCase()
+    return normalized.includes('box count') && normalized.includes('remaining boxes')
+  }
+
+  const getMutationErrorMessage = (error: any): string | null => {
+    if (!error) return null
+    if (typeof error === 'string') return error
+    const graphQLErrors = error.graphQLErrors
+    if (Array.isArray(graphQLErrors) && graphQLErrors.length > 0) {
+      return graphQLErrors.map((entry: any) => entry?.message).filter(Boolean).join(' ')
+    }
+    const networkErrors = error?.networkError?.result?.errors
+    if (Array.isArray(networkErrors) && networkErrors.length > 0) {
+      return networkErrors.map((entry: any) => entry?.message).filter(Boolean).join(' ')
+    }
+    return error?.message || null
+  }
+
+  const showBoxCountExceededModal = () => {
+    const availableBoxes = getAvailableBoxesFromOrder(selectedOrder)
+    const selectedBoxes = getSelectedBoxesTotal(packages)
+    const safeAvailable = typeof availableBoxes === 'number' ? availableBoxes : 0
+    setBoxCountError({ available: safeAvailable, selected: selectedBoxes })
+  }
+
   const handleSubmit = async (values: FormValues) => {
     // Validate packages
     if (!validatePackages()) {
@@ -1110,6 +1170,12 @@ const CreateGoxPage = () => {
       return
     }
 
+    const availableBoxes = getAvailableBoxesFromOrder(selectedOrder)
+    const selectedBoxes = getSelectedBoxesTotal(packages)
+    if (availableBoxes !== null && selectedBoxes > availableBoxes) {
+      setBoxCountError({ available: availableBoxes, selected: selectedBoxes })
+      return
+    }
 
     try {
       // Get selected addresses
@@ -1224,11 +1290,21 @@ const CreateGoxPage = () => {
 
         window.location.href = '/app/new-rfq'
       } else {
-        toast.error(data?.createTransxRFQ?.message || 'Failed to create RFQ')
+        const errorMessage = data?.createTransxRFQ?.message
+        if (isBoxCountExceededMessage(errorMessage)) {
+          showBoxCountExceededModal()
+          return
+        }
+        toast.error(errorMessage || 'Failed to create RFQ')
       }
     } catch (error: any) {
       console.error('Error creating RFQ:', error)
-      toast.error(error.message || 'Failed to create RFQ')
+      const errorMessage = getMutationErrorMessage(error) || 'Failed to create RFQ'
+      if (isBoxCountExceededMessage(errorMessage)) {
+        showBoxCountExceededModal()
+        return
+      }
+      toast.error(errorMessage)
     }
   }
 
@@ -2040,6 +2116,44 @@ const CreateGoxPage = () => {
             }}
           />
         )}
+      {boxCountError && (
+        <div className='box-count-modal-overlay' role='dialog' aria-modal='true'>
+          <div className='box-count-modal'>
+            <button
+              type='button'
+              className='box-count-modal-close'
+              aria-label='Close'
+              onClick={() => setBoxCountError(null)}
+            >
+              <i className='bi bi-x'></i>
+            </button>
+            <div className='box-count-modal-icon'>
+              <i className='bi bi-x'></i>
+            </div>
+            <h4 className='box-count-modal-title'>Box Count Exceeded</h4>
+            <div className='box-count-modal-stats'>
+              <div className='box-count-modal-row'>
+                <span>Boxes available</span>
+                <strong>{boxCountError.available}</strong>
+              </div>
+              <div className='box-count-modal-row'>
+                <span>Boxes selected</span>
+                <strong className='box-count-modal-selected'>{boxCountError.selected}</strong>
+              </div>
+            </div>
+            <p className='box-count-modal-note'>
+              Please reduce the number of boxes and review your order to continue.
+            </p>
+            <button
+              type='button'
+              className='box-count-modal-action'
+              onClick={() => setBoxCountError(null)}
+            >
+              Okay
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

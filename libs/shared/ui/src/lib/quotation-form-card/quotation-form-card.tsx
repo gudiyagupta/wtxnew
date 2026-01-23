@@ -421,7 +421,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                                   e.currentTarget.style.background = 'transparent';
                                 }}
                               >
-                                Remove
+                                Remove Product
                               </button>
                             </div>
                           )}

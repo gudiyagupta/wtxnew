@@ -60,6 +60,7 @@ export interface RFQDetailsData {
   };
   buyerName?: string;
   address?: BusinessAddress;
+  deliveryAddress?: BusinessAddress;
 }
 
 export interface RFQDetailsCardProps {
@@ -315,6 +316,13 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   // For backward compatibility, also provide as string
   const preferredVendorLocation = preferredVendorLocations.join(', ');
 
+  // Extract and format delivery address
+  const deliveryAddress = isRawDataMode
+    ? formatAddress(
+      businessAddress
+      )
+    : '';
+
   const requirementTitle = isRawDataMode
     ? ((rfqDetails as any)?.productName 
         ? `${(rfqDetails as any).productName}${(rfqDetails as any).categoryName ? ` and ${(rfqDetails as any).categoryName}` : ''} Procurement`
@@ -429,7 +437,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
         </div>
 
         {/* See More Button (only when collapsed) */}
-        {!isExpanded && (preferredVendorLocation || requirementDetails || processedAttachments.length > 0) && (
+        {!isExpanded && (preferredVendorLocation || deliveryAddress || requirementDetails || processedAttachments.length > 0) && (
           <button className={styles.seeMoreButton} onClick={handleSeeMoreClick}>
             See More
             <ChevronDown size={16} className={styles.chevronIcon} />
@@ -462,6 +470,14 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
                   ))}
                 </ul>
               )}
+            </div>
+          )}
+
+          {/* Delivery Address */}
+          {deliveryAddress && (
+            <div className={styles.expandedSectionItem}>
+              <h6 className={styles.expandedSectionTitle}>Delivery Address</h6>
+              <p className={styles.expandedSectionContent}>{deliveryAddress}</p>
             </div>
           )}
 

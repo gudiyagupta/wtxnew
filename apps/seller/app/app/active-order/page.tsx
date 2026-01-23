@@ -58,6 +58,7 @@ const RATING_OPTIONS: FilterOption[] = [
 interface OrderItem {
   id: string;
   productName?: string;
+  title?: string;
   item?: {
     name?: string;
     quantity?: number;
@@ -108,7 +109,7 @@ interface ExpandedOrders {
 
 const formatCountLabel = (count: number) => {
   const padded = count.toString().padStart(2, '0');
-  const suffix = count === 1 ? 'Active Order' : 'Active Orders';
+  const suffix = count === 1 ? 'Active Order Found' : 'Active Orders Found';
   return `${padded} ${suffix}`;
 };
 
@@ -131,7 +132,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     'CANCELLED': 'expired',
   };
 
-  const productName = order.productName || order.item?.name || 'N/A';
+  const productName = order.title || order.item?.name|| order.productName || 'N/A';
   const buyerName = order.buyer?.fullName || order.buyer?.name || 'N/A';
   
   // Calculate total number of boxes from packageDimensions
@@ -150,6 +151,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     description: order.notes || order.additionalNotes || order.detailRequirements || '',
     status: statusMap[order.orderStatus] || 'pending',
     createdAt: quotationDate,
+    updatedAt: order.updatedAt,
     metrics: {
       views: 0,
       replies: 0,
@@ -391,18 +393,6 @@ const ActiveOrderPage = () => {
           statusValue={statusFilter}
           onStatusChange={setStatusFilter}
           statusOptions={STATUS_OPTIONS}
-          amountValue={amountSort}
-          onAmountChange={setAmountSort}
-          amountOptions={AMOUNT_OPTIONS}
-          ratingValue={ratingFilter}
-          onRatingChange={setRatingFilter}
-          ratingOptions={RATING_OPTIONS}
-          postedOnValue={datePreset}
-          onPostedOnChange={handlePostedOnChange}
-          updateTimeValue={updateDatePreset}
-          onUpdateTimeChange={handleUpdateTimeChange}
-          customPostedOnRange={customDateRange}
-          customUpdateTimeRange={customUpdateDateRange}
         />
 
         {!loading && orders.length === 0 && (

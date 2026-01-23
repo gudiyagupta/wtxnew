@@ -153,7 +153,7 @@ const MockDashboard = () => {
   ];
 
   return (
-    <div className="dashboard-mock-shell" style={{width:"100%"}}>
+    <div className="dashboard-mock-shell" style={{width:"100%",filter:"blur(3px)"}}>
       <aside className="dashboard-mock-sidebar">
         <div className="dashboard-mock-user">
           <div className="dashboard-mock-avatar">{userInitial}</div>

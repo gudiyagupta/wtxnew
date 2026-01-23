@@ -568,16 +568,26 @@
 
 /* Integrated Reply Message Styles */
 .reply-message-container {
-  background: #f8f9fa;
   border: 1px solid #e9ecef;
-  border-radius: 12px;
   padding: 12px 16px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   position: relative;
 }
 
+/* Sender (buyer) reply message container */
+.reply-message-sender {
+  background: #404040 !important;
+  border-radius: 10px 10px 0 10px;
+}
+
+/* Receiver reply message container */
+.reply-message-receiver {
+  background: #f5f5f5 !important;
+  border-radius: 10px 10px 10px 0;
+}
+
 .replied-message-box {
-  background: #e9ecef;
+  background: #969696;
   border-radius: 8px;
   padding: 10px 12px;
   margin-bottom: 8px;
@@ -592,14 +602,14 @@
 }
 
 .replied-sender-name {
-  color: #495057;
+  color: black;
   font-weight: 600;
   font-size: 0.85rem;
   margin-right: 10px;
 }
 
 .replied-timestamp {
-  color: #6c757d;
+  color: black;
   font-size: 0.75rem;
 }
 
@@ -618,17 +628,27 @@
 }
 
 .replied-text {
-  color: #495057;
+  color: black;
   font-size: 0.85rem;
   line-height: 1.3;
   flex: 1;
 }
 
 .reply-message-text {
-  color: #495057;
+  color: #fff;
   font-size: 0.9rem;
   line-height: 1.4;
   margin-top: 4px;
+}
+
+/* Sender reply message text - white */
+.reply-message-text-sender {
+  color: #f5f5f5 !important;
+}
+
+/* Receiver reply message text - dark gray */
+.reply-message-text-receiver {
+  color: #404040 !important;
 }
 
 /* Responsive adjustments */

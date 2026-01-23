@@ -338,14 +338,26 @@ export function MaterialProvisioningCardContent({
           </div>
 
           {/* Tab Content */}
-          <div className={materialStyles.materialTabContent}>
+          <div
+            className={`${materialStyles.materialTabContent} ${
+              activeTab === 'Find Product'
+                ? materialStyles.materialTabContentCompact
+                : ''
+            }`}
+          >
             {activeTab === 'Find Product' && (
-              <div className={materialStyles.materialTabPanel}>
+              <div
+                className={`${materialStyles.materialTabPanel} ${
+                  materialStyles.materialTabPanelCompact
+                }`}
+              >
                 <SearchBar
                   searchQuery={searchQuery}
                   onSearchChange={setSearchQuery}
                   placeholder="Search by product name"
                   onSearch={handleProductSearch}
+                  showSearchIcon={true}
+                  showSearchButton={true}
                 />
               </div>
             )}

@@ -52,30 +52,20 @@ const formatDateTimeDisplay = (dateString?: string): string => {
   });
 };
 
-const formatExpiryLabel = (expiresOn?: string) => {
-  if (!expiresOn) return 'No expiry date';
-
-  const now = new Date();
-  const expiry = new Date(expiresOn);
-  const diffInMs = expiry.getTime() - now.getTime();
-  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
-
-  if (Number.isNaN(diffInDays)) return 'No expiry date';
-  if (diffInDays > 1) return `Expiring in ${diffInDays} days`;
-  if (diffInDays === 1) return 'Expiring tomorrow';
-  if (diffInDays === 0) return 'Expiring today';
-
-  const absDays = Math.abs(diffInDays);
-  if (absDays === 1) return 'Expired 1 day ago';
-  return `Expired ${absDays} days ago`;
-};
-
-
 const isNewRfq = (createdAt: string): boolean => {
   if (!createdAt) return false;
   const now = new Date();
   const created = new Date(createdAt);
   const diffInMs = now.getTime() - created.getTime();
+  const diffInHours = diffInMs / (1000 * 60 * 60);
+  return diffInHours <= 24 && !Number.isNaN(diffInHours);
+};
+
+const isRecentlyUpdated = (updatedAt?: string): boolean => {
+  if (!updatedAt) return false;
+  const now = new Date();
+  const updated = new Date(updatedAt);
+  const diffInMs = now.getTime() - updated.getTime();
   const diffInHours = diffInMs / (1000 * 60 * 60);
   return diffInHours <= 24 && !Number.isNaN(diffInHours);
 };
@@ -104,8 +94,10 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   customMetricColumns,
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
-  const rfqId = rfq.id;
+  const orderId = rfq.id; // Order ID for title
+  const rfqIdFromSellerPo = rfq.rfqId; // RFQ ID from sellerPo for RFQ ID field
   const isNew = isNewRfq(rfq.createdAt);
+  // const isUpdated = isRecentlyUpdated(rfq.updatedAt);
   const dateTime = formatDateTimeDisplay(rfq.createdAt);
 
   const handleCardClick = useCallback(() => {
@@ -171,6 +163,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
     typeof rfq.estimatedPreparationTimeDays === 'number'
       ? `${rfq.estimatedPreparationTimeDays} days`
       : 'N/A';
+      console.log(rfq,"69")
 
   // Use custom metric columns if provided, otherwise use default
   const metricColumns = customMetricColumns || [
@@ -181,10 +174,10 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
       { label: 'Total Estimated Value ($)', value: totalValueLabel },
     ],
     [
-      { label: 'RFQ ID', value: rfqId || 'N/A' },
+      { label: 'RFQ ID', value: rfqIdFromSellerPo || 'N/A' },
       { label: 'Qty for quote', value: quantityLabel },
       { label: 'Integrity Tracker Required', value: integrityLabel },
-      { label: 'Expiring in', value: formatExpiryLabel(rfq.expiresOn) },
+      { label: 'Accepted Bid', value: formatDateTime(rfq.acceptedBidDate) },
     ],
   ];
 
@@ -201,7 +194,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
             <p className={styles.rfqTimeAgo}>{dateTime}</p>
           )}
           <h2 className={styles.rfqTitle}>
-            {prefix}{rfqId} - {rfq.title}
+            {prefix} {orderId} - {rfq.title}
           </h2>
           <p className={styles.rfqSubtitle}>
             Posted by {rfq.buyer}

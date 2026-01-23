@@ -1,6 +1,7 @@
 /* Sidebar Nav Fix for Wrapping */
 .sidebar-menu-content {
   padding: 2px;
+  padding-bottom: 24px;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -8,7 +9,6 @@
   overflow-x: hidden;
   background-color: #F7F7F7;
   width: 100%;
-  max-height: calc(100vh - 120px); /* Account for logo area */
 }
 
 /* Ensure parent containers also have background */
@@ -338,6 +338,18 @@
   overflow-y: auto !important;
   overflow-x: hidden !important;
   position: relative;
+  background-color: #F7F7F7;
+}
+
+.simplebar-content-wrapper::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 28px;
+  margin-top: -28px;
+  background: linear-gradient(to bottom, rgb(254, 254, 254), #9abbe6);
+  pointer-events: none;
 }
 
 .simplebar-content-wrapper::-webkit-scrollbar {

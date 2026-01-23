@@ -96,7 +96,7 @@ type FilterDraft = {
 };
 
 const defaultFilterDraft: FilterDraft = {
-  sortOrder: '',
+  sortOrder: 'desc',
   issueType: 'all',
   status: 'all',
 };
@@ -116,7 +116,6 @@ const DisputeList = () => {
   const [filterDraft, setFilterDraft] = useState<FilterDraft>(() => ({
     ...defaultFilterDraft,
   }));
-  const [sortSelectionApplied, setSortSelectionApplied] = useState<boolean>(false);
   // pagination
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
@@ -130,7 +129,6 @@ const DisputeList = () => {
 
   const toggleSortOrder = () => {
     setSortingParam((current) => (current === 'asc' ? 'desc' : 'asc'));
-    setSortSelectionApplied(true);
     setItemOffset(0);
   };
 
@@ -230,7 +228,7 @@ const DisputeList = () => {
 
   const openFilterModal = () => {
     setFilterDraft({
-      sortOrder: sortSelectionApplied ? sortingParam : '',
+      sortOrder: sortingParam,
       issueType: issueTypeFilter,
       status: statusFilter,
     });
@@ -243,12 +241,10 @@ const DisputeList = () => {
 
   const resetDraftFilters = () => {
     setFilterDraft({ ...defaultFilterDraft });
-    setSortSelectionApplied(false);
   };
 
   const applyFilters = () => {
     setSortingParam(filterDraft.sortOrder || 'desc');
-    setSortSelectionApplied(Boolean(filterDraft.sortOrder));
     setIssueTypeFilter(filterDraft.issueType);
     setStatusFilter(filterDraft.status);
     setItemOffset(0);
@@ -409,33 +405,34 @@ const DisputeList = () => {
                 <p className={styles.filterSectionTitle}>Sort Order</p>
                 <div className={styles.filterRadioList}>
                   {sortOptions.map((option) => (
-                        <label
-                          key={option.value}
-                          className={styles.filterRadioLabel}
-                        >
-                          <input
-                            type="radio"
-                            name="filter-sort-order"
-                            value={option.value}
-                            checked={filterDraft.sortOrder === option.value}
-                            onChange={() => {
-                              setSortSelectionApplied(true);
-                              setFilterDraft((prev) => ({
-                                ...prev,
-                                sortOrder: option.value,
-                              }));
-                            }}
-                          />
-                          <span>{option.label}</span>
-                        </label>
-                      ))}
+                      <label
+                        key={option.value}
+                        className={styles.filterRadioLabel}
+                      >
+                        <input
+                          type="radio"
+                          name="filter-sort-order"
+                          value={option.value}
+                          checked={filterDraft.sortOrder === option.value}
+                          onChange={() => {
+                            setFilterDraft((prev) => ({
+                              ...prev,
+                              sortOrder: option.value,
+                            }));
+                          }}
+                        />
+                        <span>{option.label}</span>
+                      </label>
+                    ))}
                 </div>
               </div>
 
               <div className={styles.filterSection}>
                 <p className={styles.filterSectionTitle}>Issue Type</p>
                 <div className={styles.filterRadioList}>
-                  {issueTypeOptions.map((option) => (
+                  {issueTypeOptions.map((option) => {
+                    const checked = filterDraft.issueType === option.value;
+                    return(
                     <label
                       key={option.value}
                       className={styles.filterRadioLabel}
@@ -444,7 +441,7 @@ const DisputeList = () => {
                         type="radio"
                         name="filter-issue-type"
                         value={option.value}
-                        checked={filterDraft.issueType === option.value}
+                        checked={checked}
                         onChange={() =>
                           setFilterDraft((prev) => ({
                             ...prev,
@@ -454,7 +451,7 @@ const DisputeList = () => {
                       />
                       <span>{option.label}</span>
                     </label>
-                  ))}
+                  )})}
                 </div>
               </div>
 

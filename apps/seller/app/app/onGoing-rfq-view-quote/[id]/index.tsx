@@ -734,7 +734,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                     <>
                       {expiryStatus && (
                         <Badge variant={expiryStatus.isExpired ? 'expired' : 'active'}>
-                          {expiryStatus.isExpired ? 'Expired' : 'Active'}
+                          {expiryStatus.isExpired ? 'Expired' : 'Open'}
                         </Badge>
                       )}
                       {businessAddress?.country && (

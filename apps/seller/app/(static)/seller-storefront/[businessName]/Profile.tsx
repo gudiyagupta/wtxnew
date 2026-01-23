@@ -391,9 +391,9 @@ export default function StorefrontCustomizer() {
             </Link>
           </div>
         </div>
-      )}
+      )}{storefrontEnabled ? (
       <div className={`gridWrap ${layout}`} style={{paddingTop:"0px"}}>
-        {storefrontEnabled ? (
+        
           <>
             {layout === 'layout-3' && (
               <section className="hero-banner">
@@ -737,9 +737,9 @@ export default function StorefrontCustomizer() {
               <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={layout === 'layout-2'} />
             </section>
 
-          </>
+          </></div>
         ) : (
-          <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+          <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-900" style={{width:"100vw",height:"100vh"}}>
             <div className="text-center p-8">
               <div className="text-6xl mb-4">🚫</div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
@@ -750,8 +750,8 @@ export default function StorefrontCustomizer() {
               </p>
             </div>
           </div>
-        )}
-      </div>
+       
+       )}
     </>
   );
 }

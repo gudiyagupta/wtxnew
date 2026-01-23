@@ -1,14 +1,30 @@
 .quotation-card {
-  background: white;
+  background:white;
   border-radius: 16px;
   padding: 12px;
+  border: 1px solid #e1e3e6;
 }
 
 /* Tabs */
+.quotation-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 12px;
+}
+
 .quotation-tabs {
   display: flex;
   gap: 6px;
   padding-left: 20px;
+}
+
+.quotation-chat-btn {
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .tab-btn {
@@ -17,11 +33,12 @@
   border-radius: 12px 12px 0 0;
   color: #393939;
   font-weight: 500;
-  border: none;
+  border: 1px solid transparent;
 }
 
 .tab-btn.active {
   background: #f1efef;
+  border-color: #e1e3e6;
 }
 
 /* Body */
@@ -87,4 +104,92 @@
 
 .ask-btn:disabled {
   opacity: 0.6;
+}
+
+.pdp-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.product-media {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.product-media-main {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #f8f9fa;
+  min-height: 260px;
+}
+
+.product-media-main img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.product-media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.product-media-thumb {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f8f9fa;
+  min-height: 120px;
+}
+
+.product-media-thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.product-media-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e1e3e6;
+  border-radius: 12px;
+  color: #6c757d;
+  min-height: 120px;
+  font-size: 13px;
+  background: #fff;
+}
+
+.product-media-empty.small {
+  min-height: 120px;
+}
+
+.review-section-container,
+.review-card-main {
+  width: 100%;
+}
+
+.review-card-main {
+  max-width: 100%;
+}
+
+.alby-card-wrap {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+  flex: 1 1 100%;
+}
+
+@media (max-width: 991px) {
+  .product-media-main {
+    min-height: 220px;
+  }
+
+  .product-media-thumb {
+    min-height: 110px;
+  }
 }
