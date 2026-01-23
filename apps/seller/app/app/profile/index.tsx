@@ -23,6 +23,7 @@ import {
   DELETE_SELLER_FARM,
   UPDATE_BANK_DETAILS,
   GET_ONBOARDING_PROGRESS,
+  APPLY_FOR_SELLER_VERIFICATION,
 } from '../../../graphql/queries/profile';
 import {
   clearAllCookies,
@@ -55,6 +56,63 @@ import BankPayoutModal from 'apps/seller/components/modal/BankPayoutModal';
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/seller/graphql/mutation/auth';
 import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from '../../../graphql/queries/new-rfq';
 import LinkedAccounts from '../../../components/profile/LinkedAccounts';
+import { VERIFIED_SELLER_BADGE, VERIFIED_FARM_BADGE } from '../../../assets';
+import Image from 'next/image';
+
+// Verification Status Types
+enum VerificationStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REVOKED = 'REVOKED',
+  REJECTED = 'REJECTED',
+  EXPIRED = 'EXPIRED',
+  NOT_APPLIED = 'NOT_APPLIED',
+}
+
+// Utility function to get verification status
+const getVerificationStatus = (
+  wtxApprovedSellerStatus: string | null | undefined,
+  verificationStatus: string | null | undefined
+): VerificationStatus => {
+  // First check wtxApprovedSellerStatus, then fallback to verificationStatus
+  const status = wtxApprovedSellerStatus || verificationStatus;
+  
+  if (!status) {
+    return VerificationStatus.NOT_APPLIED;
+  }
+  const upperStatus = status.toUpperCase();
+  return Object.values(VerificationStatus).includes(upperStatus as VerificationStatus)
+    ? (upperStatus as VerificationStatus)
+    : VerificationStatus.NOT_APPLIED;
+};
+
+// Utility function to calculate days until expiry
+const getDaysUntilExpiry = (expiryDate: string | null | undefined): number | null => {
+  if (!expiryDate) return null;
+  try {
+    const expiry = new Date(expiryDate);
+    const now = new Date();
+    const diffTime = expiry.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  } catch {
+    return null;
+  }
+};
+
+// Utility function to format date
+const formatExpiryDate = (date: string | null | undefined): string => {
+  if (!date) return '';
+  try {
+    return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  } catch {
+    return date;
+  }
+};
 
 const UserProfile = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -99,6 +157,8 @@ const UserProfile = () => {
   const [updateCommonDetails] = useMutation(STEP_WISE_ONBOARDING_ACTION);
   const [linkPayXAccount] = useMutation(LINK_PAYX);
   const [unlinkPayXAccount] = useMutation(UNLINK_PAYX);
+  const [applyForSellerVerification, { loading: applyVerificationLoading }] = 
+    useMutation(APPLY_FOR_SELLER_VERIFICATION);
 
   useEffect(() => {
     if (
@@ -650,6 +710,147 @@ const UserProfile = () => {
       }));
   }, [SellerDetail?.payxAccounts]);
 
+  // Account Status & Verification logic
+  const verificationStatusValue = getVerificationStatus(
+    SellerDetail?.wtxApprovedSellerStatus,
+    SellerDetail?.verificationStatus
+  );
+  const daysUntilExpiry = getDaysUntilExpiry(SellerDetail?.verificationExpiredAt);
+  const expiryDate = formatExpiryDate(SellerDetail?.verificationExpiredAt);
+  const showExpiryWarning = daysUntilExpiry !== null && daysUntilExpiry <= 30 && daysUntilExpiry > 0;
+  const showApplyButton = verificationStatusValue !== VerificationStatus.APPROVED && 
+                          verificationStatusValue !== VerificationStatus.PENDING;
+
+  // Get status config
+  const getStatusConfig = (status: VerificationStatus) => {
+    switch (status) {
+      case VerificationStatus.PENDING:
+        return { label: 'Pending', badgeClass: profileStyles.badgePending };
+      case VerificationStatus.APPROVED:
+        return { label: 'Approved', badgeClass: profileStyles.badgeVerified };
+      case VerificationStatus.REVOKED:
+        return { label: 'Revoked', badgeClass: profileStyles.badgeAlert };
+      case VerificationStatus.REJECTED:
+        return { label: 'Rejected', badgeClass: profileStyles.badgeAlert };
+      case VerificationStatus.EXPIRED:
+        return { label: 'Expired', badgeClass: profileStyles.badgeAlert };
+      case VerificationStatus.NOT_APPLIED:
+        return { label: 'Not Applied', badgeClass: profileStyles.badgeAlert };
+      default:
+        return { label: 'Not Applied', badgeClass: profileStyles.badgeAlert };
+    }
+  };
+
+  const statusConfig = getStatusConfig(verificationStatusValue);
+
+  // Render Account Status & Verification component
+  const renderAccountStatusVerification = () => {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {verificationStatusValue === VerificationStatus.APPROVED ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', alignSelf:'end' }}>
+                <Image
+                  src={VERIFIED_SELLER_BADGE}
+                  alt="Verified Seller Badge"
+                  width={100}
+                  height={25}
+                  // style={{ objectFit: 'contain' }}
+                />
+              </div>
+              {expiryDate ? (
+                <div style={{ fontSize: '0.875rem', color: '#64748b', fontWeight: 500 }}>
+                  Valid until: {expiryDate}
+                </div>
+              ) : (
+                <div style={{ fontSize: '0.875rem', color: '#64748b', fontWeight: 500 }}>
+                  Valid until: Not specified
+                </div>
+              )}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', alignSelf:'end' }}>
+              <span className={clsx(profileStyles.statusBadge, statusConfig.badgeClass)}>
+                {statusConfig.label}
+              </span>
+            </div>
+          )}
+        </div>
+        
+        {showExpiryWarning && (
+          <div
+            style={{
+              padding: '12px 16px',
+              backgroundColor: '#fef3c7',
+              border: '1px solid #fcd34d',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '12px',
+            }}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              style={{ flexShrink: 0, marginTop: '2px' }}
+            >
+              <path
+                d="M10 2C5.58 2 2 5.58 2 10C2 14.42 5.58 18 10 18C14.42 18 18 14.42 18 10C18 5.58 14.42 2 10 2ZM10 13.5C9.59 13.5 9.25 13.16 9.25 12.75C9.25 12.34 9.59 12 10 12C10.41 12 10.75 12.34 10.75 12.75C10.75 13.16 10.41 13.5 10 13.5ZM10.75 10.5C10.75 10.91 10.41 11.25 10 11.25C9.59 11.25 9.25 10.91 9.25 10.5V6.5C9.25 6.09 9.59 5.75 10 5.75C10.41 5.75 10.75 6.09 10.75 6.5V10.5Z"
+                fill="#d97706"
+              />
+            </svg>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600, color: '#92400e', marginBottom: '4px', fontSize: '0.875rem' , textAlign:'left' }}>
+                Verification Expiring Soon
+              </div>
+              <div style={{ fontSize: '0.875rem', color: '#78350f', lineHeight: '1.5', textAlign:'left' }}>
+                Your account verification will expire in {daysUntilExpiry} {daysUntilExpiry === 1 ? 'day' : 'days'}.
+                <br />
+                If not renewed, your verified badge will be automatically suspended.
+                {expiryDate && (
+                  <>
+                    <br />
+                    Expires on {expiryDate}
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showApplyButton && (
+          <button
+            type="button"
+            className={clsx(profileStyles.button, profileStyles.buttonPrimary)}
+            onClick={async () => {
+              try {
+                const { data } = await applyForSellerVerification();
+                if (data?.applyForSellerVerification?.success) {
+                  toast.success(data.applyForSellerVerification.message || 'Verification application submitted successfully!');
+                  // Refetch user details to update the status
+                  refetchSellerDetails();
+                } else {
+                  toast.error(data?.applyForSellerVerification?.message || 'Failed to submit verification application.');
+                }
+              } catch (error: any) {
+                console.error('Apply verification error:', error);
+                toast.error(error?.message || 'An error occurred while submitting verification application.');
+              }
+            }}
+            disabled={applyVerificationLoading}
+            style={{ alignSelf: 'flex-end', marginTop: '4px' }}
+          >
+            {applyVerificationLoading ? <ButtonSpinner /> : 'Apply for Verification'}
+          </button>
+        )}
+      </div>
+    );
+  };
+
   const personalFields = [
     { label: 'Full Name', value: SellerDetail?.fullName || 'N/A' },
     { label: 'Email ID', value: SellerDetail?.email || 'N/A' },
@@ -658,6 +859,11 @@ const UserProfile = () => {
       label: 'KYB Status',
       value: <span className={statusClass}>{verificationStatus}</span>,
     },
+    // Only show Account Status & Verification when KYB is verified
+    ...(verificationStatus === 'Verified' ? [{
+      label: 'Account Status & Verification',
+      value: renderAccountStatusVerification(),
+    }] : []),
   ];
 
   const businessInfoFields = [
@@ -1152,30 +1358,152 @@ const UserProfile = () => {
           >
           {Array.isArray(FarmDetail) && FarmDetail.length > 0 ? (
             <div className={profileStyles.farmList}>
-              {FarmDetail.map((farm: any, index: number) => (
-                <div
-                  key={farm?.id || index}
-                  className={profileStyles.farmListItem}
-                >
-                  <p
-                    style={{
-                      margin: 0,
-                      fontWeight: 600,
-                      color: '#0f172a',
-                    }}
+              {FarmDetail.map((farm: any, index: number) => {
+                // Farm verification status logic
+                const farmVerificationStatus = getVerificationStatus(
+                  farm?.wtxFarmStatus,
+                  farm?.verificationStatus
+                );
+                const farmDaysUntilExpiry = getDaysUntilExpiry(farm?.verificationExpiryDate);
+                const farmExpiryDate = formatExpiryDate(farm?.verificationExpiryDate);
+                const showFarmExpiryWarning = farmDaysUntilExpiry !== null && farmDaysUntilExpiry <= 30 && farmDaysUntilExpiry > 0;
+                const showFarmApplyButton = true; // Always show button, but change text based on status
+                const farmButtonText = 
+                  farmVerificationStatus === VerificationStatus.PENDING ? 'View Status' :
+                  farmVerificationStatus === VerificationStatus.APPROVED ? 'View Detail' :
+                  farmVerificationStatus === VerificationStatus.EXPIRED ? 'Renew' :
+                  'Apply for Verification';
+                const farmStatusConfig = getStatusConfig(farmVerificationStatus);
+                const farmCreatedDate = formatDate(farm?.createdAt);
+
+                return (
+                  <div
+                    key={farm?.id || index}
+                    className={profileStyles.farmListItem}
                   >
-                    {farm?.farmName || `Farm ${index + 1}`}
-                  </p>
-                  {farm?.farmNumber && (
-                    <p style={{ margin: '4px 0', color: '#475569' }}>
-                      Farm Number: {farm.farmNumber}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px', flexWrap: 'wrap', gap: '12px' }}>
+                      <div style={{ flex: 1, minWidth: '200px' }}>
+                        <p
+                          style={{
+                            margin: 0,
+                            fontWeight: 600,
+                            color: '#0f172a',
+                            fontSize: '1rem',
+                          }}
+                        >
+                          {farm?.farmName || `Farm ${index + 1}`}
+                        </p>
+                        {farm?.farmNumber && (
+                          <p style={{ margin: '4px 0', color: '#475569', fontSize: '0.875rem' }}>
+                            Farm Number: {farm.farmNumber}
+                          </p>
+                        )}
+                      </div>
+                      {farmVerificationStatus === VerificationStatus.APPROVED ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <Image
+                            src={VERIFIED_FARM_BADGE}
+                            alt="Verified Farm Badge"
+                            width={100}
+                            height={25}
+                          />
+                        </div>
+                      ) : (
+                        <span className={clsx(profileStyles.statusBadge, farmStatusConfig.badgeClass)}>
+                          {farmStatusConfig.label}
+                        </span>
+                      )}
+                    </div>
+                    <p style={{ margin: '4px 0', color: '#475569', fontSize: '0.875rem' }}>
+                      {formattedAddress(farm?.location)}
                     </p>
-                  )}
-                  <p style={{ margin: 0, color: '#475569' }}>
-                    {formattedAddress(farm?.location)}
-                  </p>
-                </div>
-              ))}
+                    {farmCreatedDate && (
+                      <p style={{ margin: '4px 0', color: '#64748b', fontSize: '0.875rem' }}>
+                        Created: {farmCreatedDate}
+                      </p>
+                    )}
+                    {farmVerificationStatus === VerificationStatus.APPROVED && farmExpiryDate && (
+                      <p style={{ margin: '4px 0', color: '#64748b', fontSize: '0.875rem' }}>
+                        Verification Expiry: {farmExpiryDate}
+                      </p>
+                    )}
+                    {farmVerificationStatus === VerificationStatus.APPROVED && !farmExpiryDate && (
+                      <p style={{ margin: '4px 0', color: '#64748b', fontSize: '0.875rem' }}>
+                        Verification Expiry: N/A
+                      </p>
+                    )}
+                    {showFarmExpiryWarning && (
+                      <div
+                        data-test-expiry-warning
+                        style={{
+                          padding: '12px 16px',
+                          backgroundColor: '#fef3c7',
+                          border: '1px solid #fcd34d',
+                          borderRadius: '8px',
+                          marginTop: '8px',
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '12px',
+                        }}
+                      >
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          style={{ flexShrink: 0, marginTop: '2px' }}
+                        >
+                          <path
+                            d="M10 2C5.58 2 2 5.58 2 10C2 14.42 5.58 18 10 18C14.42 18 18 14.42 18 10C18 5.58 14.42 2 10 2ZM10 13.5C9.59 13.5 9.25 13.16 9.25 12.75C9.25 12.34 9.59 12 10 12C10.41 12 10.75 12.34 10.75 12.75C10.75 13.16 10.41 13.5 10 13.5ZM10.75 10.5C10.75 10.91 10.41 11.25 10 11.25C9.59 11.25 9.25 10.91 9.25 10.5V6.5C9.25 6.09 9.59 5.75 10 5.75C10.41 5.75 10.75 6.09 10.75 6.5V10.5Z"
+                            fill="#d97706"
+                          />
+                        </svg>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontWeight: 600, color: '#92400e', marginBottom: '4px', fontSize: '0.875rem', textAlign: 'left' }}>
+                            Verification Expiring Soon
+                          </div>
+                          <div style={{ fontSize: '0.875rem', color: '#78350f', lineHeight: '1.5', textAlign: 'left' }}>
+                            <span data-test-expiry-days>
+                              Your farm verification will expire in {farmDaysUntilExpiry} {farmDaysUntilExpiry === 1 ? 'day' : 'days'}.
+                            </span>
+                            <br />
+                            If not renewed, your verified badge will be automatically suspended.
+                            {farmExpiryDate && (
+                              <>
+                                <br />
+                                Expires on {farmExpiryDate}
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {showFarmApplyButton && (
+                      <button
+                        type="button"
+                        className={clsx(profileStyles.button, profileStyles.buttonPrimary)}
+                        onClick={() => {
+                          if (farmVerificationStatus === VerificationStatus.PENDING) {
+                            // Navigate to status page when pending
+                            window.location.href = `/app/profile/farm-verification/${farm?.id}/status`;
+                          } else if (farmVerificationStatus === VerificationStatus.APPROVED) {
+                            // Navigate to view detail page
+                            window.location.href = `/app/profile/farm-verification/${farm?.id}/details`;
+                          } else {
+                            // Navigate to apply/renew verification page
+                            window.location.href = `/app/profile/farm-verification/${farm?.id}`;
+                          }
+                        }}
+                        style={{ alignSelf: 'flex-end', marginTop: '8px' }}
+                        data-test-apply-button
+                      >
+                        {farmButtonText}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           ) : (
               <p className={profileStyles.summarySub}>

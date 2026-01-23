@@ -1,4 +1,86 @@
 import { gql } from '@apollo/client';
+
+export const GET_PRODUCTS_BY_FARM_ID = gql`
+  query GetProductsByFarmId($farmId: String!, $page: Int, $limit: Int) {
+    getProductsByFarmId(farmId: $farmId, page: $page, limit: $limit) {
+      success
+      message
+      data {
+        id
+        image
+        sellerId
+        productName
+        productCategoryId
+        productSubCategoryId
+        farmId
+        description
+        images {
+          id
+          name
+          type
+          url
+        }
+        documents {
+          id
+          name
+          type
+          url
+        }
+        unitType
+        unitPrice
+        stock
+        createdAt
+        keywords
+        attributes {
+          brand
+          cultivationType
+          expiryDate
+          manufacturerDate
+          packing
+          placeOfOrigin
+          productType
+          shelfLife
+          sku
+          storageTypeId
+          variety
+          hsnCode
+          value
+          customAttributes
+        }
+        status
+        farmName
+        productCategoryName
+        minQuantity
+        discountedPrice
+        pickupTime {
+          minimum
+          maximum
+        }
+        rating
+        productStatus
+        sampleUnit
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        isFutureHarvest
+        futureHarvestStatus
+        futureHarvestDateRange {
+          startDate
+          endDate
+        }
+        aiPromptManagement
+      }
+      pagination {
+        currentPage
+        totalPages
+        totalItems
+        hasMore
+        limit
+      }
+    }
+  }
+`;
 export const GET_FARM_DETAILS = gql`
   query GetFarmDetails($sellerId: ID) {
     getFarmDetails(sellerId: $sellerId) {
