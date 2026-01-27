@@ -2,19 +2,15 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useRef } from 'react';
-import moment from 'moment';
-import { ArrowLeft, Search, Printer, ChevronDown } from 'lucide-react';
+import { Printer, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
 import { AdditionalNotesSummaryCard, OrderOverview, TransportDetailsCard, PageHeader, Badge } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
-import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
-import { CenteredLoader } from 'apps/buyer/components';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
-import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
@@ -102,10 +98,7 @@ export default function SellerOrder({
   refetchOrderDetails,
   poType,
 }: SellerOrderProps) {
-  if (!orderData) return null;
-
   // Seller-specific data
-  const seller = orderData.seller || vendor;
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -113,10 +106,13 @@ export default function SellerOrder({
   );
 
   // State for action buttons
-  const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
+
+  if (!orderData) return null;
+
+  const seller = orderData.seller || vendor;
 
   // Handlers
   const handlePrint = () => {

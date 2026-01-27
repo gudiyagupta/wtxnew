@@ -258,8 +258,8 @@ export default function RFQDetailsSection({
   // Get delivery address - handle both single object and array, and check materialsDeliveryAddress for PPD RFQ
   const getDeliveryAddress = () => {
     // For PPD RFQ, check materialsDeliveryAddress in quote first
-    if (sourcing === 'PpdrRFQ' && quoteData?.materialsDeliveryAddress) {
-      return quoteData.materialsDeliveryAddress;
+    if (sourcing === 'PpdrRFQ' && quoteData?.deliveryAddress) {
+      return quoteData.deliveryAddress;
     }
     // Check quote deliveryAddress
     if (quoteData?.deliveryAddress) {

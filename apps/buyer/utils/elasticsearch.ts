@@ -271,9 +271,26 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     });
   }
- 
+
+  // Add supplier feature filters
+  if (filters.wtxApprovedFarm === true) {
+    filterTerms.push({
+      term: {
+        wtxApprovedFarm: true
+      }
+    });
+  }
+
+  if (filters.wtxApprovedSeller === true) {
+    filterTerms.push({
+      term: {
+        wtxApprovedSeller: true
+      }
+    });
+  }
+
   // Build the main query
-  let query: any = {
+  const query: any = {
     from: filters.from || 0,
     size: filters.size || 10,
     sort: [
@@ -311,15 +328,13 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   }
  
   try {
-    const response = await elasticSearchRequest(query);
-   
+    const response = await elasticSearchRequest(query);   
     // Process results
     const products = response.hits?.hits?.map((hit: any) => hit._source) || [];
     const totalHits = response.hits?.total?.value || 0;
    
     // Process spell correction suggestions
     const suggestions = response.suggest?.["did_you_mean"]?.[0]?.options || [];
-   
     // Only suggest spell correction if:
     // 1. We have suggestions
     // 2. The suggested word is different from the original search query
@@ -350,7 +365,7 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
 };
  
 // Debounce utility for search input
-export const debounce = (func: Function, wait: number) => {
+export const debounce = (func: (...args: any[]) => void, wait: number) => {
   let timeout: NodeJS.Timeout;
   return function executedFunction(...args: any[]) {
     const later = () => {

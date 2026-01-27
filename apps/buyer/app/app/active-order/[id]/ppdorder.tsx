@@ -100,10 +100,10 @@ export default function PpdOrder({
   router,
   poType,
 }: SellerOrderProps) {
-  if (!orderData) return null;
+  const safeOrderData = orderData || {};
 
   // Ppd-specific data
-  const ppd = orderData.ppd || vendor;
+  const ppd = safeOrderData.ppd || vendor;
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -127,8 +127,8 @@ export default function PpdOrder({
 
   const handleChat = () => {
     // Extract PPD data
-    const ppd = orderData.ppd || vendor;
-    const userId = ppd?.id || orderData.ppdId;
+    const ppd = safeOrderData.ppd || vendor;
+    const userId = ppd?.id || safeOrderData.ppdId;
     const userName = ppd?.businessName || ppd?.name;
     
     if (userId && userName) {
@@ -152,6 +152,10 @@ export default function PpdOrder({
       toast.error('PPD information not available');
     }
   };
+
+  if (!orderData) {
+    return null;
+  }
 
   return (
     <>

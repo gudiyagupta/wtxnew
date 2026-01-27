@@ -103,7 +103,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Get ppdPoId from URL params or use orderId as fallback
   const ppdPoId = searchParams?.get('ppdPoId') || orderId;
 
-  const { data, loading ,refetch:refetchOrderDetails} = useQuery(GET_ORDER_DETAIL, {
+  const { data, loading, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
     variables: {
       getOrderId: orderId,
     },
@@ -142,7 +142,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         const input: any = {
           buyerId,
           createdFor: ['Transx'],
-          status: ['Raised', 'Ongoing_Discussion','Accepted'],
+          status: ['Raised', 'Ongoing_Discussion', 'Accepted'],
           sort: 'NEW_TO_OLD' as const,
           size: 100, // Show more items for table view
           from: 0,
@@ -220,7 +220,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           const input: any = {
             buyerId,
             createdFor: ['Transx'],
-            status: ['Raised', 'Ongoing_Discussion','Accepted'],
+            status: ['Raised', 'Ongoing_Discussion', 'Accepted'],
             sort: 'NEW_TO_OLD' as const,
             size: 100,
             from: 0,
@@ -285,18 +285,18 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // Determine if this is a PPD RFQ - check poType === 'Ppd'
   const isPpdrRFQ = orderData?.poType === 'Ppd';
-  
+
   // Construct ppdrData structure from order data for PPD RFQ
   const ppdrData = useMemo(() => {
     if (!isPpdrRFQ || !orderData?.additionalRequiredProduct) return null;
-    
+
     // Filter materials that buyer needs to provide (isSellerOrderRequired === false means buyer provides)
     const buyerMaterials = orderData.additionalRequiredProduct.filter(
       (material: any) => !material.isSellerOrderRequired
     );
-    
+
     if (buyerMaterials.length === 0) return null;
-    
+
     return {
       getPPDRFQDetails: {
         data: {
@@ -379,7 +379,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   const paymentStatus =
     orderData.orderStatus === 'PAYMENT_INITIATED' ||
-    orderData.orderStatus === 'PAYMENT_VERIFIED'
+      orderData.orderStatus === 'PAYMENT_VERIFIED'
       ? 'Paid'
       : 'Pending';
 
@@ -406,12 +406,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       if (poType === 'transx' || poType === 'gox') return 'Transx';
       return orderData.poType;
     }
-    
+
     // Fallback: determine from available IDs or PO objects
     if (orderData.sellerId || orderData.sellerPo) return 'Seller';
     if (orderData.ppdId || orderData.ppdPo) return 'Ppd';
     if (orderData.transxId || orderData.transxPo) return 'Transx';
-    
+
     return null;
   };
 
@@ -451,40 +451,40 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             handleAssign={handleAssign}
             getBoxCount={getBoxCount}
             getVendorName={getVendorName}
-            refetchOrderDetails={refetchOrderDetails}poType={poType}
+            refetchOrderDetails={refetchOrderDetails} poType={poType}
           />
         )}
         {poType === 'Ppd' && (
           <PPDOrder
-          orderData={orderData}
-          poId={poId}
-          rfqType={rfqType}
-          vendor={orderData.seller}
-          paymentInfo={{
-            method: paymentMethod,
-            currency,
-            status: paymentStatus,
-            date: paymentDate,
-          }}
-          quoteData={quoteData}
-          rfqData={rfqData}
-          readyItems={readyItems}
-          totalItems={totalItems}
-          ppdPoId={ppdPoId}
-          router={router}
-          isProcessingStatus={isProcessingStatus}
-          rfqs={filteredRFQs}
-          rfqsLoading={rfqsLoading}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          selectedRFQ={selectedRFQ}
-          isAssigning={isAssigning}
-          handleToggleSelect={handleToggleSelect}
-          handleAssign={handleAssign}
-          getBoxCount={getBoxCount}
-          getVendorName={getVendorName}
-          refetchOrderDetails={refetchOrderDetails}
-          poType={poType}
+            orderData={orderData}
+            poId={poId}
+            rfqType={rfqType}
+            vendor={orderData.seller}
+            paymentInfo={{
+              method: paymentMethod,
+              currency,
+              status: paymentStatus,
+              date: paymentDate,
+            }}
+            quoteData={quoteData}
+            rfqData={rfqData}
+            readyItems={readyItems}
+            totalItems={totalItems}
+            ppdPoId={ppdPoId}
+            router={router}
+            isProcessingStatus={isProcessingStatus}
+            rfqs={filteredRFQs}
+            rfqsLoading={rfqsLoading}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            selectedRFQ={selectedRFQ}
+            isAssigning={isAssigning}
+            handleToggleSelect={handleToggleSelect}
+            handleAssign={handleAssign}
+            getBoxCount={getBoxCount}
+            getVendorName={getVendorName}
+            refetchOrderDetails={refetchOrderDetails}
+            poType={poType}
           />
         )}
         {(poType === 'Transx' || poType === 'GOX') && (
@@ -515,11 +515,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             handleToggleSelect={handleToggleSelect}
             handleAssign={handleAssign}
             getBoxCount={getBoxCount}
-            getVendorName={getVendorName}poType={poType}
+            getVendorName={getVendorName}
+            poType={poType}
+            refetchOrderDetails={refetchOrderDetails}
           />
         )}
 
-     
+
       </div>
     </div>
   );

@@ -39,6 +39,7 @@ import AlbyData from 'apps/buyer/components/alby/alby';
 import { formattedAddress } from 'apps/buyer/utils/functions';
 import "../styles.css"
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import verifiedFarmBadge from '../../../../assets/verified_farm_badge.png';
 
 interface Props {
   params: { id: string };
@@ -148,12 +149,11 @@ export default function Id(props: Props) {
     router.push('/app/message');
   };
 
-  const mediaItems =
-    product?.images && product?.images.length > 0
-      ? product.images
-      : product?.image
-      ? [{ url: product?.image }]
-      : [];
+  const mainImage =
+    product?.image || product?.images?.[0]?.url || NO_IMAGE_AVAILABLE_ICON;
+  const galleryImages = (product?.images || []).filter(
+    (item: any) => item?.url && item.url !== mainImage
+  );
 
   const getAttributeValue = (data: any) => {
     if (!data) return 'N/A';
@@ -180,6 +180,12 @@ export default function Id(props: Props) {
   useEffect(() => {
     getBuyerID();
   }, []);
+
+  useEffect(() => {
+    if (requestType === 'sample' && !product?.sampleAvailability) {
+      setRequestType('quotation');
+    }
+  }, [product?.sampleAvailability, requestType]);
 
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
@@ -222,12 +228,6 @@ export default function Id(props: Props) {
       setItemTotal(price * product?.minQuantity);
     }
   }, [product]);
-
-  useEffect(() => {
-    if (!product?.sampleAvailability && requestType === 'sample') {
-      setRequestType('quotation');
-    }
-  }, [product?.sampleAvailability, requestType]);
 
   useEffect(() => {
     const price = product?.discountedPrice
@@ -275,7 +275,48 @@ export default function Id(props: Props) {
             <h3 className="mb-0">{product?.name || 'N/A'}</h3>
           </div>
           <div className="row g-4">
-            <div className="col-lg-8 col-md-7">
+            <div className="col-lg-5 col-md-6 order-lg-2">
+              <div className="product-media">
+                <div className="product-media-main">
+                  {mainImage ? (
+                    <img
+                      src={mainImage}
+                      alt="product_main"
+                      onError={(e: any) => {
+                        e.target.src = NO_IMAGE_AVAILABLE_ICON;
+                        e.target.onerror = null;
+                      }}
+                    />
+                  ) : (
+                    <div className="product-media-empty">No media available</div>
+                  )}
+                </div>
+
+                <div className="product-media-grid">
+                  {galleryImages?.slice(0, 4).map((item: any, index: number) => (
+                    <div className="product-media-thumb" key={item?.url || index}>
+                      <img
+                        src={item?.url || NO_IMAGE_AVAILABLE_ICON}
+                        alt="product_media"
+                        onError={(e: any) => {
+                          e.target.src = NO_IMAGE_AVAILABLE_ICON;
+                          e.target.onerror = null;
+                        }}
+                      />
+                    </div>
+                  ))}
+                  {!galleryImages?.length && (
+                    <div className="product-media-empty small">
+                      No additional media
+                    </div>
+                  )}
+                </div>
+              </div>
+
+
+            </div>
+
+            <div className="col-lg-7 col-md-6 order-lg-1">
               <div className="d-flex flex-wrap gap-2 mb-3">
                 {product?.productCategory?.name && (
                   <span className="badge bg-light text-dark px-3 py-2">
@@ -339,79 +380,79 @@ export default function Id(props: Props) {
 
               <div className="quotation-card">
                 {/* Tabs */}
-                <div className="quotation-tabs">
-                  <button
-                    className={`tab-btn ${requestType === 'quotation' ? 'active' : ''}`}
-                    onClick={() => setRequestType('quotation')}
-                  >
-                    Request a Quotation
-                  </button>
-
-                  {product?.sampleAvailability && (
+                <div className="quotation-tabs-row">
+                  <div className="quotation-tabs">
                     <button
-                      className={`tab-btn ${requestType === 'sample' ? 'active' : ''}`}
-                      onClick={() => setRequestType('sample')}
+                      className={`tab-btn ${requestType === 'quotation' ? 'active' : ''}`}
+                      onClick={() => setRequestType('quotation')}
                     >
-                      Request for Sample
+                      Request a Quotation
                     </button>
-                  )}
+
+                    {product?.sampleAvailability && (
+                      <button
+                        className={`tab-btn ${requestType === 'sample' ? 'active' : ''}`}
+                        onClick={() => setRequestType('sample')}
+                      >
+                        Request for Sample
+                      </button>
+                    )}
+                  </div>
+                  <button className="btn btn-outline-primary quotation-chat-btn" onClick={handleChat}>
+                    <i className="bi bi-chat-dots me-2"></i>
+                    Chat Now
+                  </button>
                 </div>
 
                 {/* Content */}
                 <div className="quotation-body">
-                  <div className='quotation-body-inner'>
-                    <div className="quantity-block">
-                      <span className="label">Quantity</span>
-                      <Counter
-                        count={count}
-                        setCount={(value) => {
-                          if (value === '') {
-                            setCount(product?.minQuantity ?? 1);
-                            return;
-                          }
-                        setCount(Number(value));
-                        }}
-                        minQuantity={product?.minQuantity}
-                        maxQuantity={9999999}
-                        unitType={product?.unitType}
-                      />
-                    </div>
-
-                    <div className="price-block">
-                      <div>
-                        <div className="small">Item subtotal</div>
-                        <div className="value">{convertPrice(itemTotal)}</div>
+                  <>
+                    <div className='quotation-body-inner'>
+                      <div className="quantity-block">
+                        <span className="label">Quantity</span>
+                        <Counter
+                          count={count}
+                          setCount={(value) => {
+                            if (value === '') {
+                              setCount(product?.minQuantity ?? 1);
+                              return;
+                            }
+                          setCount(Number(value));
+                          }}
+                          minQuantity={product?.minQuantity}
+                          maxQuantity={9999999}
+                          unitType={product?.unitType}
+                        />
                       </div>
 
-                      <div className="divider" />
+                      <div className="price-block">
+                        <div>
+                          <div className="small">Item subtotal</div>
+                          <div className="value">{convertPrice(itemTotal)}</div>
+                        </div>
 
-                      <div>
-                        <div className="small">Subtotal</div>
-                        <div className="value">
-                          {convertPrice(itemTotal + subTotal)}
+                        <div className="divider" />
+
+                        <div>
+                          <div className="small">Subtotal</div>
+                          <div className="value">
+                            {convertPrice(itemTotal + subTotal)}
+                          </div>
                         </div>
                       </div>
+
+                      <button
+                        className="ask-btn"
+                        onClick={() => handleRequest(requestType)}
+                      >
+                        {requestType === 'sample' ? 'Request Sample' : 'Ask Quotation'}
+                      </button>
                     </div>
 
-                    <button
-                      className="ask-btn"
-                      onClick={() => handleRequest(requestType)}
-                      disabled={requestType === 'sample' && !product?.sampleAvailability}
-                    >
-                      {requestType === 'sample' ? 'Request Sample' : 'Ask Quotation'}
-                    </button>
-                  </div>
-                  
-                   <p style={{textAlign:"right", paddingRight:"15px", paddingTop:"5px"}}>To be negotiated</p>
+                    <p style={{textAlign:"right", paddingRight:"15px", paddingTop:"5px"}}>To be negotiated</p>
+                  </>
                 </div>
 
-              </div>
-
-              <div className="pdp-cta-row mb-4">
-                <button className="btn btn-outline-primary" onClick={handleChat}>
-                  <i className="bi bi-chat-dots me-2"></i>
-                  Chat Now
-                </button>
               </div>
 
               {product?.isFutureHarvest && (
@@ -426,53 +467,9 @@ export default function Id(props: Props) {
               {product?.sampleAvailability && (
                 <SampleProduct productData={product} />
               )}
-            </div>
 
-            <div className="col-lg-4 col-md-5">
-              <div
-                className="d-grid"
-                style={{
-                  gridTemplateColumns: 'repeat(2, 1fr)',
-                  gap: '12px',
-                }}
-              >
-                {mediaItems?.slice(0, 5).map((item: any, index: number) => (
-                  <div
-                    key={item?.url || index}
-                    className="position-relative overflow-hidden rounded-3"
-                    style={{
-                      gridColumn: index === 0 ? 'span 2' : 'auto',
-                      gridRow: index === 0 ? 'span 2' : 'auto',
-                      minHeight: index === 0 ? '260px' : '130px',
-                      backgroundColor: '#f8f9fa',
-                    }}
-                  >
-                    <img
-                      src={item?.url || NO_IMAGE_AVAILABLE_ICON}
-                      alt="product_media"
-                      className="w-100 h-100"
-                      style={{ objectFit: 'cover' }}
-                      onError={(e: any) => {
-                        e.target.src = NO_IMAGE_AVAILABLE_ICON;
-                        e.target.onerror = null;
-                      }}
-                    />
-                  </div>
-                ))}
-                {!mediaItems?.length && (
-                  <div
-                    className="d-flex align-items-center justify-content-center bg-light rounded-3 border"
-                    style={{ gridColumn: 'span 2', minHeight: '260px' }}
-                  >
-                    <span className="text-muted">No media available</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        
-          <section className=" mt-4">
-            <div className="card border rounded-3 p-3 w-100" style={{ maxWidth: '66.5%' }}>
+              <section className="mt-4">
+                <div className="card border rounded-3 p-3 w-100" style={{ maxWidth: '100%' }}>
               <h4 className="mb-3">Product Details</h4>
               <div className="mb-3">
                 {product?.description &&
@@ -513,7 +510,7 @@ export default function Id(props: Props) {
               </div>
 
  <div className="mt-4">
-  <div className="card border rounded-3 shadow-sm w-100 farm-seller-info-card" style={{ maxWidth: "66.5%" }}>
+  <div className="card border rounded-3 shadow-sm w-100 farm-seller-info-card" style={{ maxWidth: '100%' }}>
     {/* Header */}
     <div className="card-header bg-white py-3 border-bottom-0">
       <h5 className="mb-0 fw-bold text-dark opacity-75">Farm & Seller Info</h5>
@@ -526,7 +523,16 @@ export default function Id(props: Props) {
         <>
           {/* Farm Detail */}
           <div className="mb-4">
-            <h6 className="fw-bold mb-1">Farm Detail</h6>
+            <div className="d-flex align-items-center gap-2 mb-1">
+              <h6 className="fw-bold mb-0">Farm Detail</h6>
+              {product?.wtxApprovedFarm && (
+                <img
+                  src={verifiedFarmBadge?.src}
+                  alt="Verified Farm"
+                  style={{ height: '24px', width: 'auto' }}
+                />
+              )}
+            </div>
             <div className="text-dark mb-1">{product?.farm?.farmName || 'N/A'}</div>
             <div className="text-secondary small">
               {`${product?.farm?.location?.addressLine1}, ${product?.farm?.location?.city}, ${product?.farm?.location?.state}, ${product?.farm?.location?.country} — ${product?.farm?.location?.zipCode}`}
@@ -577,9 +583,6 @@ export default function Id(props: Props) {
     </div>
   </div>
 </div>
-
-
-
           <div className="review-section-container">
   <div className="review-card-main">
     {/* Header Section */}
@@ -717,14 +720,23 @@ export default function Id(props: Props) {
                 ))}
               </div>
             </div>
-            {
-              product?.aiPromptManagement && (
-                <div  style={{ maxWidth: '100%' }}>
-                  <AlbyData productDetail={product} buyerToken={buyerToken}/>
-                </div>
-              )
-            }
-          </section>
+              </section>
+            </div>
+          </div>
+
+          <div className="row gx-4 gy-0 mt-1">
+            <div className="col-12">
+              <section className="mt-0">
+                {
+                  product?.aiPromptManagement && (
+                    <div className="alby-card-wrap">
+                      <AlbyData productDetail={product} buyerToken={buyerToken}/>
+                    </div>
+                  )
+                }
+              </section>
+            </div>
+          </div>
 
           {buyerToken && (
             <div className="mt-5">
@@ -761,4 +773,5 @@ export default function Id(props: Props) {
     </>
   );
 }
+
 

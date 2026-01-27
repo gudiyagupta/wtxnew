@@ -73,7 +73,8 @@ interface GoxOrderProps {
   handleAssign: () => void;
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
-  poType:'Transx'|'GOX'
+  poType: 'Transx' | 'GOX'
+  refetchOrderDetails?: () => void;
 }
 
 export default function GoxOrder({
@@ -82,9 +83,9 @@ export default function GoxOrder({
   rfqType,
   quoteData,
   rfqData,
-  router,poType
+  router, poType,
+  refetchOrderDetails,
 }: GoxOrderProps) {
-  if (!orderData) return null;
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
   const [qrLoading, setQrLoading] = useState(false);
@@ -117,7 +118,7 @@ export default function GoxOrder({
     const transx = orderData.transx;
     const userId = transx?.id || orderData.transxId;
     const userName = transx?.businessName || transx?.name;
-    
+
     if (userId && userName) {
       // Store user data in localStorage for message page
       const messageUserData = {
@@ -130,16 +131,16 @@ export default function GoxOrder({
           image: transx?.image || null
         }
       };
-      
+
       localStorage.setItem('messageUserData', JSON.stringify(messageUserData));
-      
+
       // Redirect to message page
       window.location.href = '/app/message';
     } else {
       toast.error('GoX information not available');
     }
   };
-  
+
   // Handler for Generate QR button - called on click
   const handleGenerateQR = async () => {
     // Validate poId before making API call
@@ -157,12 +158,16 @@ export default function GoxOrder({
           poId: poId,
         },
       });
-      
+
       if (data?.generateQRDataB2B?.success) {
         toast.success(data?.generateQRDataB2B?.message || 'QR code generated successfully');
         setQrData(data?.generateQRDataB2B?.data);
         setShowQRModal(true);
         toast.dismiss(toastId);
+        // Refetch order details after QR data is generated
+        if (refetchOrderDetails) {
+          refetchOrderDetails();
+        }
       } else {
         toast.error(data?.generateQRDataB2B?.message || 'Failed to generate QR code');
         toast.dismiss(toastId);
@@ -200,10 +205,9 @@ export default function GoxOrder({
     } catch (error: any) {
       toast.error(error?.message || 'Failed to generate label');
       toast.dismiss(toastId);
-    } finally {
-    
     }
   };
+  if (!orderData) return null;
   return (
     <>
       {/* Header Section */}
@@ -270,14 +274,14 @@ export default function GoxOrder({
 
           <div className={styles.currentOwner}>
             <span>Current Owner -    {orderData?.nftDetails?.nftHolder ===
-                                    'TRANSX_DRIVER' ||
-                                    orderData?.nftDetails?.nftHolder ===
-                                    'TRANSX_Driver'
-                                    ? 'GOX Driver'
-                                    : orderData?.nftDetails?.nftHolder || 'N/A'}
-              
-           
-              </span>
+              'TRANSX_DRIVER' ||
+              orderData?.nftDetails?.nftHolder ===
+              'TRANSX_Driver'
+              ? 'GOX Driver'
+              : orderData?.nftDetails?.nftHolder || 'N/A'}
+
+
+            </span>
           </div>
         </div>
 
@@ -289,15 +293,15 @@ export default function GoxOrder({
           qrLoading={qrLoading}
           onShippingLabel={handleShippingLabel}
         />
-   
+
       </div>
 
       {/* Order Overview Section */}
       <OrderOverview orderData={{ ...orderData, platformFeeItem }} poType={poType} />
       {/* <OrderOverview orderData={orderData} /> */}
       {(quoteData.packageDimensions?.length > 0 ||
-          quoteData.pickUpAddress ||
-          quoteData.trackerData) && (
+        quoteData.pickUpAddress ||
+        quoteData.trackerData) && (
           <TransportDetailsCard
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
@@ -308,17 +312,17 @@ export default function GoxOrder({
           />
         )}
 
-        {/* Additional Notes Card */}
-        <AdditionalNotesSummaryCard
-          notes={orderData.notes || orderData.additionalNotes || 'N/A'}
-          furtherNegotiationText={
-            orderData.furtherNegotiationPossible === true
-              ? 'Yes'
-              : orderData.furtherNegotiationPossible === false
+      {/* Additional Notes Card */}
+      <AdditionalNotesSummaryCard
+        notes={orderData.notes || orderData.additionalNotes || 'N/A'}
+        furtherNegotiationText={
+          orderData.furtherNegotiationPossible === true
+            ? 'Yes'
+            : orderData.furtherNegotiationPossible === false
               ? 'No'
               : 'N/A'
-          }
-        />
+        }
+      />
 
       {/* <OrderOverview orderData={orderData} /> */}
 
@@ -326,7 +330,7 @@ export default function GoxOrder({
       {/* <div className={styles.rfqDetailsWrapper}>
         <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} />
       </div> */}
-         {showConfirmationModal && (
+      {showConfirmationModal && (
         <ConfirmationModal
           isOpen={showConfirmationModal}
           onClose={() => setShowConfirmationModal(false)}
@@ -339,7 +343,7 @@ export default function GoxOrder({
           isOpen={showQRModal}
           onClose={() => setShowQRModal(false)}
           details={{
-            assignedDriver:orderData?.assignedDriverName || 'N/A',
+            assignedDriver: orderData?.assignedDriverName || 'N/A',
             connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
             vehicle: orderData?.assignedVehicleNumber || 'N/A',
             poId: poId || 'N/A',

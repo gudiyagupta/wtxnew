@@ -44,18 +44,25 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
   };
 
   // Extract data from API response
-  const rawUserData = userData?.items || userData || {};
+  const rawUserData =
+    userData?.data?.getBuyer?.data ||
+    userData?.data?.getSeller?.data ||
+    userData?.data?.getPpd?.data ||
+    userData?.data?.getTransx?.data ||
+    userData?.items ||
+    userData ||
+    {};
   const primaryStep1Address = rawUserData.step1Data?.addresses?.[0];
 
   // Helper function to format address
   const formatAddress = (addressObj: any) => {
     if (!addressObj) return "Not specified";
     const parts = [
-      addressObj.addressLine1,
+      addressObj.addressLine1 || addressObj.addressLine,
       addressObj.addressLine2,
       addressObj.city,
-      addressObj.state,
-      addressObj.zipCode,
+      addressObj.state || addressObj.provinceState,
+      addressObj.zipCode || addressObj.zipPostalCode,
       addressObj.country
     ].filter(Boolean);
     return parts.length > 0 ? parts.join(', ') : "Not specified";
@@ -73,6 +80,8 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
     businessDescription: rawUserData.businessDescription || rawUserData.step2Data?.aboutCompany || "No description available",
     businessAddress: rawUserData.address
       ? formatAddress(rawUserData.address)
+      : rawUserData.step1Data
+      ? formatAddress(rawUserData.step1Data)
       : primaryStep1Address
       ? formatAddress(primaryStep1Address)
       : "Not specified",
@@ -82,6 +91,7 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
     companyWebsite: rawUserData.step2Data?.companyWebsite || "Not specified",
     isStoreFrontEnabled: rawUserData.isStoreFrontEnabled || false,
   };
+  console.log('User Info:', rawUserData);
 
   return (
     <RightSidebarModal

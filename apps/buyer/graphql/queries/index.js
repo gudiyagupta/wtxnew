@@ -2043,6 +2043,8 @@ query GetProduct($getProductId: String!) {
         startDate
         endDate
       }
+    wtxApprovedFarm
+    wtxApprovedSeller
     }
     success
     message

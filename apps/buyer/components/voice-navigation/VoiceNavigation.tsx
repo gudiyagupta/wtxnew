@@ -190,7 +190,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
     return () => {
       // Clean up portal container on unmount
       const container = document.getElementById('voice-nav-portal');
-      if (container && container.children.length === 0) {
+      if (container && container.children.length === 0 && container.parentNode === document.body) {
         document.body.removeChild(container);
       }
     };

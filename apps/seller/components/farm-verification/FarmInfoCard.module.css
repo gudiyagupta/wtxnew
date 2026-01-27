@@ -1,0 +1,71 @@
+.farmInfoCard {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.farmHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.farmName {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
+
+.badgeContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  object-fit: contain;
+}
+
+.verifiedLabel {
+  padding: 4px 12px;
+  background-color: #10b981;
+  color: white;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.farmDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.address {
+  font-size: 0.875rem;
+  color: #475569;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.statusRow {
+  display: flex;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.statusLabel {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.statusValue {
+  color: #64748b;
+}
+

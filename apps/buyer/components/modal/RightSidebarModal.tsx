@@ -35,11 +35,21 @@
    closeLabel = 'Close',
    ariaLabel,
  }: RightSidebarModalProps) => {
-   const [isMounted, setIsMounted] = useState(false);
+  const [portalRoot, setPortalRoot] = useState<HTMLDivElement | null>(null);
 
-   useEffect(() => {
-     setIsMounted(true);
-   }, []);
+  useEffect(() => {
+    let root = document.querySelector(
+      '[data-right-sidebar-modal-root="true"]'
+    ) as HTMLDivElement | null;
+
+    if (!root) {
+      root = document.createElement('div');
+      root.setAttribute('data-right-sidebar-modal-root', 'true');
+      document.body.appendChild(root);
+    }
+
+    setPortalRoot(root);
+  }, []);
 
    useEffect(() => {
      if (!open) return;
@@ -52,7 +62,7 @@
      };
    }, [open]);
 
-   if (!isMounted || !open) {
+   if (!portalRoot || !open) {
      return null;
    }
 
@@ -109,7 +119,7 @@
      </div>
    );
 
-   return createPortal(modalContent, document.body);
+   return createPortal(modalContent, portalRoot);
  };
 
  export default RightSidebarModal;

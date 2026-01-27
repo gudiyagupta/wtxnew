@@ -42,6 +42,8 @@ type SearchFilters = {
   averageRating?: number;
   from?: number;
   size?: number;
+  wtxApprovedSeller?: boolean;
+  wtxApprovedFarm?: boolean;
 };
 
 type Country = {
@@ -62,6 +64,8 @@ type SearchProduct = {
   image?: string;
   images?: string[];
   isFutureHarvest?: boolean | null;
+  wtxApprovedSeller?: boolean;
+  wtxApprovedFarm?: boolean;
 };
 
 type ProductCardItem = {
@@ -78,6 +82,8 @@ type ProductCardItem = {
   isHarvest?: boolean | null;
   type: string;
   status: string;
+  wtxApprovedSeller?: boolean;
+  wtxApprovedFarm?: boolean;
 };
 
 type SearchResult = {
@@ -114,6 +120,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const [listingType, setListingType] = useState<ListingType>('all');
   const [productType, setProductType] = useState<ProductType>('all');
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
+  const [wtxApprovedSeller, setWtxApprovedSeller] = useState<boolean>(false);
+  const [wtxApprovedFarm, setWtxApprovedFarm] = useState<boolean>(false);
   const [resetToggle, setResetToggle] = useState<boolean>(false);
 
   const [countryArray, setCountryArray] = useState<Country[]>([]);
@@ -137,6 +145,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
       isHarvest: item?.isFutureHarvest,
       type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
       status: item?.isFutureHarvest ? 'Not Harvested' : 'Harvested',
+      wtxApprovedSeller: item?.wtxApprovedSeller,
+      wtxApprovedFarm: item?.wtxApprovedFarm,
     }));
 
   useEffect(() => {
@@ -182,6 +192,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
         countries: selectedCountries,
         listingType,
         productType,
+        wtxApprovedSeller: wtxApprovedSeller || undefined,
+        wtxApprovedFarm: wtxApprovedFarm || undefined,
         from: currentPage * pageSize,
         size: pageSize,
       };
@@ -205,7 +217,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
       setLoading(false);
       setInitialLoad(false);
     }
-  }, [searchValue, minRating, minPrice, maxPrice, minOrder, unitType, selectedCountries, listingType, productType, currentPage, pageSize]);
+  }, [searchValue, minRating, minPrice, maxPrice, minOrder, unitType, selectedCountries, listingType, productType, wtxApprovedSeller, wtxApprovedFarm, currentPage, pageSize]);
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
@@ -230,6 +242,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
     setSelectedCountries([]);
     setProductType('all');
     setListingType('all');
+    setWtxApprovedSeller(false);
+    setWtxApprovedFarm(false);
     setCurrentPage(0);
     setResetToggle(!resetToggle);
   };
@@ -332,7 +346,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
         </section>
 
         <section className="mb-4">
-          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Min Order</h5>
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Min. Order</h5>
           <div className="filter-inline-row">
             <input type="number" placeholder="Quantity" className="form-control" value={minOrder} onChange={(e) => setMinOrder(e.target.value)} />
             <span className="filter-inline-dash" style={{ color: navyBlue }}>-</span>
@@ -343,6 +357,36 @@ const SearchPage = ({ params }: SearchPageProps) => {
               <option value="units">Units</option>
               <option value="liters">Liters</option>
             </select>
+          </div>
+        </section>
+
+        <section className="mb-4">
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Supplier Feature</h5>
+          <div className="form-check mb-1">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              name={`supplierFeature-${isMobile ? 'mobile' : 'desktop'}`}
+              id={`verified-seller-${isMobile ? 'm' : 'd'}`}
+              checked={wtxApprovedSeller}
+              onChange={(e) => setWtxApprovedSeller(e.target.checked)}
+            />
+            <label className="form-check-label fw-medium" htmlFor={`verified-seller-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
+              Verified Seller
+            </label>
+          </div>
+          <div className="form-check mb-1">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              name={`supplierFeature-${isMobile ? 'mobile' : 'desktop'}`}
+              id={`verified-farm-${isMobile ? 'm' : 'd'}`}
+              checked={wtxApprovedFarm}
+              onChange={(e) => setWtxApprovedFarm(e.target.checked)}
+            />
+            <label className="form-check-label fw-medium" htmlFor={`verified-farm-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
+              Verified Farm
+            </label>
           </div>
         </section>
 
@@ -481,7 +525,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
                             unitType,
                             countries: selectedCountries,
                             listingType,
-                            productType
+                            productType,
+                            wtxApprovedSeller: wtxApprovedSeller || undefined,
+                            wtxApprovedFarm: wtxApprovedFarm || undefined,
                           };
 
                           // Update search value and fetch products in one go
@@ -524,6 +570,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
                                     item?.isFutureHarvest === false || item?.isFutureHarvest === null
                                       ? 'Harvested'
                                       : 'Not Harvested',
+                                  wtxApprovedSeller: item?.wtxApprovedSeller,
+                                  wtxApprovedFarm: item?.wtxApprovedFarm,
                                 };
                               });
 

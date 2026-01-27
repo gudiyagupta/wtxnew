@@ -1,6 +1,7 @@
 /* Sidebar Nav Fix for Wrapping */
 .sidebar-menu-content {
   padding: 2px;
+  padding-bottom: 24px;
   display: flex;
   flex-direction: column;
   overflow-y: auto;

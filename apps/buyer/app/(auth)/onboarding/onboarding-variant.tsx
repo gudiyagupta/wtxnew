@@ -16,8 +16,6 @@ import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeg
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import Cookies from 'js-cookie';
 import { REQUEST_KYC } from '../../../graphql/mutation/shufti-pro';
-import { handleRequestKyc } from 'apps/buyer/utils/functions';
-import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 import { DynamicInput, DynamicSelect } from '@wtx/shared/ui';
 import '../components/auth-layout.css';
 import MockDashboard from '../components/MockDashboard';
@@ -546,7 +544,7 @@ export default function RegisterControl() {
           alignItems:"center",
           justifyContent:"center"
         }}>
-          <div className="onboarding-modal-card" style={{height:"80%", maxHeight:"800px", overflowX:"hidden", overflowY:"auto", width:"90%", scrollbarWidth:"none"}}>
+          <div className="onboarding-modal-card" style={{height:"90%", maxHeight:"900px", overflowX:"hidden", overflowY:"auto", width:"90%"}}>
             <div className="onboarding-modal-header">
               <h4 className="onboarding-title mb-2">Buyer Onboarding</h4>
             </div>
