@@ -39,6 +39,7 @@ import AlbyData from 'apps/buyer/components/alby/alby';
 import { formattedAddress } from 'apps/buyer/utils/functions';
 import "../styles.css"
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import verifiedFarmBadge from '../../../../assets/verified_farm_badge.png';
 
 interface Props {
   params: { id: string };
@@ -522,7 +523,16 @@ export default function Id(props: Props) {
         <>
           {/* Farm Detail */}
           <div className="mb-4">
-            <h6 className="fw-bold mb-1">Farm Detail</h6>
+            <div className="d-flex align-items-center gap-2 mb-1">
+              <h6 className="fw-bold mb-0">Farm Detail</h6>
+              {product?.wtxApprovedFarm && (
+                <img
+                  src={verifiedFarmBadge?.src}
+                  alt="Verified Farm"
+                  style={{ height: '24px', width: 'auto' }}
+                />
+              )}
+            </div>
             <div className="text-dark mb-1">{product?.farm?.farmName || 'N/A'}</div>
             <div className="text-secondary small">
               {`${product?.farm?.location?.addressLine1}, ${product?.farm?.location?.city}, ${product?.farm?.location?.state}, ${product?.farm?.location?.country} — ${product?.farm?.location?.zipCode}`}

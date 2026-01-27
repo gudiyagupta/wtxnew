@@ -515,6 +515,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             handleAssign={handleAssign}
             getBoxCount={getBoxCount}
             getVendorName={getVendorName}
+            refetchOrderDetails={refetchOrderDetails}
           />
         )}
 

@@ -271,7 +271,24 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     });
   }
- 
+
+  // Add supplier feature filters
+  if (filters.wtxApprovedFarm === true) {
+    filterTerms.push({
+      term: {
+        wtxApprovedFarm: true
+      }
+    });
+  }
+
+  if (filters.wtxApprovedSeller === true) {
+    filterTerms.push({
+      term: {
+        wtxApprovedSeller: true
+      }
+    });
+  }
+
   // Build the main query
   const query: any = {
     from: filters.from || 0,
