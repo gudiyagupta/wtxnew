@@ -7,6 +7,8 @@ import { Galleria } from 'primereact/galleria';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import verifiedFarmBadge from '../../assets/verified_farm_badge.png';
+import verifiedSellerBadge from '../../assets/verified_seller_badge.png';
 
 const ProductCard3 = (props: any) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -46,6 +48,10 @@ const ProductCard3 = (props: any) => {
       ? Number(props?.items?.rating).toFixed(1)
       : null;
 
+  // --- Badge Logic (Farm has priority) ---
+  const showFarmBadge = props?.items?.wtxApprovedFarm === true;
+  const showSellerBadge = props?.items?.wtxApprovedSeller === true && !showFarmBadge;
+
   // --- Item Template for Galleria ---
   const itemTemplate = (item: any) => {
     return (
@@ -59,6 +65,24 @@ const ProductCard3 = (props: any) => {
           alt={props?.items?.title ? `${props?.items?.title} image` : 'Product image'}
           className="product-card3__image"
         />
+        {showFarmBadge && (
+          <div className="product-card3__verified-badge" style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 2 }}>
+            <img
+              src={verifiedFarmBadge?.src}
+              alt="Verified Farm"
+              style={{ height: '32px', width: 'auto' }}
+            />
+          </div>
+        )}
+        {showSellerBadge && (
+          <div className="product-card3__verified-badge" style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 2 }}>
+            <img
+              src={verifiedSellerBadge.src}
+              alt="Verified Seller"
+              style={{ height: '32px', width: 'auto' }}
+            />
+          </div>
+        )}
         {ratingLabel && (
           <div className="product-card3__rating-chip">
             <i className="bi bi-star-fill me-1" />

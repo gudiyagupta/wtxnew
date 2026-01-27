@@ -387,12 +387,44 @@ export const GetAiHistory = async (dispatch?: any) => {
             response = matchedResponse.message;
           }
 
+          // Parse additional fields from matchedResponse if available
+          // Check if fields exist directly on matchedResponse or in parsed message
+          let parsedMessage: any = {};
+          if (matchedResponse?.message) {
+            try {
+              // Try to parse if it's a JSON string
+              if (typeof matchedResponse.message === 'string') {
+                try {
+                  parsedMessage = JSON.parse(matchedResponse.message);
+                } catch {
+                  // If not JSON, keep original message
+                  parsedMessage = {};
+                }
+              } else if (typeof matchedResponse.message === 'object') {
+                parsedMessage = matchedResponse.message;
+              }
+            } catch (e) {
+              // Ignore parsing errors
+            }
+          }
+
+          // Extract query similar to fetchAiQuery logic
+          const queryValue = matchedResponse?.source === 'elasticsearch'
+            ? userMsg.message
+            : userMsg.message;
+
           return {
-            query: userMsg.message,
+            query: queryValue,
             response: response,
             source: matchedResponse?.source ?? null,
             SessionId: sessionId,
             intent: matchedResponse?.intent,
+            matched_suppliers: matchedResponse?.matched_suppliers || parsedMessage?.matched_suppliers || null,
+            current_step: matchedResponse?.current_step || parsedMessage?.current_step || null,
+            suggestions: matchedResponse?.suggestions || parsedMessage?.suggestions || null,
+            extract_text: matchedResponse?.extract_text || parsedMessage?.extract_text || null,
+            prompts: matchedResponse?.prompts || parsedMessage?.prompts || null,
+            navigation: matchedResponse?.navigation || parsedMessage?.navigation || null,
           };
         });
       }

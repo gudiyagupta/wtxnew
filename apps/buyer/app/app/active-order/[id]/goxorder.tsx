@@ -73,6 +73,7 @@ interface GoxOrderProps {
   handleAssign: () => void;
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
+  refetchOrderDetails?: () => void;
 }
 
 export default function GoxOrder({
@@ -82,6 +83,7 @@ export default function GoxOrder({
   quoteData,
   rfqData,
   router,
+  refetchOrderDetails,
 }: GoxOrderProps) {
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
@@ -161,6 +163,10 @@ export default function GoxOrder({
         setQrData(data?.generateQRDataB2B?.data);
         setShowQRModal(true);
         toast.dismiss(toastId);
+        // Refetch order details after QR data is generated
+        if (refetchOrderDetails) {
+          refetchOrderDetails();
+        }
       } else {
         toast.error(data?.generateQRDataB2B?.message || 'Failed to generate QR code');
         toast.dismiss(toastId);
