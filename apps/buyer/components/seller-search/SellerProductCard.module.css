@@ -105,13 +105,20 @@
   line-height: 1.2;
 }
 
-.originalPrice {
+.originalPriceContainer {
   font-size: 0.75rem;
   color: #9ca3af;
-  text-decoration: line-through;
   display: block;
   margin-top: 1px;
   line-height: 1.2;
+}
+
+.originalPriceValue {
+  text-decoration: line-through;
+}
+
+.originalPriceUnit {
+  text-decoration: none;
 }
 
 .categoryInfo {

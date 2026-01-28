@@ -148,13 +148,18 @@ const SellerController = () => {
     }
   };
 
+  // Check if pathname includes search-page or seller-search-page
+  const shouldHideSearch = pathname?.includes('search-page') || pathname?.includes('seller-search-page');
+
   return (
     <div>
       {/* <FcmTokenComp /> */}
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-        <li className="dropdown ms-4 search-size">
-          <SearchProduct />
-        </li>
+        {!shouldHideSearch && (
+          <li className="dropdown ms-4 search-size">
+            <SearchProduct />
+          </li>
+        )}
         <li className="dropdown ms-4">
           <a
             className="d-flex align-items-center w-auto cursor-pointer"

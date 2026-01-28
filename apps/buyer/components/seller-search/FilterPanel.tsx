@@ -240,7 +240,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           <>
             {/* Product Reviews Section */}
             <div className={styles.filterContent}>
-              <h5 className={styles.filterSubtitle}>Farmers Reviews</h5>
+              <h5 className={styles.filterSubtitle}>Vendor Reviews</h5>
               <p className={styles.sectionSubtitle}>Based on a 5-star rating system</p>
               <div className={styles.radioGroup}>
                 {ratingOptions.map((option) => (
@@ -264,7 +264,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
             {/* Verification Status Section */}
             <div className={styles.filterContent}>
-              <h5 className={styles.filterSubtitle}>Verification Status</h5>
+              <h5 className={styles.filterSubtitle}>Vendor Verification Status</h5>
               <div className={styles.radioGroup}>
                 <div className={styles.radioItem}>
                   <input
@@ -317,7 +317,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 className={styles.sectionHeader}
                 onClick={() => setIsCountryExpanded(!isCountryExpanded)}
               >
-                <h5 className={styles.filterSubtitle}>Farmer country/region</h5>
+                <h5 className={styles.filterSubtitle}>Vendor country/region</h5>
                 {isCountryExpanded ? (
                   <Minus size={16} className={styles.expandIcon} />
                 ) : (

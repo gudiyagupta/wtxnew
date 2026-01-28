@@ -7,22 +7,36 @@ import styles from './VendorActionButtons.module.css';
 interface VendorActionButtonsProps {
   onPostRequirement?: () => void;
   onChatNow?: () => void;
+  onViewStorefront?: () => void;
   variant?: 'default' | 'compact';
   sellerId?: string;
   sellerName?: string;
   sellerImage?: string;
+  isStoreFrontEnabled?: boolean;
+  storefrontUrl?: string;
 }
 
 export const VendorActionButtons: React.FC<VendorActionButtonsProps> = ({
   onPostRequirement,
   onChatNow,
+  onViewStorefront,
   variant = 'default',
   sellerId,
   sellerName,
   sellerImage,
+  isStoreFrontEnabled = false,
+  storefrontUrl,
 }) => {
   const handlePostRequirement = () => {
     window.location.href = '/app/new-rfq/create-rfq?sourcing=sellers';
+  };
+
+  const handleViewStorefront = () => {
+    if (storefrontUrl) {
+      window.open(storefrontUrl, '_blank', 'noopener,noreferrer');
+    } else if (onViewStorefront) {
+      onViewStorefront();
+    }
   };
 
   const handleChatNow = () => {
@@ -43,14 +57,16 @@ export const VendorActionButtons: React.FC<VendorActionButtonsProps> = ({
 
   return (
     <div className={styles.buttonGroup}>
-      <button
-        className={`${styles.postRequirementBtn} ${variant === 'compact' ? styles.compact : ''}`}
-        onClick={handlePostRequirement}
-        type="button"
-      >
-        <FileText size={16} />
-        <span>Post Requirement</span>
-      </button>
+      {isStoreFrontEnabled && storefrontUrl ? (
+        <button
+          className={`${styles.postRequirementBtn} ${variant === 'compact' ? styles.compact : ''}`}
+          onClick={handleViewStorefront}
+          type="button"
+        >
+          <FileText size={16} />
+          <span>View Storefront</span>
+        </button>
+      ) : null}
       <button
         className={`${styles.chatNowBtn} ${variant === 'compact' ? styles.compact : ''}`}
         onClick={handleChatNow}
