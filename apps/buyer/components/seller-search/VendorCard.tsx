@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { SellerProductCard } from './SellerProductCard';
 import { VendorActionButtons } from './VendorActionButtons';
 import { CustomerReviewsModal } from './CustomerReviewsModal';
-import NO_IMAGE from '../../../../libs/shared/noimage.jpg';
+import { WTX_LOGO } from '../../assets';
 import styles from './VendorCard.module.css';
 
 export interface Product {
@@ -32,6 +32,8 @@ export interface Vendor {
   logoImage?: string; // Seller logo image URL
   products: Product[];
   featuredImage?: string;
+  isStoreFrontEnabled?: boolean;
+  storefrontUrl?: string;
 }
 
 interface VendorCardProps {
@@ -80,11 +82,11 @@ export const VendorCard: React.FC<VendorCardProps> = ({
             style={{ cursor: onViewStorefront ? 'pointer' : 'default' }}
           >
             <img 
-              src={vendor.logoImage || (typeof NO_IMAGE === 'string' ? NO_IMAGE : NO_IMAGE.src)} 
+              src={vendor.logoImage || (typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src)} 
               alt={vendor.name} 
               className={styles.logoImage}
               onError={(e) => {
-                (e.target as HTMLImageElement).src = typeof NO_IMAGE === 'string' ? NO_IMAGE : NO_IMAGE.src;
+                (e.target as HTMLImageElement).src = typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src;
               }}
             />
           </div>
@@ -109,9 +111,12 @@ export const VendorCard: React.FC<VendorCardProps> = ({
           <VendorActionButtons
             onPostRequirement={() => onPostRequirement?.(vendor.id)}
             onChatNow={() => onChatNow?.(vendor.id)}
+            onViewStorefront={() => onViewStorefront?.(vendor.id)}
             sellerId={vendor.id}
             sellerName={vendor.name}
             sellerImage={vendor.logoImage}
+            isStoreFrontEnabled={vendor.isStoreFrontEnabled}
+            storefrontUrl={vendor.storefrontUrl}
           />
         </div>
       </div>
@@ -157,9 +162,9 @@ export const VendorCard: React.FC<VendorCardProps> = ({
                     >
                       <ChevronRight size={18} />
                     </button>
-                    <div className={styles.imageCounter}>
+                    {/* <div className={styles.imageCounter}>
                       {currentImageIndex + 1} / {featuredImages.length}
-                    </div>
+                    </div> */}
                   </>
                 ) : (
                   <>

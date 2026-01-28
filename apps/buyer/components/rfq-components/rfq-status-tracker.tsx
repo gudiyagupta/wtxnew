@@ -11,6 +11,8 @@ import SellerOrderSummary from './seller-order-summary';
 import { OrderStatusStepper } from '@wtx/shared/ui';
 import { ThirdPartySection } from './third-party-section';
 import ThirdPartyLogisticsAccordion from './third-party-logistics-accordion';
+// import { useMutation } from '@apollo/client';
+import { CONNECT_GOX_RFQ_ORDER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 
 // All steps in order
 const allSteps = [
@@ -160,6 +162,8 @@ export default function RFQStatusTracker({
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedOrders, setSelectedOrders] = useState<Record<number, any[]>>({}); // Track multiple selected orders for each material
+  const [orderInChangeMode, setOrderInChangeMode] = useState<string | null>(null); // Track which transxOrder is in change mode
+  const [changeModeSelectedRFQ, setChangeModeSelectedRFQ] = useState<string | null>(null); // Selected RFQ for change mode
   
   // API: Get Current Order Status by Order ID (for order detail pages)
   const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
@@ -200,6 +204,9 @@ export default function RFQStatusTracker({
 
   // API: Update OnHold Status
   const [updateOnholdStatusAction] = useMutation(UPDATE_ONHOLD_STATUS);
+  
+  // Mutation for connecting RFQ to transx order
+  const [connectOrderToRFQ] = useMutation(CONNECT_GOX_RFQ_ORDER);
 
   // Get status and timeline from API or use prop
   const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
@@ -376,55 +383,122 @@ export default function RFQStatusTracker({
             const transxId = transxOrder.transxId || transxOrder.id;
             const filteredPackageDetails = orderData?.packageDetails 
 
-            return (
-              <SellerOrderSummary
-                key={transxOrder.id || transxOrder.transxId || index}
-                orderData={transxOrder}
-                vendor={transxOrder.transx || vendor}
-                isInTransit={orderIsInTransit}
-                isProcessing={isProcessing}
-                quoteData={quoteData}
-                rfqData={rfqData}
-                refetchOrderDetails={refetchOrderDetails}
-                poId={ transxOrder.id }
-                packageDetails={filteredPackageDetails}
-                onStartProcessing={async () => {
-                  const currentPoId =  transxOrder.id ;
-                  if (!currentPoId) {
-                    toast.error('Order ID is required');
-                    return;
-                  }
-                  
-                  setIsProcessing(true);
-                  try {
-                    const { data } = await updateOnholdStatusAction({
-                      variables: {
-                        input: {
-                          id: currentPoId,
-                          orderStatus: 'PROCESSING',
-                        },
-                      },
-                    });
+            const transxOrderId = transxOrder.id || transxOrder.transxId;
+            const isInChangeMode = orderInChangeMode === transxOrderId;
 
-                    if (!data?.updateOrder?.success) {
-                      toast.error(data?.updateOrder?.message || 'Failed to update order status');
-                    } else {
-                      // toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
-                      refetchOrderDetails?.();
-                      // Refetch order status to update the tracker
-                      await refetchOrderStatus();
-                      // Call custom handler if provided
-                      onStartProcessing?.();
-                      onStatusUpdate?.();
+            // Custom handleAssign for change mode - uses transxOrder ID as ppdPoId
+            const handleChangeModeAssign = async () => {
+              if (!changeModeSelectedRFQ) {
+                toast.error('Please select a transport request to assign');
+                return;
+              }
+
+              if (!transxOrderId) {
+                toast.error('Order ID is missing');
+                return;
+              }
+
+              try {
+                const { data: mutationData } = await connectOrderToRFQ({
+                  variables: {
+                    input: {
+                      ppdPoId: transxOrderId,
+                      rfqId: changeModeSelectedRFQ,
+                    },
+                  },
+                });
+
+                if (mutationData?.connectOrderToRFQ?.success) {
+                  toast.success(
+                    mutationData.connectOrderToRFQ.message || 'RFQ connected successfully'
+                  );
+                  // Exit change mode
+                  setOrderInChangeMode(null);
+                  setChangeModeSelectedRFQ(null);
+                  // Refetch order details
+                  refetchOrderDetails?.();
+                } else {
+                  toast.error(
+                    mutationData?.connectOrderToRFQ?.message || 'Failed to connect RFQ'
+                  );
+                }
+              } catch (error: any) {
+                console.error('Error connecting RFQ:', error);
+                toast.error(error.message || 'Failed to connect RFQ');
+              }
+            };
+
+            return (
+              <div key={transxOrder.id || transxOrder.transxId || index}>
+                <SellerOrderSummary
+                  orderData={transxOrder}
+                  vendor={transxOrder.transx || vendor}
+                  isInTransit={orderIsInTransit}
+                  isProcessing={isProcessing}
+                  quoteData={quoteData}
+                  rfqData={rfqData}
+                  refetchOrderDetails={refetchOrderDetails}
+                  poId={transxOrder.id}
+                  packageDetails={filteredPackageDetails}
+                  onChangeRFQ={(orderData) => {
+                    // Set this order to change mode
+                    setOrderInChangeMode(transxOrderId);
+                    setChangeModeSelectedRFQ(null);
+                  }}
+                  onStartProcessing={async () => {
+                    const currentPoId = transxOrder.id;
+                    if (!currentPoId) {
+                      toast.error('Order ID is required');
+                      return;
                     }
-                  } catch (err: any) {
-                    console.error('Error updating order status:', err);
-                    toast.error(err?.message || 'Failed to update order status');
-                  } finally {
-                    setIsProcessing(false);
-                  }
-                }}
-              />
+                    
+                    setIsProcessing(true);
+                    try {
+                      const { data } = await updateOnholdStatusAction({
+                        variables: {
+                          input: {
+                            id: currentPoId,
+                            orderStatus: 'PROCESSING',
+                          },
+                        },
+                      });
+
+                      if (!data?.updateOrder?.success) {
+                        toast.error(data?.updateOrder?.message || 'Failed to update order status');
+                      } else {
+                        // toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
+                        refetchOrderDetails?.();
+                        // Refetch order status to update the tracker
+                        await refetchOrderStatus();
+                        // Call custom handler if provided
+                        onStartProcessing?.();
+                        onStatusUpdate?.();
+                      }
+                    } catch (err: any) {
+                      console.error('Error updating order status:', err);
+                      toast.error(err?.message || 'Failed to update order status');
+                    } finally {
+                      setIsProcessing(false);
+                    }
+                  }}
+                  // Props for ThirdPartySection when in change mode
+                  showChangeSection={isInChangeMode}
+                  rfqs={isInChangeMode ? rfqs : undefined}
+                  searchTerm={isInChangeMode ? searchTerm : undefined}
+                  setSearchTerm={isInChangeMode ? setSearchTerm : undefined}
+                  selectedRFQ={isInChangeMode ? changeModeSelectedRFQ : undefined}
+                  handleToggleSelect={isInChangeMode ? (rfqId: string) => {
+                    setChangeModeSelectedRFQ((prev) => (prev === rfqId ? null : rfqId));
+                  } : undefined}
+                  handleAssign={isInChangeMode ? handleChangeModeAssign : undefined}
+                  isassigning={isInChangeMode ? false : undefined}
+                  getVendorName={isInChangeMode ? getVendorName : undefined}
+                  getBoxCount={isInChangeMode ? getBoxCount : undefined}
+                  rfqloading={isInChangeMode ? rfqloading : undefined}
+                  readyItems={isInChangeMode ? readyItems : undefined}
+                  mainOrderData={orderData}
+                />
+              </div>
             );
           })}
         </div>
