@@ -174,5 +174,4 @@ wtx/
 - **Formatting:** Prettier (auto-formatted on commit via lint-staged)
 
 
-
 <!-- Security scan triggered at 2025-09-11 05:46:50 -->
