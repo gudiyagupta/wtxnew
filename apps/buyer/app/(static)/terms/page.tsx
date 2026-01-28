@@ -8,14 +8,17 @@ export const metadata: Metadata = {
 
 function Terms() {
   return (
-    <section className="mt-100">
+    <section className="mt-100 terms-page">
       <div>
         <div className="container">
-          <div className="text-center">
+          <div className="text-center terms-page__title">
             <h3>Terms and Conditions</h3>
           </div>
           <div className="my-5">
-            <p className="" style={{ color: '#DD6711' }}>
+            <p
+              className="break-words whitespace-normal text-sm leading-snug sm:text-base sm:leading-normal"
+              style={{ color: '#DD6711' }}
+            >
               PLEASE READ THESE TERMS AND CONDITIONS CAREFULLY!{' '}
             </p>
           </div>
@@ -23,43 +26,43 @@ function Terms() {
           <div className="mb-5">
             Welcome to{' '}
             <a href="https://worldtradex.com/"> www.World TradeX.com</a>{' '}
-            and These Terms of Use describe the terms and conditions applicable
+            and These Terms of Use describe the terms and conditions applicable
             to your access and use of the websites, mobile sites, mobile
             applications and other portals owned, operated, branded or made
             available by World TradeX.com (defined below) from time to time
             which relate to (a) the World TradeX e-commerce platform including
             but not limited to the web and mobile-optimized versions of the
-            websites identified by the uniform resource locator “www.World
-            TradeX.com” and the mobile applications of the World TradeX.com
-            e-commerce platform (the “World TradeX Sites”); and (b) the World
+            websites identified by the uniform resource locator "www.World
+            TradeX.com" and the mobile applications of the World TradeX.com
+            e-commerce platform (the "World TradeX Sites"); and (b) the World
             TradeX e-commerce platform including but not limited to the web and
             mobile-optimized versions of the websites identified by the uniform
-            resource locators “www.World TradeX.com”, “www.World TradeXcom” and
-            “www.worldtradexcom” (“World TradeX Sites”), and the mobile
-            applications of the World TradeX e-commerce platforms,(with World
-            TradeX.com Sites and World TradeX Sites collectively the “Sites”). 
+            resource locators "www.World TradeX.com", "www.World TradeXcom" and
+            "www.worldtradexcom" ("World TradeX Sites"), and the mobile
+            applications of the World TradeX e-commerce platforms,(with World
+            TradeX.com Sites and World TradeX Sites collectively the "Sites").
             This document is a legally binding agreement between you as the
-            user(s) of the Sites (referred to as “you”, “your” or “User”
+            user(s) of the Sites (referred to as "you", "your" or "User"
             hereinafter) and the World TradeX.com contracting entity determined
-            in accordance with clause 2.1 below (referred to as “we”, “our” or
-            “World TradeX.com” hereinafter).
+            in accordance with clause 2.1 below (referred to as "we", "our" or
+            "World TradeX.com" hereinafter).
           </div>
 
           <div>
             <div className="mb-5">
               <h4>1. Application and Acceptance of the Terms </h4>
-              1.1 Your access to and use of the Sites and World TradeX.com’s
+              1.1 Your access to and use of the Sites and World TradeX.com&apos;s
               services, software and products through the Sites, which shall
               include the platforms described in clause 7.1 of the Terms (such
               services, software and products collectively referred to as the
-              “Services” hereinafter) is subject to the terms and conditions
-              contained in this document as well as the Privacy Policy  (defined
-              in clause 3.3 below), the Product Listing Policy  and any other
+              "Services" hereinafter) is subject to the terms and conditions
+              contained in this document as well as the Privacy Policy  (defined
+              in clause 3.3 below), the Product Listing Policy  and any other
               rules and policies of the Sites that World TradeX.com may publish
-              from time to time.  This document and such other rules and
+              from time to time.  This document and such other rules and
               policies of the Sites are collectively referred to below as the
-              “Terms”.  By accessing and use of the Sites and Services, you
-              agree to accept and be bound by the Terms.  Please do not access
+              "Terms".  By accessing and use of the Sites and Services, you
+              agree to accept and be bound by the Terms.  Please do not access
               or use the Services or the Sites if you do not accept all of the
               Terms.
             </div>
@@ -75,7 +78,7 @@ function Terms() {
             </div>
             <div className="mb-5">
               1.3 World TradeX.com may amend any Terms at any time by posting
-              the relevant amended and restated Terms on the Sites.  By
+              the relevant amended and restated Terms on the Sites.  By
               continuing to access or use the Services or the Sites, you agree
               that the amended and restated Terms will apply to you.
             </div>
@@ -90,7 +93,7 @@ function Terms() {
               1.5 You may be required to enter into separate agreement(s),
               whether online or offline, with World TradeX.com or our affiliate
               for any Service (or features within the Services) (each an{' '}
-              <b> “Additional Agreement”</b>).  If there is any conflict or
+              <b>"Additional Agreement"</b>).  If there is any conflict or
               inconsistency between the Terms and an Additional Agreement, the
               Additional Agreement shall take precedence over the Terms only in
               relation to that Service (or feature within the Service)
@@ -129,24 +132,24 @@ function Terms() {
               within the Services) without prior notice except that in case of a
               fee-based Service, such changes will not substantially adversely
               affect the ability of such paying Users to enjoy that Service,
-              except in respect of any World TradeX Relevant Jurisdiction Users{' '}
+              except in respect of any World TradeX Relevant Jurisdiction Users
               <br />
               2.5 Some Services (or part thereof) may be provided by World
-              TradeX.com’s affiliates on behalf of World TradeX.com.
+              TradeX.com&apos;s affiliates on behalf of World TradeX.com.
             </div>
             <div className="mb-5">
               2.6 Promotion Services provided by World TradeX.com pursuant to
               the terms hereunder shall include: 1) Top Ranking and Sponsored
               Listing; 2) services that benefit, promote, support, whether
-              directly or indirectly, the business of User, the User’s brand,
+              directly or indirectly, the business of User, the User&apos;s brand,
               product, store, logo, trademark, service mark, User Content (as
               defined in clause 3.7 of the Terms) and/or derivative work using
               the User Content on software, applications, tools, browser
               extensions and/or platforms operated and/or controlled by World
-              TradeX.com (<b>“World TradeX Channels”</b>) and/or on software,
+              TradeX.com (<b>&quot;World TradeX Channels&quot;</b>) and/or on software,
               applications, channels, platforms, websites and/or any other forms
               of media that are operated and/or controlled by third parties (
-              <b>“Third Party Channels”</b>); and 3) any such other services as
+              <b>&quot;Third Party Channels&quot;</b>); and 3) any such other services as
               may be announced by World TradeX.com from time to time.
               <br />
               World TradeX.com shall be entitled to, at its sole discretion,
@@ -168,7 +171,7 @@ function Terms() {
               re-publish, sell, distribute or resell any Services or any
               information, text, images, graphics, video clips, sound,
               directories, files, databases or listings, etc available on or
-              through the Sites (the “Site Content”), and (b) you will not copy,
+              through the Sites (the "Site Content"), and (b) you will not copy,
               reproduce, download, compile or otherwise use any Site Content for
               the purposes of operating a business that competes with World
               TradeX.com, or otherwise commercially exploiting the Site Content.
@@ -186,21 +189,21 @@ function Terms() {
               possession of World TradeX.com and our affiliates:
               <br />
               a) for Users who access or use Sites relating to the World TradeX
-              e-commerce platform, the World TradeX.com Prvacy Policy , and
+              e-commerce platform, the World TradeX.com Privacy Policy , and
               <br />
-              b) for Users who access or use Sites relating to the World
-              TradeX e-commerce platforms, World TradeX.com Prvacy
-              Policy , Privacy Policy of www.World TradeX.com  (collectively,
-              the “Privacy Policy”).
+              b) for Users who access or use Sites relating to the World
+              TradeX e-commerce platforms, World TradeX.com Privacy
+              Policy , Privacy Policy of www.World TradeX.com  (collectively,
+              the "Privacy Policy").
             </div>
             <div className="mb-5">
               3.4 World TradeX.com may allow Users to access to content,
               products or services offered by third parties through hyperlinks
               (in the form of word link, banners, channels or otherwise), API or
-              otherwise to such third parties' web sites. You are cautioned to
-              read such web sites' terms and conditions and/or privacy policies
+              otherwise to such third parties&apos; web sites. You are cautioned to
+              read such web sites&apos; terms and conditions and/or privacy policies
               before using the Sites. You acknowledge that World TradeX.com has
-              no control over such third parties' web sites, does not monitor
+              no control over such third parties&apos; web sites, does not monitor
               such web sites, and shall not be responsible or liable to anyone
               for such web sites, or any content, products or services made
               available on or through such web sites.
@@ -213,7 +216,7 @@ function Terms() {
             </div>
             <div className="mb-5">
               3.6 You agree not to undertake any action which may undermine the
-              integrity of World TradeX.com’s feedback system, such as leaving
+              integrity of World TradeX.com&apos;s feedback system, such as leaving
               positive feedback for yourself using secondary Member IDs or
               through third parties or by leaving unsubstantiated negative
               feedback for another User.
@@ -221,9 +224,9 @@ function Terms() {
             <div className="mb-5">
               3.7 By posting or displaying any logos, trademarks, service marks,
               brands, description/information in the product listings, and any
-              other information, content or material  on the Sites (any of such
+              other information, content or material  on the Sites (any of such
               information, content or material, collectively referred to as{' '}
-              <b>“User Content”</b>) or providing any User Content to World
+              <b>&quot;User Content&quot;</b>) or providing any User Content to World
               TradeX.com and/or its affiliates and their respective
               representative(s), and to the extent permitted under applicable
               laws, you grant an irrevocable, perpetual, worldwide,
@@ -239,7 +242,7 @@ function Terms() {
               Party Channels and for any purpose which may be beneficial,
               whether directly or indirectly, to World TradeX.com, the operation
               of the Sites, the provision of any Services and Promotion Services
-              and/or the business of the User.  You confirm and warrant to World
+              and/or the business of the User.  You confirm and warrant to World
               TradeX.com that you have all the rights, power and authority
               necessary to grant the above license and the User Content and use
               of such User Content (including derivative works) by World
@@ -259,13 +262,13 @@ function Terms() {
             <div className="mb-5">
               <h4>4. Member Accounts </h4>
               4.1 User must be registered on the Sites to access or use some
-              Services (a registered User is also referred to as a “Member”
-              below). Except with World TradeX.com’s approval, one User may only
+              Services (a registered User is also referred to as a "Member"
+              below). Except with World TradeX.com&apos;s approval, one User may only
               register one member account on the Sites. World TradeX.com may
-              cancel or terminate a User’s member account if World TradeX.com
+              cancel or terminate a User&apos;s member account if World TradeX.com
               has reasons to suspect that the User has concurrently registered
               or is in control of two or more member accounts. Further, World
-              TradeX.com may reject User’s application for registration for any
+              TradeX.com may reject User&apos;s application for registration for any
               reason.
             </div>
 
@@ -285,7 +288,7 @@ function Terms() {
               (whether such use or activities are authorized or not). No Member
               may share, assign, or permit the use of your Member account, ID or
               password by another person, even to other individuals within the
-              Member’s own business entity (where applicable). Member agrees to
+              Member&apos;s own business entity (where applicable). Member agrees to
               notify World TradeX.com immediately if you become aware of any
               unauthorized use of your password or your account or any other
               breach of security of your account.
@@ -309,23 +312,23 @@ function Terms() {
               or damages (including but not limited to loss of profits) suffered
               as a result of the multiple use of your account. Member also
               agrees that in case of the multiple use of your account or
-              Member’s failure to maintain the security of your account, World
+              Member&apos;s failure to maintain the security of your account, World
               TradeX.com shall not be liable for any loss or damages arising
               from such a breach and shall have the right to suspend or
-              terminate Member’s account without liability to the Member.
+              terminate Member&apos;s account without liability to the Member.
             </div>
           </div>
 
           <div>
             <div className="mb-5">
-              <h4>5. Member’s Responsibilities </h4>
+              <h4>5. Member&apos;s Responsibilities </h4>
               5.1 Each Member represents, warrants and agrees that (a) you have
               full power and authority to accept the Terms, to grant the license
               and authorization and to perform the obligations hereunder; (b)
               your access and use the Sites and Services will be for business
               purposes only; and (c) for Members who are business entities, the
               address you provide when registering is the principal place of
-              business of your business entity.  For purposes of this provision,
+              business of your business entity.  For purposes of this provision,
               a branch or liaison office will not be considered a separate
               entity and your principal place of business will be deemed to be
               that of your head office.
@@ -335,7 +338,7 @@ function Terms() {
               5.2 Member will be required to provide information or material
               about your entity, business or products/services as part of the
               registration process on the Sites for your access to and use of
-              any Service or the member account.  Each Member represents,
+              any Service or the member account.  Each Member represents,
               warrants and agrees that (a) such information and material whether
               submitted during the registration process or thereafter throughout
               the continuation of the use of the Sites or Service is true,
@@ -359,12 +362,12 @@ function Terms() {
               submit, post or display; (b) any User Content that you submit,
               post or display does not infringe or violate any of the copyright,
               patent, trademark, trade name, trade secrets or any other personal
-              or proprietary rights of any third party (“Third Party Rights”);
+              or proprietary rights of any third party ("Third Party Rights");
               and (c) you have the right and authority to sell, trade,
               distribute or export or offer to sell, trade, distribute or export
               the products or services described in the User Content and such
               sale, trade, distribution or export or offer does not violate any
-              Third Party Right；and (d) neither the Member nor any of its
+              Third Party Right and (d) neither the Member nor any of its
               related persons, have been banned or removed from any major
               e-commerce platforms, or otherwise implicated in selling
               counterfeit or pirated products online.
@@ -384,12 +387,12 @@ function Terms() {
               discrimination based on race, sex, religion, nationality,
               disability, sexual orientation or age;
               <br />
-              e) not violate the Product Listing Policy , other Terms or any
+              e) not violate the Product Listing Policy , other Terms or any
               applicable Additional Agreements
               <br />
               f) not violate any applicable laws and regulations (including
               without limitation those governing export control, consumer
-              protection, unfair competition, price gouging or false
+              protection, unfair competition, price gouging or false
               advertising) or promote any activities which may violate any
               applicable laws and regulations;
               <br />
@@ -424,7 +427,7 @@ function Terms() {
               activities;
               <br />
               h) not involve attempts to copy, reproduce, exploit or expropriate
-              World TradeX.com’s various proprietary directories, databases and
+              World TradeX.com&apos;s various proprietary directories, databases and
               listings;
               <br />
               i) not involve any computer viruses or other destructive devices
@@ -450,7 +453,7 @@ function Terms() {
             <div className="mb-5">
               5.7 Member may not use the Sites, Services or member account to
               engage in activities which are identical or similar to World
-              TradeX.com’s e-commerce marketplace business.
+              TradeX.com&apos;s e-commerce marketplace business.
             </div>
             <div className="mb-5">
               5.8 If Member provides a business referee, Member represents,
@@ -467,11 +470,11 @@ function Terms() {
             <div className="mb-5">
               5.9 Member agrees to provide all necessary information, materials
               and approval, and render all reasonable assistance and cooperation
-              necessary for World TradeX.com’s provision of the Services,
+              necessary for World TradeX.com&apos;s provision of the Services,
               evaluating whether Member has breached the Terms and/or handling
-              any complaint against the Member.  If Member’s failure to do so
+              any complaint against the Member.  If Member&apos;s failure to do so
               results in delay in, or suspension or termination of, the
-              provision of any Service,  World TradeX.com shall not be obliged
+              provision of any Service,  World TradeX.com shall not be obliged
               to extend the relevant service period nor be liable for any loss
               or damages arising out of or in connection with such delay,
               suspension or termination.
@@ -496,7 +499,7 @@ function Terms() {
               business use and not for individual consumers or for personal use.
             </div>
             <div className="mb-5">
-              5.12Member acknowledges and agrees that each Member is solely
+              5.12 Member acknowledges and agrees that each Member is solely
               responsible for observing applicable laws and regulations in its
               respective jurisdictions to ensure that all access and use of the
               Site and Services are in compliance with the same.
@@ -530,13 +533,13 @@ function Terms() {
               control and sanctions laws and regulations with regard to
               products, services, software and technologies in using the
               Services, including sanctions resolutions, laws and regulations
-              enacted and enforced by the UN Security Council, the People's
+              enacted and enforced by the UN Security Council, the People&apos;s
               Republic of China, the United States of America, and any other
               country;
               <br />
               (f) If you and your affiliates are a Seller of products which
-              require a warning under California Health & Safety Code Section
-              25249.6 (a "Proposition 65 Warning”) you (a) will promptly display
+              require a warning under California Health &amp; Safety Code Section
+              25249.6 (a &quot;Proposition 65 Warning&quot;) you (a) will promptly display
               a Proposition 65 Warning on the product detail page as required
               under the relevant law; (b) authorize World TradeX.com to display
               a Proposition 65 Warning on your behalf; and (c) will only revise
@@ -574,7 +577,7 @@ function Terms() {
               subject World TradeX.com or our affiliates to liability, (iv)
               infringes any Third Party Rights, (v) could harm the interests of
               our Members, third party or World TradeX.com or our affiliates, or
-              (vi) is otherwise found inappropriate in World TradeX.com’s sole
+              (vi) is otherwise found inappropriate in World TradeX.com&apos;s sole
               discretion.
             </div>
             <div className="mb-5">
@@ -582,7 +585,7 @@ function Terms() {
               reasonable grounds to believe that a Member is in breach of any
               Terms, World TradeX.com shall have the right to take such
               disciplinary actions as it deems appropriate, including without
-              limitation: (i) suspending or terminating the Member’s account and
+              limitation: (i) suspending or terminating the Member&apos;s account and
               any and all accounts determined to be related to such account by
               World TradeX.com in its sole discretion without liability for any
               losses or damages arising out of or in connection with such
@@ -592,7 +595,7 @@ function Terms() {
               listings or other User Content that the Member has submitted,
               posted or displayed, or imposing restrictions on the number of
               product listings or User Content that the Member may post or
-              display; (iv) imposing other restrictions on the Member’s use of
+              display; (iv) imposing other restrictions on the Member&apos;s use of
               any features or functions of any Service as World TradeX.com may
               consider appropriate in its sole discretion; and (v) any other
               corrective actions, discipline or penalties as World TradeX.com
@@ -620,7 +623,7 @@ function Terms() {
               information provided by the Member is not current or complete or
               is untrue, inaccurate, or misleading, or
               <br />
-              d) World TradeX.com believes that the Member’s actions may cause
+              d) World TradeX.com believes that the Member&apos;s actions may cause
               financial loss or legal liability to World TradeX.com or our
               affiliates or any other Users.
             </div>
@@ -629,13 +632,13 @@ function Terms() {
               governmental or regulatory authorities, law enforcement bodies,
               private investigators and/or injured third parties in the
               investigation of any suspected criminal or civil wrongdoing.
-               Further, to the extent permitted by applicable laws and policies,
-              World TradeX.com may disclose the Member's identity, contact
-              information and/or information regarding the Member's account(s),
+              Further, to the extent permitted by applicable laws and policies,
+              World TradeX.com may disclose the Member&apos;s identity, contact
+              information and/or information regarding the Member&apos;s account(s),
               transactions or activities carried out on or via the Site, if
               requested by a government, regulatory or law enforcement body or
               an injured third party, or as a result of a subpoena or other
-              legal action.  World TradeX.com shall not be liable for damages or
+              legal action.  World TradeX.com shall not be liable for damages or
               results arising from such disclosure, and Member agrees not to
               bring any action or claim against World TradeX.com for such
               disclosure.
@@ -643,7 +646,7 @@ function Terms() {
             <div className="mb-5">
               6.5 World TradeX.com may, at any time and in our reasonable
               discretion, impose limitations on, suspend or terminate the
-              Member’s use of any Service or the Sites without being liable to
+              Member&apos;s use of any Service or the Sites without being liable to
               the Member if World TradeX.com has received notice that the Member
               is in breach of any agreement or undertaking with any affiliate of
               World TradeX.com
@@ -677,11 +680,11 @@ function Terms() {
               <h4>7. Transactions Between Buyers and Sellers</h4>
               7.1 Through the Sites, World TradeX.com provides electronic
               web-based platforms for exchanging information between buyers and
-              sellers of products and services.  World TradeX.com additionally
+              sellers of products and services.  World TradeX.com additionally
               provides electronic web-based transaction platforms for Members to
               place, accept, conclude, manage and fulfill orders for the
               provision of products and services online within the Sites subject
-              to the terms of the Transactional Service Agreement. However, for
+              to the terms of the Transactional Service Agreement. However, for
               any Services, World TradeX.com does not represent either the
               seller or the buyer in specific transactions. World TradeX.com
               does not control and is not liable or responsible for the quality,
@@ -694,9 +697,9 @@ function Terms() {
               with people acting under false pretenses. World TradeX.com uses
               several techniques to verify the accuracy of certain information
               our paying Users provide us when they register for a paying
-              membership service on the Sites.  However, because user
+              membership service on the Sites.  However, because user
               verification on the Internet is difficult, World TradeX.com cannot
-              and does not confirm each User's purported identity (including,
+              and does not confirm each User&apos;s purported identity (including,
               without limitation, paying Members). We encourage you to use
               various means, as well as common sense, to evaluate with whom you
               are dealing.
@@ -720,15 +723,15 @@ function Terms() {
               and/or use of products or services offered or displayed on the
               Sites may violate or may be asserted to violate Third Party
               Rights, and the risk that Users may incur costs of defense or
-              other costs in connection with third parties’ assertion of Third
+              other costs in connection with third parties&apos; assertion of Third
               Party Rights, or in connection with any claims by any party that
               they are entitled to defense or indemnification in relation to the
               assertion of rights, demands or claims by claimants of Third Party
               Rights. Examples of such risks also include the risk of claims
               from consumers, other purchasers, end-users of products or
-              other third parties that they have suffered injuries or harm from
+              other third parties that they have suffered injuries or harm from
               their use of the products obtained through the Sites or Services.
-              All of the foregoing risks are referred to as "Transaction Risks".
+              All of the foregoing risks are referred to as &quot;Transaction Risks&quot;.
               World TradeX.com is not liable or responsible for any damages,
               claims, liabilities, costs, harm, inconveniences, business
               disruptions or expenditures of any kind that may arise a result of
@@ -748,8 +751,8 @@ function Terms() {
               7.5 User agrees to provide all information and materials as may be
               reasonably required by World TradeX.com in connection with your
               transactions conducted on, through or as a result of use of the
-              Sites or Services.  World TradeX.com has the right to suspend or
-              terminate any User’s account if the User fails to provide the
+              Sites or Services.  World TradeX.com has the right to suspend or
+              terminate any User&apos;s account if the User fails to provide the
               required information and materials without liability for any
               losses or damages arising out of or in connection with such
               suspension or termination.
@@ -769,8 +772,8 @@ function Terms() {
             <div className="mb-5">
               <h4>8. Limitation of Liability </h4>
               8.1 TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE SERVICES PROVIDED
-              BY WORLD TRADEX.COM ON OR THROUGH THE SITES ARE PROVIDED "AS IS",
-              "AS AVAILABLE" AND “WITH ALL FAULTS”, AND WORLD TRADEX.COM HEREBY
+              BY WORLD TRADEX.COM ON OR THROUGH THE SITES ARE PROVIDED &quot;AS IS&quot;,
+              &quot;AS AVAILABLE&quot; AND &quot;WITH ALL FAULTS&quot;, AND WORLD TRADEX.COM HEREBY
               EXPRESSLY DISCLAIMS ANY AND ALL WARRANTIES, EXPRESS OR IMPLIED,
               INCLUDING BUT NOT LIMITED TO, ANY WARRANTIES OF CONDITION,
               QUALITY, DURABILITY, PERFORMANCE, ACCURACY, RELIABILITY,
@@ -793,9 +796,9 @@ function Terms() {
             </div>
             <div className="mb-5">
               8.3 Any material downloaded or otherwise obtained through the
-              Sites or Services is done at each User's sole discretion and risk
+              Sites or Services is done at each User&apos;s sole discretion and risk
               and each User is solely responsible for any damage to its own or
-              to World TradeX.com’s computer system(s) or any loss of data that
+              to World TradeX.com&apos;s computer system(s) or any loss of data that
               may result from the download of any such material. No advice or
               information, whether oral or written, obtained by any User from
               World TradeX.com or through or from the Sites shall create any
@@ -803,9 +806,9 @@ function Terms() {
             </div>
             <div className="mb-5">
               8.4 The Sites may make available to User services or products
-              provided by independent third parties.  No warranty or
+              provided by independent third parties.  No warranty or
               representation is made with regard to such services or products.
-               In no event shall World TradeX.com or our affiliates be held
+              In no event shall World TradeX.com or our affiliates be held
               liable for any such services or products.
             </div>
             <div className="mb-5">
@@ -813,8 +816,8 @@ function Terms() {
               TradeX.com, our affiliates, directors, officers and employees
               harmless, from any and all losses, claims, liabilities (including
               legal costs on a full indemnity basis) which may arise from such
-              User's access to or use of the Sites or Services (including but
-              not limited to the submission, posting or display of such User's
+              User&apos;s access to or use of the Sites or Services (including but
+              not limited to the submission, posting or display of such User&apos;s
               information and User Content on the Sites, World TradeX Channels
               or Third Party Channels under Promotion Services) or from your
               breach of any of the representations, warranties hereunder and the
@@ -822,7 +825,7 @@ function Terms() {
               to indemnify and hold World TradeX.com, our affiliates, directors,
               officers and employees harmless, from any and all losses, damages,
               claims, liabilities (including legal costs on a full indemnity
-              basis) which may arise from User's breach of any representations
+              basis) which may arise from User&apos;s breach of any representations
               and warranties made by User to World TradeX.com, including but not
               limited to those set forth in clause 5 hereunder.
             </div>
@@ -859,7 +862,7 @@ function Terms() {
               the Sites or Services;
               <br />
               c) violation of Third Party Rights or claims or demands that
-              User's manufacture, importation, exportation, distribution, offer,
+              User&apos;s manufacture, importation, exportation, distribution, offer,
               display, purchase, sale and/or use of products or services offered
               or displayed on the Sites or through the Services may violate or
               may be asserted to violate Third Party Rights; or claims by any
@@ -915,7 +918,7 @@ function Terms() {
               political unrest, labor strikes, shortage of labor or materials,
               riots, insurrections, civil disturbances, terrorist attack,
               explosions, acts of God, governmental actions, orders of domestic
-              or foreign courts or tribunals, non- performance of third parties;
+              or foreign courts or tribunals, non-performance of third parties;
               or (iv) suspension or delay of services or systems failure due to
               reasons beyond the reasonable control of World TradeX.com such as
               hacker or cyber attacks, technical adjustments or failure of the
@@ -942,13 +945,13 @@ function Terms() {
               hereby reserved.
             </div>
             <div className="mb-5">
-              10.2 "WORLD TRADEX", "WORLD TRADEX.COM", “WORLD TRADEX” and
+              10.2 &quot;WORLD TRADEX&quot;, &quot;WORLD TRADEX.COM&quot;, &quot;WORLD TRADEX&quot; and
               related icons and logos are registered trademarks or trademarks or
               service marks of World TradeX Group Holding Limited; in the
-              Relevant Jurisdictions, “WORLD TRADEX”, and related icons and
+              Relevant Jurisdictions, &quot;WORLD TRADEX&quot;, and related icons and
               logos are registered trademarks or trademarks or service marks
-              of World TradeX Holding Private Limited are registered trademarks
-              or trademarks or service marks of World TradeX.com Limited and its
+              of World TradeX Holding Private Limited are registered trademarks
+              or trademarks or service marks of World TradeX.com Limited and its
               affiliates, in various jurisdictions and are protected under
               applicable copyright, trademark and other proprietary rights laws.
               The unauthorized copying, modification, use or publication of
@@ -957,7 +960,7 @@ function Terms() {
             <div className="mb-5">
               10.3 World TradeX.com may have independent third parties involved
               in the provision of the Sites or Services (e.g., the
-              authentication and verification service providers).  You may not
+              authentication and verification service providers).  You may not
               use any trademark, service mark or logo of such independent third
               parties without prior written approval from such parties.
             </div>
@@ -975,17 +978,17 @@ function Terms() {
             <div className="mb-5">
               <h4>11. Notices </h4>
               11.1 All legal notices or demands to or upon World
-              TradeX.com (other than World TradeX USA Holding Pte Ltd.) shall be
+              TradeX.com (other than World TradeX USA Holding Pte Ltd.) shall be
               made in writing and sent to World TradeX.com personally, by
               courier or certified mail to the following entity and address:
               World TradeX.com 1 World Trade Center Suite 800 Long Beach,
-              California 90831, Attn: Legal Department. All legal notices or
+              California 90831, Attn: Legal Department. All legal notices or
               demands to or upon World TradeX USA Holding Private Limited
               (relating to World TradeX Sites) shall be made in writing and sent
               to World TradeX.com personally, by courier or certified mail to
               the following entity and address: World TradeX USA Holding Private
-              Limited, 1 World Trade Center Suite 800 Long Beach, California
-              90831Attn: Legal Department. The notices shall be effective when
+              Limited, 1 World Trade Center Suite 800 Long Beach, California
+              90831 Attn: Legal Department. The notices shall be effective when
               they are received by World TradeX.com in any of the
               above-mentioned manner.
             </div>
@@ -1002,7 +1005,7 @@ function Terms() {
               whether in physical or electronic form, has been sent to such
               User, or <br />
               b) immediately upon World TradeX.com posting such notice on an
-              area of the Sites that is publicly accessible without charge.{' '}
+              area of the Sites that is publicly accessible without charge.
               <br />
             </div>
             <div className="mb-5">
@@ -1039,10 +1042,10 @@ function Terms() {
               clause.
             </div>
             <div className="mb-5">
-              12.5 World TradeX.com’s failure to enforce any right or failure to
+              12.5 World TradeX.com&apos;s failure to enforce any right or failure to
               act with respect to any breach by you under the Terms will not
               constitute a waiver of that right nor a waiver of World
-              TradeX.com’s right to act with respect to subsequent or similar
+              TradeX.com&apos;s right to act with respect to subsequent or similar
               breaches.
             </div>
             <div className="mb-5">
@@ -1054,20 +1057,20 @@ function Terms() {
             </div>
             <div className="mb-5">
               12.7 THIS AGREEMENT SHALL BE GOVERNED BY THE LAWS OF THE UNITED
-              STATES OF AMERICA(“<b>USA</b>”) IF YOU CONTRACT WITH WORLD TRADEX
+              STATES OF AMERICA (&quot;<b>USA</b>&quot;) IF YOU CONTRACT WITH WORLD TRADEX
               ADVERTISING CO., LTD ACCORDING TO PARAGRAPH 2.1, AND THE PARTIES
               TO THIS AGREEMENT HEREBY SUBMIT TO THE EXCLUSIVE JURISDICTION OF
-              THE USA.  IF YOUR CONTRACT IS WITH WORLD TRADEX.COM{' '}
+              THE USA.  IF YOUR CONTRACT IS WITH WORLD TRADEX.COM{' '}
               <b>UNITED STATES OF AMERICA</b> LIMITED OR WORLD TRADEX.COM USA
               E-COMMERCE PRIVATE LIMITED, THEN THIS AGREEMENT SHALL BE GOVERNED
               BY LAWS OF THE UNITED STATES OF AMERICA SPECIAL ADMINISTRATIVE
-              REGION ("UNITED STATES OF AMERICA") WITHOUT REGARD TO ITS CONFLICT
+              REGION (&quot;UNITED STATES OF AMERICA&quot;) WITHOUT REGARD TO ITS CONFLICT
               OF LAW PROVISIONS; AND THE PARTIES TO THIS AGREEMENT HEREBY SUBMIT
               TO THE EXCLUSIVE JURISDICTION OF THE UNITED STATES OF AMERICA
               COURTS, EXCEPT AS OTHERWISE STIPULATED UNDER APPLICABLE LAW. IF
               YOUR CONTRACT IS WITH WORLD TRADEX USA HOLDING PTE LTD., THIS
               AGREEMENT SHALL BE GOVERNED BY LAWS OF THE UNITED STATES OF
-              AMERICA ("<b>USA</b>") WITHOUT REGARD TO ITS CONFLICT OF LAW
+              AMERICA (&quot;<b>USA</b>&quot;) WITHOUT REGARD TO ITS CONFLICT OF LAW
               PROVISIONS; AND THE PARTIES TO THIS AGREEMENT HEREBY SUBMIT TO THE
               EXCLUSIVE JURISDICTION OF THE COURTS OF USA, EXCEPT AS OTHERWISE
               STIPULATED UNDER APPLICABLE LAW.

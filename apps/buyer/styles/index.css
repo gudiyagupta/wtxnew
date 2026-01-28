@@ -2326,12 +2326,21 @@ body {
 .bank-detail {
   white-space: pre-line;
 }
-.mt-100 {
-  margin-top: 120px !important;
-}
-.mt-90 {
-  margin-top: 90px !important;
-}
+  .mt-100 {
+    margin-top: 120px !important;
+  }
+  .terms-page {
+    /* mobile offset for fixed header */
+  }
+  @media (max-width: 768px) {
+    .terms-page {
+      margin-top: 0 !important;
+      padding-top: 140px;
+    }
+  }
+  .mt-90 {
+    margin-top: 90px !important;
+  }
 
 .video-message {
   width: 160px;
