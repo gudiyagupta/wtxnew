@@ -142,7 +142,7 @@ const RfqOpenSendQuote = (props: any) => {
   const { data: openRfqData, loading: openrfqloading } = useQuery(
     GET_SELLER_RFQ_DETAIL,
     {
-      variables: { rfqId: id, rfqType: type === 'open' ? 'Open' : 'Invited' },
+      variables: { rfqId: id, rfqType: 'Open' },
       skip: isOngoingUpdate, // Skip if in ongoing mode
     }
   );
