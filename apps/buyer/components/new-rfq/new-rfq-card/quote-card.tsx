@@ -110,7 +110,6 @@ export const QuoteCard = ({
   // Sourcing flag
   const isTransxRFQ = sourcing === 'TransxRFQ';
   const isPpdrRFQ = sourcing === 'PpdrRFQ';
-
   // Calculate star fill
   const fullStars = Math.floor(quote.averageRating);
   const hasHalfStar = quote.averageRating % 1 >= 0.5;
@@ -215,7 +214,7 @@ export const QuoteCard = ({
           <div className={styles.topLeftRow}>
             {/* Quotation ID */}
             {showQuotationId && (
-              <span className={styles.quotationId}>QTI {quoteId?quoteId:quote.id}</span>
+              <span className={styles.quotationId}>QTI {quoteId ? quoteId : quote.id}</span>
             )}
           </div>
         </div>
@@ -276,11 +275,11 @@ export const QuoteCard = ({
               <button
                 className={styles.actionButton}
                 onClick={(e) => {
-                  if(isTransxRFQ){
+                  if (isTransxRFQ) {
                     window.location.href = `/app/price_comparison`;
                     return;
                   }
-                  else{
+                  else {
 
                     e.stopPropagation();
                     onViewProduct?.(quote);
@@ -367,11 +366,11 @@ export const QuoteCard = ({
             <div className={styles.leftBottom}>
               <div className={styles.firmNameRow}>
                 <p className={styles.firmName}>
-                  {(businessInfo || quote.businessInfo)?.businessName || 
-                    (isTransxRFQ? quote.transxName
-                    : isPpdrRFQ ? quote.ppdName 
-                    : quote.sellerName||'N/A')}
-                  
+                  {(businessInfo || quote.businessInfo)?.businessName ||
+                    (isTransxRFQ ? quote.transxName
+                      : isPpdrRFQ ? quote.ppdName
+                        : quote.sellerName || 'N/A')}
+
                 </p>
                 {/* <div className={styles.stars}>
                   {[...Array(5)].map((_, i) => (
@@ -439,7 +438,7 @@ export const QuoteCard = ({
                     : `Product Quote Price `}
                 </span>
                 <span className={styles.detailValue}>
-                 
+
                   {
                     isTransxRFQ && quote.transportQuotePrice !== undefined
                       ? convertPrice(quote.transportQuotePrice)
@@ -450,17 +449,17 @@ export const QuoteCard = ({
             )}
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>
-                Total Estimated Value 
+                Total Estimated Value
               </span>
               <span className={styles.detailValue}>
-              
+
                 {convertPrice(quote.overallInvoiceAmount)}
               </span>
             </div>
             {isTransxRFQ && quote.quantity !== undefined && (
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel} no-translate>{
-isTransxRFQ ? 'Qty for quote' : 'Qty for Boxes'}
+                  isTransxRFQ ? 'Qty for quote' : 'Qty for Boxes'}
                 </span>
                 <span className={styles.detailValue}>
                   {quote.quantity || 'N/A'} {quote.unit || ''}

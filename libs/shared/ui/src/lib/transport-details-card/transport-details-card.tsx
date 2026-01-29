@@ -48,6 +48,11 @@ export interface TransportDetailsCardProps {
     fullName?: string;
     phone?: string;
   } | null;
+  poType?: 'Transx' | 'Ppd' | 'Seller';
+  seller?: {
+    businessName?: string;
+    phone?: string;
+  } | null;
 }
 
 export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
@@ -58,7 +63,8 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   integrityTracker,
   farmName,
   transx,
-  buyer
+  buyer, seller,
+  poType
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
@@ -87,18 +93,18 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   const fullAddress = pickupAddress
     ? [
-        pickupAddress.addressLine1,
-        pickupAddress.addressLine2,
-        pickupAddress.city,
-        pickupAddress.state,
-        pickupAddress.country,
-        pickupAddress.zipCode,
-      ]
-        .filter(Boolean)
-        .join(' ')
+      pickupAddress.addressLine1,
+      pickupAddress.addressLine2,
+      pickupAddress.city,
+      pickupAddress.state,
+      pickupAddress.country,
+      pickupAddress.zipCode,
+    ]
+      .filter(Boolean)
+      .join(' ')
     : '';
 
-  const pickupContactName =
+  const pickupContactName = poType === 'Seller' ? seller?.businessName :
     transx?.businessName ||
     pickupAddress?.contactPerson ||
     pickupAddress?.contactName ||
@@ -112,15 +118,15 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   const fullDeliveryAddress = deliveryAddress
     ? [
-        deliveryAddress.addressLine1,
-        deliveryAddress.addressLine2,
-        deliveryAddress.city,
-        deliveryAddress.state,
-        deliveryAddress.country,
-        deliveryAddress.zipCode,
-      ]
-        .filter(Boolean)
-        .join(' ')
+      deliveryAddress.addressLine1,
+      deliveryAddress.addressLine2,
+      deliveryAddress.city,
+      deliveryAddress.state,
+      deliveryAddress.country,
+      deliveryAddress.zipCode,
+    ]
+      .filter(Boolean)
+      .join(' ')
     : '';
 
   return (
@@ -227,7 +233,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               </div>
             </div>
           )}
-          
+
           {hasDeliveryAddress && (
             <div className={styles.section} style={{ marginTop: hasAddress ? '24px' : '0' }}>
               <div className={styles.sectionTitle}>Delivery Address</div>

@@ -163,7 +163,7 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
     skip: !buyerId,
   });
   const buyerData = data?.getBuyer?.data;
-  
+
   // Fetch RFQs when filters, pagination, or buyerId changes
   useEffect(() => {
     if (!buyerId) return;
@@ -257,18 +257,18 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
     window.location.href = '/app/new-rfq/rfq-selection';
   }, []);
 
-  const handleCardClick = useCallback((id: string, typename: any) => {
-    window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}&sourcing=${typename}`;
+  const handleCardClick = useCallback((id: string, typename: any, type: 'open' | 'invited') => {
+    window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}&sourcing=${typename}&type=${type}`;
   }, []);
-  const handlerfqclick = useCallback((rfqId: string, typename: any) => {
-    if(typename === 'TransxRFQ'){
-      window.location.href = `/app/new-rfq/create-gox-rfq?rfqId=${rfqId}&mode=detail`;
+  const handlerfqclick = useCallback((rfqId: string, typename: any, type: 'open' | 'invited') => {
+    if (typename === 'TransxRFQ') {
+      window.location.href = `/app/new-rfq/create-gox-rfq?rfqId=${rfqId}&mode=detail&type=${type}`;
     }
-    else if(typename === 'SellerRFQ'){
-      window.location.href = `/app/new-rfq/create-rfq?rfqId=${rfqId}&mode=detail&sourcing=sellers`;
+    else if (typename === 'SellerRFQ') {
+      window.location.href = `/app/new-rfq/create-rfq?rfqId=${rfqId}&mode=detail&sourcing=sellers&type=${type}`;
     }
-    else if(typename === 'PpdrRFQ'){
-      window.location.href = `/app/new-rfq/create-rfq?rfqId=${rfqId}&mode=detail&sourcing=ppd`;
+    else if (typename === 'PpdrRFQ') {
+      window.location.href = `/app/new-rfq/create-rfq?rfqId=${rfqId}&mode=detail&sourcing=ppd&type=${type}`;
     }
   }, []);
 
@@ -341,8 +341,8 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
             <div className={styles.rfqGrid}>
               {rfqs.map((rfq) => (
                 <div key={rfq.id}>
-                  <RfqCard rfq={rfq} handleCardClick={handleCardClick} 
-                  handlerfqclick={handlerfqclick}
+                  <RfqCard rfq={rfq} handleCardClick={handleCardClick}
+                    handlerfqclick={handlerfqclick}
                   />
                 </div>
               ))}

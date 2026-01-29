@@ -4,14 +4,20 @@ import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { Formik } from 'formik';
 import { useMutation, useQuery, useLazyQuery } from '@apollo/client';
+import Select from 'react-select';
 import toast from 'react-hot-toast';
-import moment from 'moment';
-import { Spinner } from '@wtx/shared/ui';
-import parse from 'html-react-parser';
-
-// static imports
-import backButton from '../../../../assets/Chevron-left.png';
-import trash from '../../../../assets/trash.png';
+import {
+  Spinner,
+  PageHeader,
+  Badge,
+  RFQDetailsCard,
+  QuotationFormCard,
+  ContentCard,
+  PickupAddressCard,
+  PackageDimensionsCard,
+  AdditionalNotesCard,
+  TrackerRequirementCard,
+} from '@wtx/shared/ui';
 import Filters from '../../../../components/modal/view-full-screen';
 import {
   GET_TOTAL_COST,
@@ -20,7 +26,7 @@ import {
 import { GET_SELLER_RFQ_DETAIL } from '../../../../graphql/queries/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
-import { formatDate, getFileType } from 'apps/seller/utils/functions';
+import { formatDate } from 'apps/seller/utils/functions';
 import {
   businessProps,
   Dimension,
@@ -37,7 +43,11 @@ import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions } from 'apps/seller/components';
 import Cookies from 'js-cookie';
 import { CHECK_PRODUCT_STOCK } from 'apps/seller/graphql/queries';
+import { GET_TRACKER_INVENTORY } from 'apps/seller/graphql/queries/tracker';
 import StockWarningModal from '../../../../components/modal/StockWarningModal';
+import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
+import trash from '../../../../assets/trash.png';
+import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
@@ -49,7 +59,31 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [rfqDetails, setRfqDetails] = useState<InvitedRfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [open, setOpen] = useState<boolean>(false);
-  
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+
+  // Address management state (same as open-rfq-quote-form)
+  const [addresses, setAddresses] = useState<any[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [showAddAddressForm, setShowAddAddressForm] = useState(false);
+  const [newAddressData, setNewAddressData] = useState({
+    addressLine1: '',
+    addressLine2: '',
+    country: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    companyName: '',
+    contactName: '',
+    phone: '',
+    email: '',
+  });
+
+  // Supporting documents (same as open-rfq-quote-form)
+  const [supportingDocs, setSupportingDocs] = useState<any[]>([]);
+
+  // Tracker requirement - same as open-rfq-quote-form
+  const [requiredTrackersOn, setRequiredTrackersOn] = useState<'per_box' | 'per_pallet'>('per_pallet');
+
   // Stock verification state
   const [showStockWarning, setShowStockWarning] = useState(false);
   const [stockWarningMessage, setStockWarningMessage] = useState('');
@@ -69,7 +103,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST);
-  
+
   // Stock verification query
   const [checkProductStock] = useLazyQuery(CHECK_PRODUCT_STOCK);
 
@@ -86,6 +120,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
 
   const [currentSeller, setcurrentSeller] = useState<any>(null);
+
+  // Tracker inventory (for TrackerRequirementCard - same as open form)
+  const { data: trackerInventoryData } = useQuery(GET_TRACKER_INVENTORY, {
+    fetchPolicy: 'network-only',
+    skip: !currentSeller,
+  });
+  const trackerCurrentStock = trackerInventoryData?.getTrackerInventory?.data?.currentStock;
 
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
@@ -138,25 +179,27 @@ const InvitedRfqSumbitQuote = (props: any) => {
     },
   ]);
 
-  // function to call api - get total cost
-  const handleGetTotalCost = async () => {
-    const { data } = await getTotalCost({
-      variables: {
-        input: {
-          pallets: parseFloat(formData?.noOfPallets),
-          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
-          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
-          trackerRequired: parseFloat(formData?.TrackersRequired),
+  // function to call api - get total cost (same as open-rfq-quote-form for TrackerRequirementCard)
+  const handleGetTotalCost = async (trackerRequired: number) => {
+    try {
+      const { data } = await getTotalCost({
+        variables: {
+          input: {
+            trackerRequired,
+          },
         },
-      },
-    });
-    if (data?.getTotalCost?.success) {
-      setFormData((prev: any) => ({
-        ...prev,
-        trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
-      }));
-    } else {
-      toast.error(data?.getTotalCost?.message);
+      });
+      if (data?.getTotalCost?.success) {
+        setFormData((prev: any) => ({
+          ...prev,
+          trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
+        }));
+      } else {
+        toast.error(data?.getTotalCost?.message || 'Failed to get tracker cost');
+      }
+    } catch (error: any) {
+      console.error('Error fetching tracker cost:', error);
+      toast.error(error?.message || 'Failed to get tracker cost');
     }
   };
 
@@ -208,36 +251,39 @@ const InvitedRfqSumbitQuote = (props: any) => {
     });
   };
 
-  // function to validate tracker requirements data
+  // Supporting documents handlers (same as open-rfq-quote-form)
+  const handleAddSupportingDocs = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.onchange = (e: any) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      setSupportingDocs((prev: any[]) => [
+        ...prev,
+        ...files.map((file: any) => ({
+          id: `${Date.now()}-${file.name}-${Math.random().toString(36).slice(2)}`,
+          file,
+        })),
+      ]);
+    };
+    input.click();
+  };
+
+  const handleRemoveSupportingDoc = (id: string) => {
+    setSupportingDocs((prev: any[]) => prev.filter((doc) => doc.id !== id));
+  };
+
+  // function to validate tracker requirements data (same as open-rfq-quote-form)
   const validateTrackerData = (values: any) => {
     if (rfqDetails?.integrityTracker === true) {
-      // if integrityTracker is true -> compulsory
-      if (
-        !values?.noOfPallets ||
-        !values?.BoxesPerPallet ||
-        !values?.TrackerPerPallet ||
-        !values?.TrackersRequired ||
-        !formData?.trackerCost
-      ) {
+      if (!values?.TrackersRequired || !formData?.trackerCost) {
         setTrackerDetailsError('Tracker Details are required');
         return false;
       }
     } else if (rfqDetails?.integrityTracker === false) {
-      // if integrityTracker is false -> fields are optional
-      // but if seller still fills any data, all data will be compulsory
-      const filledAny =
-        values?.noOfPallets ||
-        values?.BoxesPerPallet ||
-        values?.TrackerPerPallet ||
-        values?.TrackersRequired ||
-        formData?.trackerCost;
-      const filledAll =
-        values?.noOfPallets &&
-        values?.BoxesPerPallet &&
-        values?.TrackerPerPallet &&
-        values?.TrackersRequired &&
-        formData?.trackerCost;
-
+      const filledAny = values?.TrackersRequired || formData?.trackerCost;
+      const filledAll = values?.TrackersRequired && formData?.trackerCost;
       if (filledAny && !filledAll) {
         setTrackerDetailsError(
           'Tracker Details are optional for this quote but if any tracker detail is provided, all fields must be filled'
@@ -294,7 +340,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       unit: obj.weight.unit,
       boxCount: parseFloat(obj.numberOfBoxes),
     }));
-    
+
     const input: any = {
       HSNCode: formData?.hsnCode,
       additionalNotes: formData?.additionalNotes,
@@ -317,21 +363,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
       productQuotePrice: parseFloat(formData.productQuotePrice),
     };
 
-    // check if integrityTracker is true or any tracker data is provided
-    const filledAnyTrackerData =
-      values?.noOfPallets ||
-      values?.BoxesPerPallet ||
-      values?.TrackerPerPallet ||
-      values?.TrackersRequired ||
-      formData?.trackerCost;
+    // check if integrityTracker is true or any tracker data is provided (same as open-rfq-quote-form)
+    const filledAnyTrackerData = values?.TrackersRequired || formData?.trackerCost;
 
     if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+      const trackerOnLabel = requiredTrackersOn === 'per_box' ? 'Per Box' : 'Per Pallet';
       input.trackerData = {
-        pallets: parseFloat(values?.noOfPallets),
-        boxesPerPallet: parseFloat(values?.BoxesPerPallet),
-        trackerPerPallet: parseFloat(values?.TrackerPerPallet),
-        trackerRequired: parseFloat(values?.TrackersRequired),
-        trackerCost: parseFloat(formData?.trackerCost),
+        trackerRequired: parseFloat(values?.TrackersRequired || formData?.TrackersRequired || '0'),
+        trackerOn: trackerOnLabel,
+        trackerCost: parseFloat(formData?.trackerCost || '0'),
       };
     }
 
@@ -348,7 +388,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     // Check stock before submitting quote
     setLoading(true);
     const stockCheckToastId = toast.loading('Checking stock...');
-    
+
     try {
       const stockCheckResult = await checkProductStock({
         variables: {
@@ -413,7 +453,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         toast.dismiss(toastId);
         toast.success(data?.insertInviteRFQQuote?.message);
         setTimeout(() => {
-          window.location.href = '/app/rfq';
+          window.location.href = '/app/new-rfq/';
         }, 1000);
       }
       setLoading(false);
@@ -438,6 +478,20 @@ const InvitedRfqSumbitQuote = (props: any) => {
   };
 
   const router = useRouter();
+
+  // Calculate expiry status and days left (same as open-rfq-quote-form)
+  const getExpiryStatus = () => {
+    if (!rfqDetails?.expiryDate) return null;
+    const expiryDate = new Date(rfqDetails.expiryDate);
+    const currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0);
+    expiryDate.setHours(0, 0, 0, 0);
+    const diffTime = expiryDate.getTime() - currentDate.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const isExpired = diffDays < 0;
+    return { isExpired, daysLeft: isExpired ? 0 : diffDays };
+  };
+  const expiryStatus = getExpiryStatus();
 
   // const { data: invitedRfqList, loading: invitedListLoading } = useQuery(
   //   GET__INVITED_RFQ_LIST,
@@ -474,21 +528,36 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setBusinessDetails(matchedItem?.buyerData);
       setRfqStatus(matchedItem?.status);
       setProductId(matchedItem?.productId);
+      const farm = matchedItem?.farmLocation;
       setFormData({
         ...formData,
         product: matchedItem?.productId,
         hsnCode: matchedItem?.HSNCode,
-        addressLine1: matchedItem?.farmLocation?.addressLine1,
-        addressLine2: matchedItem?.farmLocation?.addressLine2,
-        country: matchedItem?.farmLocation?.country,
-        city: matchedItem?.farmLocation?.city,
-        state: matchedItem?.farmLocation?.state,
-        zipCode: matchedItem?.farmLocation?.zipCode,
-        // noOfPallets: '',
-        // BoxesPerPallet: '',
-        // TrackerPerPallet: '',
-        // TrackersRequired: '',
+        addressLine1: farm?.addressLine1,
+        addressLine2: farm?.addressLine2,
+        country: farm?.country,
+        city: farm?.city,
+        state: farm?.state,
+        zipCode: farm?.zipCode,
       });
+      // Populate addresses for PickupAddressCard (same as open form)
+      if (farm && (farm.addressLine1 || farm.country || farm.city)) {
+        const defaultAddress = {
+          id: 'invited-pickup-' + (matchedItem?.id || Date.now()),
+          companyName: (matchedItem?.buyerData as any)?.businessName || '',
+          addressLine1: farm.addressLine1 || '',
+          addressLine2: farm.addressLine2 || '',
+          city: farm.city || '',
+          state: farm.state || '',
+          country: farm.country || '',
+          zipCode: farm.zipCode || '',
+          contactName: (matchedItem?.buyerData as any)?.fullName || (matchedItem?.buyerData as any)?.name || '',
+          phone: (matchedItem?.buyerData as any)?.phone || '',
+          email: (matchedItem?.buyerData as any)?.registeredEmail || '',
+        };
+        setAddresses([defaultAddress]);
+        setSelectedAddressId(defaultAddress.id);
+      }
       setShowSpinner(false);
       // }
     } catch (error) {
@@ -735,1105 +804,565 @@ const InvitedRfqSumbitQuote = (props: any) => {
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
-  // api call - get total cost
-  useEffect(() => {
-    setTrackerDetailsError('');
-    if (
-      formData?.noOfPallets &&
-      formData?.BoxesPerPallet &&
-      formData?.TrackerPerPallet &&
-      formData?.TrackersRequired
-    ) {
-      handleGetTotalCost();
-    } else {
-      setFormData((prev: any) => ({
-        ...prev,
-        trackerCost: '',
-      }));
-    }
-  }, [
-    formData?.noOfPallets,
-    formData?.BoxesPerPallet,
-    formData?.TrackerPerPallet,
-    formData?.TrackersRequired,
-  ]);
-
-  // update value of tracker required
-  useEffect(() => {
-    if (formData?.noOfPallets && formData?.TrackerPerPallet) {
-      setFormData((prev: any) => ({
-        ...prev,
-        TrackersRequired:
-          parseInt(formData?.noOfPallets) *
-          parseInt(formData?.TrackerPerPallet),
-      }));
-    } else {
-      setFormData((prev: any) => ({
-        ...prev,
-        TrackersRequired: '',
-      }));
-    }
-  }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
-  console.log('rfqDetails', rfqDetails);
   return (
-    <section className="">
+    <section className="mt-12">
       <div className="container">
         <div className="row">
           <div className="col-12 col-md-12 col-lg-12">
-            <div className="card mt-3  rfq_card">
-              <div className="card_header">
-                <Spinner show={showSpinner || invitedListLoading}>
-                  <div className="profile_header">
-                    <div className="d-flex align-items-center">
-                      <img
-                        src={backButton.src}
-                        alt="close"
-                        className="cursor-pointer"
-                        onClick={() => router.back()}
-                      />
-                      <h5 className="my-3" id="exampleModalLongTitle">
-                        Invited RFQ
-                      </h5>
-                    </div>
-                  </div>
-                  <div className="row mb-3">
-                    <div className="mt-2">
-                      <div className="d-flex justify-content-between align-items-baseline mb-2 mt-4">
-                        <h3 className="">RFQ/Product Details</h3>
-                        {rfqDetails?.isSampleOrder && (
-                          <button
-                            className="bg-light-info border-0 mx-4 order_sample_tag text-black"
-                            disabled
-                          >
-                            Sample Product
-                          </button>
-                        )}
-                      </div>
-                      <div className="row">
-                        <div className="col-12 col-md-6 col-lg-5">
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8"> RFQ ID</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.id ? `${rfqDetails?.id}` : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8"> Submit Quote by</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {' '}
-                                {rfqDetails?.expiryDate
-                                  ? formatDate(rfqDetails?.expiryDate)
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Product Name</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.productName
-                                  ? rfqDetails?.productName
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Category</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.categoryName
-                                  ? rfqDetails?.categoryName
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Sub Category</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-1">
-                                {rfqDetails?.subCategoryName
-                                  ? rfqDetails?.subCategoryName
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">
-                                Integrity Tracker Required
-                              </p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-1">
-                                {rfqDetails?.integrityTracker === false
-                                  ? 'No'
-                                  : rfqDetails?.integrityTracker === true
-                                    ? 'Yes'
-                                    : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          {rfqDetails?.isFutureHarvest && (
-                            <div className="row">
-                              <div className="col-md-6 col-6">
-                                <p className="tit-8">Status Type</p>
-                              </div>
-                              <div className="col-md-6 col-6">
-                                <p className="tit-1">
-                                       {rfqDetails?.futureHarvestStatus ===
-                                        'harvested'
-                                          ? 'Harvested'
-                                          : 'Not Harvested'}
-                                 
-                                </p>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="col-12 col-md-6 col-lg-5">
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Product Type</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-1">
-                                {rfqDetails?.isFutureHarvest
-                                  ? 'Future Listing'
-                                  : 'Current Listing'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">RFQ Raised Date</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {' '}
-                                {rfqDetails?.createdAt
-                                  ? formatDate(rfqDetails?.createdAt)
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Qty for Quote</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.quantity
-                                  ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Estimated Price</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.productUnitPrice
-                                  ? `$${(
-                                    parseFloat(rfqDetails?.productUnitPrice) *
-                                    parseInt(rfqDetails?.quantity)
-                                  ).toFixed(2)}`
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">HS Code</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.HSNCode
-                                  ? rfqDetails?.HSNCode
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">
-                                Expected Ready For Pick Up (Days)
-                              </p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-1">
-                                {rfqDetails?.estimateTime
-                                  ? rfqDetails?.estimateTime
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          {rfqDetails?.isFutureHarvest && (
-                            <div className="row">
-                              <div className="col-md-6 col-6">
-                                <p className="tit-8">Ready Date Range</p>
-                              </div>
-                              <div className="col-md-6 col-6">
-                                <p className="tit-1">
-                                  {
-                                    rfqDetails?.futureHarvestDateRange
-                                      ? `${moment(rfqDetails?.futureHarvestDateRange?.startDate).format("DD/MM/YYYY")} - ${moment(rfqDetails?.futureHarvestDateRange?.endDate).format("DD/MM/YYYY")}`
-                                      : ""
-                                  }
-                                </p>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      {rfqDetails?.sampleDescription ||
-                        rfqDetails?.additionalNotes ? (
-                        <div className="row">
-                          <h5 className="mb-2 mt-4">
-                            {rfqDetails?.isSampleOrder
-                              ? 'Customization Details'
-                              : ''}
-                          </h5>
-                          {rfqDetails?.isSampleOrder ? (
-                            <div className="col-md-12">
-                              <p className="">
-                                {rfqDetails?.isSampleOrder
-                                  ? rfqDetails?.sampleDescription
-                                  : ''}
-                              </p>
-                            </div>
-                          ) : (
-                            <>
-                              <div className="container-fluid mt-5">
-                                <div className="row align-items-center">
-                                  <div className="col-md-12 col-xs-12">
-                                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
-                                      <h5 className="mb-2 mt-4">
-                                        Additional Notes By Buyer
-                                      </h5>
-                                      <button
-                                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                                        onClick={() => setOpen(true)}
-                                        disabled={
-                                          !rfqDetails?.additionalNotes ||
-                                          rfqDetails?.additionalNotes?.length <
-                                          300
-                                        }
-                                      >
-                                        View on Full Screen
-                                      </button>
-                                    </div>
-                                    <div className="note-parse-html">
-                                      {(rfqDetails?.additionalNotes &&
-                                        parse(rfqDetails?.additionalNotes)) ||
-                                        'N/A'}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      ) : (
-                        ''
-                      )}
-                      {/* attached */}
-                      {rfqDetails?.isSampleOrder &&
-                        rfqDetails?.customizationDetails?.length > 0 && (
-                          <div className="mb-3 ">
-                            <label className="" htmlFor="name">
-                              <span className="tit-1">
-                                <b>Attached</b>
-                              </span>
-                            </label>
-                            <div className="d-flex gap-2 overflow-auto">
-                              {rfqDetails?.customizationDetails?.map(
-                                (item: any, index: any) => {
-                                  const fileType = getFileType(item?.url);
-                                  let fileIcon = '';
-
-                                  // Assign appropriate icons based on file type
-                                  if (fileType === 'image') {
-                                    fileIcon = item.url;
-                                  } else if (fileType === 'pdf') {
-                                    fileIcon =
-                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
-                                  } else if (fileType === 'doc') {
-                                    fileIcon =
-                                      'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
-                                  }
-                                  return (
-                                    <>
-                                      <a
-                                        key={index}
-                                        href={item.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                      >
-                                        <img
-                                          src={fileIcon}
-                                          alt={
-                                            fileType === 'image'
-                                              ? 'attached-image'
-                                              : fileType.toUpperCase()
-                                          }
-                                          height={100}
-                                          width={100}
-                                        />
-                                      </a>
-                                    </>
-                                  );
-                                }
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                      <h3 className="mb-2 mt-4">User Details</h3>
-                      <div className="row">
-                        <div className="col-12 col-md-6 col-lg-5">
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Full Name</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.fullName
-                                  ? businessDetails?.fullName
-                                  : businessDetails?.name
-                                    ? businessDetails?.name
-                                    : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Business Name</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.businessName
-                                  ? businessDetails?.businessName
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Joined World TradeX</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {' '}
-                                {businessDetails?.createdAt
-                                  ? moment(businessDetails?.createdAt).format(
-                                    'YYYY'
-                                  )
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-12 col-md-6 col-lg-5">
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Business Contact No.</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.phone
-                                  ? businessDetails?.phone
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Business Type</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.businessType
-                                  ? businessDetails?.businessType
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          {/* <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Avg orders/year</p>
-                            </div>
-
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">25</p>
-                            </div>
-                          </div> */}
-                        </div>
-                      </div>
-
-                      <Formik
-                        initialValues={formData}
-                        enableReinitialize
-                        validationSchema={rfqQuoteFormValidation}
-                        onSubmit={onSubmit}
-                      >
-                        {({
-                          values,
-                          errors,
-                          touched,
-                          handleChange,
-                          handleSubmit,
-                        }) => (
-                          <form onSubmit={handleSubmit}>
-                            <h3 className="mb-2 mt-4">
-                              Enter details for Quote
-                            </h3>
-                            <div className="row">
-                              <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Product Quote Price ($){' '}
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="productQuotePrice"
-                                      className="form-control custom-input"
-                                      name="productQuotePrice"
-                                      value={formData?.productQuotePrice}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          productQuotePrice: e.target.value,
-                                        }));
-                                      }}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.productQuotePrice &&
-                                      touched.productQuotePrice && (
-                                        <p className="text-danger">
-                                          {errors.productQuotePrice}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Overall Estimated Invoice amount ($){' '}
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="estimatedInvoiceAmount"
-                                      className="form-control custom-input"
-                                      name="estimatedInvoiceAmount"
-                                      value={formData?.estimatedInvoiceAmount}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          estimatedInvoiceAmount:
-                                            e.target.value,
-                                        }));
-                                      }}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.estimatedInvoiceAmount &&
-                                      touched.estimatedInvoiceAmount && (
-                                        <p className="text-danger">
-                                          {errors.estimatedInvoiceAmount}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Estimated Preparation Time (Days){' '}
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="estimatedPreparationTime"
-                                      className="form-control custom-input"
-                                      name="estimatedPreparationTime"
-                                      value={formData?.estimatedPreparationTime}
-                                      min={0}
-                                      max={999}
-                                      onChange={(e) => {
-                                        if (e?.target?.value?.length <= 3) {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            estimatedPreparationTime:
-                                              e.target.value,
-                                          }));
-                                        }
-                                      }}
-                                      onKeyDown={(event) => {
-                                        if (
-                                          event.key == '.' ||
-                                          event.key === '-'
-                                        ) {
-                                          event.preventDefault();
-                                        }
-                                      }}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.estimatedPreparationTime &&
-                                      touched.estimatedPreparationTime && (
-                                        <p className="text-danger">
-                                          {errors.estimatedPreparationTime}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Pickup Address */}
-                            <h5 className="mb-2 mt-4">Pickup Address</h5>
-                            <div className="row">
-                              <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                {/* <AddressUpdater
-                                  address1={location.address1}
-                                  address2={location.address2}
-                                  country={location.country}
-                                  state={location.state}
-                                  city={location.city}
-                                  pincode={location.pincode}
-                                /> */}
-                                {/* address component */}
-                                <AddressComponent
-                                  values={values}
-                                  errors={errors}
-                                  touched={touched}
-                                  handleChange={handleChange}
-                                  handleCountryChange={handleCountryChange}
-                                  countriesAndStates={countriesAndStates}
-                                  getCities={getCities}
-                                  setFormData={setFormData}
-                                  states={states}
-                                  cities={cities}
-                                />
-                              </div>
-                            </div>
-                                               <div className="row">
-  <div className="col-12 mt-3">
-    <div className="row mb-2">
-      <div>
-        <h5 className="mt-5">
-          Package dimension/weight
-          <span className="text-danger">*</span>
-          <Tooltip>
-            <RecommendedDimensions />
-          </Tooltip>
-        </h5>
-
-        {packages.map((packageItem, index) => (
-          <div
-            className="row align-items-start mb-3 dimensions_section position-relative"
-            key={index}
-          >
-            {/* Dimension Section */}
-            <div className="col-12 col-md-6 mb-3 mb-md-0">
-              <label htmlFor="dimension" className="py-2">
-                Dimension (L x W x H Per Box)
-              </label>
-              <div className="d-flex flex-wrap flex-md-nowrap">
-                {/* Length */}
-                <div className="d-flex align-items-center input-group me-1 mb-2 mb-md-0 flex-fill">
-                  <label htmlFor="length" className="me-2">Length</label>
-                  <input
-                    type="number"
-                    id="length"
-                    className="form-control rounded-2"
-                    placeholder="Length"
-                    min={1}
-                    step={1}
-                    value={packageItem.dimension.length}
-                    onKeyDown={(event) => {
-                      if (event.key === '.' || event.key === '-') {
-                        event.preventDefault();
-                      }
-                    }}
-                    onChange={(e) =>
-                      handleDimensionChange(index, 'length', e.target.value)
-                    }
-                    onWheel={(e) => e.currentTarget.blur()}
-                  />
-                </div>
-
-                {/* Width */}
-                <div className="d-flex align-items-center input-group me-1 mb-2 mb-md-0 flex-fill">
-                  <label htmlFor="width" className="me-2">Width</label>
-                  <input
-                    type="number"
-                    id="width"
-                    className="form-control rounded-2"
-                    placeholder="Width"
-                    min={1}
-                    step={1}
-                    onKeyDown={(event) => {
-                      if (event.key === '.' || event.key === '-') {
-                        event.preventDefault();
-                      }
-                    }}
-                    onChange={(e) =>
-                      handleDimensionChange(index, 'width', e.target.value)
-                    }
-                    onWheel={(e) => e.currentTarget.blur()}
-                  />
-                </div>
-
-                {/* Height */}
-                <div className="d-flex align-items-center input-group me-1 mb-2 mb-md-0 flex-fill">
-                  <label htmlFor="height" className="me-2">Height</label>
-                  <input
-                    type="number"
-                    id="height"
-                    className="form-control rounded-2"
-                    placeholder="Height"
-                    min={1}
-                    step={1}
-                    onKeyDown={(event) => {
-                      if (event.key === '.' || event.key === '-') {
-                        event.preventDefault();
-                      }
-                    }}
-                    onChange={(e) =>
-                      handleDimensionChange(index, 'height', e.target.value)
-                    }
-                    onWheel={(e) => e.currentTarget.blur()}
-                  />
-                </div>
-
-                {/* Unit */}
-                <div className="flex-fill mb-2 mb-md-0 w-100">
-                  <select
-                    className="form-select dropdown_small_screen"
-                    id="lengthUnit"
-                    onChange={(e) =>
-                      handleDimensionChange(index, 'unit', e.target.value)
-                    }
-                  >
-                    <option value="">Select</option>
-                    <option value="cm">CM</option>
-                    <option value="in">IN</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Weight + No. of Boxes */}
-            <div className="col-12 col-md-5 d-flex flex-wrap">
-              {/* Weight */}
-              <div className="col-12 col-lg-6 mb-3 mb-lg-0 pe-lg-2">
-                <label htmlFor="weight-div" className="py-2">
-                  Weight (Per Box)
-                </label>
-                <div id="weight-div" className="d-flex flex-row">
-                  <input
-                    type="number"
-                    id="weight"
-                    min={1}
-                    className="form-control me-2 w-50"
-                    placeholder=""
-                    value={packageItem.weight.noOfboxes}
-                    onChange={(e) =>
-                      handleWeightChange(index, 'noOfboxes', e.target.value)
-                    }
-                    onKeyDown={(event) => {
-                      if (event.key === '.' || event.key === '-') {
-                        event.preventDefault();
-                      }
-                    }}
-                    onWheel={(e) => e.currentTarget.blur()}
-                  />
-                  <select
-                    className="form-select dropdown_small_screen"
-                    id="weightUnit"
-                    value={packageItem.weight.unit}
-                    onChange={(e) =>
-                      handleWeightChange(index, 'unit', e.target.value)
-                    }
-                  >
-                    <option value="">Select</option>
-                    <option value="kg">KG</option>
-                    <option value="lbs">LBS</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* No. of Boxes */}
-              <div className="col-12 col-lg-6">
-                <label htmlFor="boxes" className="py-2">No. of Boxes</label>
-                <input
-                  type="number"
-                  id="boxes"
-                  className="form-control"
-                  step={1}
-                  min={1}
-                  value={packageItem.numberOfBoxes}
-                  onKeyDown={(event) => {
-                    if (event.key === '.' || event.key === '-') {
-                      event.preventDefault();
-                    }
-                  }}
-                  onChange={(e) =>
-                    handleNumberOfBoxesChange(index, e.target.value)
+            <div className="mt-3 rfq_card">
+              <Spinner show={showSpinner || invitedListLoading}>
+                <PageHeader
+                  title={rfqDetails?.productName || 'Invited RFQ'}
+                  onBack={() => router.back()}
+                  leftBadges={<>{
+                    expiryStatus && (
+                      <Badge variant={expiryStatus.isExpired ? 'expired' : 'active'}>
+                        {expiryStatus.isExpired ? 'Expired' : 'Active'}
+                      </Badge>
+                    )
                   }
-                  onWheel={(e) => e.currentTarget.blur()}
+                    <Badge variant="default">Invited RFQ</Badge>
+                  </>
+                  }
+                  rightBadges={
+                    expiryStatus && !expiryStatus.isExpired && expiryStatus.daysLeft > 0 ? (
+                      <Badge variant="days">
+                        {expiryStatus.daysLeft === 1
+                          ? 'Expiring in 1 More Day'
+                          : `Expiring in ${expiryStatus.daysLeft} More Days`}
+                      </Badge>
+                    ) : expiryStatus?.isExpired ? (
+                      <Badge variant="expired">Expired</Badge>
+                    ) : null
+                  }
                 />
-              </div>
-            </div>
+                <div className="row mb-3">
+                  <div className="mt-2">
+                    {rfqDetails ? (
+                      <RFQDetailsCard
+                        rfqDetails={{
+                          ...rfqDetails,
+                          detailRequirements: rfqDetails?.additionalNotes,
+                        }}
+                        attachments={
+                          rfqDetails?.isSampleOrder
+                            ? (rfqDetails?.customizationDetails || [])
+                            : (rfqDetails as any)?.attachments || []
+                        }
+                        businessDetails={businessDetails}
+                        formatDate={formatDate}
+                        preferredVendorLocation={(rfqDetails as any)?.preferredLocation}
+                        onViewProfile={() => {
+                          const buyerId = matchedItem?.buyerId || (matchedItem as any)?.buyerData?.id;
+                          if (buyerId) setIsProfileModalOpen(true);
+                        }}
+                      />
+                    ) : (
+                      <span className="text-center">No RFQ details available</span>
+                    )}
 
-            {/* Delete icons */}
-            <div className="col-12 d-flex justify-content-end d-md-none mt-2">
-              <img
-                src={trash.src}
-                onClick={() => removePackage(index)}
-                className="cursor-pointer"
-              />
-            </div>
-            {index > 0 && (
-              <div className="col-md-1 mt-4 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                <img
-                  src={trash.src}
-                  alt="del icon"
-                  onClick={() => removePackage(index)}
-                  className="cursor-pointer"
-                />
-              </div>
-            )}
-          </div>
-        ))}
-
-        {/* Add another package */}
-        <div
-          className="col-12 col-md-3 d-flex my-4 tit-11 cursor-pointer package_container"
-          onClick={() => addPackage()}
-        >
-          <i className="bi bi-plus mx-2 add_package_icon"></i>
-          <p className="mb-0 mt-1">Add another package</p>
-        </div>
-
-        {/* {packageError && (
-          <p className="text-danger mb-0">{PACKAGE_DETAILS_REQUIRED}</p>
-        )} */}
-      </div>
-    </div>
-  </div>
-</div>
-
-
-                            {/* Tracker Requirements */}
-                            <div className="d-flex flex-column">
-                                 <div className='d-flex align-items-center gap-1'>
-                                                                <h5 className="mt-1">Tracker Requirement  {rfqDetails?.integrityTracker && (
-                                    <span className="text-danger"> *</span>
-                                  )}</h5> 
-                                                                <Tooltip>
-                                                                    At least one tracker is required for each individual pallet.
-                                                                </Tooltip>
-                                                                {rfqDetails?.integrityTracker === false && <div className='bg-secondary py-1 px-2 rounded text-white'>Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.</div>}
-                                                              </div>
-                            
-
-                              <div className="d-flex flex-column flex-md-row flex-wrap justify-content-between gap-2 mt-1">
-                                {/* No of Pallets */}
-                                <div className="d-flex align-items-center overflow_break_word me-md-1 w-100 w-md-auto">
-                                  <label htmlFor="noOfPallets" className="me-1">
-                                    No of Pallets
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="noOfPallets"
-                                    className="form-control rounded-2 mw_120px flex-grow-1"
-                                    min={1}
-                                    step={1}
-                                    value={formData?.noOfPallets}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key === '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
+                    <Formik
+                      initialValues={formData}
+                      enableReinitialize
+                      validationSchema={rfqQuoteFormValidation}
+                      onSubmit={onSubmit}
+                    >
+                      {({
+                        values,
+                        errors,
+                        touched,
+                        handleChange,
+                        handleSubmit,
+                      }) => (
+                        <form onSubmit={handleSubmit}>
+                          <QuotationFormCard
+                            productQuotePrice={formData?.productQuotePrice}
+                            onProductQuotePriceChange={(value) => {
+                              setFormData((prev: any) => ({
+                                ...prev,
+                                productQuotePrice: value,
+                              }));
+                            }}
+                            estimatedPreparationTime={formData?.estimatedPreparationTime}
+                            onEstimatedPreparationTimeChange={(value) => {
+                              if (value.length <= 3) {
+                                setFormData((prev: any) => ({
+                                  ...prev,
+                                  estimatedPreparationTime: value,
+                                }));
+                              }
+                            }}
+                            totalEstimatedValue={formData?.estimatedInvoiceAmount}
+                            onTotalEstimatedValueChange={(value) => {
+                              setFormData((prev: any) => ({
+                                ...prev,
+                                estimatedInvoiceAmount: value,
+                              }));
+                            }}
+                            productQuotePriceError={errors.productQuotePrice}
+                            productQuotePriceTouched={touched.productQuotePrice}
+                            estimatedPreparationTimeError={errors.estimatedPreparationTime}
+                            estimatedPreparationTimeTouched={touched.estimatedPreparationTime}
+                            totalEstimatedValueError={errors.estimatedInvoiceAmount}
+                            totalEstimatedValueTouched={touched.estimatedInvoiceAmount}
+                            productId={productId}
+                            productList={
+                              productId && rfqDetails?.productName
+                                ? [
+                                  {
+                                    id: productId,
+                                    label: rfqDetails.productName,
+                                    value: productId,
+                                  },
+                                ]
+                                : []
+                            }
+                            onProductSelect={(product) => {
+                              if (product) {
+                                setFormData((prev: any) => ({
+                                  ...prev,
+                                  product: product.id,
+                                }));
+                                setProductId(product.id);
+                              } else {
+                                setProductId('');
+                                setFormData((prev: any) => ({
+                                  ...prev,
+                                  product: '',
+                                }));
+                              }
+                            }}
+                            productError={errors.product}
+                            productTouched={touched.product}
+                            productDetails={productDetailData?.getProductDetailsById?.data}
+                            onRemoveProduct={() => {
+                              setProductId('');
+                              setFormData((prev: any) => ({
+                                ...prev,
+                                product: '',
+                                category: '',
+                                subCategory: '',
+                                hsnCode: '',
+                              }));
+                            }}
+                            hsnCode={
+                              formData?.hsnCode ||
+                              productDetailData?.getProductDetailsById?.data?.attributes?.hsnCode
+                            }
+                            category={rfqDetails?.categoryName}
+                            subCategory={rfqDetails?.subCategoryName}
+                            productSelectComponent={
+                              <div className="row mb-3" key={productId || 'empty'}>
+                                <div className="col-md-12">
+                                  <Select
+                                    name="product"
+                                    placeholder="Select Product"
+                                    options={
+                                      productId && rfqDetails?.productName
+                                        ? [
+                                          {
+                                            id: productId,
+                                            label: rfqDetails.productName,
+                                            value: productId,
+                                          },
+                                        ]
+                                        : []
+                                    }
+                                    isDisabled
+                                    value={
+                                      productId && rfqDetails?.productName
+                                        ? {
+                                          id: productId,
+                                          label: rfqDetails.productName,
+                                          value: productId,
+                                        }
+                                        : null
+                                    }
+                                    onChange={(e: any) => {
+                                      if (e) {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          product: e?.id,
+                                        }));
+                                        setProductId(e?.id);
+                                      } else {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          product: '',
+                                        }));
+                                        setProductId('');
                                       }
                                     }}
-                                    onChange={(e) =>
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        noOfPallets: e.target.value,
-                                      }))
-                                    }
-                                    onWheel={(e) => e.currentTarget.blur()}
+                                    isClearable={false}
                                   />
                                 </div>
+                              </div>
+                            }
+                          />
 
-                                {/* Boxes/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-md-1 w-100 w-md-auto">
-                                  <label
-                                    htmlFor="BoxesPerPallet"
-                                    className="me-1"
-                                  >
-                                    Boxes/Pallet
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="BoxesPerPallet"
-                                    className="form-control rounded-2 mw_120px flex-grow-1"
-                                    min={1}
-                                    step={1}
-                                    value={formData.BoxesPerPallet}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key === '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) =>
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        BoxesPerPallet: e.target.value,
-                                      }))
-                                    }
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-
-                                {/* Tracker/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-md-1 w-100 w-md-auto">
-                                  <label
-                                    htmlFor="TrackerPerPallet"
-                                    className="me-1"
-                                  >
-                                    Tracker/Pallet
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="TrackerPerPallet"
-                                    className="form-control rounded-2 mw_120px flex-grow-1"
-                                    min={1}
-                                    step={1}
-                                    value={formData.TrackerPerPallet}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key === '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) =>
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        TrackerPerPallet: e.target.value,
-                                      }))
-                                    }
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-
-                                {/* Trackers Required */}
-                                <div className="d-flex align-items-center overflow_break_word me-md-1 w-100 w-md-auto">
-                                  <label
-                                    htmlFor="TrackersRequired"
-                                    className="me-1"
-                                  >
-                                    Trackers Required
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="TrackersRequired"
-                                    className="form-control rounded-2 mw_120px flex-grow-1"
-                                    min={1}
-                                    step={1}
-                                    value={formData.TrackersRequired}
-                                    disabled={true}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key === '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) =>
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        TrackersRequired: e.target.value,
-                                      }))
-                                    }
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-
-                                {/* Total Cost */}
-                                <div className="d-flex align-items-center w-100 w-md-auto">
-                                  <div>
-                                    Total Cost $ ={' '}
-                                    {formData?.trackerCost
-                                      ? parseFloat(
-                                        formData?.trackerCost
-                                      ).toFixed(2)
-                                      : '0.00'}
+                          {/* Pickup Address - same as open-rfq-quote-form */}
+                          <PickupAddressCard
+                            addresses={addresses}
+                            selectedAddressId={selectedAddressId ?? undefined}
+                            onAddressSelect={(address) => {
+                              setSelectedAddressId(address.id || null);
+                              setFormData((prev: any) => ({
+                                ...prev,
+                                addressLine1: address.addressLine1,
+                                addressLine2: address.addressLine2 || '',
+                                country: address.country,
+                                city: address.city,
+                                state: address.state,
+                                zipCode: address.zipCode,
+                              }));
+                            }}
+                            onAddNewAddress={() => setShowAddAddressForm(true)}
+                            showAddAddressForm={showAddAddressForm}
+                            addAddressFormContent={
+                              showAddAddressForm ? (
+                                <div style={{ marginBottom: '20px' }}>
+                                  <div className="row">
+                                    <div className="col-12 col-md-6 col-lg-5">
+                                      <AddressComponent
+                                        values={{
+                                          addressLine1: newAddressData.addressLine1,
+                                          addressLine2: newAddressData.addressLine2,
+                                          country: newAddressData.country,
+                                          city: newAddressData.city,
+                                          state: newAddressData.state,
+                                          zipCode: newAddressData.zipCode,
+                                        }}
+                                        errors={{}}
+                                        touched={{}}
+                                        handleChange={(e: any) => {
+                                          setNewAddressData((prev: any) => ({
+                                            ...prev,
+                                            [e.target.name]: e.target.value,
+                                          }));
+                                        }}
+                                        handleCountryChange={handleCountryChange}
+                                        countriesAndStates={countriesAndStates}
+                                        getCities={getCities}
+                                        setFormData={(updater: any) => {
+                                          if (typeof updater === 'function') {
+                                            setNewAddressData((prev: any) => updater(prev));
+                                          } else {
+                                            setNewAddressData((prev: any) => ({ ...prev, ...updater }));
+                                          }
+                                        }}
+                                        states={states}
+                                        cities={cities}
+                                      />
+                                      <div className="d-flex gap-2 mt-5">
+                                        <button
+                                          type="button"
+                                          className="btn btn-primary"
+                                          onClick={() => {
+                                            if (
+                                              newAddressData.addressLine1 &&
+                                              newAddressData.country &&
+                                              newAddressData.city &&
+                                              newAddressData.state &&
+                                              newAddressData.zipCode
+                                            ) {
+                                              const newAddress = {
+                                                id: 'address-' + Date.now(),
+                                                companyName: newAddressData.companyName || '',
+                                                addressLine1: newAddressData.addressLine1,
+                                                addressLine2: newAddressData.addressLine2 || '',
+                                                city: newAddressData.city,
+                                                state: newAddressData.state,
+                                                country: newAddressData.country,
+                                                zipCode: newAddressData.zipCode,
+                                                contactName: newAddressData.contactName || '',
+                                                phone: newAddressData.phone || '',
+                                                email: newAddressData.email || '',
+                                              };
+                                              setAddresses((prev) => [...prev, newAddress]);
+                                              setSelectedAddressId(newAddress.id);
+                                              setFormData((prev: any) => ({
+                                                ...prev,
+                                                addressLine1: newAddress.addressLine1,
+                                                addressLine2: newAddress.addressLine2,
+                                                country: newAddress.country,
+                                                city: newAddress.city,
+                                                state: newAddress.state,
+                                                zipCode: newAddress.zipCode,
+                                              }));
+                                              setNewAddressData({
+                                                addressLine1: '',
+                                                addressLine2: '',
+                                                country: '',
+                                                city: '',
+                                                state: '',
+                                                zipCode: '',
+                                                companyName: '',
+                                                contactName: '',
+                                                phone: '',
+                                                email: '',
+                                              });
+                                              setShowAddAddressForm(false);
+                                            } else {
+                                              toast.error('Please fill all required address fields');
+                                            }
+                                          }}
+                                        >
+                                          Save Address
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="btn btn-secondary"
+                                          onClick={() => {
+                                            setShowAddAddressForm(false);
+                                            setNewAddressData({
+                                              addressLine1: '',
+                                              addressLine2: '',
+                                              country: '',
+                                              city: '',
+                                              state: '',
+                                              zipCode: '',
+                                              companyName: '',
+                                              contactName: '',
+                                              phone: '',
+                                              email: '',
+                                            });
+                                          }}
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
+                              ) : null
+                            }
+                          />
 
-                              {trackerDetailsError && (
-                                <p className="text-danger">
-                                  {trackerDetailsError}
-                                </p>
-                              )}
+                          <PackageDimensionsCard
+                            packages={packages.map((pkg) => ({
+                              dimension: {
+                                ...pkg.dimension,
+                                unit: (pkg.dimension.unit === 'cm' || pkg.dimension.unit === 'in' ? pkg.dimension.unit : '') as 'cm' | 'in' | '',
+                              },
+                              weight: {
+                                ...pkg.weight,
+                                unit: (pkg.weight.unit === 'kg' || pkg.weight.unit === 'lbs' ? pkg.weight.unit : '') as 'kg' | 'lbs' | '',
+                              },
+                              numberOfBoxes: pkg.numberOfBoxes,
+                            }))}
+                            onDimensionChange={handleDimensionChange}
+                            onWeightChange={handleWeightChange}
+                            onNumberOfBoxesChange={handleNumberOfBoxesChange}
+                            onAddPackage={addPackage}
+                            onRemovePackage={removePackage}
+                            packageError={error ? PACKAGE_DETAILS_REQUIRED : undefined}
+                            tooltipContent={
+                              <Tooltip>
+                                <RecommendedDimensions />
+                              </Tooltip>
+                            }
+                            removeIcon={<img src={trash.src} alt="delete" style={{ width: '20px', height: '20px' }} />}
+                          />
+
+                          {/* Tracker Requirements - same as open-rfq-quote-form */}
+                          {rfqDetails?.integrityTracker && (
+                            <TrackerRequirementCard
+                              requiredTrackersOn={requiredTrackersOn}
+                              onRequiredTrackersOnChange={(value) => setRequiredTrackersOn(value)}
+                              totalTrackersRequired={formData.TrackersRequired}
+                              onTotalTrackersRequiredChange={(value) => {
+                                setFormData((prev: any) => ({
+                                  ...prev,
+                                  TrackersRequired: value,
+                                }));
+                              }}
+                              trackerCost={formData?.trackerCost}
+                              integrityTrackerRequired={rfqDetails?.integrityTracker ? true : false}
+                              integrityTrackerMessage="Buyer has set Integrity Tracker as 'No'. If you add trackers, you will be responsible for the charges."
+                              inventoryCount={trackerCurrentStock}
+                              onPurchaseTracker={() => {
+                                window.location.href = '/app/tracker-manager';
+                              }}
+                              trackerDetailsError={trackerDetailsError}
+                              onGetTotalCost={handleGetTotalCost}
+                              tooltipContent={
+                                <Tooltip>
+                                  At least one tracker is required for each individual pallet.
+                                </Tooltip>
+                              }
+                            />
+                          )}
+
+                          {/* Additional Notes and Supporting Documents - same as open-rfq-quote-form */}
+                          <AdditionalNotesCard
+                            notes={formData?.additionalNotes}
+                            onNotesChange={(value) => {
+                              setFormData((prev: any) => ({
+                                ...prev,
+                                additionalNotes: value,
+                              }));
+                            }}
+                            documents={supportingDocs}
+                            onAddDocument={handleAddSupportingDocs}
+                            onRemoveDocument={handleRemoveSupportingDoc}
+                            maxDocuments={5}
+                            notesError={errors.additionalNotes}
+                            notesTouched={touched.additionalNotes}
+                            removeIcon={<img src={trash.src} alt="Remove document" style={{ width: '18px', height: '18px' }} />}
+                          />
+
+                          {/* Footer Section with Further Negotiation and Action Buttons - same as open-rfq-quote-form */}
+                          <div
+                            style={{
+                              borderTop: '1px solid #e5e7eb',
+                              paddingTop: '24px',
+                              marginTop: '24px',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              flexWrap: 'wrap',
+                              gap: '16px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <label
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '8px',
+                                  cursor: 'pointer',
+                                  margin: 0,
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={formData.furtherNegotiationPossible === 'Yes'}
+                                  onChange={(e) => {
+                                    handleFurtherNegotiationChange({
+                                      target: { value: e.target.checked ? 'Yes' : 'No' },
+                                    } as any);
+                                  }}
+                                  style={{
+                                    width: '18px',
+                                    height: '18px',
+                                    cursor: 'pointer',
+                                    accentColor: '#2563eb',
+                                  }}
+                                />
+                                <span style={{ color: '#374151', fontSize: '14px', fontWeight: 500 }}>
+                                  Further Negotiation Possible
+                                  <span className="text-danger">*</span>
+                                </span>
+                              </label>
                             </div>
 
-                            {/* Additional Notes */}
-                            <div className="row">
-                              <h5 className="mb-2 mt-4">
-                                Additional Notes{' '}
-                                <span className="text-danger">*</span>
-                              </h5>
-                              <div className="col-md-12">
-                                <div className="notes_descp">
-                                  <textarea
-                                    className="form-control description"
-                                    name="additionalNotes"
-                                    value={formData?.additionalNotes}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        additionalNotes: e.target.value,
-                                      }));
-                                    }}
-                                  ></textarea>
-                                  {errors.additionalNotes &&
-                                    touched.additionalNotes && (
-                                      <p className="text-danger">
-                                        {errors.additionalNotes}
-                                      </p>
-                                    )}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="row">
-                              <h5 className="mb-2 mt-4">
-                                {' '}
-                                Further Negotiation Possible{' '}
-                                <span className="text-danger">*</span>
-                              </h5>
-                              <div className="col-12">
-                                <div className="col-md-3 mt-3">
-                                  <label>
-                                    <input
-                                      type="radio"
-                                      value="Yes"
-                                      checked={
-                                        formData.furtherNegotiationPossible ===
-                                        'Yes'
-                                      }
-                                      onChange={handleFurtherNegotiationChange}
-                                      className="mx-1"
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                onClick={() => router.back()}
+                                style={{
+                                  background: '#fff',
+                                  border: '1px solid #e5e7eb',
+                                  borderRadius: '8px',
+                                  padding: '10px 24px',
+                                  color: '#374151',
+                                  fontWeight: 500,
+                                  cursor: 'pointer',
+                                  fontSize: '14px',
+                                }}
+                                onMouseEnter={(e) => {
+                                  e.currentTarget.style.background = '#f9fafb';
+                                  e.currentTarget.style.borderColor = '#d1d5db';
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.background = '#fff';
+                                  e.currentTarget.style.borderColor = '#e5e7eb';
+                                }}
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="submit"
+                                disabled={loading}
+                                style={{
+                                  background: loading ? '#9ca3af' : '#183B59',
+                                  border: 'none',
+                                  borderRadius: '8px',
+                                  padding: '10px 24px',
+                                  color: '#fff',
+                                  fontWeight: 500,
+                                  cursor: loading ? 'not-allowed' : 'pointer',
+                                  fontSize: '14px',
+                                }}
+                                onMouseEnter={(e) => {
+                                  if (!loading) {
+                                    e.currentTarget.style.background = '#1d4ed8';
+                                  }
+                                }}
+                                onMouseLeave={(e) => {
+                                  if (!loading) {
+                                    e.currentTarget.style.background = '#183B59';
+                                  }
+                                }}
+                              >
+                                {!loading ? (
+                                  'Submit Quote'
+                                ) : (
+                                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span
+                                      className="spinner-border spinner-border-sm"
+                                      role="status"
+                                      aria-hidden="true"
+                                      style={{ width: '14px', height: '14px', borderWidth: '2px' }}
                                     />
-                                    Yes
-                                  </label>
-                                  <label className="ms-10">
-                                    <input
-                                      type="radio"
-                                      value="No"
-                                      checked={
-                                        formData.furtherNegotiationPossible ===
-                                        'No'
-                                      }
-                                      onChange={handleFurtherNegotiationChange}
-                                      className="mx-1"
-                                    />
-                                    No
-                                  </label>
-                                </div>
-                                {errors.furtherNegotiationPossible &&
-                                  touched.furtherNegotiationPossible && (
-                                    <p className="text-danger">
-                                      {errors.furtherNegotiationPossible}
-                                    </p>
-                                  )}
-                              </div>
+                                    Loading...
+                                  </span>
+                                )}
+                              </button>
                             </div>
+                          </div>
 
-                            <div className="row mt-8 mb-15 submit_quote_btn">
-                              <div className="col-12 col-12 p-0">
-                                <button
-                                  className="btn btn-submit"
-                                  disabled={loading}
-                                  type="submit"
-                                >
-                                  {!loading ? (
-                                    'Submit Quote'
-                                  ) : (
-                                    <>
-                                      <span
-                                        className="spinner-border spinner-border-sm loader-btn"
-                                        role="status"
-                                        aria-hidden="true"
-                                      ></span>
-                                      <span className="sr-only">
-                                        Loading...
-                                      </span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
-                            </div>
-                          </form>
-                        )}
-                      </Formik>
-                    </div>
+                          {errors.furtherNegotiationPossible && touched.furtherNegotiationPossible && (
+                            <p className="text-danger mt-2 mb-0">
+                              {errors.furtherNegotiationPossible}
+                            </p>
+                          )}
+                        </form>
+                      )}
+                    </Formik>
                   </div>
-                  {showBankConfirmation && (
-                    <BankConfirmationModal
-                      onClose={() => setShoBankConfimation(false)}
-                    />
-                  )}
-                  {open && (
-                    <Filters
-                      onClose={() => setOpen(false)}
-                      content={rfqDetails?.additionalNotes}
-                      isParse
-                    />
-                  )}
-                  
-                  {/* Stock Warning Modal */}
-                  <StockWarningModal
-                    show={showStockWarning}
-                    message={stockWarningMessage}
-                    onCancel={handleStockWarningCancel}
-                    onProceed={handleStockWarningProceed}
-                    isLoading={loading}
+                </div>
+                {showBankConfirmation && (
+                  <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+                )}
+                {open && (
+                  <Filters
+                    onClose={() => setOpen(false)}
+                    content={rfqDetails?.additionalNotes}
+                    isParse
                   />
-                </Spinner>
-              </div>
+                )}
+                <StockWarningModal
+                  show={showStockWarning}
+                  message={stockWarningMessage}
+                  onCancel={handleStockWarningCancel}
+                  onProceed={handleStockWarningProceed}
+                  isLoading={loading}
+                />
+              </Spinner>
             </div>
           </div>
         </div>
       </div>
+
+      {(matchedItem?.buyerId || (matchedItem as any)?.buyerData?.id) && (
+        <BuyerProfileModal
+          isOpen={isProfileModalOpen}
+          onClose={() => setIsProfileModalOpen(false)}
+          buyerId={matchedItem?.buyerId || (matchedItem as any)?.buyerData?.id}
+          userType="buyer"
+        />
+      )}
     </section>
   );
 };

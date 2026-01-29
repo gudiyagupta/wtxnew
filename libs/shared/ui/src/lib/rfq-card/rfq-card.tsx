@@ -148,11 +148,11 @@ const formatRfqId = (id: string): string => {
   if (!id) {
     return '';
   }
-  
+
   if (id.toUpperCase().startsWith('RFQ')) {
     return id.toUpperCase();
   }
-  
+
   const numbers = id.replace(/\D/g, '');
   return numbers ? `RFQ${numbers}` : id.toUpperCase();
 };
@@ -179,7 +179,7 @@ export const RfqCard: React.FC<RfqCardProps> = ({
     }
 
     if (onSubmitQuotation) {
-      onSubmitQuotation(rfq.id);
+      onSubmitQuotation(rfq.id, rfq.status.toLowerCase() as 'open' | 'invited');
     } else if (rfq.id) {
       // Default behavior - can be overridden
       window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
@@ -238,9 +238,8 @@ export const RfqCard: React.FC<RfqCardProps> = ({
       <div className={styles.rfqCardFooter}>
         <div className={styles.rfqMeta}>
           <span
-            className={`${styles.badge} ${
-              rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
-            }`}
+            className={`${styles.badge} ${rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
+              }`}
           >
             {label}
           </span>

@@ -131,6 +131,7 @@ const ViewRaisedDetails = () => {
   const sourcing = searchParams.get('sourcing');
   const rfqId = searchParams.get('rfqId');
   const mode = searchParams.get('mode');
+  const type = searchParams.get('type');
 
   const getBuyerID = () => {
     const userID = Cookies.get('userId') || '';
@@ -172,7 +173,7 @@ const ViewRaisedDetails = () => {
       input: {
         rfqId: rfqId || null,
         quoteId: null,
-        rfqType: 'Open',
+        rfqType: type === 'open' ? 'Open' : 'Invited',
       },
     },
     skip: !isDetailMode || sourcing !== 'sellers',
@@ -221,13 +222,13 @@ const ViewRaisedDetails = () => {
         : '',
       expiryDate: rfqData.expiryDate
         ? (() => {
-            try {
-              const date = new Date(rfqData.expiryDate);
-              return isNaN(date.getTime()) ? null : date;
-            } catch {
-              return null;
-            }
-          })()
+          try {
+            const date = new Date(rfqData.expiryDate);
+            return isNaN(date.getTime()) ? null : date;
+          } catch {
+            return null;
+          }
+        })()
         : null,
       integrityTracker: rfqData.integrityTracker ? 'Yes' : 'No',
       attachments: rfqData.attachments?.map((att: any) => ({
@@ -241,13 +242,13 @@ const ViewRaisedDetails = () => {
         : [],
       expectedDeliveryDate: rfqData.expectedDeliveryDate
         ? (() => {
-            try {
-              const date = new Date(rfqData.expectedDeliveryDate);
-              return isNaN(date.getTime()) ? null : date;
-            } catch {
-              return null;
-            }
-          })()
+          try {
+            const date = new Date(rfqData.expectedDeliveryDate);
+            return isNaN(date.getTime()) ? null : date;
+          } catch {
+            return null;
+          }
+        })()
         : null,
     };
 
@@ -285,13 +286,13 @@ const ViewRaisedDetails = () => {
         : '',
       expiryDate: rfqData.expiryDate
         ? (() => {
-            try {
-              const date = new Date(rfqData.expiryDate);
-              return isNaN(date.getTime()) ? null : date;
-            } catch {
-              return null;
-            }
-          })()
+          try {
+            const date = new Date(rfqData.expiryDate);
+            return isNaN(date.getTime()) ? null : date;
+          } catch {
+            return null;
+          }
+        })()
         : null,
       integrityTracker: rfqData.integrityTracker ? 'Yes' : 'No',
       attachments: rfqData.attachments?.map((att: any) => ({
@@ -305,13 +306,13 @@ const ViewRaisedDetails = () => {
         : [],
       expectedDeliveryDate: rfqData.expectedDeliveryDate
         ? (() => {
-            try {
-              const date = new Date(rfqData.expectedDeliveryDate);
-              return isNaN(date.getTime()) ? null : date;
-            } catch {
-              return null;
-            }
-          })()
+          try {
+            const date = new Date(rfqData.expectedDeliveryDate);
+            return isNaN(date.getTime()) ? null : date;
+          } catch {
+            return null;
+          }
+        })()
         : null,
     };
 
@@ -1311,8 +1312,8 @@ const ViewRaisedDetails = () => {
                                   disabled={isLoading || isDetailMode}
                                   error={
                                     errors.attachments &&
-                                    touched.attachments &&
-                                    typeof errors.attachments === 'string'
+                                      touched.attachments &&
+                                      typeof errors.attachments === 'string'
                                       ? errors.attachments
                                       : undefined
                                   }

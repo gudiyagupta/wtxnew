@@ -6,8 +6,9 @@ import { useQuery } from '@apollo/client';
 import styles from './new-rfq.module.css';
 import RFQStatusTracker from './rfq-status-tracker';
 import { GET_CURRENT_ORDER_STATUS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
+import { GET_ADMIN_BANK_DETAIL, GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { BANK_ICON, PAYX_ICON } from 'apps/buyer/assets';
+import parse from 'html-react-parser';
 
 interface PaymentBreakdown {
   itemSubtotal: number;
@@ -53,7 +54,7 @@ interface PaymentSectionProps {
 
 export default function PaymentSection({
   paymentBreakdown,
-  currentOwner='You',
+  currentOwner = 'You',
   onPaymentModeChange,
   selectedPaymentMode = 'bank',
   setDirectOpen,
@@ -112,24 +113,24 @@ export default function PaymentSection({
     // baseAmount is the order amount (may include tracker if integrityTracker is true)
     const baseAmount = parseFloat(String(orderAmount));
     // actualOrder is order amount without tracker
-    const actualOrder = integrityTracker && trackerCost 
+    const actualOrder = integrityTracker && trackerCost
       ? baseAmount - parseFloat(String(trackerCost))
       : baseAmount;
     const trackerFee = integrityTracker && trackerCost ? parseFloat(String(trackerCost)) : 0;
-    
+
     // Calculate platform fees on the base order amount (without tracker)
     const TotalPlatformFee = ((actualOrder * platformFeeItem?.feeValue) / 100);
     const TotalDsrFee = dsrFeeItem ? ((actualOrder * dsrFeeItem?.feeValue) / 100) : 0;
-    
+
     // Determine if it's secondary order (dsr) or RFQ order
     const isSecondary = rfqType === 'secondary';
     const platformCharge = isSecondary ? TotalDsrFee : TotalPlatformFee;
-    
+
     // Calculate totals matching PayxConfirmationModal
     const TotalDsrOrderAmount = (actualOrder + TotalDsrFee).toFixed(2);
     const TotalRfqOrderAmount = (actualOrder + TotalPlatformFee).toFixed(2);
     const totalToPay = isSecondary ? TotalDsrOrderAmount : TotalRfqOrderAmount;
-    
+
     // For display: item subtotal is the actual order amount
     const itemSubtotal = actualOrder;
     const subTotal = parseFloat(totalToPay) + trackerFee;
@@ -158,7 +159,7 @@ export default function PaymentSection({
 
   // Get order status from API or use prop
   const orderStatusFromAPI = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
-  const finalCurrentStatus = orderStatusFromAPI ;
+  const finalCurrentStatus = orderStatusFromAPI;
 
   const handlePaymentModeChange = (mode: 'bank' | 'payx') => {
     setPaymentMode(mode);
@@ -179,6 +180,12 @@ export default function PaymentSection({
   };
 
 
+  const { loading: bankDetailsLoading, data: bankDetailsData, } = useQuery(GET_ADMIN_BANK_DETAIL, {
+    variables: {
+      country: country || null
+    }, skip: selectedPaymentMode === 'bank' ? false : true,
+  });
+  const adminBankDetails = bankDetailsData?.adminBankDetails?.bankList?.[0];
 
   return (
     <div className={styles.paymentSection}>
@@ -188,10 +195,10 @@ export default function PaymentSection({
           <span className={styles.ownerLabel}>Current Owner - {currentOwner}</span>
         </div>
       </div> */}
-      
+
       {/* Status Tracker Component */}
       {!hideStatusTracker && (
-        <RFQStatusTracker 
+        <RFQStatusTracker
           currentStatus={finalCurrentStatus}
           orderId={orderId}
           rfqId={rfqId}
@@ -204,17 +211,17 @@ export default function PaymentSection({
           onStatusUpdate={onStatusUpdate}
         />
       )}
-      
+
       <p className={styles.paymentInstruction}>
         {paymentInstruction}
       </p>
-      
+
       {/* Payment Content - Two Columns */}
       <div className={styles.paymentContent}>
         {/* Left Panel: Price Breakdown */}
         <div className={styles.priceBreakdown}>
           <h3 className={styles.panelTitle}>Price Breakdown</h3>
-          <hr className={styles.panelTitleLine}/>
+          <hr className={styles.panelTitleLine} />
           {platformFeeLoading ? (
             <div style={{ padding: '20px', textAlign: 'center' }}>Loading...</div>
           ) : (
@@ -223,7 +230,7 @@ export default function PaymentSection({
                 <div className={styles.priceItem}>
                   <span className={styles.priceLabel}>item subtotal:</span>
                   <span className={styles.priceLabel}>
-                    { '$'} {integrityTracker && trackerCost 
+                    {'$'} {integrityTracker && trackerCost
                       ? (parseFloat(String(orderAmount || 0)) - parseFloat(String(trackerCost))).toFixed(2)
                       : (orderAmount ? parseFloat(String(orderAmount)).toFixed(2) : finalPaymentBreakdown?.itemSubtotal.toFixed(2) || '0.00')}
                   </span>
@@ -260,19 +267,19 @@ export default function PaymentSection({
               <div className={styles.totalAmount}>
                 <span className={styles.totalLabel}>Total:</span>
                 <span className={styles.totalValue}>
-                  { '$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
+                  {'$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
                 </span>
               </div>
             </>
           )}
         </div>
-        
+
         {/* Right Panel: Payment Mode Selection */}
         <div className={styles.paymentMode}>
           <h3 className={styles.panelTitle}>Select Payment Mode</h3>
-          
+
           <div className={styles.paymentOptions}>
-            <label 
+            <label
               className={`${styles.paymentOption} ${paymentMode === 'bank' ? styles.paymentOptionActive : ''}`}
             >
               <input
@@ -284,11 +291,11 @@ export default function PaymentSection({
                 className={styles.radioInput}
               />
               <img src={BANK_ICON.src} alt="Bank Icon" className={styles.optionIcon} />
-          
+
               <span>Direct Bank Transfer</span>
             </label>
-            
-            <label 
+
+            <label
               className={`${styles.paymentOption} ${paymentMode === 'payx' ? styles.paymentOptionActive : ''}`}
             >
               <input
@@ -299,23 +306,33 @@ export default function PaymentSection({
                 onChange={() => handlePaymentModeChange('payx')}
                 className={styles.radioInput}
               />
-             
+
               <CreditCard size={20} className={styles.optionIcon} />
               <span>PayX</span>
             </label>
           </div>
-              <hr className={styles.panelTitleLine}/>
-              <div className={styles.paymentNote}>
-              Please ensure you mention your RFQ or Invoice Number in the payment reference. Once payment is completed, kindly Upload the transaction id or payment receipt for confirmation.
-              </div>
-                        {/* Payment Button */}
+          {/* Bank Details - Show when Direct Bank Transfer is selected */}
+          {paymentMode === 'bank' && (
+            <>
+              {adminBankDetails?.accountDetails ? (
+                <div className={styles.bankDetailsHtml}>
+                  {parse(adminBankDetails?.accountDetails)}
+                </div>
+              ) : (
+                <>  </>
+              )}   </>
+          )}   <hr className={styles.panelTitleLine} />
+          <div className={styles.paymentNote}>
+            Please ensure you mention your RFQ or Invoice Number in the payment reference. Once payment is completed, kindly Upload the transaction id or payment receipt for confirmation.
+          </div>
+          {/* Payment Button */}
           <div className={styles.paymentButtonContainer}>
-            <button 
+            <button
               className={styles.payButtonPayment}
               onClick={handlePayClick}
               disabled={platformFeeLoading}
             >
-              Pay { '$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
+              Pay {'$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
             </button>
           </div>
         </div>
