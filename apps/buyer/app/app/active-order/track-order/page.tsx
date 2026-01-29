@@ -846,13 +846,22 @@ export default function TrackOrderPage() {
                   />
                   <span className={styles.trackerId}>{tracker.displayId}</span>
                   <span className={styles.trackerTemp}>
-                    {tracker.temperature.toFixed(1)} °C
+                    {tracker?.temperature != null && !Number.isNaN(Number(tracker.temperature))
+                      ? Number(tracker.temperature).toFixed(1)
+                      : '—'}{' '}
+                    °C
                   </span>
                   <span className={styles.trackerHum}>
-                    {tracker.humidity.toFixed(1)}%
+                    {tracker?.humidity != null && !Number.isNaN(Number(tracker.humidity))
+                      ? Number(tracker.humidity).toFixed(1)
+                      : '—'}
+                    %
                   </span>
                   <span className={styles.trackerBattery}>
-                    {tracker.battery}% Battery
+                    {tracker?.battery != null && !Number.isNaN(Number(tracker.battery))
+                      ? Number(tracker.battery).toFixed(0)
+                      : '—'}
+                    % Battery
                   </span>
                 </label>
               )
