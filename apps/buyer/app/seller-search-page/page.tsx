@@ -9,7 +9,7 @@ import { VendorCard, Vendor, Product } from '../../components/seller-search/Vend
 import { Spinner } from '@wtx/shared/ui';
 import { CustomPagination } from '../../components';
 import { SELLERS_BY_PRODUCT } from '../../graphql/queries';
-import { BECOME_SELLER, WTX_LOGO } from '../../assets';
+import { BECOME_SELLER, WTX_LOGO_2 } from '../../assets';
 import { useDebounce } from '../../hooks/useDebounce';
 import { slugify } from '../../utils/functions';
 import styles from './page.module.css';
@@ -42,7 +42,7 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor 
   if (seller.step3Data?.companyLogo?.url) {
     logoImage = seller.step3Data.companyLogo.url;
   } else {
-    logoImage = WTX_LOGO.src;
+    logoImage = WTX_LOGO_2.src;
   }
 
   // Get seller images: from seller.image or seller.images array

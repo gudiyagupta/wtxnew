@@ -242,23 +242,35 @@ export default function Id(props: Props) {
   const showLessReviews = reviews.length > 2 && showAllReviews;
   const rawSellerAddress =
     product?.seller?.address ||
-    product?.seller?.step1Data?.addresses?.[0] ||
+    product?.seller?.step1Data?.addresses ||
     product?.seller?.step1Data?.address;
-  const normalizedSellerAddress = (() => {
-    if (!rawSellerAddress) return null;
-    if (Array.isArray(rawSellerAddress)) return rawSellerAddress[0] || null;
+  const sellerAddressText = (() => {
+    if (!rawSellerAddress) return 'N/A';
+    if (Array.isArray(rawSellerAddress)) {
+      const formatted = rawSellerAddress
+        .map((addr: any) => {
+          if (typeof addr === 'string') {
+            try {
+              return formattedAddress(JSON.parse(addr));
+            } catch {
+              return addr;
+            }
+          }
+          return formattedAddress(addr);
+        })
+        .filter(Boolean)
+        .join(' · ');
+      return formatted || 'N/A';
+    }
     if (typeof rawSellerAddress === 'string') {
       try {
-        return JSON.parse(rawSellerAddress);
+        return formattedAddress(JSON.parse(rawSellerAddress));
       } catch {
-        return null;
+        return rawSellerAddress;
       }
     }
-    return rawSellerAddress;
+    return formattedAddress(rawSellerAddress);
   })();
-  const sellerAddressText = normalizedSellerAddress
-    ? formattedAddress(normalizedSellerAddress)
-    : 'N/A';
 
   useEffect(() => {
     const baseTitle = 'World TradeX';
@@ -534,27 +546,54 @@ export default function Id(props: Props) {
               )}
             </div>
             <div className="text-dark mb-1">{product?.farm?.farmName || 'N/A'}</div>
-            <div className="text-secondary small">
-              {`${product?.farm?.location?.addressLine1}, ${product?.farm?.location?.city}, ${product?.farm?.location?.state}, ${product?.farm?.location?.country} — ${product?.farm?.location?.zipCode}`}
-            </div>
-            <div className="text-secondary small">
-              {product?.seller?.step2Data?.businessPhoneNumber}, {product?.seller?.step2Data?.businessEmailId}
-            </div>
+            {(product?.farm?.location?.addressLine1 ||
+              product?.farm?.location?.city ||
+              product?.farm?.location?.state ||
+              product?.farm?.location?.country ||
+              product?.farm?.location?.zipCode) && (
+              <div className="text-secondary small">
+                {[
+                  product?.farm?.location?.addressLine1,
+                  product?.farm?.location?.city,
+                  product?.farm?.location?.state,
+                  product?.farm?.location?.country,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+                {product?.farm?.location?.zipCode &&
+                  ` — ${product.farm.location.zipCode}`}
+              </div>
+            )}
+            {(product?.seller?.step2Data?.businessPhoneNumber ||
+              product?.seller?.step2Data?.businessEmailId) && (
+              <div className="text-secondary small">
+                {[product?.seller?.step2Data?.businessPhoneNumber, product?.seller?.step2Data?.businessEmailId]
+                  .filter(Boolean)
+                  .join(', ')}
+              </div>
+            )}
           </div>
           <hr className="my-3" />
           {/* Seller Detail */}
           <div className="d-flex justify-content-between align-items-start mb-4">
             <div>
               <h6 className="fw-bold mb-1">Seller Detail</h6>
-              <div className="text-dark mb-1">
-                {product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName || 'N/A'}
-              </div>
-              <div className="text-secondary small">
-                {sellerAddressText}
-              </div>
-              <div className="text-secondary small">
-                {product?.seller?.step2Data?.businessPhoneNumber}, {product?.seller?.step2Data?.businessEmailId}
-              </div>
+              {(product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName) && (
+                <div className="text-dark mb-1">
+                  {product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName}
+                </div>
+              )}
+              {sellerAddressText && sellerAddressText !== 'N/A' && (
+                <div className="text-secondary small">{sellerAddressText}</div>
+              )}
+              {(product?.seller?.step2Data?.businessPhoneNumber ||
+                product?.seller?.step2Data?.businessEmailId) && (
+                <div className="text-secondary small">
+                  {[product?.seller?.step2Data?.businessPhoneNumber, product?.seller?.step2Data?.businessEmailId]
+                    .filter(Boolean)
+                    .join(', ')}
+                </div>
+              )}
               {product?.seller?.step2Data?.website && (
                 <div className="text-secondary small">{product?.seller?.step2Data?.website}</div>
               )}

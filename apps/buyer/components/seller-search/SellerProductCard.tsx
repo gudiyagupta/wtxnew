@@ -49,7 +49,7 @@ export const SellerProductCard: React.FC<SellerProductCardProps> = ({
       </div>
       <div className={styles.body}>
         <h3 className={styles.title}>{title}</h3>
-        <p className={styles.category}>{category}</p>
+        {/* <p className={styles.category}>{category}</p> */}
         <div className={styles.priceRow}>
           <span className={styles.currentPrice}>{currentPrice}</span>
         {originalPrice && (() => {

@@ -6,7 +6,7 @@ import { SellerProductCard } from './SellerProductCard';
 import { VendorActionButtons } from './VendorActionButtons';
 import { CustomerReviewsModal } from './CustomerReviewsModal';
 import NO_IMAGE from '../../../../libs/shared/ui/src/assets/noimage.jpg';
-import { WTX_LOGO } from '../../assets';
+import { WTX_LOGO_2 } from '../../assets';
 import styles from './VendorCard.module.css';
 
 export interface Product {
@@ -57,7 +57,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
   // Collect seller images: from sellerImages array, or fallback to WTX_LOGO
   const sellerImagesArray = vendor.sellerImages && vendor.sellerImages.length > 0
     ? vendor.sellerImages
-    : [typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src];
+    : [typeof WTX_LOGO_2 === 'string' ? WTX_LOGO_2 : WTX_LOGO_2.src];
   
   const featuredImages = sellerImagesArray.filter((img, index, self) => self.indexOf(img) === index); // Remove duplicates
 
@@ -86,11 +86,11 @@ export const VendorCard: React.FC<VendorCardProps> = ({
             style={{ cursor: onViewStorefront ? 'pointer' : 'default' }}
           >
             <img
-              src={vendor.logoImage || (typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src)}
+              src={vendor.logoImage || (typeof WTX_LOGO_2 === 'string' ? WTX_LOGO_2 : WTX_LOGO_2.src)}
               alt={vendor.name}
               className={styles.logoImage}
               onError={(e) => {
-                (e.target as HTMLImageElement).src = typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src;
+                (e.target as HTMLImageElement).src = typeof WTX_LOGO_2 === 'string' ? WTX_LOGO_2 : WTX_LOGO_2.src;
               }}
             />
           </div>
@@ -143,7 +143,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
               alt="Featured product"
               className={styles.featuredImage}
               onError={(e) => {
-                (e.target as HTMLImageElement).src = typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src;
+                (e.target as HTMLImageElement).src = typeof WTX_LOGO_2 === 'string' ? WTX_LOGO_2 : WTX_LOGO_2.src;
               }}
             />
             {featuredImages.length > 0 && (
