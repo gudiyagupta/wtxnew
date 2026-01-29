@@ -11,7 +11,7 @@ import {
   QuoteCardData,
 } from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
 import { CenteredLoader } from 'apps/buyer/components';
-import { GET_RFQ_QUOTE_DETAIL,GET_TRANSX_RFQ_DETAIL, GET_PPDRFQ_DETAILS, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GET_RFQ_QUOTE_DETAIL, GET_TRANSX_RFQ_DETAIL, GET_PPDRFQ_DETAILS, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import PaymentSection from 'apps/buyer/components/rfq-components/payment-section';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
@@ -91,7 +91,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
   const sellerName = sourcing === 'TransxRFQ'
     ? quote?.transxName || rfq?.transxName || 'N/A'
     : quote?.sellerName || quote?.ppdName || rfq?.sellerName || rfq?.ppdName || 'N/A';
-  
+
   // Get product name - for TransxRFQ, it might be at rfq level
   const productName = sourcing === 'TransxRFQ'
     ? quote?.productName || rfq?.productName || 'N/A'
@@ -102,7 +102,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     productId: quote?.productId || rfq?.productId || '',
     productName: productName,
     productImage: quote?.productImage || rfq?.productImage || '',
-    tooltipText :getMatchBreakdownTooltip(quote),
+    tooltipText: getMatchBreakdownTooltip(quote),
     sellerName: sellerName,
     sellerImage: quote?.sellerImage?.image || quote?.ppdImage?.image || quote?.transxImage?.image || '',
     isVerified: false, // Not available in current query
@@ -111,21 +111,22 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     farmName: quote?.farmName || rfq?.farmName || '',
     isSelectedForPayment: (quote?.isSelectedForPayment || rfq?.isSelectedForPayment || false),
     aiMatch: aiMatch,
-    estimatedDays: Array.isArray(quote?.estimateTime) 
-      ? Number(quote.estimateTime[0]) || 0
-      : quote?.estimateTime 
-      ? Number(quote.estimateTime) 
-      : quote?.estimatedTime 
-      ? Number(quote.estimatedTime) 
-      : 0,
+    estimatedDays: Array.isArray(quote?.estimateTime)
+      ? quote?.estimateTime?.[0] ? Number(quote?.estimateTime?.[0]) :
+        quote?.estimatedTime
+      : quote?.estimatedTime
+        ? Number(quote.estimateTime)
+        : quote?.estimatedTime
+          ? Number(quote.estimatedTime)
+          : 0,
     productQuotePrice:
       quote?.productQuotePrice !== undefined && quote?.productQuotePrice !== null
         ? Number(quote.productQuotePrice)
         : 0,
     // For Transx we treat overallPrice as the transport quote; seller keeps productQuotePrice
-    transportQuotePrice:quote?.transportQuote !== undefined && quote?.transportQuote !== null
-        ? quote.transportQuote
-        : 'N/A',
+    transportQuotePrice: quote?.transportQuote !== undefined && quote?.transportQuote !== null
+      ? quote.transportQuote
+      : 'N/A',
     overallInvoiceAmount: quote?.overallPrice ? Number(quote.overallPrice) : 0,
     currency: '$',
     hsCode: quote?.HSNCode || rfq?.HSNCode || 'N/A',
@@ -141,7 +142,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
       sourcing === 'TransxRFQ'
         ? quote?.transportType || quote?.transportedBy || rfq?.transportedBy || ''
         : quote?.transportType || quote?.transportedBy || rfq?.transportedBy || '',
-      
+
   };
 };
 
@@ -155,7 +156,7 @@ export default function QuoteDetailPage({
   const pathName = usePathname();
   const searchParams = useSearchParams();
   const sourcing = searchParams?.get('sourcing') || '';
-
+  const type = searchParams?.get('type') || '';
   // State variables from source file
   const [open, setOpen] = useState(false);
   const [DirectOpen, setDirectOpen] = useState(false);
@@ -185,11 +186,10 @@ export default function QuoteDetailPage({
   const [profileUserType, setProfileUserType] = useState<string>('seller');
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [profileImageOverride, setProfileImageOverride] = useState<string>('');
-  const [profileAddressOverride, setProfileAddressOverride] = useState<string>('');
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
-  const rfqType = 'Open'; // Based on the page context
+  const rfqType = type === 'invited' ? 'Invited' : 'Open'; // Based on the page context
 
   // Mutations
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
@@ -203,7 +203,7 @@ export default function QuoteDetailPage({
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
 
   let toastId: any;
- 
+
   // Socket hook
   useSocketHook(pathName);
 
@@ -235,8 +235,8 @@ export default function QuoteDetailPage({
     skip: sourcing !== 'SellerRFQ',
     fetchPolicy: 'network-only',
   });
-  
-  const { data: transxData,refetch: refetchTransxRFQDetails } = useQuery(GET_TRANSX_RFQ_DETAIL, {
+
+  const { data: transxData, refetch: refetchTransxRFQDetails } = useQuery(GET_TRANSX_RFQ_DETAIL, {
     variables: {
       input: {
         quoteId: quoteId || null,
@@ -257,15 +257,15 @@ export default function QuoteDetailPage({
     skip: sourcing !== 'PpdrRFQ',
     fetchPolicy: 'network-only',
   });
- 
 
-  const rfqData = sourcing === 'SellerRFQ' 
-    ? data?.getRFQDetails?.data 
-    : sourcing === 'TransxRFQ' 
-    ? transxData?.getTransxRFQDetails?.data 
-    : sourcing === 'PpdrRFQ'
-    ? ppdrData?.getPPDRFQDetails?.data
-    : data?.getRFQDetails?.data;
+
+  const rfqData = sourcing === 'SellerRFQ'
+    ? data?.getRFQDetails?.data
+    : sourcing === 'TransxRFQ'
+      ? transxData?.getTransxRFQDetails?.data
+      : sourcing === 'PpdrRFQ'
+        ? ppdrData?.getPPDRFQDetails?.data
+        : data?.getRFQDetails?.data;
   const quoteData = rfqData?.quote;
   const Rfq_Quote_Detail = rfqData;
   const QuoteDetail = quoteData;
@@ -275,19 +275,18 @@ export default function QuoteDetailPage({
       sourcing === 'TransxRFQ'
         ? quoteData?.transxId
         : sourcing === 'PpdrRFQ'
-        ? quoteData?.ppdId
-        : quoteData?.sellerId;
+          ? quoteData?.ppdId
+          : quoteData?.sellerId;
 
     const userType =
       sourcing === 'TransxRFQ'
         ? 'transx'
         : sourcing === 'PpdrRFQ'
-        ? 'ppd'
-        : 'seller';
+          ? 'ppd'
+          : 'seller';
 
     if (!userId) {
       setProfileImageOverride('');
-      setProfileAddressOverride('');
       return;
     }
 
@@ -325,19 +324,12 @@ export default function QuoteDetailPage({
           response?.items?.image ||
           response?.image ||
           '';
-        const address =
-          formatAddress(userData?.address) ||
-          formatAddress(userData?.step1Data) ||
-          formatAddress(userData?.step1Data?.addresses?.[0]);
-
         if (isMounted) {
           setProfileImageOverride(image || '');
-          setProfileAddressOverride(address || '');
         }
       } catch (err) {
         if (isMounted) {
           setProfileImageOverride('');
-          setProfileAddressOverride('');
         }
       }
     };
@@ -354,27 +346,27 @@ export default function QuoteDetailPage({
     sourcing === 'TransxRFQ'
       ? QuoteDetail?.transxId
       : QuoteDetail?.sellerId
-      ? QuoteDetail?.sellerId
-      : QuoteDetail?.ppdId,
+        ? QuoteDetail?.sellerId
+        : QuoteDetail?.ppdId,
     sourcing === 'TransxRFQ'
       ? QuoteDetail?.transxName
       : QuoteDetail?.sellerId
-      ? QuoteDetail?.sellerName
-      : QuoteDetail?.ppdName,
+        ? QuoteDetail?.sellerName
+        : QuoteDetail?.ppdName,
     sourcing === 'TransxRFQ'
       ? 'TRANSX'
       : QuoteDetail?.sellerId
-      ? 'SELLER'
-      : 'PPD',
+        ? 'SELLER'
+        : 'PPD',
     'RFQ',
     "BUYER",
     getUserId(),
     sendamount,
     QuoteDetail?.trackerData?.trackerCost
       ? (
-          parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-          parseFloat(QuoteDetail?.overallPrice || '0')
-        ).toFixed(2)
+        parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+        parseFloat(QuoteDetail?.overallPrice || '0')
+      ).toFixed(2)
       : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2),
     platformfeeamount,
   );
@@ -383,11 +375,11 @@ export default function QuoteDetailPage({
       // Calculate amount based on tracker cost
       const amount = QuoteDetail?.trackerData?.trackerCost
         ? (
-            parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-            parseFloat(QuoteDetail?.overallPrice || '0')
-          ).toFixed(2)
+          parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+          parseFloat(QuoteDetail?.overallPrice || '0')
+        ).toFixed(2)
         : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2);
-      
+
       // Initialize socket listeners
       const cleanup = PayxSocketListeners(
         socket,
@@ -416,32 +408,31 @@ export default function QuoteDetailPage({
     // if (!QuoteDetail) return;
 
     toastId = toast.loading('Payment Initiated');
-    
-      if(sourcing !== 'TransxRFQ'){
-        setIsComponentVisible(true);
+
+    if (sourcing !== 'TransxRFQ') {
+      setIsComponentVisible(true);
     }
     setTranferLoader(true);
     const UserId = getUserId();
-    
     // Determine recipient info based on sourcing type
     const receipientId = sourcing === 'TransxRFQ'
       ? QuoteDetail?.transxId
       : QuoteDetail?.sellerId
-      ? QuoteDetail?.sellerId
-      : QuoteDetail?.ppdId;
-    
+        ? QuoteDetail?.sellerId
+        : QuoteDetail?.ppdId;
+
     const receipientName = sourcing === 'TransxRFQ'
       ? QuoteDetail?.transxName
       : QuoteDetail?.sellerId
-      ? QuoteDetail?.sellerName
-      : QuoteDetail?.ppdName;
-    
+        ? QuoteDetail?.sellerName
+        : QuoteDetail?.ppdName;
+
     const receipientType = sourcing === 'TransxRFQ'
       ? 'TRANSX'
       : QuoteDetail?.sellerId
-      ? 'SELLER'
-      : 'PPD';
-    
+        ? 'SELLER'
+        : 'PPD';
+
     try {
       const { data } = await createPayment({
         variables: {
@@ -450,9 +441,9 @@ export default function QuoteDetailPage({
             accountId: UserId,
             amount: QuoteDetail?.trackerData?.trackerCost
               ? (
-                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                  parseFloat(QuoteDetail?.overallPrice || '0')
-                ).toFixed(2)
+                parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                parseFloat(QuoteDetail?.overallPrice || '0')
+              ).toFixed(2)
               : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2),
             quoteId: quoteId,
             receipientEmail: 'vani@yopmail.com',
@@ -484,24 +475,23 @@ export default function QuoteDetailPage({
       setIsComponentVisible(false);
     }
   };
-  console.log("payxResponse",payxResponse)
 
   // Accept RFQ Handler
   const acceptRFQHandler = async (paymentId: any) => {
     if (!quoteId) return;
 
     setLoading(true);
-    
+
     try {
       let data: any;
-      
+
       if (sourcing === 'SellerRFQ') {
         const response = await acceptRFQ({
           variables: {
             input: {
               paymentId,
               quoteId: quoteId,
-              rfqType: 'Open',
+              rfqType: type === 'invited' ? 'Invited' : 'Open',
               rfqId: rfqId,
             },
           },
@@ -531,7 +521,7 @@ export default function QuoteDetailPage({
         setLoading(false);
         return;
       }
-    
+
       // Remove Google Translate if present
       // @ts-ignore
       if (window.google && window.google.translate) {
@@ -542,17 +532,17 @@ export default function QuoteDetailPage({
       if (element) element.remove();
 
       // Determine success status and message based on sourcing type
-      const isSuccess = sourcing === 'SellerRFQ' 
-        ? data?.acceptRFQ?.success 
+      const isSuccess = sourcing === 'SellerRFQ'
+        ? data?.acceptRFQ?.success
         : sourcing === 'TransxRFQ'
-        ? data?.acceptTransxRFQ?.success
-        : data?.acceptRFQPPD?.success;
-      
+          ? data?.acceptTransxRFQ?.success
+          : data?.acceptRFQPPD?.success;
+
       const message = sourcing === 'SellerRFQ'
         ? data?.acceptRFQ?.message
         : sourcing === 'TransxRFQ'
-        ? data?.acceptTransxRFQ?.message
-        : data?.acceptRFQPPD?.message;
+          ? data?.acceptTransxRFQ?.message
+          : data?.acceptRFQPPD?.message;
 
       // Track event
       trackMixpanelEvent(BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED, {
@@ -566,18 +556,18 @@ export default function QuoteDetailPage({
         const poId = sourcing === 'SellerRFQ'
           ? data?.acceptRFQ?.data?.sellerPoId
           : sourcing === 'TransxRFQ'
-          ? data?.acceptTransxRFQ?.data?.sellerPoId
-          : data?.acceptRFQPPD?.id;
-        if(sourcing !== 'TransxRFQ'){
-        setPoIdData(poId || '');
-        setShowRedirectButton(true);
-        setIsComponentVisible(true);
+            ? data?.acceptTransxRFQ?.data?.sellerPoId
+            : data?.acceptRFQPPD?.id;
+        if (sourcing !== 'TransxRFQ') {
+          setPoIdData(poId || '');
+          setShowRedirectButton(true);
+          setIsComponentVisible(true);
 
-        // Animation handling
-        setCardMove(false);
-        setApiSuccess(true);
+          // Animation handling
+          setCardMove(false);
+          setApiSuccess(true);
         }
-        else{
+        else {
           window.location.href = '/app/active-order';
         }
 
@@ -606,6 +596,107 @@ export default function QuoteDetailPage({
     if (typeof window === 'undefined') return;
     setShowMoreMenu(false);
     window.print();
+  }
+  // Download HTML function
+  const downloadHTML = () => {
+    try {
+      // Get the main container element
+      const container = document.querySelector(`.${styles.container}`);
+      if (!container) {
+        toast.error('Content not found');
+        return;
+      }
+
+      // Clone the container to avoid modifying the original
+      const clonedContainer = container.cloneNode(true) as HTMLElement;
+
+      // Get all stylesheets and inline styles
+      const allStyles: string[] = [];
+
+      // Get styles from all stylesheets
+      const styleSheets = Array.from(document.styleSheets);
+      styleSheets.forEach((sheet) => {
+        try {
+          const rules = Array.from(sheet.cssRules || sheet.rules || []);
+          rules.forEach((rule) => {
+            if (rule instanceof CSSStyleRule) {
+              allStyles.push(rule.cssText);
+            } else if (rule instanceof CSSMediaRule) {
+              allStyles.push(rule.cssText);
+            } else if (rule instanceof CSSKeyframesRule) {
+              allStyles.push(rule.cssText);
+            }
+          });
+        } catch (e) {
+          // Cross-origin stylesheets may throw errors, skip them
+        }
+      });
+
+      // Get inline styles from style tags
+      const styleTags = Array.from(document.querySelectorAll('style'));
+      styleTags.forEach((styleTag) => {
+        if (styleTag.textContent) {
+          allStyles.push(styleTag.textContent);
+        }
+      });
+
+      // Create a complete HTML document
+      const htmlContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RFQ Quote Details - ${rfqData?.productName || 'Quote'}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        ${allStyles.join('\n')}
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            @page {
+                margin: 1cm;
+            }
+        }
+    </style>
+</head>
+<body>
+    ${clonedContainer.innerHTML}
+</body>
+</html>
+      `.trim();
+
+      // Create a blob and download
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const fileName = `RFQ-Quote-${quoteId || 'details'}-${new Date().toISOString().split('T')[0]}.html`;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast.success('HTML file downloaded successfully');
+    } catch (error: any) {
+      console.error('Error downloading HTML:', error);
+      toast.error('Failed to download HTML file');
+    }
   };
   // Mark as Read
   const MarkQuoteRead = async () => {
@@ -645,12 +736,12 @@ export default function QuoteDetailPage({
       if (data?.unSelectQuoteForPayment?.success) {
         toast.success('Quote marked as unselected for payment');
         // Refetch the API
-        sourcing === 'TransxRFQ' 
-          ? await refetchTransxRFQDetails() 
+        sourcing === 'TransxRFQ'
+          ? await refetchTransxRFQDetails()
           : sourcing === 'PpdrRFQ'
-          ? await refetchPPDRFQDetails()
-          : await refetchRFQDetails();
-       
+            ? await refetchPPDRFQDetails()
+            : await refetchRFQDetails();
+
       } else {
         toast.error(data?.unSelectQuoteForPayment?.message || 'Failed to unselect quote for payment');
       }
@@ -696,15 +787,15 @@ export default function QuoteDetailPage({
     const baseAmount = QuoteDetail?.trackerData?.trackerCost && Rfq_Quote_Detail?.integrityTracker
       ? parseFloat(QuoteDetail?.trackerData?.trackerCost) + parseFloat(QuoteDetail?.overallPrice || '0')
       : parseFloat(QuoteDetail?.overallPrice || '0');
-    
+
     const actualOrder = Rfq_Quote_Detail?.integrityTracker && QuoteDetail?.trackerData?.trackerCost
       ? baseAmount - parseFloat(QuoteDetail?.trackerData?.trackerCost)
       : baseAmount;
-    
+
     const trackerFee = Rfq_Quote_Detail?.integrityTracker && QuoteDetail?.trackerData?.trackerCost
       ? parseFloat(QuoteDetail?.trackerData?.trackerCost)
       : 0;
-    
+
     const TotalPlatformFee = ((actualOrder * platformFeeItem?.feeValue) / 100);
     const totalToPay = actualOrder + TotalPlatformFee;
     const total = totalToPay + trackerFee;
@@ -723,10 +814,10 @@ export default function QuoteDetailPage({
     rfqData?.transxVerified
   );
   const profileImage =
-      profileImageOverride ||
-      quoteData?.sellerImage?.image ||
-      quoteData?.sellerImage ||
-      quoteData?.ppdImage?.image ||
+    profileImageOverride ||
+    quoteData?.sellerImage?.image ||
+    quoteData?.sellerImage ||
+    quoteData?.ppdImage?.image ||
     quoteData?.ppdImage ||
     quoteData?.transxImage?.image ||
     quoteData?.transxImage ||
@@ -738,14 +829,15 @@ export default function QuoteDetailPage({
     const cardData = mapToQuoteCardData(rfqData, quoteData, sourcing);
     return {
       ...cardData,
-      isSelectedForPayment: 
-        (quoteData?.isSelectedForPayment||rfqData?.isSelectedForPayment || false),
+      isSelectedForPayment:
+        (quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment || false),
     };
   }, [rfqData, quoteData, sourcing]);
 
+
   if (dataLoader) {
     return (
-    <div className={styles.container} translate="no">
+      <div className={styles.container} translate="no">
         <CenteredLoader />
       </div>
     );
@@ -757,10 +849,10 @@ export default function QuoteDetailPage({
         <div className={styles.inner}>
           <div className='d-flex justify-content-between align-items-center'>
 
-          <TopHeader title={rfqData?.productName ||rfqData?.title } backoption={true} />
-          <div>
-          
-              </div>
+            <TopHeader title={rfqData?.productName || rfqData?.title} backoption={true} />
+            <div>
+
+            </div>
 
           </div>
 
@@ -800,29 +892,29 @@ export default function QuoteDetailPage({
                     }
                     setShowAcceptConfirmation(false);
                     setLoading(true);
-                    
+
                     try {
                       // Call select payment mutation
                       const { data: selectData } = await selectPayment({
                         variables: {
                           input: {
                             quoteId: quoteId,
-                         
+
                           },
                         },
                       });
 
                       if (selectData?.selectQuoteForPayment?.success) {
-                        toast.success(selectData?.selectQuoteForPayment?.message );
+                        toast.success(selectData?.selectQuoteForPayment?.message);
                         // Refetch the API
-                        sourcing === 'TransxRFQ' 
-          ? await refetchTransxRFQDetails() 
-          : sourcing === 'PpdrRFQ'
-          ? await refetchPPDRFQDetails()
-          : await refetchRFQDetails();
-                     
-                        
-                      
+                        sourcing === 'TransxRFQ'
+                          ? await refetchTransxRFQDetails()
+                          : sourcing === 'PpdrRFQ'
+                            ? await refetchPPDRFQDetails()
+                            : await refetchRFQDetails();
+
+
+
                       } else {
                         toast.error(selectData?.selectQuoteForPayment?.message || 'Failed to select quote for payment');
                       }
@@ -851,18 +943,18 @@ export default function QuoteDetailPage({
               </button>
               <button className={styles.statusButton}>Open RFQ</button>
               <button className={styles.statusButton}>For {sourcing === 'TransxRFQ' ? 'GOX' : sourcing === 'PpdrRFQ' ? 'PPD' : 'SELLER'}</button>
-             
-             
-            
-            </div>
-            
 
-            
-            
-           
+
+
+            </div>
+
+
+
+
+
             <div className={styles.actionButtons}>
-            {quoteData?.furtherNegotiationPossible &&
-                !( quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && (
+              {quoteData?.furtherNegotiationPossible &&
+                !(quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && (
                   <button
                     className={styles.statusButton}
                     onClick={() => {
@@ -880,47 +972,51 @@ export default function QuoteDetailPage({
                     Change Request
                   </button>
                 )}
-                <button 
-                  className={styles.statusButton} 
-                  aria-label="Print"
-                  onClick={handlePrint}
-                >
-                  <img src={printIcon.src} alt="Print" width={21} height={21} />
-                </button>
-          
-              {!(rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment )&& (
-                <button
-                  className={`${styles.actionButton} ${styles.acceptButton}`}
-                  onClick={() => {
-                    setShowAcceptConfirmation(true);
-                    trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEACCEPT, {
-                      quoteId: quoteId,
-                      rfqType: 'open',
-                    });
-                  }}
-                  disabled={transferLoader}
-                >
-                  Accept
-                </button>
-              )}
+              <button
+                className={styles.statusButton}
+                aria-label="Print"
+                onClick={handlePrint}
+              >
+                <img src={printIcon.src} alt="Print" width={21} height={21} />
+              </button>
 
-              {!( quoteData?.isSelectedForPayment|| rfqData?.isSelectedForPayment) && (
-                <button
-                  className={`${styles.actionButton} ${styles.rejectButton}`}
-                  onClick={() => {
-                    setOpen(true);
-                    trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT, {
-                      quoteId: quoteId,
-                      rfqType: 'open',
-                    });
-                  }}
-                  disabled={transferLoader}
-                >
-                  Reject
-                </button>
-              )}
-            </div>
-            {(quoteData?.isSelectedForPayment||rfqData?.isSelectedForPayment ) ? (
+              {
+                !(rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment) && (
+                  <button
+                    className={`${styles.actionButton} ${styles.acceptButton}`}
+                    onClick={() => {
+                      setShowAcceptConfirmation(true);
+                      trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEACCEPT, {
+                        quoteId: quoteId,
+                        rfqType: 'open',
+                      });
+                    }}
+                    disabled={transferLoader}
+                  >
+                    Accept
+                  </button>
+                )
+              }
+
+              {
+                !(quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && (
+                  <button
+                    className={`${styles.actionButton} ${styles.rejectButton}`}
+                    onClick={() => {
+                      setOpen(true);
+                      trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT, {
+                        quoteId: quoteId,
+                        rfqType: 'open',
+                      });
+                    }}
+                    disabled={transferLoader}
+                  >
+                    Reject
+                  </button>
+                )
+              }
+            </div >
+            {(quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) ? (
               <div className={styles.moreMenuWrapper}>
                 <button
                   onClick={() => setShowMoreMenu((prev) => !prev)}
@@ -945,169 +1041,179 @@ export default function QuoteDetailPage({
                   </div>
                 ) : null}
               </div>
-            ) : null}
-          </div>
+            ) : null
+            }
+          </div >
 
           {/* Status Tracker with Pay Button - Always show when selected for payment */}
-          { (rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment ) && (
-          <div className={styles.workflowSection}>
-        <div className='d-flex justify-content-between align-items-center'>
-          <h4 className={styles.sectionTitle}>RFQ ID: {rfqId}</h4>
+          {
+            (rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment) && (
+              <div className={styles.workflowSection}>
+                <div className='d-flex justify-content-between align-items-center'>
+                  <h4 className={styles.sectionTitle}>RFQ ID: {rfqId}</h4>
 
-          <div className={styles.currentOwner}>
-            <span>Current Owner - {sourcing === 'TransxRFQ' ? 'Gox' : sourcing === 'PpdrRFQ' ? 'PPD' : 'Seller'}</span>
-          </div>
-        </div>
+                  <div className={styles.currentOwner}>
+                    <span>Current Owner - {sourcing === 'TransxRFQ' ? 'Gox' : sourcing === 'PpdrRFQ' ? 'PPD' : 'Seller'}</span>
+                  </div>
+                </div>
 
-        {/* RFQ Status Tracker */}
-       
-            <RFQStatusTracker
-              currentStatus={currentOrderStatus}
-              rfqId={rfqId || quoteId}
-              rfqType={rfqType}
-              isSelectedForPayment={
-                quoteData?.isSelectedForPayment 
-                || rfqData?.isSelectedForPayment}
-              totalAmount={totalAmount}
-              currency="$"
-              showPayButton={showPayButton && !showPaymentSection}
-              onPayButtonClick={() => {
-                // Hide Pay button and show payment section below
-                setShowPayButton(false);
-                setShowPaymentSection(true);
-              }}
-              poId={PoIDData || Rfq_Quote_Detail?.poId}
-              sourcing={sourcing}
-              ppdrData={ppdrData}
-              onStatusUpdate={() => {
-                sourcing === 'TransxRFQ' 
-                  ? refetchTransxRFQDetails() 
-                  : sourcing === 'PpdrRFQ'
-                  ? refetchPPDRFQDetails()
-                  : refetchRFQDetails();
-              }}
-            />
-          
-      </div>
-          )}
-      
+                {/* RFQ Status Tracker */}
+
+                <RFQStatusTracker
+                  currentStatus={currentOrderStatus}
+                  rfqId={rfqId || quoteId}
+                  rfqType={rfqType}
+                  isSelectedForPayment={
+                    quoteData?.isSelectedForPayment
+                    || rfqData?.isSelectedForPayment}
+                  totalAmount={totalAmount}
+                  currency="$"
+                  showPayButton={showPayButton && !showPaymentSection}
+                  onPayButtonClick={() => {
+                    // Hide Pay button and show payment section below
+                    setShowPayButton(false);
+                    setShowPaymentSection(true);
+                  }}
+                  poId={PoIDData || Rfq_Quote_Detail?.poId}
+                  sourcing={sourcing}
+                  ppdrData={ppdrData}
+                  onStatusUpdate={() => {
+                    sourcing === 'TransxRFQ'
+                      ? refetchTransxRFQDetails()
+                      : sourcing === 'PpdrRFQ'
+                        ? refetchPPDRFQDetails()
+                        : refetchRFQDetails();
+                  }}
+                />
+
+              </div>
+            )
+          }
+
 
           {/* Payment Completion Section */}
-          {( quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && showPaymentSection && (
-            <PaymentSection
-              onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
-              selectedPaymentMode={selectedPaymentMode}
-              setDirectOpen={setDirectOpen}
-              onPayClick={(paymentMode: 'bank' | 'payx') => {
-                if (paymentMode === 'bank') {
-                  setDirectOpen(true)
-                  
-                } else if (paymentMode === 'payx') {
-                  setPAyxOpen(true);
-                }
-              }}
-              // API integration props
-              orderId={quoteId}
-              rfqId={rfqId || quoteId}
-              rfqType={rfqType || 'Open'}
-              orderAmount={
-                QuoteDetail?.trackerData?.trackerCost && Rfq_Quote_Detail?.integrityTracker
-                  ? parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+          {
+            (quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && showPaymentSection && (
+              <PaymentSection
+                onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
+                selectedPaymentMode={selectedPaymentMode}
+                setDirectOpen={setDirectOpen}
+                onPayClick={(paymentMode: 'bank' | 'payx') => {
+                  if (paymentMode === 'bank') {
+                    setDirectOpen(true)
+
+                  } else if (paymentMode === 'payx') {
+                    setPAyxOpen(true);
+                  }
+                }}
+                // API integration props
+                orderId={quoteId}
+                rfqId={rfqId || quoteId}
+                rfqType={rfqType || 'Open'}
+                orderAmount={
+                  QuoteDetail?.trackerData?.trackerCost && Rfq_Quote_Detail?.integrityTracker
+                    ? parseFloat(QuoteDetail?.trackerData?.trackerCost) +
                     parseFloat(QuoteDetail?.overallPrice || '0')
-                  : parseFloat(QuoteDetail?.overallPrice || '0')
-              }
-              trackerCost={QuoteDetail?.trackerData?.trackerCost 
-                ? parseFloat(QuoteDetail?.trackerData?.trackerCost) 
-                : undefined}
-              trackerNumber={QuoteDetail?.trackerData?.trackerRequired}
-              integrityTracker={Rfq_Quote_Detail?.integrityTracker}
-              country={Rfq_Quote_Detail?.country}
-              setsendamount={setsendamount}
-              setplatformamount={setplatformamount}
-              poId={PoIDData || Rfq_Quote_Detail?.poId}
-              hideStatusTracker={true}
-              onStatusUpdate={() => {
-                // Refetch RFQ details after status update
-                refetchRFQDetails();
-              }}
-            />
-          )}
+                    : parseFloat(QuoteDetail?.overallPrice || '0')
+                }
+                trackerCost={QuoteDetail?.trackerData?.trackerCost
+                  ? parseFloat(QuoteDetail?.trackerData?.trackerCost)
+                  : undefined}
+                trackerNumber={QuoteDetail?.trackerData?.trackerRequired}
+                integrityTracker={Rfq_Quote_Detail?.integrityTracker}
+                country={Rfq_Quote_Detail?.country}
+                setsendamount={setsendamount}
+                setplatformamount={setplatformamount}
+                poId={PoIDData || Rfq_Quote_Detail?.poId}
+                hideStatusTracker={true}
+                onStatusUpdate={() => {
+                  // Refetch RFQ details after status update
+                  refetchRFQDetails();
+                }}
+              />
+            )
+          }
 
           {/* Change Request Section */}
-          {showChangeRequest && quoteData?.furtherNegotiationPossible && !(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
-            <ChangeRequestSection
-              quoteId={quoteId || ''}
-              quoteData={QuoteDetail}
-              onCancel={() => {
-                setShowChangeRequest(false);
-              }}
-              onSuccess={() => {
-                setShowChangeRequest(false);
-                sourcing === 'TransxRFQ' 
-                  ? refetchTransxRFQDetails() 
-                  : sourcing === 'PpdrRFQ'
-                  ? refetchPPDRFQDetails()
-                  : refetchRFQDetails();
-              }}
-            />
-          )}
+          {
+            showChangeRequest && quoteData?.furtherNegotiationPossible && !(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
+              <ChangeRequestSection
+                quoteId={quoteId || ''}
+                quoteData={QuoteDetail}
+                onCancel={() => {
+                  setShowChangeRequest(false);
+                }}
+                onSuccess={() => {
+                  setShowChangeRequest(false);
+                  sourcing === 'TransxRFQ'
+                    ? refetchTransxRFQDetails()
+                    : sourcing === 'PpdrRFQ'
+                      ? refetchPPDRFQDetails()
+                      : refetchRFQDetails();
+                }}
+              />
+            )
+          }
 
           {/* Profile Section */}
-          {quoteData && (
-            <div className={styles.profileSection}>
-              {/* Verified Profile Badge */}
-              {isVerifiedProfile && (
-                <div className={styles.verifiedBadgeContainer}>
-                  <img
-                    src={VERIFY_BADGE.src}
-                    alt="Verified Profile"
-                    className={styles.verifiedBadge}
-                  />
-                </div>
-              )}
-
-              {/* Profile Card */}
-              <div className={styles.profileCard}>
-                {/* Logo Section */}
-               
-                   
-                      <img src={profileImage} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
-                   
-                    
-              
-
-                {/* Company Info Section */}
-                <div className={styles.companyInfoSection}>
-                  <div className={styles.companyHeader}>
-                    <h3 className={styles.companyName}>
-                      {sourcing === 'TransxRFQ'
-                        ? quoteCardData?.farmName || quoteData?.transxName || rfqData?.transxName || 'Company Name'
-                        : quoteCardData?.farmName || quoteData?.sellerName || quoteData?.ppdName || rfqData?.sellerName || 'Company Name'}
-                    </h3>
-                    <div className={styles.ratingStars}>
-                      {Array.from({ length: 5 }).map((_, i) => {
-                        const rating = Math.floor(quoteData?.averageRating || 0);
-                        return (
-                          <svg
-                            key={`star-${i}`}
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill={i < rating ? "#FFB800" : "none"}
-                            stroke={i < rating ? "#FFB800" : "#E5E7EB"}
-                            strokeWidth={1}
-                            className={styles.starIcon}
-                          >
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                          </svg>
-                        );
-                      })}
+          {
+            quoteData && (
+              <div className={styles.profileSection}>
+                {/* Verified Profile Badge */}
+                {
+                  isVerifiedProfile && (
+                    <div className={styles.verifiedBadgeContainer}>
+                      <img
+                        src={VERIFY_BADGE.src}
+                        alt="Verified Profile"
+                        className={styles.verifiedBadge}
+                      />
                     </div>
-                  </div>
-                  <p className={styles.companyAddress}>
-                    {profileAddressOverride ||
-                      ((quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)
-                        ? [
+                  )
+                }
+
+                {/* Profile Card */}
+                <div className={styles.profileCard}>
+                  {/* Logo Section */}
+
+
+                  <img src={profileImage} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
+
+
+
+
+                  {/* Company Info Section */}
+                  <div className={styles.companyInfoSection}>
+                    <div className={styles.companyHeader}>
+                      <h3 className={styles.companyName}>
+                        {sourcing === 'TransxRFQ'
+                          ? quoteCardData?.farmName || quoteData?.transxName || rfqData?.transxName || 'Company Name'
+                          : quoteCardData?.farmName || quoteData?.sellerName || quoteData?.ppdName || rfqData?.sellerName || 'Company Name'}
+                      </h3>
+                      <div className={styles.ratingStars}>
+                        {Array.from({ length: 5 }).map((_, i) => {
+                          const rating = Math.floor(quoteData?.averageRating || 0);
+                          return (
+                            <svg
+                              key={`star-${i}`}
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill={i < rating ? "#FFB800" : "none"}
+                              stroke={i < rating ? "#FFB800" : "#E5E7EB"}
+                              strokeWidth={1}
+                              className={styles.starIcon}
+                            >
+                              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                            </svg>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <p className={styles.companyAddress}>
+                      {
+                        ((quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)
+                          ? [
                             (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.addressLine1,
                             (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.addressLine2,
                             (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.city,
@@ -1117,168 +1223,186 @@ export default function QuoteDetailPage({
                           ]
                             .filter(Boolean)
                             .join(' ')
-                        : quoteCardData?.address || 'Address not available')}
-                  </p>
-                </div>
+                          : quoteCardData?.address || 'Address not available')
+                      }
+                    </p >
+                  </div >
 
-                {/* View Profile Button */}
-                <div className={styles.viewProfileButtonSection}>
-                  <button
-                    className={styles.viewProfileButton}
-                    onClick={() => {
-                      // Determine userId and userType based on sourcing
-                      let userId = '';
-                      let userType = 'seller';
-                      
-                      if (sourcing === 'TransxRFQ' && quoteData?.transxId) {
-                        userId = quoteData.transxId;
-                        userType = 'transx';
-                      } else if (sourcing === 'PpdrRFQ' && quoteData?.ppdId) {
-                        userId = quoteData.ppdId;
-                        userType = 'ppd';
-                      } else if (quoteData?.sellerId) {
-                        userId = quoteData.sellerId;
-                        userType = 'seller';
-                      }
-                      
-                      if (userId) {
-                        setProfileUserId(userId);
-                        setProfileUserType(userType);
-                        setShowProfileModal(true);
-                      }
-                    }}
-                    disabled={!quoteData?.sellerId && !quoteData?.transxId && !quoteData?.ppdId}
-                  >
-                    View Profile
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+                  {/* View Profile Button */}
+                  < div className={styles.viewProfileButtonSection} >
+                    <button
+                      className={styles.viewProfileButton}
+                      onClick={() => {
+                        // Determine userId and userType based on sourcing
+                        let userId = '';
+                        let userType = 'seller';
+
+                        if (sourcing === 'TransxRFQ' && quoteData?.transxId) {
+                          userId = quoteData.transxId;
+                          userType = 'transx';
+                        } else if (sourcing === 'PpdrRFQ' && quoteData?.ppdId) {
+                          userId = quoteData.ppdId;
+                          userType = 'ppd';
+                        } else if (quoteData?.sellerId) {
+                          userId = quoteData.sellerId;
+                          userType = 'seller';
+                        }
+
+                        if (userId) {
+                          setProfileUserId(userId);
+                          setProfileUserType(userType);
+                          setShowProfileModal(true);
+                        }
+                      }}
+                      disabled={!quoteData?.sellerId && !quoteData?.transxId && !quoteData?.ppdId}
+                    >
+                      View Profile
+                    </button>
+                  </div >
+                </div >
+              </div >
+            )
+          }
 
           {/* Quote Card */}
-          {quoteCardData && (
-            <div className={styles.quoteCardWrapper}>
-              <QuoteCard 
-                quote={quoteCardData} 
-                type="rfq-payment"
-                quoteId={quoteId}
-                businessInfo={
-                  sourcing === 'PpdrRFQ' 
-                    ? rfqData?.ppdBusinessInfo 
-                    : sourcing === 'SellerRFQ'
-                    ? rfqData?.sellerBusinessInfo
-                    : sourcing === 'TransxRFQ'
-                    ? rfqData?.transxBusinessInfo
-                    : undefined
-                }
-                sourcing={sourcing}
-                handlequoteclick={(quote: any) => {
-                  router.push(`/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId || quoteId}`);
-                }}
-                onPayClick={() => {
-                  router.push(`/app/new-rfq/ongoing-rfq/open/${quoteCardData.id}?rfqId=${rfqId || quoteId}`);
-                }}
-                showpay={false}
-              />
-            </div>
-          )}
+          {
+            quoteCardData && (
+              <div className={styles.quoteCardWrapper}>
+                <QuoteCard
+                  quote={quoteCardData}
+                  type="rfq-payment"
+                  quoteId={quoteId}
+                  businessInfo={
+                    sourcing === 'PpdrRFQ'
+                      ? rfqData?.ppdBusinessInfo
+                      : sourcing === 'SellerRFQ'
+                        ? rfqData?.sellerBusinessInfo
+                        : sourcing === 'TransxRFQ'
+                          ? rfqData?.transxBusinessInfo
+                          : undefined
+                  }
+                  sourcing={sourcing}
+                  handlequoteclick={(quote: any) => {
+                    router.push(`/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId || quoteId}`);
+                  }}
+                  onPayClick={() => {
+                    router.push(`/app/new-rfq/ongoing-rfq/open/${quoteCardData.id}?rfqId=${rfqId || quoteId}`);
+                  }}
+                  showpay={false}
+                />
+              </div>
+            )
+          }
 
           {/* Required Materials Table - Only for PpdrRFQ */}
-          {sourcing === 'PpdrRFQ' && ppdrData?.getPPDRFQDetails?.data?.quote?.additionalRequiredProduct && 
-           ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct.length > 0 && (
-            <AdditionalProductTable additionalRequiredProduct={ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct} />
-           
-          )}
+          {
+            sourcing === 'PpdrRFQ' && ppdrData?.getPPDRFQDetails?.data?.quote?.additionalRequiredProduct &&
+            ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct.length > 0 && (
+              <AdditionalProductTable additionalRequiredProduct={ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct} />
 
-         
+            )
+          }
+
+
           <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} sourcing={sourcing} />
-        </div>
-      </div>
+        </div >
+      </div >
 
       {/* Modals */}
-      {open && (
-        <CancelOpenRfq
-          quoteId={quoteId}
-          refetch={() => {
-            router.back();
-          }}
-          type="reject"
-          quoteType="Open"
-          rfqId={rfqId || quoteId}
-          rfqType="Invited"
-          onClose={() => setOpen(false)}
-        />
-      )}
+      {
+        open && (
+          <CancelOpenRfq
+            quoteId={quoteId}
+            refetch={() => {
+              router.back();
+            }}
+            type="reject"
+            quoteType="Open"
+            rfqId={rfqId || quoteId}
+            rfqType="Invited"
+            onClose={() => setOpen(false)}
+          />
+        )
+      }
 
-     
 
-      {PayxOpen && (
-        <PayXPaymentModal
-          payxResponse={payxResponse}
-          onClose={() => {
-            setPAyxOpen(false);
-            setOptionMethod(false);
-          }}
-          acceptOrder={(transactionId: string) =>
-            acceptRFQHandler(transactionId)
-          }
-          setIsComponentVisible={setIsComponentVisible}
-          animation={true}
-        />
-      )}
 
-      {showBankConfirmation && (
-        <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
-      )}
-    {DirectOpen && (
-            <DirectBankModal
-              onClose={() => {
-                setDirectOpen(false);
-                setOptionMethod(false);
-               
-              }}
-              country={Rfq_Quote_Detail?.country}
-              onSubmit={(values: any) => {
-                makeDirectTransferApiCall(values);
-              }}
-                       />
-          )}
-     
+      {
+        PayxOpen && (
+          <PayXPaymentModal
+            payxResponse={payxResponse}
+            onClose={() => {
+              setPAyxOpen(false);
+              setOptionMethod(false);
+            }}
+            acceptOrder={(transactionId: string) =>
+              acceptRFQHandler(transactionId)
+            }
+            setIsComponentVisible={setIsComponentVisible}
+            animation={true}
+          />
+        )
+      }
 
-    
+      {
+        showBankConfirmation && (
+          <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+        )
+      }
+      {
+        DirectOpen && (
+          <DirectBankModal
+            onClose={() => {
+              setDirectOpen(false);
+              setOptionMethod(false);
+
+            }}
+            country={Rfq_Quote_Detail?.country}
+            onSubmit={(values: any) => {
+              makeDirectTransferApiCall(values);
+            }}
+          />
+        )
+      }
+
+
+
       {/* Buyer Profile Modal */}
-      {showProfileModal && profileUserId && (
-        <BuyerProfileModal
-          isOpen={showProfileModal}
-          onClose={() => {
-            setShowProfileModal(false);
-            setProfileUserId('');
-            setProfileUserType('seller');
-          }}
-          userId={profileUserId}
-          userType={profileUserType}
-        />
-      )}
+      {
+        showProfileModal && profileUserId && (
+          <BuyerProfileModal
+            isOpen={showProfileModal}
+            onClose={() => {
+              setShowProfileModal(false);
+              setProfileUserId('');
+              setProfileUserType('seller');
+            }}
+            userId={profileUserId}
+            userType={profileUserType}
+          />
+        )
+      }
 
       {/* Animation Component */}
-      {isComponentVisible && (
-        <MovingCard
-          PoIDData={PoIDData}
-          showNFTCard={showNFTCard}
-          OngoingInviteDetail={QuoteDetail}
-          isCardMove={isCardMove}
-          countdown={countdown}
-          showRedirectButton={showRedirectButton}
-          redirectToRFQ={redirectToRFQ}
-          setCountdown={setCountdown}
-          type="new-rfq"
-          sourcing={sourcing}
-        
-          apiSuccess={apiSuccess}
-          setShowNFTCard={setShowNFTCard}
-        />
-      )}
+      {
+        isComponentVisible && (
+          <MovingCard
+            PoIDData={PoIDData}
+            showNFTCard={showNFTCard}
+            OngoingInviteDetail={QuoteDetail}
+            isCardMove={isCardMove}
+            countdown={countdown}
+            showRedirectButton={showRedirectButton}
+            redirectToRFQ={redirectToRFQ}
+            setCountdown={setCountdown}
+            type="new-rfq"
+            sourcing={sourcing}
+
+            apiSuccess={apiSuccess}
+            setShowNFTCard={setShowNFTCard}
+          />
+        )
+      }
     </>
   );
 }

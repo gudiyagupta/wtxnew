@@ -106,7 +106,7 @@ const mapQuoteToCardData = (
     productId: quote?.productId || '',
     sellerName: quote?.sellerName || 'N/A',
     sellerImage: quote?.sellerImage?.image || '',
-    tooltipText :getMatchBreakdownTooltip(quote),
+    tooltipText: getMatchBreakdownTooltip(quote),
     isVerified: quote?.sellerVerified || true,
     averageRating: quote?.averageRating || 0,
     isSelectedForPayment: quote?.isSelectedForPayment || false,
@@ -147,7 +147,7 @@ export default function OpenRfqPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rfqId = searchParams?.get('id') || '';
-
+  const type = searchParams?.get('type') || '';
   const [searchValue, setSearchValue] = useState('');
   const [statusValue, setStatusValue] = useState<StatusValue>('all');
   const [sortValue, setSortValue] = useState<SortKey>('Sort By');
@@ -166,7 +166,7 @@ export default function OpenRfqPage() {
       variables: {
         input: {
           rfqId: rfqId,
-          rfqType:
+          rfqType: type === 'invited' ? 'Invited' :
             sourcing === 'PpdrRFQ'
               ? 'PPD'
               : sourcing === 'TransxRFQ'
@@ -288,7 +288,7 @@ export default function OpenRfqPage() {
   ];
 
   const handlequoteclick = (quote: QuoteCardData) => {
-    window.location.href = `/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId}&sourcing=${sourcing}`;
+    window.location.href = `/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId}&sourcing=${sourcing}&type=${type}`;
   };
 
   // Calculate expiry days
@@ -321,6 +321,7 @@ export default function OpenRfqPage() {
           <div className={styles.inner}>
 
             <TopStatusSection
+              type={type}
               totalView={rfqDetails?.totalView}
               currentBids={rfqDetails?.currentBids}
               getExpiryDays={getExpiryDays}

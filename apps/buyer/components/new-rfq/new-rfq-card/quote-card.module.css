@@ -2,7 +2,7 @@
 .quoteCard {
   position: relative;
   background: transparent;
-  width: 1038px;
+  width: 100%;
   min-height: 199px;
   height: auto;
   border-radius: 15px;

@@ -908,6 +908,15 @@ color:#404040
 .paymentOptionActive .optionIcon {
   color: #183B59;
 }
+.bankDetailsHtml {
+  padding:  0 12px;
+  margin-bottom: 16px;
+}
+.bankDetailsHtml p{
+  margin: 0;
+  font-size: 16px;
+  padding: 4px 0;
+}
 
 /* Bank Details */
 .bankDetails {

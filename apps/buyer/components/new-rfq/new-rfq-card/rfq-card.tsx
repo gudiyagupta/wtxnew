@@ -67,11 +67,11 @@ const getExpiryTone = (expiresOn?: string): ToneKey => {
   // Normalize dates to UTC start of day for accurate day calculation
   const now = new Date();
   const expiry = new Date(expiresOn);
-  
+
   // Get UTC dates at start of day
   const nowUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const expiryUTC = new Date(Date.UTC(expiry.getUTCFullYear(), expiry.getUTCMonth(), expiry.getUTCDate()));
-  
+
   // Calculate difference in days
   const diffInMs = expiryUTC.getTime() - nowUTC.getTime();
   const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
@@ -127,8 +127,8 @@ export const RfqCard = ({
 }: {
   rfq: RfqItem;
   variant?: CardVariant;
-  handleCardClick?: (id: string, typename: any) => void;
-  handlerfqclick?: (rfqId: string, typename: any) => void;
+  handleCardClick?: (id: string, typename: any, type: 'open' | 'invited') => void;
+  handlerfqclick?: (rfqId: string, typename: any, type: 'open' | 'invited') => void;
   showPostButton?: boolean;
   onPostClick?: (rfqId: string, typename: string) => void;
 }) => {
@@ -147,10 +147,10 @@ export const RfqCard = ({
       className={`${cardClasses.join(' ')} cursor-pointer ${rfq.status === 'expired' ? styles.rfqCardExpired : ''}`}
       onClick={() => {
         if (handleCardClick && rfq.rfqStatus === 'Ongoing_Discussion') {
-          handleCardClick(rfq?.id, rfq?.typename);
+          handleCardClick(rfq?.id, rfq?.typename, rfq?.rfqType as 'open' | 'invited');
         }
-        else{
-          handlerfqclick?.(rfq?.id, rfq?.typename);
+        else {
+          handlerfqclick?.(rfq?.id, rfq?.typename, rfq?.rfqType as 'open' | 'invited');
         }
       }}
     >

@@ -30,11 +30,12 @@ export interface RfqItem {
   numberOfBoxes?: number;
   requiredMaterials?: number;
   rfqId?: string;
+  rfqType?: 'open' | 'invited';
 }
 
 export interface RfqCardProps {
   rfq: RfqItem;
-  onSubmitQuotation?: (rfqId: string) => void;
+  onSubmitQuotation?: (rfqId: string, type: 'open' | 'invited') => void;
   onMenuClick?: (rfqId: string, event: React.MouseEvent) => void;
   className?: string;
   verificationStatus?: string;

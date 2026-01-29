@@ -1,7 +1,7 @@
 'use client';
 
 import { Formik } from 'formik';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import DatePicker from 'react-datepicker';
@@ -72,7 +72,7 @@ const RequestForQuotation = (props: any) => {
     date: '',
     specification: '',
     integrity_tracker: '',
-    attachments: files,
+    attachments: [],
   };
 
   // product details
@@ -206,7 +206,7 @@ const RequestForQuotation = (props: any) => {
         variables: {
           input: {
             additionalNotes: values?.details,
-            estimateTime: Number(values?.pickupDays),
+            expectedDeliveryDate: values?.pickupDays.toString(),
             expiryDate: values?.date,
             productId: id,
             quantity: quantityToSend,
@@ -216,6 +216,7 @@ const RequestForQuotation = (props: any) => {
             ...(isSampleProduct && {
               customizationDetails: files,
             }),
+            ...(files && files.length > 0 ? { attachments: files } : {}),
           },
         },
       });
@@ -228,7 +229,7 @@ const RequestForQuotation = (props: any) => {
       } else {
         toast.success('Request for quotation raised successfully');
         window.location.href = `/app/new-rfq`;
-        
+
       }
       setLoading(false);
     } catch (err: any) {
@@ -307,7 +308,7 @@ const RequestForQuotation = (props: any) => {
       <div className="container p-0 m-0 max-width-none">
         <div className="row p-0 m-0">
           <div className="col-lg-12 col-md-12 col-12 mt-2  p-lg-0 d-flex align-items-center">
-          <ArrowLeft  onClick={() => router.back()}/>
+            <ArrowLeft onClick={() => router.back()} />
             <h2 className="m-0 p-0 ms-2">Raise Request for Quotation</h2>
           </div>
         </div>
@@ -484,7 +485,7 @@ const RequestForQuotation = (props: any) => {
                         {errors && errors?.details}
                       </span>
                     </div>
-                    </div>
+                  </div>
 
                   <div className="mt-4 rfq-specify-card">
                     <div className="rfq-specify-header">
@@ -527,7 +528,7 @@ const RequestForQuotation = (props: any) => {
                                   0,
                                   Math.round(
                                     (selectedDate.getTime() - today.getTime()) /
-                                      (1000 * 60 * 60 * 24)
+                                    (1000 * 60 * 60 * 24)
                                   )
                                 );
                                 setFieldValue('pickupDays', diffDays);

@@ -53,6 +53,7 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
     userData ||
     {};
   const primaryStep1Address = rawUserData.step1Data?.addresses?.[0];
+  const step1Address = rawUserData.step1Data?.address || primaryStep1Address;
 
   // Helper function to format address
   const formatAddress = (addressObj: any) => {
@@ -69,22 +70,36 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
   };
 
   // Map backend data to display format
+  const getAddressText = (value: any) => {
+    if (!value) return "";
+    if (typeof value === "string") return value;
+    return formatAddress(value);
+  };
+
   const userInfo = {
     name: rawUserData.fullName || rawUserData.businessName || rawUserData.step2Data?.businessName || "Unknown User",
-    companyName: rawUserData.businessName || rawUserData.step1Data?.registeredBusinessName || rawUserData.step2Data?.businessName || "Unknown",
+    companyName:
+      rawUserData.registeredBusinessName ||
+      rawUserData.basicInfo?.registeredBusinessName ||
+      rawUserData.businessName ||
+      rawUserData.step1Data?.registeredBusinessName ||
+      rawUserData.step2Data?.businessName ||
+      "Unknown",
     location: rawUserData.country || primaryStep1Address?.country || "Unknown",
     joinedDate: rawUserData.createdAt ? new Date(rawUserData.createdAt).toLocaleDateString() : "Unknown",
     email: rawUserData.email || rawUserData.registeredEmail || rawUserData.step2Data?.businessEmailId || "Not specified",
     phone: rawUserData.phone || rawUserData.step2Data?.businessPhoneNumber || rawUserData.phoneNo || "Not specified",
     businessType: rawUserData.businessType || rawUserData.step2Data?.typeOfBusiness || "Not specified",
     businessDescription: rawUserData.businessDescription || rawUserData.step2Data?.aboutCompany || "No description available",
-    businessAddress: rawUserData.address
-      ? formatAddress(rawUserData.address)
-      : rawUserData.step1Data
-      ? formatAddress(rawUserData.step1Data)
-      : primaryStep1Address
-      ? formatAddress(primaryStep1Address)
-      : "Not specified",
+    businessAddress:
+      getAddressText(rawUserData.registeredBusinessAddress) ||
+      getAddressText(rawUserData.businessAddress) ||
+      getAddressText(rawUserData.basicInfo?.registeredBusinessAddress) ||
+      getAddressText(rawUserData.address) ||
+      getAddressText(rawUserData.step1Data) ||
+      getAddressText(step1Address) ||
+      getAddressText(primaryStep1Address) ||
+      "Not specified",
     companyLogo: rawUserData.image || rawUserData.step3Data?.companyLogo?.url || null,
     mainMarket: rawUserData.mainMarket || [],
     categories: rawUserData.categories || [],

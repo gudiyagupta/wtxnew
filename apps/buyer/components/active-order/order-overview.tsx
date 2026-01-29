@@ -10,6 +10,7 @@ import styles from './order-overview.module.css';
 
 interface OrderOverviewProps {
   orderData: any;
+  poType:'Transx'|'GOX';
 }
 
 // Format currency value
@@ -28,22 +29,22 @@ const formatCurrencyWithDecimals = (value: number, currency: string = 'USD'): st
   }).format(value);
 };
 
-export default function OrderOverview({ orderData }: OrderOverviewProps) {
+export default function OrderOverview({ orderData, poType }: OrderOverviewProps) {
   if (!orderData) return null;
-
+console.log(orderData);
   // Get vendor information
   const vendor = orderData.seller || orderData.ppd || orderData.transx;
   const vendorName = orderData?.farmData?.farmName || 'N/A';
   const isVerified = vendor?.isVerified || false;
 
   // Product information
-  const productName = orderData.item?.name || orderData.productName || 'N/A';
-  const productImage = orderData.item?.image || '';
+  const productName = poType==='Transx'?orderData?.transx?.businessName   :orderData.item?.name || orderData.productName || 'N/A';
+  const productImage = poType==='Transx'?orderData?.transxImage || '':orderData.item?.image || '';
   const hsCode = orderData.item?.HSNCode || '';
   const category = orderData.categoryName || orderData.item?.categoryName || 'N/A';
   const subCategory =
     orderData.subcategoryName || orderData.item?.subCategoryName || 'N/A';
-  const productDescription = hsCode 
+  const productDescription =poType==='Transx'?orderData?.transportedBy: hsCode 
     ? `${hsCode}, ${category}, ${subCategory}` 
     : `${category}, ${subCategory}`;
 

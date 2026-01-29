@@ -3,10 +3,12 @@ export const TopStatusSection = ({
   totalView,
   currentBids,
   getExpiryDays,
+  type,
 }: {
   totalView: number;
   currentBids: number;
   getExpiryDays: () => string;
+  type: string;
 }) => {
   return (
     <div className={styles.statusSection}>
@@ -16,7 +18,7 @@ export const TopStatusSection = ({
         >
           Active
         </button>
-        <button className={styles.statusButton}>Open RFQ</button>
+        <button className={styles.statusButton}>{type === 'invited' ? 'Invited RFQ' : 'Open RFQ'}</button>
         <button className={styles.statusButton}>{totalView || 0} Viewed</button>
         <button className={styles.statusButton}>
           {currentBids || 0} New Quotations

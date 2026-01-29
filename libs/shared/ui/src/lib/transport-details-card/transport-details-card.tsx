@@ -10,6 +10,7 @@ export interface TransportPackage {
   measurementUnit?: string;
   weight?: number | string;
   unit?: string;
+  weightUnit?: string;
   boxCount?: number | string;
 }
 
@@ -40,6 +41,19 @@ export interface TransportDetailsCardProps {
   deliveryAddress?: TransportPickupAddress | null;
   integrityTracker?: boolean;
   farmName?: string;
+  transx?: {
+    businessName?: string;
+    phone?: string;
+  } | null;
+  buyer?: {
+    fullName?: string;
+    phone?: string;
+  } | null;
+  poType?: 'Transx' | 'Ppd' | 'Seller';
+  seller?: {
+    businessName?: string;
+    phone?: string;
+  } | null;
 }
 
 export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
@@ -48,7 +62,10 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   pickupAddress,
   deliveryAddress,
   integrityTracker,
-  farmName
+  farmName,
+  transx,
+  buyer, seller,
+  poType
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
@@ -68,6 +85,32 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   const formatUnit = (unit?: string, fallback = '') =>
     unit ? unit.toUpperCase() : fallback;
 
+  const normalizeUnit = (unit?: string) =>
+    unit ? unit.toLowerCase().trim() : '';
+
+  const isDimensionUnit = (unit?: string) =>
+    ['cm', 'in', 'mm', 'm', 'meter', 'meters', 'inch', 'inches'].includes(
+      normalizeUnit(unit)
+    );
+
+  const isWeightUnit = (unit?: string) =>
+    [
+      'kg',
+      'kgs',
+      'kilogram',
+      'kilograms',
+      'g',
+      'gram',
+      'grams',
+      'lb',
+      'lbs',
+      'pound',
+      'pounds',
+      'oz',
+      'ounce',
+      'ounces',
+    ].includes(normalizeUnit(unit));
+
   const formatCurrency = (value?: number | string) => {
     if (value === undefined || value === null || value === '') return '$0.00';
     const num = Number(value);
@@ -77,38 +120,40 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   const fullAddress = pickupAddress
     ? [
-        pickupAddress.addressLine1,
-        pickupAddress.addressLine2,
-        pickupAddress.city,
-        pickupAddress.state,
-        pickupAddress.country,
-        pickupAddress.zipCode,
-      ]
-        .filter(Boolean)
-        .join(' ')
+      pickupAddress.addressLine1,
+      pickupAddress.addressLine2,
+      pickupAddress.city,
+      pickupAddress.state,
+      pickupAddress.country,
+      pickupAddress.zipCode,
+    ]
+      .filter(Boolean)
+      .join(' ')
     : '';
 
-  const pickupContactName =
+  const pickupContactName = poType === 'Seller' ? seller?.businessName :
+    transx?.businessName ||
     pickupAddress?.contactPerson ||
     pickupAddress?.contactName ||
     pickupAddress?.name ||
     '';
   const pickupPhone =
+    transx?.phone ||
     pickupAddress?.phoneNumber ||
     pickupAddress?.phone ||
     '';
 
   const fullDeliveryAddress = deliveryAddress
     ? [
-        deliveryAddress.addressLine1,
-        deliveryAddress.addressLine2,
-        deliveryAddress.city,
-        deliveryAddress.state,
-        deliveryAddress.country,
-        deliveryAddress.zipCode,
-      ]
-        .filter(Boolean)
-        .join(' ')
+      deliveryAddress.addressLine1,
+      deliveryAddress.addressLine2,
+      deliveryAddress.city,
+      deliveryAddress.state,
+      deliveryAddress.country,
+      deliveryAddress.zipCode,
+    ]
+      .filter(Boolean)
+      .join(' ')
     : '';
 
   return (
@@ -158,7 +203,16 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                         <div className={styles.rowItem}>
                           <span className={styles.label}>Weight (Per Box)</span>
                           <span className={styles.value}>
-                            {pkg.weight ?? 'N/A'} {formatUnit(pkg.unit)}
+                            {pkg.weight ?? 'N/A'}{' '}
+                            {formatUnit(
+                              isWeightUnit(pkg.weightUnit)
+                                ? pkg.weightUnit
+                                : isWeightUnit(pkg.unit)
+                                ? pkg.unit
+                                : isDimensionUnit(pkg.unit)
+                                ? 'kg'
+                                : pkg.unit
+                            )}
                           </span>
                         </div>
 
@@ -199,13 +253,6 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
             <div className={styles.section}>
               <div className={styles.sectionTitle}>Pickup Address</div>
 
-              <div className={styles.rowItem}>
-                <span className={styles.label}>Firm Name</span>
-                <span className={styles.value}>
-                  {pickupAddress?.firmName || farmName || 'N/A'}
-                </span>
-              </div>
-
               <div className={styles.addressBlock}>
                 <span className={styles.label}>Address</span>
                 <div className={styles.addressLine}>{fullAddress || 'N/A'}</div>
@@ -222,31 +269,29 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               </div>
             </div>
           )}
-          
+
           {hasDeliveryAddress && (
             <div className={styles.section} style={{ marginTop: hasAddress ? '24px' : '0' }}>
-              <div className={styles.sectionTitle}>Materials Delivery Address</div>
-
-              <div className={styles.rowItem}>
-                <span className={styles.label}>Firm Name</span>
-                <span className={styles.value}>
-                  {deliveryAddress?.firmName || farmName || 'N/A'}
-                </span>
-              </div>
+              <div className={styles.sectionTitle}>Delivery Address</div>
 
               <div className={styles.addressBlock}>
                 <span className={styles.label}>Address</span>
                 <div className={styles.addressLine}>{fullDeliveryAddress || 'N/A'}</div>
               </div>
 
-              {deliveryAddress?.contactPerson && (
-                <div className={styles.contactName}>{deliveryAddress.contactPerson}</div>
-              )}
-              {deliveryAddress?.phoneNumber && (
-                <div className={styles.contactPhone}>
-                  {deliveryAddress.phoneNumber}
-                </div>
-              )}
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Contact Name</span>
+                <span className={styles.value}>
+                  {buyer?.fullName || deliveryAddress?.contactPerson || deliveryAddress?.contactName || deliveryAddress?.name || 'N/A'}
+                </span>
+              </div>
+
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Phone</span>
+                <span className={styles.value}>
+                  {buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone || 'N/A'}
+                </span>
+              </div>
             </div>
           )}
         </div>

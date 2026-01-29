@@ -15,10 +15,7 @@ import { slugify } from '../../utils/functions';
 import styles from './page.module.css';
 
 // Helper function to map API response to Vendor interface
-const mapApiResponseToVendor = (item: {
-  seller: any;
-  products: any[];
-}): Vendor => {
+const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor => {
   const seller = item.seller;
   const products = item.products || [];
   

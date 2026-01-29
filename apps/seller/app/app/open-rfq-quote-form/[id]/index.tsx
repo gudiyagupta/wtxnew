@@ -4,11 +4,11 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
-import { 
-  Spinner, 
-  PageHeader, 
-  Badge, 
-  RFQDetailsCard, 
+import {
+  Spinner,
+  PageHeader,
+  Badge,
+  RFQDetailsCard,
   ChangeRequestCard,
   QuotationFormCard,
   PickupAddressCard,
@@ -57,6 +57,7 @@ import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal'
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
   const searchParams = useSearchParams();
+  const type = searchParams.get('type');
   const mode = searchParams.get('mode');
   const isOngoingUpdate = mode === 'ongoingUpdate';
   const {
@@ -103,12 +104,12 @@ const RfqOpenSendQuote = (props: any) => {
   const router = useRouter();
   const [open, setOpen] = useState<boolean>(false);
   const [bankList, setBankList] = useState([]);
-  
+
   // Stock verification state
   const [showStockWarning, setShowStockWarning] = useState(false);
   const [stockWarningMessage, setStockWarningMessage] = useState('');
   const [pendingQuoteData, setPendingQuoteData] = useState<any>(null);
-  
+
   // Address management state
   const [addresses, setAddresses] = useState<any[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
@@ -141,7 +142,7 @@ const RfqOpenSendQuote = (props: any) => {
   const { data: openRfqData, loading: openrfqloading } = useQuery(
     GET_SELLER_RFQ_DETAIL,
     {
-      variables: { rfqId: id, rfqType: 'Open' },
+      variables: { rfqId: id, rfqType: type === 'open' ? 'Open' : 'Invited' },
       skip: isOngoingUpdate, // Skip if in ongoing mode
     }
   );
@@ -161,10 +162,9 @@ const RfqOpenSendQuote = (props: any) => {
 
   // Stock verification query
   const [checkProductStock] = useLazyQuery(CHECK_PRODUCT_STOCK);
-  const matchedItem = isOngoingUpdate 
-    ? ongoingQuoteData?.getProductByQuoteID?.data 
+  const matchedItem = isOngoingUpdate
+    ? ongoingQuoteData?.getProductByQuoteID?.data
     : openRfqData?.getRFQDetails?.data?.rfqData;
-
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -203,9 +203,9 @@ const RfqOpenSendQuote = (props: any) => {
       setAttachments(matchedItem?.attachments);
       setBusinessDetails(matchedItem?.buyerData);
       setBusinessAddress(matchedItem?.buyerData?.address[0]);
-      
+
       // If in ongoing update mode, populate form with existing quote data
-      if (isOngoingUpdate && matchedItem) {
+      if ((isOngoingUpdate || type === 'invited') && matchedItem) {
         setFormData((prev) => ({
           ...prev,
           category: matchedItem?.categoryId || '',
@@ -270,7 +270,7 @@ const RfqOpenSendQuote = (props: any) => {
           setSelectedAddressId(pickupAddress.id);
         }
       }
-      
+
       setShowSpinner(false);
     } catch (error) {
       console.log(error);
@@ -411,16 +411,16 @@ const RfqOpenSendQuote = (props: any) => {
   // Calculate expiry status and days left
   const getExpiryStatus = () => {
     if (!rfqDetails?.expiryDate) return null;
-    
+
     const expiryDate = new Date(rfqDetails.expiryDate);
     const currentDate = new Date();
     currentDate.setHours(0, 0, 0, 0);
     expiryDate.setHours(0, 0, 0, 0);
-    
+
     const diffTime = expiryDate.getTime() - currentDate.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     const isExpired = diffDays < 0;
-    
+
     return {
       isExpired,
       daysLeft: isExpired ? 0 : diffDays,
@@ -723,7 +723,6 @@ const RfqOpenSendQuote = (props: any) => {
     }
     return true;
   };
-console.log("formdata",formData)
   // function to handle submit open RFQ send quote form
   const onSubmit = async (values: any) => {
     setTrackerDetailsError('');
@@ -801,7 +800,7 @@ console.log("formdata",formData)
     if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
       // Convert trackerOn value to "Per Box" or "Per Pallet"
       const trackerOnLabel = requiredTrackersOn === 'per_box' ? 'Per Box' : 'Per Pallet';
-      
+
       input.trackerData = {
         trackerRequired: parseFloat(values?.TrackersRequired),
         trackerOn: trackerOnLabel,
@@ -822,7 +821,7 @@ console.log("formdata",formData)
     // Check stock before submitting quote
     setLoading(true);
     const stockCheckToastId = toast.loading('Checking stock...');
-    
+
     try {
       const stockCheckResult = await checkProductStock({
         variables: {
@@ -1070,7 +1069,7 @@ console.log("formdata",formData)
             <div className="mt-3 rfq_card">
               <Spinner show={showSpinner || openrfqloading || ongoingQuoteLoading}>
                 <PageHeader
-                  title={(rfqDetails as any)?.productName || (isOngoingUpdate ? 'Update Quote' : 'Open RFQ')}
+                  title={(rfqDetails as any)?.productName || type === 'invited' && 'Invited RFQ' || (isOngoingUpdate ? 'Update Quote' : 'Open RFQ')}
                   onBack={() => router.back()}
                   leftBadges={
                     expiryStatus && (
@@ -1082,8 +1081,8 @@ console.log("formdata",formData)
                   rightBadges={
                     expiryStatus && !expiryStatus.isExpired && expiryStatus.daysLeft > 0 ? (
                       <Badge variant="days">
-                        {expiryStatus.daysLeft === 1 
-                          ? 'Expiring in 1 More Day' 
+                        {expiryStatus.daysLeft === 1
+                          ? 'Expiring in 1 More Day'
                           : `Expiring in ${expiryStatus.daysLeft} More Days`}
                       </Badge>
                     ) : expiryStatus && expiryStatus.isExpired ? (
@@ -1092,296 +1091,271 @@ console.log("formdata",formData)
                   }
                 />
                 <div className="row mb-3">
-                    <div className="mt-2">
-                      {/* RFQ details */}
-                      {rfqDetails ? (
-                        <RFQDetailsCard
-                          rfqDetails={rfqDetails}
-                          attachments={attachments}
-                          businessDetails={businessDetails}
-                          businessAddress={businessAddress}
-                          formatDate={formatDate}
-                          preferredVendorLocation={rfqDetails?.preferredLocation}
-                          onViewProfile={() => {
-                            const buyerId = matchedItem?.buyerId || matchedItem?.buyerData?.id;
-                            if (!buyerId) {
-                              console.error('Buyer ID not available');
-                              return;
-                            }
-                            setIsProfileModalOpen(true);
-                          }}
-                        />
-                      ) : (
-                        <>
-                          <span className="text-center">
-                            No RFQ details available
-                          </span>
-                        </>
-                      )}
+                  <div className="mt-2">
+                    {/* RFQ details */}
+                    {rfqDetails ? (
+                      <RFQDetailsCard
+                        rfqDetails={rfqDetails}
+                        attachments={attachments}
+                        businessDetails={businessDetails}
+                        businessAddress={businessAddress}
+                        formatDate={formatDate}
+                        preferredVendorLocation={rfqDetails?.preferredLocation}
+                        onViewProfile={() => {
+                          const buyerId = matchedItem?.buyerId || matchedItem?.buyerData?.id;
+                          if (!buyerId) {
+                            console.error('Buyer ID not available');
+                            return;
+                          }
+                          setIsProfileModalOpen(true);
+                        }}
+                      />
+                    ) : (
+                      <>
+                        <span className="text-center">
+                          No RFQ details available
+                        </span>
+                      </>
+                    )}
 
-                      {/* Change Request Banner - only show in ongoing update mode */}
-                      {isOngoingUpdate && matchedItem?.changeRequest?.length > 0 && (
-                        <div className="row mb-3">
-                          <div className="col-12">
-                            <div className="mb-2 mt-3">
-                              <ChangeRequestCard
-                                buyerBusinessName={matchedItem?.buyerData?.businessName}
-                                changeRequest={matchedItem?.changeRequest}
-                                updatedAt={matchedItem?.updatedAt}
-                                onUpdateQuotation={() => {
-                                  // Already on the update page, no action needed
-                                }}
-                                onReplyOnChat={() => {
-                                  // TODO: Navigate to chat
-                                }}
-                                formatRelativeTime={(date) => moment(date).fromNow()}
-                              />
-                            </div>
+                    {/* Change Request Banner - only show in ongoing update mode */}
+                    {isOngoingUpdate && matchedItem?.changeRequest?.length > 0 && (
+                      <div className="row mb-3">
+                        <div className="col-12">
+                          <div className="mb-2 mt-3">
+                            <ChangeRequestCard
+                              buyerBusinessName={matchedItem?.buyerData?.businessName}
+                              changeRequest={matchedItem?.changeRequest}
+                              updatedAt={matchedItem?.updatedAt}
+                              onUpdateQuotation={() => {
+                                // Already on the update page, no action needed
+                              }}
+                              onReplyOnChat={() => {
+                                // TODO: Navigate to chat
+                              }}
+                              formatRelativeTime={(date) => moment(date).fromNow()}
+                            />
                           </div>
                         </div>
-                      )}
+                      </div>
+                    )}
 
-                      <Formik
-                        initialValues={formData}
-                        enableReinitialize
-                        validationSchema={openRfqFormValidation}
-                        onSubmit={onSubmit}
-                      >
-                        {({
-                          values,
-                          errors,
-                          touched,
-                          handleBlur,
-                          handleChange,
-                          handleSubmit,
-                        }) => (
-                          <>
-                            <form onSubmit={handleSubmit}>
-                              {/* Quotation Form Card */}
-                              <QuotationFormCard
-                                productQuotePrice={formData?.productQuotePrice}
-                                onProductQuotePriceChange={(value) => {
+                    <Formik
+                      initialValues={formData}
+                      enableReinitialize
+                      validationSchema={openRfqFormValidation}
+                      onSubmit={onSubmit}
+                    >
+                      {({
+                        values,
+                        errors,
+                        touched,
+                        handleBlur,
+                        handleChange,
+                        handleSubmit,
+                      }) => (
+                        <>
+                          <form onSubmit={handleSubmit}>
+                            {/* Quotation Form Card */}
+                            <QuotationFormCard
+                              productQuotePrice={formData?.productQuotePrice}
+                              onProductQuotePriceChange={(value) => {
+                                setFormData((prev: any) => ({
+                                  ...prev,
+                                  productQuotePrice: value,
+                                }));
+                              }}
+                              estimatedPreparationTime={formData?.estimatedPreparationTime}
+                              onEstimatedPreparationTimeChange={(value) => {
+                                if (value.length <= 3) {
                                   setFormData((prev: any) => ({
                                     ...prev,
-                                    productQuotePrice: value,
+                                    estimatedPreparationTime: value,
                                   }));
-                                }}
-                                estimatedPreparationTime={formData?.estimatedPreparationTime}
-                                onEstimatedPreparationTimeChange={(value) => {
-                                  if (value.length <= 3) {
-                                    setFormData((prev: any) => ({
-                                      ...prev,
-                                      estimatedPreparationTime: value,
-                                    }));
-                                  }
-                                }}
-                                totalEstimatedValue={formData?.estimatedInvoiceAmount}
-                                onTotalEstimatedValueChange={(value) => {
+                                }
+                              }}
+                              totalEstimatedValue={formData?.estimatedInvoiceAmount}
+                              onTotalEstimatedValueChange={(value) => {
+                                setFormData((prev: any) => ({
+                                  ...prev,
+                                  estimatedInvoiceAmount: value,
+                                }));
+                              }}
+                              productQuotePriceError={errors.productQuotePrice}
+                              productQuotePriceTouched={touched.productQuotePrice}
+                              estimatedPreparationTimeError={errors.estimatedPreparationTime}
+                              estimatedPreparationTimeTouched={touched.estimatedPreparationTime}
+                              totalEstimatedValueError={errors.estimatedInvoiceAmount}
+                              totalEstimatedValueTouched={touched.estimatedInvoiceAmount}
+                              productId={productId}
+                              productList={(productList || []).map((p: any) => ({
+                                id: p.id,
+                                label: p.productName || p.label || p.value || '',
+                                value: p.id,
+                                ...p,
+                              }))}
+                              onProductSelect={(product) => {
+                                if (product) {
                                   setFormData((prev: any) => ({
                                     ...prev,
-                                    estimatedInvoiceAmount: value,
+                                    product: product.id,
                                   }));
-                                }}
-                                productQuotePriceError={errors.productQuotePrice}
-                                productQuotePriceTouched={touched.productQuotePrice}
-                                estimatedPreparationTimeError={errors.estimatedPreparationTime}
-                                estimatedPreparationTimeTouched={touched.estimatedPreparationTime}
-                                totalEstimatedValueError={errors.estimatedInvoiceAmount}
-                                totalEstimatedValueTouched={touched.estimatedInvoiceAmount}
-                                productId={productId}
-                                productList={(productList || []).map((p: any) => ({
-                                  id: p.id,
-                                  label: p.productName || p.label || p.value || '',
-                                  value: p.id,
-                                  ...p,
-                                }))}
-                                onProductSelect={(product) => {
-                                  if (product) {
-                                    setFormData((prev: any) => ({
-                                      ...prev,
-                                      product: product.id,
-                                    }));
-                                    setProductId(product.id);
-                                  } else {
-                                    setProductId('');
-                                    setFormData((prev: any) => ({
-                                      ...prev,
-                                      product: '',
-                                    }));
-                                  }
-                                }}
-                                productError={errors.product}
-                                productTouched={touched.product}
-                                productDetails={productDetailData?.getProductDetailsById?.data}
-                                onRemoveProduct={() => {
+                                  setProductId(product.id);
+                                } else {
                                   setProductId('');
                                   setFormData((prev: any) => ({
                                     ...prev,
                                     product: '',
-                                    category: '',
-                                    subCategory: '',
-                                    hsnCode: '',
                                   }));
-                                  setSelectedCategory('');
-                                  setSelectedCategoryId('');
-                                  setSelectedSubCategory('');
-                                  setSelectedSubCategoryId('');
-                                  setHsnCode('');
-                                  setShowProductMenu(false);
-                                }}
-                                hsnCode={formData?.hsnCode || hsnCode || productDetailData?.getProductDetailsById?.data?.attributes?.hsnCode}
-                                category={selectedCategory}
-                                subCategory={selectedSubCategory}
-                                productSelectComponent={
-                                  <div className="row mb-3" key={productId || 'empty'}>
-                                    <div className="col-md-12">
-                                      <Select
-                                        name="product"
-                                        placeholder="Select Product"
-                                        options={productList}
-                                        value={productId ? productList?.find(
-                                          (item: any) => item?.id === productId
-                                        ) : null}
-                                        onChange={(e: any) => {
-                                          if (e) {
-                                            setFormData((prev: any) => ({
-                                              ...prev,
-                                              product: e?.id,
-                                            }));
-                                            setProductId(e?.id);
-                                          } else {
-                                            setFormData((prev: any) => ({
-                                              ...prev,
-                                              product: '',
-                                            }));
-                                            setProductId('');
-                                          }
-                                        }}
-                                        isClearable
-                                      />
-                                    </div>
-                                  </div>
                                 }
-                              />
+                              }}
+                              productError={errors.product}
+                              productTouched={touched.product}
+                              productDetails={productDetailData?.getProductDetailsById?.data}
+                              onRemoveProduct={() => {
+                                setProductId('');
+                                setFormData((prev: any) => ({
+                                  ...prev,
+                                  product: '',
+                                  category: '',
+                                  subCategory: '',
+                                  hsnCode: '',
+                                }));
+                                setSelectedCategory('');
+                                setSelectedCategoryId('');
+                                setSelectedSubCategory('');
+                                setSelectedSubCategoryId('');
+                                setHsnCode('');
+                                setShowProductMenu(false);
+                              }}
+                              hsnCode={formData?.hsnCode || hsnCode || productDetailData?.getProductDetailsById?.data?.attributes?.hsnCode}
+                              category={selectedCategory}
+                              subCategory={selectedSubCategory}
+                              productSelectComponent={
+                                <div className="row mb-3" key={productId || 'empty'}>
+                                  <div className="col-md-12">
+                                    <Select
+                                      name="product"
+                                      placeholder="Select Product"
+                                      options={productList}
+                                      isDisabled={type === 'invited'} value={productId ? productList?.find(
+                                        (item: any) => item?.id === productId
+                                      ) : null}
+                                      onChange={(e: any) => {
+                                        if (e) {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            product: e?.id,
+                                          }));
+                                          setProductId(e?.id);
+                                        } else {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            product: '',
+                                          }));
+                                          setProductId('');
+                                        }
+                                      }}
+                                      isClearable
+                                    />
+                                  </div>
+                                </div>
+                              }
+                            />
 
-                              {/* Pickup Address */}
-                              <PickupAddressCard
-                                addresses={addresses}
-                                selectedAddressId={selectedAddressId ?? undefined}
-                                onAddressSelect={(address) => {
-                                  setSelectedAddressId(address.id || null);
-                                  // Update formData with selected address
-                                  setFormData((prev: any) => ({
-                                    ...prev,
-                                    addressLine1: address.addressLine1,
-                                    addressLine2: address.addressLine2 || '',
-                                    country: address.country,
-                                    city: address.city,
-                                    state: address.state,
-                                    zipCode: address.zipCode,
-                                  }));
-                                }}
-                                onAddNewAddress={() => setShowAddAddressForm(true)}
-                                showAddAddressForm={showAddAddressForm}
-                                addAddressFormContent={
-                                  showAddAddressForm ? (
-                                    <div style={{ marginBottom: '20px' }}>
-                                      <div className="row">
-                                        <div className="col-12 col-md-6 col-lg-5">
-                                          <AddressComponent
-                                            values={{
-                                              addressLine1: newAddressData.addressLine1,
-                                              addressLine2: newAddressData.addressLine2,
-                                              country: newAddressData.country,
-                                              city: newAddressData.city,
-                                              state: newAddressData.state,
-                                              zipCode: newAddressData.zipCode,
-                                            }}
-                                            errors={{}}
-                                            touched={{}}
-                                            handleChange={(e: any) => {
-                                              setNewAddressData((prev: any) => ({
-                                                ...prev,
-                                                [e.target.name]: e.target.value,
-                                              }));
-                                            }}
-                                            handleCountryChange={handleCountryChange}
-                                            countriesAndStates={countriesAndStates}
-                                            getCities={getCities}
-                                            setFormData={(updater: any) => {
-                                              if (typeof updater === 'function') {
-                                                setNewAddressData((prev: any) => updater(prev));
-                                              } else {
-                                                setNewAddressData((prev: any) => ({ ...prev, ...updater }));
-                                              }
-                                            }}
-                                            states={states}
-                                            cities={cities}
-                                          />
-                                          <div className="d-flex gap-2 mt-5">
-                                            <button
-                                              type="button"
-                                              className="btn btn-primary"
-                                              onClick={() => {
-                                                // Validate required fields
-                                                if (
-                                                  newAddressData.addressLine1 &&
-                                                  newAddressData.country &&
-                                                  newAddressData.city &&
-                                                  newAddressData.state &&
-                                                  newAddressData.zipCode
-                                                ) {
-                                                  const newAddress = {
-                                                    id: 'address-' + Date.now(),
-                                                    companyName: newAddressData.companyName || '',
-                                                    addressLine1: newAddressData.addressLine1,
-                                                    addressLine2: newAddressData.addressLine2 || '',
-                                                    city: newAddressData.city,
-                                                    state: newAddressData.state,
-                                                    country: newAddressData.country,
-                                                    zipCode: newAddressData.zipCode,
-                                                    contactName: newAddressData.contactName || '',
-                                                    phone: newAddressData.phone || '',
-                                                    email: newAddressData.email || '',
-                                                  };
-                                                  setAddresses((prev) => [...prev, newAddress]);
-                                                  setSelectedAddressId(newAddress.id);
-                                                  // Update formData with new address
-                                                  setFormData((prev: any) => ({
-                                                    ...prev,
-                                                    addressLine1: newAddress.addressLine1,
-                                                    addressLine2: newAddress.addressLine2,
-                                                    country: newAddress.country,
-                                                    city: newAddress.city,
-                                                    state: newAddress.state,
-                                                    zipCode: newAddress.zipCode,
-                                                  }));
-                                                  // Reset form
-                                                  setNewAddressData({
-                                                    addressLine1: '',
-                                                    addressLine2: '',
-                                                    country: '',
-                                                    city: '',
-                                                    state: '',
-                                                    zipCode: '',
-                                                    companyName: '',
-                                                    contactName: '',
-                                                    phone: '',
-                                                    email: '',
-                                                  });
-                                                  setShowAddAddressForm(false);
-                                                } else {
-                                                  toast.error('Please fill all required address fields');
-                                                }
-                                              }}
-                                            >
-                                              Save Address
-                                            </button>
-                                            <button
-                                              type="button"
-                                              className="btn btn-secondary"
-                                              onClick={() => {
-                                                setShowAddAddressForm(false);
+                            {/* Pickup Address */}
+                            <PickupAddressCard
+                              addresses={addresses}
+                              selectedAddressId={selectedAddressId ?? undefined}
+                              onAddressSelect={(address) => {
+                                setSelectedAddressId(address.id || null);
+                                // Update formData with selected address
+                                setFormData((prev: any) => ({
+                                  ...prev,
+                                  addressLine1: address.addressLine1,
+                                  addressLine2: address.addressLine2 || '',
+                                  country: address.country,
+                                  city: address.city,
+                                  state: address.state,
+                                  zipCode: address.zipCode,
+                                }));
+                              }}
+                              onAddNewAddress={() => setShowAddAddressForm(true)}
+                              showAddAddressForm={showAddAddressForm}
+                              addAddressFormContent={
+                                showAddAddressForm ? (
+                                  <div style={{ marginBottom: '20px' }}>
+                                    <div className="row">
+                                      <div className="col-12 col-md-6 col-lg-5">
+                                        <AddressComponent
+                                          values={{
+                                            addressLine1: newAddressData.addressLine1,
+                                            addressLine2: newAddressData.addressLine2,
+                                            country: newAddressData.country,
+                                            city: newAddressData.city,
+                                            state: newAddressData.state,
+                                            zipCode: newAddressData.zipCode,
+                                          }}
+                                          errors={{}}
+                                          touched={{}}
+                                          handleChange={(e: any) => {
+                                            setNewAddressData((prev: any) => ({
+                                              ...prev,
+                                              [e.target.name]: e.target.value,
+                                            }));
+                                          }}
+                                          handleCountryChange={handleCountryChange}
+                                          countriesAndStates={countriesAndStates}
+                                          getCities={getCities}
+                                          setFormData={(updater: any) => {
+                                            if (typeof updater === 'function') {
+                                              setNewAddressData((prev: any) => updater(prev));
+                                            } else {
+                                              setNewAddressData((prev: any) => ({ ...prev, ...updater }));
+                                            }
+                                          }}
+                                          states={states}
+                                          cities={cities}
+                                        />
+                                        <div className="d-flex gap-2 mt-5">
+                                          <button
+                                            type="button"
+                                            className="btn btn-primary"
+                                            onClick={() => {
+                                              // Validate required fields
+                                              if (
+                                                newAddressData.addressLine1 &&
+                                                newAddressData.country &&
+                                                newAddressData.city &&
+                                                newAddressData.state &&
+                                                newAddressData.zipCode
+                                              ) {
+                                                const newAddress = {
+                                                  id: 'address-' + Date.now(),
+                                                  companyName: newAddressData.companyName || '',
+                                                  addressLine1: newAddressData.addressLine1,
+                                                  addressLine2: newAddressData.addressLine2 || '',
+                                                  city: newAddressData.city,
+                                                  state: newAddressData.state,
+                                                  country: newAddressData.country,
+                                                  zipCode: newAddressData.zipCode,
+                                                  contactName: newAddressData.contactName || '',
+                                                  phone: newAddressData.phone || '',
+                                                  email: newAddressData.email || '',
+                                                };
+                                                setAddresses((prev) => [...prev, newAddress]);
+                                                setSelectedAddressId(newAddress.id);
+                                                // Update formData with new address
+                                                setFormData((prev: any) => ({
+                                                  ...prev,
+                                                  addressLine1: newAddress.addressLine1,
+                                                  addressLine2: newAddress.addressLine2,
+                                                  country: newAddress.country,
+                                                  city: newAddress.city,
+                                                  state: newAddress.state,
+                                                  zipCode: newAddress.zipCode,
+                                                }));
+                                                // Reset form
                                                 setNewAddressData({
                                                   addressLine1: '',
                                                   addressLine2: '',
@@ -1394,17 +1368,42 @@ console.log("formdata",formData)
                                                   phone: '',
                                                   email: '',
                                                 });
-                                              }}
-                                            >
-                                              Cancel
-                                            </button>
-                                          </div>
+                                                setShowAddAddressForm(false);
+                                              } else {
+                                                toast.error('Please fill all required address fields');
+                                              }
+                                            }}
+                                          >
+                                            Save Address
+                                          </button>
+                                          <button
+                                            type="button"
+                                            className="btn btn-secondary"
+                                            onClick={() => {
+                                              setShowAddAddressForm(false);
+                                              setNewAddressData({
+                                                addressLine1: '',
+                                                addressLine2: '',
+                                                country: '',
+                                                city: '',
+                                                state: '',
+                                                zipCode: '',
+                                                companyName: '',
+                                                contactName: '',
+                                                phone: '',
+                                                email: '',
+                                              });
+                                            }}
+                                          >
+                                            Cancel
+                                          </button>
                                         </div>
                                       </div>
                                     </div>
-                                  ) : null
-                                }
-                              />
+                                  </div>
+                                ) : null
+                              }
+                            />
 
                             {/* Package dimension/weight */}
                             <PackageDimensionsCard
@@ -1437,33 +1436,33 @@ console.log("formdata",formData)
                             {/* Tracker Requirements */}
                             {
                               rfqDetails?.integrityTracker &&
-                            
-                            <TrackerRequirementCard
-                              requiredTrackersOn={requiredTrackersOn}
-                              onRequiredTrackersOnChange={(value) => setRequiredTrackersOn(value)}
-                              totalTrackersRequired={formData.TrackersRequired}
-                              onTotalTrackersRequiredChange={(value) => {
-                                setFormData((prev: any) => ({
-                                  ...prev,
-                                  TrackersRequired: value,
-                                }));
-                              }}
-                              trackerCost={formData?.trackerCost}
-                              integrityTrackerRequired={rfqDetails?.integrityTracker ? true : false}
-                              integrityTrackerMessage="Buyer has set Integrity Tracker as 'No'. If you add trackers, you will be responsible for the charges."
-                              inventoryCount={trackerCurrentStock}
-                              onPurchaseTracker={() => {
-                                window.location.href = '/app/tracker-manager';
-                              }}
-                              trackerDetailsError={trackerDetailsError}
-                              onGetTotalCost={handleGetTotalCost}
-                              tooltipContent={
-                                <Tooltip>
-                                  At least one tracker is required for each individual pallet.
-                                </Tooltip>
-                              }
-                            />
-}
+
+                              <TrackerRequirementCard
+                                requiredTrackersOn={requiredTrackersOn}
+                                onRequiredTrackersOnChange={(value) => setRequiredTrackersOn(value)}
+                                totalTrackersRequired={formData.TrackersRequired}
+                                onTotalTrackersRequiredChange={(value) => {
+                                  setFormData((prev: any) => ({
+                                    ...prev,
+                                    TrackersRequired: value,
+                                  }));
+                                }}
+                                trackerCost={formData?.trackerCost}
+                                integrityTrackerRequired={rfqDetails?.integrityTracker ? true : false}
+                                integrityTrackerMessage="Buyer has set Integrity Tracker as 'No'. If you add trackers, you will be responsible for the charges."
+                                inventoryCount={trackerCurrentStock}
+                                onPurchaseTracker={() => {
+                                  window.location.href = '/app/tracker-manager';
+                                }}
+                                trackerDetailsError={trackerDetailsError}
+                                onGetTotalCost={handleGetTotalCost}
+                                tooltipContent={
+                                  <Tooltip>
+                                    At least one tracker is required for each individual pallet.
+                                  </Tooltip>
+                                }
+                              />
+                            }
 
                             {/* Additional Notes and Supporting Documents */}
                             <AdditionalNotesCard
@@ -1482,145 +1481,145 @@ console.log("formdata",formData)
                               notesTouched={touched.additionalNotes}
                               removeIcon={<img src={trash.src} alt="Remove document" style={{ width: '18px', height: '18px' }} />}
                             />
-                              {/* Footer Section with Further Negotiation and Action Buttons */}
-                              <div
-                                style={{
-                                  borderTop: '1px solid #e5e7eb',
-                                  paddingTop: '24px',
-                                  marginTop: '24px',
-                                  display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  flexWrap: 'wrap',
-                                  gap: '16px',
-                                }}
-                              >
-                                {/* Further Negotiation Possible */}
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <label
+                            {/* Footer Section with Further Negotiation and Action Buttons */}
+                            <div
+                              style={{
+                                borderTop: '1px solid #e5e7eb',
+                                paddingTop: '24px',
+                                marginTop: '24px',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                gap: '16px',
+                              }}
+                            >
+                              {/* Further Negotiation Possible */}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <label
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    cursor: 'pointer',
+                                    margin: 0,
+                                  }}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={formData.furtherNegotiationPossible === 'Yes'}
+                                    onChange={(e) => {
+                                      handleFurtherNegotiationChange({
+                                        target: { value: e.target.checked ? 'Yes' : 'No' },
+                                      } as any);
+                                    }}
                                     style={{
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      gap: '8px',
+                                      width: '18px',
+                                      height: '18px',
                                       cursor: 'pointer',
-                                      margin: 0,
+                                      accentColor: '#2563eb',
                                     }}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={formData.furtherNegotiationPossible === 'Yes'}
-                                      onChange={(e) => {
-                                        handleFurtherNegotiationChange({
-                                          target: { value: e.target.checked ? 'Yes' : 'No' },
-                                        } as any);
-                                      }}
-                                      style={{
-                                        width: '18px',
-                                        height: '18px',
-                                        cursor: 'pointer',
-                                        accentColor: '#2563eb',
-                                      }}
-                                    />
-                                    <span style={{ color: '#374151', fontSize: '14px', fontWeight: 500 }}>
-                                      Further Negotiation Possible
-                                      {/* <span className="text-danger">*</span> */}
-                                    </span>
-                                  </label>
-                                </div>
-
-                                {/* Action Buttons */}
-                                <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                                  <button
-                                    type="button"
-                                    onClick={() => router.back()}
-                                    style={{
-                                      background: '#fff',
-                                      border: '1px solid #e5e7eb',
-                                      borderRadius: '8px',
-                                      padding: '10px 24px',
-                                      color: '#374151',
-                                      fontWeight: 500,
-                                      cursor: 'pointer',
-                                      fontSize: '14px',
-                                    }}
-                                    onMouseEnter={(e) => {
-                                      e.currentTarget.style.background = '#f9fafb';
-                                      e.currentTarget.style.borderColor = '#d1d5db';
-                                    }}
-                                    onMouseLeave={(e) => {
-                                      e.currentTarget.style.background = '#fff';
-                                      e.currentTarget.style.borderColor = '#e5e7eb';
-                                    }}
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    type="submit"
-                                    disabled={loading || sendFormLoading}
-                                    style={{
-                                      background: loading || sendFormLoading ? '#183B59' : '#183B59',
-                                      border: 'none',
-                                      borderRadius: '8px',
-                                      padding: '10px 24px',
-                                      color: '#fff',
-                                      fontWeight: 500,
-                                      cursor: loading || sendFormLoading ? 'not-allowed' : 'pointer',
-                                      fontSize: '14px',
-                                    }}
-                                    onMouseEnter={(e) => {
-                                      if (!loading && !sendFormLoading) {
-                                        e.currentTarget.style.background = '#1d4ed8';
-                                      }
-                                    }}
-                                    onMouseLeave={(e) => {
-                                      if (!loading && !sendFormLoading) {
-                                        e.currentTarget.style.background = '#2563eb';
-                                      }
-                                    }}
-                                  >
-                                    {!loading && !sendFormLoading ? (
-                                      isOngoingUpdate ? 'Update Quote' : 'Submit'
-                                    ) : (
-                                      <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <span
-                                          className="spinner-border spinner-border-sm"
-                                          role="status"
-                                          aria-hidden="true"
-                                          style={{ width: '14px', height: '14px', borderWidth: '2px' }}
-                                        ></span>
-                                        {isOngoingUpdate ? 'Updating...' : 'Loading...'}
-                                      </span>
-                                    )}
-                                  </button>
-                                </div>
+                                  />
+                                  <span style={{ color: '#374151', fontSize: '14px', fontWeight: 500 }}>
+                                    Further Negotiation Possible
+                                    {/* <span className="text-danger">*</span> */}
+                                  </span>
+                                </label>
                               </div>
 
-                              {/* Error message for Further Negotiation */}
-                              {errors.furtherNegotiationPossible &&
-                                touched.furtherNegotiationPossible && (
-                                  <p className="text-danger mt-2 mb-0">
-                                    {errors.furtherNegotiationPossible}
-                                  </p>
-                                )}
-                            </form>
-                          </>
-                        )}
-                      </Formik>
-                    </div>
-                    {open && (
-                      <Filters
-                        onClose={() => setOpen(false)}
-                        content={rfqDetails?.detailRequirements}
-                        isParse
-                      />
-                    )}
+                              {/* Action Buttons */}
+                              <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => router.back()}
+                                  style={{
+                                    background: '#fff',
+                                    border: '1px solid #e5e7eb',
+                                    borderRadius: '8px',
+                                    padding: '10px 24px',
+                                    color: '#374151',
+                                    fontWeight: 500,
+                                    cursor: 'pointer',
+                                    fontSize: '14px',
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.background = '#f9fafb';
+                                    e.currentTarget.style.borderColor = '#d1d5db';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.background = '#fff';
+                                    e.currentTarget.style.borderColor = '#e5e7eb';
+                                  }}
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="submit"
+                                  disabled={loading || sendFormLoading}
+                                  style={{
+                                    background: loading || sendFormLoading ? '#183B59' : '#183B59',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    padding: '10px 24px',
+                                    color: '#fff',
+                                    fontWeight: 500,
+                                    cursor: loading || sendFormLoading ? 'not-allowed' : 'pointer',
+                                    fontSize: '14px',
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    if (!loading && !sendFormLoading) {
+                                      e.currentTarget.style.background = '#1d4ed8';
+                                    }
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    if (!loading && !sendFormLoading) {
+                                      e.currentTarget.style.background = '#2563eb';
+                                    }
+                                  }}
+                                >
+                                  {!loading && !sendFormLoading ? (
+                                    isOngoingUpdate ? 'Update Quote' : 'Submit'
+                                  ) : (
+                                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                      <span
+                                        className="spinner-border spinner-border-sm"
+                                        role="status"
+                                        aria-hidden="true"
+                                        style={{ width: '14px', height: '14px', borderWidth: '2px' }}
+                                      ></span>
+                                      {isOngoingUpdate ? 'Updating...' : 'Loading...'}
+                                    </span>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Error message for Further Negotiation */}
+                            {errors.furtherNegotiationPossible &&
+                              touched.furtherNegotiationPossible && (
+                                <p className="text-danger mt-2 mb-0">
+                                  {errors.furtherNegotiationPossible}
+                                </p>
+                              )}
+                          </form>
+                        </>
+                      )}
+                    </Formik>
                   </div>
-                </Spinner>
-              </div>
+                  {open && (
+                    <Filters
+                      onClose={() => setOpen(false)}
+                      content={rfqDetails?.detailRequirements}
+                      isParse
+                    />
+                  )}
+                </div>
+              </Spinner>
             </div>
           </div>
         </div>
-      
+      </div>
+
       {/* Stock Warning Modal */}
       <StockWarningModal
         show={showStockWarning}

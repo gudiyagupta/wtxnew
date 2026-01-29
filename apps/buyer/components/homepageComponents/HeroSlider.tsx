@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { HERO_IMG, HERO_IMG1, HERO_IMG2 } from '../../assets';
 import AiSearchBar from '../ai-searchbar/searcbBar';
 import './homepage.css';
@@ -10,52 +10,56 @@ const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeTab, setActiveTab] = useState<'product' | 'seller'>('product');
 
-  // Array of hero images to cycle through
-  const heroImages = [HERO_IMG, HERO_IMG1, HERO_IMG2];
+  // Memoize hero images array
+  const heroImages = useMemo(() => [HERO_IMG, HERO_IMG1, HERO_IMG2], []);
 
-    // Preload all hero images in JS
-    useEffect(() => {
-      heroImages.forEach((img) => {
-        const preload = new window.Image();
-        preload.src = img.src;
-      });
-    }, []);
+  // Preload images
+  useEffect(() => {
+    heroImages.forEach((img) => {
+      const preload = new window.Image();
+      preload.src = img.src;
+    });
+  }, [heroImages]);
 
   // Auto-slide functionality
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentSlide((prevSlide) =>
-        prevSlide === heroImages.length - 1 ? 0 : prevSlide + 1
-      );
-    }, 5000); // Change slide every 5 seconds
+      setCurrentSlide((prev) => (prev === heroImages.length - 1 ? 0 : prev + 1));
+    }, 5000);
 
     return () => clearInterval(interval);
   }, [heroImages.length]);
 
+  const messages = useMemo(() => [
+    {
+      title: 'Connecting the World\'s Food Supply Chain',
+      desc1: 'Trade only with trusted and authenticated suppliers.',
+      desc2: 'Protect every transaction with safe digital payments.',
+      desc3: 'Get your goods delivered on time, every time.',
+    },
+    {
+      title: 'Transformation in Agriculture & Food Systems',
+      desc1: 'Broken Value Chain Dependence on brokers reduces profits and market access for farmers.',
+      desc2: 'Lack of transparency drives higher consumer prices and limits trust.',
+      desc3: 'Small-scale farmers are excluded from global markets and growth potential',
+    },
+    {
+      title: 'World TradeX – Transforming Global Agri-Trade',
+      desc1: 'Farmers and producers list products directly cutting out middlemen.',
+      desc2: 'Integrated logistics & financial systems ensure smooth transactions.',
+      desc3: 'Buyers access a worldwide commodity database with fair',
+    },
+  ], []);
+
   return (
     <div className="position-relative w-100 overflow-hidden new-hero-section">
-      {/* Background Images */}
-      {/* {heroImages.map((image, index) => (
-        <div
-          key={index}
-          className={`position-absolute top-0 start-0 w-100 h-100 transition-all duration-1000 ${
-            index === currentSlide ? 'opacity-100' : 'opacity-0'
-          }`}
-          style={{
-            backgroundImage: `url(${image.src})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-          }}
-        />
-      ))} */}
-        {heroImages.map((image, index) => (
+      {heroImages.map((image, index) => (
         <Image
-          key={index}
+          key={`hero-${index}`}
           src={image}
           alt="Hero background"
           fill
-          priority={index === 0} // preload first image instantly
+          priority={index === 0}
           className={`transition-opacity duration-1000 ${
             index === currentSlide ? 'opacity-100' : 'opacity-0'
           }`}
@@ -63,27 +67,18 @@ const HeroSlider = () => {
         />
       ))}
 
-      {/* Gradient Overlay */}
       <div
         className="position-absolute top-0 start-0 w-100 h-100"
         style={{
-          background:
-            'linear-gradient(to bottom, rgba(0,0,0,0.2) 20%, rgba(0,0,0,0.8) 100%)',
+          background: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 20%, rgba(0,0,0,0.8) 100%)',
         }}
       />
 
-      {/* Hero Content */}
-      <div className="position-relative container mt-16 mt-md-10 h-100 d-flex flex-column justify-content-center">
-        <h1 className="fw-bold text-white text-start w-100 w-xl-50 display-5 mb-8">
-          {currentSlide === 1
-            ? 'Transformation in Agriculture & Food Systems'
-            : currentSlide === 2
-            ? 'World TradeX – Transforming Global Agri-Trade'
-            : ' Connecting the World’s Food Supply Chain'}
-        
+      <div className="position-relative container mt-16 mt-md-10 h-100 d-flex flex-column justify-content-center" >
+        <h1 className="fw-bold text-white text-start w-200 display-5 mb-8 line-clamp-2" style={{ width: '800px' }}>
+          {messages[currentSlide].title}
         </h1>
         <div className="position-relative ai-search-bar-width mb-8">
-          {/* Product and Seller Tabs */}
           <div className="hero-search-tabs">
             <div
               onClick={() => setActiveTab('product')}
@@ -100,41 +95,21 @@ const HeroSlider = () => {
           </div>
           <AiSearchBar activeTab={activeTab} />
         </div>
-        {/* Search Bar */}
-        {/* <div className="position-relative mb-5" style={{ maxWidth: '80px' }}>
-      <AiSearchBar />
-    </div> */}
 
-        {/* Feature Highlights */}
-        <div className="d-flex justify-content-start w-100 w-xl-75 text-white hero-section-text-size gap-4 flex-wrap">
-          <div className="w-100 w-md-30 text-start pe-md-4 hero-border-right hero-title-sec">
-              {currentSlide === 1
-            ? 'Broken Value Chain Dependence on brokers reduces profits and market access for farmers.'
-            : currentSlide === 2
-            ? 'Farmers and producers list products directly cutting out middlemen.'
-            : 'Trade only with trusted and authenticated suppliers.'}
-          
-          </div>
-          <div className="w-100 w-md-30 text-start pe-md-4 hero-border-right hero-title-sec">
-              {currentSlide === 1
-            ? 'Lack of transparency drives higher consumer prices and limits trust.'
-            : currentSlide === 2
-            ? 'Integrated logistics & financial systems ensure smooth transactions.'
-            : 'Protect every transaction with safe digital payments.'}
-          
-          </div>
-          <div className="w-100 w-md-30 text-start hero-title-sec">
-              {currentSlide === 1
-            ? 'Small-scale farmers are excluded from global markets and growth potential'
-            : currentSlide === 2
-            ? 'Buyers access a worldwide commodity database with fair'
-            : 'Get your goods delivered on time, every time.'}
-            
-          </div>
+        <div className="d-flex justify-content-start w-100 w-xl-75 text-white hero-section-text-size gap-4 flex-wrap" style={{height:"120px", overflow:"auto", scrollbarWidth:"none", marginBottom:"40px"}}>
+          {[1, 2, 3].map((i) => (
+            <div
+              key={`desc-${i}`}
+              className={`w-100 w-md-30 text-start pe-md-4 hero-title-sec ${
+                i < 3 ? 'hero-border-right' : ''
+              }`}
+            >
+              {messages[currentSlide][`desc${i}` as keyof typeof messages[0]]}
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Slide Indicators */}
       <div className="position-absolute bottom-0 start-0 w-100 px-3 px-md-4 px-lg-5 mb-3 mb-md-4">
         <div className="d-flex justify-content-center w-100">
           <div
@@ -143,7 +118,7 @@ const HeroSlider = () => {
           >
             {heroImages.map((_, index) => (
               <button
-                key={index}
+                key={`indicator-${index}`}
                 className="position-relative flex-grow-1"
                 style={{
                   height: '3px',
@@ -157,6 +132,7 @@ const HeroSlider = () => {
                   minWidth: '20px',
                 }}
                 onClick={() => setCurrentSlide(index)}
+                aria-label={`Go to slide ${index + 1}`}
               >
                 <div
                   className="position-absolute top-0 start-0 h-100"
@@ -165,10 +141,7 @@ const HeroSlider = () => {
                     background: 'rgba(255, 255, 255, 0.9)',
                     borderRadius: '2px',
                     transition: 'width 0.3s ease',
-                    boxShadow:
-                      index === currentSlide
-                        ? '0 0 6px rgba(255, 255, 255, 0.8)'
-                        : 'none',
+                    boxShadow: index === currentSlide ? '0 0 6px rgba(255, 255, 255, 0.8)' : 'none',
                   }}
                 />
               </button>

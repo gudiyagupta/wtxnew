@@ -75,6 +75,7 @@ interface SellerOrderProps {
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
   refetchOrderDetails: () => void;
+  poType:'Transx'|'Ppd'|'Seller';
 }
 
 export default function PpdOrder({
@@ -97,6 +98,7 @@ export default function PpdOrder({
   getVendorName,
   refetchOrderDetails,
   router,
+  poType,
 }: SellerOrderProps) {
   const safeOrderData = orderData || {};
 
@@ -257,7 +259,7 @@ export default function PpdOrder({
       </div>
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem , poType: 'Ppd' }} />
+      <OrderOverview orderData={{ ...orderData, platformFeeItem , poType: 'Ppd' }} poType={poType} />
       <AdditionalProductTable
         additionalRequiredProduct={orderData.additionalRequiredProduct}
       />
