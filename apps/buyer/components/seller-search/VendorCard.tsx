@@ -33,6 +33,7 @@ export interface Vendor {
   logoImage?: string; // Seller logo image URL
   products: Product[];
   featuredImage?: string;
+  sellerImages?: string[]; // Seller images array
   isStoreFrontEnabled?: boolean;
   storefrontUrl?: string;
 }
@@ -52,11 +53,13 @@ export const VendorCard: React.FC<VendorCardProps> = ({
 }) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
-  // Collect all images: featured image + product images
-  const featuredImages = [
-    ...(vendor.featuredImage ? [vendor.featuredImage] : []),
-    ...vendor.products.map(p => p.image).filter(Boolean)
-  ].filter((img, index, self) => self.indexOf(img) === index); // Remove duplicates
+  
+  // Collect seller images: from sellerImages array, or fallback to WTX_LOGO
+  const sellerImagesArray = vendor.sellerImages && vendor.sellerImages.length > 0
+    ? vendor.sellerImages
+    : [typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src];
+  
+  const featuredImages = sellerImagesArray.filter((img, index, self) => self.indexOf(img) === index); // Remove duplicates
 
   const handlePreviousImage = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -140,7 +143,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
               alt="Featured product"
               className={styles.featuredImage}
               onError={(e) => {
-                (e.target as HTMLImageElement).src = 'https://wtx-cdn.s3.amazonaws.com/img/placeholders/product-placeholder.png';
+                (e.target as HTMLImageElement).src = typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src;
               }}
             />
             {featuredImages.length > 0 && (
