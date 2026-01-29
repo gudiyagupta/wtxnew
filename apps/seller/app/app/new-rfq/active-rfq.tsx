@@ -195,42 +195,42 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       input: queryInput,
     },
   });
-    // api - get user details
-    const { data: sellerData } = useQuery(GET_USER_DETAILS, {
-      variables: {
-        sellerId: currentSeller
-      },
-      skip: !currentSeller,
-      errorPolicy: 'all'
-    })
-    const {
-      loading: bankLoader,
-      data: bankListData,
-      refetch: refetchBankList,
-    } = useQuery(FETCH_PLAID_DETAILS, {
-      variables: {
-        userType: 'SELLER',
-      },
-      context: { clientName: 'plaid' }, // Set the endpoint context
-      fetchPolicy: 'network-only',
-    });
+  // api - get user details
+  const { data: sellerData } = useQuery(GET_USER_DETAILS, {
+    variables: {
+      sellerId: currentSeller
+    },
+    skip: !currentSeller,
+    errorPolicy: 'all'
+  })
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+    fetchPolicy: 'network-only',
+  });
 
-  
-    const SellerDetail = sellerData?.getSellerDetailsById?.data;
-    const handleCheckOnboarding = () => {
-      const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded
-      if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
-        SetShowOnboardingAlert(true)
-        setAlertText({
-          title: 'Add Bank Account',
-          line1: 'Please add your bank account before sending a quote.',
-          line2: 'Click Add to continue.',
-          ctaLabel: 'Add',
-        })
-        return false
-      }
-      return true
+
+  const SellerDetail = sellerData?.getSellerDetailsById?.data;
+  const handleCheckOnboarding = () => {
+    const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded
+    if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        title: 'Add Bank Account',
+        line1: 'Please add your bank account before sending a quote.',
+        line2: 'Click Add to continue.',
+        ctaLabel: 'Add',
+      })
+      return false
     }
+    return true
+  }
 
   // Map GraphQL data to RfqItem format
   const graphqlRfqs = useMemo(() => {
@@ -282,13 +282,17 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     setCurrentPage(selectedPage);
   };
 
-  const handleSubmitQuotation = (rfqId: string) => {
+  const handleSubmitQuotation = (rfqId: string, type: 'open' | 'invited') => {
     if (rfqId) {
       const isAllowed: boolean = handleCheckOnboarding();
       if (isAllowed) {
-        window.location.href = `/app/open-rfq-quote-form/${rfqId}`;
+        if (type === 'invited') {
+          window.location.href = `/app/invited-rfq-submit-quote/${rfqId}`;
+        } else {
+          window.location.href = `/app/open-rfq-quote-form/${rfqId}`;
+        }
       }
-    
+
     }
   };
 
@@ -353,22 +357,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             )}
           </>
         )}
-             {showOnboardingAlert && (
-        <AlertWarningModal
-          // variant="kyc"
-          
-          title={alertText.title}
-          primaryCtaLabel={alertText.ctaLabel || 'Start'}
-          handleAlert={() => {
-            SetShowOnboardingAlert(false)
-            window.location.href = '/app/profile'
-          }}
-          handleClose={() => {
-            SetShowOnboardingAlert(false)
-          }}
-          textLine1={alertText.line1}
-          textLine2={alertText.line2}
-        />
+        {showOnboardingAlert && (
+          <AlertWarningModal
+            // variant="kyc"
+
+            title={alertText.title}
+            primaryCtaLabel={alertText.ctaLabel || 'Start'}
+            handleAlert={() => {
+              SetShowOnboardingAlert(false)
+              window.location.href = '/app/profile'
+            }}
+            handleClose={() => {
+              SetShowOnboardingAlert(false)
+            }}
+            textLine1={alertText.line1}
+            textLine2={alertText.line2}
+          />
         )}
       </div>
     </section>

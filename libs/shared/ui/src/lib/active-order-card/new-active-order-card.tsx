@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import moment from 'moment';
 import styles from './new-active-order-card.module.css';
-import NO_IMAGE from '../../../../noimage.jpg';
+import NO_IMAGE from '../../assets/noimage.jpg';
 
 // Helper function to get image source string
 const getImageSrc = (image: string | { src: string } | undefined): string => {

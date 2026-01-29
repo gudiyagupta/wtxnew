@@ -69,6 +69,7 @@ interface SellerOrderProps {
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
   refetchOrderDetails: () => void;
+  poType: 'Transx' | 'Ppd' | 'Seller';
 }
 
 export default function SellerOrder({
@@ -95,6 +96,7 @@ export default function SellerOrder({
   getBoxCount,
   getVendorName,
   refetchOrderDetails,
+  poType,
 }: SellerOrderProps) {
   // Seller-specific data
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -126,7 +128,7 @@ export default function SellerOrder({
     const seller = orderData.seller || vendor;
     const userId = seller?.id || orderData.sellerId;
     const userName = seller?.businessName || seller?.name;
-    
+
     if (userId && userName) {
       // Store user data in localStorage for message page
       const messageUserData = {
@@ -139,9 +141,9 @@ export default function SellerOrder({
           image: seller?.image || null
         }
       };
-      
+
       localStorage.setItem('messageUserData', JSON.stringify(messageUserData));
-      
+
       // Redirect to message page
       window.location.href = '/app/message';
     } else {
@@ -151,7 +153,7 @@ export default function SellerOrder({
   return (
     <>
       {/* Header Section */}
-    {/* <TopHeader 
+      {/* <TopHeader 
       title={orderData.item?.name || orderData.productName || 'Order Details'}
       backoption={true}
     /> */}
@@ -165,60 +167,60 @@ export default function SellerOrder({
         <button className={styles.tab}>For Seller</button>
       </div> */}
       <PageHeader
-          title={orderData.item?.name || orderData.productName || 'Order Details'}
-          onBack={() => router.back()}
-          leftBadges={
-            <div className='d-flex gap-2 flex-wrap align-items-center'>
-              <Badge variant="active">Active</Badge>
-              <Badge variant="default">Open RFQ</Badge>
-              <Badge variant="default">For Seller</Badge>
-            </div>
-          }
-          rightBadges={
-            <div className={styles.actionButtonsRow}>
-              <div className={styles.messageDropdownWrapper}>
-                <button
-                  ref={messageButtonRef}
-                  className={styles.actionIconButton}
-                  onClick={handleChat}
-                  aria-label="Chat"
-                >
-                  <Image
-                    src={messageIcon}
-                    alt="Chat"
-                    width={20}
-                    height={20}
-                  />
-                </button>
-              </div>
+        title={orderData.item?.name || orderData.productName || 'Order Details'}
+        onBack={() => router.back()}
+        leftBadges={
+          <div className='d-flex gap-2 flex-wrap align-items-center'>
+            <Badge variant="active">Active</Badge>
+            <Badge variant="default">Open RFQ</Badge>
+            <Badge variant="default">For Seller</Badge>
+          </div>
+        }
+        rightBadges={
+          <div className={styles.actionButtonsRow}>
+            <div className={styles.messageDropdownWrapper}>
               <button
+                ref={messageButtonRef}
                 className={styles.actionIconButton}
-                onClick={handlePrint}
-                aria-label="Print"
+                onClick={handleChat}
+                aria-label="Chat"
               >
-                <Printer size={20} />
+                <Image
+                  src={messageIcon}
+                  alt="Chat"
+                  width={20}
+                  height={20}
+                />
               </button>
-              <button
-                className={styles.downloadButton}
-                aria-label="Download"
-              >
-                <span>Download</span>
-                <ChevronDown size={16} />
-              </button>
-              <button
-                className={styles.viewDsrButton}
-                onClick={handleViewDSR}
-              >
-                <span>View DSR</span>
-                <div className={styles.dsrBadge}>DSR</div>
-              </button>
-              <DropdownMenu
-                items={[]}
-                align="right"
-              />
             </div>
-          }
-        />
+            <button
+              className={styles.actionIconButton}
+              onClick={handlePrint}
+              aria-label="Print"
+            >
+              <Printer size={20} />
+            </button>
+            <button
+              className={styles.downloadButton}
+              aria-label="Download"
+            >
+              <span>Download</span>
+              <ChevronDown size={16} />
+            </button>
+            <button
+              className={styles.viewDsrButton}
+              onClick={handleViewDSR}
+            >
+              <span>View DSR</span>
+              <div className={styles.dsrBadge}>DSR</div>
+            </button>
+            <DropdownMenu
+              items={[]}
+              align="right"
+            />
+          </div>
+        }
+      />
 
       {/* Choose Next Step Section */}
       <div className={styles.workflowSection}>
@@ -232,18 +234,18 @@ export default function SellerOrder({
 
         {/* RFQ Status Tracker */}
         <RFQStatusTracker
-        getVendorName={getVendorName}
-        getBoxCount={getBoxCount}
-        rfqloading={rfqsLoading}
-        handleToggleSelect={handleToggleSelect}
-        handleassign={handleAssign}
-      selectedRFQ={selectedRFQ || ''}
-      isassigning={isAssigning}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        readyItems={readyItems}
+          getVendorName={getVendorName}
+          getBoxCount={getBoxCount}
+          rfqloading={rfqsLoading}
+          handleToggleSelect={handleToggleSelect}
+          handleassign={handleAssign}
+          selectedRFQ={selectedRFQ || ''}
+          isassigning={isAssigning}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          readyItems={readyItems}
 
-        rfqs={rfqs}
+          rfqs={rfqs}
           currentStatus={orderData.orderStatus}
           orderId={orderData.id}
           rfqType={rfqType}
@@ -263,33 +265,34 @@ export default function SellerOrder({
         />
       </div>
 
-   
+
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
+      <OrderOverview orderData={{ ...orderData, platformFeeItem }} poType={poType} />
       {/* <OrderOverview orderData={orderData} /> */}
       {(quoteData.packageDimensions?.length > 0 ||
-          quoteData.pickUpAddress ||
-          quoteData.trackerData) && (
+        quoteData.pickUpAddress ||
+        quoteData.trackerData) && (
           <TransportDetailsCard
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
-            farmName={orderData?.farmData?.farmName}
+            seller={orderData?.seller}
+            farmName={orderData?.farmData?.farmName} poType={poType}
           />
         )}
 
-        {/* Additional Notes Card */}
-        <AdditionalNotesSummaryCard
-          notes={orderData.notes || orderData.additionalNotes || 'N/A'}
-          furtherNegotiationText={
-            orderData.furtherNegotiationPossible === true
-              ? 'Yes'
-              : orderData.furtherNegotiationPossible === false
+      {/* Additional Notes Card */}
+      <AdditionalNotesSummaryCard
+        notes={orderData.notes || orderData.additionalNotes || 'N/A'}
+        furtherNegotiationText={
+          orderData.furtherNegotiationPossible === true
+            ? 'Yes'
+            : orderData.furtherNegotiationPossible === false
               ? 'No'
               : 'No'
-          }
-        />
+        }
+      />
 
       {/* NFT Card Preview */}
       {showNft && (
