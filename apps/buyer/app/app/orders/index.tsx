@@ -5,11 +5,13 @@ import Tabs from '../../../components/custom-tab/index';
 import RfqTabData from '.';
 import OrderList from './OrderList';
 import SecondaryList from './SecondaryList';
+import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 
 const OrderHistoryTab = () => {
   const [selectedMainTabIndex, setselectedMainTabIndex] = useState('0');
   const [primaryCount, setPrimaryCount] = useState(0);
   const [secondaryCount, setSecondaryCount] = useState(0);
+  const [showSecondarySuccess, setShowSecondarySuccess] = useState(false);
   const [options, setOptions] = useState([
     {
       label: 'Primary Orders',
@@ -34,6 +36,16 @@ const OrderHistoryTab = () => {
     const getTabIndex = window.localStorage.getItem('OrderMainTabIndex') || '0';
     setselectedMainTabIndex(getTabIndex);
   }, [options]);
+
+  useEffect(() => {
+    const shouldShow = window.localStorage.getItem(
+      'showSecondaryOrderSuccess'
+    );
+    if (shouldShow === '1') {
+      setShowSecondarySuccess(true);
+      window.localStorage.removeItem('showSecondaryOrderSuccess');
+    }
+  }, []);
 
   const tabOptions = useMemo(
     () =>
@@ -67,6 +79,14 @@ const OrderHistoryTab = () => {
           <SecondaryList onCountChange={setSecondaryCount} />
         {/* </> */}
       {/* )} */}
+      {showSecondarySuccess && (
+        <RejectInvitedRfq
+          title="Congratulation! your order is listed in the Secondary Marketplace."
+          btnName="Close"
+          variant="card"
+          successHandler={() => setShowSecondarySuccess(false)}
+        />
+      )}
     </div>
   );
 };

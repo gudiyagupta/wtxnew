@@ -447,7 +447,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
   };
 
   return (
-    <div className="search-page-wrapper container-fluid px-3 px-md-5" style={{ marginTop: "90px" }}>
+    <>
       {/* Dynamic Styling for Radio and Checkboxes */}
       <style jsx global>{`
         .form-check-input:checked {
@@ -460,9 +460,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
         }
       `}</style>
 
-      <div className="d-flex flex-column flex-md-row gap-4">
+      <Fragment>
         {/* --- Sidebar Filters (Desktop) --- */}
-        <div className="col-12 col-md-4 col-lg-3 col-xl-2 border-end d-none d-md-block">
+        <div className="col-12 col-md-4 col-lg-3 col-xl-2 border-end d-none d-md-block" style={{position:"sticky", top:"0", height:"100%", overflowY:"auto"}}>
           <FiltersSection />
         </div>
 
@@ -639,7 +639,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
             )}
           </Spinner>
         </div>
-      </div>
+      </Fragment>
 
       {/* --- Mobile Filters Drawer --- */}
       {showMobileFilters && (
@@ -656,7 +656,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 
