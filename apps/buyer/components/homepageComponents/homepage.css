@@ -1,6 +1,6 @@
 .new-hero-section {
   min-height: 80vh; /* Full viewport height */
-  /* padding-top: 100px;  */
+  padding-top: 100px; 
   display: flex;
   flex-direction: column;
   justify-content: center;

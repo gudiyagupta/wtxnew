@@ -11,6 +11,7 @@ import SellerRatingSection, {
   SellerRatingSectionRef,
 } from 'apps/buyer/app/(static)/purchase-order/components/SellerRatingSection';
 import { MoreVertical } from 'lucide-react';
+import { ThirdPartySection } from './third-party-section';
 
 interface SellerOrderSummaryProps {
   orderData: any;
@@ -31,6 +32,21 @@ interface SellerOrderSummaryProps {
   packageDetails?: any[];
   onStartProcessing?: () => void;
   refetchOrderDetails?: any;
+  onChangeRFQ?: (orderData: any) => void; // Callback for Change button
+  // Props for ThirdPartySection when in change mode
+  showChangeSection?: boolean;
+  rfqs?: any[];
+  searchTerm?: string;
+  setSearchTerm?: (term: string) => void;
+  selectedRFQ?: string | null;
+  handleToggleSelect?: (rfqId: string) => void;
+  handleAssign?: () => void;
+  isassigning?: boolean;
+  getVendorName?: (rfq: any) => string;
+  getBoxCount?: (rfq: any) => number;
+  rfqloading?: boolean;
+  readyItems?: number;
+  mainOrderData?: any;
 }
 
 export default function SellerOrderSummary({
@@ -44,6 +60,20 @@ export default function SellerOrderSummary({
   packageDetails,
   onStartProcessing,
   refetchOrderDetails,
+  onChangeRFQ,
+  showChangeSection = false,
+  rfqs,
+  searchTerm,
+  setSearchTerm,
+  selectedRFQ,
+  handleToggleSelect,
+  handleAssign,
+  isassigning,
+  getVendorName,
+  getBoxCount,
+  rfqloading,
+  readyItems,
+  mainOrderData,
 }: SellerOrderSummaryProps) {
   if (!orderData) return null;
 
@@ -195,105 +225,167 @@ export default function SellerOrderSummary({
 
   return (
     <>
-      <div className={styles.carrierSection}>
-        <div className={styles.carrierInfo}>
-          <div className={styles.carrierLogo}>
-            <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
-              <path
-                d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
-                fill="url(#flameGradient)"
-              />
-              <defs>
-                <linearGradient
-                  id="flameGradient"
-                  x1="0%"
-                  y1="0%"
-                  x2="0%"
-                  y2="100%"
-                >
-                  <stop offset="0%" stopColor="#FF8C00" />
-                  <stop offset="100%" stopColor="#FFD700" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <div className={styles.carrierDetails}>
-            <div className={styles.carrierHeader}>
-              <h3 className={styles.carrierName}>
-                {orderData.title || 'Transport Company'}
-              </h3>
-              <div className={styles.ratingStars}>
-                {[...Array(5)].map((_, i) => (
-                  <svg
-                    key={`star-${i}`}
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill={i < 4 ? '#FFB800' : '#E5E7EB'}
-                    className={styles.starIcon}
-                  >
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                  </svg>
-                ))}
+      {/* Pending Action Section - Show when pendingAction is true */}
+      {orderData?.pendingAction === true && orderData?.orderStatus !== 'DELIVERED' && !showChangeSection && (
+        <div className={styles.pendingActionSection}>
+          <div className={styles.pendingActionHeader}>
+            <div className={styles.pendingActionInfo}>
+              <div className={styles.pendingActionOrderId}>
+                PO{orderData?.id || poId}
+              </div>
+              <div className={styles.pendingActionTitle}>
+                {orderData?.title || 'Order'}
               </div>
             </div>
-            <p className={styles.carrierAddress}>
-              {formatAddress(orderData.pickupAddress)}
-            </p>
-          </div>
-        </div>
-        <div className={styles.carrierActions}>
-          {isInTransitStatus ? (
-            <div className="d-flex align-items-center gap-2">
+            <div className={styles.pendingActionButtons}>
               <button
-                className={styles.secondaryButton}
-                onClick={handleTrackOrder}
+                className={styles.changeButton}
+                onClick={() => {
+                  if (onChangeRFQ) {
+                    onChangeRFQ(orderData);
+                  }
+                }}
               >
-                Track Order
+                Change
               </button>
               <button
-                className={styles.primaryButton}
-                onClick={() => setShowAcceptModal(true)}
+                className={styles.pendingActionButton}
+                onClick={() => {
+                  // Navigate to order page with the order ID
+                  const orderIdToNavigate = orderData?.id || poId;
+                  window.location.href = `/app/active-order/${orderIdToNavigate}`;
+                }}
               >
-                Accept Order
+                Pending Action
               </button>
             </div>
-          ) : isOnHold ? (
-            <button
-              className={styles.startProcessingButton}
-              onClick={onStartProcessing}
-              disabled={isProcessing}
-            >
-              {isProcessing ? 'Processing...' : 'Start Processing'}
-            </button>
-          ) : orderData?.orderStatus === 'DELIVERED' ? (
-            <>
-              {!orderData?.isReviewAdded ? (
+          </div>
+        </div>
+      )}
+
+      {/* Connect PO/RFQ Section - Show when Change button is clicked */}
+      {showChangeSection && (
+        <div className={styles.changeSection}>
+          <ThirdPartySection
+            readyItems={readyItems || 0}
+            rfqs={rfqs || []}
+            getVendorName={getVendorName || (() => '--')}
+            getBoxCount={getBoxCount || (() => 0)}
+            pickupDate={mainOrderData?.pickupDate || orderData?.pickupDate}
+            rfqloading={rfqloading || false}
+            handleToggleSelect={handleToggleSelect || (() => {})}
+            handleAssign={handleAssign || (() => {})}
+            selectedRFQ={selectedRFQ || ''}
+            isassigning={isassigning || false}
+            searchTerm={searchTerm || ''}
+            setSearchTerm={setSearchTerm || (() => {})}
+            orderData={orderData}
+          />
+        </div>
+      )}
+
+      {/* Carrier Information Section - Only show when pendingAction is false and not in change mode */}
+      {orderData?.pendingAction !== true && !showChangeSection && (
+        <div className={styles.carrierSection}>
+          <div className={styles.carrierInfo}>
+            <div className={styles.carrierLogo}>
+              <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
+                <path
+                  d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
+                  fill="url(#flameGradient)"
+                />
+                <defs>
+                  <linearGradient
+                    id="flameGradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="0%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stopColor="#FF8C00" />
+                    <stop offset="100%" stopColor="#FFD700" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div className={styles.carrierDetails}>
+              <div className={styles.carrierHeader}>
+                <h3 className={styles.carrierName}>
+                  {orderData.title || 'Transport Company'}
+                </h3>
+                <div className={styles.ratingStars}>
+                  {[...Array(5)].map((_, i) => (
+                    <svg
+                      key={`star-${i}`}
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill={i < 4 ? '#FFB800' : '#E5E7EB'}
+                      className={styles.starIcon}
+                    >
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                  ))}
+                </div>
+              </div>
+              <p className={styles.carrierAddress}>
+                {formatAddress(orderData.pickupAddress)}
+              </p>
+            </div>
+          </div>
+          <div className={styles.carrierActions}>
+            {isInTransitStatus ? (
+              <div className="d-flex align-items-center gap-2">
+                <button
+                  className={styles.secondaryButton}
+                  onClick={handleTrackOrder}
+                >
+                  Track Order
+                </button>
                 <button
                   className={styles.primaryButton}
-                  onClick={() => {
-                    if (ratingSectionRef.current) {
-                      ratingSectionRef.current.submitFeedback();
-                    }
-                  }}
+                  onClick={() => setShowAcceptModal(true)}
                 >
-                  Submit
+                  Accept Order
                 </button>
-              ) : (
-                <button
-                className={styles.successButton}
-              
+              </div>
+            ) : isOnHold ? (
+              <button
+                className={styles.startProcessingButton}
+                onClick={onStartProcessing}
+                disabled={isProcessing}
               >
-                Feedback Submited
+                {isProcessing ? 'Processing...' : 'Start Processing'}
               </button>
-              )}
-            </>
-          ) : null}
+            ) : orderData?.orderStatus === 'DELIVERED' ? (
+              <>
+                {!orderData?.isReviewAdded ? (
+                  <button
+                    className={styles.primaryButton}
+                    onClick={() => {
+                      if (ratingSectionRef.current) {
+                        ratingSectionRef.current.submitFeedback();
+                      }
+                    }}
+                  >
+                    Submit
+                  </button>
+                ) : (
+                  <button
+                  className={styles.successButton}
+                
+                >
+                  Feedback Submited
+                </button>
+                )}
+              </>
+            ) : null}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Shipment Details Section - Only show when transxOrderDetails has data */}
-      {orderData?.orderStatus === 'DELIVERED' && !orderData?.isReviewAdded ? (
+      {/* Shipment Details Section - Only show when transxOrderDetails has data and not pending action and not in change mode */}
+      {orderData?.pendingAction !== true && !showChangeSection && orderData?.orderStatus === 'DELIVERED' && !orderData?.isReviewAdded ? (
         <>
           <SellerRatingSection
             ref={ratingSectionRef}
@@ -306,7 +398,7 @@ export default function SellerOrderSummary({
             }}
           />
         </>
-      ) : (
+      ) : orderData?.pendingAction !== true && !showChangeSection ? (
         <>
           <div className={styles.shipmentDetails}>
             <div className={styles.detailsColumn}>
@@ -391,7 +483,7 @@ export default function SellerOrderSummary({
             </div>
           </div>
         </>
-      )}
+      ) : null}
 
       <ConfirmItemsModal
         open={showAcceptModal}

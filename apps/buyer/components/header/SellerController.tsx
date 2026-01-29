@@ -261,10 +261,14 @@ const SellerController = () => {
                   </svg>
                 </button>
               </div>
-              {pathname !== '/' && <div className="d-none d-md-block d-flex align-items-center w-75 px-2 "
-              style={{marginLeft:"25px"}}>
-                <SearchProduct />
-              </div>}
+              {pathname !== '/' && 
+               !pathname?.includes('search-page') && 
+               !pathname?.includes('seller-search-page') && (
+                <div className="d-none d-md-block d-flex align-items-center w-75 px-2 "
+                style={{marginLeft:"25px"}}>
+                  <SearchProduct />
+                </div>
+              )}
               {/* navbar options */}
               <ul className="list-unstyled d-flex align-items-center mb-0 ms-2 ms-lg-0">
               

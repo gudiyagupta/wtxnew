@@ -186,7 +186,6 @@ export default function QuoteDetailPage({
   const [profileUserType, setProfileUserType] = useState<string>('seller');
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [profileImageOverride, setProfileImageOverride] = useState<string>('');
-  const [profileAddressOverride, setProfileAddressOverride] = useState<string>('');
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
@@ -288,7 +287,6 @@ export default function QuoteDetailPage({
 
     if (!userId) {
       setProfileImageOverride('');
-      setProfileAddressOverride('');
       return;
     }
 
@@ -326,19 +324,12 @@ export default function QuoteDetailPage({
           response?.items?.image ||
           response?.image ||
           '';
-        const address =
-          formatAddress(userData?.address) ||
-          formatAddress(userData?.step1Data) ||
-          formatAddress(userData?.step1Data?.addresses?.[0]);
-
         if (isMounted) {
           setProfileImageOverride(image || '');
-          setProfileAddressOverride(address || '');
         }
       } catch (err) {
         if (isMounted) {
           setProfileImageOverride('');
-          setProfileAddressOverride('');
         }
       }
     };
@@ -1221,7 +1212,6 @@ export default function QuoteDetailPage({
                     </div>
                     <p className={styles.companyAddress}>
                       {
-                        profileAddressOverride ||
                         ((quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)
                           ? [
                             (quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress)?.addressLine1,

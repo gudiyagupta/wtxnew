@@ -10,6 +10,7 @@ export interface TransportPackage {
   measurementUnit?: string;
   weight?: number | string;
   unit?: string;
+  weightUnit?: string;
   boxCount?: number | string;
 }
 
@@ -83,6 +84,32 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   const formatUnit = (unit?: string, fallback = '') =>
     unit ? unit.toUpperCase() : fallback;
+
+  const normalizeUnit = (unit?: string) =>
+    unit ? unit.toLowerCase().trim() : '';
+
+  const isDimensionUnit = (unit?: string) =>
+    ['cm', 'in', 'mm', 'm', 'meter', 'meters', 'inch', 'inches'].includes(
+      normalizeUnit(unit)
+    );
+
+  const isWeightUnit = (unit?: string) =>
+    [
+      'kg',
+      'kgs',
+      'kilogram',
+      'kilograms',
+      'g',
+      'gram',
+      'grams',
+      'lb',
+      'lbs',
+      'pound',
+      'pounds',
+      'oz',
+      'ounce',
+      'ounces',
+    ].includes(normalizeUnit(unit));
 
   const formatCurrency = (value?: number | string) => {
     if (value === undefined || value === null || value === '') return '$0.00';
@@ -176,7 +203,16 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                         <div className={styles.rowItem}>
                           <span className={styles.label}>Weight (Per Box)</span>
                           <span className={styles.value}>
-                            {pkg.weight ?? 'N/A'} {formatUnit(pkg.unit)}
+                            {pkg.weight ?? 'N/A'}{' '}
+                            {formatUnit(
+                              isWeightUnit(pkg.weightUnit)
+                                ? pkg.weightUnit
+                                : isWeightUnit(pkg.unit)
+                                ? pkg.unit
+                                : isDimensionUnit(pkg.unit)
+                                ? 'kg'
+                                : pkg.unit
+                            )}
                           </span>
                         </div>
 

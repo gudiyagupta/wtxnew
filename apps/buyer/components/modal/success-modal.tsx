@@ -1,15 +1,45 @@
 import React from 'react';
-import toast from 'react-hot-toast';
-
-// Static imports
-import CloseIcon from '../../assets/Close.png';
+import styles from './success-modal.module.css';
 
 const RejectInvitedRfq = ({
   successHandler,
   title,
   subtitle,
   btnName,
+  variant = 'modal',
 }: any) => {
+  if (variant === 'card') {
+    return (
+      <div className={styles.cardWrapper} role="status" aria-live="polite">
+        <div className={styles.card}>
+          <div className={styles.iconCircle} aria-hidden="true">
+            <svg
+              viewBox="0 0 16 12"
+              className={styles.icon}
+              aria-hidden="true"
+            >
+              <path
+                d="M15.3 1.7a1 1 0 0 0-1.4-1.4L6 8.2 2.1 4.3A1 1 0 0 0 .7 5.7l4.6 4.6a1 1 0 0 0 1.4 0L15.3 1.7Z"
+                fill="currentColor"
+              />
+            </svg>
+          </div>
+          <div className={styles.message}>
+            <div className={styles.title}>{title}</div>
+            {subtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}
+          </div>
+          <button
+            type="button"
+            onClick={successHandler}
+            className={styles.actionButton}
+          >
+            {btnName}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div

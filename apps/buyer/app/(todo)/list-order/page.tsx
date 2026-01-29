@@ -9,7 +9,6 @@ import toast from 'react-hot-toast';
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 import AuctionDetailModal from 'apps/buyer/components/modal/AuctionDetail-Modal';
 import ListDetaiModal from 'apps/buyer/components/modal/ListDetail-modal';
-import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 // api
 import { useMutation, useQuery } from '@apollo/client';
 import {
@@ -37,7 +36,6 @@ const ListOrder = () => {
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [open, setOpen] = useState(false);
   const [productName, setproductname] = useState('');
   const [Category, SetCategory] = useState('');
   const [Subcategory, SetsubCategory] = useState('');
@@ -131,10 +129,8 @@ const ListOrder = () => {
         if (response.data?.createSecondaryOrder?.success) {
           setIsModalOpen(false);
           setShowModal(false);
-          setOpen(true);
-          setTimeout(() => {
-            window.location.href = '/secondary-market';
-          }, 1000);
+          window.localStorage.setItem('showSecondaryOrderSuccess', '1');
+          router.push('/app/orders');
         } else {
           toast.error(response.data?.createSecondaryOrder?.message);
         }
@@ -436,16 +432,6 @@ const ListOrder = () => {
               handleClose={() => {
                 setIsModalOpen(false);
                 formik.setFieldValue('fixedPriceDetails', null);
-              }}
-            />
-          )}
-          {open && (
-            <RejectInvitedRfq
-              title="Congratulation! your order is listed successfully!"
-              btnName="Close"
-              successHandler={() => {
-                setOpen(false);
-                router.back();
               }}
             />
           )}

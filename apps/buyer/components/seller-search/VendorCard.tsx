@@ -6,6 +6,7 @@ import { SellerProductCard } from './SellerProductCard';
 import { VendorActionButtons } from './VendorActionButtons';
 import { CustomerReviewsModal } from './CustomerReviewsModal';
 import NO_IMAGE from '../../../../libs/shared/ui/src/assets/noimage.jpg';
+import { WTX_LOGO } from '../../assets';
 import styles from './VendorCard.module.css';
 
 export interface Product {
@@ -32,6 +33,8 @@ export interface Vendor {
   logoImage?: string; // Seller logo image URL
   products: Product[];
   featuredImage?: string;
+  isStoreFrontEnabled?: boolean;
+  storefrontUrl?: string;
 }
 
 interface VendorCardProps {
@@ -57,14 +60,14 @@ export const VendorCard: React.FC<VendorCardProps> = ({
 
   const handlePreviousImage = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentImageIndex((prev) => 
+    setCurrentImageIndex((prev) =>
       prev === 0 ? featuredImages.length - 1 : prev - 1
     );
   };
 
   const handleNextImage = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentImageIndex((prev) => 
+    setCurrentImageIndex((prev) =>
       prev === featuredImages.length - 1 ? 0 : prev + 1
     );
   };
@@ -73,18 +76,18 @@ export const VendorCard: React.FC<VendorCardProps> = ({
     <div className={styles.vendorCard}>
       {/* Vendor Header */}
       <div className={styles.vendorHeader}>
-          <div className={styles.vendorInfo}>
-          <div 
+        <div className={styles.vendorInfo}>
+          <div
             className={styles.vendorLogo}
             onClick={() => onViewStorefront?.(vendor.id)}
             style={{ cursor: onViewStorefront ? 'pointer' : 'default' }}
           >
-            <img 
-              src={vendor.logoImage || (typeof NO_IMAGE === 'string' ? NO_IMAGE : NO_IMAGE.src)} 
-              alt={vendor.name} 
+            <img
+              src={vendor.logoImage || (typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src)}
+              alt={vendor.name}
               className={styles.logoImage}
               onError={(e) => {
-                (e.target as HTMLImageElement).src = typeof NO_IMAGE === 'string' ? NO_IMAGE : NO_IMAGE.src;
+                (e.target as HTMLImageElement).src = typeof WTX_LOGO === 'string' ? WTX_LOGO : WTX_LOGO.src;
               }}
             />
           </div>
@@ -95,7 +98,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
               <span className={styles.rating}>
                 {vendor.rating.toFixed(1)}/5
               </span>
-              <span 
+              <span
                 className={styles.reviewCount}
                 onClick={() => setIsReviewsModalOpen(true)}
               >
@@ -109,9 +112,12 @@ export const VendorCard: React.FC<VendorCardProps> = ({
           <VendorActionButtons
             onPostRequirement={() => onPostRequirement?.(vendor.id)}
             onChatNow={() => onChatNow?.(vendor.id)}
+            onViewStorefront={() => onViewStorefront?.(vendor.id)}
             sellerId={vendor.id}
             sellerName={vendor.name}
             sellerImage={vendor.logoImage}
+            isStoreFrontEnabled={vendor.isStoreFrontEnabled}
+            storefrontUrl={vendor.storefrontUrl}
           />
         </div>
       </div>
@@ -157,9 +163,9 @@ export const VendorCard: React.FC<VendorCardProps> = ({
                     >
                       <ChevronRight size={18} />
                     </button>
-                    <div className={styles.imageCounter}>
+                    {/* <div className={styles.imageCounter}>
                       {currentImageIndex + 1} / {featuredImages.length}
-                    </div>
+                    </div> */}
                   </>
                 ) : (
                   <>

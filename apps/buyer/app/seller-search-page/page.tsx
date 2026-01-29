@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
-import { Search } from 'lucide-react';
+import { Search, ArrowLeft } from 'lucide-react';
 import { FilterPanel } from '../../components/seller-search/FilterPanel';
 import { VendorCard, Vendor, Product } from '../../components/seller-search/VendorCard';
 import { Spinner } from '@wtx/shared/ui';
@@ -11,6 +11,7 @@ import { CustomPagination } from '../../components';
 import { SELLERS_BY_PRODUCT } from '../../graphql/queries';
 import { BECOME_SELLER } from '../../assets';
 import { useDebounce } from '../../hooks/useDebounce';
+import { slugify } from '../../utils/functions';
 import styles from './page.module.css';
 
 // Helper function to map API response to Vendor interface
@@ -71,8 +72,8 @@ const mapApiResponseToVendor = (item: {
       : undefined;
     
     const minOrder = product.minQuantity 
-      ? `Min order- ${product.minQuantity} ${product.unitType || ''}` 
-      : 'Min order- 1';
+      ? `Min. order- ${product.minQuantity} ${product.unitType || ''}` 
+      : 'N/A';
 
     return {
       id: product.id,
@@ -88,6 +89,13 @@ const mapApiResponseToVendor = (item: {
     };
   });
 
+  // Build storefront URL
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
+  const registeredBusinessName = seller.step1Data?.registeredBusinessName;
+  const storefrontUrl = registeredBusinessName
+    ? `${baseUrl}/seller-storefront/${slugify(registeredBusinessName)}?userType=SELLER`
+    : '';
+
   return {
     id: seller.id,
     name: seller.businessName || seller.fullName || 'Seller',
@@ -99,6 +107,8 @@ const mapApiResponseToVendor = (item: {
     logoImage,
     products: mappedProducts,
     featuredImage,
+    isStoreFrontEnabled: seller.isStoreFrontEnabled || false,
+    storefrontUrl,
   };
 };
 
@@ -263,7 +273,7 @@ const SellerSearchPage = () => {
       category: selectedCategory,
       subcategory: selectedSubcategory,
     });
-    refetch();
+    // Note: refetch() is not needed here - useQuery will automatically refetch when appliedFilters changes
   };
 
   const handleReset = () => {
@@ -281,7 +291,7 @@ const SellerSearchPage = () => {
       subcategory: null,
     });
     setCurrentPage(0);
-    refetch();
+    // Note: refetch() is not needed here - useQuery will automatically refetch when appliedFilters changes
   };
 
   const handleCategoryClick = (categoryName: string, categoryId: string, subcategoryName?: string, subcategoryId?: string) => {
@@ -348,6 +358,14 @@ const SellerSearchPage = () => {
       <div className={styles.content}>
         {/* Filters Sidebar */}
         <aside className={styles.filtersSidebar}>
+          <button 
+            className={styles.backButton} 
+            onClick={() => router.back()}
+            type="button"
+          >
+            <ArrowLeft size={20} />
+            <span>Back</span>
+          </button>
           <FilterPanel
             minRating={minRating}
             selectedCountries={selectedCountries}
@@ -367,6 +385,7 @@ const SellerSearchPage = () => {
         {/* Results Section */}
         <main className={styles.resultsSection}>
           {/* Search Bar */}
+          <h3 className='p-5'>Find Growers and Suppliers</h3>
           <div className={styles.searchBarContainer}>
             <form onSubmit={handleSearch} className={styles.searchForm}>
               <div className={styles.searchInputWrapper}>

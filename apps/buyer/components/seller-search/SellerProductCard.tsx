@@ -52,9 +52,18 @@ export const SellerProductCard: React.FC<SellerProductCardProps> = ({
         <p className={styles.category}>{category}</p>
         <div className={styles.priceRow}>
           <span className={styles.currentPrice}>{currentPrice}</span>
-        {originalPrice && (
-          <span className={styles.originalPrice}>{originalPrice}</span>
-        )}
+        {originalPrice && (() => {
+          const parts = originalPrice.split(' Per ');
+          const pricePart = parts[0] || originalPrice;
+          const unitPart = parts.length > 1 ? ` Per ${parts[1]}` : ''; 
+          
+          return (
+            <span className={styles.originalPriceContainer}>
+              <span className={styles.originalPriceValue}>{pricePart}</span>
+              {unitPart && <span className={styles.originalPriceUnit}>{unitPart}</span>}
+            </span>
+          );
+        })()}
         </div>
         {(productCategoryName || productSubCategoryName) && (
           <div className={styles.categoryInfo}>

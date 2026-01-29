@@ -1224,13 +1224,6 @@ const ViewRaisedDetails = () => {
                   <form onSubmit={handleSubmit} className={styles.form}>
                     <div className={styles.firstSectionWrapper}>
                       <div className={`${styles.fieldGroup} ${styles.firstInput}`}>
-
-                        {errors.productName && touched.productName && (
-                          <div className={styles.errorMessage}>
-                            <IoWarning className={styles.errorIcon} size={15} />
-                            <span>{errors.productName}</span>
-                          </div>
-                        )}
                         <input
                           type="text"
                           id="productName"
@@ -1250,6 +1243,12 @@ const ViewRaisedDetails = () => {
                           }}
                           disabled={isDetailMode}
                         />
+                        {errors.productName && touched.productName && (
+                          <div className={styles.errorMessage}>
+                            <IoWarning className={styles.errorIcon} size={15} />
+                            <span>{errors.productName}</span>
+                          </div>
+                        )}
                       </div>
                       <section className={styles.sectionCard}>
                         <header className={styles.sectionHeader}>
@@ -1263,13 +1262,6 @@ const ViewRaisedDetails = () => {
                         <div className={styles.sectionCardBody}>
                           <div className={styles.explainDetailsWrapper}>
                             <div className={`${styles.fieldGroup} ${styles.noMargin}`}>
-                              {errors.detailRequirements &&
-                                touched.detailRequirements && (
-                                  <div className={styles.errorMessage}>
-                                    <IoWarning className={styles.errorIcon} size={15} />
-                                    <span>{errors.detailRequirements}</span>
-                                  </div>
-                                )}
                               <textarea
                                 id="detailRequirements"
                                 name="detailRequirements"
@@ -1290,6 +1282,13 @@ const ViewRaisedDetails = () => {
                                 }}
                                 disabled={isDetailMode}
                               />
+                              {errors.detailRequirements &&
+                                touched.detailRequirements && (
+                                  <div className={styles.errorMessage}>
+                                    <IoWarning className={styles.errorIcon} size={15} />
+                                    <span>{errors.detailRequirements}</span>
+                                  </div>
+                                )}
                             </div>
                             <div className={`${styles.fieldGroup} ${styles.noMargin}`}>
                               <div className={styles.documentUploadWrapper}>
@@ -1331,14 +1330,6 @@ const ViewRaisedDetails = () => {
                       <div className={styles.sectionCardBody}>
                         <div className={styles.specifyNeedsGrid}>
                           <div className={styles.specifyNeedsItem}>
-                            <div className={styles.errorMessage}>
-                              {((errors.quantity && touched.quantity) || (errors.unit && touched.unit)) ? (
-                                <>
-                                  <IoWarning className={styles.errorIcon} size={15} />
-                                  <span>{errors.quantity && touched.quantity ? errors.quantity : errors.unit}</span>
-                                </>
-                              ) : null}
-                            </div>
                             <div className={styles.specifyPillContainer}>
                               <input
                                 id="quantity"
@@ -1404,17 +1395,17 @@ const ViewRaisedDetails = () => {
                                 <option value="liters">Litres</option>
                               </select>
                             </div>
-                          </div>
-
-                          <div className={styles.specifyNeedsItem}>
                             <div className={styles.errorMessage}>
-                              {errors.integrityTracker && touched.integrityTracker ? (
+                              {((errors.quantity && touched.quantity) || (errors.unit && touched.unit)) ? (
                                 <>
                                   <IoWarning className={styles.errorIcon} size={15} />
-                                  <span>{errors.integrityTracker}</span>
+                                  <span>{errors.quantity && touched.quantity ? errors.quantity : errors.unit}</span>
                                 </>
                               ) : null}
                             </div>
+                          </div>
+
+                          <div className={styles.specifyNeedsItem}>
                             <div
                               className={`${styles.specifyPillContainer} ${styles.integrityTrackerPill} ${errors.integrityTracker && touched.integrityTracker
                                 ? styles.pillError
@@ -1485,17 +1476,17 @@ const ViewRaisedDetails = () => {
                                 <option value="No">No</option>
                               </select>
                             </div>
-                          </div>
-
-                          <div className={styles.specifyNeedsItem}>
                             <div className={styles.errorMessage}>
-                              {errors.expectedDeliveryDate && touched.expectedDeliveryDate ? (
+                              {errors.integrityTracker && touched.integrityTracker ? (
                                 <>
                                   <IoWarning className={styles.errorIcon} size={15} />
-                                  <span>{errors.expectedDeliveryDate}</span>
+                                  <span>{errors.integrityTracker}</span>
                                 </>
                               ) : null}
                             </div>
+                          </div>
+
+                          <div className={styles.specifyNeedsItem}>
                             <div
                               className={`${styles.specifyPillContainer} ${errors.expectedDeliveryDate &&
                                 touched.expectedDeliveryDate
@@ -1531,17 +1522,17 @@ const ViewRaisedDetails = () => {
                                 <IoCalendarOutline className={styles.datePickerIcon} size={20} />
                               </div>
                             </div>
-                          </div>
-                          {/* {sourcing === 'ppd' && ( */}
-                          <div className={styles.specifyNeedsItem}>
                             <div className={styles.errorMessage}>
-                              {errors.expectedPrice && touched.expectedPrice ? (
+                              {errors.expectedDeliveryDate && touched.expectedDeliveryDate ? (
                                 <>
                                   <IoWarning className={styles.errorIcon} size={15} />
-                                  <span>{errors.expectedPrice}</span>
+                                  <span>{errors.expectedDeliveryDate}</span>
                                 </>
                               ) : null}
                             </div>
+                          </div>
+                          {/* {sourcing === 'ppd' && ( */}
+                          <div className={styles.specifyNeedsItem}>
                             <div
                               className={`${styles.specifyPillContainer} ${errors.expectedPrice && touched.expectedPrice
                                 ? styles.pillError
@@ -1569,6 +1560,14 @@ const ViewRaisedDetails = () => {
                                 disabled={isDetailMode}
                               />
                             </div>
+                            <div className={styles.errorMessage}>
+                              {errors.expectedPrice && touched.expectedPrice ? (
+                                <>
+                                  <IoWarning className={styles.errorIcon} size={15} />
+                                  <span>{errors.expectedPrice}</span>
+                                </>
+                              ) : null}
+                            </div>
                           </div>
                           {/* )} */}
                         </div>
@@ -1585,12 +1584,6 @@ const ViewRaisedDetails = () => {
                       </header>
                       <div className={styles.sectionCardBody}>
                         <div className={styles.fieldGroup}>
-                          {errors.preferredLocations && typeof errors.preferredLocations === 'string' && (
-                            <div className={styles.errorMessage}>
-                              <IoWarning className={styles.errorIcon} size={15} />
-                              <span>{errors.preferredLocations}</span>
-                            </div>
-                          )}
                           <div className={styles.locationInputWrapper}>
                             <i className={`bi bi-search ${styles.locationSearchIcon}`}></i>
                             <input
@@ -1607,6 +1600,12 @@ const ViewRaisedDetails = () => {
                               disabled={isDetailMode || values.preferredLocations.length >= 5}
                             />
                           </div>
+                          {errors.preferredLocations && typeof errors.preferredLocations === 'string' && (
+                            <div className={styles.errorMessage}>
+                              <IoWarning className={styles.errorIcon} size={15} />
+                              <span>{errors.preferredLocations}</span>
+                            </div>
+                          )}
                           {values.preferredLocations.length > 0 && (
                             <div className={styles.tagList}>
                               {values.preferredLocations.map((location) => (
@@ -1641,14 +1640,6 @@ const ViewRaisedDetails = () => {
                         </h5>
                         <div className={styles.sectionCardBody}>
                           <div className={styles.addressSelectorWrapper}>
-                            {errors.selectedDeliveryAddressId &&
-                              touched.selectedDeliveryAddressId &&
-                              !values.selectedDeliveryAddressId && (
-                                <div className={styles.errorMessage}>
-                                  <IoWarning className={styles.errorIcon} size={15} />
-                                  <span>{errors.selectedDeliveryAddressId}</span>
-                                </div>
-                              )}
                             <div className={styles.addressList}>
                               {addressesLoading ? (
                                 <div className={styles.emptyAddressState}>
@@ -1757,6 +1748,14 @@ const ViewRaisedDetails = () => {
                                 </div>
                               )}
                             </div>
+                            {errors.selectedDeliveryAddressId &&
+                              touched.selectedDeliveryAddressId &&
+                              !values.selectedDeliveryAddressId && (
+                                <div className={styles.errorMessage}>
+                                  <IoWarning className={styles.errorIcon} size={15} />
+                                  <span>{errors.selectedDeliveryAddressId}</span>
+                                </div>
+                              )}
                             <button
                               type="button"
                               className={styles.addressAddButton}
@@ -1955,12 +1954,6 @@ const ViewRaisedDetails = () => {
                     <div className={styles.footerBar}>
                       <div className={styles.footerDateField}>
                         <div className={styles.footerDatePicker}>
-                          {errors.expiryDate && touched.expiryDate && (
-                            <div className={styles.errorMessage}>
-                              <IoWarning className={styles.errorIcon} size={15} />
-                              <span>{errors.expiryDate}</span>
-                            </div>
-                          )}
                           <div className={styles.footerDatePickerWrapper}>
                             <ReactDatePicker
                               showIcon={false}
@@ -1985,6 +1978,12 @@ const ViewRaisedDetails = () => {
                             />
                             <i className={`bi bi-calendar3 ${styles.datePickerIconRight}`}></i>
                           </div>
+                          {errors.expiryDate && touched.expiryDate && (
+                            <div className={styles.errorMessage}>
+                              <IoWarning className={styles.errorIcon} size={15} />
+                              <span>{errors.expiryDate}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div className={styles.footerButtons}>
@@ -2040,8 +2039,9 @@ const ViewRaisedDetails = () => {
       <>
         {open && (
           <SucessModal
-            title="RFQ Raised Successfully!"
-            btnName="Go back to RFQ Tab"
+            title="RFQ has been raised successfully!"
+            btnName="Go back to Manage RFQ"
+            variant="card"
             successHandler={() => {
               router.back();
               setOpen(false);

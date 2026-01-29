@@ -16,12 +16,38 @@
   border-right: 1px solid #D7D7D7;
 }
 
+.backButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: transparent;
+  border: none;
+  color: #393939;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+  width: 100%;
+  border-bottom: 1px solid #D7D7D7;
+}
+
+.backButton:hover {
+  background: #f9fafb;
+  color: #1f2937;
+}
+
+.backButton span {
+  font-weight: 500;
+}
+
 .resultsSection {
   flex: 1;
 }
 
 .searchBarContainer {
-  padding: 20px 24px;
+  padding: 0px 0px 10px 20px;
   background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
 }
