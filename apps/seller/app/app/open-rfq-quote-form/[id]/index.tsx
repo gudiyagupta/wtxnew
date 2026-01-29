@@ -1523,7 +1523,7 @@ console.log("formdata",formData)
                                     />
                                     <span style={{ color: '#374151', fontSize: '14px', fontWeight: 500 }}>
                                       Further Negotiation Possible
-                                      <span className="text-danger">*</span>
+                                      {/* <span className="text-danger">*</span> */}
                                     </span>
                                   </label>
                                 </div>

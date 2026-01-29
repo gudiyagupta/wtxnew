@@ -116,7 +116,7 @@ export function AdminMenu() {
   const rfqItems = useMemo(() => {
     return [
       { name: 'My Listed Orders', href: '/app/orders', icon: LISTED_ORDER_ICON},
-      { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON},
+      // { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON},
     ];
   }, [newRfqCount]);
 
