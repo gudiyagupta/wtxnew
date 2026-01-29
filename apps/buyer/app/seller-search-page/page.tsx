@@ -9,16 +9,13 @@ import { VendorCard, Vendor, Product } from '../../components/seller-search/Vend
 import { Spinner } from '@wtx/shared/ui';
 import { CustomPagination } from '../../components';
 import { SELLERS_BY_PRODUCT } from '../../graphql/queries';
-import { BECOME_SELLER } from '../../assets';
+import { BECOME_SELLER, WTX_LOGO } from '../../assets';
 import { useDebounce } from '../../hooks/useDebounce';
 import { slugify } from '../../utils/functions';
 import styles from './page.module.css';
 
 // Helper function to map API response to Vendor interface
-const mapApiResponseToVendor = (item: {
-  seller: any;
-  products: any[];
-}): Vendor => {
+const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor => {
   const seller = item.seller;
   const products = item.products || [];
   
@@ -44,20 +41,21 @@ const mapApiResponseToVendor = (item: {
   let logoImage: string | undefined;
   if (seller.step3Data?.companyLogo?.url) {
     logoImage = seller.step3Data.companyLogo.url;
-  } else if (seller.image) {
-    logoImage = seller.image;
-  } else if (seller.images && seller.images.length > 0 && seller.images[0].url) {
-    logoImage = seller.images[0].url;
+  } else {
+    logoImage = WTX_LOGO.src;
   }
 
-  // Get featured image from seller images or first product image
-  let featuredImage: string | undefined;
-  if (seller.images && seller.images.length > 0) {
-    featuredImage = seller.images[0].url;
-  } else if (products.length > 0 && products[0].images && products[0].images.length > 0) {
-    featuredImage = products[0].images[0].url;
-  } else if (seller.image) {
-    featuredImage = seller.image;
+  // Get seller images: from seller.image or seller.images array
+  const sellerImages: string[] = [];
+  if (seller.image) {
+    sellerImages.push(seller.image);
+  }
+  if (seller.images && Array.isArray(seller.images)) {
+    seller.images.forEach((img: any) => {
+      if (img?.url) {
+        sellerImages.push(img.url);
+      }
+    });
   }
 
   // Map products
@@ -106,7 +104,7 @@ const mapApiResponseToVendor = (item: {
     brandText,
     logoImage,
     products: mappedProducts,
-    featuredImage,
+    sellerImages: sellerImages.length > 0 ? sellerImages : undefined,
     isStoreFrontEnabled: seller.isStoreFrontEnabled || false,
     storefrontUrl,
   };
@@ -154,9 +152,9 @@ const SellerSearchPage = () => {
       limit: null,
       countries: null,
       productSubCategoryName: null,
-      productSubCategoryId: null,
+      // productSubCategoryId: null,
       productCategoryName: null,
-      category: null,
+      // category: null,
     };
 
     // Set product search query in seller field (using debounced value)
@@ -184,13 +182,13 @@ const SellerSearchPage = () => {
     }
 
     // Apply category filters (only when there's no product search query)
+    // Send both productCategoryName and productSubCategoryName when filtering by categories
     if (!debouncedSearchQuery) {
+      if (appliedFilters.category) {
+        input.productCategoryName = appliedFilters.category.name;
+      }
       if (appliedFilters.subcategory) {
         input.productSubCategoryName = appliedFilters.subcategory.name;
-        input.productSubCategoryId = appliedFilters.subcategory.id;
-      } else if (appliedFilters.category) {
-        input.productCategoryName = appliedFilters.category.name;
-        input.category = appliedFilters.category.id;
       }
     }
 

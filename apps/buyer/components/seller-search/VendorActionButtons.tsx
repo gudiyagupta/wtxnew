@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { FileText, MessageCircle } from 'lucide-react';
+import { Eye, EyeIcon, FileText, MessageCircle } from 'lucide-react';
 import styles from './VendorActionButtons.module.css';
 
 interface VendorActionButtonsProps {
@@ -63,7 +63,7 @@ export const VendorActionButtons: React.FC<VendorActionButtonsProps> = ({
           onClick={handleViewStorefront}
           type="button"
         >
-          <FileText size={16} />
+          <EyeIcon size={16} />
           <span>View Storefront</span>
         </button>
       ) : null}

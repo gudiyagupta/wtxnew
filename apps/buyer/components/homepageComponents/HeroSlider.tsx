@@ -90,7 +90,7 @@ const HeroSlider = () => {
               onClick={() => setActiveTab('seller')}
               className={`hero-search-tab ${activeTab === 'seller' ? 'active' : ''}`}
             >
-              Seller
+              Growers and Suppliers
             </div>
           </div>
           <AiSearchBar activeTab={activeTab} />
