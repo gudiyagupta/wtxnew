@@ -283,6 +283,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   };
 
   const handleSubmitQuotation = (rfqId: string, type: 'open' | 'invited') => {
+    console.log("type", type);
+    console.log("rfqId", rfqId);
     if (rfqId) {
       const isAllowed: boolean = handleCheckOnboarding();
       if (isAllowed) {
