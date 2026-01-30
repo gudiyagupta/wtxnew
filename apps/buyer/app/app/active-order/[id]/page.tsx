@@ -110,7 +110,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     skip: !orderId,
     fetchPolicy: 'network-only',
   });
-
   useEffect(() => {
     if (data?.getOrder?.data) {
       setOrderData(data.getOrder.data);
@@ -184,7 +183,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // Handle assign button click - connect single selected RFQ
   const handleAssign = async () => {
-    console.log("selectedRFQ", selectedRFQ);
     if (!selectedRFQ) {
       toast.error('Please select a transport request to assign');
       return;

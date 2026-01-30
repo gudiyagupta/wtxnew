@@ -89,9 +89,9 @@ export default function ProductDetailsPage() {
   const [showModal, setShowModal] = useState<boolean>(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [modalType, setModalType] = useState<'kyc' | 'bank' | null>(null);
-  const [sendamount,setsendamount]=useState('');
-  const [platformfeeamount,setplatformamount]=useState('')
-  const [payxResponse,setPayxResponse]=useState<any>([])
+  const [sendamount, setsendamount] = useState('');
+  const [platformfeeamount, setplatformamount] = useState('')
+  const [payxResponse, setPayxResponse] = useState<any>([])
   const [open, setOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [profileUserId, setProfileUserId] = useState<string>('');
@@ -102,9 +102,9 @@ export default function ProductDetailsPage() {
     const UserId = Cookies.get('userId') || '';
     return UserId;
   };
-     const PaXUserId = () => {
+  const PaXUserId = () => {
     const PayxId = Cookies.get('PayxId') || '';
-    
+
     return PayxId;
   };
   // Called custom socket connection Hook based on path
@@ -328,43 +328,43 @@ export default function ProductDetailsPage() {
       setTranferLoader(false);
     }
   };
-  const HandleConfirmOrder=async(paymentId:any)=>{
-      const UserId = getUserId();
-        try {
-          const { data: confirm } = await confirmOrder({
-            variables: {
-              input: {
-                accountId: UserId,
-                orderId: id,
-                paymentBy: 'MANUAL',
-                paymentId: paymentId,
-              },
-            },
-          });
-          trackMixpanelEvent(BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, {
+  const HandleConfirmOrder = async (paymentId: any) => {
+    const UserId = getUserId();
+    try {
+      const { data: confirm } = await confirmOrder({
+        variables: {
+          input: {
+            accountId: UserId,
             orderId: id,
-            status: confirm?.confirmOrder?.success,
-          });
-          if (confirm?.confirmOrder?.success) {
-            setTranferLoader(false);
-            toast.dismiss(toastId);
-            setOpen(true);
-            setTimeout(() => {
-              window.location.href = '/secondary-market';
-            }, 1500);
-          } else {
-            toast.error(confirm?.confirmOrder?.message);
-            toast.dismiss(toastId);
-            setTranferLoader(false);
-          }
-        } catch (err: any) {
-          console.log(err.message);
-          toast.dismiss(toastId);
-          setTranferLoader(false);
-      
-      } 
+            paymentBy: 'MANUAL',
+            paymentId: paymentId,
+          },
+        },
+      });
+      trackMixpanelEvent(BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, {
+        orderId: id,
+        status: confirm?.confirmOrder?.success,
+      });
+      if (confirm?.confirmOrder?.success) {
+        setTranferLoader(false);
+        toast.dismiss(toastId);
+        setOpen(true);
+        setTimeout(() => {
+          window.location.href = '/secondary-market';
+        }, 1500);
+      } else {
+        toast.error(confirm?.confirmOrder?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+
     }
-  
+  }
+
   const makeDirectTransferApiCall = async ({
     transactionId,
     receiptUrl,
@@ -407,21 +407,21 @@ export default function ProductDetailsPage() {
       setTranferLoader(false);
     }
   };
- const PayxExtraBody = buildPayxExtraBody(
-      PaXUserId(),
-      SecondaryProductDetail?.createdBy,
-              SecondaryProductDetail?.poDetails?.buyer?.fullName,
-               'BUYER',
-                 'SECONDARY_ORDER',
-                  "BUYER",
-                   getUserId(),
-                 sendamount,
-                parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price)
-              .toFixed(2)
-              ?.toString(),
-                platformfeeamount,
-                SecondaryProductDetail?.poDetails?.buyer?.email,
-               );
+  const PayxExtraBody = buildPayxExtraBody(
+    PaXUserId(),
+    SecondaryProductDetail?.createdBy,
+    SecondaryProductDetail?.poDetails?.buyer?.fullName,
+    'BUYER',
+    'SECONDARY_ORDER',
+    "BUYER",
+    getUserId(),
+    sendamount,
+    parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price)
+      .toFixed(2)
+      ?.toString(),
+    platformfeeamount,
+    SecondaryProductDetail?.poDetails?.buyer?.email,
+  );
   const addBankHandler = () => {
     if (ready && fetchToken.length) {
       setAcceptOpen(false);
@@ -442,14 +442,14 @@ export default function ProductDetailsPage() {
         socket,
         id,
         null,
-            parseFloat(price).toFixed(2).toString(),
-        
+        parseFloat(price).toFixed(2).toString(),
+
         moment(SecondaryProductDetail?.poDetails?.createdAt)
           .local()
           .format('YYYY-MM-DD')
           .toString(),
-          PayxExtraBody,
-          setPayxResponse
+        PayxExtraBody,
+        setPayxResponse
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -474,7 +474,7 @@ export default function ProductDetailsPage() {
     if (SecondaryProductDetail?.productImages && Array.isArray(SecondaryProductDetail.productImages)) {
       return SecondaryProductDetail.productImages.filter((img: string) => img && typeof img === 'string' && img.trim() !== '');
     }
-    
+
     // Fallback to old method (poDetails.item.image and extraImage)
     const images: string[] = [];
     const mainImage = SecondaryProductDetail?.poDetails?.item?.image;
@@ -517,19 +517,22 @@ export default function ProductDetailsPage() {
     return `${qty} ${unit}`;
   };
 
-  const daysUntilExpiry = calculateDaysUntilExpiry();
+  const daysUntilExpiry = SecondaryProductDetail?.expiresIn;
   const expiryDate = SecondaryProductDetail?.expiryDate || SecondaryProductDetail?.fixedPriceDetails?.availableUntil || SecondaryProductDetail?.auctionDetails?.endTime;
   const isExpired = daysUntilExpiry === 0 && expiryDate ? true : false;
-  const preparationTime = SecondaryProductDetail?.preparationTime || SecondaryProductDetail?.estimatedPreparationTime || 0;
+  const
+
+
+    preparationTime = SecondaryProductDetail?.preparationTime || SecondaryProductDetail?.estimatedPreparationTime || 0;
   const price = SecondaryProductDetail?.listedPrice || SecondaryProductDetail?.fixedPriceDetails?.price || 0;
 
   // Description with character limit
-  const description = SecondaryProductDetail?.description || 
+  const description = SecondaryProductDetail?.description ||
     `N/A`;
   const charLimit = 150;
   const shouldTruncate = description.length > charLimit;
-  const displayDescription = shouldTruncate && !showFullDescription 
-    ? `${description.substring(0, charLimit)}...` 
+  const displayDescription = shouldTruncate && !showFullDescription
+    ? `${description.substring(0, charLimit)}...`
     : description;
 
   return (
@@ -578,7 +581,7 @@ export default function ProductDetailsPage() {
                 }}
               >
                 <Badge>
-                  <Download size={16} className='me-2'/>
+                  <Download size={16} className='me-2' />
                   Download as PDF
                 </Badge>
               </button>
@@ -701,172 +704,172 @@ export default function ProductDetailsPage() {
 
           {/* Buyer Info Content - No Tabs */}
           <div className="mt-4">
-                <div className={styles.buyerInfoLayout}>
-                  {/* Left Section - 70% width */}
-                  <div className={styles.detailsSection}>
-                    {/* Description Section */}
-                    <div className={styles.descriptionSection}>
-                      <p className={styles.descriptionText}>
-                        {displayDescription}
-                      </p>
-                      {shouldTruncate && (
-                        <button
-                          className={styles.seeMoreButton}
-                          onClick={() => setShowFullDescription(!showFullDescription)}
-                        >
-                          {showFullDescription ? 'See Less' : 'See More'}
-                          <ChevronDown size={16} className={showFullDescription ? styles.chevronRotated : ''} />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* RFQ Details Card */}
-                    <RFQDetailsCard
-                      rfqDetails={{
-                        id: SecondaryProductDetail?.poDetails?.sellerPo?.rfqId,
-                        productName: SecondaryProductDetail?.productName,
-                        categoryName: SecondaryProductDetail?.poDetails?.item?.categoryName,
-                        createdAt: SecondaryProductDetail?.poDetails?.createdAt,
-                        expiryDate: SecondaryProductDetail?.expiryDate || SecondaryProductDetail?.fixedPriceDetails?.availableUntil || SecondaryProductDetail?.auctionDetails?.endTime,
-                        quantity: SecondaryProductDetail?.quantity?.toString() || SecondaryProductDetail?.poDetails?.item?.quantity?.toString(),
-                        unit: SecondaryProductDetail?.unit || SecondaryProductDetail?.poDetails?.item?.unit,
-                        detailRequirements: SecondaryProductDetail?.description,
-                        integrityTracker: SecondaryProductDetail?.poDetails?.integrityTracker,
-                        expectedPrice: SecondaryProductDetail?.listedPrice || SecondaryProductDetail?.fixedPriceDetails?.price || SecondaryProductDetail?.auctionDetails?.startingBid,
-                        buyerData: {
-                          image: SecondaryProductDetail?.buyerDetails?.logo || SecondaryProductDetail?.poDetails?.buyer?.image,
-                          address: SecondaryProductDetail?.buyerDetails?.address ? [SecondaryProductDetail.buyerDetails.address] : (SecondaryProductDetail?.poDetails?.buyer?.address ? [SecondaryProductDetail.poDetails.buyer.address] : []),
-                          buyerRating: SecondaryProductDetail?.buyerDetails?.rating || SecondaryProductDetail?.poDetails?.buyer?.rating,
-                          buyerName: SecondaryProductDetail?.buyerDetails?.fullName || SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.poDetails?.buyer?.fullName,
-                        },
-                      }}
-                      preferredVendorLocation={SecondaryProductDetail?.preferredVendorLocations && Array.isArray(SecondaryProductDetail.preferredVendorLocations) 
-                        ? SecondaryProductDetail.preferredVendorLocations.join(', ') 
-                        : undefined}
-                      businessDetails={{
-                        businessName: SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.buyerDetails?.fullName || SecondaryProductDetail?.poDetails?.buyer?.fullName || 'Buyer Company Pvt. LTD',
-                        rating: SecondaryProductDetail?.buyerDetails?.rating || SecondaryProductDetail?.poDetails?.buyer?.rating || 0,
-                        address: SecondaryProductDetail?.buyerDetails?.address ? [SecondaryProductDetail.buyerDetails.address] : (SecondaryProductDetail?.poDetails?.buyer?.address ? [SecondaryProductDetail.poDetails.buyer.address] : []),
-                      }}
-                      businessAddress={SecondaryProductDetail?.buyerDetails?.address || SecondaryProductDetail?.poDetails?.buyer?.address}
-                      attachments={SecondaryProductDetail?.poDetails?.item?.extraImage || []}
-                      formatDate={formatDate}
-                      onViewProfile={() => {
-                        const buyerId = SecondaryProductDetail?.buyerDetails?.id || SecondaryProductDetail?.poDetails?.buyerId;
-                        if (buyerId) {
-                          setProfileUserId(buyerId);
-                          setProfileUserType('buyer');
-                          setIsProfileModalOpen(true);
-                        }
-                      }}
-                    />
-
-                    {/* Transport Details Card */}
-                    <div className="mt-4">
-                      <TransportDetailsCard
-                        packages={SecondaryProductDetail?.poDetails?.packageDimensions && Array.isArray(SecondaryProductDetail.poDetails.packageDimensions) && SecondaryProductDetail.poDetails.packageDimensions.length > 0
-                          ? SecondaryProductDetail.poDetails.packageDimensions.map((pkg: any) => ({
-                              length: pkg.length,
-                              width: pkg.width,
-                              height: pkg.height,
-                              measurementUnit: pkg.measurementUnit,
-                              weight: pkg.weight,
-                              unit: pkg.unit,
-                              boxCount: pkg.boxCount,
-                            }))
-                          : []}
-                        trackerData={SecondaryProductDetail?.poDetails?.integrityTracker ? {
-                          trackerRequired: SecondaryProductDetail?.poDetails?.trackerFee ? '1' : '0',
-                          trackerCost: SecondaryProductDetail?.poDetails?.trackerFee?.toString(),
-                        } : null}
-                        pickupAddress={SecondaryProductDetail?.poDetails?.pickupAddress ? {
-                          firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
-                          addressLine1: SecondaryProductDetail.poDetails.pickupAddress.addressLine1,
-                          addressLine2: SecondaryProductDetail.poDetails.pickupAddress.addressLine2,
-                          city: SecondaryProductDetail.poDetails.pickupAddress.city,
-                          state: SecondaryProductDetail.poDetails.pickupAddress.state,
-                          country: SecondaryProductDetail.poDetails.pickupAddress.country,
-                          zipCode: SecondaryProductDetail.poDetails.pickupAddress.postalCode || SecondaryProductDetail.poDetails.pickupAddress.zipCode,
-                          contactPerson: SecondaryProductDetail.poDetails.seller?.fullName,
-                          phoneNumber: SecondaryProductDetail.poDetails.pickupAddress.phone,
-                        } : (SecondaryProductDetail?.poDetails?.seller?.address ? {
-                          firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
-                          addressLine1: SecondaryProductDetail.poDetails.seller.address.addressLine1,
-                          addressLine2: SecondaryProductDetail.poDetails.seller.address.addressLine2,
-                          city: SecondaryProductDetail.poDetails.seller.address.city,
-                          state: SecondaryProductDetail.poDetails.seller.address.state,
-                          country: SecondaryProductDetail.poDetails.seller.address.country,
-                          zipCode: SecondaryProductDetail.poDetails.seller.address.zipCode,
-                          contactPerson: SecondaryProductDetail.poDetails.seller?.businessName,
-                          phoneNumber: SecondaryProductDetail.poDetails.seller?.phone,
-                        } : null)}
-                        integrityTracker={SecondaryProductDetail?.poDetails?.integrityTracker}
-                        farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}
-                      />
-                    </div>
-
-                    {/* Additional Notes by Seller Card */}
-                    <div className="mt-4">
-                      <AdditionalNotesBySeller
-                        notes={SecondaryProductDetail?.poDetails?.notes}
-                        // description={SecondaryProductDetail?.description}
-                        seller={{
-                          ...SecondaryProductDetail?.poDetails?.seller,
-                          businessName: SecondaryProductDetail?.sellerDetails?.businessName || SecondaryProductDetail?.poDetails?.seller?.businessName,
-                          email: SecondaryProductDetail?.sellerDetails?.email || SecondaryProductDetail?.poDetails?.seller?.email,
-                          phone: SecondaryProductDetail?.sellerDetails?.phone || SecondaryProductDetail?.poDetails?.seller?.phone,
-                          rating: SecondaryProductDetail?.sellerDetails?.rating,
-                          verified: SecondaryProductDetail?.sellerDetails?.verified,
-                          address: SecondaryProductDetail?.sellerDetails?.address || SecondaryProductDetail?.poDetails?.seller?.address,
-                          logo: SecondaryProductDetail?.sellerDetails?.logo || SecondaryProductDetail?.poDetails?.seller?.logo,
-                        }}
-                        onViewProfile={() => {
-                          const sellerId = SecondaryProductDetail?.sellerDetails?.id || SecondaryProductDetail?.poDetails?.sellerId;
-                          if (sellerId) {
-                            setProfileUserId(sellerId);
-                            setProfileUserType('seller');
-                            setIsProfileModalOpen(true);
-                          }
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Right Section - 30% width - How it works */}
-                  <div className={styles.howItWorksSection}>
-                    <ContentCard title="How it works?">
-                      <div className={styles.stepsContainer}>
-                        <div className={styles.stepItem}>
-                          {/* <div className={styles.stepNumber}>1</div> */}
-                          <div className={styles.stepContent}>
-                            <h6 className={styles.stepTitle}>Buy & Order Creation</h6>
-                            <p className={styles.stepDescription}>
-                              Purchase the order, and it will be automatically added to your Orders page.
-                            </p>
-                          </div>
-                        </div>
-                        <div className={styles.stepItem}>
-                          {/* <div className={styles.stepNumber}>2</div> */}
-                          <div className={styles.stepContent}>
-                            <h6 className={styles.stepTitle}>Arrange Transport & Assign Seller</h6>
-                            <p className={styles.stepDescription}>
-                              Arrange transport, and the seller will ship the product to the assigned transport provider.
-                            </p>
-                          </div>
-                        </div>
-                        <div className={styles.stepItem}>
-                          {/* <div className={styles.stepNumber}>3</div> */}
-                          <div className={styles.stepContent}>
-                            <h6 className={styles.stepTitle}>Final Pickup & Completion</h6>
-                            <p className={styles.stepDescription}>
-                              The transport provider picks up the product from the seller, delivers it to the specified delivery address, and the order is marked as completed.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </ContentCard>
-                  </div>
+            <div className={styles.buyerInfoLayout}>
+              {/* Left Section - 70% width */}
+              <div className={styles.detailsSection}>
+                {/* Description Section */}
+                <div className={styles.descriptionSection}>
+                  <p className={styles.descriptionText}>
+                    {displayDescription}
+                  </p>
+                  {shouldTruncate && (
+                    <button
+                      className={styles.seeMoreButton}
+                      onClick={() => setShowFullDescription(!showFullDescription)}
+                    >
+                      {showFullDescription ? 'See Less' : 'See More'}
+                      <ChevronDown size={16} className={showFullDescription ? styles.chevronRotated : ''} />
+                    </button>
+                  )}
                 </div>
+
+                {/* RFQ Details Card */}
+                <RFQDetailsCard
+                  rfqDetails={{
+                    id: SecondaryProductDetail?.poDetails?.sellerPo?.rfqId,
+                    productName: SecondaryProductDetail?.productName,
+                    categoryName: SecondaryProductDetail?.poDetails?.item?.categoryName,
+                    createdAt: SecondaryProductDetail?.poDetails?.createdAt,
+                    expiryDate: SecondaryProductDetail?.expiryDate || SecondaryProductDetail?.fixedPriceDetails?.availableUntil || SecondaryProductDetail?.auctionDetails?.endTime,
+                    quantity: SecondaryProductDetail?.quantity?.toString() || SecondaryProductDetail?.poDetails?.item?.quantity?.toString(),
+                    unit: SecondaryProductDetail?.unit || SecondaryProductDetail?.poDetails?.item?.unit,
+                    detailRequirements: SecondaryProductDetail?.description,
+                    integrityTracker: SecondaryProductDetail?.poDetails?.integrityTracker,
+                    expectedPrice: SecondaryProductDetail?.listedPrice || SecondaryProductDetail?.fixedPriceDetails?.price || SecondaryProductDetail?.auctionDetails?.startingBid,
+                    buyerData: {
+                      image: SecondaryProductDetail?.buyerDetails?.logo || SecondaryProductDetail?.poDetails?.buyer?.image,
+                      address: SecondaryProductDetail?.buyerDetails?.address ? [SecondaryProductDetail.buyerDetails.address] : (SecondaryProductDetail?.poDetails?.buyer?.address ? [SecondaryProductDetail.poDetails.buyer.address] : []),
+                      buyerRating: SecondaryProductDetail?.buyerDetails?.rating || SecondaryProductDetail?.poDetails?.buyer?.rating,
+                      buyerName: SecondaryProductDetail?.buyerDetails?.fullName || SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.poDetails?.buyer?.fullName,
+                    },
+                  }}
+                  preferredVendorLocation={SecondaryProductDetail?.preferredVendorLocations && Array.isArray(SecondaryProductDetail.preferredVendorLocations)
+                    ? SecondaryProductDetail.preferredVendorLocations.join(', ')
+                    : undefined}
+                  businessDetails={{
+                    businessName: SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.buyerDetails?.fullName || SecondaryProductDetail?.poDetails?.buyer?.fullName || 'Buyer Company Pvt. LTD',
+                    rating: SecondaryProductDetail?.buyerDetails?.rating || SecondaryProductDetail?.poDetails?.buyer?.rating || 0,
+                    address: SecondaryProductDetail?.buyerDetails?.address ? [SecondaryProductDetail.buyerDetails.address] : (SecondaryProductDetail?.poDetails?.buyer?.address ? [SecondaryProductDetail.poDetails.buyer.address] : []),
+                  }}
+                  businessAddress={SecondaryProductDetail?.buyerDetails?.address || SecondaryProductDetail?.poDetails?.buyer?.address}
+                  attachments={SecondaryProductDetail?.poDetails?.item?.extraImage || []}
+                  formatDate={formatDate}
+                  onViewProfile={() => {
+                    const buyerId = SecondaryProductDetail?.buyerDetails?.id || SecondaryProductDetail?.poDetails?.buyerId;
+                    if (buyerId) {
+                      setProfileUserId(buyerId);
+                      setProfileUserType('buyer');
+                      setIsProfileModalOpen(true);
+                    }
+                  }}
+                />
+
+                {/* Transport Details Card */}
+                <div className="mt-4">
+                  <TransportDetailsCard
+                    packages={SecondaryProductDetail?.poDetails?.packageDimensions && Array.isArray(SecondaryProductDetail.poDetails.packageDimensions) && SecondaryProductDetail.poDetails.packageDimensions.length > 0
+                      ? SecondaryProductDetail.poDetails.packageDimensions.map((pkg: any) => ({
+                        length: pkg.length,
+                        width: pkg.width,
+                        height: pkg.height,
+                        measurementUnit: pkg.measurementUnit,
+                        weight: pkg.weight,
+                        unit: pkg.unit,
+                        boxCount: pkg.boxCount,
+                      }))
+                      : []}
+                    trackerData={SecondaryProductDetail?.poDetails?.integrityTracker ? {
+                      trackerRequired: SecondaryProductDetail?.poDetails?.trackerFee ? '1' : '0',
+                      trackerCost: SecondaryProductDetail?.poDetails?.trackerFee?.toString(),
+                    } : null}
+                    pickupAddress={SecondaryProductDetail?.poDetails?.pickupAddress ? {
+                      firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
+                      addressLine1: SecondaryProductDetail.poDetails.pickupAddress.addressLine1,
+                      addressLine2: SecondaryProductDetail.poDetails.pickupAddress.addressLine2,
+                      city: SecondaryProductDetail.poDetails.pickupAddress.city,
+                      state: SecondaryProductDetail.poDetails.pickupAddress.state,
+                      country: SecondaryProductDetail.poDetails.pickupAddress.country,
+                      zipCode: SecondaryProductDetail.poDetails.pickupAddress.postalCode || SecondaryProductDetail.poDetails.pickupAddress.zipCode,
+                      contactPerson: SecondaryProductDetail.poDetails.seller?.fullName,
+                      phoneNumber: SecondaryProductDetail.poDetails.pickupAddress.phone,
+                    } : (SecondaryProductDetail?.poDetails?.seller?.address ? {
+                      firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
+                      addressLine1: SecondaryProductDetail.poDetails.seller.address.addressLine1,
+                      addressLine2: SecondaryProductDetail.poDetails.seller.address.addressLine2,
+                      city: SecondaryProductDetail.poDetails.seller.address.city,
+                      state: SecondaryProductDetail.poDetails.seller.address.state,
+                      country: SecondaryProductDetail.poDetails.seller.address.country,
+                      zipCode: SecondaryProductDetail.poDetails.seller.address.zipCode,
+                      contactPerson: SecondaryProductDetail.poDetails.seller?.businessName,
+                      phoneNumber: SecondaryProductDetail.poDetails.seller?.phone,
+                    } : null)}
+                    integrityTracker={SecondaryProductDetail?.poDetails?.integrityTracker}
+                    farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}
+                  />
+                </div>
+
+                {/* Additional Notes by Seller Card */}
+                <div className="mt-4">
+                  <AdditionalNotesBySeller
+                    notes={SecondaryProductDetail?.poDetails?.notes}
+                    // description={SecondaryProductDetail?.description}
+                    seller={{
+                      ...SecondaryProductDetail?.poDetails?.seller,
+                      businessName: SecondaryProductDetail?.sellerDetails?.businessName || SecondaryProductDetail?.poDetails?.seller?.businessName,
+                      email: SecondaryProductDetail?.sellerDetails?.email || SecondaryProductDetail?.poDetails?.seller?.email,
+                      phone: SecondaryProductDetail?.sellerDetails?.phone || SecondaryProductDetail?.poDetails?.seller?.phone,
+                      rating: SecondaryProductDetail?.sellerDetails?.rating,
+                      verified: SecondaryProductDetail?.sellerDetails?.verified,
+                      address: SecondaryProductDetail?.sellerDetails?.address || SecondaryProductDetail?.poDetails?.seller?.address,
+                      logo: SecondaryProductDetail?.sellerDetails?.logo || SecondaryProductDetail?.poDetails?.seller?.logo,
+                    }}
+                    onViewProfile={() => {
+                      const sellerId = SecondaryProductDetail?.sellerDetails?.id || SecondaryProductDetail?.poDetails?.sellerId;
+                      if (sellerId) {
+                        setProfileUserId(sellerId);
+                        setProfileUserType('seller');
+                        setIsProfileModalOpen(true);
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Right Section - 30% width - How it works */}
+              <div className={styles.howItWorksSection}>
+                <ContentCard title="How it works?">
+                  <div className={styles.stepsContainer}>
+                    <div className={styles.stepItem}>
+                      {/* <div className={styles.stepNumber}>1</div> */}
+                      <div className={styles.stepContent}>
+                        <h6 className={styles.stepTitle}>Buy & Order Creation</h6>
+                        <p className={styles.stepDescription}>
+                          Purchase the order, and it will be automatically added to your Orders page.
+                        </p>
+                      </div>
+                    </div>
+                    <div className={styles.stepItem}>
+                      {/* <div className={styles.stepNumber}>2</div> */}
+                      <div className={styles.stepContent}>
+                        <h6 className={styles.stepTitle}>Arrange Transport & Assign Seller</h6>
+                        <p className={styles.stepDescription}>
+                          Arrange transport, and the seller will ship the product to the assigned transport provider.
+                        </p>
+                      </div>
+                    </div>
+                    <div className={styles.stepItem}>
+                      {/* <div className={styles.stepNumber}>3</div> */}
+                      <div className={styles.stepContent}>
+                        <h6 className={styles.stepTitle}>Final Pickup & Completion</h6>
+                        <p className={styles.stepDescription}>
+                          The transport provider picks up the product from the seller, delivers it to the specified delivery address, and the order is marked as completed.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </ContentCard>
+              </div>
+            </div>
           </div>
           {isModalOpen && (
             <PlaceBidModal
@@ -916,7 +919,7 @@ export default function ProductDetailsPage() {
               setsendamount={setsendamount}
               setamount={setamount}
               orderAmount={parseFloat(
-                
+
                 SecondaryProductDetail?.fixedPriceDetails?.price
               ).toFixed(2)}
               integrityTracker={false}
@@ -942,14 +945,14 @@ export default function ProductDetailsPage() {
           )}
           {PayxOpen && (
             <PayXPaymentModal
-            payxResponse={payxResponse}
+              payxResponse={payxResponse}
               onClose={() => {
                 setPAyxOpen(false);
                 setOptionMethod(false);
               }}
-             
-               acceptOrder={(transactionId: string) => HandleConfirmOrder(transactionId)}
-            
+
+              acceptOrder={(transactionId: string) => HandleConfirmOrder(transactionId)}
+
               animation={false}
             />
           )}
@@ -1014,8 +1017,8 @@ export default function ProductDetailsPage() {
               subtitle={
                 modalType === 'kyc'
                   ? `Please complete your ${GetVerificationStatus(
-                      profile?.businessType
-                    )} verification
+                    profile?.businessType
+                  )} verification
                                     to access all features.`
                   : 'Add your bank account to start with payments.'
               }
