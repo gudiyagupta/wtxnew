@@ -13,6 +13,7 @@ import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import '../spell-correction.css';
 import arrowDown from '../../../assets/arrow-down.png';
 import arrowUp from '../../../assets/arrow-up.png';
+import WTXLogo from '../../../assets/wtx-logo.png';
 
 // Components
 import ProductCard3 from '../../../components/cards/product-card-3';
@@ -153,7 +154,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
     fetch('https://countriesnow.space/api/v0.1/countries/states')
       .then((res) => res.json())
       .then((result) => {
-        const transformed = result?.data.map((c: any) => ({
+        const transformed = result?.data.map((c: { name: string; iso2: string }) => ({
           name: c.name,
           countryCode: c.iso2,
           value: c.iso2.toLowerCase(),
@@ -186,9 +187,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
       const filters: SearchFilters = {
         minPrice,
         maxPrice,
-        minOrder: isNaN(normalizedMinOrder!) ? undefined : normalizedMinOrder,
+        minOrder: normalizedMinOrder !== undefined && isNaN(normalizedMinOrder) ? undefined : normalizedMinOrder,
         unitType,
-        averageRating: isNaN(normalizedMinRating!) ? undefined : normalizedMinRating,
+        averageRating: normalizedMinRating !== undefined && isNaN(normalizedMinRating) ? undefined : normalizedMinRating,
         countries: selectedCountries,
         listingType,
         productType,
@@ -447,7 +448,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
   };
 
   return (
-    <>
+    <div style={{width:"100vw", height:"calc(100vh - 90px)", marginTop:"90px", overflowY:"auto", scrollbarWidth:"none"}} className="d-flex flex-column flex-md-row gap-4 pl-2 pr-5">
       {/* Dynamic Styling for Radio and Checkboxes */}
       <style jsx global>{`
         .form-check-input:checked {
@@ -508,7 +509,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   <div className="d-flex align-items-center">
                     <i className="fa fa-lightbulb-o me-2"></i>
                     <span>
-                      Showing products for '<strong>{searchValue}</strong>'. Search instead for '
+                      Showing products for &apos;<strong>{searchValue}</strong>&apos;. Search instead for &apos;
                       <button
                         className="btn btn-link p-0 text-decoration-none fw-bold"
                         onClick={() => {
@@ -552,7 +553,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
                               const result = await searchProducts(spellCorrection, searchFilters);
 
                               // Process products
-                              const list = result.products?.map((item: any) => {
+                              const list = result.products?.map((item: SearchProduct) => {
                                 return {
                                   title: item?.name,
                                   price: `${item?.unitPrice}`,
@@ -562,7 +563,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
                                   rating: item?.rating,
                                   country: item?.country,
                                   Id: item?.id,
-                                  thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
+                                  thumbnailImageSrc: item?.image || WTXLogo.src,
                                   itemImageSrc: item?.images,
                                   isHarvest: item?.isFutureHarvest,
                                   type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
@@ -592,7 +593,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
                       >
                         {spellCorrection}
                       </button>
-                      '
+                      &apos;
                     </span>
                   </div>
                   <button
@@ -656,7 +657,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

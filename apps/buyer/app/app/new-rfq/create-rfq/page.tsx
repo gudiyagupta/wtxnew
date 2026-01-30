@@ -207,6 +207,19 @@ const ViewRaisedDetails = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const redirectTimer = setTimeout(() => {
+      setOpen(false);
+      router.push('/app/new-rfq');
+    }, 3000);
+
+    return () => clearTimeout(redirectTimer);
+  }, [open, router]);
+
   // Map seller RFQ data to form values
   const mapSellerRFQDataToForm = (data: any): Partial<RaiseOpenRfqFormValues> => {
     if (!data?.getRFQDetails?.data) return {};
@@ -2040,12 +2053,11 @@ const ViewRaisedDetails = () => {
         {open && (
           <SucessModal
             title="RFQ has been raised successfully!"
-            btnName="Go back to Manage RFQ"
             variant="card"
+            showButton={false}
             successHandler={() => {
-              router.back();
               setOpen(false);
-              window.location.href = '/app/new-rfq';
+              router.push('/app/new-rfq');
             }}
           />
         )}

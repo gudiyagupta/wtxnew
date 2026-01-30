@@ -109,6 +109,14 @@
   margin-bottom: 6px;
 }
 
+.cp-upload-hint {
+  margin-top: 8px;
+  margin-bottom: 0;
+  font-size: 13px;
+  color: #ef4444;
+  font-weight: 500;
+}
+
 .cp-cover-pill {
   position: absolute;
   top: 10px;
@@ -595,6 +603,14 @@
 .trade-upload-btn:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+.trade-upload-hint {
+  margin-top: 8px;
+  margin-bottom: 0;
+  font-size: 13px;
+  color: #ef4444;
+  font-weight: 500;
 }
 
 .trade-certificates__list {

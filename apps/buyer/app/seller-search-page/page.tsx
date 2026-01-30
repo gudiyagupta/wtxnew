@@ -404,7 +404,7 @@ const SellerSearchPage = () => {
 
           <div className={styles.resultsHeader}>
             <h2 className={styles.resultsCount}>
-              {totalItems} Results found
+              {totalItems} Growers & Suppliers found
             </h2>
           </div>
 
