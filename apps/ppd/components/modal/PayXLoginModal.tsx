@@ -14,19 +14,21 @@ interface requestProps {
   handleSuccess: (data: any) => void;
   handleClose: () => void;
   payxloading: boolean;
+  initialEmail?: string;
 }
 
 const PayXLoginModal: React.FC<requestProps> = ({
   handleSuccess,
   handleClose,
   payxloading,
+  initialEmail = '',
 }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
   // initial values for form
   const initialValues = {
-    email: '',
+    email: initialEmail,
     password: '',
   };
 
@@ -39,7 +41,7 @@ const PayXLoginModal: React.FC<requestProps> = ({
     >
       <Formik
         initialValues={initialValues}
-        enableReinitialize
+        enableReinitialize={true}
         validationSchema={validationSchema}
         onSubmit={(values) => {
           handleSuccess(values);

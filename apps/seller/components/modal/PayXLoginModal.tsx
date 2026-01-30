@@ -16,10 +16,11 @@ import styles from './PayXLoginModal.module.css';
 
 // props
 interface Props {
-  handleSuccessPayXLogin?:any;
-  handleClose?: any
+  handleSuccessPayXLogin?: any;
+  handleClose?: any;
   handleSuccessLinkPayx?: any;
   isPayxLinked?: boolean;
+  initialEmail?: string;
 }
 
 const PayXLoginModal: React.FC<Props> = ({
@@ -27,6 +28,7 @@ const PayXLoginModal: React.FC<Props> = ({
   handleClose,
   handleSuccessLinkPayx,
   isPayxLinked = false,
+  initialEmail = '',
 }) => {
   // api - payx login
   const [payxloginAction] = useMutation(PAYX_LOGIN, {
@@ -39,7 +41,7 @@ const PayXLoginModal: React.FC<Props> = ({
 
   // initial values for form
   const initialValues = {
-    email: '',
+    email: initialEmail,
     password: '',
   };
 
@@ -112,7 +114,7 @@ const PayXLoginModal: React.FC<Props> = ({
     >
       <Formik
         initialValues={initialValues}
-        enableReinitialize
+        enableReinitialize={true}
         validationSchema={validationSchema}
         onSubmit={(values, { resetForm }) => {
           handlePayxLogin(values, resetForm);
