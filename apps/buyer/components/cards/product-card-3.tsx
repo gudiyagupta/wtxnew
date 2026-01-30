@@ -9,6 +9,8 @@ import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import verifiedFarmBadge from '../../assets/verified_farm_badge.png';
 import verifiedSellerBadge from '../../assets/verified_seller_badge.png';
+import WTXLogo from '../../assets/blackLogo.png';
+
 
 const ProductCard3 = (props: any) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -60,11 +62,16 @@ const ProductCard3 = (props: any) => {
         onClick={handleNavigate} // Added navigation to image
         style={{ cursor: 'pointer' }}
       >
+        {item ? (
         <img
           src={item}
           alt={props?.items?.title ? `${props?.items?.title} image` : 'Product image'}
           className="product-card3__image"
         />
+        ):(
+          <img src={WTXLogo.src} alt="Logo" style={{width:"100%", height:"100%", objectFit:"contain"}}/>
+        )}
+
         {showFarmBadge && (
           <div className="product-card3__verified-badge" style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 2 }}>
             <img
