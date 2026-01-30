@@ -1329,23 +1329,8 @@ query GetOrder($getOrderId: String!) {
         expectedPickupTime
         contactNumber
         orderNumber
+        transportStatus
         payment {
-          contact {
-            personName
-            emailAddress
-            phoneNumber
-            companyName
-            phone
-            email
-          }
-          packageDetails {
-            boxType
-            assignLabel
-            noOfBoxes
-            dimension
-            totalWeight
-            estimatedPreparationTime
-          }
           paymentStatus
           paymentMethod
           paidDate
@@ -1358,6 +1343,7 @@ query GetOrder($getOrderId: String!) {
         timestamp
         orderStatus
       }
+      transxRfqIds
       rfqType
       item {
         id
@@ -1377,6 +1363,7 @@ query GetOrder($getOrderId: String!) {
         subCategoryName
       }
       buyer {
+        id
         fullName
         email
         phone
@@ -1391,21 +1378,29 @@ query GetOrder($getOrderId: String!) {
           longitude
           latitude
         }
+        logo
+        joinedWorldtradexDate
+        businessType
+        rating
       }
       seller {
         businessName
         email
         phone
+        kyc
       }
       transx {
         businessName
         email
         phone
+        kyc
       }
+      transxRfqDetails
       ppd {
         businessName
         email
         phone
+        kyc
       }
       transportedBy
       orderStatus
@@ -1685,6 +1680,38 @@ query GetOrder($getOrderId: String!) {
       sellerOrderDetails
       materialsDeliveryAddress
       expectedDeliveryDate
+      transportStatus
+      payment {
+        contact {
+          personName
+          emailAddress
+          phoneNumber
+          companyName
+          phone
+          email
+        }
+        packageDetails {
+          boxType
+          assignLabel
+          noOfBoxes
+          dimension
+          totalWeight
+          estimatedPreparationTime
+        }
+        paymentStatus
+        paymentMethod
+        paidDate
+        amount
+      }
+      statusCounts {
+        processing
+        readyForPickup
+        inTransit
+        outForDelivery
+        delivered
+        onHold
+        total
+      }
     }
   }
 }

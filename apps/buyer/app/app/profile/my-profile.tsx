@@ -76,6 +76,7 @@ const BuyerProfile = () => {
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
+  const [payxLinkPreFillEmail, setPayxLinkPreFillEmail] = useState<string | null>(null);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showKycModal, setShowKycModal] = useState<boolean>(false);
@@ -327,9 +328,8 @@ const BuyerProfile = () => {
 
   // function to handle which payX modal to open
   const handlePayXModal = () => {
-    // if payxUserId null - login to payX
-    // if (payXButtonText === 'Link PayX') 
-      setOpenPayXLoginModal(true);
+    setPayxLinkPreFillEmail(null);
+    setOpenPayXLoginModal(true);
     // else setOpenPayXBankList(true);
     // if payxUserId - update payX
 
@@ -396,34 +396,10 @@ const BuyerProfile = () => {
       setpayxLoading(false);
     }
   };
-  // function to handle link PayX account (for inactive accounts)
-  const handleLinkPayXAccount = async (account: any) => {
-    setIsLoading(true);
-    try {
-      const response = await linkPayXAccount({
-        variables: {
-          input: {
-            email: account?.email,
-            refreshAccessToken: account?.refreshAccessToken,
-            refreshTokenExpiresIn: account?.refreshTokenExpiresIn,
-            token: account?.token,
-            tokenExpiredIn: account?.tokenExpiredIn,
-          },
-        },
-      });
-
-      if (response?.data?.verifyAndLinkPayxAccount?.success) {
-        toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
-        getprofile();
-      } else {
-        toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
-      }
-    } catch (err: any) {
-      console.error('PayX link error:', err);
-      toast.error(err?.message || 'Error linking PayX account');
-    } finally {
-      setIsLoading(false);
-    }
+  // Open PayX login modal to link an inactive account: sign in with email → verifyAndLink → link
+  const handleRequestLinkAccount = (account: any) => {
+    setPayxLinkPreFillEmail(account.email);
+    setOpenPayXLoginModal(true);
   };
   const handleRemobePayxAccount = async (Index: any) => {
     setIsLoading(true);
@@ -727,7 +703,7 @@ const BuyerProfile = () => {
               <LinkedAccounts
                 accounts={mappedPayXAccounts}
                 onAddAccount={handlePayXModal}
-                onLink={handleLinkPayXAccount}
+                onLink={handleRequestLinkAccount}
                 onUnlink={handleUnlinkPayXAccount}
                 onRemovePayxAccount={handleRemobePayxAccount}
               />
@@ -812,9 +788,13 @@ const BuyerProfile = () => {
       {/* payX login */}
       {openPayXLoginModal && (
         <PayXLoginModal
-          handleClose={() => setOpenPayXLoginModal(false)}
+          handleClose={() => {
+            setOpenPayXLoginModal(false);
+            setPayxLinkPreFillEmail(null);
+          }}
           handleSuccess={handleSuccessPayXLogin}
           payxloading={payxloading}
+          initialEmail={payxLinkPreFillEmail ?? ''}
         />
       )}
 

@@ -54,12 +54,13 @@ export const VendorCard: React.FC<VendorCardProps> = ({
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
   
-  // Collect seller images: from sellerImages array, or fallback to WTX_LOGO
-  const sellerImagesArray = vendor.sellerImages && vendor.sellerImages.length > 0
-    ? vendor.sellerImages
+  // Collect product images for featured carousel (dedupe by URL)
+  const productImages = (vendor.products ?? [])
+    .map((p) => p?.image)
+    .filter((img): img is string => Boolean(img));
+  const featuredImages = productImages.length > 0
+    ? [...new Set(productImages)]
     : [typeof WTX_LOGO_2 === 'string' ? WTX_LOGO_2 : WTX_LOGO_2.src];
-  
-  const featuredImages = sellerImagesArray.filter((img, index, self) => self.indexOf(img) === index); // Remove duplicates
 
   const handlePreviousImage = (e: React.MouseEvent) => {
     e.stopPropagation();
