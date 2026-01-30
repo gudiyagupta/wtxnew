@@ -269,7 +269,6 @@ export default function QuoteDetailPage({
   const quoteData = rfqData?.quote;
   const Rfq_Quote_Detail = rfqData;
   const QuoteDetail = quoteData;
-
   useEffect(() => {
     const userId =
       sourcing === 'TransxRFQ'
@@ -409,7 +408,8 @@ export default function QuoteDetailPage({
 
     toastId = toast.loading('Payment Initiated');
 
-    if (sourcing !== 'TransxRFQ') {
+    // if (sourcing !== 'TransxRFQ' || sourcing !== 'PpdrRFQ') 
+    if (!(['TransxRFQ', 'PpdrRFQ'].includes(sourcing || ''))) {
       setIsComponentVisible(true);
     }
     setTranferLoader(true);
@@ -558,7 +558,7 @@ export default function QuoteDetailPage({
           : sourcing === 'TransxRFQ'
             ? data?.acceptTransxRFQ?.data?.sellerPoId
             : data?.acceptRFQPPD?.id;
-        if (sourcing !== 'TransxRFQ') {
+        if (!(['TransxRFQ', 'PpdrRFQ'].includes(sourcing || ''))) {
           setPoIdData(poId || '');
           setShowRedirectButton(true);
           setIsComponentVisible(true);
@@ -843,6 +843,7 @@ export default function QuoteDetailPage({
     );
   }
 
+
   return (
     <>
       <div className={styles.container}>
@@ -1124,6 +1125,8 @@ export default function QuoteDetailPage({
                 country={Rfq_Quote_Detail?.country}
                 setsendamount={setsendamount}
                 setplatformamount={setplatformamount}
+                hasBankAccount={Rfq_Quote_Detail?.sellerBankAccountAdded}
+                hasPayXAccount={Rfq_Quote_Detail?.sellerPlaidAccountAdded}
                 poId={PoIDData || Rfq_Quote_Detail?.poId}
                 hideStatusTracker={true}
                 onStatusUpdate={() => {
