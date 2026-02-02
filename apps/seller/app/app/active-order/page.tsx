@@ -132,15 +132,15 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     'CANCELLED': 'expired',
   };
 
-  const productName = order.title || order.item?.name|| order.productName || 'N/A';
+  const productName = order.title || order.item?.name || order.productName || 'N/A';
   const buyerName = order.buyer?.fullName || order.buyer?.name || 'N/A';
-  
+
   // Calculate total number of boxes from packageDimensions
   const numberOfBoxes = order.packageDimensions?.reduce((sum, pkg) => sum + (pkg.boxCount || 0), 0) || 0;
-  
+
   // Get required materials count from additionalRequiredProduct array length
   const requiredMaterials = order.additionalRequiredProduct?.length || 0;
-  
+
   // Use sellerPo.date for quotation date if available, otherwise createdAt
   const quotationDate = order.sellerPo?.date || order.createdAt;
 
@@ -177,16 +177,16 @@ const ActiveOrderPage = () => {
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
   const [loadingSubOrders, setLoadingSubOrders] = useState<Record<string, boolean>>({});
-  
+
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
-  
+
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortKey>('Sort By');
   const [amountSort, setAmountSort] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
-  
+
   const [datePreset, setDatePreset] = useState<DatePresetKey>('all');
   const [updateDatePreset, setUpdateDatePreset] = useState<DatePresetKey>('all');
   const [customDateRange, setCustomDateRange] = useState<{ startDate: Date | null; endDate: Date | null }>({
@@ -319,8 +319,8 @@ const ActiveOrderPage = () => {
       if (orderData?.getOrderDetailsById?.data?.childOrder) {
         setSubOrdersData((prev) => ({
           ...prev,
-          [orderId]: Array.isArray(orderData.getOrderDetailsById.data.childOrder) 
-            ? orderData.getOrderDetailsById.data.childOrder 
+          [orderId]: Array.isArray(orderData.getOrderDetailsById.data.childOrder)
+            ? orderData.getOrderDetailsById.data.childOrder
             : [orderData.getOrderDetailsById.data.childOrder],
         }));
       } else {
@@ -414,7 +414,7 @@ const ActiveOrderPage = () => {
                     prefix="PO"
                     hideBadges={true}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
-                    onMenuClick={() => {}}
+                    onMenuClick={() => { }}
                   />
                 );
               })}

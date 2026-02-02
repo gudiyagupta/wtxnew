@@ -172,14 +172,14 @@ export default function PaymentSection({
   };
 
   const handlePayClick = () => {
-    // if (!hasPayXAccount) {
-    //   toast.error('This user is currently not accepting payment via PayX.');
-    //   return;
-    // }
-    // if (!hasBankAccount) {
-    //   toast.error('This user is currently not accepting payment via Direct Bank Transfer.');
-    //   return;
-    // }
+    if (paymentMode === 'payx' && !hasPayXAccount) {
+      toast.error('This user is currently not accepting payment via PayX.');
+      return;
+    }
+    else if (paymentMode === 'bank' && !hasBankAccount) {
+      toast.error('This user is currently not accepting payment via Direct Bank Transfer.');
+      return;
+    }
     if (paymentMode === 'bank') {
       if (setDirectOpen) {
         setDirectOpen(true);
