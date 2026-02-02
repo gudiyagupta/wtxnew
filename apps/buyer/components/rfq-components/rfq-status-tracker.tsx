@@ -8,11 +8,13 @@ import toast from 'react-hot-toast';
 import MaterialProvisioningCard from './material-provisioning-card';
 import styles from './new-rfq.module.css';
 import SellerOrderSummary from './seller-order-summary';
+import sellerOrderSummaryStyles from './seller-order-summary.module.css';
 import { OrderStatusStepper } from '@wtx/shared/ui';
 import { ThirdPartySection } from './third-party-section';
 import ThirdPartyLogisticsAccordion from './third-party-logistics-accordion';
+import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
 // import { useMutation } from '@apollo/client';
-import { CONNECT_GOX_RFQ_ORDER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { CONNECT_GOX_RFQ_ORDER, DISCONNECT_ORDER_FROM_RFQ } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 
 // All steps in order
 const allSteps = [
@@ -164,7 +166,10 @@ export default function RFQStatusTracker({
   const [selectedOrders, setSelectedOrders] = useState<Record<number, any[]>>({}); // Track multiple selected orders for each material
   const [orderInChangeMode, setOrderInChangeMode] = useState<string | null>(null); // Track which transxOrder is in change mode
   const [changeModeSelectedRFQ, setChangeModeSelectedRFQ] = useState<string | null>(null); // Selected RFQ for change mode
-  
+  const [showDisconnectModal, setShowDisconnectModal] = useState(false);
+  const [rfqToDisconnect, setRfqToDisconnect] = useState<{ id?: string; title?: string } | null>(null);
+  const [disconnectLoading, setDisconnectLoading] = useState(false);
+
   // API: Get Current Order Status by Order ID (for order detail pages)
   const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
     GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
@@ -207,6 +212,8 @@ export default function RFQStatusTracker({
   
   // Mutation for connecting RFQ to transx order
   const [connectOrderToRFQ] = useMutation(CONNECT_GOX_RFQ_ORDER);
+  // Mutation for disconnecting order from RFQ (when Change is clicked)
+  const [disconnectOrderFromRFQ] = useMutation(DISCONNECT_ORDER_FROM_RFQ);
 
   // Get status and timeline from API or use prop
   const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
@@ -291,9 +298,8 @@ export default function RFQStatusTracker({
         )
       }
 
-     {/* Transport Arrangement Section */}
-     
-     {isProcessingStatus && orderData?.remainingBoxes > 0 && (
+     {/* Box selection UI - show when remainingBoxes !== 0 (user can assign boxes to transport) */}
+     {isProcessingStatus && orderData?.remainingBoxes != null && orderData.remainingBoxes > 0 && (
     <ThirdPartySection
     readyItems={readyItems}
     rfqs={rfqs}
@@ -371,10 +377,64 @@ export default function RFQStatusTracker({
       )}
 
  
-      {/* Seller Order Summary - Map transxOrderDetails array to show multiple cards */}
-      {poType === 'Seller' && orderData?.transxOrderDetails && Array.isArray(orderData.transxOrderDetails) && orderData.transxOrderDetails.length > 0  && orderData?.remainingBoxes === 0 && (
+      {/* Unconverted RFQ IDs: transxRfqDetails rfqIds that are NOT yet in any transxOrderDetails[].transxPo.rfqId */}
+      {(() => {
+        const convertedRfqIds = new Set(
+          (orderData?.transxOrderDetails || []).map((t: any) => t?.transxPo?.rfqId).filter(Boolean)
+        );
+        const unconvertedRfqDetails = (orderData?.transxRfqDetails || []).filter(
+          (rfq: { id?: string }) => rfq?.id && !convertedRfqIds.has(rfq.id)
+        );
+        const hasTransxOrdersWithPendingAction = (orderData?.transxOrderDetails || []).some(
+          (t: { pendingAction?: boolean }) => t?.pendingAction === true
+        );
+        const showTransxCards =
+          poType === 'Seller' &&
+          ((orderData?.transxOrderDetails?.length > 0 &&
+            (orderData?.remainingBoxes === 0 || hasTransxOrdersWithPendingAction)) ||
+            unconvertedRfqDetails.length > 0);
+
+        return showTransxCards ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '24px' }}>
-          {orderData.transxOrderDetails.map((transxOrder: any, index: number) => {
+          {/* Pending Action cards for unconverted RFQs (rfqId not yet in transxPo) */}
+          {unconvertedRfqDetails.map((rfq: { id?: string; title?: string }, idx: number) => (
+            <div key={rfq?.id || `rfq-${idx}`} className={sellerOrderSummaryStyles.pendingActionSection}>
+              <div className={sellerOrderSummaryStyles.pendingActionHeader}>
+                <div className={sellerOrderSummaryStyles.pendingActionInfo}>
+                  <div className={sellerOrderSummaryStyles.pendingActionOrderId}>
+                    RFQ/PO{rfq?.id || ''}
+                  </div>
+                  <div className={sellerOrderSummaryStyles.pendingActionTitle}>
+                    {rfq?.title || 'RFQ'}
+                  </div>
+                </div>
+                <div className={sellerOrderSummaryStyles.pendingActionButtons}>
+                  <button
+                    type="button"
+                    className={sellerOrderSummaryStyles.changeButton}
+                    onClick={() => {
+                      setRfqToDisconnect(rfq ?? null);
+                      setShowDisconnectModal(true);
+                    }}
+                  >
+                    Change
+                  </button>
+                  <button
+                    type="button"
+                    className={sellerOrderSummaryStyles.pendingActionButton}
+                    onClick={() => {
+                      const typeParam = (rfqType || orderData?.rfqType)?.toLowerCase() === 'invited' ? 'Invited' : 'open';
+                      window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${rfq?.id}&sourcing=TransxRFQ&type=${typeParam}`;
+                    }}
+                  >
+                    Pending Action
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+          {/* Transx order cards (from transxOrderDetails) */}
+          {(orderData?.transxOrderDetails || []).map((transxOrder: any, index: number) => {
             // Determine if this order is in transit
             const orderIsInTransit = 
               transxOrder.orderStatus === 'IN_TRANSIT' 
@@ -440,8 +500,19 @@ export default function RFQStatusTracker({
                   refetchOrderDetails={refetchOrderDetails}
                   poId={transxOrder.id}
                   packageDetails={filteredPackageDetails}
+                  onDisconnect={async (rfqId) => {
+                    const { data } = await disconnectOrderFromRFQ({
+                      variables: { input: { rfqId } },
+                    });
+                    if (data?.disconnectOrderFromRFQ?.success) {
+                      toast.success(data.disconnectOrderFromRFQ.message || 'Disconnected successfully');
+                      refetchOrderDetails?.();
+                    } else {
+                      toast.error(data?.disconnectOrderFromRFQ?.message || 'Failed to disconnect order from RFQ');
+                      throw new Error(data?.disconnectOrderFromRFQ?.message || 'Failed to disconnect');
+                    }
+                  }}
                   onChangeRFQ={(orderData) => {
-                    // Set this order to change mode
                     setOrderInChangeMode(transxOrderId);
                     setChangeModeSelectedRFQ(null);
                   }}
@@ -502,6 +573,44 @@ export default function RFQStatusTracker({
             );
           })}
         </div>
+        ) : null;
+      })()}
+
+      {/* Disconnect RFQ confirmation modal (unconverted RFQ Cancel) */}
+      {showDisconnectModal && (
+        <ConfirmationModal
+          title="Confirm Disconnect"
+          subtitle="Are you sure you want to disconnect?"
+          btnName1="Yes"
+          btnName2="No"
+          loading={disconnectLoading}
+          onClose={() => {
+            setShowDisconnectModal(false);
+            setRfqToDisconnect(null);
+          }}
+          successHandler={async () => {
+            if (!rfqToDisconnect?.id) return;
+            setDisconnectLoading(true);
+            try {
+              const { data } = await disconnectOrderFromRFQ({
+                variables: { input: { rfqId: rfqToDisconnect.id } },
+              });
+              if (data?.disconnectOrderFromRFQ?.success) {
+                toast.success(data.disconnectOrderFromRFQ.message || 'Disconnected successfully');
+                refetchOrderDetails?.();
+                setShowDisconnectModal(false);
+                setRfqToDisconnect(null);
+              } else {
+                toast.error(data?.disconnectOrderFromRFQ?.message || 'Failed to disconnect');
+              }
+            } catch (err: any) {
+              console.error('Error disconnecting RFQ:', err);
+              toast.error(err?.message || 'Failed to disconnect');
+            } finally {
+              setDisconnectLoading(false);
+            }
+          }}
+        />
       )}
     </div>
   );
