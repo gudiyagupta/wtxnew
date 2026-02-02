@@ -76,6 +76,8 @@ interface RfqProps {
   sampleDescription?: string;
   customizationDetails?: any;
   furtherNegotiationPossible?: boolean;
+  sellerName?: string;
+  phone?: string;
 }
 
 interface Dimension {
@@ -219,16 +221,16 @@ const OngoingRfqSumbitQuote = (props: any) => {
   // Calculate expiry status and days left
   const getExpiryStatus = () => {
     if (!rfqDetails?.expiryDate) return null;
-    
+
     const expiryDate = new Date(rfqDetails.expiryDate);
     const currentDate = new Date();
     currentDate.setHours(0, 0, 0, 0);
     expiryDate.setHours(0, 0, 0, 0);
-    
+
     const diffTime = expiryDate.getTime() - currentDate.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     const isExpired = diffDays < 0;
-    
+
     return {
       isExpired,
       daysLeft: isExpired ? 0 : diffDays,
@@ -734,7 +736,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                     <>
                       {expiryStatus && (
                         <Badge variant={expiryStatus.isExpired ? 'expired' : 'active'}>
-                          {expiryStatus.isExpired ? 'Expired' : 'Open'}
+                          {expiryStatus.isExpired ? 'Expired' : rfqType === 'InvitedRFQ' ? 'Invited' : 'Open'}
                         </Badge>
                       )}
                       {businessAddress?.country && (
@@ -881,7 +883,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             id: id,
                             productName: rfqDetails.productName,
                             createdAt: rfqDetails.createdAt,
-                          
+
                             quantity: String(rfqDetails.quantity),
                             unit: rfqDetails.unit,
                             detailRequirements: rfqDetails.additionalNotes,
@@ -903,8 +905,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       formatDate={formatDate}
                       preferredVendorLocation={rfqDetails?.preferredLocation}
                       onViewProfile={() => {
-                        const buyerId = productInfo?.getProductByQuoteID?.data?.buyerId || 
-                                       productInfo?.getProductByQuoteID?.data?.buyerData?.id;
+                        const buyerId = productInfo?.getProductByQuoteID?.data?.buyerId ||
+                          productInfo?.getProductByQuoteID?.data?.buyerData?.id;
                         if (!buyerId) {
                           console.error('Buyer ID not available');
                           return;
@@ -948,20 +950,20 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         matchedItem?.integrityTracker === true
                           ? 'Yes'
                           : matchedItem?.integrityTracker === false
-                          ? 'No'
-                          : 'N/A'
+                            ? 'No'
+                            : 'N/A'
                       }
                       expiringInText={
                         rfqDetails?.expiryDate
                           ? (() => {
-                              const expiryDate = new Date(rfqDetails.expiryDate);
-                              const today = new Date();
-                              const diffTime = expiryDate.getTime() - today.getTime();
-                              const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                              return diffDays > 0
-                                ? `${diffDays} day${diffDays === 1 ? '' : 's'}`
-                                : 'Expired';
-                            })()
+                            const expiryDate = new Date(rfqDetails.expiryDate);
+                            const today = new Date();
+                            const diffTime = expiryDate.getTime() - today.getTime();
+                            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                            return diffDays > 0
+                              ? `${diffDays} day${diffDays === 1 ? '' : 's'}`
+                              : 'Expired';
+                          })()
                           : 'N/A'
                       }
                       productImageUrl={
@@ -987,13 +989,18 @@ const OngoingRfqSumbitQuote = (props: any) => {
                     {(matchedItem?.packageDimensions?.length > 0 ||
                       matchedItem?.pickUpAddress ||
                       matchedItem?.trackerData) && (
-                      <TransportDetailsCard
-                        packages={matchedItem?.packageDimensions || []}
-                        trackerData={matchedItem?.trackerData}
-                        pickupAddress={matchedItem?.pickUpAddress}
-                        integrityTracker={matchedItem?.integrityTracker}
-                      />
-                    )}
+                        <TransportDetailsCard
+                          packages={matchedItem?.packageDimensions || []}
+                          trackerData={matchedItem?.trackerData}
+                          pickupAddress={matchedItem?.pickUpAddress}
+                          integrityTracker={matchedItem?.integrityTracker}
+                          seller={{
+                            businessName: rfqDetails?.sellerName,
+                            phone: rfqDetails?.phone,
+                          }
+                          }
+                        />
+                      )}
 
                     {/* Additional Notes – shared UI, read-only */}
                     <AdditionalNotesSummaryCard
@@ -1006,8 +1013,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         rfqDetails?.furtherNegotiationPossible === true
                           ? 'Yes'
                           : rfqDetails?.furtherNegotiationPossible === false
-                          ? 'No'
-                          : 'N/A'
+                            ? 'No'
+                            : 'N/A'
                       }
                     />
 
@@ -1945,7 +1952,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             </div>
 
 
-                            
+
                             <div
                               className={`row mt-8 mb-15 submit_quote_btn ${isUpdating ? 'd-block' : 'd-none'
                                 }`}

@@ -58,16 +58,16 @@ export interface OrderOverviewProps {
     };
     transxImage?: string;
   };
-  poType?: 'Transx' |'Ppd' |'Seller';
+  poType?: 'Transx' | 'Ppd' | 'Seller';
   className?: string;
 }
-const TypeHeader={
-  Transx:'GoX Solution ',
-  Ppd:'PPD Company',
-  Seller:'Seller Company',
+const TypeHeader = {
+  Transx: 'GoX Solution ',
+  Ppd: 'PPD Company',
+  Seller: 'Seller Company',
 }
 // Format currency value
-const formatCurrency = (value: number, currency= 'USD'): string => {
+const formatCurrency = (value: number, currency = 'USD'): string => {
   return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
@@ -82,10 +82,9 @@ const formatCurrencyWithDecimals = (value: number, currency = 'USD'): string => 
   }).format(value);
 };
 
-export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData,poType='Seller', className = '' }) => {
+export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, poType = 'Seller', className = '' }) => {
   const hasOrderData = Boolean(orderData);
   const safeOrderData = orderData ?? {};
-console.log(safeOrderData,NO_IMAGE);
   // Get vendor information
   const vendor = safeOrderData.seller || safeOrderData.ppd || safeOrderData.transx;
   const vendorName = vendor?.businessName || 'N/A';
@@ -95,7 +94,7 @@ console.log(safeOrderData,NO_IMAGE);
 
   // Product information
   const productName = safeOrderData.item?.name || safeOrderData.productName || safeOrderData.title || 'N/A';
-  const productImage =safeOrderData.item?.image ||safeOrderData?.transxImage || NO_IMAGE.src;
+  const productImage = safeOrderData.item?.image || safeOrderData?.transxImage || NO_IMAGE.src;
   const hsCode = safeOrderData.item?.HSNCode || safeOrderData?.transportedBy || null;
   const category = safeOrderData.categoryName || safeOrderData.item?.categoryName || null;
   const subCategory =
@@ -158,7 +157,7 @@ console.log(safeOrderData,NO_IMAGE);
 
   // Integrity tracker information
   const integrityTracker = safeOrderData.integrityTracker || false;
-  const trackerCost = safeOrderData.trackerData?.trackerCost 
+  const trackerCost = safeOrderData.trackerData?.trackerCost
     ? parseFloat(String(safeOrderData.trackerData.trackerCost))
     : 0;
   const actualPaymentAmount = safeOrderData.paymentAmount;
@@ -199,7 +198,6 @@ console.log(safeOrderData,NO_IMAGE);
     : 'Pending payment';
 
   if (!hasOrderData) return null;
-console.log(poType);
   return (
     <div className={`${styles.orderOverview} ${className}`}>
       <h2 className={styles.sectionTitle}>Order Overview</h2>
@@ -211,7 +209,7 @@ console.log(poType);
           <div className={styles.productHeader}>
             {productImage && (
               <div className={styles.productImageContainer}>
-                {}
+                { }
                 <img
                   src={productImage}
                   alt={productName}

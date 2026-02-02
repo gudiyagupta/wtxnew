@@ -23,7 +23,7 @@ interface RfqDetailsCardProps {
       zipCode?: string;
       country?: string;
     };
-    deliveryAddress?: {
+    deliveryaddress?: {
       addressLine1?: string;
       addressLine2?: string;
       city?: string;
@@ -89,8 +89,8 @@ export default function RfqDetailsCard({
 
   // Format delivery address for TransxRFQ (used in quote card, kept for optional display)
   const formatDeliveryAddress = () => {
-    if (!rfqDetails?.deliveryAddress) return '';
-    const addr = rfqDetails.deliveryAddress;
+    if (!rfqDetails?.deliveryaddress) return '';
+    const addr = rfqDetails.deliveryaddress;
     const parts = [
       addr.addressLine1,
       addr.addressLine2,
@@ -99,7 +99,7 @@ export default function RfqDetailsCard({
       addr.zipCode,
       addr.country,
     ].filter(Boolean);
-    return parts.join(' ');
+    return parts.join(', ');
   };
 
   // Format transport type for display
@@ -210,7 +210,7 @@ export default function RfqDetailsCard({
 
               <div className={styles.addressLines}>
                 <div className={styles.rfqDetailValue}>
-                  {formatAddressLine1()}
+                  {formatAddressLine1() || formatDeliveryAddress()}
                 </div>
                 <div className={styles.rfqDetailValue}>
                   {formatAddressLine2()}

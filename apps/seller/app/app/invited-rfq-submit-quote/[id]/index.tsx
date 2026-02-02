@@ -99,7 +99,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   );
   const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
-  console.log('matchedItem', matchedItem);
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST);
@@ -453,7 +452,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         toast.dismiss(toastId);
         toast.success(data?.insertInviteRFQQuote?.message);
         setTimeout(() => {
-          window.location.href = '/app/new-rfq/';
+          window.location.href = '/app/ongoing-rfq';
         }, 1000);
       }
       setLoading(false);

@@ -135,13 +135,12 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     transx?.businessName ||
     pickupAddress?.contactPerson ||
     pickupAddress?.contactName ||
-    pickupAddress?.name ||
-    '';
+    pickupAddress?.name || seller?.businessName
+    || '';
   const pickupPhone =
     transx?.phone ||
     pickupAddress?.phoneNumber ||
-    pickupAddress?.phone ||
-    '';
+    pickupAddress?.phone || seller?.phone || '';
 
   const fullDeliveryAddress = deliveryAddress
     ? [
@@ -208,10 +207,10 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                               isWeightUnit(pkg.weightUnit)
                                 ? pkg.weightUnit
                                 : isWeightUnit(pkg.unit)
-                                ? pkg.unit
-                                : isDimensionUnit(pkg.unit)
-                                ? 'kg'
-                                : pkg.unit
+                                  ? pkg.unit
+                                  : isDimensionUnit(pkg.unit)
+                                    ? 'kg'
+                                    : pkg.unit
                             )}
                           </span>
                         </div>
