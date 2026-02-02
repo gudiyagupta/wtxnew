@@ -5685,6 +5685,7 @@ export const SELLERS_BY_PRODUCT = gql`
         }
       }
       total
+      totalSellerCount
       totalProducts
       topCategories {
         id

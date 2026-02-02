@@ -60,16 +60,155 @@
 .attachment-viewer-modal {
   position: relative;
   background: white;
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  width: 90vw;
-  height: 90vh;
-  max-width: 1200px;
-  max-height: 800px;
+  width: 92vw;
+  height: 80vh;
+  max-width: 1280px;
+  max-height: calc(100vh - 80px);
+  margin-top: 45px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   animation: modalSlideIn 0.3s ease-out;
+}
+
+.attachment-viewer-figma {
+  background: #ffffff;
+}
+
+.attachment-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 14px 18px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+
+.attachment-viewer-toolbar-spacer {
+  flex: 1;
+}
+
+.attachment-viewer-toolbar-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.attachment-toolbar-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #d9dee7;
+  background: #ffffff;
+  color: #4b5563;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.attachment-toolbar-btn:hover {
+  background: #f3f4f6;
+  border-color: #cbd5f5;
+  color: #111827;
+}
+
+.attachment-viewer-body {
+  display: flex;
+  gap: 18px;
+  padding: 18px;
+  height: calc(100% - 58px);
+}
+
+.attachment-viewer-main {
+  flex: 1;
+  position: relative;
+  background: #f5f7fa;
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.attachment-viewer-main-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attachment-viewer-media {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attachment-viewer-image {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 16px;
+  object-fit: contain;
+}
+
+.attachment-viewer-video {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attachment-viewer-video video {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: #000;
+}
+
+.attachment-viewer-pdf {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.attachment-main-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.attachment-main-nav:hover {
+  background: #f3f4f6;
+  color: #111827;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.attachment-main-nav--left {
+  left: 16px;
+}
+
+.attachment-main-nav--right {
+  right: 16px;
 }
 
 @keyframes modalSlideIn {
@@ -127,48 +266,48 @@
   text-align: center;
 }
 
-.attachment-viewer-content {
-  flex: 1;
-  overflow: hidden;
-  position: relative;
-  background: #f8f9fa;
-}
-
 .attachment-viewer-thumbnails {
-  padding: 1rem;
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  background: #f8f9fa;
-  border-top: 1px solid #e9ecef;
+  width: 280px;
+  background: #fafbfc;
+  border: 1px solid #edf0f5;
+  border-radius: 16px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(72px, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  align-content: start;
   flex-shrink: 0;
 }
 
 .attachment-thumbnail {
-  width: 60px;
-  height: 60px;
-  border-radius: 8px;
+  width: 100%;
+  height: 72px;
+  aspect-ratio: 1;
+  border-radius: 6px;
   overflow: hidden;
   cursor: pointer;
-  border: 2px solid transparent;
+  border: 1.5px solid transparent;
   transition: all 0.2s ease;
   flex-shrink: 0;
 }
 
 .attachment-thumbnail:hover {
-  border-color: #007bff;
-  transform: scale(1.05);
+  border-color: #c7d2fe;
+  transform: translateY(-1px);
 }
 
 .attachment-thumbnail.active {
-  border-color: #007bff;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
 .thumbnail-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 6px;
+  border: 1.5px solid #e5e7eb;
 }
 
 .thumbnail-placeholder {
@@ -185,30 +324,23 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .attachment-viewer-modal {
-    width: 95vw;
-    height: 95vh;
+    width: 96vw;
+    height: 92vh;
   }
   
-  .attachment-viewer-header {
-    padding: 0.75rem 1rem;
+  .attachment-viewer-body {
+    flex-direction: column;
+    padding: 12px;
+    height: calc(100% - 54px);
   }
-  
-  .attachment-viewer-nav {
-    padding: 0.75rem;
+
+  .attachment-viewer-main {
+    padding: 12px;
   }
-  
+
   .attachment-viewer-thumbnails {
-    padding: 0.75rem;
-  }
-  
-  .attachment-thumbnail {
-    width: 50px;
-    height: 50px;
-  }
-  
-  .attachment-nav-btn {
-    width: 35px;
-    height: 35px;
+    width: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   }
 }
 
@@ -221,18 +353,6 @@
     width: 100vw;
     height: 100vh;
     border-radius: 0;
-  }
-  
-  .attachment-viewer-header {
-    padding: 0.5rem 0.75rem;
-  }
-  
-  .attachment-viewer-nav {
-    padding: 0.5rem;
-  }
-  
-  .attachment-viewer-thumbnails {
-    padding: 0.5rem;
   }
 }
 
@@ -321,6 +441,8 @@
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  width: 100%;
+  height: 100%;
 }
 
 .document-viewer-container iframe {
@@ -376,6 +498,7 @@
 
 /* Custom scrollbar for thumbnails */
 .attachment-viewer-thumbnails::-webkit-scrollbar {
+  width: 6px;
   height: 6px;
 }
 

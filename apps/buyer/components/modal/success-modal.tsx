@@ -6,6 +6,7 @@ const RejectInvitedRfq = ({
   title,
   subtitle,
   btnName,
+  showButton = true,
   variant = 'modal',
 }: any) => {
   if (variant === 'card') {
@@ -28,13 +29,15 @@ const RejectInvitedRfq = ({
             <div className={styles.title}>{title}</div>
             {subtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}
           </div>
-          <button
-            type="button"
-            onClick={successHandler}
-            className={styles.actionButton}
-          >
-            {btnName}
-          </button>
+          {showButton && btnName && (
+            <button
+              type="button"
+              onClick={successHandler}
+              className={styles.actionButton}
+            >
+              {btnName}
+            </button>
+          )}
         </div>
       </div>
     );
@@ -67,15 +70,17 @@ const RejectInvitedRfq = ({
                   <h3 className="text-center header-main-success-2 mt-3">
                     {subtitle}
                   </h3>
-                  <div className="d-grid gap-2">
-                    <button
-                      type="submit"
-                      onClick={successHandler}
-                      className="btn-custom mb-4 mt-6"
-                    >
-                      {btnName}
-                    </button>
-                  </div>
+                  {showButton && btnName && (
+                    <div className="d-grid gap-2">
+                      <button
+                        type="submit"
+                        onClick={successHandler}
+                        className="btn-custom mb-4 mt-6"
+                      >
+                        {btnName}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

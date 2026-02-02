@@ -1500,6 +1500,9 @@ setAttributes(updatedAttributes);
                                 {errors.productImage}
                               </p>
                             )}
+                            <p className="cp-upload-hint">
+                              JPEG, JPG, PNG images, 2 MB max size each.
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -2144,10 +2147,13 @@ setAttributes(updatedAttributes);
                                   }}
                                   disabled={disableForm}
                                 >
-                                  <i className="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                                  <i className="bi bi-cloud-arrow-up-fill" aria-hidden="true"></i>
                                   <span>Upload File</span>
                                 </button>
                               </div>
+                              <p className="trade-upload-hint">
+                                Upload Limit: Max 5 PDFs, 2MB each.
+                              </p>
                               {formData?.certificates?.length > 0 && (
                                 <div className="trade-certificates__list">
                                   {formData?.certificates?.map((item: any, i: any) => (

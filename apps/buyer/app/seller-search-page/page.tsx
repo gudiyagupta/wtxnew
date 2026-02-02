@@ -18,7 +18,7 @@ import styles from './page.module.css';
 const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor => {
   const seller = item.seller;
   const products = item.products || [];
-  
+
   // Get address string
   const addressParts = [];
   if (seller.address) {
@@ -28,12 +28,12 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor 
     if (seller.address.country) addressParts.push(seller.address.country);
     if (seller.address.postalCode) addressParts.push(seller.address.postalCode);
   }
-  const address = addressParts.length > 0 
-    ? addressParts.join(', ') 
+  const address = addressParts.length > 0
+    ? addressParts.join(', ')
     : seller.registrationInformation?.street || '';
 
   // Get brand text from company logo or business name
-  const brandText = seller.step3Data?.companyLogo?.name 
+  const brandText = seller.step3Data?.companyLogo?.name
     ? seller.step3Data.companyLogo.name.replace(/\.[^/.]+$/, '') // Remove file extension
     : seller.businessName?.substring(0, 8).toUpperCase();
 
@@ -60,17 +60,17 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor 
 
   // Map products
   const mappedProducts: Product[] = products.slice(0, 4).map((product: any) => {
-    const productImage = product.images && product.images.length > 0 
-      ? product.images[0].url 
+    const productImage = product.images && product.images.length > 0
+      ? product.images[0].url
       : product.image || (typeof BECOME_SELLER === 'string' ? BECOME_SELLER : BECOME_SELLER.src);
-    
+
     const price = product.discountedPrice || product.unitPrice || '0';
-    const originalPrice = product.discountedPrice && product.unitPrice 
-      ? product.unitPrice 
+    const originalPrice = product.discountedPrice && product.unitPrice
+      ? product.unitPrice
       : undefined;
-    
-    const minOrder = product.minQuantity 
-      ? `Min. order- ${product.minQuantity} ${product.unitType || ''}` 
+
+    const minOrder = product.minQuantity
+      ? `Min. order- ${product.minQuantity} ${product.unitType || ''}`
       : 'N/A';
 
     return {
@@ -118,7 +118,7 @@ const SellerSearchPage = () => {
 
   // Search state
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
-  
+
   // Debounce search query with 2 second delay
   const debouncedSearchQuery = useDebounce(searchQuery, 2000);
 
@@ -133,7 +133,7 @@ const SellerSearchPage = () => {
   const [verifiedFilter, setVerifiedFilter] = useState('all'); // 'all', 'verified', 'non-verified'
   const [selectedCategory, setSelectedCategory] = useState<{ name: string; id: string } | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<{ name: string; id: string } | null>(null);
-  
+
   const [appliedFilters, setAppliedFilters] = useState({
     minRating: '',
     selectedCountries: [] as string[],
@@ -170,7 +170,7 @@ const SellerSearchPage = () => {
     if (appliedFilters.minRating) {
       input.minRating = parseFloat(appliedFilters.minRating);
     }
-    
+
     if (appliedFilters.selectedCountries.length > 0) {
       input.countries = appliedFilters.selectedCountries;
     }
@@ -207,13 +207,12 @@ const SellerSearchPage = () => {
     return data.sellersByProduct.items.map((item: any) => mapApiResponseToVendor(item));
   }, [data]);
 
-  const totalItems = data?.sellersByProduct?.total || 0;
-
+  const totalItems = data?.sellersByProduct?.totalSellerCount || 0;
   // Update search query from URL params and clear category filters when search query changes
   useEffect(() => {
     const urlQuery = searchParams.get('q') || '';
     setSearchQuery(urlQuery);
-    
+
     // Clear category filters when a search query is present
     if (urlQuery) {
       setSelectedCategory(null);
@@ -230,12 +229,12 @@ const SellerSearchPage = () => {
   useEffect(() => {
     setCurrentPage(0);
   }, [debouncedSearchQuery, appliedFilters]);
-  
+
   // Update URL when debounced search query changes (only if different from current URL)
   useEffect(() => {
     const currentQuery = searchParams.get('q') || '';
     const debouncedQuery = debouncedSearchQuery.trim();
-    
+
     if (debouncedQuery && debouncedQuery !== currentQuery) {
       router.push(`/seller-search-page?q=${encodeURIComponent(debouncedQuery)}`);
     } else if (!debouncedQuery && currentQuery) {
@@ -306,7 +305,7 @@ const SellerSearchPage = () => {
 
     setSelectedCategory(newCategory);
     setSelectedSubcategory(newSubcategory);
-    
+
     // Auto-apply the filter when category/subcategory is selected
     setAppliedFilters({
       minRating,
@@ -315,7 +314,7 @@ const SellerSearchPage = () => {
       category: newCategory,
       subcategory: newSubcategory,
     });
-    
+
     // Reset to first page when filter changes
     setCurrentPage(0);
   };
@@ -356,8 +355,8 @@ const SellerSearchPage = () => {
       <div className={styles.content}>
         {/* Filters Sidebar */}
         <aside className={styles.filtersSidebar}>
-          <button 
-            className={styles.backButton} 
+          <button
+            className={styles.backButton}
             onClick={() => router.back()}
             type="button"
           >
@@ -404,7 +403,7 @@ const SellerSearchPage = () => {
 
           <div className={styles.resultsHeader}>
             <h2 className={styles.resultsCount}>
-              {totalItems} Results found
+              {totalItems} Growers & Suppliers found
             </h2>
           </div>
 

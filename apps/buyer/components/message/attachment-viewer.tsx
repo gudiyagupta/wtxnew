@@ -187,16 +187,11 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
     const attachmentFileInfo = fileInfo || getFileTypeInfo(attachment?.url || '', attachment?.type);
     
     return (
-      <div className="d-flex justify-content-center align-items-center h-100">
+      <div className="attachment-viewer-media">
         <img
           src={attachment?.url}
           alt={attachment?.name || 'Image'}
-          className="img-fluid"
-          style={{ 
-            maxHeight: '50vh', 
-            maxWidth: '80vw', 
-            objectFit: 'contain' 
-          }}
+          className="attachment-viewer-image"
           onLoad={() => {
             setError(null);
           }}
@@ -221,19 +216,10 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
     return (
       <div className="d-flex flex-column justify-content-center align-items-center h-100">
         {/* Video Player */}
-        <div className="video-player-container mb-4">
+        <div className="video-player-container attachment-viewer-video">
           <video
             controls
             preload="metadata"
-            style={{ 
-              maxHeight: '60vh', 
-              maxWidth: '80vw',
-              width: 'auto',
-              height: 'auto',
-              borderRadius: '8px',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-              backgroundColor: '#000'
-            }}
             onError={(e) => {
               console.error('Video error:', e);
               setError('Video failed to load. Please try the alternative options below.');
@@ -264,7 +250,7 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
             {attachment?.name || `Video ${safeCurrentIndex + 1}`}
           </h5>
           <small className="text-muted">
-            {attachmentFileInfo?.extension?.toUpperCase()} • {attachmentFileInfo?.mimeType}
+            {attachmentFileInfo?.extension?.toUpperCase()} Ã¢â‚¬Â¢ {attachmentFileInfo?.mimeType}
           </small>
         </div> */}
         
@@ -320,14 +306,10 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
     const attachment = currentAttachment || attachments[safeCurrentIndex];
     
     return (
-      <div className="d-flex justify-content-center align-items-center h-100">
+      <div className="attachment-viewer-media">
         <iframe
           src={attachment?.url}
-          style={{ 
-            height: '70vh', 
-            width: '80vw',
-            border: 'none'
-          }}
+          className="attachment-viewer-pdf"
           onLoad={() => {
             setError(null);
           }}
@@ -520,258 +502,92 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
     <div className="attachment-viewer-overlay">
       <div className="attachment-viewer-backdrop" onClick={onClose}></div>
       
-      <div className="attachment-viewer-modal">
-        {/* Header */}
-        <div className="attachment-viewer-header">
-          <div className="d-flex align-items-center">
-            {/* <h6 className="mb-0 me-3">
-              {currentAttachment?.name || `Attachment ${safeCurrentIndex + 1}`}
-            </h6>
-            <span className="badge bg-secondary">
-              {fileInfo?.extension.toUpperCase()}
-            </span> */}
-          </div>
-          
-          <div className="d-flex align-items-center gap-2">
+      <div className="attachment-viewer-modal attachment-viewer-figma">
+        <div className="attachment-viewer-toolbar">
+          <div className="attachment-viewer-toolbar-spacer" />
+          <div className="attachment-viewer-toolbar-actions">
             <button
-              className="btn btn-sm btn-outline-secondary"
+              className="attachment-toolbar-btn"
               onClick={handleAttachmentDownload}
               title="Download (Ctrl+D)"
+              type="button"
             >
               <i className="bi bi-download"></i>
             </button>
-            {/* <button
-              className="btn btn-sm btn-outline-secondary"
-              onClick={() => window.open(currentAttachment?.url, '_blank')}
-              title="Open in New Tab"
-            >
-              <i className="bi bi-box-arrow-up-right"></i>
-            </button> */}
             <button
-              className="btn btn-sm btn-outline-secondary"
+              className="attachment-toolbar-btn"
               onClick={onClose}
               title="Close (Esc)"
+              type="button"
             >
               <i className="bi bi-x-lg"></i>
             </button>
           </div>
         </div>
 
-        {/* Navigation */}
-        {attachments.length > 1 && (
-          <div className="attachment-viewer-nav">
-            <button
-              className="btn btn-outline-secondary attachment-nav-btn"
-              onClick={handlePrevious}
-              title="Previous (←)"
-            >
-              <i className="bi bi-chevron-left"></i>
-            </button>
-            <span className="attachment-counter">
-              {currentIndex + 1} of {attachments.length}
-            </span>
-            <button
-              className="btn btn-outline-secondary attachment-nav-btn"
-              onClick={handleNext}
-              title="Next (→)"
-            >
-              <i className="bi bi-chevron-right"></i>
-            </button>
-          </div>
-        )}
+        <div className="attachment-viewer-body">
+          <div className="attachment-viewer-main">
+            <div className="attachment-viewer-main-inner">
+              {renderContentViewer()}
+            </div>
 
-        {/* Content */}
-        <div className="attachment-viewer-content">
-          {renderContentViewer()}
-        </div>
-
-        {/* Thumbnail Strip */}
-        {attachments.length > 1 && (
-          <div className="attachment-viewer-thumbnails">
-            {attachments.map((attachment, index) => {
-              const thumbInfo = getFileTypeInfo(attachment.url, attachment.type);
-              return (
-                <div
-                  key={index}
-                  className={`attachment-thumbnail ${index === currentIndex ? 'active' : ''}`}
-                  onClick={() => setCurrentIndex(index)}
+            {attachments.length > 1 && (
+              <>
+                <button
+                  className="attachment-main-nav attachment-main-nav--left"
+                  onClick={handlePrevious}
+                  title="Previous (Left Arrow)"
+                  type="button"
                 >
-                  {thumbInfo.category === 'image' ? (
-                    <img
-                      src={attachment.url}
-                      alt={`Thumbnail ${index + 1}`}
-                      className="thumbnail-img"
-                    />
-                  ) : (
-                    <div className="thumbnail-placeholder">
-                      <i className={`bi ${
-                        thumbInfo.category === 'video' ? 'bi-play-circle' :
-                        thumbInfo.category === 'pdf' ? 'bi-file-pdf' :
-                        thumbInfo.category === 'document' ? 'bi-file-word' :
-                        'bi-file'
-                      }`}></i>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                  <i className="bi bi-chevron-left"></i>
+                </button>
+                <button
+                  className="attachment-main-nav attachment-main-nav--right"
+                  onClick={handleNext}
+                  title="Next (Right Arrow)"
+                  type="button"
+                >
+                  <i className="bi bi-chevron-right"></i>
+                </button>
+              </>
+            )}
           </div>
-        )}
+
+          {attachments.length > 1 && (
+            <aside className="attachment-viewer-thumbnails">
+              {attachments.map((attachment, index) => {
+                const thumbInfo = getFileTypeInfo(attachment.url, attachment.type);
+                return (
+                  <button
+                    key={index}
+                    className={`attachment-thumbnail ${index === currentIndex ? 'active' : ''}`}
+                    onClick={() => setCurrentIndex(index)}
+                    type="button"
+                    aria-label={`Preview attachment ${index + 1}`}
+                  >
+                    {thumbInfo.category === 'image' ? (
+                      <img
+                        src={attachment.url}
+                        alt={`Thumbnail ${index + 1}`}
+                        className="thumbnail-img"
+                      />
+                    ) : (
+                      <div className="thumbnail-placeholder">
+                        <i className={`bi ${
+                          thumbInfo.category === 'video' ? 'bi-play-circle' :
+                          thumbInfo.category === 'pdf' ? 'bi-file-pdf' :
+                          thumbInfo.category === 'document' ? 'bi-file-word' :
+                          'bi-file'
+                        }`}></i>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </aside>
+          )}
+        </div>
       </div>
-
-      <style jsx>{`
-        .attachment-viewer-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          z-index: 9999;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .attachment-viewer-backdrop {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(0, 0, 0, 0.8);
-          backdrop-filter: blur(4px);
-        }
-
-        .attachment-viewer-modal {
-          margin-top: 50px;
-          position: relative;
-          background: white;
-          border-radius: 12px;
-          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-          width: 90vw;
-          height: 85vh;
-          max-width: 1200px;
-          max-height: 800px;
-          display: flex;
-          flex-direction: column;
-          overflow: hidden;
-        }
-
-        .attachment-viewer-header {
-          padding: 1rem 1.5rem;
-          border-bottom: 1px solid #e9ecef;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          background: #f8f9fa;
-          flex-shrink: 0;
-        }
-
-        .attachment-viewer-nav {
-          padding: 1rem;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          gap: 1rem;
-          background: #f8f9fa;
-          border-bottom: 1px solid #e9ecef;
-          flex-shrink: 0;
-        }
-
-        .attachment-nav-btn {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .attachment-counter {
-          font-weight: 500;
-          color: #6c757d;
-          min-width: 80px;
-          text-align: center;
-        }
-
-        .attachment-viewer-content {
-          flex: 1;
-          overflow: hidden;
-          position: relative;
-        }
-
-        .attachment-viewer-thumbnails {
-          padding: 1rem;
-          display: flex;
-          gap: 0.5rem;
-          overflow-x: auto;
-          background: #f8f9fa;
-          border-top: 1px solid #e9ecef;
-          flex-shrink: 0;
-        }
-
-        .attachment-thumbnail {
-          width: 60px;
-          height: 60px;
-          border-radius: 8px;
-          overflow: hidden;
-          cursor: pointer;
-          border: 2px solid transparent;
-          transition: all 0.2s ease;
-          flex-shrink: 0;
-        }
-
-        .attachment-thumbnail:hover {
-          border-color: #007bff;
-          transform: scale(1.05);
-        }
-
-        .attachment-thumbnail.active {
-          border-color: #007bff;
-          box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-        }
-
-        .thumbnail-img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
-        .thumbnail-placeholder {
-          width: 100%;
-          height: 100%;
-          background: #e9ecef;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #6c757d;
-          font-size: 1.5rem;
-        }
-
-        @media (max-width: 768px) {
-          .attachment-viewer-modal {
-            width: 95vw;
-            height: 75vh;
-          }
-          
-          .attachment-viewer-header {
-            padding: 0.75rem 1rem;
-          }
-          
-          .attachment-viewer-nav {
-            padding: 0.75rem;
-          }
-          
-          .attachment-viewer-thumbnails {
-            padding: 0.75rem;
-          }
-          
-          .attachment-thumbnail {
-            width: 50px;
-            height: 50px;
-          }
-        }
-      `}</style>
     </div>
   );
 };
