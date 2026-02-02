@@ -40,8 +40,7 @@ export const ThirdPartySection = ({
       {/* Header */}
       <div className={styles.transportHeader}>
         <h2 className={`${styles.transportTitle} ${rfqs?.length > 0 ? 'mt-3' : ''}`}>
-          {readyItems} {readyItems === 1 ? 'Box' : 'Boxes'} Ready for Transport
-          lets arrange transport
+          {orderData?.remainingBoxes ?? readyItems ?? 0} {(orderData?.remainingBoxes ?? readyItems ?? 0) === 1 ? 'Box' : 'Boxes'} Ready for transport lets arrange transport
         </h2>
       </div>
 

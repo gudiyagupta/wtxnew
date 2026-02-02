@@ -1151,6 +1151,24 @@ mutation ConnectOrderToRFQ($input: ConnectOrderToRFQInput!) {
   }
 }
 `
+export const DISCONNECT_ORDER_FROM_RFQ=gql`
+mutation DisconnectOrderFromRFQ($input: DisconnectOrderFromRFQInput!) {
+  disconnectOrderFromRFQ(input: $input) {
+    success
+    message
+    isBankAdded
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+`
 export const GET_ORDER_LIST=gql`
 query SearchOrders($input: OrdersListInput!) {
   searchOrders(input: $input) {
