@@ -12,6 +12,7 @@ import SellerRatingSection, {
 } from 'apps/buyer/app/(static)/purchase-order/components/SellerRatingSection';
 import { MoreVertical } from 'lucide-react';
 import { ThirdPartySection } from './third-party-section';
+import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
 
 interface SellerOrderSummaryProps {
   orderData: any;
@@ -33,6 +34,7 @@ interface SellerOrderSummaryProps {
   onStartProcessing?: () => void;
   refetchOrderDetails?: any;
   onChangeRFQ?: (orderData: any) => void; // Callback for Change button
+  onDisconnect?: (rfqId: string) => Promise<void>; // Called on confirm disconnect (before change mode)
   // Props for ThirdPartySection when in change mode
   showChangeSection?: boolean;
   rfqs?: any[];
@@ -61,6 +63,7 @@ export default function SellerOrderSummary({
   onStartProcessing,
   refetchOrderDetails,
   onChangeRFQ,
+  onDisconnect,
   showChangeSection = false,
   rfqs,
   searchTerm,
@@ -84,6 +87,9 @@ export default function SellerOrderSummary({
   const [vanished, setVanished] = useState(false);
   const [initial, setInitial] = useState(false);
   const [isflyDown, setFlyDown] = useState(true);
+  const [showDisconnectModal, setShowDisconnectModal] = useState(false);
+  const [disconnectLoading, setDisconnectLoading] = useState(false);
+  const [pendingOrderDataForChange, setPendingOrderDataForChange] = useState<any>(null);
   const ratingSectionRef = useRef<SellerRatingSectionRef>(null);
   console.log(orderData);
 
@@ -223,10 +229,17 @@ export default function SellerOrderSummary({
     window.location.href = `/app/active-order/track-order?id=${orderData?.id}`;
   };
 
+  // Pending action: on this order (transx) or on any transxOrderDetails child when main order is passed
+  const hasPendingAction =
+    orderData?.pendingAction === true ||
+    orderData?.transxOrderDetails?.some(
+      (t: { pendingAction?: boolean }) => t?.pendingAction === true
+    );
+
   return (
     <>
-      {/* Pending Action Section - Show when pendingAction is true */}
-      {orderData?.pendingAction === true && orderData?.orderStatus !== 'DELIVERED' && !showChangeSection && (
+      {/* Pending Action Section - Show when pendingAction is true (this order or in transxOrderDetails) */}
+      {hasPendingAction && orderData?.orderStatus !== 'DELIVERED' && !showChangeSection && (
         <div className={styles.pendingActionSection}>
           <div className={styles.pendingActionHeader}>
             <div className={styles.pendingActionInfo}>
@@ -241,7 +254,11 @@ export default function SellerOrderSummary({
               <button
                 className={styles.changeButton}
                 onClick={() => {
-                  if (onChangeRFQ) {
+                  const rfqId = orderData?.transxPo?.rfqId;
+                  if (rfqId && onDisconnect && onChangeRFQ) {
+                    setPendingOrderDataForChange(orderData);
+                    setShowDisconnectModal(true);
+                  } else if (onChangeRFQ) {
                     onChangeRFQ(orderData);
                   }
                 }}
@@ -253,7 +270,7 @@ export default function SellerOrderSummary({
                 onClick={() => {
                   // Navigate to order page with the order ID
                   const orderIdToNavigate = orderData?.id || poId;
-                  window.location.href = `/app/active-order/${orderIdToNavigate}`;
+                  window.location.href = `/app/active-order/${orderIdToNavigate}?PoType=Transx`;
                 }}
               >
                 Pending Action
@@ -285,7 +302,7 @@ export default function SellerOrderSummary({
       )}
 
       {/* Carrier Information Section - Only show when pendingAction is false and not in change mode */}
-      {orderData?.pendingAction !== true && !showChangeSection && (
+      {!hasPendingAction && !showChangeSection && (
         <div className={styles.carrierSection}>
           <div className={styles.carrierInfo}>
             <div className={styles.carrierLogo}>
@@ -385,7 +402,7 @@ export default function SellerOrderSummary({
       )}
 
       {/* Shipment Details Section - Only show when transxOrderDetails has data and not pending action and not in change mode */}
-      {orderData?.pendingAction !== true && !showChangeSection && orderData?.orderStatus === 'DELIVERED' && !orderData?.isReviewAdded ? (
+      {!hasPendingAction && !showChangeSection && orderData?.orderStatus === 'DELIVERED' && !orderData?.isReviewAdded ? (
         <>
           <SellerRatingSection
             ref={ratingSectionRef}
@@ -398,7 +415,7 @@ export default function SellerOrderSummary({
             }}
           />
         </>
-      ) : orderData?.pendingAction !== true && !showChangeSection ? (
+      ) : !hasPendingAction && !showChangeSection ? (
         <>
           <div className={styles.shipmentDetails}>
             <div className={styles.detailsColumn}>
@@ -528,6 +545,35 @@ export default function SellerOrderSummary({
           }
           setshowNftReceivedCard={setshowNftReceivedCard}
           isfly={isflyDown}
+        />
+      )}
+
+      {/* Disconnect confirmation modal (Change button) */}
+      {showDisconnectModal && (
+        <ConfirmationModal
+          title="Confirm Disconnect"
+          subtitle="Are you sure you want to disconnect?"
+          btnName1="Yes"
+          btnName2="No"
+          loading={disconnectLoading}
+          onClose={() => {
+            setShowDisconnectModal(false);
+            setPendingOrderDataForChange(null);
+          }}
+          successHandler={async () => {
+            if (!pendingOrderDataForChange?.transxPo?.rfqId || !onDisconnect || !onChangeRFQ) return;
+            setDisconnectLoading(true);
+            try {
+              await onDisconnect(pendingOrderDataForChange.transxPo.rfqId);
+              onChangeRFQ(pendingOrderDataForChange);
+              setShowDisconnectModal(false);
+              setPendingOrderDataForChange(null);
+            } catch {
+              // Toast handled by parent
+            } finally {
+              setDisconnectLoading(false);
+            }
+          }}
         />
       )}
     </>
