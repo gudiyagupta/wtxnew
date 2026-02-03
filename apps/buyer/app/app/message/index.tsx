@@ -1045,7 +1045,7 @@ const Message = () => {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.MUTE_CHAT, {
         chatId: selectedUser?.id,
         muteSeller: selectedUser?.sellerId ? mute : false,
-        mutePpd: selectedUser?.ppdId ? mute : false,
+        mutePPD: selectedUser?.ppdId ? mute : false,
         muteTransx: selectedUser?.transxId ? mute : false,
       });
       Messagesocket.on(
