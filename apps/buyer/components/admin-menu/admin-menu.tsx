@@ -57,7 +57,7 @@ export function AdminMenu() {
         createdFor: ['Seller', 'PPD', 'Transx'],
         sort: 'NEW_TO_OLD',
         status: ["Raised"], // Always pass status array (all statuses or single status)
-        size: ``,
+        size: 10,
         from: 0,
        
       },

@@ -66,6 +66,7 @@ interface OrderItem {
   updatedAt?: string;
   total: number;
   poType?: string;
+  estimateTime?: number | string;
   transxOrderDetail?: any[];
   transxOrderDetails?: Array<{
     id?: string;

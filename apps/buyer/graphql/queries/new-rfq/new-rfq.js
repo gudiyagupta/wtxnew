@@ -1232,6 +1232,7 @@ query SearchOrders($input: OrdersListInput!) {
       transportedBy
       total
       createdAt
+      estimateTime
       orderStatus
       ppd {
         businessName
