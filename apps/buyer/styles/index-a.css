@@ -880,9 +880,10 @@
 
   .rfq-tooltip-bubble {
     position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    width: 240px;
+    top: auto;
+    bottom: calc(100% + 8px);
+    width: clamp(260px, 32vw, 360px);
+    max-width: 72vw;
     padding: 10px 12px;
     background: #ffffff;
     border: 1px solid #e5e7eb;
@@ -891,10 +892,16 @@
     font-size: 13px;
     color: #374151;
     line-height: 18px;
+    transform: translateX(var(--rfq-tooltip-shift, 0px));
     visibility: hidden;
     opacity: 0;
     transition: opacity 0.2s ease;
     z-index: 5;
+  }
+
+  .rfq-tooltip-bubble[data-placement='bottom'] {
+    top: calc(100% + 8px);
+    bottom: auto;
   }
 
   .rfq-tooltip-container:hover .rfq-tooltip-bubble {
