@@ -919,7 +919,7 @@ const ViewRaisedDetails = () => {
       if (data?.createOpenRFQ?.success || data?.raiseRFQPPD?.success) {
         toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
-        // matchTopRfq(values, data?.createOpenRFQ?.rfqId);
+        matchTopRfq(values, data?.createOpenRFQ?.rfqId);
       } else {
         toast.error(data?.createOpenRFQ?.message || data?.raiseRFQPPD?.message);
       }

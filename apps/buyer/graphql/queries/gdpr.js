@@ -102,6 +102,7 @@ query GetRequestByToken($requestToken: String!) {
       requestStatus
       userType
       userId
+      userRequest
     }
   }
 }

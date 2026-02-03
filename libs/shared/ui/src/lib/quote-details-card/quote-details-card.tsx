@@ -37,9 +37,9 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
 
   // Only show product section if at least one product-related prop is explicitly provided
   const shouldShowProductSection = Boolean(
-    productImageUrl || 
-    (productName && productName !== 'N/A') || 
-    (productMeta && productMeta.trim() !== '') || 
+    productImageUrl ||
+    (productName && productName !== 'N/A') ||
+    (productMeta && productMeta.trim() !== '') ||
     ratingText
   );
 
@@ -79,7 +79,7 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
             <span className={styles.detailValue}>{integrityTrackerText}</span>
           </div>
           <div className={styles.detailItem}>
-            <span className={styles.detailLabel}>Expiring in</span>
+            <span className={styles.detailLabel}>Expiring in </span>
             <span className={styles.detailValue}>{expiringInText}</span>
           </div>
         </div>

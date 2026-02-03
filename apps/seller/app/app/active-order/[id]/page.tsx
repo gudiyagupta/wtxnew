@@ -658,7 +658,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               packages={quoteData.packageDimensions || []}
               trackerData={quoteData.trackerData}
               pickupAddress={quoteData.pickUpAddress}
+              deliveryAddress={orderData?.deliveryAddress?.[0] || null}
               farmName={orderData?.farmData?.farmName}
+              poType={orderData?.poType}
+              seller={orderData?.seller}
+              buyer={orderData?.buyer}
+              ppd={orderData?.ppd}
+              transx={orderData?.transx}
             />
           )}
 

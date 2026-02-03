@@ -12,7 +12,6 @@ import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 // custom imports
 import { useTheme } from '../theme-context';
 import { Button } from 'apps/seller/components/seller-storefront/ui/button';
-
 // graphql imports
 import { GET_PRODUCT_LIST_STOREFRONT, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
 import { PUBLISH_PRODUCTS, PUBLISH_THEME, TOGGLE_STOREFRONT, UNPUBLISH_PRODUCTS } from 'apps/seller/graphql/mutation';

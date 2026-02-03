@@ -1,9 +1,8 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import CloseIcon from '../../assets/Close.png';
 import PaymentFailed from '../../assets/paymentFailed.gif';
-import bank from '../../assets/online-banking.png';
-import { Info, ArrowRight, Check } from 'lucide-react';
+import { RefreshCw, X } from 'lucide-react';
+import paypaymentModal from '../../assets/paypaymentModal.png';
 
 type PaymentModalProps = {
   onClose: () => void;
@@ -72,18 +71,14 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   return (
     <div className="modal show d-block" style={{ background: '#00000080' }}>
       <div className="modal-dialog modal-dialog-centered" role="document">
-        <div className="modal-content position-relative p-4 text-center">
-          <div
-            className="position-absolute"
-            style={{ right: '8px', top: '10px' }}
-          >
-            <img
-              src={CloseIcon.src}
-              alt="close"
-              className="cursor-pointer"
-              onClick={onClose}
-            />
-          </div>
+        <div
+          className="modal-content position-relative text-center"
+          style={{
+            borderRadius: '20px',
+            overflow: 'hidden',
+            width: '460px',
+          }}
+        >
 
           {/* Loader before data arrives */}
           {paymentStatus === '' && (
@@ -99,71 +94,110 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
           {paymentStatus === 'pending' && (
             <>
               <div
-                className="d-flex align-items-center justify-content-center mt-5 gap-2 p-3 text-dark"
-                style={{ background: '#cfe2ff' }}
+                className="position-relative px-3 py-3"
+                style={{ background: '#eef5ff', borderBottom: '1px solid #d9e6ff' }}
               >
-                <Info size={16} />
-                <div className="text-start text-dark">
+                <div className="text-start text-dark" style={{ fontSize: '15px' }}>
                   <strong>Note:</strong> Please do not press the back button or
                   close the screen until the payment is complete.
                 </div>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={onClose}
+                  className="btn p-0 position-absolute"
+                  style={{
+                    right: '20px',
+                    top: '20px',
+                    width: '24px',
+                    height: '24px',
+                    lineHeight: 0,
+                  }}
+                >
+                  <X size={24} />
+                </button>
               </div>
 
-              <h5 className="text-center fw-bold mb-4 mt-3">
-                Complete your payment
-              </h5>
+              <div className="px-4 pt-4 pb-4">
+                <h5 className="text-center fw-semibold mb-4" style={{ color: '#333' }}>
+                  Complete your payment
+                </h5>
 
-              <div className="d-flex justify-content-center mb-3">
-                <div className="p-3 bg-light rounded-circle">
+                <div className="d-flex justify-content-center mb-4">
                   <img
-                    src={bank.src}
-                    alt="Bank"
-                    style={{ width: 90, height: 90 }}
+                    src={paypaymentModal.src}
+                    alt="PayX payment"
+                    style={{ width: 140, height: 140 }}
                   />
                 </div>
-              </div>
 
-              <ul className="list-unstyled px-3 mb-0">
-                <li className="d-flex align-items-start mb-3">
-                  <div className="d-flex justify-content-center align-items-center me-3 text-dark">
-                    <ArrowRight size={18} />
+                <div className="px-2">
+                  <div className="d-flex align-items-start mb-4">
+                    <div className="d-flex flex-column align-items-center me-3">
+                      <div
+                        style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: 9,
+                          border: '2px solid #1f2937',
+                        }}
+                      />
+                      <div style={{ width: 2, height: 28, background: '#d1d5db' }} />
+                    </div>
+                    <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
+                      Go to PayX linked mobile app or click the notification from
+                      your PayX app.
+                    </p>
                   </div>
-                  <p className="mb-0 text-start">
-                    Go to <strong> PayX linked mobile app </strong> or click the
-                    notification from your PayX app.
-                  </p>
-                </li>
-                <li className="d-flex align-items-start mb-3">
-                  <div className="d-flex justify-content-center align-items-center me-3 text-dark">
-                    <ArrowRight size={18} />
+                  <div className="d-flex align-items-start mb-4">
+                    <div className="d-flex flex-column align-items-center me-3">
+                      <div
+                        style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: 9,
+                          border: '2px solid #9ca3af',
+                          background: '#f9fafb',
+                        }}
+                      />
+                      <div style={{ width: 2, height: 28, background: '#d1d5db' }} />
+                    </div>
+                    <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
+                      Check pending transactions.
+                    </p>
                   </div>
-                  <p className="mb-0 text-start">
-                    <strong>Check</strong> pending transactions.
-                  </p>
-                </li>
-                <li className="d-flex align-items-start">
-                  <div
-                    className="rounded-circle bg-success text-white d-flex justify-content-center align-items-center me-3"
-                    style={{ width: 22, height: 22 }}
-                  >
-                    <Check size={16} />
+                  <div className="d-flex align-items-start">
+                    <div className="d-flex flex-column align-items-center me-3">
+                      <div
+                        style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: 9,
+                          border: '2px solid #9ca3af',
+                          background: '#f9fafb',
+                        }}
+                      />
+                    </div>
+                    <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
+                      Complete the payment by selecting the bank and entering your PIN.
+                    </p>
                   </div>
-                  <p className="mb-0 text-start">
-                    <strong>Complete</strong> the payment by selecting the bank
-                    and entering your PIN.
-                  </p>
-                </li>
-              </ul>
+                </div>
 
-              <div
-                className="text-center text-white fw-semibold py-2 mt-3"
-                style={{
-                  backgroundColor: '#183b59',
-                  borderBottomLeftRadius: '0.3rem',
-                  borderBottomRightRadius: '0.3rem',
-                }}
-              >
-                Please proceed to complete your payment on PayX App
+                <button
+                  type="button"
+                  className="btn w-100 d-flex align-items-center justify-content-center gap-2 mt-4"
+                  style={{
+                    background: '#173b5a',
+                    color: '#fff',
+                    borderRadius: 10,
+                    padding: '10px 12px',
+                    fontWeight: 600,
+                  }}
+                >
+                  <RefreshCw size={16} />
+                  Waiting for PayX app...
+                </button>
               </div>
             </>
           )}

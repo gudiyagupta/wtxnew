@@ -68,14 +68,13 @@ const normalizeOngoingStatus = (
   typename?: string
 ): RfqStatus => {
   // For ongoing discussions we show them as "Open" in UI
-  if (status && status.toLowerCase().includes('ongoing')) {
-    return 'Open';
-  }
-
   if (typename) {
     const t = typename.toLowerCase();
     if (t === 'invitedrfq') return 'Invited';
     if (t === 'openrfq') return 'Open';
+  }
+  if (status && status.toLowerCase().includes('ongoing')) {
+    return 'Open';
   }
 
   if (!status) return 'Open';
@@ -315,7 +314,7 @@ const OngoingRfqPage = () => {
           </div>
         ) : (
           <>
-            {rfqs?.length>0 ? (
+            {rfqs?.length > 0 ? (
               <>
                 <div className={styles.rfqGrid}>
                   {rfqs.map((rfq) => (

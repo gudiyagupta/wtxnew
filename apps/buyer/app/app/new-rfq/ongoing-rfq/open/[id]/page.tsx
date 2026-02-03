@@ -1167,8 +1167,8 @@ export default function QuoteDetailPage({
                 country={Rfq_Quote_Detail?.country}
                 setsendamount={setsendamount}
                 setplatformamount={setplatformamount}
-                hasBankAccount={Rfq_Quote_Detail?.sellerBankAccountAdded}
-                hasPayXAccount={Rfq_Quote_Detail?.sellerPlaidAccountAdded}
+                hasBankAccount={Rfq_Quote_Detail?.sellerBankAccountAdded || Rfq_Quote_Detail?.ppdBankAccountAdded || Rfq_Quote_Detail?.transxBankAccountAdded}
+                hasPayXAccount={Rfq_Quote_Detail?.sellerPlaidAccountAdded || Rfq_Quote_Detail?.ppdPlaidAccountAdded || Rfq_Quote_Detail?.transxPlaidAccountAdded}
                 poId={PoIDData || Rfq_Quote_Detail?.poId}
                 hideStatusTracker={true}
                 onStatusUpdate={() => {

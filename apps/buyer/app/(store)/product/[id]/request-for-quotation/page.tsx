@@ -1,7 +1,7 @@
 'use client';
 
 import { Formik } from 'formik';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import DatePicker from 'react-datepicker';
@@ -45,6 +45,11 @@ const RequestForQuotation = (props: any) => {
   const [openTracker, setOpenTracker] = useState(false);
   const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(0);
+  const [isTooltipActive, setIsTooltipActive] = useState(false);
+  const [tooltipPlacement, setTooltipPlacement] = useState<'top' | 'bottom'>('top');
+  const [tooltipShift, setTooltipShift] = useState(0);
+  const tooltipRef = useRef<HTMLSpanElement | null>(null);
+  const tooltipBubbleRef = useRef<HTMLSpanElement | null>(null);
   const getBuyerID = () => {
     const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
@@ -188,6 +193,52 @@ const RequestForQuotation = (props: any) => {
   useEffect(() => {
     setSelectedAddressIndex(0);
   }, [buyerData?.address]);
+
+  const updateTooltipPosition = () => {
+    if (!tooltipRef.current || !tooltipBubbleRef.current) return;
+    const containerRect = tooltipRef.current.getBoundingClientRect();
+    const bubbleRect = tooltipBubbleRef.current.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+    const spaceAbove = containerRect.top;
+    const spaceBelow = viewportHeight - containerRect.bottom;
+
+    const nextPlacement =
+      spaceAbove >= bubbleRect.height + 12
+        ? 'top'
+        : spaceBelow >= bubbleRect.height + 12
+          ? 'bottom'
+          : spaceBelow >= spaceAbove
+            ? 'bottom'
+            : 'top';
+    setTooltipPlacement(nextPlacement);
+
+    let shift = 0;
+    const bubbleLeft = containerRect.right - bubbleRect.width;
+    const bubbleRight = containerRect.right;
+    const minLeft = 8;
+    const maxRight = viewportWidth - 8;
+
+    if (bubbleLeft < minLeft) {
+      shift += minLeft - bubbleLeft;
+    }
+    if (bubbleRight + shift > maxRight) {
+      shift -= bubbleRight + shift - maxRight;
+    }
+    setTooltipShift(shift);
+  };
+
+  useEffect(() => {
+    if (!isTooltipActive) return;
+    const handleReposition = () => updateTooltipPosition();
+    handleReposition();
+    window.addEventListener('scroll', handleReposition, true);
+    window.addEventListener('resize', handleReposition);
+    return () => {
+      window.removeEventListener('scroll', handleReposition, true);
+      window.removeEventListener('resize', handleReposition);
+    };
+  }, [isTooltipActive]);
 
   const handleRaiseRequest = async (values: any) => {
     // handle kyc status logic
@@ -401,7 +452,7 @@ const RequestForQuotation = (props: any) => {
                     <div className="rfq-section-card">
                       <div className="rfq-section-header">
                         <h5 className="rfq-section-title m-0">
-                          Requirement Details
+                          Requirement Details 
                         </h5>
                       </div>
                       <div className="rfq-requirement-body">
@@ -541,14 +592,59 @@ const RequestForQuotation = (props: any) => {
                         <div className="rfq-specify-input rfq-inline-input">
                           <div className="rfq-inline-label">
                             <span>Integrity Tracker required?</span>
-                            <span className="rfq-tooltip-container">
+                            <span
+                              className="rfq-tooltip-container"
+                              ref={tooltipRef}
+                              onMouseEnter={() => {
+                                setIsTooltipActive(true);
+                                requestAnimationFrame(updateTooltipPosition);
+                              }}
+                              onMouseLeave={() => setIsTooltipActive(false)}
+                            >
                               <span className="rfq-tooltip-trigger" aria-hidden="true">
                                 ?
                               </span>
-                              <span className="rfq-tooltip-bubble">
-                                The Integrity Tracker is a World TradeX temperature and
-                                location sensor that provides real-time data on your
-                                shipment.
+                              <span
+                                className="rfq-tooltip-bubble"
+                                ref={tooltipBubbleRef}
+                                data-placement={tooltipPlacement}
+                                style={
+                                  {
+                                    '--rfq-tooltip-shift': `${tooltipShift}px`,
+                                  } as React.CSSProperties
+                                }
+                              >
+                                <p className="m-0 mb-2">
+                                  The Integrity Tracker is a World TradeX temperature and
+                                  location sensor that provides real-time data on your
+                                  shipment. By enabling this feature, you can:
+                                </p>
+                                <ul className="m-0 mb-2 ps-3">
+                                  <li>
+                                    <strong>Real-Time Monitoring:</strong> Track temperature
+                                    and location changes instantly.
+                                  </li>
+                                  <li>
+                                    <strong>Data Accuracy:</strong> Ensure your shipment data
+                                    stays consistent from origin to destination.
+                                  </li>
+                                  <li>
+                                    <strong>Instant Alerts:</strong> Receive notifications
+                                    for any unexpected changes to prevent potential issues.
+                                  </li>
+                                  <li>
+                                    <strong>Comprehensive Logs:</strong> Access detailed logs
+                                    for auditing and compliance.
+                                  </li>
+                                </ul>
+                                <p className="m-0 mb-2">
+                                  Opting in strengthens the protection of your shipment,
+                                  giving you full visibility into its journey.
+                                </p>
+                                <p className="m-0">
+                                  <strong>Note:</strong> Enabling the Integrity Tracker may
+                                  increase your quoted cost.
+                                </p>
                               </span>
                             </span>
                           </div>

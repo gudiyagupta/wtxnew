@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Container, Row, Col, Table, Alert, Button } from 'react-bootstrap';
 import { Download } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { useLazyQuery, useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 import './download.css'
 import {
@@ -25,26 +25,38 @@ const DownladRequest: React.FC = () => {
     }
   }, [searchParams]);
 
-  const [fetchDownloadUrl, { loading }] = useLazyQuery(GDPR_DOWNLOAD_REQUEST, {
+  const [fetchDownloadUrl, { loading }] = useMutation(GDPR_DOWNLOAD_REQUEST, {
     onCompleted: (data) => {
-      const file = data?.downloadGdprData;
-      if (file?.url) {
-        const link = document.createElement('a');
-        link.href = file.url;
-        link.download = file.name || 'download';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        toast.success('Download started');
-      } else {
+      const rawData = data?.downloadGdprData?.data;
+      const files = Array.isArray(rawData) ? rawData : rawData ? [rawData] : [];
+      const validFiles = files.filter((f: any) => f?.url);
+
+      if (validFiles.length === 0) {
         toast.error('Download URL not found.');
+        return;
       }
+
+      validFiles.forEach((file: any, index: number) => {
+        setTimeout(() => {
+          const link = document.createElement('a');
+          link.href = file.url;
+          link.download = file.name || `download-${index + 1}`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }, index * 300);
+      });
+
+      toast.success(
+        validFiles.length === 1
+          ? 'Download started'
+          : `${validFiles.length} downloads started`
+      );
     },
     onError: () => {
       toast.error('Something went wrong while fetching the download link.');
     },
     context: { clientName: 'gdpr' },
-    fetchPolicy: 'no-cache',
   });
 
   const { data, loading: availableloading } = useQuery(GET_AVAILABLE_DOWNLOAD, {
