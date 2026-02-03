@@ -104,8 +104,7 @@ export const TrackerRequirementCard: React.FC<TrackerRequirementCardProps> = ({
             value={requiredTrackersOn}
             onChange={(e) => onRequiredTrackersOnChange?.(e.target.value as 'per_box' | 'per_pallet')}
           >
-            {/* <option value="per_box">Per Box</option> */}
-            <option value="per_pallet">Per Pallet</option>
+            <option value="per_box">Per Box</option>
           </select>
         </div>
 
