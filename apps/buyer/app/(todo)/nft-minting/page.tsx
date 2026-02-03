@@ -23,6 +23,32 @@ const MovingCard = (props: any) => {
 
   const [isFlipping, setIsFlipping] = useState(false);
   const [flipCount, setFlipCount] = useState(0);
+  const detail = OngoingInviteDetail || {};
+  const detailQuote = detail?.quote || {};
+  const detailRfq = detail?.rfq || {};
+  const quantity =
+    detail?.quantity ??
+    detailQuote?.quantity ??
+    detailRfq?.quantity ??
+    detail?.item?.quantity ??
+    'N/A';
+  const unit =
+    detail?.unit ??
+    detailQuote?.unit ??
+    detailRfq?.unit ??
+    detail?.item?.unit ??
+    '';
+  const soldBy =
+    sourcing === 'TransxRFQ'
+      ? detail?.transxName || detailQuote?.transxName || detailRfq?.transxName || 'N/A'
+      : sourcing === 'PpdrRFQ'
+        ? detail?.ppdName || detailQuote?.ppdName || detailRfq?.ppdName || 'N/A'
+        : detail?.sellerName || detailQuote?.sellerName || detailRfq?.sellerName || 'N/A';
+  const productName =
+    detailQuote?.productName ||
+    detail?.productName ||
+    detailRfq?.productName ||
+    'N/A';
 
   // Floating/horizontal animation
   useAnimationFrame((t: any) => {
@@ -140,7 +166,7 @@ const MovingCard = (props: any) => {
                 <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                   <Image src={Logo} height={150} width={150} alt="logo" />
                   <p className="nft-title">
-                    {OngoingInviteDetail?.quote?.productName}
+                    {productName}
                   </p>
                   <p className="nft-subtitle">
                     RFQ ID: {PoIDData || OngoingInviteDetail?.id}
@@ -149,16 +175,11 @@ const MovingCard = (props: any) => {
                     <div className="row">
                       <div className="col-8">
                         <p className="nft-subtitle-1 text-nowrap">
-                          Quantity:{OngoingInviteDetail?.quantity}&nbsp;
-                          {OngoingInviteDetail?.unit}
+                          Quantity:{quantity}&nbsp;
+                          {unit}
                         </p>
                         <p className="nft-subtitle">
-                          Sold By:{
-                            sourcing === 'TransxRFQ' ? OngoingInviteDetail?.quote?.transxName : sourcing === 'PpdrRFQ' ?
-                              OngoingInviteDetail?.quote?.ppdName :
-                              OngoingInviteDetail?.quote?.sellerName
-
-                          }
+                          Sold By: {soldBy}
                         </p>
                       </div>
                       <div className="col-4">

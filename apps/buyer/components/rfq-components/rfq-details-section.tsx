@@ -14,6 +14,8 @@ interface RFQDetailsSectionProps {
     unit?: string;
     integrityTracker?: boolean;
     additionalNotes?: string;
+    farmName?: string;
+    sellerName?: string;
     buyerData?: {
       fullName?: string;
       name?: string;
@@ -61,6 +63,8 @@ interface RFQDetailsSectionProps {
       country?: string;
       zipCode?: string;
       phone?: string;
+      farmName?: string;
+      sellerName?: string;
     };
     pickUpAddress?: {
       addressLine1?: string;
@@ -70,6 +74,8 @@ interface RFQDetailsSectionProps {
       country?: string;
       zipCode?: string;
       phone?: string;
+      farmName?: string;
+      sellerName?: string;
     };
     deliveryAddress?: {
       addressLine1?: string;
@@ -96,6 +102,7 @@ interface RFQDetailsSectionProps {
     overallPrice?: number;
     estimateTime?: number | number[];
     additionalNotes?: string;
+    farmName?: string;
     sellerData?: {
       businessName?: string;
       fullName?: string;
@@ -119,6 +126,9 @@ interface RFQDetailsSectionProps {
       state?: string;
       country?: string;
       zipCode?: string;
+      phone?: string;
+      farmName?: string;
+      sellerName?: string;
     };
     pickupAddress?: {
       addressLine1?: string;
@@ -128,6 +138,8 @@ interface RFQDetailsSectionProps {
       country?: string;
       zipCode?: string;
       phone?: string;
+      farmName?: string;
+      sellerName?: string;
     };
     deliveryAddress?: {
       addressLine1?: string;
@@ -254,6 +266,27 @@ export default function RFQDetailsSection({
     rfqData?.pickUpAddress ||
     rfqData?.pickupAddress;
   const pickupAddressLines = formatPickupAddress(pickupAddress);
+  const pickupFarmName =
+    pickupAddress?.farmName ||
+    rfqData?.farmName ||
+    quoteData?.farmName ||
+    '';
+  const pickupContactName =
+    pickupAddress?.sellerName ||
+    rfqData?.sellerName ||
+    quoteData?.sellerName ||
+    '';
+  const pickupContactPhone = (() => {
+    const phone =
+      pickupAddress?.phone ||
+      rfqData?.pickUpAddress?.phone ||
+      rfqData?.pickupAddress?.phone ||
+      quoteData?.pickUpAddress?.phone ||
+      quoteData?.pickupAddress?.phone ||
+      '';
+    if (!phone) return '';
+    return phone.startsWith('+') ? phone : `+${phone}`;
+  })();
   
   // Get delivery address - handle both single object and array, and check materialsDeliveryAddress for PPD RFQ
   const getDeliveryAddress = () => {
@@ -496,11 +529,20 @@ export default function RFQDetailsSection({
               <div className={styles.subSectionContent}>
                 {pickupAddressLines ? (
                   <div className={styles.addressBlock}>
+                    {pickupFarmName && (
+                      <p className={styles.addressLine}>{pickupFarmName}</p>
+                    )}
                     {pickupAddressLines.map((line, index) => (
                       <p key={index} className={styles.addressLine}>
                         {line}
                       </p>
                     ))}
+                    {pickupContactName && (
+                      <p className={styles.addressLine}>{pickupContactName}</p>
+                    )}
+                    {pickupContactPhone && (
+                      <p className={styles.addressLine}>{pickupContactPhone}</p>
+                    )}
                   </div>
                 ) : (
                   <div className={styles.addressBlock}>
@@ -509,7 +551,9 @@ export default function RFQDetailsSection({
                 )}
               </div>
             </div>
-            <div className={styles.subSectionTitle}>{sellerName}</div>
+            {!(pickupContactName || pickupContactPhone) && (
+              <div className={styles.subSectionTitle}>{sellerName}</div>
+            )}
            
             {(isTransxRFQ || sourcing === 'PpdrRFQ' )&& (
               <div className={styles.detailsSubSection}>
@@ -529,7 +573,9 @@ export default function RFQDetailsSection({
                     </div>
                   )}
                 </div>
-                <div className={styles.subSectionTitle}>{sellerName}</div>
+                {!(pickupContactName || pickupContactPhone) && (
+                  <div className={styles.subSectionTitle}>{sellerName}</div>
+                )}
               </div>
             )}
 

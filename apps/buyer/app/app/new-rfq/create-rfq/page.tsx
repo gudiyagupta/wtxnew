@@ -220,19 +220,87 @@ const ViewRaisedDetails = () => {
     return () => clearTimeout(redirectTimer);
   }, [open, router]);
 
+  const resolveExpectedDeliveryDate = (rfqData: any) => {
+    const rawDate = rfqData.expectedDeliveryDate || rfqData?.quote?.expectedDeliveryDate;
+    if (rawDate) {
+      try {
+        const date = new Date(rawDate);
+        return isNaN(date.getTime()) ? null : date;
+      } catch {
+        return null;
+      }
+    }
+
+    const estimateTimeSource =
+      rfqData?.estimateTime ?? rfqData?.quote?.estimateTime;
+    const estimateTime =
+      Array.isArray(estimateTimeSource) ? estimateTimeSource[0] : estimateTimeSource;
+    const estimateDays =
+      estimateTime !== undefined && estimateTime !== null ? Number(estimateTime) : NaN;
+    if (Number.isFinite(estimateDays)) {
+      try {
+        const base = rfqData?.createdAt ? new Date(rfqData.createdAt) : new Date();
+        if (isNaN(base.getTime())) return null;
+        const result = new Date(base);
+        result.setDate(result.getDate() + estimateDays);
+        return result;
+      } catch {
+        return null;
+      }
+    }
+
+    return null;
+  };
+
+  const normalizePreferredLocations = (value: any): string[] => {
+    if (!value) return [];
+    if (Array.isArray(value)) {
+      return value.map((loc) => String(loc).trim()).filter(Boolean);
+    }
+    if (typeof value === 'string') {
+      return value.split(',').map((loc) => loc.trim()).filter(Boolean);
+    }
+    if (typeof value === 'object') {
+      const parts = [
+        value.addressLine1,
+        value.addressLine2,
+        value.city,
+        value.state,
+        value.country,
+        value.zipCode,
+      ].filter(Boolean);
+      return parts.length ? [parts.join(' ')] : [];
+    }
+    return [];
+  };
+
+  const resolvePreferredLocations = (rfqData: any): string[] => {
+    const direct = rfqData.preferredLocation || rfqData?.quote?.preferredLocation;
+    if (direct) return normalizePreferredLocations(direct);
+
+    const pickup =
+      rfqData?.pickUpAddress ||
+      rfqData?.pickupAddress ||
+      rfqData?.quote?.pickUpAddress ||
+      rfqData?.quote?.pickupAddress;
+    return normalizePreferredLocations(pickup);
+  };
+
   // Map seller RFQ data to form values
   const mapSellerRFQDataToForm = (data: any): Partial<RaiseOpenRfqFormValues> => {
     if (!data?.getRFQDetails?.data) return {};
 
     const rfqData = data.getRFQDetails.data;
     const formData: Partial<RaiseOpenRfqFormValues> = {
-      productName: rfqData.productName || '',
+      productName: rfqData.title || rfqData.productName || '',
       detailRequirements: rfqData.detailRequirements || '',
       quantity: rfqData.quantity?.toString() || '',
       unit: rfqData.unit || '',
       expectedPrice: rfqData.productUnitPrice !== undefined && rfqData.productUnitPrice !== null
         ? rfqData.productUnitPrice.toString()
-        : '',
+        : rfqData?.quote?.productQuotePrice !== undefined && rfqData?.quote?.productQuotePrice !== null
+          ? rfqData.quote.productQuotePrice.toString()
+          : '',
       expiryDate: rfqData.expiryDate
         ? (() => {
           try {
@@ -250,19 +318,8 @@ const ViewRaisedDetails = () => {
         type: att.type || (att.url?.includes('.pdf') ? 'application' : 'image'),
         url: att.url || att.desc,
       })) || [],
-      preferredLocations: rfqData.preferredLocation
-        ? rfqData.preferredLocation.split(',').map((loc: string) => loc.trim()).filter(Boolean)
-        : [],
-      expectedDeliveryDate: rfqData.expectedDeliveryDate
-        ? (() => {
-          try {
-            const date = new Date(rfqData.expectedDeliveryDate);
-            return isNaN(date.getTime()) ? null : date;
-          } catch {
-            return null;
-          }
-        })()
-        : null,
+      preferredLocations: resolvePreferredLocations(rfqData),
+      expectedDeliveryDate: resolveExpectedDeliveryDate(rfqData),
     };
 
     // Map delivery address if available (check both address and deliveryAddress)
@@ -290,13 +347,15 @@ const ViewRaisedDetails = () => {
 
     const rfqData = data.getPPDRFQDetails.data;
     const formData: Partial<RaiseOpenRfqFormValues> = {
-      productName: rfqData.productName || '',
+      productName: rfqData.title || rfqData.productName || '',
       detailRequirements: rfqData.additionalNotes || '',
       quantity: rfqData.quantity?.toString() || '',
       unit: rfqData.unit || '',
       expectedPrice: rfqData.expectedPrice !== undefined && rfqData.expectedPrice !== null
         ? rfqData.expectedPrice.toString()
-        : '',
+        : rfqData?.quote?.productQuotePrice !== undefined && rfqData?.quote?.productQuotePrice !== null
+          ? rfqData.quote.productQuotePrice.toString()
+          : '',
       expiryDate: rfqData.expiryDate
         ? (() => {
           try {
@@ -314,19 +373,8 @@ const ViewRaisedDetails = () => {
         type: att.type || (att.url?.includes('.pdf') ? 'application' : 'image'),
         url: att.url || att.desc,
       })) || [],
-      preferredLocations: rfqData.preferredLocation
-        ? rfqData.preferredLocation.split(',').map((loc: string) => loc.trim()).filter(Boolean)
-        : [],
-      expectedDeliveryDate: rfqData.expectedDeliveryDate
-        ? (() => {
-          try {
-            const date = new Date(rfqData.expectedDeliveryDate);
-            return isNaN(date.getTime()) ? null : date;
-          } catch {
-            return null;
-          }
-        })()
-        : null,
+      preferredLocations: resolvePreferredLocations(rfqData),
+      expectedDeliveryDate: resolveExpectedDeliveryDate(rfqData),
     };
 
     // Map delivery address if available
@@ -807,9 +855,8 @@ const ViewRaisedDetails = () => {
       setLoading(true);
 
       const inputPayload: Record<string, any> = {
-        ...(sourcing !== 'ppd'
-          ? { productName: productName }
-          : { title: productName }),
+        title: productName,
+        productName: productName,
 
         quantity:
           sourcing !== 'ppd' ? Number(values.quantity) : values.quantity,

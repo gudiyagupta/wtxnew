@@ -57,6 +57,7 @@ import { buildPayxExtraBody, getMatchBreakdownTooltip, getUserData } from 'apps/
 import { usePathname } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { PROFILE_LOG_ICON } from 'libs/shared/new-rfq/assets';
+import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import VERIFY_BADGE from 'apps/buyer/assets/verify-badge.png';
 import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
@@ -97,11 +98,26 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     ? quote?.productName || rfq?.productName || 'N/A'
     : quote?.productName || rfq?.productName || 'N/A';
 
+  const resolveImageUrl = (value: any) => {
+    if (!value) return '';
+    if (typeof value === 'string') return value.trim();
+    if (Array.isArray(value)) {
+      return resolveImageUrl(value[0]);
+    }
+    return (value?.url || value?.image || '').trim();
+  };
+
+  const productImage =
+    resolveImageUrl(quote?.productImage) ||
+    resolveImageUrl(quote?.productExtraImage?.[0]) ||
+    resolveImageUrl(rfq?.productImage) ||
+    '';
+
   return {
     id: quote?.id || rfq?.id || '',
     productId: quote?.productId || rfq?.productId || '',
     productName: productName,
-    productImage: quote?.productImage || rfq?.productImage || '',
+    productImage: productImage,
     tooltipText: getMatchBreakdownTooltip(quote),
     sellerName: sellerName,
     sellerImage: quote?.sellerImage?.image || quote?.ppdImage?.image || quote?.transxImage?.image || '',
@@ -186,6 +202,7 @@ export default function QuoteDetailPage({
   const [profileUserType, setProfileUserType] = useState<string>('seller');
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [profileImageOverride, setProfileImageOverride] = useState<string>('');
+  const [profileImageError, setProfileImageError] = useState(false);
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
@@ -813,15 +830,40 @@ export default function QuoteDetailPage({
     rfqData?.ppdVerified ||
     rfqData?.transxVerified
   );
+  const resolveImageUrl = (value: any) => {
+    if (!value) return '';
+    if (typeof value === 'string') return value.trim();
+    if (Array.isArray(value)) {
+      return resolveImageUrl(value[0]);
+    }
+    return (value?.url || value?.image || '').trim();
+  };
+
+  const fallbackProductImage =
+    resolveImageUrl(quoteData?.productImage) ||
+    resolveImageUrl(quoteData?.productExtraImage?.[0]) ||
+    resolveImageUrl(rfqData?.productImage) ||
+    '';
+
   const profileImage =
     profileImageOverride ||
-    quoteData?.sellerImage?.image ||
-    quoteData?.sellerImage ||
-    quoteData?.ppdImage?.image ||
-    quoteData?.ppdImage ||
-    quoteData?.transxImage?.image ||
-    quoteData?.transxImage ||
+    resolveImageUrl(quoteData?.sellerImage?.image) ||
+    resolveImageUrl(quoteData?.sellerImage) ||
+    resolveImageUrl(quoteData?.ppdImage?.image) ||
+    resolveImageUrl(quoteData?.ppdImage) ||
+    resolveImageUrl(quoteData?.transxImage?.image) ||
+    resolveImageUrl(quoteData?.transxImage) ||
+    fallbackProductImage ||
     PROFILE_LOG_ICON.src;
+  const resolvedProfileImage = profileImageError
+    ? NO_IMAGE_AVAILABLE_ICON?.src || PROFILE_LOG_ICON.src
+    : profileImage;
+
+  useEffect(() => {
+    if (profileImage && profileImage !== PROFILE_LOG_ICON.src) {
+      setProfileImageError(false);
+    }
+  }, [profileImage]);
 
   // Map to QuoteCardData
   const quoteCardData = useMemo(() => {
@@ -1180,7 +1222,14 @@ export default function QuoteDetailPage({
                   {/* Logo Section */}
 
 
-                  <img src={profileImage} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
+                  <img
+                    src={resolvedProfileImage}
+                    className={styles.logoSection}
+                    alt="Profile Logo"
+                    width={58}
+                    height={58}
+                    onError={() => setProfileImageError(true)}
+                  />
 
 
 
@@ -1364,6 +1413,7 @@ export default function QuoteDetailPage({
             onSubmit={(values: any) => {
               makeDirectTransferApiCall(values);
             }}
+            startWithReceipt
           />
         )
       }
@@ -1392,7 +1442,7 @@ export default function QuoteDetailPage({
           <MovingCard
             PoIDData={PoIDData}
             showNFTCard={showNFTCard}
-            OngoingInviteDetail={QuoteDetail}
+            OngoingInviteDetail={Rfq_Quote_Detail}
             isCardMove={isCardMove}
             countdown={countdown}
             showRedirectButton={showRedirectButton}

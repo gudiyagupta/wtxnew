@@ -99,10 +99,24 @@ const mapQuoteToCardData = (
       ? rfqDetails.transportedBy
       : undefined;
   const transxName = isTransxRFQ ? quote?.transxName : undefined;
+  const resolveImageUrl = (value: any) => {
+    if (!value) return '';
+    if (typeof value === 'string') return value.trim();
+    if (Array.isArray(value)) {
+      return resolveImageUrl(value[0]);
+    }
+    return (value?.url || value?.image || '').trim();
+  };
+
+  const productImage =
+    resolveImageUrl(quote?.productImage) ||
+    resolveImageUrl(quote?.productExtraImage?.[0]) ||
+    '';
+
   return {
     id: quote?.id || '',
     productName: quote?.productName || 'N/A',
-    productImage: quote?.productImage || '',
+    productImage: productImage,
     productId: quote?.productId || '',
     sellerName: quote?.sellerName || 'N/A',
     sellerImage: quote?.sellerImage?.image || '',
