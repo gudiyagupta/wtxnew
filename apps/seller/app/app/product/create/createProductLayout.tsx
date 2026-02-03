@@ -1381,10 +1381,10 @@ setAttributes(updatedAttributes);
   return (
     <>
       <Spinner show={spinner}>
-        <div className="container-fluid">
+        <div className="container-fluid" style={{marginTop: '2rem',   padding:"20px"}}>
           <div className="row">
             <div className="col-md-12 mx-auto">
-              <div className="row mb-8">
+              <div className="row mb-4">
                 <div className="col-md-12">
                   <div className="d-md-flex justify-content-between align-items-center">
                     <div>
