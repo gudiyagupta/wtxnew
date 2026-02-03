@@ -23,6 +23,24 @@ interface RfqDetailsCardProps {
       zipCode?: string;
       country?: string;
     };
+    pickupAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+      country?: string;
+      phone?: string;
+    };
+    pickUpAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+      country?: string;
+      phone?: string;
+    };
     deliveryaddress?: {
       addressLine1?: string;
       addressLine2?: string;
