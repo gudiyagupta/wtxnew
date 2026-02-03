@@ -158,9 +158,10 @@
 
 .productsGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  align-items: start;
+  align-items: stretch;
+  min-width: 0;
 }
 
 .featuredImageContainer {
@@ -241,6 +242,10 @@
   .featuredImageContainer {
     aspect-ratio: 16/9;
   }
+
+  .productsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
@@ -255,6 +260,12 @@
   .vendorActions {
     width: 100%;
   }
+}
 
+@media (max-width: 480px) {
+  .productsGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 }
 

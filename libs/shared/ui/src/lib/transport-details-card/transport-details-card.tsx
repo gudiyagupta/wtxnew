@@ -54,6 +54,10 @@ export interface TransportDetailsCardProps {
     businessName?: string;
     phone?: string;
   } | null;
+  ppd?: {
+    registeredBusinessName?: string;
+    phone?: string;
+  } | null;
 }
 
 export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
@@ -64,7 +68,9 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   integrityTracker,
   farmName,
   transx,
-  buyer, seller,
+  buyer,
+  seller,
+  ppd,
   poType
 }) => {
   const hasPackages = packages && packages.length > 0;
@@ -131,17 +137,36 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       .join(' ')
     : '';
 
-  const pickupContactName = poType === 'Seller' ? seller?.businessName :
-    transx?.businessName ||
-    pickupAddress?.contactPerson ||
-    pickupAddress?.contactName ||
-    pickupAddress?.name ||
-    '';
-  const pickupPhone =
-    transx?.phone ||
-    pickupAddress?.phoneNumber ||
-    pickupAddress?.phone ||
-    '';
+  // Pickup contact based on poType
+  const getPickupContact = () => {
+    if (poType === 'Seller') {
+      return {
+        name: seller?.businessName || '',
+        phone: seller?.phone || ''
+      };
+    }
+    if (poType === 'Ppd') {
+      return {
+        name: ppd?.registeredBusinessName || '',
+        phone: ppd?.phone || ''
+      };
+    }
+    if (poType === 'Transx') {
+      return {
+        name: transx?.businessName || '',
+        phone: transx?.phone || ''
+      };
+    }
+    // Fallback to pickupAddress fields
+    return {
+      name: pickupAddress?.contactPerson || pickupAddress?.contactName || pickupAddress?.name || '',
+      phone: pickupAddress?.phoneNumber || pickupAddress?.phone || ''
+    };
+  };
+
+  const pickupContact = getPickupContact();
+  const pickupContactName = pickupContact.name;
+  const pickupPhone = pickupContact.phone;
 
   const fullDeliveryAddress = deliveryAddress
     ? [
