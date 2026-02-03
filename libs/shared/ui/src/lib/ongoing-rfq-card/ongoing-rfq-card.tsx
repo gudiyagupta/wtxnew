@@ -95,7 +95,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
   const orderId = rfq.id; // Order ID for title
-  const rfqIdFromSellerPo = rfq.rfqId; // RFQ ID from sellerPo for RFQ ID field
+  const rfqIdFromSellerPo = rfq.id || rfq.rfqId; // RFQ ID from sellerPo for RFQ ID field
   const isNew = isNewRfq(rfq.createdAt);
   // const isUpdated = isRecentlyUpdated(rfq.updatedAt);
   const dateTime = formatDateTimeDisplay(rfq.createdAt);
@@ -104,7 +104,11 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
     if (onCardClick) {
       onCardClick(rfq.id);
     } else if (rfq.id) {
-      window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}`;
+      if (rfq.status === 'Open') {
+        window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}`;
+      } else {
+        window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}?type=InvitedRFQ`;
+      }
     }
   }, [onCardClick, rfq.id]);
 
@@ -142,28 +146,27 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
     rfq.integrityTracker === true
       ? 'Yes'
       : rfq.integrityTracker === false
-      ? 'No'
-      : 'N/A';
+        ? 'No'
+        : 'N/A';
 
   const quotePriceLabel =
     typeof rfq.productQuotePrice === 'number'
       ? `$${rfq.productQuotePrice.toLocaleString('en-US', {
-          maximumFractionDigits: 2,
-        })}`
+        maximumFractionDigits: 2,
+      })}`
       : 'N/A';
 
   const totalValueLabel =
     typeof rfq.totalEstimatedValue === 'number'
       ? `$${rfq.totalEstimatedValue.toLocaleString('en-US', {
-          maximumFractionDigits: 2,
-        })}`
+        maximumFractionDigits: 2,
+      })}`
       : 'N/A';
 
   const estimateDaysLabel =
     typeof rfq.estimatedPreparationTimeDays === 'number'
       ? `${rfq.estimatedPreparationTimeDays} days`
       : 'N/A';
-      console.log(rfq,"69")
 
   // Use custom metric columns if provided, otherwise use default
   const metricColumns = customMetricColumns || [
@@ -177,7 +180,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
       { label: 'RFQ ID', value: rfqIdFromSellerPo || 'N/A' },
       { label: 'Qty for quote', value: quantityLabel },
       { label: 'Integrity Tracker Required', value: integrityLabel },
-      { label: 'Accepted Bid', value: formatDateTime(rfq.acceptedBidDate) },
+      { label: 'Expiring in', value: formatDateTime(rfq.expiresOn) },
     ],
   ];
 
@@ -238,9 +241,8 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
         <div className={styles.rfqCardFooter}>
           <div className={styles.rfqMeta}>
             <span
-              className={`${styles.badge} ${
-                rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
-              }`}
+              className={`${styles.badge} ${rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
+                }`}
             >
               {statusLabel}
             </span>

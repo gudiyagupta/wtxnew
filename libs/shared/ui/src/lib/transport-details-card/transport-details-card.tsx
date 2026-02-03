@@ -233,10 +233,10 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                               isWeightUnit(pkg.weightUnit)
                                 ? pkg.weightUnit
                                 : isWeightUnit(pkg.unit)
-                                ? pkg.unit
-                                : isDimensionUnit(pkg.unit)
-                                ? 'kg'
-                                : pkg.unit
+                                  ? pkg.unit
+                                  : isDimensionUnit(pkg.unit)
+                                    ? 'kg'
+                                    : pkg.unit
                             )}
                           </span>
                         </div>
