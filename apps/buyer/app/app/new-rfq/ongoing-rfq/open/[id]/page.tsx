@@ -98,7 +98,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     ? quote?.productName || rfq?.productName || 'N/A'
     : quote?.productName || rfq?.productName || 'N/A';
 
-  const resolveImageUrl = (value: any) => {
+  const resolveImageUrl = (value: any): string => {
     if (!value) return '';
     if (typeof value === 'string') return value.trim();
     if (Array.isArray(value)) {
@@ -830,7 +830,7 @@ export default function QuoteDetailPage({
     rfqData?.ppdVerified ||
     rfqData?.transxVerified
   );
-  const resolveImageUrl = (value: any) => {
+  const resolveImageUrl = (value: any): string => {
     if (!value) return '';
     if (typeof value === 'string') return value.trim();
     if (Array.isArray(value)) {

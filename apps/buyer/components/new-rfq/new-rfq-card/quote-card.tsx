@@ -11,7 +11,7 @@ export interface QuoteCardData {
   id: string;
   productName: string;
   productId: string;
-  productImage?: string;
+  productImage?: string | { url?: string; image?: string } | Array<string | { url?: string; image?: string }>;
   type?: string;
   tooltipText?: string;
   sellerName: string;

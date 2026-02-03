@@ -99,7 +99,7 @@ const mapQuoteToCardData = (
       ? rfqDetails.transportedBy
       : undefined;
   const transxName = isTransxRFQ ? quote?.transxName : undefined;
-  const resolveImageUrl = (value: any) => {
+  const resolveImageUrl = (value: any): string => {
     if (!value) return '';
     if (typeof value === 'string') return value.trim();
     if (Array.isArray(value)) {
