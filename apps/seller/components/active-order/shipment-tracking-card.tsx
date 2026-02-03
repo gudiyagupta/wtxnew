@@ -184,7 +184,7 @@ export default function ShipmentTrackingCard({
     transxOrderDetails?.poType === 'Transx' ||
     !!orderDetailsData?.transx ||
     !!transxOrderDetails?.transx;
-  const { data: orderStatusData } = useQuery(
+  const { data: orderStatusData, refetch: refetchOrderStatusBase } = useQuery(
     GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
     {
       variables: {
@@ -194,7 +194,7 @@ export default function ShipmentTrackingCard({
       fetchPolicy: 'network-only',
     }
   );
-  const { data: transxOrderStatusData } = useQuery(
+  const { data: transxOrderStatusData, refetch: refetchTransxOrderStatusBase } = useQuery(
     GET_CURRENT_TRANSX_ORDER_STATUS,
     {
       variables: {
@@ -212,6 +212,8 @@ export default function ShipmentTrackingCard({
   const apiStatus = statusPayload?.orderStatus;
   const timeline = statusPayload?.timeline;
   const statusToUse = apiStatus || orderStatus;
+  const refetchOrderStatus = () =>
+    isTransxOrder ? refetchTransxOrderStatusBase?.() : refetchOrderStatusBase?.();
 
   const formatAddress = (address?: ShipmentTrackingCardProps['pickupAddress']) => {
     if (!address) return 'N/A';
