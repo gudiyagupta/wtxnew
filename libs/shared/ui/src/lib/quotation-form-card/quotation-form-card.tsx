@@ -43,7 +43,7 @@ export interface QuotationFormCardProps {
   productError?: string;
   productTouched?: boolean;
   productDetails?: ProductDetails;
-  onRemoveProduct?: () => void;
+  onRemoveProduct?: (() => void) | null;
   hsnCode?: string;
   category?: string;
   subCategory?: string;

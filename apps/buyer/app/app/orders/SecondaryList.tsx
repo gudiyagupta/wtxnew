@@ -41,7 +41,7 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
   const buyer = rfq?.buyerName || 'N/A';
   const description = rfq?.detailRequirements?.trim() || rfq?.additionalNotes?.trim() || 'N/A';
   const rfqType: 'open' | 'invited' = rfq?.openRFQ === true ? 'open' : 'invited';
-  
+
   const metrics = {
     views: rfq?.totalView || 0,
     replies: rfq?.currentBids || 0,
@@ -94,7 +94,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   const [readyPage, setReadyPage] = useState<number>(1);
   const [listedTotalCount, setListedTotalCount] = useState<number>(0);
   const [readyTotalCount, setReadyTotalCount] = useState<number>(0);
-  
+
   // Separate search and filter states for each tab
   const [listedSearchValue, setListedSearchValue] = useState<string>('');
   const [readySearchValue, setReadySearchValue] = useState<string>('');
@@ -104,7 +104,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   const [readyFilter, setReadyFilter] = useState<SecondaryFilterState>({
     asc: false,
   });
-  
+
   const [rfqLoading, setRfqLoading] = useState(false);
   const { fetchRFQs } = useGetAllRFQs();
 
@@ -187,6 +187,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
       buyerId: userId || null,
       asc: readyFilter.asc !== undefined ? readyFilter.asc : true,
       orderStatus: ['ON_HOLD'],
+      alreadyListed: false
     };
   }, [debouncedReadySearch, readyFilter, userId, readyPage, itemsPerPage]);
 
@@ -209,7 +210,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
     const buyer = order?.seller?.businessName || order?.seller?.email || 'N/A';
     const description = order?.notes || 'N/A';
     // Don't set rfqType to avoid showing "Open" badge
-    
+
     const metrics = {
       views: 0,
       replies: 0,
@@ -359,9 +360,9 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
     [activeTab]
   );
 
-  const isLoading = (activeTab === 'listed' && (loading || networkStatus === NetworkStatus.refetch)) || 
-                    (activeTab === 'ready' && ordersLoading);
-  const sortValue = activeTab === 'listed' 
+  const isLoading = (activeTab === 'listed' && (loading || networkStatus === NetworkStatus.refetch)) ||
+    (activeTab === 'ready' && ordersLoading);
+  const sortValue = activeTab === 'listed'
     ? (listedFilter.asc ? 'asc' : 'desc')
     : (readyFilter.asc ? 'asc' : 'desc');
   const searchValue = activeTab === 'listed' ? listedSearchValue : readySearchValue;
@@ -417,23 +418,23 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
             </div>
           </div>
           <Spinner show={isLoading}>
-                    <div className="card-body p-0 pb-4">
-                      {activeTab === 'listed' ? (
-                        // Listed Orders Tab
-                        secondaryOrders.length === 0 ? (
-                          <div className="text-center py-5">
-                            <h3 className="m-0 text-muted py-4">
-                              <i className="fa fa-warning me-2" />
-                              No Orders Available
-                            </h3>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="d-flex flex-column gap-3 mb-4">
-                              {secondaryOrders.map((order: any) => {
+            <div className="card-body p-0 pb-4">
+              {activeTab === 'listed' ? (
+                // Listed Orders Tab
+                secondaryOrders.length === 0 ? (
+                  <div className="text-center py-5">
+                    <h3 className="m-0 text-muted py-4">
+                      <i className="fa fa-warning me-2" />
+                      No Orders Available
+                    </h3>
+                  </div>
+                ) : (
+                  <>
+                    <div className="d-flex flex-column gap-3 mb-4">
+                      {secondaryOrders.map((order: any) => {
                         const isCreatedByUser = order?.createdBy === userId;
                         const badgeText = isCreatedByUser ? 'Sell' : 'Buy';
-                        
+
                         return (
                           <ProductListingCard
                             key={order?.id ?? order?.orderId ?? ''}
@@ -451,8 +452,8 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             createdAt={order?.createdAt}
                             expiresIn={order?.expiresIn !== undefined ? order?.expiresIn : getExpiryDate(order)}
                             preparationTime={
-                              order?.estimatedPreparationTime 
-                                ? parseInt(order.estimatedPreparationTime) 
+                              order?.estimatedPreparationTime
+                                ? parseInt(order.estimatedPreparationTime)
                                 : (order?.preparationTime || 0)
                             }
                             status={getStatusForCard(order)}
@@ -476,18 +477,18 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             }}
                           />
                         );
-                              })}
-                            </div>
-                            {listedTotalCount > itemsPerPage && (
-                              <CustomPagination
-                                totalItems={listedTotalCount}
-                                currentPage={listedPage - 1}
-                                pageSize={itemsPerPage}
-                                onPageChange={handleListedPageChange}
-                              />
-                            )}
-                          </>
-                        )
+                      })}
+                    </div>
+                    {listedTotalCount > itemsPerPage && (
+                      <CustomPagination
+                        totalItems={listedTotalCount}
+                        currentPage={listedPage - 1}
+                        pageSize={itemsPerPage}
+                        onPageChange={handleListedPageChange}
+                      />
+                    )}
+                  </>
+                )
               ) : (
                 // Ready to List Tab
                 readyToListRfqs.length === 0 ? (
@@ -497,35 +498,35 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                       No Orders Ready to List
                     </h3>
                   </div>
-                        ) : (
-                          <>
-                            <div className="d-flex flex-column gap-3 mb-4">
-                              {readyToListRfqs.map((rfq: RfqItem) => (
-                                <RfqCard
-                                  key={rfq.id}
-                                  rfq={rfq}
-                                  showPostButton={true}
-                                  onPostClick={(rfqId: string, typename: string) => {
-                                    // Navigate to list order on secondary marketplace page
-                                    window.location.href = `/app/list-secondary/${rfqId}`;
-                                  }}
-                                  handlerfqclick={(rfqId: string, typename: string) => {
-                                    // Navigate to order details page
-                                    console.log('Navigate to Order:', rfqId, typename);
-                                  }}
-                                />
-                              ))}
-                            </div>
-                            {readyTotalCount > itemsPerPage && (
-                              <CustomPagination
-                                totalItems={readyTotalCount}
-                                currentPage={readyPage - 1}
-                                pageSize={itemsPerPage}
-                                onPageChange={handleReadyPageChange}
-                              />
-                            )}
-                          </>
-                        )
+                ) : (
+                  <>
+                    <div className="d-flex flex-column gap-3 mb-4">
+                      {readyToListRfqs.map((rfq: RfqItem) => (
+                        <RfqCard
+                          key={rfq.id}
+                          rfq={rfq}
+                          showPostButton={true}
+                          onPostClick={(rfqId: string, typename: string) => {
+                            // Navigate to list order on secondary marketplace page
+                            window.location.href = `/app/list-secondary/${rfqId}`;
+                          }}
+                          handlerfqclick={(rfqId: string, typename: string) => {
+                            // Navigate to order details page
+                            console.log('Navigate to Order:', rfqId, typename);
+                          }}
+                        />
+                      ))}
+                    </div>
+                    {readyTotalCount > itemsPerPage && (
+                      <CustomPagination
+                        totalItems={readyTotalCount}
+                        currentPage={readyPage - 1}
+                        pageSize={itemsPerPage}
+                        onPageChange={handleReadyPageChange}
+                      />
+                    )}
+                  </>
+                )
               )}
             </div>
           </Spinner>

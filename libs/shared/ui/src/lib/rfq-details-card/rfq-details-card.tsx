@@ -72,7 +72,7 @@ export interface RFQDetailsCardProps {
   onViewProfile?: () => void;
   formatDate?: (dateValue: any, format?: string) => string;
   className?: string;
-  
+
   // Direct props (for backward compatibility or direct usage)
   avatarUrl?: string;
   companyName?: string;
@@ -93,22 +93,22 @@ const formatRfqId = (id: string): string => {
   if (!id) {
     return 'N/A';
   }
-  
+
   if (id.toUpperCase().startsWith('RFQ')) {
     return id.toUpperCase();
   }
-  
+
   const numbers = id.replace(/\D/g, '');
   return numbers ? `RFQ${numbers}` : id.toUpperCase();
 };
 
 const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY'): string => {
   if (!dateValue) return 'N/A';
-  
+
   try {
     const date = new Date(dateValue);
     if (isNaN(date.getTime())) return 'N/A';
-    
+
     if (format === 'MM/DD/YYYY') {
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
@@ -117,7 +117,7 @@ const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY'): strin
       const minutes = String(date.getMinutes()).padStart(2, '0');
       return `${month}/${day}/${year}`;
     }
-    
+
     return date.toLocaleString();
   } catch {
     return 'N/A';
@@ -173,16 +173,16 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
 
   const handleAttachmentDownload = (item: AttachmentItem) => {
     if (!item?.url) return;
-    
+
     const fileName = item?.name || `attachment-${Date.now()}`;
-    
+
     // Create a temporary anchor element to trigger download
     const link = document.createElement('a');
     link.href = item.url;
     link.download = fileName;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    
+
     // Append to body, click, and remove
     document.body.appendChild(link);
     link.click();
@@ -193,7 +193,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
     const url = item?.url || '';
     const name = item?.name || '';
     const fileType = (url.split('.').pop() || name.split('.').pop() || '').toLowerCase();
-    
+
     if (fileType === 'pdf') {
       return <Image src={pdfIcon} alt="PDF" width={20} height={20} />;
     } else if (fileType === 'doc' || fileType === 'docx') {
@@ -209,41 +209,41 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   const isRawDataMode = !!rfqDetails;
 
   // Process raw data if provided
-  const avatarUrl = isRawDataMode 
-    ? (rfqDetails as any)?.buyerData?.image 
+  const avatarUrl = isRawDataMode
+    ? (rfqDetails as any)?.buyerData?.image
     : directAvatarUrl;
 
   const ratingValue = isRawDataMode
     ? Number(
-        (businessDetails as any)?.rating ??
-          (businessDetails as any)?.ratingValue ??
-          (rfqDetails as any)?.buyerRating ??
-          0
-      )
+      (businessDetails as any)?.rating ??
+      (businessDetails as any)?.ratingValue ??
+      (rfqDetails as any)?.buyerRating ??
+      0
+    )
     : (directRating ?? 0);
 
   const companyName = isRawDataMode
-    ? (businessDetails?.businessName || 
-       (businessDetails as any)?.companyName ||
-       (rfqDetails as any)?.buyerName ||
-       'Buyer Company Pvt. LTD')
+    ? (businessDetails?.businessName ||
+      (businessDetails as any)?.companyName ||
+      (rfqDetails as any)?.buyerName ||
+      'Buyer Company Pvt. LTD')
     : (directCompanyName || 'Buyer Company Pvt. LTD');
 
   const address = isRawDataMode
     ? formatAddress(
-        businessAddress || 
-        (businessDetails as any)?.address?.[0] ||
-        (rfqDetails as any)?.buyerData?.address?.[0] ||
-        (rfqDetails as any)?.address
-      )
+      businessAddress ||
+      (businessDetails as any)?.address?.[0] ||
+      (rfqDetails as any)?.buyerData?.address?.[0] ||
+      (rfqDetails as any)?.address
+    )
     : directAddress;
 
   const rfqId = rfqDetails?.id;
 
   const rfqRaisedDate = isRawDataMode
-    ? (rfqDetails?.createdAt 
-        ? formatDate(rfqDetails.createdAt, 'MM/DD/YYYY') 
-        : 'N/A')
+    ? (rfqDetails?.createdAt
+      ? formatDate(rfqDetails.createdAt, 'MM/DD/YYYY')
+      : 'N/A')
     : (directRfqRaisedDate || 'N/A');
 
   let expectedDeliveryDate = 'N/A';
@@ -262,26 +262,26 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
 
   const quantity = isRawDataMode
     ? (rfqDetails?.quantity
-        ? `${rfqDetails.quantity} ${rfqDetails.unit || ''}`.trim()
-        : 'N/A')
+      ? `${rfqDetails.quantity} ${rfqDetails.unit || ''}`.trim()
+      : 'N/A')
     : (directQuantity || 'N/A');
 
   const integrityTracker = isRawDataMode
     ? (rfqDetails?.integrityTracker === false
-        ? 'No'
-        : rfqDetails?.integrityTracker === true
+      ? 'No'
+      : rfqDetails?.integrityTracker === true
         ? 'Yes'
         : 'N/A')
     : (directIntegrityTracker || 'N/A');
-
+  console.log('rfqDetails :>> ', rfqDetails);
   const expectedPrice = isRawDataMode
-    ? ((rfqDetails as any)?.expectedPrice 
-        ? `$${(rfqDetails as any).expectedPrice}`
-        : (rfqDetails as any)?.productUnitPrice
+    ? ((rfqDetails as any)?.expectedPrice
+      ? `$${(rfqDetails as any).expectedPrice}`
+      : (rfqDetails as any)?.productUnitPrice
         ? `$${(rfqDetails as any).productUnitPrice}`
         : (rfqDetails as any)?.price
-        ? `$${(rfqDetails as any).price}`
-        : 'N/A')
+          ? `$${(rfqDetails as any).price}`
+          : 'N/A')
     : (directExpectedPrice || 'N/A');
 
   const formatPreferredVendorLocation = (): string[] => {
@@ -289,7 +289,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
     if (directPreferredVendorLocation) {
       return directPreferredVendorLocation.split(',').map(loc => loc.trim()).filter(Boolean);
     }
-    
+
     if (isRawDataMode) {
       // Process from rfqDetails data - get addresses from buyerData
       const buyerAddresses = (rfqDetails as any)?.buyerData?.address || [];
@@ -306,7 +306,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
           .filter(Boolean);
       }
     }
-    
+
     return [];
   };
 
@@ -320,13 +320,13 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   const deliveryAddress = isRawDataMode
     ? formatAddress(
       businessAddress
-      )
+    )
     : '';
 
   const requirementTitle = isRawDataMode
-    ? ((rfqDetails as any)?.productName 
-        ? `${(rfqDetails as any).productName}${(rfqDetails as any).categoryName ? ` and ${(rfqDetails as any).categoryName}` : ''} Procurement`
-        : undefined)
+    ? ((rfqDetails as any)?.productName
+      ? `${(rfqDetails as any).productName}${(rfqDetails as any).categoryName ? ` and ${(rfqDetails as any).categoryName}` : ''} Procurement`
+      : undefined)
     : directRequirementTitle;
 
   const requirementDetails = isRawDataMode
@@ -335,10 +335,10 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
 
   const processedAttachments = isRawDataMode
     ? (attachments?.map((item) => ({
-        url: item?.url,
-        type: item?.type,
-        name: item?.name,
-      })) || [])
+      url: item?.url,
+      type: item?.type,
+      name: item?.name,
+    })) || [])
     : attachments || [];
 
   const handleViewProfileClick = () => {
@@ -377,9 +377,8 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
                   {Array.from({ length: 5 }).map((_, idx) => (
                     <span
                       key={idx}
-                      className={`${styles.star} ${
-                        idx < roundedRating ? styles.starFull : ''
-                      }`}
+                      className={`${styles.star} ${idx < roundedRating ? styles.starFull : ''
+                        }`}
                     >
                       ★
                     </span>
@@ -455,13 +454,13 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
               {preferredVendorLocations.length === 1 ? (
                 <p className={styles.expandedSectionContent}>{preferredVendorLocations[0]}</p>
               ) : (
-                <ul className={styles.preferredLocationList} style={{ 
-                  margin: 0, 
+                <ul className={styles.preferredLocationList} style={{
+                  margin: 0,
                   paddingLeft: '20px',
                   listStyle: 'disc'
                 }}>
                   {preferredVendorLocations.map((location, index) => (
-                    <li key={index} className={styles.expandedSectionContent} style={{ 
+                    <li key={index} className={styles.expandedSectionContent} style={{
                       marginBottom: '8px',
                       paddingLeft: '4px'
                     }}>
@@ -491,13 +490,13 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
               <div className={styles.requirementContent}>
                 {requirementDetails}
               </div>
-              
+
               {/* Attachments */}
               {processedAttachments.length > 0 && (
                 <div className={styles.attachmentsSection}>
                   {processedAttachments.map((item, index) => (
-                    <div 
-                      key={index} 
+                    <div
+                      key={index}
                       className={styles.attachmentItem}
                       onClick={() => handleAttachmentDownload(item)}
                       style={{ cursor: 'pointer' }}

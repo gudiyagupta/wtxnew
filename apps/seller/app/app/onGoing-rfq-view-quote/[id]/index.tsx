@@ -138,7 +138,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [bankList, setBankList] = useState([]);
   const [open, setOpen] = useState<boolean>(false);
-
   const [formData, setFormData] = useState({
     category: '',
     subCategory: '',
@@ -883,7 +882,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             id: id,
                             productName: rfqDetails.productName,
                             createdAt: rfqDetails.createdAt,
-
+                            expectedPrice: Number(rfqDetails.quantity) * Number(rfqDetails.productUnitPrice),
                             quantity: String(rfqDetails.quantity),
                             unit: rfqDetails.unit,
                             detailRequirements: rfqDetails.additionalNotes,
