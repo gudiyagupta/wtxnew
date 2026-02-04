@@ -1,0 +1,192 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  padding: 24px;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 720px;
+}
+
+.modal {
+  background: #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
+  position: relative;
+  padding: 36px 40px 40px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.closeButton {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.closeIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.title {
+  margin: 6px 0 26px;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 600;
+  color: #2d2d2d;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.loader {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summaryCard {
+  border: 1px solid #e2e3e8;
+  border-radius: 20px;
+  padding: 22px 24px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.label {
+  color: #3b3b3b;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.value {
+  color: #3b3b3b;
+  font-size: 17px;
+  text-align: right;
+}
+
+.addressRow {
+  align-items: start;
+}
+
+.addressList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.addressOption {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.addressOptionSelected {
+  border-color: #cfd4dc;
+  background: #f7f8fb;
+}
+
+.addressOptionStatic {
+  cursor: default;
+}
+
+.addressText {
+  text-align: right;
+  color: #4a4a4a;
+  line-height: 1.5;
+}
+
+.mutedText {
+  color: #8c8c8c;
+  font-size: 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.confirmButton {
+  background: #153b5c;
+  color: #ffffff;
+  border: none;
+  padding: 14px 32px;
+  font-size: 18px;
+  border-radius: 14px;
+  min-width: 260px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.confirmButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  box-shadow: none;
+  transform: none;
+}
+
+.confirmButton:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 18px rgba(21, 59, 92, 0.2);
+}
+
+@media (max-width: 640px) {
+  .modal {
+    padding: 28px 22px 32px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+
+  .value {
+    text-align: left;
+  }
+
+  .addressOption {
+    justify-content: flex-start;
+  }
+
+  .addressText {
+    text-align: left;
+  }
+
+  .confirmButton {
+    width: 100%;
+  }
+}
