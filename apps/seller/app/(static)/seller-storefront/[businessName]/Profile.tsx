@@ -13,7 +13,7 @@ import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { useTheme } from '../theme-context';
 import { Button } from 'apps/seller/components/seller-storefront/ui/button';
 // graphql imports
-import { GET_PRODUCT_LIST_STOREFRONT, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
+import { GET_PRODUCT_LIST_STOREFRONT, GET_SELLER_PRODUCT_OF_STOREFRONT, GET_STORE_FRONT_THEME, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
 import { PUBLISH_PRODUCTS, PUBLISH_THEME, TOGGLE_STOREFRONT, UNPUBLISH_PRODUCTS } from 'apps/seller/graphql/mutation';
 import { GET_ONBOARDING_PROGRESS, GET_SELLER_FARM_DETAIL } from 'apps/seller/graphql/queries/profile';
 import "../customize/customize.css"
@@ -163,7 +163,12 @@ export default function StorefrontCustomizer() {
 
     const params = useParams();
     let rawBusinessName = params.businessName || '';
-    const businessName = deslugify(rawBusinessName)
+    try {
+      rawBusinessName = decodeURIComponent(rawBusinessName);
+    } catch {
+      // keep as-is if invalid encoding
+    }
+    const businessName = deslugify(rawBusinessName);
     // Get the query parameter 'userType'
     const searchParams = useSearchParams();
     const userType = searchParams.get('userType') || '';
@@ -195,19 +200,50 @@ export default function StorefrontCustomizer() {
     const userId = Cookies.get('userId');
     if (userId) {
       setCurrentSeller(userId);
-    } else {
-      router.replace('/login');
     }
-  }, [])
+    // Do not redirect when not logged in: this page is public for visitors viewing a storefront
+  }, []);
+
+  // Queries for visitor/common mode (context: sellerStorefront)
+  const { data: productsDataRes, loading: productsLoadingRes } = useQuery(GET_SELLER_PRODUCT_OF_STOREFRONT, {
+    variables: { input: { businessName, userType } },
+    skip: isOwner || !businessName,
+    context: { clientName: 'sellerStorefront' },
+    fetchPolicy: 'network-only',
+  });
+
+  const { data: themeDataRes, loading: themeLoadingRes } = useQuery(GET_STORE_FRONT_THEME, {
+    variables: { input: { businessName, userType } },
+    skip: isOwner || !businessName,
+    context: { clientName: 'sellerStorefront' },
+    fetchPolicy: 'network-only',
+  });
+
+  // Queries for owner mode
+  const { data: onboardingData, loading, error } = useQuery(GET_ONBOARDING_PROGRESS, {
+    skip: !isOwner,
+    fetchPolicy: 'network-only',
+  });
+  const onboarding = onboardingData?.getOnboardingProgress;
+  const registeredBusinessName = onboardingData?.getOnboardingProgress?.step1Data?.registeredBusinessName || '';
+
+  const { data: themeOwnerData, refetch: refetchTheme } = useQuery(GET_STOREFRONT_THEME_BY_SELLER_ID, {
+    variables: { sellerId: loggedInUserId },
+    skip: !isOwner,
+    fetchPolicy: 'network-only',
+  });
+
+  // Farm details query
+  const { data: farmData, loading: farmLoading, error: farmError } = useQuery(GET_SELLER_FARM_DETAIL, {
+    variables: { sellerId: loggedInUserId },
+    skip: !loggedInUserId,
+    fetchPolicy: 'network-only',
+  });
+
   const [loadProducts, { data: productsData, loading: productsLoading, error: productsError }] = useLazyQuery(
     GET_PRODUCT_LIST_STOREFRONT,
     { fetchPolicy: 'network-only' }
   );
-
-
-  const { data: onboardingData, loading, error } = useQuery(GET_ONBOARDING_PROGRESS)
-  const onboarding = onboardingData?.getOnboardingProgress;
-  const registeredBusinessName = onboardingData?.getOnboardingProgress?.step1Data?.registeredBusinessName || '';
 
   const kycData = React.useMemo(() => {
   if (!onboarding?.success) return null;
@@ -235,17 +271,87 @@ export default function StorefrontCustomizer() {
     };
   }, [onboardingData]);
 
+  const themeData = themeOwnerData;
 
-  const { data: themeData, refetch: refetchTheme } = useQuery(GET_STOREFRONT_THEME_BY_SELLER_ID, {
-    variables: { sellerId: currentSeller },
-    skip: !currentSeller,
-  });
+  // Map visitor API data (getStoreFrontTheme + getSellerProductOfStoreFront)
+  const visitorStorefrontMapped = React.useMemo(() => {
+    const themeRes = themeDataRes?.getStoreFrontTheme;
+    const productsRes = productsDataRes?.getSellerProductOfStoreFront;
+    if (!themeRes?.success || !themeRes?.data) return null;
+    const user = themeRes.data.user || {};
+    const theme = themeRes.data.theme || {};
+    const step1 = user.step1Data || {};
+    const step2 = user.step2Data || {};
+    const step3 = user.step3Data || {};
+    const addr = step1.addresses?.[0] || {};
+    const addressParts = [addr.addressLine1, addr.city, addr.provinceState, addr.country].filter(Boolean);
+    const addressStr = addressParts.length ? addressParts.join(', ') : 'N/A';
 
-  // Farm details query
-  const { data: farmData, loading: farmLoading, error: farmError } = useQuery(GET_SELLER_FARM_DETAIL, {
-    variables: { sellerId: currentSeller },
-    skip: !currentSeller,
-  });
+    const sellerData = {
+      avatar: step3?.companyLogo?.url || user.image || '',
+      businessName: step1.registeredBusinessName || user.fullName || '',
+      address: addressStr,
+    };
+
+    const businessInfo = {
+      registeredBusinessName: step1.registeredBusinessName || '',
+      usdaNumber: step1.usdaNumber || '',
+      businessEmailId: step2.businessEmailId || '',
+      businessPhoneNumber: step2.businessPhoneNumber || '',
+      businessRegistrationNumber: step2.businessRegistrationNumber || '',
+      companyWebsite: step2.companyWebsite || '',
+      typeOfBusiness: step2.typeOfBusiness || '',
+      aboutCompany: step2.aboutCompany || '',
+      typeOfIndustry: step2.typeOfIndustry || '',
+      businessAddress: addressStr,
+    };
+
+    const certificatesAndAwards = step3 && Object.keys(step3).length ? step3 : {};
+
+    const productsRaw = productsRes?.success && Array.isArray(productsRes?.data) ? productsRes.data : [];
+    const products = productsRaw.map((p: any) => ({
+      id: p.id,
+      name: p.name || '',
+      productName: p.name || '',
+      image: p.image || '',
+      description: p.description,
+      unitType: p.unitType || '',
+      stock: p.stock ?? 0,
+      unitPrice: p.unitPrice ?? 0,
+      discountedPrice: p.discountedPrice,
+      averageRating: p.averageRating ?? 0,
+      isFeatureProductInStoreFront: p.isFeatureProductInStoreFront,
+    }));
+
+    return {
+      sellerData,
+      kycData: { businessInfo, certificatesAndAwards },
+      layout: theme.layout || 'layout-1',
+      aboutUs: theme.aboutUs || '',
+      media: theme.media || null,
+      storefrontEnabled: user.isStoreFrontEnabled ?? true,
+      products,
+    };
+  }, [themeDataRes, productsDataRes]);
+
+  // Display values: owner uses state/owner queries, visitor uses mapped visitor API data
+  const displaySellerData = isOwner ? sellerData : visitorStorefrontMapped?.sellerData ?? null;
+  const displayKycData = isOwner ? kycData : visitorStorefrontMapped?.kycData ?? null;
+  const displayLayout = isOwner ? layout : (visitorStorefrontMapped?.layout ?? 'layout-1');
+  const displayAboutText = isOwner ? aboutText : (visitorStorefrontMapped?.aboutUs ?? '');
+  const displayAssets = isOwner ? assets : (visitorStorefrontMapped?.media ? [visitorStorefrontMapped.media] : []);
+  const displayStorefrontEnabled = isOwner ? storefrontEnabled : (visitorStorefrontMapped?.storefrontEnabled ?? true);
+
+  // Visitor: no storefront found for this business name
+  const visitorQueriesDone = !productsLoadingRes && !themeLoadingRes;
+  const productsNoStorefront = productsDataRes?.getSellerProductOfStoreFront?.success === false;
+  const themeNoStorefront = themeDataRes?.getStoreFrontTheme?.success === false;
+  const noStorefrontMessage =
+    productsDataRes?.getSellerProductOfStoreFront?.message ||
+    themeDataRes?.getStoreFrontTheme?.message ||
+    'No storefront found for this business name';
+  const showNoStorefrontForVisitor =
+    !isOwner && businessName && visitorQueriesDone && (productsNoStorefront || themeNoStorefront);
 
   useEffect(() => {
     if (themeData?.getStoreFrontThemeBySellerId?.success) {
@@ -269,13 +375,13 @@ export default function StorefrontCustomizer() {
   }, [productsError]);
 
   useEffect(() => {
-      // For Featured products
-    loadProducts({ variables: { input: { isPublished: true, skip: 0, limit: 100, search: search.trim() || null } } });
-  // For All products
-    loadProducts({ variables: { input: { skip: 0, limit: 100, search: search.trim() || null, } } });
-      
-    
-  }, [ loadProducts, search]);
+    if (!loggedInUserId) return;
+    loadProducts({
+      variables: {
+        input: { skip: 0, limit: 10, isPublished: true, search: search.trim() || null },
+      },
+    });
+  }, [loadProducts, search, loggedInUserId]);
 
   useEffect(() => {
     const featuredProducts = productsData?.getProductListStoreFront.data || [];
@@ -301,9 +407,12 @@ export default function StorefrontCustomizer() {
     return Array.from(map.values());
   }, [publishedFeaturedProducts, selectedProductObjects]);
 
+  const displayProducts = isOwner ? mergedPreviewProducts : (visitorStorefrontMapped?.products ?? []);
+  const displayProductCount = displayProducts.length;
+
   type DocumentTile = { title: string; files: any[] };
   const documentTiles: DocumentTile[] = React.useMemo(() => {
-    const docs = kycData?.certificatesAndAwards;
+    const docs = displayKycData?.certificatesAndAwards;
     const tiles: DocumentTile[] = [];
     const pushTile = (title: string, files: any) => {
       if (!files) return;
@@ -341,11 +450,11 @@ export default function StorefrontCustomizer() {
       pushTile('Awards & Recognition', docs.awardsRecognition);
     }
     return tiles;
-  }, [kycData?.certificatesAndAwards]);
+  }, [displayKycData?.certificatesAndAwards]);
 
   const hasDocumentTiles = documentTiles.length > 0;
-  const aboutMedia = assets[0];
-  const productCount = mergedPreviewProducts.length;
+  const aboutMedia = displayAssets[0];
+  const productCount = displayProductCount;
   const formatPrice = (price?: number | null) => {
     if (price === undefined || price === null || Number.isNaN(Number(price))) return '—';
     return `$${Number(price).toFixed(2)}`;
@@ -359,6 +468,28 @@ export default function StorefrontCustomizer() {
   }, [productsData, activeProductTab]);
 
 
+  if (showNoStorefrontForVisitor) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-8 text-center bg-gray-50 dark:bg-gray-900">
+        <div>
+          {/* <div className="text-6xl mb-4 text-gray-400">🏪</div> */}
+          <img src="/data/shop (1).png" alt="" width={60} height={60} className='mx-auto' />
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Storefront Not Found</h1>
+          <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">{noStorefrontMessage}</p>
+          {/* <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">There is no storefront for this business yet.</p> */}
+        </div>
+      </div>
+    );
+  }
+
+  if (!isOwner && businessName && (productsLoadingRes || themeLoadingRes)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-8 bg-gray-50 dark:bg-gray-900">
+        <span className="text-lg font-medium text-gray-600 dark:text-gray-300">Loading storefront...</span>
+      </div>
+    );
+  }
+
   return (
     <>
       {isOwner && (
@@ -367,9 +498,9 @@ export default function StorefrontCustomizer() {
             <div 
               style={{border:"5px solid black", width:"40px", height:"40px", backgroundColor:"lightgray", borderRadius:"50%", overflow:"hidden"}}
             >
-              <img src={sellerData?.avatar} alt={sellerData?.businessName} style={{objectFit:"fill", width:"100%", height:"100%"}}/>
+              <img src={displaySellerData?.avatar} alt={displaySellerData?.businessName} style={{objectFit:"fill", width:"100%", height:"100%"}}/>
             </div>
-            <h4 style={{fontWeight:"bold"}}>{sellerData?.businessName}</h4>
+            <h4 style={{fontWeight:"bold"}}>{displaySellerData?.businessName}</h4>
           </div>
         
           <div style={{display:"flex", alignItems:"center", gap:"10px"}}>
@@ -390,11 +521,11 @@ export default function StorefrontCustomizer() {
             </Link>
           </div>
         </div>
-      )}{storefrontEnabled ? (
-      <div className={`gridWrap ${layout}`} style={{paddingTop:"0px"}}>
+      )}{displayStorefrontEnabled ? (
+      <div className={`gridWrap ${displayLayout}`} style={{paddingTop:"0px"}}>
         
           <>
-            {layout === 'layout-3' && (
+            {displayLayout === 'layout-3' && (
               <section className="hero-banner">
                 <img
                   src={HeroBannerImage.src}
@@ -414,20 +545,20 @@ export default function StorefrontCustomizer() {
                 <div className="business-top-row">
                   {/* Avatar */}
                   <div className="business-avatar">
-                    {sellerData?.avatar ? (
-                      <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)}/>
-                    ):(kycData?.businessInfo?.registeredBusinessName  || sellerData?.businessName|| "NA").charAt(0)}
+                    {displaySellerData?.avatar ? (
+                      <img src={displaySellerData?.avatar} alt={displaySellerData?.businessName?.charAt(0)}/>
+                    ):(displayKycData?.businessInfo?.registeredBusinessName  || displaySellerData?.businessName|| "NA").charAt(0)}
                   </div>
 
                   {/* Name + address */}
                   <div>
                     <div className="business-name">
-                      {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName|| "NA"}
+                      {displayKycData?.businessInfo?.registeredBusinessName || displaySellerData?.businessName|| "NA"}
                       <span className="business-verified"><MdVerifiedUser/></span>
                     </div>
 
                     <div className="business-address">
-                      {kycData?.businessInfo?.businessAddress || sellerData?.address || "NA"}
+                      {displayKycData?.businessInfo?.businessAddress || displaySellerData?.address || "NA"}
                     </div>
                   </div>
                 </div>
@@ -440,69 +571,69 @@ export default function StorefrontCustomizer() {
                 <div className="business-field">
                   <span className="business-label">Registered Business Name</span>
                   <span className="business-value">
-                    {kycData?.businessInfo?.registeredBusinessName || "NA"}
+                    {displayKycData?.businessInfo?.registeredBusinessName || "NA"}
                   </span>
                 </div>
 
                 <div className="business-field">
                   <span className="business-label">Business Email ID</span>
                   <span className="business-value">
-                    {kycData?.businessInfo?.businessEmailId || "NA"}
+                    {displayKycData?.businessInfo?.businessEmailId || "NA"}
                   </span>
                 </div>
 
                 <div className="business-field">
                   <span className="business-label">USDA (FSA) Farm Number</span>
                   <span className="business-value">
-                    {kycData?.businessInfo?.usdaNumber || "NA"}
+                    {displayKycData?.businessInfo?.usdaNumber || "NA"}
                   </span>
                 </div>
 
                 <div className="business-field">
                   <span className="business-label">Business Phone Number</span>
                   <span className="business-value">
-                    {kycData?.businessInfo?.businessPhoneNumber || "NA"}
+                    {displayKycData?.businessInfo?.businessPhoneNumber || "NA"}
                   </span>
                 </div>
 
                 <div className="business-field">
                   <span className="business-label">Business Registration Number</span>
                   <span className="business-value">
-                    {kycData?.businessInfo?.businessRegistrationNumber || "NA"}
+                    {displayKycData?.businessInfo?.businessRegistrationNumber || "NA"}
                   </span>
                 </div>
 
                 <div className="business-field">
                   <span className="business-label">Company Website</span>
                   <span className="business-value">
-                    {kycData?.businessInfo?.companyWebsite || "NA"}
+                    {displayKycData?.businessInfo?.companyWebsite || "NA"}
                   </span>
                 </div>
 
                 <div className="business-field">
                   <span className="business-label">Type of Business</span>
                   <span className="business-value">
-                    {kycData?.businessInfo?.typeOfBusiness || "NA"}
+                    {displayKycData?.businessInfo?.typeOfBusiness || "NA"}
                   </span>
                 </div>
 
                 <div className="business-field">
                   <span className="business-label">About Company</span>
                   <span className="business-value">
-                    {kycData?.businessInfo?.aboutCompany || "NA"}
+                    {displayKycData?.businessInfo?.aboutCompany || "NA"}
                   </span>
                 </div>
 
                 <div className="business-field">
                   <span className="business-label">Type of Industry</span>
                   <span className="business-value">
-                    {kycData?.businessInfo?.typeOfIndustry || "NA"}
+                    {displayKycData?.businessInfo?.typeOfIndustry || "NA"}
                   </span>
                 </div>
               </div>
             </section>
 
-            {layout === 'layout-4' ? (
+            {displayLayout === 'layout-4' ? (
               <div className="bDocStack">
                 <section className="bDoc storefront-card">
                   <div className="section-title-row">
@@ -551,8 +682,8 @@ export default function StorefrontCustomizer() {
                     </div>
                 
                   </div>
-                  {aboutText ? (
-                    <p className="about-copy">{aboutText}</p>
+                  {displayAboutText ? (
+                    <p className="about-copy">{displayAboutText}</p>
                   ) : (
                     <p className="empty-state">Add your About Us content to see it here.</p>
                   )}
@@ -575,7 +706,7 @@ export default function StorefrontCustomizer() {
                   </div>
                 </div>
                 {hasDocumentTiles ? (
-                  layout === 'layout-2' ? (
+                  displayLayout === 'layout-2' ? (
                     <div className="doc-preview-grid">
                       {documentTiles.flatMap((tile, idx) =>
                         tile.files
@@ -657,8 +788,8 @@ export default function StorefrontCustomizer() {
                 </div>
               </div>
               {productCount > 0 ? (
-                <div className={`product-grid-preview ${layout === 'layout-3' ? 'product-grid-hero' : ''}`}>
-                  {mergedPreviewProducts.map((product) => {
+                <div className={`product-grid-preview ${displayLayout === 'layout-3' ? 'product-grid-hero' : ''}`}>
+                  {displayProducts.map((product: Product) => {
                     const name = product.name || product.productName || 'Product';
                     const image = product.image;
                     const ratingValue =
@@ -708,15 +839,15 @@ export default function StorefrontCustomizer() {
               )}
             </section>
 
-            {layout !== 'layout-4' && (
+            {displayLayout !== 'layout-4' && (
               <section className="aboutUs storefront-card">
                 <div className="section-title-row">
                   <div>
                     <h3>About Us</h3>
                   </div>
                 </div>
-                {aboutText ? (
-                  <p className="about-copy">{aboutText}</p>
+                {displayAboutText ? (
+                  <p className="about-copy">{displayAboutText}</p>
                 ) : (
                   <p className="empty-state">Add your About Us content to see it here.</p>
                 )}
@@ -733,7 +864,7 @@ export default function StorefrontCustomizer() {
             )}
 
             <section className="farmDetails">
-              <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={layout === 'layout-2'} />
+              <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={displayLayout === 'layout-2'} />
             </section>
 
           </></div>
