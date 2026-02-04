@@ -109,7 +109,7 @@ const DashboardControl = () => {
   const handleCheckOnboarding = (type?: any) => {
     const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
 
-    if (isOnboardingComplete) {
+    if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true);
       setAlertText({
         title: 'Complete Onboarding',
