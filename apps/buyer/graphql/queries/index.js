@@ -1462,44 +1462,64 @@ export const UPDATE_BUYER = gql`
 `;
 
 export const PRODUCTS_BY_SELLER_ID = gql`
-  query ProductsBySellerId($input: ProductBySellerIdInput!) {
-    productsBySellerId(input: $input) {
-      items {
-        id
-        code
+ query ProductsBySellerId($input: ProductBySellerIdInput!) {
+  productsBySellerId(input: $input) {
+    items {
+      id
+      code
+      name
+      description
+      image
+      images {
+        url
         name
-        description
-        image
-        images {
-          name
-          url
-        }
-        documents
-        unitPrice
-        discountedPrice
-        tierPrice
-        unitType
-        taxCategoryId
-        attributes
-        weight
-        active
-        verified
-        taxExempt
-        keywords
-        leadTime
-        rating
-        stock
-        sellerId
-        productCategoryId
-        productSubCategoryId
-        createdAt
-        updatedAt
-        __typename
+        desc
+        type
       }
-      success
-      message
+      documents {
+        url
+        name
+        desc
+        type
+      }
+      discountedPrice
+      unitPrice
+      minQuantity
+      unitType
+      taxCategoryId
+      attributes
+      active
+      verified
+      taxExempt
+      keywords
+      rating
+      stock
+      sellerId
+      farmId
+      productSubCategoryId
+      productSubCategoryName
+      productCategoryId
+      productCategoryName
+      createdAt
+      updatedAt
+      wtxApprovedFarm
+      wtxApprovedSeller
+      farmAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
     }
+    success
+    message
   }
+}
 `;
 
 export const PAYMENTS_BY_PAYMENT_INTENT_ID = gql`

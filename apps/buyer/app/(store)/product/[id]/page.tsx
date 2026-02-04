@@ -777,10 +777,10 @@ export default function Id(props: Props) {
             </div>
           </div>
 
-          {buyerToken && (
+          {buyerToken && product?.seller?.id && (
             <div className="mt-5">
               <MoreProducts
-                sellerId={id}
+                sellerId={product.seller.id}
                 tab="seller-tab"
                 ProductDetail={product}
                 sellerName={product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName || ''}
@@ -789,8 +789,8 @@ export default function Id(props: Props) {
           )}
           <div className="mt-5">
             <MoreProducts
-              sellerId={id}
               tab="product-tab"
+              moreProducts={product?.moreProducts}
               ProductDetail={product}
             />
           </div>

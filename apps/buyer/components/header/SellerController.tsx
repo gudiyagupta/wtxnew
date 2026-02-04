@@ -82,7 +82,7 @@ const SellerController = () => {
   );
 
   const buyerData = profileData?.getBuyer?.data;
-  
+
 
   useEffect(() => {
     if (buyerData) {
@@ -138,14 +138,14 @@ const SellerController = () => {
       type === 'CHAT'
         ? router.push('app/message')
         : type === 'RFQ'
-        ? router.push('app/rfq')
-        : type === 'PAYMENT'
-        ? router.push('app/transactions')
-        : type === 'ORDER'
-        ? router.push(`app/orders/track-order/${typeId}`)
-        : type === 'QUOTE'
-        ? router.push('app/rfq')
-        : '';
+          ? router.push('app/rfq')
+          : type === 'PAYMENT'
+            ? router.push('app/transactions')
+            : type === 'ORDER'
+              ? router.push(`app/orders/track-order/${typeId}`)
+              : type === 'QUOTE'
+                ? router.push('app/rfq')
+                : '';
       return; // Exit the function to avoid making the API call
     }
     try {
@@ -155,7 +155,7 @@ const SellerController = () => {
         },
       });
       if (data?.markNotificationAsRead?.success) {
-       toast.success(data?.markNotificationAsRead?.message);
+        toast.success(data?.markNotificationAsRead?.message);
         type === 'CHAT'
           ? router.push('app/message')
           : type === 'RFQ'
@@ -167,7 +167,7 @@ const SellerController = () => {
                 : type === 'QUOTE'
                   ? router.push('app/rfq')
                   : '';
-                     listapi()
+        listapi()
       } else {
         toast.error(data?.markNotificationAsRead?.message);
       }
@@ -192,8 +192,8 @@ const SellerController = () => {
 
       // Set cookie
       const isLangCookie = Cookies.get('googtrans');
-      if(!isLangCookie){
-      Cookies.set('googtrans', '/en/en');
+      if (!isLangCookie) {
+        Cookies.set('googtrans', '/en/en');
       }
       trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE);
 
@@ -237,9 +237,8 @@ const SellerController = () => {
             >
               {/* navbar icon */}
               <div
-                className={`d-flex align-items-center display_navbar ${
-                  pathname.includes('/app') ? 'd-block' : 'd-none'
-                }`}
+                className={`d-flex align-items-center display_navbar ${pathname.includes('/app') ? 'd-block' : 'd-none'
+                  }`}
               >
                 <button
                   className="text-inherit d-block d-xl-none me-4 btn btn-link p-0"
@@ -261,18 +260,18 @@ const SellerController = () => {
                   </svg>
                 </button>
               </div>
-              {pathname !== '/' && 
-               !pathname?.includes('search-page') && 
-               !pathname?.includes('seller-search-page') && (
-                <div className="d-none d-md-block d-flex align-items-center w-75 px-2 "
-                style={{marginLeft:"25px"}}>
-                  <SearchProduct />
-                </div>
-              )}
+              {pathname !== '/' &&
+                !pathname?.includes('search-page') &&
+                !pathname?.includes('seller-search-page') && (
+                  <div className="d-none d-md-block d-flex align-items-center w-75 px-2 "
+                    style={{ marginLeft: "25px" }}>
+                    <SearchProduct />
+                  </div>
+                )}
               {/* navbar options */}
               <ul className="list-unstyled d-flex align-items-center mb-0 ms-2 ms-lg-0">
-              
-    
+
+
 
 
                 {/* voice navigation */}
@@ -291,43 +290,46 @@ const SellerController = () => {
                 />
 
                 {/* messages */}
-               
-{
-  pathname === '/' && (
-    <>
-    <li className="dropdown ms-4">
-    <a
-      href="/app/message"
-      className="d-flex align-items-center w-auto"
-    >
-      <div className="notification-icon">
-        <img src={messageIcon.src} alt="bell" />
-        {unreadCount > 0 && (
-          <span
-            className={`notification-count ${pathname.includes('/payx')
-              ? 'notification-count-payx'
-              : 'notification-count-buyer'
-              }`}
-          >
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
-        )}
-      </div>
 
-      <p className="m-0 ms-2 text-primary d-none d-lg-block">
-        Messages
-      </p>
-    </a>
-  </li>
-    <ProfileDropdown
-      buyerData={buyerData}
-      profileName={profileName}
-      handleLogout={handleLogout}
-    />
-    </>
-  )
-}
-<LanguageDropdown/>
+                {
+                  pathname === '/' && (
+                    <>
+                      <li className="dropdown ms-4">
+                        <a
+                          href="/app/message"
+                          className="d-flex align-items-center w-auto"
+                        >
+                          <div className="notification-icon">
+                            <img src={messageIcon.src} alt="bell" />
+                            {unreadCount > 0 && (
+                              <span
+                                className={`notification-count ${pathname.includes('/payx')
+                                  ? 'notification-count-payx'
+                                  : 'notification-count-buyer'
+                                  }`}
+                              >
+                                {unreadCount > 99 ? '99+' : unreadCount}
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="m-0 ms-2 text-primary d-none d-lg-block">
+                            Messages
+                          </p>
+                        </a>
+                      </li>
+                    </>
+                  )
+                }
+                {/* Profile dropdown: show on all routes except under /app/ */}
+                {!pathname.startsWith('/app') && (
+                  <ProfileDropdown
+                    buyerData={buyerData}
+                    profileName={profileName}
+                    handleLogout={handleLogout}
+                  />
+                )}
+                <LanguageDropdown />
               </ul>
             </div>
           </>
