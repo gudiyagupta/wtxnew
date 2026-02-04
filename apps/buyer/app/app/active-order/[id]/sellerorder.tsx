@@ -244,7 +244,7 @@ export default function SellerOrder({
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
           readyItems={readyItems}
-
+          orderId={orderData.id}
           rfqs={rfqs}
           currentStatus={orderData.orderStatus}
           rfqId={rfqData.id}
