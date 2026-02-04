@@ -44,13 +44,22 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
             <img src={kycIllustration?.src} alt="KYB verification" />
           </div>
           {description && <p className={styles.subtitle}>{description}</p>}
-          <button
-            type="button"
-            className={styles.primaryButton}
-            onClick={handleAlert}
-          >
-            {primaryCtaLabel || 'Start'}
-          </button>
+          <div className={styles.actionRow}>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={handleClose}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={handleAlert}
+            >
+              {primaryCtaLabel || 'Start'}
+            </button>
+          </div>
         </div>
       </div>
     );

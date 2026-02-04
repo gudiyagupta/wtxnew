@@ -7,6 +7,7 @@ import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import styles from './confirmTrackerBulk.module.css';
 
 const ConfirmTrackerBulk = (props: any) => {
   const { onClose, quantity, handleConfirmPay } = props;
@@ -148,110 +149,79 @@ const ConfirmTrackerBulk = (props: any) => {
   return (
     <div>
       <div
-        className="modal show d-block"
-        style={{ background: ' #00000080' }}
+        className={styles.backdrop}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
       >
-        <div
-          className="modal-dialog filter-modal modal-dialog-centered"
-          role="document"
-        >
-          <div
-            className="modal-content position-relative"
-            style={{
-              height: 'auto',
-              width: '480px',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-            }}
-          >
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px', zIndex: 10 }}
-            >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={onClose}
-              />
-            </div>
+        <div className={styles.dialog} role="document">
+          <div className={styles.modal}>
+            <button className={styles.closeButton} type="button" onClick={onClose} aria-label="Close">
+              <img src={CloseIcon?.src} alt="close" className={styles.closeIcon} />
+            </button>
 
-            <h5 className="text-center tracker-header mt-5">Confirm Order</h5>
-            <div
-              className="modal-body mb-9 mt-6"
-              style={{ marginTop: '', padding: '0px 30px' }}
-            >
+            <h2 className={styles.title}>Confirm order</h2>
+
+            <div className={styles.body}>
               {loading || sellerLoading || feeLoading ? (
-                <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
+                <div className={styles.loader}>
                   <div className="spinner-border text-primary" role="status"></div>
                 </div>
               ) : (
                 <>
-                  <div className="d-flex justify-content-between align-items-center mt-4">
-                    <p className="form-label-custom-1">Order ID</p>
-                    <p className="form-label-custom-1">{orderId || 'N/A'}</p>
-                  </div>
+                  <div className={styles.summaryCard}>
+                    <div className={styles.row}>
+                      <span className={styles.label}>Order ID</span>
+                      <span className={styles.value}>{orderId || 'N/A'}</span>
+                    </div>
 
-                  <div className="d-flex justify-content-between align-items-center mt-4">
-                    <p className="form-label-custom-1">Number of Trackers</p>
-                    <p className="form-label-custom-1">{quantity || 'N/A'}</p>
-                  </div>
+                    <div className={styles.row}>
+                      <span className={styles.label}>Number of Trackers</span>
+                      <span className={styles.value}>{quantity || 'N/A'}</span>
+                    </div>
 
-                  <div className="d-flex justify-content-between align-items-center mt-4">
-                    <p className="form-label-custom-1">Amount ($)</p>
-                    <p className="form-label-custom-1">
-                      {totalAmount ? `$ ${totalAmount.toFixed(2)}` : 'N/A'}
-                    </p>
-                  </div>
+                    <div className={styles.row}>
+                      <span className={styles.label}>Amount ($)</span>
+                      <span className={styles.value}>
+                        {totalAmount ? `$ ${totalAmount.toFixed(2)}` : 'N/A'}
+                      </span>
+                    </div>
 
-                  <div className="mt-4">
-                    <p className="form-label-custom-1 mb-2">Delivery Address</p>
-                    {allAddresses.length > 0 ? (
-                      <div className="d-flex flex-column gap-2">
-                        {allAddresses.map((address: any, index: number) => (
-                          <label
-                            key={index}
-                            className={`border rounded p-3 cursor-pointer ${
-                              selectedAddressIndex === index ? 'border-primary bg-light' : ''
-                            }`}
-                            style={{ cursor: 'pointer' }}
-                            onClick={() => {
-                              setSelectedAddress(address);
-                              setSelectedAddressIndex(index);
-                            }}
-                          >
-                            <input
-                              type="radio"
-                              name="address"
-                              checked={selectedAddressIndex === index}
-                              onChange={() => {
-                                setSelectedAddress(address);
-                                setSelectedAddressIndex(index);
-                              }}
-                              className="me-2"
-                              onClick={(e) => e.stopPropagation()}
-                            />
-                            <span className="form-label-custom-1">
-                              {formattedAddress(address)}
-                            </span>
-                          </label>
-                        ))}
+                    <div className={`${styles.row} ${styles.addressRow}`}>
+                      <span className={styles.label}>Delivery Address</span>
+                      <div className={styles.value}>
+                        {allAddresses.length > 0 ? (
+                          <div className={styles.addressList}>
+                            {allAddresses.map((address: any, index: number) => (
+                              <label
+                                key={index}
+                                className={`${styles.addressOption} ${
+                                  selectedAddressIndex === index ? styles.addressOptionSelected : ''
+                                } ${allAddresses.length === 1 ? styles.addressOptionStatic : ''}`}
+                                onClick={
+                                  allAddresses.length === 1
+                                    ? undefined
+                                    : () => {
+                                        setSelectedAddress(address);
+                                        setSelectedAddressIndex(index);
+                                      }
+                                }
+                              >
+                                <span className={styles.addressText}>{formattedAddress(address)}</span>
+                              </label>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className={styles.mutedText}>No addresses available</span>
+                        )}
                       </div>
-                    ) : (
-                      <p className="form-label-custom-1 text-muted">No addresses available</p>
-                    )}
+                    </div>
                   </div>
 
-                  <div
-                    className="w-100 d-flex gap-4 mt-6"
-                    style={{ justifyContent: 'center' }}
-                  >
+                  <div className={styles.actions}>
                     <button
-                      className="btn-internal-5 mb-2 w-50"
+                      className={styles.confirmButton}
                       onClick={handleConfirm}
                       disabled={!orderId || !selectedAddress || !totalAmount}
                     >

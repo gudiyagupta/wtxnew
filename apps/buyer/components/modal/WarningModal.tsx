@@ -1,3 +1,6 @@
+import Image from 'next/image';
+import kycSymbol from '../../assets/kyc-symbol.jpg';
+
 interface AlertModalProps {
   textLine1: string;
   textLine2?: string;
@@ -19,33 +22,48 @@ const WarningModal: React.FC<AlertModalProps> = ({
       aria-modal="true"
     >
       <div
-        className="modal-dialog modal-dialog-centered warning-modal-dialog"
+        className="modal-dialog modal-dialog-centered warning-modal-dialog warning-modal-dialog-figma"
         role="document"
       >
-        <div className="modal-content border-0 shadow-lg rounded-4 py-4 px-3 px-sm-4 position-relative warning-modal-content">
-          <div className="modal-body px-2 px-sm-3 px-md-4">
+        <div className="modal-content border-0 shadow-lg position-relative warning-modal-content warning-modal-content-figma">
+          <div className="warning-modal-header">
+            <span className="warning-modal-title">Complete onboarding</span>
+            <button
+              type="button"
+              className="warning-modal-close"
+              onClick={handleClose}
+              aria-label="Close"
+            >
+              X
+            </button>
+          </div>
+          <div className="modal-body px-3 px-sm-4 pb-4 pt-3">
+            <div className="warning-illustration">
+              <Image
+                src={kycSymbol}
+                alt="Onboarding illustration"
+                fill
+                sizes="220px"
+                priority
+              />
+            </div>
             {textLine1 && (
-              <p className="fw-semibold text-center mb-2 warning-title">
-                {textLine1}
+              <p className="warning-body text-center mb-0">
+                <span className="d-block">{textLine1}</span>
+                {textLine2 && <span className="d-block">{textLine2}</span>}
               </p>
             )}
-
-            {textLine2 && (
-              <p className="fw-semibold text-center mb-2 warning-title">
-                {textLine2}
-              </p>
-            )}
-            <div className="d-flex flex-rowflex-sm-column align-items-center justify-content-center gap-3 mt-4">
+            <div className="d-flex flex-row align-items-center justify-content-center gap-3 mt-4 warning-action-row">
               <button
                 type="button"
-                className="btn w-100 px-4 warning-secondary-button"
+                className=" w-100 px-4 warning-secondary-button warning-secondary-button-figma"
                 onClick={handleClose}
               >
                 No
               </button>
               <button
                 type="button"
-                className="btn w-100 px-4 warning-primary-button"
+                className="w-100 px-4 warning-primary-button warning-primary-button-figma"
                 onClick={handleAlert}
               >
                 Yes
