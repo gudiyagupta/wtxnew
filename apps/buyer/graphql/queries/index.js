@@ -3982,11 +3982,13 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
         categoryId
         createdAt
         detailRequirements
+        expectedDeliveryDate
         unit
         subCategoryId
         subCategory {
           name
         }
+        preferredLocation
         sellerName
         quote {
           id

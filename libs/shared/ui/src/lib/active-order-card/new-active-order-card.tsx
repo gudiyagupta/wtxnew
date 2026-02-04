@@ -32,6 +32,7 @@ export interface NewActiveOrderCardProps {
     subTotal?: number;
     poType?: string;
     pickupDate?: string;
+    estimateTime?: number | string;
     currency?: string;
     categoryName?: string;
     subcategoryName?: string;
@@ -226,7 +227,11 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   // Dates
   const quotationDate = order.createdAt;
   const acceptedDate = order.updatedAt || order.createdAt;
-  const estimatedDate = order.pickupDate;
+  const estimatedTime = order.estimateTime;
+  const estimatedDays =
+    estimatedTime !== undefined && estimatedTime !== null && estimatedTime !== ''
+      ? Number(estimatedTime)
+      : NaN;
 
   // Pricing
   const currency = order.currency || 'USD';
@@ -354,7 +359,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>Estimated Preparation Time (days):</span>
               <span className={styles.detailValue}>
-                {estimatedDate ? moment(estimatedDate).format('DD MMM YYYY') : 'N/A'}
+                {Number.isFinite(estimatedDays) ? estimatedDays : 'N/A'}
               </span>
             </div>
             <div className={styles.detailRow}>

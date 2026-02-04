@@ -23,6 +23,24 @@ interface RfqDetailsCardProps {
       zipCode?: string;
       country?: string;
     };
+    pickupAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+      country?: string;
+      phone?: string;
+    };
+    pickUpAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+      country?: string;
+      phone?: string;
+    };
     deliveryaddress?: {
       addressLine1?: string;
       addressLine2?: string;
@@ -85,6 +103,18 @@ export default function RfqDetailsCard({
     const addr = rfqDetails.address;
     const parts = [addr.country, addr.state, addr.zipCode].filter(Boolean);
     return parts.join(' ') || '';
+  };
+
+  const getBuyerName = () => rfqDetails?.buyerName || 'N/A';
+
+  const formatBuyerPhone = () => {
+    const phone =
+      rfqDetails?.phoneNumber ||
+      rfqDetails?.pickupAddress?.phone ||
+      rfqDetails?.pickUpAddress?.phone ||
+      '';
+    if (!phone) return 'N/A';
+    return phone.startsWith('+') ? phone : `+${phone}`;
   };
 
   // Format delivery address for TransxRFQ (used in quote card, kept for optional display)
@@ -214,6 +244,14 @@ export default function RfqDetailsCard({
                 </div>
                 <div className={styles.rfqDetailValue}>
                   {formatAddressLine2()}
+                </div>
+              </div>
+              <div className={styles.addressLines}>
+                <div className={styles.rfqDetailValue}>
+                  Buyer User: {getBuyerName()}
+                </div>
+                <div className={styles.rfqDetailValue}>
+                  Buyer Number: {formatBuyerPhone()}
                 </div>
               </div>
             </div>

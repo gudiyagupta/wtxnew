@@ -92,10 +92,12 @@ export function OrderStatusStepper({
   // Map current status to step name
   const currentStepName = mapApiStatusToStep(currentStatus);
   
+  const hasTimeline = !!timeline && Object.keys(timeline).length > 0;
+
   // Calculate current step index based on timeline or status
   let currentStepIndex = -1;
   
-  if (timeline) {
+  if (hasTimeline) {
     // Determine active step from timeline
     if (timeline.DELIVERED === true) currentStepIndex = 7;
     else if (timeline.IN_TRANSIT === true) currentStepIndex = 6;
@@ -184,7 +186,7 @@ export function OrderStatusStepper({
   
   // Use timeline data if available to determine completed steps
   const isStepCompleted = (index: number): boolean => {
-    if (timeline) {
+    if (hasTimeline) {
       // Check completed steps based on timeline
       switch (index) {
         case 0: // Accepted
@@ -217,7 +219,7 @@ export function OrderStatusStepper({
   
   // Calculate progress width based on timeline or status
   const calculateProgressWidth = (): string => {
-    if (timeline) {
+    if (hasTimeline) {
       // Find the highest completed step index
       let highestCompletedIndex = -1;
       

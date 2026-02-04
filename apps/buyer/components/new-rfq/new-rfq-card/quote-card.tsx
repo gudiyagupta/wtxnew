@@ -11,7 +11,7 @@ export interface QuoteCardData {
   id: string;
   productName: string;
   productId: string;
-  productImage?: string;
+  productImage?: string | { url?: string; image?: string } | Array<string | { url?: string; image?: string }>;
   type?: string;
   tooltipText?: string;
   sellerName: string;
@@ -193,6 +193,20 @@ export const QuoteCard = ({
     <h6 className="text-center mt-2">No match details available</h6>
   );
 
+  const resolvedProductImage = (() => {
+    if (!quote.productImage) return '';
+    if (typeof quote.productImage === 'string') return quote.productImage.trim();
+    if (Array.isArray(quote.productImage)) {
+      const first = quote.productImage[0];
+      return typeof first === 'string'
+        ? first.trim()
+        : (first as any)?.url?.trim() || (first as any)?.image?.trim() || '';
+    }
+    return (quote.productImage as any)?.url?.trim() ||
+      (quote.productImage as any)?.image?.trim() ||
+      '';
+  })();
+
   return (
     <div className={`${cardClasses.join(' ')} position-relative`}>
       {/* Verified Profile Badge - Outside Top Left Corner */}
@@ -329,9 +343,15 @@ export const QuoteCard = ({
             <div className={styles.leftTop}>
               <div className={styles.productImageWrapper}>
                 <img
-                  src={quote.productImage || NO_IMAGE_AVAILABLE_ICON.src}
+                  src={resolvedProductImage || NO_IMAGE_AVAILABLE_ICON.src}
                   alt={quote.productName}
                   className={styles.productImage}
+                  onError={(event) => {
+                    const target = event.currentTarget;
+                    if (target.src !== NO_IMAGE_AVAILABLE_ICON.src) {
+                      target.src = NO_IMAGE_AVAILABLE_ICON.src;
+                    }
+                  }}
                 />
               </div>
 

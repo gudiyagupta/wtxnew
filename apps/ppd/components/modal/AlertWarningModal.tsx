@@ -1,4 +1,5 @@
-import CloseIcon from '../../assets/Close.png';
+import Image from 'next/image';
+import kycSymbol from '../../assets/kyc-symbol.jpg';
 
 interface AlertModalProps {
   textLine1: string;
@@ -14,67 +15,59 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
   handleClose,
 }) => {
   return (
-    <div>
+    <div
+      className="modal show d-block"
+      style={{ background: '#00000080' }}
+      role="dialog"
+      aria-modal="true"
+    >
       <div
-        className="modal show d-block"
-        style={{ background: ' #00000080' }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
+        className="modal-dialog modal-dialog-centered warning-modal-dialog warning-modal-dialog-figma"
+        role="document"
       >
-        <div
-          className="modal-dialog filter-modal modal-dialog-centered"
-          role="document"
-        >
-          <div
-            className="modal-content position-relative"
-            style={{
-              height: '170px',
-              width: '550px',
-            }}
-          >
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
+        <div className="modal-content border-0 shadow-lg position-relative warning-modal-content warning-modal-content-figma">
+          <div className="warning-modal-header">
+            <span className="warning-modal-title">Complete onboarding</span>
+            <button
+              type="button"
+              className="warning-modal-close"
+              onClick={handleClose}
+              aria-label="Close"
             >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={handleClose}
+              X
+            </button>
+          </div>
+          <div className="modal-body px-3 px-sm-4 pb-4 pt-3">
+            <div className="warning-illustration">
+              <Image
+                src={kycSymbol}
+                alt="Onboarding illustration"
+                fill
+                sizes="220px"
+                priority
               />
             </div>
-
-            <>
-              <p className="text-center mt-5">
-                {textLine1}
-                <br />
-                {textLine2}
+            {textLine1 && (
+              <p className="warning-body text-center mb-0">
+                <span className="d-block">{textLine1}</span>
+                {textLine2 && <span className="d-block">{textLine2}</span>}
               </p>
-            </>
-
-            <div
-              className="modal-body mb-9 mt-3"
-              style={{ marginTop: '', padding: '0px 30px' }}
-            >
-              <div
-                className="w-100 d-flex gap-4 mt-3"
-                style={{ justifyContent: 'center' }}
+            )}
+            <div className="d-flex flex-row align-items-center justify-content-center gap-3 mt-4 warning-action-row">
+              <button
+                type="button"
+                className=" w-100 px-4 warning-secondary-button warning-secondary-button-figma"
+                onClick={handleClose}
               >
-                <button
-                  className="btn-internal-4 mb-2 w-25"
-                  onClick={handleClose}
-                >
-                  No
-                </button>
-                <button
-                  className="btn-internal-5 mb-2 w-25"
-                  onClick={handleAlert}
-                >
-                  Yes
-                </button>
-              </div>
+                No
+              </button>
+              <button
+                type="button"
+                className="w-100 px-4 warning-primary-button warning-primary-button-figma"
+                onClick={handleAlert}
+              >
+                Yes
+              </button>
             </div>
           </div>
         </div>

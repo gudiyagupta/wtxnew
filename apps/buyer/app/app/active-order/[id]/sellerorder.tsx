@@ -247,7 +247,7 @@ export default function SellerOrder({
 
           rfqs={rfqs}
           currentStatus={orderData.orderStatus}
-          orderId={orderData.id}
+          rfqId={rfqData.id}
           rfqType={rfqType}
           poId={poId}
           poType="Seller"

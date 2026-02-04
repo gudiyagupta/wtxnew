@@ -476,7 +476,7 @@ export default function Id(props: Props) {
               )}
 
               {/* sample product detail */}
-              {product?.sampleAvailability && (
+              {requestType === 'sample' && product?.sampleAvailability && (
                 <SampleProduct productData={product} />
               )}
 

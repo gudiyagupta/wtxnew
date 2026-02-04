@@ -28,17 +28,14 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
 
   return (
     <>
-      <div className="card shadow-sm p-4">
+      <div className="card shadow-sm p-4 rounded-4 border" style={{marginTop:"15px"}}>
         {/* Sample Price and Get Sample */}
-        <div className="d-flex justify-content-between align-items-center mb-3 bg-gray-100 py-3 px-2">
-          <div className="text-black">
-            <strong>
-              <i className="bi bi-box me-1"></i> Sample price:
-            </strong>{' '}
-            ${productData?.samplePricePerPiece}/{productData?.sampleUnit}
+        <div className="d-flex justify-content-between align-items-center mb-3 bg-light py-3 px-3 rounded-3 border">
+          <div className="text-black fw-semibold">
+            Sample price: ${productData?.samplePricePerPiece}/{productData?.sampleUnit}
           </div>
           <button
-            className="btn btn-outline-dark btn-sm bg-white text-black"
+            className="btn btn-outline-secondary btn-sm bg-white text-black px-4"
             onClick={handleGetSample}
           >
             Get sample
@@ -48,15 +45,16 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
         {showSampleDetail && (
           <div>
             {/* Order Sample title */}
-            <h5 className="mb-1">Order sample</h5>
-            <p className="mb-2 text-muted">
-              Maximum order quantity for samples:{' '}
-              {productData?.sampleQuantityMax}
-              {` `} {productData?.sampleUnit}
-            </p>
+            <div className="d-flex align-items-center gap-2 mb-3">
+              <div className="fw-semibold">Order sample</div>
+              <div className="text-muted small">
+                (Maximum order quantity for samples: {productData?.sampleQuantityMax}{' '}
+                {productData?.sampleUnit})
+              </div>
+            </div>
 
-            {/* Quantity Input */}
-            <div className="d-flex align-items-center mb-3">
+            {/* Quantity + Price Summary */}
+            <div className="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
               <Counter
                 count={sampleCount}
                 setCount={(value) => {
@@ -68,46 +66,58 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
                 }}
                 minQuantity={1}
                 disabled={sampleCount === productData?.sampleQuantityMax}
+                unitType={productData?.sampleUnit}
               />
+
+              <div className="d-flex align-items-center gap-4 text-muted small">
+                <div>
+                  <div>Item subtotal</div>
+                  <div className="text-black fw-semibold" key={itemTotal}>
+                    ${itemTotal.toFixed(2)}
+                  </div>
+                </div>
+                <div className="border-start" style={{ height: '32px' }} />
+                <div>
+                  <div>Shipping total</div>
+                  <div className="text-black fw-semibold">To be negotiated</div>
+                </div>
+                <div className="border-start" style={{ height: '32px' }} />
+                <div className="text-muted fw-semibold">=</div>
+                <div>
+                  <div>Subtotal</div>
+                  <div className="text-black fw-semibold" key={itemTotal}>
+                    ${itemTotal.toFixed(2)}
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Sample Description */}
-            <div className="mb-3">
-              <label htmlFor="sampleDesc" className="form-label">
-                <strong>Sample Description</strong>
+            <div className="mb-4">
+              <label htmlFor="sampleDesc" className="form-label text-muted">
+                Sample description
               </label>
-              <p className="border p-2 rounded">
+              <div
+                id="sampleDesc"
+                className="border rounded-3 p-3 bg-white"
+                style={{ minHeight: '96px' }}
+              >
                 {productData?.sampleDescription}
-              </p>
-            </div>
-
-            {/* Price Summary */}
-            <div className="mb-3">
-              <h6 className="mb-2">Price</h6>
-              <div className="d-flex justify-content-between">
-                <span>Item subtotal ({sampleCount} items)</span>
-                <span key={itemTotal}>${itemTotal.toFixed(2)}</span>
-              </div>
-              <div className="d-flex justify-content-between">
-                <span>Shipping total</span>
-                <span>To be negotiated</span>
-              </div>
-              <hr />
-              <div className="d-flex justify-content-between fw-bold">
-                <span>Subtotal</span>
-                <span key={itemTotal}>${itemTotal.toFixed(2)}</span>
               </div>
             </div>
 
             {/* CTA Button */}
-            <button
-              className="btn bg-orange text-black w-100 fw-bold"
-              onClick={() => {
-                window.location.href = `/product/${productData?.id}/request-for-quotation?isSampleProduct=true`;
-              }}
-            >
-              Order sample
-            </button>
+            <div className="d-flex justify-content-end">
+              <button
+                 className="ask-btn"
+                style={{ backgroundColor: '#183B5B' }}
+                onClick={() => {
+                  window.location.href = `/product/${productData?.id}/request-for-quotation?isSampleProduct=true`;
+                }}
+              >
+                Order sample
+              </button>
+            </div>
           </div>
         )}
       </div>

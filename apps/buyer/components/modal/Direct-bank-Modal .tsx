@@ -13,6 +13,7 @@ type PaymentModalProps = {
   onClose: () => void;
   onSubmit: any;
   country?: any;
+  startWithReceipt?: boolean;
 };
 
 const validationSchema = Yup.object({
@@ -24,8 +25,9 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   onClose,
   onSubmit,
   country,
+  startWithReceipt = false,
 }) => {
-  const [showReceipt, setShowReceipt] = useState(false);
+  const [showReceipt, setShowReceipt] = useState(startWithReceipt);
   const [receiptUrl, setReceiptUrl] = useState<string>('');
   const getUserCountry = () => {
     const profile = window.localStorage.getItem('profile') || '';
@@ -38,6 +40,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
     variables: {
       country: country ? country : coountry,
     },
+    skip: startWithReceipt,
   });
   const bankData = data?.adminBankDetails?.bankList;
   const handleFileUpload = async (file: File, setFieldValue: any) => {

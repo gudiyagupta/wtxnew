@@ -24,6 +24,19 @@ query GetCurrentOrderStatus($orderId: String) {
   }
 }
 `
+export const GET_CURRENT_TRANSX_ORDER_STATUS=gql`
+query GetCurrentTransXOrderStatus($orderId: String) {
+  getCurrentTransXOrderStatus(orderId: $orderId) {
+    data {
+      orderStatus
+      actualOrderStatus
+      timeline
+    }
+    success
+    message
+  }
+}
+`
 export const CONFIRM_PICKUP_DATE=gql`
 mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
   updatePickupDate(poId: $poId, pickupDate: $pickupDate) {

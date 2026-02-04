@@ -183,10 +183,12 @@ export default function RFQStatusTracker({
     ? 'Accepted' 
     : mappedStatus;
 
+  const hasTimeline = !!timeline && Object.keys(timeline).length > 0;
+
   // Calculate current step index based on timeline or status
   let currentStepIndex = -1;
   
-  if (timeline) {
+  if (hasTimeline) {
     // Determine active step from timeline
     if (timeline.DELIVERED === true) currentStepIndex = 7;
     else if (timeline.IN_TRANSIT === true) currentStepIndex = 6;
@@ -210,7 +212,7 @@ export default function RFQStatusTracker({
   
   // Use timeline data if available to determine completed steps
   const isStepCompleted = (index: number) => {
-    if (timeline) {
+    if (hasTimeline) {
       // Check completed steps based on timeline
       switch (index) {
         case 0: // Accepted
@@ -245,7 +247,7 @@ export default function RFQStatusTracker({
 
   // Calculate progress fill width based on timeline or status
   const calculateProgressWidth = () => {
-    if (timeline) {
+    if (hasTimeline) {
       // Find the highest completed step index
       let highestCompletedIndex = -1;
       

@@ -197,6 +197,7 @@ const ViewRaisedDetails = () => {
       const { data } = await createOpenRFQ({
         variables: {
           input: {
+            title: productName,
             productName: productName,
             quantity: Number(values.quantity),
             unit: values?.unit,

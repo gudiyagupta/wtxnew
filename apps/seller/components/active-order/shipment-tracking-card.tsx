@@ -3,7 +3,7 @@
 import { useState, useEffect, forwardRef } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
-import { GET_CURRENT_ORDER_STATUS, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,CONFIRM_PICKUP_DATE } from 'apps/seller/graphql/queries/new-rfq';
+import { GET_CURRENT_ORDER_STATUS_BY_ORDER_ID, GET_CURRENT_TRANSX_ORDER_STATUS, CONFIRM_PICKUP_DATE } from 'apps/seller/graphql/queries/new-rfq';
 import { OrderStatusStepper } from '@wtx/shared/ui';
 import { DynamicThirdPartyLogisticsAccordion } from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
@@ -179,23 +179,41 @@ export default function ShipmentTrackingCard({
     }
   }, [pickupDate]);
 
-  // API: Get Current Order Status by RFQ ID
-  const rfqId = transxPo?.rfqId;
-  const { data: orderStatusData, refetch:refetchOrderStatus } = useQuery(
+  const isTransxOrder =
+    orderDetailsData?.poType === 'Transx' ||
+    transxOrderDetails?.poType === 'Transx' ||
+    !!orderDetailsData?.transx ||
+    !!transxOrderDetails?.transx;
+  const { data: orderStatusData, refetch: refetchOrderStatusBase } = useQuery(
     GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
     {
       variables: {
         orderId: orderId || null,
-       
       },
+      skip: !orderId || isTransxOrder,
+      fetchPolicy: 'network-only',
+    }
+  );
+  const { data: transxOrderStatusData, refetch: refetchTransxOrderStatusBase } = useQuery(
+    GET_CURRENT_TRANSX_ORDER_STATUS,
+    {
+      variables: {
+        orderId: orderId || null,
+      },
+      skip: !orderId || !isTransxOrder,
       fetchPolicy: 'network-only',
     }
   );
 
   // Get status and timeline from API or use prop
-  const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
-  const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
+  const statusPayload = isTransxOrder
+    ? transxOrderStatusData?.getCurrentTransXOrderStatus?.data
+    : orderStatusData?.getCurrentOrderStatus?.data;
+  const apiStatus = statusPayload?.orderStatus;
+  const timeline = statusPayload?.timeline;
   const statusToUse = apiStatus || orderStatus;
+  const refetchOrderStatus = () =>
+    isTransxOrder ? refetchTransxOrderStatusBase?.() : refetchOrderStatusBase?.();
 
   const formatAddress = (address?: ShipmentTrackingCardProps['pickupAddress']) => {
     if (!address) return 'N/A';
