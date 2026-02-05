@@ -147,91 +147,101 @@ const ConfirmTrackerBulk = (props: any) => {
   };
 
   return (
-    <div>
-      <div
-        className={styles.backdrop}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
-      >
-        <div className={styles.dialog} role="document">
-          <div className={styles.modal}>
-            <button className={styles.closeButton} type="button" onClick={onClose} aria-label="Close">
-              <img src={CloseIcon?.src} alt="close" className={styles.closeIcon} />
-            </button>
+    <div
+      className={styles.backdrop}
+      id="exampleModalCenter"
+      role="dialog"
+      aria-labelledby="exampleModalCenterTitle"
+      aria-hidden="true"
+    >
+      <div className={styles.dialog} role="document">
+        <button className={styles.closeButton} type="button" onClick={onClose} aria-label="Close">
+          <img src={CloseIcon?.src} alt="close" className={styles.closeIcon} />
+        </button>
 
-            <h2 className={styles.title}>Confirm order</h2>
+        <h2 className={styles.title}>Confirm order</h2>
 
-            <div className={styles.body}>
-              {loading || sellerLoading || feeLoading ? (
-                <div className={styles.loader}>
-                  <div className="spinner-border text-primary" role="status"></div>
-                </div>
-              ) : (
-                <>
-                  <div className={styles.summaryCard}>
-                    <div className={styles.row}>
-                      <span className={styles.label}>Order ID</span>
-                      <span className={styles.value}>{orderId || 'N/A'}</span>
-                    </div>
-
-                    <div className={styles.row}>
-                      <span className={styles.label}>Number of Trackers</span>
-                      <span className={styles.value}>{quantity || 'N/A'}</span>
-                    </div>
-
-                    <div className={styles.row}>
-                      <span className={styles.label}>Amount ($)</span>
-                      <span className={styles.value}>
-                        {totalAmount ? `$ ${totalAmount.toFixed(2)}` : 'N/A'}
-                      </span>
-                    </div>
-
-                    <div className={`${styles.row} ${styles.addressRow}`}>
-                      <span className={styles.label}>Delivery Address</span>
-                      <div className={styles.value}>
-                        {allAddresses.length > 0 ? (
-                          <div className={styles.addressList}>
-                            {allAddresses.map((address: any, index: number) => (
-                              <label
-                                key={index}
-                                className={`${styles.addressOption} ${
-                                  selectedAddressIndex === index ? styles.addressOptionSelected : ''
-                                } ${allAddresses.length === 1 ? styles.addressOptionStatic : ''}`}
-                                onClick={
-                                  allAddresses.length === 1
-                                    ? undefined
-                                    : () => {
-                                        setSelectedAddress(address);
-                                        setSelectedAddressIndex(index);
-                                      }
-                                }
-                              >
-                                <span className={styles.addressText}>{formattedAddress(address)}</span>
-                              </label>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className={styles.mutedText}>No addresses available</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={styles.actions}>
-                    <button
-                      className={styles.confirmButton}
-                      onClick={handleConfirm}
-                      disabled={!orderId || !selectedAddress || !totalAmount}
-                    >
-                      Confirm and Pay
-                    </button>
-                  </div>
-                </>
-              )}
+        <div className={styles.body}>
+          {loading || sellerLoading || feeLoading ? (
+            <div className={styles.loader}>
+              <div className="spinner-border text-primary" role="status"></div>
             </div>
-          </div>
+          ) : (
+            <>
+              <div className={styles.summaryCard}>
+                <div className={styles.row}>
+                  <span className={styles.label}>Order ID</span>
+                  <span className={styles.value}>{orderId || 'N/A'}</span>
+                </div>
+
+                <div className={styles.row}>
+                  <span className={styles.label}>Number of Trackers</span>
+                  <span className={styles.value}>{quantity || 'N/A'}</span>
+                </div>
+
+                <div className={styles.row}>
+                  <span className={styles.label}>Amount ($)</span>
+                  <span className={styles.value}>
+                    {totalAmount ? `$ ${totalAmount.toFixed(2)}` : 'N/A'}
+                  </span>
+                </div>
+
+                <div className={`${styles.row} ${styles.addressRow}`}>
+                  <span className={styles.label}>Delivery Address</span>
+                  <div className={styles.value}>
+                    {allAddresses.length > 0 ? (
+                      <div className={styles.addressList}>
+                        {allAddresses.map((address: any, index: number) => (
+                          <label
+                            key={index}
+                            className={`${styles.addressOption} ${
+                              selectedAddressIndex === index ? styles.addressOptionSelected : ''
+                            } ${allAddresses.length === 1 ? styles.addressOptionStatic : ''}`}
+                            onClick={
+                              allAddresses.length === 1
+                                ? undefined
+                                : () => {
+                                    setSelectedAddress(address);
+                                    setSelectedAddressIndex(index);
+                                  }
+                            }
+                          >
+                            <span className={styles.radioWrap}>
+                              <input
+                                className={styles.addressRadio}
+                                type="radio"
+                                name="tracker-delivery-address"
+                                checked={selectedAddressIndex === index}
+                                disabled={allAddresses.length === 1}
+                                onChange={() => {
+                                  setSelectedAddress(address);
+                                  setSelectedAddressIndex(index);
+                                }}
+                              />
+                              <span className={styles.radioControl} aria-hidden="true" />
+                            </span>
+                            <span className={styles.addressText}>{formattedAddress(address)}</span>
+                          </label>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className={styles.mutedText}>No addresses available</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className={styles.actions}>
+          <button
+            className={styles.confirmButton}
+            onClick={handleConfirm}
+            disabled={!orderId || !selectedAddress || !totalAmount}
+          >
+            Confirm and Pay
+          </button>
         </div>
       </div>
     </div>
