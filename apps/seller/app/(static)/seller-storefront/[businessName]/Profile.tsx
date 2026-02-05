@@ -367,7 +367,7 @@ export default function StorefrontCustomizer() {
   const visitorOnboardingStatus =
     themeDataRes?.getStoreFrontTheme?.data &&
     ((themeDataRes.getStoreFrontTheme.data as any).onboardingStatus ??
-      ((themeDataRes.getStoreFrontTheme.data as any).user as any)?.onboardingStatus);
+      ((themeDataRes.getStoreFrontTheme.data as any).user as any)?.onboardedStatus);
   const showBusinessInfoSection = isOwner
     ? !!displayKycData
     : visitorOnboardingStatus !== false;
