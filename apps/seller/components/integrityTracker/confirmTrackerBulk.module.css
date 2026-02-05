@@ -10,8 +10,12 @@
 }
 
 .dialog {
-  width: 100%;
-  max-width: 720px;
+  width: 598px;
+  height: 391px;
+  background-color: white;
+  border-radius: 20px;
+  padding: 36px;
+  position: relative;
 }
 
 .modal {
@@ -52,10 +56,15 @@
   color: #2d2d2d;
 }
 
+
 .body {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  height: 186px;
+  overflow-y: auto;
+  border: 1px solid lightgray;
+  border-radius: 16px;
 }
 
 .loader {
@@ -72,7 +81,7 @@
   background: #ffffff;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 5px;
 }
 
 .row {
@@ -113,6 +122,11 @@
   border-radius: 12px;
   border: 1px solid transparent;
   transition: border-color 0.2s ease, background-color 0.2s ease;
+  gap: 10px;
+}
+.addressOption:hover {
+  border-color: #cfd4dc;
+  background: #f7f8fb;
 }
 
 .addressOptionSelected {
@@ -130,6 +144,49 @@
   line-height: 1.5;
 }
 
+.radioWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.addressRadio {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.addressRadio:disabled {
+  cursor: default;
+}
+
+.radioControl {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #c0c6cf;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 3px transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.addressRadio:checked + .radioControl {
+  border-color: #153b5c;
+  box-shadow: inset 0 0 0 3px #153b5c;
+}
+
+.addressRadio:disabled + .radioControl {
+  border-color: #d7dbe2;
+  box-shadow: inset 0 0 0 3px #d7dbe2;
+}
+
 .mutedText {
   color: #8c8c8c;
   font-size: 16px;
@@ -138,15 +195,19 @@
 .actions {
   display: flex;
   justify-content: center;
+  margin-top: 24px;
 }
 
 .confirmButton {
-  background: #153b5c;
+  background: #183b59;
+  z-index: 10;
   color: #ffffff;
   border: none;
   padding: 14px 32px;
   font-size: 18px;
   border-radius: 14px;
+  position: sticky;
+  bottom: -38px;
   min-width: 260px;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
