@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { StaticImageData } from 'next/image';
-import {  Plus, Trash2, Search, Check, ArrowLeft, FileText,  Eye, Pencil } from 'lucide-react';
+import {  Minus, Plus, Trash2, Search, Check, ArrowLeft, FileText,  Eye, Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import { useRouter } from 'next/navigation';
@@ -21,10 +21,14 @@ import Cookies from 'js-cookie';
 import "./customize.css"
 import { MdVerifiedUser } from 'react-icons/md';
 import Standard from "../../../../assets/layoutstandard.png"
+import StandardActive from "../../../../assets/auth/standardActive.png"
 import CertificationFocus from "../../../../assets/layoutCertificationFocus.png"
+import CertificationFocusNotActive from "../../../../assets/CerificateFocusNotActive.png"
 import HeroBanner from "../../../../assets/layoutHeroBanner.png"
-import ProductFirst from "../../../../assets/layoutProductFirst.png"
-import HeroBannerImage from "../../../../assets/HeroBanner.png";
+import HeroBannerActive from "../../../../assets/heroBannerActive.png"
+import ProductFirstActive from "../../../../assets/productFirstActive.png"
+import ProductFirstNotActive from "../../../../assets/productFirstNotActive.png"
+
 import PdfIcon from "../../../../assets/Frame.png";
 import DownloadVector from "../../../../assets/DownloadVector.png";
 import { BiGlobe} from 'react-icons/bi';
@@ -38,26 +42,30 @@ import { BiGlobe} from 'react-icons/bi';
 // ];
 
 // Layout options
-const LAYOUT_OPTIONS: { id: string; name: string; image: string | StaticImageData }[] = [
+const LAYOUT_OPTIONS: { id: string; name: string; image: string | StaticImageData; activeImage?: string | StaticImageData }[] = [
   {
     id: 'layout-1',
     name: 'Standard',
     image: Standard,
+    activeImage: StandardActive,
   },
   {
     id: 'layout-2',
     name: 'Certification Focus',
-    image: CertificationFocus,
+    image: CertificationFocusNotActive,
+    activeImage: CertificationFocus,
   },
   {
     id: 'layout-3',
     name: 'Hero Banner',
     image: HeroBanner,
+    activeImage: HeroBannerActive,
   },
   {
     id: 'layout-4',
     name: 'Product First',
-    image: ProductFirst,
+    image: ProductFirstNotActive,
+    activeImage: ProductFirstActive,
   },
 ];
 export interface Product {
@@ -179,6 +187,11 @@ export default function StorefrontCustomizer() {
   const [publishedFeaturedProducts, setPublishedFeaturedProducts] = useState<Product[]>([]);
   const [aboutError, setAboutError] = useState('');
   const [search, setSearch] = useState<string>('');
+  const [openSections, setOpenSections] = useState({
+    general: true,
+    layouts: true,
+    products: true,
+  });
   const router = useRouter();
   // Asset upload input refs
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -556,169 +569,221 @@ export default function StorefrontCustomizer() {
               <section className="section-block">
                 <div className="section-header-row">
                   <span>General</span>
-                  <Plus size={16} className="muted-icon" />
-                </div>
-                <div className="general-stack">
-                  <textarea
-                    className="about-textarea general-card"
-                    placeholder="Apart from counting words and characters, our online editor can help you to improve word choice and writing style, and, optionally, help you to detect..."
-                    value={aboutText}
-                    onChange={handleAboutTextChange}
-                    maxLength={aboutUsLimit}
-                  />
-                  <div className="character-count">
-                    {aboutText.length}/{aboutUsLimit}
-                  </div>
-                  {aboutError && (
-                    <p className="error-text" role="alert">
-                      {aboutError}
-                    </p>
-                  )}
                   <button
                     type="button"
-                    className="pill-button general-card"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={assets.length > 0}
+                    className="icon-circle muted"
+                    onClick={() =>
+                      setOpenSections((prev) => ({ ...prev, general: !prev.general }))
+                    }
+                    aria-expanded={openSections.general}
+                    aria-controls="section-general"
                   >
-                    <img src={uploadIcon.src} alt="Add media" className="upload-icon" />
-                    Add Media
+                    {openSections.general ? (
+                      <Minus size={10} className="muted-icon" />
+                    ) : (
+                      <Plus size={10} className="muted-icon" />
+                    )}
                   </button>
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    style={{ display: 'none' }}
-                    accept="image/*,video/mp4,video/mov,video/avi"
-                    onChange={e => handleFileChange(e)}
-                  />
-                  {assets.length > 0 && (
-                    <div className="file-pill general-card">
-                      <div className="file-label">
-                        <FileText size={18} />
-                        <div className="file-details">
-                          <p className="file-name">{assets[0].name || 'Uploaded media'}</p>
-                          <span className="file-subtext">{assets[0].type === 'video' ? 'Video file' : 'Image file'}</span>
-                        </div>
-                      </div>
-                      <button type="button" className="icon-circle muted" onClick={handleRemoveAsset} aria-label="Remove media">
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  )}
-                  {assets.length > 0 && (
-                    <div className="media-preview general-card">
-                      {assets[0].type === 'image' ? (
-                        <img src={assets[0].url} alt="Uploaded media" className="media-thumb" />
-                      ) : (
-                        <video src={assets[0].url} controls className="media-thumb" />
-                      )}
-                    </div>
-                  )}
                 </div>
+                {openSections.general && (
+                  <div className="general-stack" id="section-general">
+                    <textarea
+                      className="about-textarea general-card"
+                      placeholder="Apart from counting words and characters, our online editor can help you to improve word choice and writing style, and, optionally, help you to detect..."
+                      value={aboutText}
+                      onChange={handleAboutTextChange}
+                      maxLength={aboutUsLimit}
+                    />
+                    <div className="character-count">
+                      {aboutText.length}/{aboutUsLimit}
+                    </div>
+                    {aboutError && (
+                      <p className="error-text" role="alert">
+                        {aboutError}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className="pill-button general-card"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={assets.length > 0}
+                    >
+                      <img src={uploadIcon.src} alt="Add media" className="upload-icon" />
+                      Add Media
+                    </button>
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      style={{ display: 'none' }}
+                      accept="image/*,video/mp4,video/mov,video/avi"
+                      onChange={e => handleFileChange(e)}
+                    />
+                    {assets.length > 0 && (
+                      <div className="file-pill general-card">
+                        <div className="file-label">
+                          <FileText size={18} />
+                          <div className="file-details">
+                            <p className="file-name">{assets[0].name || 'Uploaded media'}</p>
+                            <span className="file-subtext">{assets[0].type === 'video' ? 'Video file' : 'Image file'}</span>
+                          </div>
+                        </div>
+                        <button type="button" className="icon-circle muted" onClick={handleRemoveAsset} aria-label="Remove media">
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    )}
+                    {assets.length > 0 && (
+                      <div className="media-preview general-card">
+                        {assets[0].type === 'image' ? (
+                          <img src={assets[0].url} alt="Uploaded media" className="media-thumb" />
+                        ) : (
+                          <video src={assets[0].url} controls className="media-thumb" />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
               </section>
 
               <section className="section-block">
                 <div className="section-header-row">
                   <span>Layouts</span>
-                  <Plus size={16} className="muted-icon" />
+                  <button
+                    type="button"
+                    className="icon-circle muted"
+                    onClick={() =>
+                      setOpenSections((prev) => ({ ...prev, layouts: !prev.layouts }))
+                    }
+                    aria-expanded={openSections.layouts}
+                    aria-controls="section-layouts"
+                  >
+                    {openSections.layouts ? (
+                      <Minus size={10} className="muted-icon" />
+                    ) : (
+                      <Plus size={10} className="muted-icon" />
+                    )}
+                  </button>
                 </div>
-                <div className="layout-grid">
+                {openSections.layouts && (
+                  <div className="layout-grid" id="section-layouts">
                   {LAYOUT_OPTIONS.map((layoutOption) => {
-                    const previewSrc = typeof layoutOption.image === 'string' ? layoutOption.image : layoutOption.image.src;
+                    const isActive = layout === layoutOption.id;
+                    const imageToUse = isActive && layoutOption.activeImage ? layoutOption.activeImage : layoutOption.image;
+                    const previewSrc = typeof imageToUse === 'string' ? imageToUse : imageToUse.src;
 
-                    return (
-                      <button
-                        key={layoutOption.id}
-                        onClick={() => {setLayout(layoutOption.id as any)
-                        }}
-                        className={`layout-card`}
-                        type="button"
-                      >
-                          <img src={previewSrc} alt={`${layoutOption.name} layout`} />
-                        <span className="layout-name">{layoutOption.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                      return (
+                        <button
+                          key={layoutOption.id}
+                          onClick={() => {setLayout(layoutOption.id as any)
+                          }}
+                        className="layout-card"
+                          type="button"
+                        >
+                            <img src={previewSrc} alt={`${layoutOption.name} layout`} />
+                          <span className="layout-name">{layoutOption.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </section>
 
               <section className="section-block sidebar-products-container">
                 <div className="section-header-row">
                   <span>Products</span>
-                  <Plus size={16} className="muted-icon" />
-                </div>
-                <div className="product-tabs">
                   <button
                     type="button"
-                    className={`tab-chip ${activeProductTab === 'all' ? 'active' : ''}`}
-                    onClick={() => setActiveProductTab('all')}
+                    className="icon-circle muted"
+                    onClick={() =>
+                      setOpenSections((prev) => ({ ...prev, products: !prev.products }))
+                    }
+                    aria-expanded={openSections.products}
+                    aria-controls="section-products"
                   >
-                    All Products
-                  </button>
-                  <button
-                    type="button"
-                    className={`tab-chip ${activeProductTab === 'featured' ? 'active' : ''}`}
-                    onClick={() => setActiveProductTab('featured')}
-                  >
-                    Featured Products
+                    {openSections.products ? (
+                      <Minus size={10} className="muted-icon" />
+                    ) : (
+                      <Plus size={10} className="muted-icon" />
+                    )}
                   </button>
                 </div>
-                <div className="search-row">
-                  <Search size={16} className="muted-icon" />
-                  <input
-                    type="search"
-                    id="product"
-                    placeholder="Search products..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </div>
-                {productsLoading && <p className="muted-label">Loading products...</p>}
-                {productsError && <p className="muted-label">Error loading products</p>}
+                {openSections.products && (
+                  <div id="section-products">
+                    <div className="product-tabs">
+                      <button
+                        type="button"
+                        className={`tab-chip ${activeProductTab === 'all' ? 'active' : ''}`}
+                        onClick={() => setActiveProductTab('all')}
+                      >
+                        All Products
+                      </button>
+                      <button
+                        type="button"
+                        className={`tab-chip ${activeProductTab === 'featured' ? 'active' : ''}`}
+                        onClick={() => setActiveProductTab('featured')}
+                      >
+                        Featured Products
+                      </button>
+                    </div>
+                    <div className="search-row">
+                      <Search size={16} className="muted-icon" />
+                      <input
+                        type="search"
+                        id="product"
+                        placeholder="Search products..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                      />
+                    </div>
+                    {productsLoading && <p className="muted-label">Loading products...</p>}
+                    {productsError && <p className="muted-label">Error loading products</p>}
 
-                {!productsLoading && productsData && (
-                  <div className="product-list">
-                    {(() => {
-                      const list: Product[] = (productsData?.getProductListStoreFront?.data ?? []) as Product[];
+                    {!productsLoading && productsData && (
+                      <div className="product-list">
+                        {(() => {
+                          const list: Product[] = (productsData?.getProductListStoreFront?.data ?? []) as Product[];
 
-                      const visibleProducts =
-                        activeProductTab === 'all'
-                          ? list.filter((p) => !p.isFeatureProductInStoreFront)
-                          : list.filter((p) => p.isFeatureProductInStoreFront);
+                          const visibleProducts =
+                            activeProductTab === 'all'
+                              ? list.filter((p) => !p.isFeatureProductInStoreFront)
+                              : list.filter((p) => p.isFeatureProductInStoreFront);
 
-                      if (visibleProducts.length === 0) {
-                        return <p className="muted-label">No products found.</p>;
-                      }
+                          if (visibleProducts.length === 0) {
+                            return <p className="muted-label">No products found.</p>;
+                          }
 
-                      return visibleProducts.map((product) => {
-                        const isSelected = selectedProducts.includes(product.id);
-                        return (
-                          <div
-                            key={product.id}
-                            className={`product-row ${isSelected ? 'selected' : ''}`}
-                          >
-                            <img
-                              src={product.image ?? ''}
-                              alt={product.name ?? 'Product'}
-                              className="product-thumb"
-                            />
+                          return visibleProducts.map((product) => {
+                            const isSelected = selectedProducts.includes(product.id);
+                            return (
+                              <div
+                                key={product.id}
+                                className={`product-row ${isSelected ? 'selected' : ''}`}
+                              >
+                                <img
+                                  src={product.image ?? ''}
+                                  alt={product.name ?? 'Product'}
+                                  className="product-thumb"
+                                />
 
-                            <div className="product-copy">
-                              <div className="product-name">{product.name ?? product.productName}</div>
-                              <div className="product-price">${product.unitPrice}</div>
-                            </div>
-                            <button
-                              type="button"
-                              className={`product-select ${isSelected ? 'active' : ''}`}
-                              onClick={() => onProductCheckChange(product.id, !isSelected)}
-                              aria-pressed={isSelected}
-                              aria-label={isSelected ? 'Remove from selection' : 'Select product'}
-                            >
-                              {isSelected ? <Check size={16} strokeWidth={3} /> : null}
-                            </button>
-                          </div>
-                        );
-                      });
-                    })()}
+                                <div className="product-copy">
+                                  <div className="product-name">{product.name ?? product.productName}</div>
+                                  <div className="product-price">${product.unitPrice}</div>
+                                </div>
+                                <button
+                                  type="button"
+                                  className={`product-select ${isSelected ? 'active' : ''}`}
+                                  onClick={() => onProductCheckChange(product.id, !isSelected)}
+                                  aria-pressed={isSelected}
+                                  aria-label={isSelected ? 'Remove from selection' : 'Select product'}
+                                >
+                                  {isSelected ? <Check size={16} strokeWidth={3} /> : null}
+                                </button>
+                              </div>
+                            );
+                          });
+                        })()}
+                      </div>
+                    )}
                   </div>
                 )}
                 {/* {activeProductTab === 'featured' && unselectedFeaturedProductIds.length > 0 && (
@@ -766,15 +831,6 @@ export default function StorefrontCustomizer() {
             <div className={`gridWrap ${layout}`}>
               
                 <>
-                  {layout === 'layout-3' && (
-                    <section className="hero-banner">
-                      <img
-                        src={HeroBannerImage.src}
-                        alt="Hero banner"
-                        className="hero-banner-image"
-                      />
-                    </section>
-                  )}
                   <section style={{ width:"100%", height:"auto", overflow:"hidden"}} className="bInfo business-card">
                     {/* Header */}
                     <div className="business-card-header">
