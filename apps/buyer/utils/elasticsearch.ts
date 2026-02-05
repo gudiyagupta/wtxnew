@@ -290,9 +290,11 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   }
 
   // Build the main query
+  // track_total_hits: true so total count is accurate beyond ES default cap of 10,000
   const query: any = {
     from: filters.from || 0,
     size: filters.size || 10,
+    track_total_hits: true,
     sort: [
       {
         createdAt: { order: "desc" }
