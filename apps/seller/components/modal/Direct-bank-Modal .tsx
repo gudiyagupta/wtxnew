@@ -18,6 +18,7 @@ type PaymentModalProps = {
   SellerDetail: any;
   onClose: () => void;
   onSubmit: any;
+  onPayx?: () => void;
   trackerCount?: number;
   trackerCost?: number;
   platformFeePercent?: number;
@@ -56,6 +57,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   SellerDetail,
   onClose,
   onSubmit,
+  onPayx,
   trackerCount,
   trackerCost,
   platformFeePercent,
@@ -205,7 +207,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                   </div>
 
                   <div className={styles.actions}>
-                    <button className={styles.primaryButton} type="button">
+                    <button className={styles.primaryButton} type="button" onClick={onPayx}>
                       {typeof totalAmount === 'number' ? `Pay ${formatAmount(totalAmount)}` : 'Pay'}
                     </button>
                   </div>
