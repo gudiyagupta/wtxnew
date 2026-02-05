@@ -13,10 +13,10 @@ import CenteredLoader from '../../../components/spinner/CenteredLoader';
 import styles from './tracker-manager.module.css';
 import Link from 'next/link';
 import ConfirmTrackerBulk from '../../../components/integrityTracker/confirmTrackerBulk';
-import PaymentOptionModal from '../../../components/modal/PaymentOptionModal';
 import DirectBankModal from '../../../components/modal/Direct-bank-Modal ';
 import { CREATE_DIRECT_PAYMENT } from '../../../graphql/mutation/direct-bank';
 import { MARK_TRACKER_ORDER_AS_DELIVERED } from '../../../graphql/mutation/rfq';
+import { GET_PLATFORM_FEE } from '../../../graphql/queries/payment';
 
 interface Tracker {
   _id?: string;
@@ -50,7 +50,6 @@ const TrackerManagerPage = () => {
   
   // Modal states
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showDirectBankModal, setShowDirectBankModal] = useState(false);
   const [orderData, setOrderData] = useState<any>(null);
   const [sendAmount, setSendAmount] = useState<string>('');
@@ -111,6 +110,9 @@ const TrackerManagerPage = () => {
       skip: !sellerId,
     }
   );
+
+  // Platform fee (for PayX breakdown)
+  const { data: feeData } = useQuery(GET_PLATFORM_FEE);
 
   // Map API data to Tracker interface
   const trackers: Tracker[] = useMemo(() => {
@@ -179,21 +181,16 @@ const TrackerManagerPage = () => {
       setActiveOrderId(data.orderId);
     }
     setShowConfirmModal(false);
-    setShowPaymentModal(true);
+    setShowDirectBankModal(true);
   };
 
   const handlePayxSuccess = () => {
     // Handle PayX payment success
     // This will be implemented based on your PayX integration
     toast.success('PayX payment initiated');
-    setShowPaymentModal(false);
+    setShowDirectBankModal(false);
     // Refetch trackers after payment
     refetch();
-  };
-
-  const handleDirectBankSuccess = () => {
-    setShowPaymentModal(false);
-    setShowDirectBankModal(true);
   };
 
   const makeDirectTransferApiCall = async ({
@@ -227,7 +224,7 @@ const TrackerManagerPage = () => {
 
       if (data?.createPayment?.success) {
         toast.success(data?.createPayment?.message);
-        setShowPaymentModal(false);
+        setShowDirectBankModal(false);
         setOrderData(null);
         // Refetch trackers after payment
         refetch();
@@ -243,6 +240,24 @@ const TrackerManagerPage = () => {
       toast.dismiss(toastId);
     }
   };
+
+  const platformFeeItem = feeData?.getPlatFormFee?.data?.find(
+    (fee: any) => fee.feeType === 'Platform Fee'
+  );
+
+  const platformFeePercent = platformFeeItem?.feeValue
+    ? parseFloat(platformFeeItem.feeValue)
+    : undefined;
+
+  const trackerBaseAmount = orderData?.totalAmount ?? 0;
+  const platformFeeAmountValue =
+    typeof platformFeePercent === 'number'
+      ? (trackerBaseAmount * platformFeePercent) / 100
+      : undefined;
+  const payxTotalAmount =
+    typeof platformFeeAmountValue === 'number'
+      ? trackerBaseAmount + platformFeeAmountValue
+      : trackerBaseAmount;
 
   // Get all tracker orders from API (excluding delivered orders)
   useEffect(() => {
@@ -547,28 +562,6 @@ const TrackerManagerPage = () => {
         />
       )}
 
-      {/* Payment Option Modal */}
-      {showPaymentModal && orderData && (
-        <PaymentOptionModal
-          setsendamount={setSendAmount}
-          setplatformamount={setPlatformAmount}
-          ordertype="tracker"
-          orderAmount={orderData.totalAmount.toFixed(2)}
-          TrackerNumber={orderData.quantity}
-          integrityTracker={true}
-          onClose={() => {
-            setShowPaymentModal(false);
-            setOrderData(null);
-          }}
-          successHandler={() => {
-            setShowPaymentModal(false);
-            // Handle bank list modal if needed
-          }}
-          PayxSuccessHandler={handlePayxSuccess}
-          DirectBankSuccessHandler={handleDirectBankSuccess}
-        />
-      )}
-
       {/* Direct Bank Modal */}
       {showDirectBankModal && orderData && (
         <DirectBankModal
@@ -578,6 +571,12 @@ const TrackerManagerPage = () => {
             setOrderData(null);
           }}
           onSubmit={makeDirectTransferApiCall}
+          onPayx={handlePayxSuccess}
+          trackerCount={orderData.quantity}
+          trackerCost={trackerBaseAmount}
+          platformFeePercent={platformFeePercent}
+          platformFeeAmount={platformFeeAmountValue}
+          totalAmount={payxTotalAmount}
         />
       )}
     </section>
