@@ -15,7 +15,9 @@
   gap: 10px;
   grid-template-columns: repeat(4, 1fr);
   grid-auto-rows: auto;
-  padding:30px
+  padding: 30px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .sidebar-products-container{
   max-height: 800px;
@@ -82,6 +84,85 @@
 .aboutUs { grid-area: aboutUs; }
 .farmDetails { grid-area: farmDetails; }
 .hero-banner { grid-area: heroBanner; }
+
+/* Storefront page: prevent horizontal overflow on mobile */
+.storefront-page {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* Storefront: single-column stack on mobile to prevent horizontal scroll */
+@media (max-width: 768px) {
+  .storefront-page {
+    padding: 0;
+  }
+
+  .gridWrap {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 16px;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  .gridWrap > * {
+    min-width: 0;
+  }
+
+  .layout-1,
+  .layout-1.no-docs {
+    grid-template-areas:
+      "bInfo"
+      "bDoc"
+      "aboutUs"
+      "products"
+      "farmDetails";
+  }
+
+  .layout-2 {
+    grid-template-areas:
+      "bInfo"
+      "bDoc"
+      "products"
+      "farmDetails"
+      "aboutUs";
+  }
+
+  .layout-3 {
+    grid-template-areas:
+      "heroBanner"
+      "bInfo"
+      "products"
+      "farmDetails"
+      "bDoc"
+      "aboutUs";
+  }
+
+  .layout-4,
+  .layout-4.no-docs {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "bInfo"
+      "bDoc"
+      "farmDetails"
+      "products";
+  }
+
+  .layout-4 .bDocStack,
+  .layout-4.no-docs .bDocStack {
+    grid-area: bDoc;
+  }
+
+  .product-grid-preview {
+    grid-template-columns: 1fr;
+  }
+
+  .product-grid-hero {
+    grid-template-columns: 1fr;
+  }
+}
 
 .hero-banner {
   width: 100%;
