@@ -239,7 +239,7 @@ export const GET_STOREFRONT_THEME_BY_SELLER_ID = gql`
 // public api -- 
 
 export const GET_STORE_FRONT_THEME = gql`
-  query GetStoreFrontTheme($input: GetStoreFrontThemeInput!) {
+query GetStoreFrontTheme($input: GetStoreFrontThemeInput!) {
   getStoreFrontTheme(input: $input) {
     success
     message
@@ -258,6 +258,7 @@ export const GET_STORE_FRONT_THEME = gql`
           type
         }
       }
+      farms
     }
   }
 }

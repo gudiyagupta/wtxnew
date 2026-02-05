@@ -87,9 +87,8 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor 
     };
   });
 
-  // Build storefront URL
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
-  const registeredBusinessName = seller.step1Data?.registeredBusinessName;
+  const registeredBusinessName = seller.step1Data?.registeredBusinessName ?? seller.businessName;
   const storefrontUrl = registeredBusinessName
     ? `${baseUrl}/seller-storefront/${slugify(registeredBusinessName)}?userType=SELLER`
     : '';
