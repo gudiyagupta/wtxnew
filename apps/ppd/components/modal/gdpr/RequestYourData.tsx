@@ -126,7 +126,7 @@ const RequestData: React.FC = () => {
                   className="btn_dark_blue"
                   onClick={() => handleCreateRequestAction(item.key)}
                 >
-                  
+
                   {loadingKey === item.key ? (
                     <>
                       <span
@@ -145,6 +145,43 @@ const RequestData: React.FC = () => {
           </Card.Body>
         </Card>
       ))}
+
+      <div
+        className="my-8 p-3 rounded"
+        style={{
+          backgroundColor: '#f5f5f5',
+          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+        }}
+      >
+        <div
+          style={{
+            width: '24px',
+            height: '24px',
+            borderRadius: '50%',
+            border: '2px solid #1e3a8a',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <span
+            style={{
+              color: '#1e3a8a',
+              fontSize: '14px',
+              fontWeight: 'bold',
+            }}
+          >
+            i
+          </span>
+        </div>
+        <p className="mb-0" style={{ color: '#4a5568', fontSize: '14px' }}>
+          Data will be sent to your registered email address within 30 days of your request.
+        </p>
+      </div>
 
       <DataRequestModal
         show={showModal}

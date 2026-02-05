@@ -515,61 +515,113 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           }
         />
 
-        {/* Shipment Tracking Cards - Render all transxOrderDetails */}
+        {/* Shipment Tracking - Single UI for main order: one status stepper, consolidated transport sections */}
         {transxOrderDetails.length > 0 ? (
-          transxOrderDetails.map((transxDetail: any, index: number) => {
-            // Get PO ID for this specific transx order
-            const detailPoId =
-              transxDetail?.id ||
-              transxDetail?.transxPo?.ppdPOId ||
-              transxDetail?.transxPo?.bstPOId ||
-              poId;
-
-            // Parse package details for this specific transx order
-            const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
-
-            // Extract product image from extraImage array or image field
-            const productImageUrl = orderData.item?.extraImage?.[0]?.url || orderData.item?.image || null;
-
-            return (
+          transxOrderDetails.length > 1 ? (
+            /* Multiple orders: consolidated UI - one header + status stepper, then per-transport content sections */
+            <div className={styles.consolidatedShipmentCard}>
               <ShipmentTrackingCard
-                key={transxDetail?.id || index}
-                poId={detailPoId || orderData.id}
+                poId={poId || orderData.id}
                 orderDetailsData={orderData}
                 nftHolder={orderData.nftDetails?.nftHolder}
-                transxOrderDetails={transxDetail}
-                orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                transxOrderDetails={transxOrderDetails[0]}
+                orderStatus={orderData.orderStatus}
                 orderId={orderData.id}
                 rfqType={rfqType}
-                isAllItemsAdded={transxDetail?.isAllItemsAdded}
-                title={transxDetail?.title || orderData.title}
-                transx={transxDetail?.transx || orderData.transx}
-                pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
-                driverData={orderData.driverData}
-                vehicleData={orderData.vehicleData}
-                packageDetails={detailPackageData}
-                refetchOrder={refetchOrderDetails}
-                trackerList={orderData.trackerList}
-                pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
-                deliveryDate={transxDetail.expectedDeliveryDate}
-                productImage={productImageUrl}
-
-                onPostSecondaryMarket={() => {
-                  window.location.href = '/app/secondary-market';
-                }}
-                onStatusUpdate={() => {
-                  // Refetch order details if needed
-                }}
-                onShippingLabel={handleShippingLabel}
-                onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
-                onGenerateQR={showActionButtons ? () => handleGenerateQR(transxOrderDetail) : undefined}
-                onComm={() => {
-                  // Handle communication
-                }}
-                transxPo={transxDetail?.transxPo}
+                renderMode="headerAndStepperOnly"
               />
-            );
-          })
+              {transxOrderDetails.map((transxDetail: any, index: number) => {
+                const detailPoId =
+                  transxDetail?.id ||
+                  transxDetail?.transxPo?.ppdPOId ||
+                  transxDetail?.transxPo?.bstPOId ||
+                  poId;
+                const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
+                const productImageUrl = orderData.item?.extraImage?.[0]?.url || orderData.item?.image || null;
+
+                return (
+                  <ShipmentTrackingCard
+                    key={transxDetail?.id || index}
+                    poId={detailPoId || orderData.id}
+                    orderDetailsData={orderData}
+                    nftHolder={orderData.nftDetails?.nftHolder}
+                    transxOrderDetails={transxDetail}
+                    orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                    orderId={orderData.id}
+                    rfqType={rfqType}
+                    isAllItemsAdded={transxDetail?.isAllItemsAdded}
+                    title={transxDetail?.title || orderData.title}
+                    transx={transxDetail?.transx || orderData.transx}
+                    pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
+                    driverData={orderData.driverData}
+                    vehicleData={orderData.vehicleData}
+                    packageDetails={detailPackageData}
+                    refetchOrder={refetchOrderDetails}
+                    trackerList={orderData.trackerList}
+                    pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
+                    deliveryDate={transxDetail.expectedDeliveryDate}
+                    productImage={productImageUrl}
+                    renderMode="contentOnly"
+                    onPostSecondaryMarket={() => {
+                      window.location.href = '/app/secondary-market';
+                    }}
+                    onStatusUpdate={() => {}}
+                    onShippingLabel={handleShippingLabel}
+                    onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
+                    onGenerateQR={showActionButtons ? () => handleGenerateQR(transxDetail) : undefined}
+                    onComm={() => {}}
+                    transxPo={transxDetail?.transxPo}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            /* Single transx order: render full card as before */
+            (() => {
+              const transxDetail = transxOrderDetails[0];
+              const detailPoId =
+                transxDetail?.id ||
+                transxDetail?.transxPo?.ppdPOId ||
+                transxDetail?.transxPo?.bstPOId ||
+                poId;
+              const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
+              const productImageUrl = orderData.item?.extraImage?.[0]?.url || orderData.item?.image || null;
+
+              return (
+                <ShipmentTrackingCard
+                  key={transxDetail?.id}
+                  poId={detailPoId || orderData.id}
+                  orderDetailsData={orderData}
+                  nftHolder={orderData.nftDetails?.nftHolder}
+                  transxOrderDetails={transxDetail}
+                  orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                  orderId={orderData.id}
+                  rfqType={rfqType}
+                  isAllItemsAdded={transxDetail?.isAllItemsAdded}
+                  title={transxDetail?.title || orderData.title}
+                  transx={transxDetail?.transx || orderData.transx}
+                  pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
+                  driverData={orderData.driverData}
+                  vehicleData={orderData.vehicleData}
+                  packageDetails={detailPackageData}
+                  refetchOrder={refetchOrderDetails}
+                  trackerList={orderData.trackerList}
+                  pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
+                  deliveryDate={transxDetail.expectedDeliveryDate}
+                  productImage={productImageUrl}
+                  onPostSecondaryMarket={() => {
+                    window.location.href = '/app/secondary-market';
+                  }}
+                  onStatusUpdate={() => {}}
+                  onShippingLabel={handleShippingLabel}
+                  onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
+                  onGenerateQR={showActionButtons ? () => handleGenerateQR(transxDetail) : undefined}
+                  onComm={() => {}}
+                  transxPo={transxDetail?.transxPo}
+                />
+              );
+            })()
+          )
         ) : (
           // Fallback: Show main order data if no transxOrderDetails
           <ShipmentTrackingCard

@@ -247,10 +247,18 @@ export default function StorefrontCustomizer() {
 
   const kycData = React.useMemo(() => {
   if (!onboarding?.success) return null;
+  const step1 = onboarding.step1Data;
+  const addr = step1?.addresses?.[0];
+  const addressParts = addr
+    ? [addr.addressLine1, addr.city, addr.provinceState, addr.country].filter(Boolean)
+    : [];
+  const businessAddress = addressParts.length ? addressParts.join(', ') : '';
   return {
     businessInfo: {
       ...onboarding.step2Data,
-      usdaNumber: onboarding.step1Data?.usdaNumber || '', // Add usdaNumber from step-1
+      registeredBusinessName: step1?.registeredBusinessName || '',
+      usdaNumber: step1?.usdaNumber || '',
+      businessAddress: businessAddress || (onboarding.step2Data as any)?.businessAddress || '',
     },
     certificatesAndAwards: onboarding.step3Data,
   };
@@ -352,6 +360,15 @@ export default function StorefrontCustomizer() {
     'No storefront found for this business name';
   const showNoStorefrontForVisitor =
     !isOwner && businessName && visitorQueriesDone && (productsNoStorefront || themeNoStorefront);
+
+  // For visitor: hide Business Information when onboardingStatus is false from API
+  const visitorOnboardingStatus =
+    themeDataRes?.getStoreFrontTheme?.data &&
+    ((themeDataRes.getStoreFrontTheme.data as any).onboardingStatus ??
+      ((themeDataRes.getStoreFrontTheme.data as any).user as any)?.onboardingStatus);
+  const showBusinessInfoSection = isOwner
+    ? !!displayKycData
+    : visitorOnboardingStatus !== false;
 
   useEffect(() => {
     if (themeData?.getStoreFrontThemeBySellerId?.success) {
@@ -534,6 +551,7 @@ export default function StorefrontCustomizer() {
                 />
               </section>
             )}
+            {showBusinessInfoSection && (
             <section style={{ width:"100%", height:"auto", overflow:"hidden"}} className="bInfo business-card">
               {/* Header */}
               <div className="business-card-header">
@@ -571,7 +589,7 @@ export default function StorefrontCustomizer() {
                 <div className="business-field">
                   <span className="business-label">Registered Business Name</span>
                   <span className="business-value">
-                    {displayKycData?.businessInfo?.registeredBusinessName || "NA"}
+                    {displayKycData?.businessInfo?.registeredBusinessName || displaySellerData?.businessName || "NA"}
                   </span>
                 </div>
 
@@ -632,6 +650,7 @@ export default function StorefrontCustomizer() {
                 </div>
               </div>
             </section>
+            )}
 
             {displayLayout === 'layout-4' ? (
               <div className="bDocStack">
