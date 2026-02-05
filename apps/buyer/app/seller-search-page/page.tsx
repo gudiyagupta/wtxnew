@@ -207,6 +207,14 @@ const SellerSearchPage = () => {
   }, [data]);
 
   const totalItems = data?.sellersByProduct?.totalSellerCount || 0;
+  const resultsMessage = typeof data?.sellersByProduct?.message === 'string' ? data.sellersByProduct.message : undefined;
+  const resultsCountText = resultsMessage
+    ? (resultsMessage.includes('{count}') || resultsMessage.includes('{total}')
+        ? resultsMessage.replace(/\{(?:count|total)\}/i, String(totalItems))
+        : resultsMessage.includes('%d')
+          ? resultsMessage.replace('%d', String(totalItems))
+          : `${resultsMessage}`)
+    : `${totalItems} Growers & Suppliers found`;
   // Update search query from URL params and clear category filters when search query changes
   useEffect(() => {
     const urlQuery = searchParams.get('q') || '';
@@ -402,7 +410,7 @@ const SellerSearchPage = () => {
 
           <div className={styles.resultsHeader}>
             <h2 className={styles.resultsCount}>
-              {totalItems} Growers & Suppliers found
+              {resultsCountText}
             </h2>
           </div>
 

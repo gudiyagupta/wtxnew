@@ -363,14 +363,31 @@ export default function StorefrontCustomizer() {
   const showNoStorefrontForVisitor =
     !isOwner && businessName && visitorQueriesDone && (productsNoStorefront || themeNoStorefront);
 
-  // For visitor: hide Business Information when onboardingStatus is false from API
-  const visitorOnboardingStatus =
-    themeDataRes?.getStoreFrontTheme?.data &&
-    ((themeDataRes.getStoreFrontTheme.data as any).onboardingStatus ??
-      ((themeDataRes.getStoreFrontTheme.data as any).user as any)?.onboardedStatus);
-  const showBusinessInfoSection = isOwner
+  // Business info visibility
+  const visitorUser = (themeDataRes?.getStoreFrontTheme?.data as any)?.user as any | undefined;
+  const visitorOnboardedStatus = visitorUser?.onboardedStatus;
+
+  // For visitors with legacy registration info shape, build an address string from registrationInformation
+  const visitorRegistrationInfo = visitorUser?.registrationInformation as any | undefined;
+  const visitorRegistrationAddress = visitorRegistrationInfo
+    ? [
+        visitorRegistrationInfo.addressLine1,
+        visitorRegistrationInfo.city,
+        visitorRegistrationInfo.state,
+        visitorRegistrationInfo.country,
+        visitorRegistrationInfo.zipCode || visitorRegistrationInfo.zipcode,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : '';
+
+  // Show the business info card whenever we have basic seller display data
+  const showBusinessInfoSection = !!displaySellerData;
+
+  // Show detailed business fields (title + grid) only when onboarding is complete
+  const showBusinessDetails = isOwner
     ? !!displayKycData
-    : visitorOnboardingStatus !== false;
+    : visitorOnboardedStatus !== false;
 
   // Farm details: owner uses GET_SELLER_FARM_DETAIL; visitor uses farms from getStoreFrontTheme.data
   const visitorFarms = themeDataRes?.getStoreFrontTheme?.data?.farms ?? [];
@@ -549,10 +566,11 @@ export default function StorefrontCustomizer() {
           </div>
         </div>
       )}{displayStorefrontEnabled ? (
-      <div className={`gridWrap ${displayLayout}`} style={{paddingTop:"0px"}}>
+      <div className="storefront-page">
+      <div className={`gridWrap ${displayLayout} ${hasDocumentTiles ? '' : 'no-docs'}`} style={{paddingTop:"0px"}}>
         
           <>
-            {displayLayout === 'layout-3' && (
+            {/* {displayLayout === 'layout-3' && (
               <section className="hero-banner">
                 <img
                   src={HeroBannerImage.src}
@@ -560,106 +578,118 @@ export default function StorefrontCustomizer() {
                   className="hero-banner-image"
                 />
               </section>
-            )}
+            )} */}
             {showBusinessInfoSection && (
-            <section style={{ width:"100%", height:"auto", overflow:"hidden"}} className="bInfo business-card">
-              {/* Header */}
-              <div className="business-card-header">
-                <h3>Business Information</h3>
-              </div>
-
-              {/* Top section */}
-              <div className="business-top">
-                <div className="business-top-row">
-                  {/* Avatar */}
-                  <div className="business-avatar">
-                    {displaySellerData?.avatar ? (
-                      <img src={displaySellerData?.avatar} alt={displaySellerData?.businessName?.charAt(0)}/>
-                    ):(displayKycData?.businessInfo?.registeredBusinessName  || displaySellerData?.businessName|| "NA").charAt(0)}
+              <section style={{ width: "100%", height: "auto", overflow: "hidden" }} className="bInfo business-card mt-2">
+                {/* Header (only when showing detailed info) */}
+                {showBusinessDetails && (
+                  <div className="business-card-header">
+                    <h3>Business Information</h3>
                   </div>
+                )}
 
-                  {/* Name + address */}
-                  <div>
-                    <div className="business-name">
-                      {displayKycData?.businessInfo?.registeredBusinessName || displaySellerData?.businessName|| "NA"}
-                      <span className="business-verified"><MdVerifiedUser/></span>
+                {/* Top section (always visible when card is shown) */}
+                <div className="business-top">
+                  <div className="business-top-row">
+                    {/* Avatar */}
+                    <div className="business-avatar">
+                      {displaySellerData?.avatar ? (
+                        <img src={displaySellerData?.avatar} alt={displaySellerData?.businessName?.charAt(0)} />
+                      ) : (
+                        (displayKycData?.businessInfo?.registeredBusinessName || displaySellerData?.businessName || "NA").charAt(0)
+                      )}
                     </div>
 
-                    <div className="business-address">
-                      {displayKycData?.businessInfo?.businessAddress || displaySellerData?.address || "NA"}
+                    {/* Name + address */}
+                    <div>
+                      <div className="business-name">
+                        {displayKycData?.businessInfo?.registeredBusinessName || displaySellerData?.businessName || "NA"}
+                        <span className="business-verified"><MdVerifiedUser /></span>
+                      </div>
+
+                      <div className="business-address">
+                        {(() => {
+                          const a = displayKycData?.businessInfo?.businessAddress;
+                          const b = visitorRegistrationAddress;
+                          const c = displaySellerData?.address;
+                          const valid = (s: string | undefined) => s && s !== 'N/A';
+                          return valid(a) ? a : b ? b : valid(c) ? c : c || 'NA';
+                        })()}
+                      </div>
                     </div>
                   </div>
+
+                  {showBusinessDetails && <div className="business-divider" />}
                 </div>
 
-                <div className="business-divider" />
-              </div>
+                {/* Details grid - only when onboarding is complete */}
+                {showBusinessDetails && (
+                  <div className="business-details">
+                    <div className="business-field">
+                      <span className="business-label">Registered Business Name</span>
+                      <span className="business-value">
+                        {displayKycData?.businessInfo?.registeredBusinessName || displaySellerData?.businessName || "NA"}
+                      </span>
+                    </div>
 
-              {/* Details grid */}
-              <div className="business-details">
-                <div className="business-field">
-                  <span className="business-label">Registered Business Name</span>
-                  <span className="business-value">
-                    {displayKycData?.businessInfo?.registeredBusinessName || displaySellerData?.businessName || "NA"}
-                  </span>
-                </div>
+                    <div className="business-field">
+                      <span className="business-label">Business Email ID</span>
+                      <span className="business-value">
+                        {displayKycData?.businessInfo?.businessEmailId || "NA"}
+                      </span>
+                    </div>
 
-                <div className="business-field">
-                  <span className="business-label">Business Email ID</span>
-                  <span className="business-value">
-                    {displayKycData?.businessInfo?.businessEmailId || "NA"}
-                  </span>
-                </div>
+                    <div className="business-field">
+                      <span className="business-label">USDA (FSA) Farm Number</span>
+                      <span className="business-value">
+                        {displayKycData?.businessInfo?.usdaNumber || "NA"}
+                      </span>
+                    </div>
 
-                <div className="business-field">
-                  <span className="business-label">USDA (FSA) Farm Number</span>
-                  <span className="business-value">
-                    {displayKycData?.businessInfo?.usdaNumber || "NA"}
-                  </span>
-                </div>
+                    <div className="business-field">
+                      <span className="business-label">Business Phone Number</span>
+                      <span className="business-value">
+                        {displayKycData?.businessInfo?.businessPhoneNumber || "NA"}
+                      </span>
+                    </div>
 
-                <div className="business-field">
-                  <span className="business-label">Business Phone Number</span>
-                  <span className="business-value">
-                    {displayKycData?.businessInfo?.businessPhoneNumber || "NA"}
-                  </span>
-                </div>
+                    <div className="business-field">
+                      <span className="business-label">Business Registration Number</span>
+                      <span className="business-value">
+                        {displayKycData?.businessInfo?.businessRegistrationNumber || "NA"}
+                      </span>
+                    </div>
 
-                <div className="business-field">
-                  <span className="business-label">Business Registration Number</span>
-                  <span className="business-value">
-                    {displayKycData?.businessInfo?.businessRegistrationNumber || "NA"}
-                  </span>
-                </div>
+                    <div className="business-field">
+                      <span className="business-label">Company Website</span>
+                      <span className="business-value">
+                        {displayKycData?.businessInfo?.companyWebsite || "NA"}
+                      </span>
+                    </div>
 
-                <div className="business-field">
-                  <span className="business-label">Company Website</span>
-                  <span className="business-value">
-                    {displayKycData?.businessInfo?.companyWebsite || "NA"}
-                  </span>
-                </div>
+                    <div className="business-field">
+                      <span className="business-label">Type of Business</span>
+                      <span className="business-value">
+                        {displayKycData?.businessInfo?.typeOfBusiness || "NA"}
+                      </span>
+                    </div>
 
-                <div className="business-field">
-                  <span className="business-label">Type of Business</span>
-                  <span className="business-value">
-                    {displayKycData?.businessInfo?.typeOfBusiness || "NA"}
-                  </span>
-                </div>
+                    <div className="business-field">
+                      <span className="business-label">About Company</span>
+                      <span className="business-value">
+                        {displayKycData?.businessInfo?.aboutCompany || "NA"}
+                      </span>
+                    </div>
 
-                <div className="business-field">
-                  <span className="business-label">About Company</span>
-                  <span className="business-value">
-                    {displayKycData?.businessInfo?.aboutCompany || "NA"}
-                  </span>
-                </div>
-
-                <div className="business-field">
-                  <span className="business-label">Type of Industry</span>
-                  <span className="business-value">
-                    {displayKycData?.businessInfo?.typeOfIndustry || "NA"}
-                  </span>
-                </div>
-              </div>
-            </section>
+                    <div className="business-field">
+                      <span className="business-label">Type of Industry</span>
+                      <span className="business-value">
+                        {displayKycData?.businessInfo?.typeOfIndustry || "NA"}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </section>
             )}
 
             {displayLayout === 'layout-4' ? (
@@ -700,7 +730,7 @@ export default function StorefrontCustomizer() {
                       )}
                     </div>
                   ) : (
-                    <p className="empty-state">Upload certificates and awards to preview them here.</p>
+                    <p className="empty-state">No business documents added.</p>
                   )}
                 </section>
 
@@ -805,7 +835,7 @@ export default function StorefrontCustomizer() {
                     </div>
                   )
                 ) : (
-                  <p className="empty-state">Upload certificates and awards to preview them here.</p>
+                  <p className="empty-state">No business documents added.</p>
                 )}
               </section>
             )}
@@ -896,7 +926,7 @@ export default function StorefrontCustomizer() {
               <FarmDetailsSection farmData={displayFarmData} loading={displayFarmLoading} error={displayFarmError} twoColumn={displayLayout === 'layout-2'} />
             </section>
 
-          </></div>
+          </></div></div>
         ) : (
           <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-900" style={{width:"100vw",height:"100vh"}}>
             <div className="text-center p-8">

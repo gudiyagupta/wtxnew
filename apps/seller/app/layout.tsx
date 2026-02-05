@@ -421,7 +421,7 @@ export default function RootLayout({
               children
             )} */}
             {children}
-            {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
+            {width < 600 && !pathname.includes('/seller-storefront') && <AppEngagementModal cooldownHours={5/60} />}
             {/* <Toaster />
             )} */}
             <Toaster containerStyle={{ zIndex: 9999999999 }}/>
