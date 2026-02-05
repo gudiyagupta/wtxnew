@@ -181,6 +181,7 @@ const CreateProductLayout = () => {
   const [matchProductId,setMatchProductId]=useState('')
   const [selectedFarmName, setSelectedFarmName] = useState('');
   const [selectedUnitType, setSelectedUnitType] = useState('');
+  const [originalProductName, setOriginalProductName] = useState('');
   const [showaiUploadModal,setShowAiUploadModal]=useState(false)
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [textline1,setTextline1]=useState('')
@@ -571,7 +572,7 @@ const CreateProductLayout = () => {
       router.push('/app/product');
     }, 2000);
   };
-  const handleDuplicateAction = async () => {
+  const handleDuplicateAction = async (productIdOverride?: string) => {
     setContinueModal(false);
 
     const input = productInputRef.current;
@@ -597,7 +598,7 @@ const CreateProductLayout = () => {
         return;
       }
 
-      const productIdForUpdate = id;
+      const productIdForUpdate = productIdOverride || id;
 
       if (productIdForUpdate) {
         const { data } = await updateProduct({
@@ -831,6 +832,7 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
           setMatchProductId(data?.checkProductDuplication?.data?.id)
           setContinueModal(true)
           setAddedexistingproduct(false)
+          productInputRef.current = input;
         }
         else{
           setTextline1("This product appears to be very similar to an existing listing ")
@@ -841,6 +843,21 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
         }
       
 
+      }
+       else if (id) {
+        const message = (data?.checkProductDuplication?.message || '').toLowerCase();
+        const isLimitMessage =
+          message.includes('maximum of 5') || message.includes('5 times');
+        const isSameProductName =
+          originalProductName &&
+          formData?.productName &&
+          originalProductName.toLowerCase() === formData.productName.toLowerCase();
+
+        if (isLimitMessage && isSameProductName) {
+          productInputRef.current = input;
+          handleDuplicateAction(id);
+          return;
+        }
       }
        else {
         toast.error(data?.checkProductDuplication?.message);
@@ -1083,6 +1100,7 @@ useEffect(()=>{
                                             futureEndDate:res?.futureHarvestDateRange?.endDate,
         // harvestStatus: res?.futureHarvestStatus || '',
       });
+      setOriginalProductName(res?.productName || '');
       setDateRange({
         fromDate: res?.futureHarvestDateRange?.startDate,
         toDate: res?.futureHarvestDateRange?.endDate,
@@ -2609,8 +2627,7 @@ setAttributes(updatedAttributes);
           if (addedexistingproduct) {
             handleDuplicateAction();
           } else {
-            setContinueModal(false);
-            window.location.href = `/app/product/edit/${matchProductId}`;
+            handleDuplicateAction(matchProductId);
           }
         }}
           handleClose={() => {
