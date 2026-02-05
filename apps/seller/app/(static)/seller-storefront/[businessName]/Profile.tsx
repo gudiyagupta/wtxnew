@@ -123,7 +123,8 @@ const FarmDetailsSection = ({
           <p className="farm-empty-sub">{error.message}</p>
         </div>
       ) : farms.length > 0 ? (
-        <div className={twoColumn ? "farm-list farm-grid-two" : "farm-list"}>
+        <div className="farm-list-scroll">
+          <div className={twoColumn ? "farm-list farm-grid-two" : "farm-list"}>
           {farms.map((farm: any, index: number) => {
             const { line1, line2 } = formatLocation(farm?.location);
             const farmName = farm?.farmName || `Farm ${index + 1}`;
@@ -148,6 +149,7 @@ const FarmDetailsSection = ({
               </div>
             );
           })}
+          </div>
         </div>
       ) : (
         <div className="farm-empty">
@@ -369,6 +371,14 @@ export default function StorefrontCustomizer() {
   const showBusinessInfoSection = isOwner
     ? !!displayKycData
     : visitorOnboardingStatus !== false;
+
+  // Farm details: owner uses GET_SELLER_FARM_DETAIL; visitor uses farms from getStoreFrontTheme.data
+  const visitorFarms = themeDataRes?.getStoreFrontTheme?.data?.farms ?? [];
+  const displayFarmData = isOwner
+    ? farmData
+    : { getFarmDetails: { data: visitorFarms } };
+  const displayFarmLoading = isOwner ? farmLoading : themeLoadingRes;
+  const displayFarmError = isOwner ? farmError : undefined;
 
   useEffect(() => {
     if (themeData?.getStoreFrontThemeBySellerId?.success) {
@@ -883,7 +893,7 @@ export default function StorefrontCustomizer() {
             )}
 
             <section className="farmDetails">
-              <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={displayLayout === 'layout-2'} />
+              <FarmDetailsSection farmData={displayFarmData} loading={displayFarmLoading} error={displayFarmError} twoColumn={displayLayout === 'layout-2'} />
             </section>
 
           </></div>
