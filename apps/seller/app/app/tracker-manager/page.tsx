@@ -45,6 +45,7 @@ const TrackerManagerPage = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('desc');
   const [trackerQuantity, setTrackerQuantity] = useState(100);
+  const [trackerQuantityInput, setTrackerQuantityInput] = useState('100');
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10;
   
@@ -161,7 +162,11 @@ const TrackerManagerPage = () => {
     : 0;
 
   const handleQuantityChange = (delta: number) => {
-    setTrackerQuantity((prev) => Math.max(1, prev + delta));
+    setTrackerQuantity((prev) => {
+      const next = Math.max(1, prev + delta);
+      setTrackerQuantityInput(String(next));
+      return next;
+    });
   };
 
   // Create payment mutation
@@ -286,7 +291,9 @@ const TrackerManagerPage = () => {
         
         if (activeOrder) {
           setActiveOrderId(activeOrder._id);
-          setTrackerQuantity(activeOrder.totalTrackerQuantity || 100);
+          const nextQuantity = activeOrder.totalTrackerQuantity || 100;
+          setTrackerQuantity(nextQuantity);
+          setTrackerQuantityInput(String(nextQuantity));
         }
       } else {
         setTrackerOrders([]);
@@ -396,7 +403,15 @@ const TrackerManagerPage = () => {
           </div>
         ) : trackerOrders.length > 0 ? (
           trackerOrders.map((order: any) => {
-            const isDelivered = order.orderStatus?.toLowerCase() === 'delivered';
+            const status = order.orderStatus?.toLowerCase();
+            const statusLabel = order.orderStatus
+              ? order.orderStatus
+                  .replace(/_/g, ' ')
+                  .toLowerCase()
+                  .replace(/^\w/, (match: string) => match.toUpperCase())
+              : '';
+            const isDelivered = status === 'delivered';
+            const isShipped = status === 'shipped';
             return (
               <div key={order._id} className={styles.orderBanner} style={{ marginBottom: '16px' }}>
                 <div className={styles.bannerContent}>
@@ -408,27 +423,27 @@ const TrackerManagerPage = () => {
                     </span>
                     {order.orderStatus && (
                       <span className={styles.shippedBadge}>
-                        {order.orderStatus.charAt(0).toUpperCase() + order.orderStatus.slice(1)}
+                        {statusLabel}
                       </span>
                     )}
                   </div>
-                  <div className={styles.bannerActions}>
-                    {!isDelivered && (
+                  {isShipped && (
+                    <div className={styles.bannerActions}>
                       <button 
                         className={styles.markDeliveredBtn} 
                         onClick={() => handleMarkAsDelivered(order._id)}
                       >
                         Mark as Delivered
                       </button>
-                    )}
-                    <button 
-                      className={styles.trackNowBtn} 
-                      onClick={() => handleTrackNow(order.trackingLink)}
-                      disabled={!order.trackingLink}
-                    >
-                      Track Now
-                    </button>
-                  </div>
+                      <button 
+                        className={styles.trackNowBtn} 
+                        onClick={() => handleTrackNow(order.trackingLink)}
+                        disabled={!order.trackingLink}
+                      >
+                        Track Now
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -473,13 +488,23 @@ const TrackerManagerPage = () => {
               <input
                 type="number"
                 className={styles.quantityValue}
-                value={trackerQuantity}
+                value={trackerQuantityInput}
                 onChange={(e) => {
-                  const value = parseInt(e.target.value, 10);
+                  const rawValue = e.target.value;
+                  setTrackerQuantityInput(rawValue);
+                  if (rawValue.trim() === '') {
+                    return;
+                  }
+                  const value = parseInt(rawValue, 10);
                   if (!isNaN(value) && value >= 1) {
                     setTrackerQuantity(value);
-                  } else if (e.target.value === '') {
+                  }
+                }}
+                onBlur={() => {
+                  const value = parseInt(trackerQuantityInput, 10);
+                  if (isNaN(value) || value < 1) {
                     setTrackerQuantity(1);
+                    setTrackerQuantityInput('1');
                   }
                 }}
                 min={1}

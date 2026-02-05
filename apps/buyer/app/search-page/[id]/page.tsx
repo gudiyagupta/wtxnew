@@ -131,6 +131,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const [expand, setExpand] = useState(true);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
+  /** Zero Product Result Mode: when search returns 0 results, we show all active products with a message */
+  const [zeroResultMode, setZeroResultMode] = useState<boolean>(false);
+
   const formatProducts = (products: SearchProduct[] = []): ProductCardItem[] =>
     products.map((item) => ({
       title: item?.name,
@@ -200,10 +203,20 @@ const SearchPage = ({ params }: SearchPageProps) => {
       };
 
       const result: SearchResult = await searchProducts(searchTarget, filters);
-      const list = formatProducts(result.products || []);
+      const hadSearchTerm = (searchTarget ?? '').trim().length > 0;
+      const zeroResults = (result.products?.length ?? 0) === 0 && (result.totalHits ?? 0) === 0;
 
-      setProductListData(list);
-      setTotalResults(result.totalHits || 0);
+      if (hadSearchTerm && zeroResults) {
+        // Zero Product Result Mode: pivot to platform-level abundance — show all active products (empty-string search)
+        const fallbackResult: SearchResult = await searchProducts('', filters);
+        setProductListData(formatProducts(fallbackResult.products || []));
+        setTotalResults(fallbackResult.totalHits || 0);
+        setZeroResultMode(true);
+      } else {
+        setProductListData(formatProducts(result.products || []));
+        setTotalResults(result.totalHits || 0);
+        setZeroResultMode(false);
+      }
 
       if (result.spellCorrection && result.spellCorrection.toLowerCase() !== searchTarget.toLowerCase()) {
         setSpellCorrection(result.spellCorrection);
@@ -604,6 +617,14 @@ const SearchPage = ({ params }: SearchPageProps) => {
                     ✕
                   </button>
                 </div>
+              </div>
+            )}
+
+            {/* Zero Product Result Mode: message when search had 0 results and we show all products */}
+            {zeroResultMode && !loading && (
+              <div className="alert alert-light border my-4 py-3 px-4" style={{ color: navyBlue }}>
+                We don&apos;t have &quot;{searchValue}&quot; right now.
+                But here are {totalResults.toLocaleString()} products available on WorldTradeX you may be interested in.
               </div>
             )}
           </div>
