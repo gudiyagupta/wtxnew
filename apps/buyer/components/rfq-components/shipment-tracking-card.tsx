@@ -56,7 +56,9 @@ export default function ShipmentTrackingCard({
     )?.timestamp || quotationDate;
   const pickupDate = orderData?.pickupDate || pickupAddress?.pickupDate;
   const expectedDeliveryDate =
-    deliveryAddress?.pickupDate || orderData?.deliveryDate;
+    deliveryAddress?.pickupDate ||
+    orderData?.deliveryDate ||
+    orderData?.expectedDeliveryDate;
   const estimatedDeliveryDays =
     pickupDate && expectedDeliveryDate
       ? moment(expectedDeliveryDate).diff(moment(pickupDate), 'days')
@@ -70,7 +72,9 @@ export default function ShipmentTrackingCard({
   // Extract driver and vehicle info
   const assignedDriverName = pickupAddress?.assignedDriverName;
   const assignedVehicleNumber = pickupAddress?.assignedVehicleNumber;
-  const assignedVehicleType = pickupAddress?.assignedVehicleType;
+  const assignedVehicleType =
+    pickupAddress?.assignedVehicleType ||
+    `${orderData?.assignedVehicleType} - ${orderData?.assignedVehicleNumber}`;
   const driverPhone = pickupAddress?.phone || transx?.phone;
 
   // Extract status and other info
@@ -80,8 +84,7 @@ export default function ShipmentTrackingCard({
   const isReadyForPickup =
     orderStatus === 'READY_FOR_PICKUP' ||
     orderStatus === 'READY_FOR_PICKUP_BUYER';
-  const isInTransit =
-    orderStatus === 'IN_TRANSIT'
+  const isInTransit = orderStatus === 'IN_TRANSIT';
   const hasPackageDetails =
     orderData?.packageDetails && orderData.packageDetails.length > 0;
 
@@ -141,9 +144,17 @@ export default function ShipmentTrackingCard({
     : 'N/A';
 
   // Map packageDetails to boxes array (extract packageName)
-  const boxes = orderData?.packageDetails && Array.isArray(orderData.packageDetails) && orderData.packageDetails.length > 0
-    ? orderData.packageDetails.map((pkg: any) => pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`).filter(Boolean)
-    : [];
+  const boxes =
+    orderData?.packageDetails &&
+    Array.isArray(orderData.packageDetails) &&
+    orderData.packageDetails.length > 0
+      ? orderData.packageDetails
+          .map(
+            (pkg: any) =>
+              pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`
+          )
+          .filter(Boolean)
+      : [];
 
   return (
     <div className={styles.shipmentCard}>
@@ -195,8 +206,8 @@ export default function ShipmentTrackingCard({
         </div>
         <div className={styles.carrierActions}>
           {isReadyForPickup && (
-            <button 
-              className={styles.generateQRButton} 
+            <button
+              className={styles.generateQRButton}
               onClick={onGenerateQR}
               disabled={qrLoading || !onGenerateQR}
             >
@@ -213,12 +224,12 @@ export default function ShipmentTrackingCard({
               Track Order
             </button>
           )}
-             {isInTransit && (
+          {isInTransit && (
             <button
               className={styles.actionButton}
               onClick={() => setShowAcceptModal(true)}
             >
-              Scan QR 
+              Scan QR
             </button>
           )}
         </div>
@@ -446,30 +457,28 @@ export default function ShipmentTrackingCard({
         />
       )}
       {showNftReceivedCard && (
-          <NftReceivedCard
-            flipped={flipped}
-            setFlipped={setFlipped}
-            vanished={vanished}
-            setVanished={setVanished}
-            initial={initial}
-            setInitial={setInitial}
-          
-         
-            order={orderData}
-            id={orderData?.id}
-            name={
-              orderData?.PoType === 'Seller'
-                ? orderData?.seller?.businessName
-                : orderData?.PoType === 'Ppd'
-                ? orderData?.ppd?.businessName
-                : orderData?.PoType === 'Transx'
-                ? orderData?.transx?.businessName
-                : ''
-            }
-            setshowNftReceivedCard={setshowNftReceivedCard}
-            isfly={isflyDown}
-          />
-        )}
+        <NftReceivedCard
+          flipped={flipped}
+          setFlipped={setFlipped}
+          vanished={vanished}
+          setVanished={setVanished}
+          initial={initial}
+          setInitial={setInitial}
+          order={orderData}
+          id={orderData?.id}
+          name={
+            orderData?.PoType === 'Seller'
+              ? orderData?.seller?.businessName
+              : orderData?.PoType === 'Ppd'
+              ? orderData?.ppd?.businessName
+              : orderData?.PoType === 'Transx'
+              ? orderData?.transx?.businessName
+              : ''
+          }
+          setshowNftReceivedCard={setshowNftReceivedCard}
+          isfly={isflyDown}
+        />
+      )}
     </div>
   );
 }
