@@ -934,16 +934,17 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             productError={errors.product}
                             productTouched={touched.product}
                             productDetails={productDetailData?.getProductDetailsById?.data}
-                            onRemoveProduct={() => {
-                              setProductId('');
-                              setFormData((prev: any) => ({
-                                ...prev,
-                                product: '',
-                                category: '',
-                                subCategory: '',
-                                hsnCode: '',
-                              }));
-                            }}
+                            onRemoveProduct={null}
+                            // onRemoveProduct={() => {
+                            //   setProductId('');
+                            //   setFormData((prev: any) => ({
+                            //     ...prev,
+                            //     product: '',
+                            //     category: '',
+                            //     subCategory: '',
+                            //     hsnCode: '',
+                            //   }));
+                            // }}
                             hsnCode={
                               formData?.hsnCode ||
                               productDetailData?.getProductDetailsById?.data?.attributes?.hsnCode
@@ -1250,7 +1251,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 />
                                 <span style={{ color: '#374151', fontSize: '14px', fontWeight: 500 }}>
                                   Further Negotiation Possible
-                                  <span className="text-danger">*</span>
                                 </span>
                               </label>
                             </div>
