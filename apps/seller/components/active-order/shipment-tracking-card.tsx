@@ -79,6 +79,8 @@ interface VehicleData {
   vehicleType?: string;
 }
 
+export type ShipmentTrackingRenderMode = 'full' | 'headerAndStepperOnly' | 'contentOnly';
+
 interface ShipmentTrackingCardProps {
   poId: string;
   orderStatus: string;
@@ -87,6 +89,9 @@ interface ShipmentTrackingCardProps {
   rfqType: string;
   title?: string; // Transport company name
   transx?: TransxData;
+  /** When 'headerAndStepperOnly', renders only header + order status stepper + third party accordion.
+   *  When 'contentOnly', renders carrier/shipment sections without header/stepper (for consolidated multi-order UI). */
+  renderMode?: ShipmentTrackingRenderMode;
   pickupAddress?: {
     addressLine1?: string;
     addressLine2?: string;
@@ -146,6 +151,7 @@ export default function ShipmentTrackingCard({
   onComm,
   transxPo,
   productImage,
+  renderMode = 'full',
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -260,24 +266,41 @@ export default function ShipmentTrackingCard({
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_SELLER';
   const isInTransit = (orderStatus === 'IN_TRANSIT'||orderStatus === 'DELIVERED');
-  return (
-    <div className={styles.shipmentCard}>
-      {/* Header */}
-      <div className={styles.cardHeader}>
-        <h2 className={styles.poId}>PO{' '}{orderId}</h2>
-        <div className={styles.currentOwner}>Current Owner - { nftHolder || 'N/A' }</div>
-      </div>
+  const showHeader = renderMode === 'full' || renderMode === 'headerAndStepperOnly';
+  const showProgress = renderMode === 'full' || renderMode === 'headerAndStepperOnly';
+  const showContent = renderMode === 'full' || renderMode === 'contentOnly';
+  const isContentOnly = renderMode === 'contentOnly';
+  const isHeaderOnly = renderMode === 'headerAndStepperOnly';
+  const cardClassName =
+    isContentOnly ? styles.shipmentCardContentOnly
+    : isHeaderOnly ? styles.shipmentCardHeaderOnly
+    : styles.shipmentCard;
 
-      {/* Progress Timeline */}
-      <div className={styles.progressSection}>
-        <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
-      </div>
-      {
-        orderDetailsData?.logisticsBy === 'ThirdParty' && (
-          <DynamicThirdPartyLogisticsAccordion orderData={orderDetailsData} currentStatus={statusToUse}
-          />
-        )
-      }
+  return (
+    <div className={cardClassName}>
+      {showHeader && (
+        <>
+          {/* Header */}
+          <div className={styles.cardHeader}>
+            <h2 className={styles.poId}>PO{' '}{poId}</h2>
+            <div className={styles.currentOwner}>Current Owner - { nftHolder || 'N/A' }</div>
+          </div>
+
+          {/* Progress Timeline */}
+          <div className={styles.progressSection}>
+            <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
+          </div>
+          {
+            orderDetailsData?.logisticsBy === 'ThirdParty' && (
+              <DynamicThirdPartyLogisticsAccordion orderData={orderDetailsData} currentStatus={statusToUse}
+              />
+            )
+          }
+        </>
+      )}
+      {showContent && (
+        <>
+          {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
           {/* Date Selection Section - Show when status is OPEN */}
           {
             statusToUse === 'READY_FOR_PICKUP_SELLER' && (
@@ -604,7 +627,11 @@ export default function ShipmentTrackingCard({
                                 {hasHumidity && trackerInfo && (
                                   <span className={styles.tempHumidityItem}>
                                     <Droplets size={16} className={styles.inlineIcon} />
-                                    {trackerInfo.humidity?.toFixed(2)}%
+                                    {(() => {
+                                      const h = trackerInfo.humidity;
+                                      const num = typeof h === 'number' ? h : parseFloat(String(h ?? ''));
+                                      return !isNaN(num) ? `${num.toFixed(2)}%` : '--';
+                                    })()}
                                   </span>
                                 )}
                               </div>
@@ -652,6 +679,8 @@ export default function ShipmentTrackingCard({
           </button>
             }
         </div>
+      )}
+        </>
       )}
     </div>
   );

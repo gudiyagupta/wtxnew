@@ -285,12 +285,8 @@ export default function RootLayout({
   });
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      // Resize logic
+      // Set width once on mount only — no resize listener, so no re-renders/API re-calls on resize
       setWidth(window.innerWidth);
-      const handleResize = () => {
-        setWidth(window.innerWidth);
-      };
-      window.addEventListener('resize', handleResize);
 
       // Dynamic Tailwind CSS injection
       const tailwindId = 'tailwind-css';
@@ -306,12 +302,8 @@ export default function RootLayout({
       } else if (!pathname.includes('/payx') && existing) {
         existing.remove();
       }
-
-      return () => {
-        window.removeEventListener('resize', handleResize);
-      };
     }
-  }, [pathname]);
+  }, []);
 
   useEffect(() => {
     setInitialDelayDone(false);
