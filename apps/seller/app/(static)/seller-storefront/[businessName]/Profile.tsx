@@ -29,6 +29,7 @@ import { deslugify } from 'apps/seller/utils';
 import Cookies from 'js-cookie';
 import { BsArrowBarLeft } from 'react-icons/bs';
 import { BUYER_URL } from 'apps/seller/constants/env';
+import { NewArrivalsCard } from 'apps/seller/components/cards/NewArrivalsCard';
 
 // Theme presets matching the UI
 // const THEME_PRESETS = [
@@ -331,7 +332,13 @@ export default function StorefrontCustomizer() {
       unitPrice: p.unitPrice ?? 0,
       discountedPrice: p.discountedPrice,
       averageRating: p.averageRating ?? 0,
+      rating: p.rating,
       isFeatureProductInStoreFront: p.isFeatureProductInStoreFront,
+      productCategoryId: p.productCategoryId,
+      productSubCategoryId: p.productSubCategoryId,
+      productCategoryName: p.productCategoryName,
+      productSubCategoryName: p.productSubCategoryName,
+      minQuantity: p.minQuantity,
     }));
 
     return {
@@ -849,54 +856,40 @@ export default function StorefrontCustomizer() {
               </div>
               {productCount > 0 ? (
                 <div className={`product-grid-preview ${displayLayout === 'layout-3' ? 'product-grid-hero' : ''}`}>
-                  {displayProducts.slice(0, 10).map((product: Product) => {
+                  {displayProducts.slice(0, 10).map((product: any, index: number) => {
                     const name = product.name || product.productName || 'Product';
-                    const image = product.image;
-                    const ratingValue =
-                      product.averageRating === 0 || product.averageRating
-                        ? Number(product.averageRating).toFixed(1)
-                        : null;
-                    const priceUnitLabel = product.unitType ? `Per ${product.unitType}` : null;
+                    const categoryDisplay = [product.productCategoryName, product.productSubCategoryName]
+                      .filter(Boolean)
+                      .join(', ') || undefined;
+                    const currentPrice = product.discountedPrice != null ? product.discountedPrice : product.unitPrice;
+                    const originalPrice = product.discountedPrice != null && product.discountedPrice !== product.unitPrice
+                      ? product.unitPrice
+                      : undefined;
                     const minOrder =
-                      product.stock !== undefined && product.stock !== null
-                        ? `Min order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''}`
-                        : null;
+                      product.minQuantity != null
+                        ? `Min. order - ${product.minQuantity}${product.unitType ? ' ' + product.unitType : ''}`
+                        : product.stock != null
+                          ? `Min. order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''}`
+                          : '';
+                    const rating = Number(product.rating ?? product.averageRating ?? 0) || 0;
                     const productUrl = `${BUYER_URL || ''}/product/${product.id}`.replace(/\/+/g, '/');
+                    const cardColors = ['#FFFFFF'];
                     return (
-                      <a
-                        key={product.id}
-                        href={productUrl}
-                        className="product-card-preview"
-                        style={{ textDecoration: 'none', color: 'inherit' }}
-                      >
-                        <div className="product-image-wrap">
-                          {image ? (
-                            <img src={image} alt={name} className="product-image" />
-                          ) : (
-                            <div className="product-placeholder">{name.charAt(0)}</div>
-                          )}
-                          {ratingValue && (
-                            <span className="product-rating-pill">
-                              <i className="fa fa-star" aria-hidden="true" /> {ratingValue}
-                            </span>
-                          )}
-                        </div>
-                        <div className="product-body">
-                          <p className="product-title">{name}</p>
-                          {product.unitType && (
-                            <p className="product-subtitle">{product.unitType}</p>
-                          )}
-                          <div className="product-price-row">
-                            {formatPrice(product.unitPrice) && (
-                              <span className="product-price-main">{formatPrice(product.unitPrice)}</span>
-                            )}
-                            {priceUnitLabel && (
-                              <span className="product-price-unit">{priceUnitLabel}</span>
-                            )}
-                          </div>
-                          {minOrder && <p className="product-meta">{minOrder}</p>}
-                        </div>
-                      </a>
+                      <div key={product.id} className="">
+                        <NewArrivalsCard
+                          id={product.id}
+                          image={product.image}
+                          title={name}
+                          category={categoryDisplay}
+                          currentPrice={currentPrice ?? 0}
+                          originalPrice={originalPrice}
+                          minOrder={minOrder}
+                          rating={rating}
+                          href={productUrl}
+                          unitType={product.unitType}
+                          cardColor={cardColors[index % cardColors.length]}
+                        />
+                      </div>
                     );
                   })}
                 </div>
