@@ -1560,6 +1560,8 @@ export const GET_DASHBOARD_STATS = gql`
    getDashboardData {
     data {
       totalEarnings
+      poReceived
+      rfqRequest
       recentOrders {
         rfqId
         buyerName

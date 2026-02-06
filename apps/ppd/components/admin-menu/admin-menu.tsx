@@ -14,7 +14,23 @@ import items from '../../data/admin_menu';
 import applePlayImage from '../../assets/appleplay.png';
 import googlePlayImage from '../../assets/googleplay.png';
 import './admin.css';
-import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, DISPUTE_ICON, MESSAGE_ICON, MYSTORE_ICON, NEW_RFQ_ICON, ONGOING_ICON, PRODUCT_ICON, PROFILE_ICON, REVIEW_ICON, TRAINING_ICON, TRANSACTION_ICON } from 'libs/shared/new-rfq/assets';
+import {
+  ACTIVE_ORDER_ICON,
+  AWARDED_ICON,
+  COMPLETED_ORDER_ICON,
+  DASHBOARD_ICON,
+  DISPUTE_ICON,
+  MESSAGE_ICON,
+  MYSTORE_ICON,
+  NEW_RFQ_ICON,
+  ONGOING_ICON,
+  PRODUCT_ICON,
+  PROFILE_ICON,
+  REVIEW_ICON,
+  TRACKER_ICON,
+  TRAINING_ICON,
+  TRANSACTION_ICON,
+} from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
   const [unreadCount, setUnreadCount] = useState(0);
@@ -92,6 +108,7 @@ export function AdminMenu() {
       { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: ACTIVE_ORDER_ICON },
       // { name: 'Orders', href: orderItem?.href || '/app/order', icon: ACTIVE_ORDER_ICON },
       { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON },
+      { name: 'Tracker Manager', href: '/app/tracker-manager', icon: TRACKER_ICON },
     ];
   }, []);
 

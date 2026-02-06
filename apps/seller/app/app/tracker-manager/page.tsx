@@ -221,7 +221,6 @@ const TrackerManagerPage = () => {
             receipientId:'ad3e07ce-c502-40fd-bce2-842616837ac9',
             referenceId: transactionId,
             paymentBy: 'TRACKER',
-            trackerDeliveryAddress: orderData.selectedAddress,
             orderId: orderData.orderId,
           },
         },

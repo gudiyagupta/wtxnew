@@ -107,6 +107,7 @@ const ConfirmTrackerBulk = (props: any) => {
           const { data } = await orderTrackerInBulk({
             variables: {
               quantity: quantity,
+              trackerDeliveryAddress: selectedAddress ? JSON.stringify(selectedAddress) : null,
             },
           });
 

@@ -428,3 +428,25 @@ export const GET_TOTAL_COST = gql`
     }
   }
 `;
+
+// order tracker in bulk
+export const ORDER_TRACKER_IN_BULK = gql`
+  mutation OrderTrackerInBulk($quantity: Int!, $trackerDeliveryAddress: String) {
+    orderTrackerInBulk(quantity: $quantity, trackerDeliveryAddress: $trackerDeliveryAddress) {
+      success
+      message
+      orderId
+    }
+  }
+`;
+
+// mark tracker order as delivered
+export const MARK_TRACKER_ORDER_AS_DELIVERED = gql`
+  mutation MarkTrackerOrderAsDelivered($orderId: String!) {
+    markTrackerOrderAsDelivered(orderId: $orderId) {
+      success
+      message
+      orderId
+    }
+  }
+`;

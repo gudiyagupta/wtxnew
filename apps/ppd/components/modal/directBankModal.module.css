@@ -1,0 +1,288 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  padding: 24px;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 760px;
+}
+
+.modal {
+  background: #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
+  position: relative;
+  padding: 34px 38px 38px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.closeButton {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.closeIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.title {
+  margin: 6px 0 22px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d2d2d;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+  width: 598px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tab {
+  border: 1px solid #d7d9df;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #3b3b3b;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tabActive {
+  border-color: #bbc6d2;
+  background: #f5f7fb;
+}
+
+.tabRadio {
+  width: 18px;
+  height: 18px;
+  accent-color: #163b5c;
+  margin: 0;
+}
+
+.tabIconImage {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.loader {
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detailsCard {
+  border: 1px solid #e2e3e8;
+  border-radius: 20px;
+  padding: 18px 20px;
+  background: #ffffff;
+  width: 598px;
+  height: fit-content;
+  margin: 0 auto;
+}
+
+.detailRow {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 16px;
+  padding: 4px 0;
+  align-items: center;
+}
+
+.detailLabel {
+  font-size: 16px;
+  color: #3b3b3b;
+}
+
+.detailValue {
+  font-size: 16px;
+  color: #3b3b3b;
+  text-align: right;
+}
+
+.detailsFallback {
+  font-size: 16px;
+  color: #3b3b3b;
+}
+
+.detailsFallback p,
+.detailsFallback li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0;
+}
+
+.helperText {
+  margin: 18px auto 0;
+  max-width: 520px;
+  color: #7a7a7a;
+  font-size: 15px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.primaryButton {
+  background: #163b5c;
+  color: #ffffff;
+  border: none;
+  padding: 12px 28px;
+  font-size: 16px;
+  border-radius: 12px;
+  min-width: 240px;
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formLabel {
+  font-size: 14px;
+  color: #2d2d2d;
+}
+
+.required {
+  color: #d14b4b;
+}
+
+.formControl {
+  border: 1px solid #d7d9df;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.errorText {
+  color: #d14b4b;
+  font-size: 12px;
+}
+
+.payxCard {
+  border: 1px solid #e2e3e8;
+  border-radius: 20px;
+  background: #ffffff;
+  width: 598px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.payxHeader {
+  padding: 18px 20px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #2d2d2d;
+}
+
+.payxDivider {
+  height: 1px;
+  background: #e2e3e8;
+}
+
+.payxRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 20px;
+  font-size: 18px;
+  color: #3b3b3b;
+}
+
+.payxTotalRow {
+  padding: 14px 20px 18px;
+  font-weight: 600;
+}
+
+.termsText {
+  margin: 22px auto 0;
+  max-width: 520px;
+  text-align: center;
+  color: #8a8a8a;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.termsLink {
+  color: #163b5c;
+}
+
+@media (max-width: 640px) {
+  .modal {
+    padding: 28px 20px 32px;
+  }
+
+  .tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .detailRow {
+    grid-template-columns: 1fr;
+  }
+
+  .detailValue {
+    text-align: left;
+  }
+
+  .primaryButton {
+    width: 100%;
+  }
+
+  .detailsCard {
+    width: 100%;
+  }
+
+  .payxCard {
+    width: 100%;
+  }
+}

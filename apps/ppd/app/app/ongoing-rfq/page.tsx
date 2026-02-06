@@ -4,6 +4,7 @@ import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
 import styles from '../new-rfq/active-rfq.module.css';
 import {
+  DatePresetKey,
   FilterOption,
   RfqToolbar,
 } from 'apps/ppd/components/new-rfq/rfq-toolbar';
@@ -12,21 +13,23 @@ import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import { Spinner, OngoingRfqCard } from '@wtx/shared/ui';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
+import moment from 'moment';
 
 type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
-
-type StatusFilterType = 'all' | 'OpenRFQ' | 'InvitedRFQ';
-
-const statusOptions: FilterOption<StatusFilterType>[] = [
-  { label: 'All Status', value: 'all' },
-  { label: 'Open RFQ', value: 'OpenRFQ' },
-  { label: 'Invited RFQ', value: 'InvitedRFQ' },
-];
+type AmountFilterKey = 'all' | '0-1000' | '1000-5000' | '5000-10000' | '10000+';
 
 const sortOptions: FilterOption<SortKey>[] = [
   { label: 'Sort By', value: 'Sort By' },
   { label: 'Latest To Oldest', value: 'NEW_TO_OLD' },
   { label: 'Oldest To Latest', value: 'OLD_TO_NEW' },
+];
+
+const amountOptions: FilterOption<AmountFilterKey>[] = [
+  { label: 'Overall Expected Amount', value: 'all' },
+  { label: '$0 - $1,000', value: '0-1000' },
+  { label: '$1,000 - $5,000', value: '1000-5000' },
+  { label: '$5,000 - $10,000', value: '5000-10000' },
+  { label: '$10,000+', value: '10000+' },
 ];
 
 // ---- Ongoing RFQ specific mapping ----
@@ -255,8 +258,13 @@ const formatCountLabel = (count: number) => {
 
 const OngoingRfqPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
+  const [postedOn, setPostedOn] = useState<DatePresetKey>('all');
+  const [customPostedRange, setCustomPostedRange] = useState<{ startDate: Date | null; endDate: Date | null }>({
+    startDate: null,
+    endDate: null,
+  });
+  const [amountFilter, setAmountFilter] = useState<AmountFilterKey>('all');
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
@@ -283,24 +291,37 @@ const OngoingRfqPage = () => {
       size: pageSize,
       ppdId: currentSeller,
       from: from,
-      createdAt: {
-        lte: null,
-        gte: null,
-      },
     };
-
-    // Filter by RFQ type the same way active RFQ does
-    if (statusFilter !== 'all') {
-      input.typeName = statusFilter;
-    }
 
     // Attach search term if present
     if (searchTerm && searchTerm.trim() !== '') {
       input.search = searchTerm.trim();
     }
 
+    if (postedOn !== 'all' && customPostedRange.startDate && customPostedRange.endDate) {
+      input.postedTime = {
+        gte: moment(customPostedRange.startDate).startOf('day').toISOString(),
+        lte: moment(customPostedRange.endDate).endOf('day').toISOString(),
+      };
+    }
+
+    if (amountFilter !== 'all') {
+      const amountRangeMap: Record<AmountFilterKey, { gte?: number; lte?: number }> = {
+        'all': {},
+        '0-1000': { gte: 0, lte: 1000 },
+        '1000-5000': { gte: 1000, lte: 5000 },
+        '5000-10000': { gte: 5000, lte: 10000 },
+        '10000+': { gte: 10000 },
+      };
+      const amountRange = amountRangeMap[amountFilter];
+      input.overallEstimatedAmount = {
+        gte: amountRange.gte ?? null,
+        lte: amountRange.lte ?? null,
+      };
+    }
+
     return input;
-  }, [currentSeller, sortBy, searchTerm, pageSize, from, statusFilter]);
+  }, [currentSeller, sortBy, searchTerm, pageSize, from, postedOn, customPostedRange, amountFilter]);
 
   // Fetch RFQs from GraphQL
   const { data, loading, error } = useQuery(GET_COMBINED_RFQS, {
@@ -330,7 +351,7 @@ const OngoingRfqPage = () => {
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(0);
-  }, [statusFilter, sortBy, searchTerm]);
+  }, [sortBy, searchTerm, postedOn, amountFilter, customPostedRange.startDate, customPostedRange.endDate]);
 
   const hasRfqData = rfqs.length > 0;
   const noResults = !loading && rfqs.length === 0;
@@ -343,12 +364,24 @@ const OngoingRfqPage = () => {
 
   };
 
-  const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setStatusFilter(event.target.value as StatusFilterType);
-  };
-
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setSortBy(event.target.value as SortKey);
+  };
+
+  const handlePostedOnChange = (
+    preset: DatePresetKey,
+    range?: { startDate: Date | null; endDate: Date | null },
+  ) => {
+    setPostedOn(preset);
+    if (range) {
+      setCustomPostedRange(range);
+    } else if (preset === 'all') {
+      setCustomPostedRange({ startDate: null, endDate: null });
+    }
+  };
+
+  const handleAmountChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setAmountFilter(event.target.value as AmountFilterKey);
   };
 
   const handlePageChange = (selectedPage: number) => {
@@ -370,12 +403,15 @@ const OngoingRfqPage = () => {
           styles={styles}
           searchValue={searchTerm}
           onSearchChange={handleSearchChange}
-          statusValue={statusFilter}
-          onStatusChange={handleStatusChange}
-          statusOptions={statusOptions}
           sortValue={sortBy}
           onSortChange={handleSortChange}
           sortOptions={sortOptions}
+          postedOnValue={postedOn}
+          onPostedOnChange={handlePostedOnChange}
+          customPostedOnRange={customPostedRange}
+          amountValue={amountFilter}
+          onAmountChange={handleAmountChange}
+          amountOptions={amountOptions}
         />
 
         {loading && (
