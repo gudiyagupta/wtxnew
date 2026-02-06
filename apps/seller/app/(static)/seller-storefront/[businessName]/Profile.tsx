@@ -28,6 +28,7 @@ import DownloadVector from "../../../../assets/DownloadVector.png";
 import { deslugify } from 'apps/seller/utils';
 import Cookies from 'js-cookie';
 import { BsArrowBarLeft } from 'react-icons/bs';
+import { BUYER_URL } from 'apps/seller/constants/env';
 
 // Theme presets matching the UI
 // const THEME_PRESETS = [
@@ -848,7 +849,7 @@ export default function StorefrontCustomizer() {
               </div>
               {productCount > 0 ? (
                 <div className={`product-grid-preview ${displayLayout === 'layout-3' ? 'product-grid-hero' : ''}`}>
-                  {displayProducts.map((product: Product) => {
+                  {displayProducts.slice(0, 10).map((product: Product) => {
                     const name = product.name || product.productName || 'Product';
                     const image = product.image;
                     const ratingValue =
@@ -860,8 +861,14 @@ export default function StorefrontCustomizer() {
                       product.stock !== undefined && product.stock !== null
                         ? `Min order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''}`
                         : null;
+                    const productUrl = `${BUYER_URL || ''}/product/${product.id}`.replace(/\/+/g, '/');
                     return (
-                      <div key={product.id} className="product-card-preview">
+                      <a
+                        key={product.id}
+                        href={productUrl}
+                        className="product-card-preview"
+                        style={{ textDecoration: 'none', color: 'inherit' }}
+                      >
                         <div className="product-image-wrap">
                           {image ? (
                             <img src={image} alt={name} className="product-image" />
@@ -889,7 +896,7 @@ export default function StorefrontCustomizer() {
                           </div>
                           {minOrder && <p className="product-meta">{minOrder}</p>}
                         </div>
-                      </div>
+                      </a>
                     );
                   })}
                 </div>
