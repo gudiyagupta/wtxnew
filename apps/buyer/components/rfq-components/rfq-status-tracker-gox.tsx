@@ -45,7 +45,7 @@ interface RFQStatusTrackerProps {
   onPayButtonClick?: () => void;
   showPayButton?: boolean;
   onGenerateQR?: () => void;
-  onShippingLabel?:any;
+  onShippingLabel?: any;
   qrLoading?: boolean;
   refetchOrderDetails?: () => void;
   // Props for SellerOrderSummary
@@ -235,10 +235,11 @@ export default function RFQStatusTrackerGox({
 
   return (
     <div className={`${styles.progressTracker} `}>
-    
-    <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
+      <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
       {/* Payment Verified Action Section - Show when On Hold based on timeline or status */}
-      {(statusToUse === 'PAYMENT_INITIATED'|| statusToUse === 'ON_HOLD'|| statusToUse === 'PROCESSING') && (
+      {(statusToUse === 'PAYMENT_INITIATED' ||
+        statusToUse === 'ON_HOLD' ||
+        statusToUse === 'PROCESSING') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             {statusToUse === 'PAYMENT_INITIATED'
@@ -298,27 +299,26 @@ export default function RFQStatusTrackerGox({
               >
                 {isProcessing ? 'Processing...' : 'Start Processing'}
               </button>
-            ) : 
-              statusToUse === 'PROCESSING' ? (
-                <button
+            ) : statusToUse === 'PROCESSING' ? (
+              <button
                 className={styles.secondaryButton}
                 onClick={onShippingLabel}
-              >Shipping Label</button>
-            ) : ''}
+              >
+                Shipping Label
+              </button>
+            ) : (
+              ''
+            )}
           </div>
         </div>
-       )} 
-       {
-        (statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && ( 
-    
-      <ShipmentTrackingCard
-      orderData={orderData}
-      onGenerateQR={onGenerateQR}
-      qrLoading={qrLoading}
-      />
-       )} 
-
-   
+      )}
+      {(statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && (
+        <ShipmentTrackingCard
+          orderData={orderData}
+          onGenerateQR={onGenerateQR}
+          qrLoading={qrLoading}
+        />
+      )}
     </div>
   );
 }
