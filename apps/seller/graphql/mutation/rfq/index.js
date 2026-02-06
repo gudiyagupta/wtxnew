@@ -92,13 +92,13 @@ export const ADD_ORDER_FOR_TRACKER = gql`
 
 // order tracker in bulk
 export const ORDER_TRACKER_IN_BULK = gql`
-  mutation OrderTrackerInBulk($quantity: Int!) {
-    orderTrackerInBulk(quantity: $quantity) {
-      success
-      message
-      orderId
-    }
+ mutation OrderTrackerInBulk($input: OrderTrackerInput!) {
+  orderTrackerInBulk(input: $input) {
+    success
+    message
+    orderId
   }
+}
 `;
 
 // mark tracker order as delivered

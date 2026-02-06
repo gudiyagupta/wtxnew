@@ -434,15 +434,15 @@ export default function TrackOrderPage() {
   const mapLatLngs = useMemo(() => {
     if (hasLiveLocation && sortedLocations.length > 0) {
       return sortedLocations.map((loc) => [
-        parseFloat(loc.lat.toString()),
-        parseFloat(loc.lan.toString()),
+        parseFloat(loc?.lat?.toString()),
+        parseFloat(loc?.lan?.toString()),
       ]) as [number, number][]
     } else if (farmLocation && farmLocation.lat && farmLocation.lan) {
       // Use farm location when no live location
       return [
         [
-          parseFloat(farmLocation.lat.toString()),
-          parseFloat(farmLocation.lan.toString()),
+          parseFloat(farmLocation.lat?.toString()),
+          parseFloat(farmLocation.lan?.toString()),
         ],
       ] as [number, number][]
     }
