@@ -31,6 +31,12 @@ const items = [
     href: '/app/order-history',
   },
   {
+    name: 'Tracker Manager',
+    iconBlack: orderBlack,
+    iconWhite: orderWhite,
+    href: '/app/tracker-manager',
+  },
+  {
     name: 'Training Resources',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,

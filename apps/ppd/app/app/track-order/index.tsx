@@ -54,11 +54,14 @@ const TrackOrder = () => {
   const [loading, setloading] = useState<boolean>(false);
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
+  const trackerIdParam = searchParams.get('trackerId');
   const [trackData, settrackData] = useState<any>([]);
-  const [trackDataId, setTrackDataId] = useState('AllSummary');
+  const [trackDataId, setTrackDataId] = useState<string>(
+    trackerIdParam && trackerIdParam.trim() ? trackerIdParam : 'AllSummary'
+  );
   const [trackerId, setTackerId] = useState<any>({
-    label: 'All Summary',
-    value: 'AllSummary',
+    label: trackerIdParam && trackerIdParam.trim() ? trackerIdParam : 'All Summary',
+    value: trackerIdParam && trackerIdParam.trim() ? trackerIdParam : 'AllSummary',
   });
   const [longitude, setlongitude] = useState(0);
   const [MaxTemp, setMaxTemp] = useState('');
@@ -122,6 +125,25 @@ const TrackOrder = () => {
       socket.emit('getLocationUpdates', { orderId: id });
     }
   }, [socket, trackDataId]);
+
+  useEffect(() => {
+    if (trackerIdParam && trackerIdParam.trim()) {
+      setTrackDataId(trackerIdParam);
+      setTackerId({ label: trackerIdParam, value: trackerIdParam });
+    } else {
+      setTrackDataId('AllSummary');
+      setTackerId({ label: 'All Summary', value: 'AllSummary' });
+    }
+  }, [trackerIdParam]);
+
+  useEffect(() => {
+    if (trackerIdParam && trackerList?.length > 0) {
+      const match = trackerList.find((item: any) => item?.trackerId === trackerIdParam);
+      if (match?.name) {
+        setTackerId({ label: match.name, value: trackerIdParam });
+      }
+    }
+  }, [trackerIdParam, trackerList]);
   const getTrackerList = async () => {
     setloading(true);
     try {
