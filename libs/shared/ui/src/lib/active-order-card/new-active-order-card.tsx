@@ -185,16 +185,39 @@ const getVendorInfo = (order: NewActiveOrderCardProps['order']) => {
 
 const getDeliveryStatus = (status: string) => {
   const statusMap: Record<string, { label: string; className: string }> = {
-    'DELIVERED': { label: 'Delivered', className: styles.statusDelivered },
-    'IN_TRANSIT': { label: 'In Transit', className: styles.statusInTransit },
-    'IN_TRANSIT_PPD': { label: 'In Transit', className: styles.statusInTransit },
-    'PROCESSING': { label: 'Processing', className: styles.statusProcessing },
-    'PROCESS': { label: 'Processing', className: styles.statusProcessing },
-    'READY_FOR_PICKUP_SELLER': { label: 'Ready for Pickup', className: styles.statusReady },
-    'READY_FOR_PICKUP_BUYER': { label: 'Ready for Pickup', className: styles.statusReady },
-    'READY_FOR_PICKUP_PPD': { label: 'Ready for Pickup', className: styles.statusReady },
+    // Delivered / completed
+    DELIVERED: { label: 'Delivered', className: styles.statusDelivered },
+    DELIVERED_TO_PPD: { label: 'Delivered to PPD', className: styles.statusDelivered },
+
+    // In transit / moving
+    IN_TRANSIT: { label: 'In Transit', className: styles.statusInTransit },
+    IN_TRANSIT_PPD: { label: 'In Transit (PPD)', className: styles.statusInTransit },
+    OUT_FOR_DELIVERY: { label: 'Out for Delivery', className: styles.statusInTransit },
+
+    // Ready for pickup
+    READY_FOR_PICKUP: { label: 'Ready for Pickup', className: styles.statusReady },
+    READY_FOR_PICKUP_SELLER: { label: 'Ready for Pickup (Seller)', className: styles.statusReady },
+    READY_FOR_PICKUP_BUYER: { label: 'Ready for Pickup (Buyer)', className: styles.statusReady },
+    READY_FOR_PICKUP_PPD: { label: 'Ready for Pickup (PPD)', className: styles.statusReady },
+
+    // Processing / accepted
+    PROCESSING: { label: 'Processing', className: styles.statusProcessing },
+    PROCESS: { label: 'Processing', className: styles.statusProcessing },
+    ACCEPTED: { label: 'Accepted', className: styles.statusProcessing },
+
+    // Payment / open / misc
+    PAYMENT_INITIATED: { label: 'Payment Initiated', className: styles.statusDefault },
+    PAYMENT_FAILED: { label: 'Payment Failed', className: styles.statusDefault },
+    OPEN: { label: 'Open', className: styles.statusDefault },
+
+    // On hold / returned / cancelled
+    ON_HOLD: { label: 'On Hold', className: styles.statusDefault },
+    RETURNED: { label: 'Returned', className: styles.statusDefault },
+    CANCELLED: { label: 'Cancelled', className: styles.statusDefault },
   };
-  return statusMap[status] || { label: '--', className: styles.statusDefault };
+
+  // Fallback: show raw status text if we don't have a mapping
+  return statusMap[status] || { label: status || '--', className: styles.statusDefault };
 };
 
 export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
@@ -416,10 +439,18 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                         const subOrderId = subOrder.id || subOrder.transxOrderId || subOrder.transxPo?.transxOrderId || subOrder.transxPo?.bstPOId || subOrder.transxPo?.ppdPOId || `N/A-${index}`;
                         const subOrderTitle = subOrder.title || subOrder.productName || subOrder.item?.name || 'N/A';
                         const subOrderVendor = subOrder.seller?.businessName || subOrder.ppd?.businessName || subOrder.transx?.businessName || '--';
-                        const subOrderStatus = subOrder.orderStatus || subOrder.transxPo?.orderStatus || '';
+                        const subOrderStatus =
+                          subOrder.orderStatus ||
+                          subOrder.transxPo?.orderStatus ||
+                          subOrder.currentLocationStatus ||
+                          '';
                         const deliveryStatus = getDeliveryStatus(subOrderStatus);
-                        const isDelivered = subOrderStatus === 'DELIVERED';
-                        const isInTransit = subOrderStatus === 'IN_TRANSIT' || subOrderStatus === 'IN_TRANSIT_PPD';
+                        const isDelivered =
+                          subOrderStatus === 'DELIVERED' ||
+                          subOrderStatus === 'DELIVERED_TO_PPD';
+                        const isInTransit =
+                          subOrderStatus === 'IN_TRANSIT' ||
+                          subOrderStatus === 'IN_TRANSIT_PPD';
                         const hasVendor = subOrderVendor !== '--';
                         const showPendingAction = hasVendor && !isDelivered && !isInTransit;
                         const subOrderPoType = subOrder.poType || subOrder.transXOrderType || 'PO';
@@ -436,7 +467,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                               </span>
                             </td>
                             <td>
-                              {isDelivered ? (
+                              {isDelivered || isInTransit ? (
                                 <button
                                   className={styles.trackButton}
                                   onClick={(e) => {
@@ -454,7 +485,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                                     onViewOrder?.(subOrder.id || subOrder.transxOrderId, subOrderPoType);
                                   }}
                                 >
-                                  {deliveryStatus.label === '--' ? 'Pending Action' : deliveryStatus.label}
+                                  Pending Action
                                 </button>
                               ) : null}
                             </td>
