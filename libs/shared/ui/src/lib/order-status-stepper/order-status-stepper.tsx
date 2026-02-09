@@ -43,30 +43,30 @@ interface OrderStatusStepperProps {
 // Map API status values to display steps
 const mapApiStatusToStep = (apiStatus: string): string => {
   if (!apiStatus) return 'Accepted';
-  
+
   const statusUpper = apiStatus.toUpperCase();
-  
+
   // Map API statuses to tracker steps
   const statusMap: Record<string, string> = {
-    'ACCEPTED': 'Accepted',
-    'COMMISSIONING_STAGE': 'Accepted',
-    'PAYMENT_INITIATED': 'Payment Initiated',
-    'PAYMENT_PROCESSING': 'Payment Verified',
-    'PAYMENT_VERIFIED': 'Payment Verified',
-    'ON_HOLD': 'On Hold',
+    ACCEPTED: 'Accepted',
+    COMMISSIONING_STAGE: 'Accepted',
+    PAYMENT_INITIATED: 'Payment Initiated',
+    PAYMENT_PROCESSING: 'Payment Verified',
+    PAYMENT_VERIFIED: 'Payment Verified',
+    ON_HOLD: 'On Hold',
     // 'PROCESS': 'Process',
-    'PROCESSING': 'Processing',
-    'READY_FOR_PICKUP': 'Ready for Pickup',
-    'READY_FOR_PICKUP_SELLER': 'Ready for Pickup',
-    'READY_FOR_PICKUP_BUYER': 'Ready for Pickup',
-    'READY_FOR_PICKUP_PPD': 'Ready for Pickup',
-    'IN_TRANSIT': 'In Transport',
-    'IN_TRANSIT_PPD': 'In Transport',
-    'DELIVERED': 'Delivered',
-    'OPEN': 'Accepted',
-    'PAYMENT_FAILED': 'Payment Initiated',
+    PROCESSING: 'Processing',
+    READY_FOR_PICKUP: 'Ready for Pickup',
+    READY_FOR_PICKUP_SELLER: 'Ready for Pickup',
+    READY_FOR_PICKUP_BUYER: 'Ready for Pickup',
+    READY_FOR_PICKUP_PPD: 'Ready for Pickup',
+    IN_TRANSIT: 'In Transport',
+    IN_TRANSIT_PPD: 'In Transport',
+    DELIVERED: 'Delivered',
+    OPEN: 'Accepted',
+    PAYMENT_FAILED: 'Payment Initiated',
   };
-  
+
   return statusMap[statusUpper] || 'Accepted';
 };
 
@@ -91,27 +91,34 @@ export function OrderStatusStepper({
 
   // Map current status to step name
   const currentStepName = mapApiStatusToStep(currentStatus);
-  
+
   const hasTimeline = !!timeline && Object.keys(timeline).length > 0;
 
   // Calculate current step index based on timeline or status
   let currentStepIndex = -1;
-  
+
   if (hasTimeline) {
     // Determine active step from timeline
     if (timeline.DELIVERED === true) currentStepIndex = 7;
     else if (timeline.IN_TRANSIT === true) currentStepIndex = 6;
-    else if (timeline.READY_FOR_PICKUP === true || timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_BUYER === true || timeline.READY_FOR_PICKUP_PPD === true) currentStepIndex = 5;
+    else if (
+      timeline.READY_FOR_PICKUP === true ||
+      timeline.READY_FOR_PICKUP_SELLER === true ||
+      timeline.READY_FOR_PICKUP_BUYER === true ||
+      timeline.READY_FOR_PICKUP_PPD === true
+    )
+      currentStepIndex = 5;
     else if (timeline.PROCESSING === true) currentStepIndex = 4;
     else if (timeline.ON_HOLD === true) currentStepIndex = 3;
-    else if (timeline.PAYMENT_PROCESSING === true) currentStepIndex = 2; // Payment Verified
+    else if (timeline.PAYMENT_PROCESSING === true)
+      currentStepIndex = 2; // Payment Verified
     else if (timeline.PAYMENT_INITIATED === true) currentStepIndex = 1;
     else if (timeline.ACCEPTED === true) currentStepIndex = 0;
   } else {
     // Fallback to status-based calculation
-    currentStepIndex = allSteps.findIndex(step => step === currentStepName);
+    currentStepIndex = allSteps.findIndex((step) => step === currentStepName);
   }
-  
+
   const activeStepIndex = currentStepIndex >= 0 ? currentStepIndex : 0;
 
   // Calculate line position based on actual marker positions
@@ -125,12 +132,18 @@ export function OrderStatusStepper({
       const firstStep = steps[0] as HTMLElement;
       const lastStep = steps[steps.length - 1] as HTMLElement;
       const processingStep = steps[4] as HTMLElement;
-      
+
       // Find markers using data attribute for reliable selection
-      const firstMarker = firstStep.querySelector('[data-marker="true"]') as HTMLElement;
-      const lastMarker = lastStep.querySelector('[data-marker="true"]') as HTMLElement;
-      const processingMarker = processingStep?.querySelector('[data-marker="true"]') as HTMLElement;
-      
+      const firstMarker = firstStep.querySelector(
+        '[data-marker="true"]'
+      ) as HTMLElement;
+      const lastMarker = lastStep.querySelector(
+        '[data-marker="true"]'
+      ) as HTMLElement;
+      const processingMarker = processingStep?.querySelector(
+        '[data-marker="true"]'
+      ) as HTMLElement;
+
       if (!firstMarker || !lastMarker) return;
 
       const firstMarkerRect = firstMarker.getBoundingClientRect();
@@ -140,8 +153,10 @@ export function OrderStatusStepper({
       const containerRect = stepperContainerRef.current.getBoundingClientRect();
 
       // Calculate center positions relative to stepperContainer
-      const firstMarkerCenter = firstMarkerRect.left + firstMarkerRect.width / 2 - containerRect.left;
-      const lastMarkerCenter = lastMarkerRect.left + lastMarkerRect.width / 2 - containerRect.left;
+      const firstMarkerCenter =
+        firstMarkerRect.left + firstMarkerRect.width / 2 - containerRect.left;
+      const lastMarkerCenter =
+        lastMarkerRect.left + lastMarkerRect.width / 2 - containerRect.left;
       const lineWidth = lastMarkerCenter - firstMarkerCenter;
 
       // Ensure line doesn't extend beyond marker centers
@@ -167,7 +182,7 @@ export function OrderStatusStepper({
 
     // Recalculate on window resize
     window.addEventListener('resize', calculateLinePosition);
-    
+
     // Use ResizeObserver to watch for container size changes
     let resizeObserver: ResizeObserver | null = null;
     if (stepperContainerRef.current) {
@@ -183,7 +198,7 @@ export function OrderStatusStepper({
       }
     };
   }, [currentStatus]);
-  
+
   // Use timeline data if available to determine completed steps
   const isStepCompleted = (index: number): boolean => {
     if (hasTimeline) {
@@ -194,13 +209,20 @@ export function OrderStatusStepper({
         case 1: // Payment Initiated
           return timeline.PAYMENT_INITIATED === true;
         case 2: // Payment Verified
-          return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
+          return (
+            timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true
+          );
         case 3: // Process (On Hold)
           return timeline.ON_HOLD === true;
         case 4: // Processing
           return timeline.PROCESSING === true;
         case 5: // Ready for Pickup
-          return timeline.READY_FOR_PICKUP === true || timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_BUYER === true || timeline.READY_FOR_PICKUP_PPD === true;
+          return (
+            timeline.READY_FOR_PICKUP === true ||
+            timeline.READY_FOR_PICKUP_SELLER === true ||
+            timeline.READY_FOR_PICKUP_BUYER === true ||
+            timeline.READY_FOR_PICKUP_PPD === true
+          );
         case 6: // In Transport
           return timeline.IN_TRANSIT === true;
         case 7: // Delivered
@@ -212,57 +234,62 @@ export function OrderStatusStepper({
     // Fallback to index-based completion
     return index < activeStepIndex;
   };
-  
+
   const isStepActive = (index: number): boolean => {
     return index === activeStepIndex;
   };
-  
+
   // Calculate progress width based on timeline or status
   const calculateProgressWidth = (): string => {
     if (hasTimeline) {
       // Find the highest completed step index
       let highestCompletedIndex = -1;
-      
+
       if (timeline.ACCEPTED === true) highestCompletedIndex = 0;
       if (timeline.PAYMENT_INITIATED === true) highestCompletedIndex = 1;
       if (timeline.PAYMENT_PROCESSING === true) highestCompletedIndex = 2; // Payment Verified
       if (timeline.ON_HOLD === true) highestCompletedIndex = 3; // Process (On Hold)
       if (timeline.PROCESSING === true) highestCompletedIndex = 4;
-      if (timeline.READY_FOR_PICKUP === true || timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_BUYER === true || timeline.READY_FOR_PICKUP_PPD === true) highestCompletedIndex = 5;
+      if (
+        timeline.READY_FOR_PICKUP === true ||
+        timeline.READY_FOR_PICKUP_SELLER === true ||
+        timeline.READY_FOR_PICKUP_BUYER === true ||
+        timeline.READY_FOR_PICKUP_PPD === true
+      )
+        highestCompletedIndex = 5;
       if (timeline.IN_TRANSIT === true) highestCompletedIndex = 6;
       if (timeline.DELIVERED === true) highestCompletedIndex = 7;
-      
+
       if (highestCompletedIndex < 0) return '0px';
       if (highestCompletedIndex === 0) {
         return `${(1 / (allSteps.length - 1)) * 100}%`;
       }
-      const progress = ((highestCompletedIndex + 0.5) / (allSteps.length - 1)) * 100;
+      const progress =
+        ((highestCompletedIndex + 0.5) / (allSteps.length - 1)) * 100;
       return `${Math.min(progress, 100)}%`;
     }
-    
+
     // Fallback to status-based calculation
     if (activeStepIndex === 0) {
       return '0px';
     }
-    
+
     // Special case: when active step is "In Transport" (index 6) or later,
     // progress extends only to "Ready for Pickup" (index 5)
     const progressStep = activeStepIndex >= 6 ? 5 : activeStepIndex;
-    
     // Calculate the distance from the start (center of first marker) to the center of the progress step
     // The line container spans from first marker center to last marker center
     // With 8 steps (indices 0-7), we have 7 gaps between marker centers
     // To reach center of step at index N, we need: N / 7 of the container width
     const totalSteps = allSteps.length;
     const progressRatio = progressStep / (totalSteps - 1);
-    
+
     // Width is simply a percentage of the line container (which is already constrained to marker centers)
     return `${progressRatio * 100}%`;
   };
 
   // Show the diagonal cutoff line when progress reaches "Ready for Pickup" (index 5) or beyond
   const showCutoffLine = activeStepIndex >= 5;
-  
   return (
     <div className={`${styles.progressTracker} ${className}`}>
       <div className={styles.stageLabelsContainer}>
@@ -287,18 +314,22 @@ export function OrderStatusStepper({
             // Special handling: "In Transport" (index 6) and later steps show as inactive even when active
             // Progress line stops at "Ready for Pickup" (index 5)
             const shouldShowAsActive = completed || (active && index <= 5);
-            
+
             return (
               <div key={step} className={styles.stepperStep}>
-                <div 
+                <div
                   data-marker="true"
                   className={`${styles.stepMarker} ${
-                    shouldShowAsActive ? styles.stepMarkerActive : styles.stepMarkerInactive
+                    shouldShowAsActive
+                      ? styles.stepMarkerActive
+                      : styles.stepMarkerInactive
                   }`}
                 ></div>
-                <span 
+                <span
                   className={`${styles.stepLabel} ${
-                    shouldShowAsActive ? styles.stepLabelActive : styles.stepLabelInactive
+                    shouldShowAsActive
+                      ? styles.stepLabelActive
+                      : styles.stepLabelInactive
                   }`}
                 >
                   {step}
@@ -308,19 +339,14 @@ export function OrderStatusStepper({
           })}
         </div>
         {/* Base line and progress fill overlay */}
-        <div 
-          className={styles.stepperLine}
-          style={lineStyle}
-        >
-          <div 
+        <div className={styles.stepperLine} style={lineStyle}>
+          <div
             className={styles.stepperLineFill}
-            style={{ 
-              width: calculateProgressWidth()
+            style={{
+              width: calculateProgressWidth(),
             }}
           >
-            {showCutoffLine && (
-              <div className={styles.cutoffLine}></div>
-            )}
+            {showCutoffLine && <div className={styles.cutoffLine}></div>}
           </div>
         </div>
       </div>
@@ -329,4 +355,3 @@ export function OrderStatusStepper({
 }
 
 export default OrderStatusStepper;
-
