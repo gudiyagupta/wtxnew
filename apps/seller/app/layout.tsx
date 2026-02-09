@@ -402,7 +402,7 @@ export default function RootLayout({
               crossOrigin="anonymous"
             ></script>
             <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-            <Script src={`https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places`} strategy="afterInteractive"
+            <Script src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''}&libraries=places`} strategy="afterInteractive"
             ></Script>
           </>)}
       </head>

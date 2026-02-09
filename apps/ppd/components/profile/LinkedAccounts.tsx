@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import clsx from 'clsx';
+import Cookies from 'js-cookie';
 import styles from './LinkedAccounts.module.css';
 
 interface LinkedAccount {
@@ -108,7 +109,10 @@ const LinkedAccounts: React.FC<LinkedAccountsProps> = ({
                   <button
                     type="button"
                     className={styles.unlinkButton}
-                    onClick={() => onUnlink?.(account.email)}
+                    onClick={() => {
+                      Cookies.remove('refreshAccessToken');
+                      onUnlink?.(account.email);
+                    }}
                   >
                     Unlink
                   </button>
