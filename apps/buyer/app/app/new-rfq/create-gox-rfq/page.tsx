@@ -131,7 +131,6 @@ const CreateGoxPage = () => {
   >({});
   const pickupAddressLine1Ref = useRef<HTMLInputElement>(null);
   const deliveryAddressLine1Ref = useRef<HTMLInputElement>(null);
-  console.log(newPickupAddress, 'newPickupAddress');
   // Helper function to parse Google Places address components
   const parseAddressComponents = (addressComponents: any[]) => {
     let country = '';
@@ -358,6 +357,8 @@ const CreateGoxPage = () => {
           state: addr.state || '',
           country: addr.country || '',
           zipCode: addr.zipCode || '',
+          contactName: addr.contactName || '',
+          contactPhone: addr.contactPhone || '',
           title:
             `${addr.city || ''}, ${addr.state || ''}`.replace(
               /^,\s*|,\s*$/g,
@@ -1169,6 +1170,8 @@ const CreateGoxPage = () => {
           state: pickupAddr.state || '',
           country: pickupAddr.country || '',
           zipCode: pickupAddr.zipCode || '',
+          contactName: pickupAddr.contactName || '',
+          contactPhone: pickupAddr.contactPhone || '',
           title:
             `${pickupAddr.city || ''}, ${pickupAddr.state || ''}`.replace(
               /^,\s*|,\s*$/g,
@@ -1452,6 +1455,8 @@ const CreateGoxPage = () => {
           country: selectedPickupAddress.country || null,
           state: selectedPickupAddress.state || null,
           zipCode: selectedPickupAddress.zipCode || null,
+          contactName: selectedPickupAddress.contactName || null,
+          contactPhone: selectedPickupAddress.contactPhone || null,
         },
         deliveryAddress: {
           addressLine1: selectedDeliveryAddress.addressLine1 || null,
@@ -1460,6 +1465,8 @@ const CreateGoxPage = () => {
           country: selectedDeliveryAddress.country || null,
           state: selectedDeliveryAddress.state || null,
           zipCode: selectedDeliveryAddress.zipCode || null,
+          contactName: selectedDeliveryAddress.contactName || null,
+          contactPhone: selectedDeliveryAddress.contactPhone || null,
         },
       };
 

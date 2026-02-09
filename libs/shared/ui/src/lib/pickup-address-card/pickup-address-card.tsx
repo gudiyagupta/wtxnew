@@ -45,7 +45,6 @@ export const PickupAddressCard: React.FC<PickupAddressCardProps> = ({
     if (!aIsDefault && bIsDefault) return 1;
     return 0;
   });
-
   return (
     <ContentCard title="Select your Pickup address" className={className}>
       {/* Address Cards List */}
@@ -65,9 +64,7 @@ export const PickupAddressCard: React.FC<PickupAddressCardProps> = ({
 
       {/* Add New Address Form */}
       {showAddAddressForm && addAddressFormContent ? (
-        <div style={{ marginBottom: '20px' }}>
-          {addAddressFormContent}
-        </div>
+        <div style={{ marginBottom: '20px' }}>{addAddressFormContent}</div>
       ) : onAddNewAddress ? (
         <button
           type="button"
@@ -95,4 +92,3 @@ export const PickupAddressCard: React.FC<PickupAddressCardProps> = ({
     </ContentCard>
   );
 };
-

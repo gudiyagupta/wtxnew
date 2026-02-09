@@ -63,7 +63,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   // Address management state (same as open-rfq-quote-form)
   const [addresses, setAddresses] = useState<any[]>([]);
-  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
+    null
+  );
   const [showAddAddressForm, setShowAddAddressForm] = useState(false);
   const [newAddressData, setNewAddressData] = useState({
     addressLine1: '',
@@ -82,7 +84,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [supportingDocs, setSupportingDocs] = useState<any[]>([]);
 
   // Tracker requirement - same as open-rfq-quote-form
-  const [requiredTrackersOn, setRequiredTrackersOn] = useState<'per_box' | 'per_pallet'>('per_pallet');
+  const [requiredTrackersOn, setRequiredTrackersOn] = useState<
+    'per_box' | 'per_pallet'
+  >('per_pallet');
 
   // Stock verification state
   const [showStockWarning, setShowStockWarning] = useState(false);
@@ -125,7 +129,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
     fetchPolicy: 'network-only',
     skip: !currentSeller,
   });
-  const trackerCurrentStock = trackerInventoryData?.getTrackerInventory?.data?.currentStock;
+  const trackerCurrentStock =
+    trackerInventoryData?.getTrackerInventory?.data?.currentStock;
 
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
@@ -194,7 +199,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
           trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
         }));
       } else {
-        toast.error(data?.getTotalCost?.message || 'Failed to get tracker cost');
+        toast.error(
+          data?.getTotalCost?.message || 'Failed to get tracker cost'
+        );
       }
     } catch (error: any) {
       console.error('Error fetching tracker cost:', error);
@@ -261,7 +268,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setSupportingDocs((prev: any[]) => [
         ...prev,
         ...files.map((file: any) => ({
-          id: `${Date.now()}-${file.name}-${Math.random().toString(36).slice(2)}`,
+          id: `${Date.now()}-${file.name}-${Math.random()
+            .toString(36)
+            .slice(2)}`,
           file,
         })),
       ]);
@@ -363,12 +372,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
     };
 
     // check if integrityTracker is true or any tracker data is provided (same as open-rfq-quote-form)
-    const filledAnyTrackerData = values?.TrackersRequired || formData?.trackerCost;
+    const filledAnyTrackerData =
+      values?.TrackersRequired || formData?.trackerCost;
 
     if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
-      const trackerOnLabel = requiredTrackersOn === 'per_box' ? 'Per Box' : 'Per Pallet';
+      const trackerOnLabel =
+        requiredTrackersOn === 'per_box' ? 'Per Box' : 'Per Pallet';
       input.trackerData = {
-        trackerRequired: parseFloat(values?.TrackersRequired || formData?.TrackersRequired || '0'),
+        trackerRequired: parseFloat(
+          values?.TrackersRequired || formData?.TrackersRequired || '0'
+        ),
         trackerOn: trackerOnLabel,
         trackerCost: parseFloat(formData?.trackerCost || '0'),
       };
@@ -400,7 +413,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setLoading(false);
 
       // Debug logging
-      console.log('Stock check result:', stockCheckResult.data?.checkProductStock);
+      console.log(
+        'Stock check result:',
+        stockCheckResult.data?.checkProductStock
+      );
 
       if (stockCheckResult.data?.checkProductStock?.success === false) {
         toast.error(stockCheckResult.data?.checkProductStock?.message);
@@ -408,7 +424,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
       }
 
       if (stockCheckResult.data?.checkProductStock?.warning === true) {
-        setStockWarningMessage(stockCheckResult.data?.checkProductStock?.message);
+        setStockWarningMessage(
+          stockCheckResult.data?.checkProductStock?.message
+        );
         setShowStockWarning(true);
         return;
       }
@@ -550,7 +568,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
           state: farm.state || '',
           country: farm.country || '',
           zipCode: farm.zipCode || '',
-          contactName: (matchedItem?.buyerData as any)?.fullName || (matchedItem?.buyerData as any)?.name || '',
+          contactName:
+            (matchedItem?.sellerName as string) ||
+            (matchedItem?.buyerData as any)?.name ||
+            '',
           phone: (matchedItem?.buyerData as any)?.phone || '',
           email: (matchedItem?.buyerData as any)?.registeredEmail || '',
         };
@@ -813,18 +834,24 @@ const InvitedRfqSumbitQuote = (props: any) => {
                 <PageHeader
                   title={rfqDetails?.productName || 'Invited RFQ'}
                   onBack={() => router.back()}
-                  leftBadges={<>{
-                    expiryStatus && (
-                      <Badge variant={expiryStatus.isExpired ? 'expired' : 'active'}>
-                        {expiryStatus.isExpired ? 'Expired' : 'Active'}
-                      </Badge>
-                    )
-                  }
-                    <Badge variant="default">Invited RFQ</Badge>
-                  </>
+                  leftBadges={
+                    <>
+                      {expiryStatus && (
+                        <Badge
+                          variant={
+                            expiryStatus.isExpired ? 'expired' : 'active'
+                          }
+                        >
+                          {expiryStatus.isExpired ? 'Expired' : 'Active'}
+                        </Badge>
+                      )}
+                      <Badge variant="default">Invited RFQ</Badge>
+                    </>
                   }
                   rightBadges={
-                    expiryStatus && !expiryStatus.isExpired && expiryStatus.daysLeft > 0 ? (
+                    expiryStatus &&
+                    !expiryStatus.isExpired &&
+                    expiryStatus.daysLeft > 0 ? (
                       <Badge variant="days">
                         {expiryStatus.daysLeft === 1
                           ? 'Expiring in 1 More Day'
@@ -845,19 +872,25 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         }}
                         attachments={
                           rfqDetails?.isSampleOrder
-                            ? (rfqDetails?.customizationDetails || [])
+                            ? rfqDetails?.customizationDetails || []
                             : (rfqDetails as any)?.attachments || []
                         }
                         businessDetails={businessDetails}
                         formatDate={formatDate}
-                        preferredVendorLocation={(rfqDetails as any)?.preferredLocation}
+                        preferredVendorLocation={
+                          (rfqDetails as any)?.preferredLocation
+                        }
                         onViewProfile={() => {
-                          const buyerId = matchedItem?.buyerId || (matchedItem as any)?.buyerData?.id;
+                          const buyerId =
+                            matchedItem?.buyerId ||
+                            (matchedItem as any)?.buyerData?.id;
                           if (buyerId) setIsProfileModalOpen(true);
                         }}
                       />
                     ) : (
-                      <span className="text-center">No RFQ details available</span>
+                      <span className="text-center">
+                        No RFQ details available
+                      </span>
                     )}
 
                     <Formik
@@ -882,7 +915,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 productQuotePrice: value,
                               }));
                             }}
-                            estimatedPreparationTime={formData?.estimatedPreparationTime}
+                            estimatedPreparationTime={
+                              formData?.estimatedPreparationTime
+                            }
                             onEstimatedPreparationTimeChange={(value) => {
                               if (value.length <= 3) {
                                 setFormData((prev: any) => ({
@@ -891,7 +926,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 }));
                               }
                             }}
-                            totalEstimatedValue={formData?.estimatedInvoiceAmount}
+                            totalEstimatedValue={
+                              formData?.estimatedInvoiceAmount
+                            }
                             onTotalEstimatedValueChange={(value) => {
                               setFormData((prev: any) => ({
                                 ...prev,
@@ -900,20 +937,28 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             }}
                             productQuotePriceError={errors.productQuotePrice}
                             productQuotePriceTouched={touched.productQuotePrice}
-                            estimatedPreparationTimeError={errors.estimatedPreparationTime}
-                            estimatedPreparationTimeTouched={touched.estimatedPreparationTime}
-                            totalEstimatedValueError={errors.estimatedInvoiceAmount}
-                            totalEstimatedValueTouched={touched.estimatedInvoiceAmount}
+                            estimatedPreparationTimeError={
+                              errors.estimatedPreparationTime
+                            }
+                            estimatedPreparationTimeTouched={
+                              touched.estimatedPreparationTime
+                            }
+                            totalEstimatedValueError={
+                              errors.estimatedInvoiceAmount
+                            }
+                            totalEstimatedValueTouched={
+                              touched.estimatedInvoiceAmount
+                            }
                             productId={productId}
                             productList={
                               productId && rfqDetails?.productName
                                 ? [
-                                  {
-                                    id: productId,
-                                    label: rfqDetails.productName,
-                                    value: productId,
-                                  },
-                                ]
+                                    {
+                                      id: productId,
+                                      label: rfqDetails.productName,
+                                      value: productId,
+                                    },
+                                  ]
                                 : []
                             }
                             onProductSelect={(product) => {
@@ -933,7 +978,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             }}
                             productError={errors.product}
                             productTouched={touched.product}
-                            productDetails={productDetailData?.getProductDetailsById?.data}
+                            productDetails={
+                              productDetailData?.getProductDetailsById?.data
+                            }
                             onRemoveProduct={null}
                             // onRemoveProduct={() => {
                             //   setProductId('');
@@ -947,12 +994,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             // }}
                             hsnCode={
                               formData?.hsnCode ||
-                              productDetailData?.getProductDetailsById?.data?.attributes?.hsnCode
+                              productDetailData?.getProductDetailsById?.data
+                                ?.attributes?.hsnCode
                             }
                             category={rfqDetails?.categoryName}
                             subCategory={rfqDetails?.subCategoryName}
                             productSelectComponent={
-                              <div className="row mb-3" key={productId || 'empty'}>
+                              <div
+                                className="row mb-3"
+                                key={productId || 'empty'}
+                              >
                                 <div className="col-md-12">
                                   <Select
                                     name="product"
@@ -960,22 +1011,22 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     options={
                                       productId && rfqDetails?.productName
                                         ? [
-                                          {
-                                            id: productId,
-                                            label: rfqDetails.productName,
-                                            value: productId,
-                                          },
-                                        ]
+                                            {
+                                              id: productId,
+                                              label: rfqDetails.productName,
+                                              value: productId,
+                                            },
+                                          ]
                                         : []
                                     }
                                     isDisabled
                                     value={
                                       productId && rfqDetails?.productName
                                         ? {
-                                          id: productId,
-                                          label: rfqDetails.productName,
-                                          value: productId,
-                                        }
+                                            id: productId,
+                                            label: rfqDetails.productName,
+                                            value: productId,
+                                          }
                                         : null
                                     }
                                     onChange={(e: any) => {
@@ -1025,8 +1076,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     <div className="col-12 col-md-6 col-lg-5">
                                       <AddressComponent
                                         values={{
-                                          addressLine1: newAddressData.addressLine1,
-                                          addressLine2: newAddressData.addressLine2,
+                                          addressLine1:
+                                            newAddressData.addressLine1,
+                                          addressLine2:
+                                            newAddressData.addressLine2,
                                           country: newAddressData.country,
                                           city: newAddressData.city,
                                           state: newAddressData.state,
@@ -1040,14 +1093,21 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                             [e.target.name]: e.target.value,
                                           }));
                                         }}
-                                        handleCountryChange={handleCountryChange}
+                                        handleCountryChange={
+                                          handleCountryChange
+                                        }
                                         countriesAndStates={countriesAndStates}
                                         getCities={getCities}
                                         setFormData={(updater: any) => {
                                           if (typeof updater === 'function') {
-                                            setNewAddressData((prev: any) => updater(prev));
+                                            setNewAddressData((prev: any) =>
+                                              updater(prev)
+                                            );
                                           } else {
-                                            setNewAddressData((prev: any) => ({ ...prev, ...updater }));
+                                            setNewAddressData((prev: any) => ({
+                                              ...prev,
+                                              ...updater,
+                                            }));
                                           }
                                         }}
                                         states={states}
@@ -1067,23 +1127,39 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                             ) {
                                               const newAddress = {
                                                 id: 'address-' + Date.now(),
-                                                companyName: newAddressData.companyName || '',
-                                                addressLine1: newAddressData.addressLine1,
-                                                addressLine2: newAddressData.addressLine2 || '',
+                                                companyName:
+                                                  newAddressData.companyName ||
+                                                  '',
+                                                addressLine1:
+                                                  newAddressData.addressLine1,
+                                                addressLine2:
+                                                  newAddressData.addressLine2 ||
+                                                  '',
                                                 city: newAddressData.city,
                                                 state: newAddressData.state,
                                                 country: newAddressData.country,
                                                 zipCode: newAddressData.zipCode,
-                                                contactName: newAddressData.contactName || '',
-                                                phone: newAddressData.phone || '',
-                                                email: newAddressData.email || '',
+                                                contactName:
+                                                  newAddressData.contactName ||
+                                                  '',
+                                                phone:
+                                                  newAddressData.phone || '',
+                                                email:
+                                                  newAddressData.email || '',
                                               };
-                                              setAddresses((prev) => [...prev, newAddress]);
-                                              setSelectedAddressId(newAddress.id);
+                                              setAddresses((prev) => [
+                                                ...prev,
+                                                newAddress,
+                                              ]);
+                                              setSelectedAddressId(
+                                                newAddress.id
+                                              );
                                               setFormData((prev: any) => ({
                                                 ...prev,
-                                                addressLine1: newAddress.addressLine1,
-                                                addressLine2: newAddress.addressLine2,
+                                                addressLine1:
+                                                  newAddress.addressLine1,
+                                                addressLine2:
+                                                  newAddress.addressLine2,
                                                 country: newAddress.country,
                                                 city: newAddress.city,
                                                 state: newAddress.state,
@@ -1103,7 +1179,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                               });
                                               setShowAddAddressForm(false);
                                             } else {
-                                              toast.error('Please fill all required address fields');
+                                              toast.error(
+                                                'Please fill all required address fields'
+                                              );
                                             }
                                           }}
                                         >
@@ -1142,11 +1220,17 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             packages={packages.map((pkg) => ({
                               dimension: {
                                 ...pkg.dimension,
-                                unit: (pkg.dimension.unit === 'cm' || pkg.dimension.unit === 'in' ? pkg.dimension.unit : '') as 'cm' | 'in' | '',
+                                unit: (pkg.dimension.unit === 'cm' ||
+                                pkg.dimension.unit === 'in'
+                                  ? pkg.dimension.unit
+                                  : '') as 'cm' | 'in' | '',
                               },
                               weight: {
                                 ...pkg.weight,
-                                unit: (pkg.weight.unit === 'kg' || pkg.weight.unit === 'lbs' ? pkg.weight.unit : '') as 'kg' | 'lbs' | '',
+                                unit: (pkg.weight.unit === 'kg' ||
+                                pkg.weight.unit === 'lbs'
+                                  ? pkg.weight.unit
+                                  : '') as 'kg' | 'lbs' | '',
                               },
                               numberOfBoxes: pkg.numberOfBoxes,
                             }))}
@@ -1155,20 +1239,30 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             onNumberOfBoxesChange={handleNumberOfBoxesChange}
                             onAddPackage={addPackage}
                             onRemovePackage={removePackage}
-                            packageError={error ? PACKAGE_DETAILS_REQUIRED : undefined}
+                            packageError={
+                              error ? PACKAGE_DETAILS_REQUIRED : undefined
+                            }
                             tooltipContent={
                               <Tooltip>
                                 <RecommendedDimensions />
                               </Tooltip>
                             }
-                            removeIcon={<img src={trash.src} alt="delete" style={{ width: '20px', height: '20px' }} />}
+                            removeIcon={
+                              <img
+                                src={trash.src}
+                                alt="delete"
+                                style={{ width: '20px', height: '20px' }}
+                              />
+                            }
                           />
 
                           {/* Tracker Requirements - same as open-rfq-quote-form */}
                           {rfqDetails?.integrityTracker && (
                             <TrackerRequirementCard
                               requiredTrackersOn={requiredTrackersOn}
-                              onRequiredTrackersOnChange={(value) => setRequiredTrackersOn(value)}
+                              onRequiredTrackersOnChange={(value) =>
+                                setRequiredTrackersOn(value)
+                              }
                               totalTrackersRequired={formData.TrackersRequired}
                               onTotalTrackersRequiredChange={(value) => {
                                 setFormData((prev: any) => ({
@@ -1177,7 +1271,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 }));
                               }}
                               trackerCost={formData?.trackerCost}
-                              integrityTrackerRequired={rfqDetails?.integrityTracker ? true : false}
+                              integrityTrackerRequired={
+                                rfqDetails?.integrityTracker ? true : false
+                              }
                               integrityTrackerMessage="Buyer has set Integrity Tracker as 'No'. If you add trackers, you will be responsible for the charges."
                               inventoryCount={trackerCurrentStock}
                               onPurchaseTracker={() => {
@@ -1187,7 +1283,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               onGetTotalCost={handleGetTotalCost}
                               tooltipContent={
                                 <Tooltip>
-                                  At least one tracker is required for each individual pallet.
+                                  At least one tracker is required for each
+                                  individual pallet.
                                 </Tooltip>
                               }
                             />
@@ -1208,7 +1305,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             maxDocuments={5}
                             notesError={errors.additionalNotes}
                             notesTouched={touched.additionalNotes}
-                            removeIcon={<img src={trash.src} alt="Remove document" style={{ width: '18px', height: '18px' }} />}
+                            removeIcon={
+                              <img
+                                src={trash.src}
+                                alt="Remove document"
+                                style={{ width: '18px', height: '18px' }}
+                              />
+                            }
                           />
 
                           {/* Footer Section with Further Negotiation and Action Buttons - same as open-rfq-quote-form */}
@@ -1224,7 +1327,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               gap: '16px',
                             }}
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                              }}
+                            >
                               <label
                                 style={{
                                   display: 'flex',
@@ -1236,10 +1345,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               >
                                 <input
                                   type="checkbox"
-                                  checked={formData.furtherNegotiationPossible === 'Yes'}
+                                  checked={
+                                    formData.furtherNegotiationPossible ===
+                                    'Yes'
+                                  }
                                   onChange={(e) => {
                                     handleFurtherNegotiationChange({
-                                      target: { value: e.target.checked ? 'Yes' : 'No' },
+                                      target: {
+                                        value: e.target.checked ? 'Yes' : 'No',
+                                      },
                                     } as any);
                                   }}
                                   style={{
@@ -1249,13 +1363,25 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     accentColor: '#2563eb',
                                   }}
                                 />
-                                <span style={{ color: '#374151', fontSize: '14px', fontWeight: 500 }}>
+                                <span
+                                  style={{
+                                    color: '#374151',
+                                    fontSize: '14px',
+                                    fontWeight: 500,
+                                  }}
+                                >
                                   Further Negotiation Possible
                                 </span>
                               </label>
                             </div>
 
-                            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                gap: '12px',
+                                alignItems: 'center',
+                              }}
+                            >
                               <button
                                 type="button"
                                 onClick={() => router.back()}
@@ -1295,24 +1421,36 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 }}
                                 onMouseEnter={(e) => {
                                   if (!loading) {
-                                    e.currentTarget.style.background = '#1d4ed8';
+                                    e.currentTarget.style.background =
+                                      '#1d4ed8';
                                   }
                                 }}
                                 onMouseLeave={(e) => {
                                   if (!loading) {
-                                    e.currentTarget.style.background = '#183B59';
+                                    e.currentTarget.style.background =
+                                      '#183B59';
                                   }
                                 }}
                               >
                                 {!loading ? (
                                   'Submit Quote'
                                 ) : (
-                                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <span
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '8px',
+                                    }}
+                                  >
                                     <span
                                       className="spinner-border spinner-border-sm"
                                       role="status"
                                       aria-hidden="true"
-                                      style={{ width: '14px', height: '14px', borderWidth: '2px' }}
+                                      style={{
+                                        width: '14px',
+                                        height: '14px',
+                                        borderWidth: '2px',
+                                      }}
                                     />
                                     Loading...
                                   </span>
@@ -1321,18 +1459,21 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                           </div>
 
-                          {errors.furtherNegotiationPossible && touched.furtherNegotiationPossible && (
-                            <p className="text-danger mt-2 mb-0">
-                              {errors.furtherNegotiationPossible}
-                            </p>
-                          )}
+                          {errors.furtherNegotiationPossible &&
+                            touched.furtherNegotiationPossible && (
+                              <p className="text-danger mt-2 mb-0">
+                                {errors.furtherNegotiationPossible}
+                              </p>
+                            )}
                         </form>
                       )}
                     </Formik>
                   </div>
                 </div>
                 {showBankConfirmation && (
-                  <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+                  <BankConfirmationModal
+                    onClose={() => setShoBankConfimation(false)}
+                  />
                 )}
                 {open && (
                   <Filters
