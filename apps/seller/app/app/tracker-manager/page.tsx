@@ -15,7 +15,7 @@ import Link from 'next/link';
 import ConfirmTrackerBulk from '../../../components/integrityTracker/confirmTrackerBulk';
 import DirectBankModal from '../../../components/modal/Direct-bank-Modal ';
 import { CREATE_DIRECT_PAYMENT } from '../../../graphql/mutation/direct-bank';
-import { MARK_TRACKER_ORDER_AS_DELIVERED } from '../../../graphql/mutation/rfq';
+import { MARK_TRACKER_ORDER_AS_DELIVERED, ORDER_TRACKER_IN_BULK } from '../../../graphql/mutation/rfq';
 import { GET_PLATFORM_FEE } from '../../../graphql/queries/payment';
 
 interface Tracker {
@@ -171,7 +171,8 @@ const TrackerManagerPage = () => {
 
   // Create payment mutation
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
-  
+  // Order tracker in bulk (called at payment step before createPayment)
+  const [orderTrackerInBulk] = useMutation(ORDER_TRACKER_IN_BULK);
   // Mark tracker order as delivered mutation
   const [markTrackerOrderAsDelivered] = useMutation(MARK_TRACKER_ORDER_AS_DELIVERED);
 
@@ -181,10 +182,6 @@ const TrackerManagerPage = () => {
 
   const handleConfirmPay = (data: any) => {
     setOrderData(data);
-    // Store the order ID for marking as delivered
-    if (data?.orderId) {
-      setActiveOrderId(data.orderId);
-    }
     setShowConfirmModal(false);
     setShowDirectBankModal(true);
   };
@@ -207,8 +204,34 @@ const TrackerManagerPage = () => {
   }) => {
     if (!orderData) return;
 
-    const toastId = toast.loading('Payment Initiated');
+    const toastId = toast.loading('Creating order...');
     try {
+      // 1. First call orderInBulk to get orderId (pass quantity + trackerDeliveryAddress here)
+      const { data: orderDataRes } = await orderTrackerInBulk({
+        variables: {
+          input: {
+            quantity: orderData.quantity,
+            trackerDeliveryAddress: orderData.selectedAddress,
+          },
+        },
+      });
+
+      if (!orderDataRes?.orderTrackerInBulk?.success) {
+        toast.error(orderDataRes?.orderTrackerInBulk?.message || 'Failed to create order');
+        toast.dismiss(toastId);
+        return;
+      }
+
+      const orderId = orderDataRes.orderTrackerInBulk.orderId;
+      if (!orderId) {
+        toast.error('Order created but no order ID returned');
+        toast.dismiss(toastId);
+        return;
+      }
+
+      toast.loading('Processing payment...', { id: toastId });
+
+      // 2. Then call createPayment with the orderId from orderInBulk (no trackerDeliveryAddress - sent in orderInBulk)
       const { data } = await createPayment({
         variables: {
           input: {
@@ -221,7 +244,7 @@ const TrackerManagerPage = () => {
             receipientId:'ad3e07ce-c502-40fd-bce2-842616837ac9',
             referenceId: transactionId,
             paymentBy: 'TRACKER',
-            orderId: orderData.orderId,
+            orderId,
           },
         },
       });
@@ -230,10 +253,9 @@ const TrackerManagerPage = () => {
         toast.success(data?.createPayment?.message);
         setShowDirectBankModal(false);
         setOrderData(null);
-        // Refetch trackers after payment
+        setActiveOrderId(orderId);
         refetch();
         refetchTrackerOrders();
-        // Keep the order ID for marking as delivered
       } else {
         toast.error(data?.createPayment?.message);
       }

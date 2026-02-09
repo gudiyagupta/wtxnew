@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useMutation, useQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client';
 import CloseIcon from '../../assets/Close.png';
 import { formattedAddress } from 'apps/seller/utils';
-import { ORDER_TRACKER_IN_BULK } from 'apps/seller/graphql/mutation/rfq';
 import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import toast from 'react-hot-toast';
@@ -11,8 +10,6 @@ import styles from './confirmTrackerBulk.module.css';
 
 const ConfirmTrackerBulk = (props: any) => {
   const { onClose, quantity, handleConfirmPay } = props;
-  const [orderId, setOrderId] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(false);
   const [selectedAddress, setSelectedAddress] = useState<any>(null);
   const [selectedAddressIndex, setSelectedAddressIndex] = useState<number>(-1);
   const [totalAmount, setTotalAmount] = useState<number>(0);
@@ -29,9 +26,6 @@ const ConfirmTrackerBulk = (props: any) => {
 
   // Get platform fee
   const { data: feeData, loading: feeLoading } = useQuery(GET_PLATFORM_FEE);
-
-  // Order tracker in bulk mutation
-  const [orderTrackerInBulk] = useMutation(ORDER_TRACKER_IN_BULK);
 
   // Extract addresses from step1Data.addresses array (delivery addresses)
   const step1DataAddresses = sellerData?.getSellerDetailsById?.data?.step1Data?.addresses
@@ -98,38 +92,7 @@ const ConfirmTrackerBulk = (props: any) => {
     }
   }, [allAddresses, selectedAddressIndex]);
 
-  // Call orderTrackerInBulk API when modal opens
-  useEffect(() => {
-    const createOrder = async () => {
-      if (quantity && quantity > 0) {
-        setLoading(true);
-        try {
-          const { data } = await orderTrackerInBulk({
-            variables: {
-              quantity: quantity,
-              trackerDeliveryAddress: selectedAddress ? JSON.stringify(selectedAddress) : null,
-            },
-          });
-
-          if (data?.orderTrackerInBulk?.success) {
-            setOrderId(data.orderTrackerInBulk.orderId || '');
-          } else {
-            toast.error(data?.orderTrackerInBulk?.message || 'Failed to create order');
-            onClose();
-          }
-        } catch (error: any) {
-          console.error('Error creating order:', error);
-          toast.error(error.message || 'Failed to create order');
-          onClose();
-        } finally {
-          setLoading(false);
-        }
-      }
-    };
-
-    createOrder();
-  }, [quantity]);
-
+  // Order is created at payment step (orderInBulk called when user submits payment)
   const handleConfirm = () => {
     if (!selectedAddress) {
       toast.error('Please select a delivery address');
@@ -137,7 +100,6 @@ const ConfirmTrackerBulk = (props: any) => {
     }
     if (handleConfirmPay) {
       handleConfirmPay({
-        orderId,
         quantity,
         totalAmount,
         selectedAddress,
@@ -163,17 +125,14 @@ const ConfirmTrackerBulk = (props: any) => {
         <h2 className={styles.title}>Confirm order</h2>
 
         <div className={styles.body}>
-          {loading || sellerLoading || feeLoading ? (
+          {sellerLoading || feeLoading ? (
             <div className={styles.loader}>
               <div className="spinner-border text-primary" role="status"></div>
             </div>
           ) : (
             <>
               <div className={styles.summaryCard}>
-                <div className={styles.row}>
-                  <span className={styles.label}>Order ID</span>
-                  <span className={styles.value}>{orderId || 'N/A'}</span>
-                </div>
+              
 
                 <div className={styles.row}>
                   <span className={styles.label}>Number of Trackers</span>
@@ -239,7 +198,7 @@ const ConfirmTrackerBulk = (props: any) => {
           <button
             className={styles.confirmButton}
             onClick={handleConfirm}
-            disabled={!orderId || !selectedAddress || !totalAmount}
+            disabled={!selectedAddress || !totalAmount}
           >
             Confirm and Pay
           </button>

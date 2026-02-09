@@ -202,14 +202,25 @@ query GetProductListStoreFront($input: StoreFrontListInput) {
     data {
       id
       sellerId
+      active
       name
       image
       description
+      unitType
+      stock
       unitPrice
       createdAt
       updatedAt
+      discountedPrice
+      rating
       averageRating
+      totalRatingCount
       isFeatureProductInStoreFront
+      productCategoryId
+      productSubCategoryId
+      productCategoryName
+      productSubCategoryName
+      minQuantity
     }
   }
 }`;
@@ -286,6 +297,11 @@ export const GET_SELLER_PRODUCT_OF_STOREFRONT = gql`
       averageRating
       totalRatingCount
       isFeatureProductInStoreFront
+      productCategoryId
+      productSubCategoryId
+      productCategoryName
+      productSubCategoryName
+      minQuantity
     }
   }
 }
