@@ -5,8 +5,12 @@ import { useQuery, useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import toast from 'react-hot-toast';
-import { GET_ORDER_DETAIL, } from 'apps/seller/graphql/queries/new-rfq';
-import { GENERATE_RQ_CODE_SELLER, GENERATE_LABEL, CheckOrderStatus } from 'apps/seller/graphql/queries/order';
+import { GET_ORDER_DETAIL } from 'apps/seller/graphql/queries/new-rfq';
+import {
+  GENERATE_RQ_CODE_SELLER,
+  GENERATE_LABEL,
+  CheckOrderStatus,
+} from 'apps/seller/graphql/queries/order';
 import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import { OrderOverview } from '@wtx/shared/ui';
@@ -18,7 +22,13 @@ import AddItemsTransportModal from 'apps/seller/components/modal/AddItemsTranspo
 import PackageSelectionModal from 'apps/seller/components/modal/PackageSelectionModal';
 import ConfirmationModal from 'apps/seller/components/modal/ConfirmationModal';
 import ShowQRPickupModal from 'apps/seller/components/modal/ShowQRPickupModal';
-import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
+import {
+  PageHeader,
+  Badge,
+  RFQDetailsCard,
+  TransportDetailsCard,
+  AdditionalNotesSummaryCard,
+} from '@wtx/shared/ui';
 import { formatDate } from 'apps/seller/utils/functions';
 import styles from './page.module.css';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
@@ -39,7 +49,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
   const [orderData, setOrderData] = useState<any>(null);
   const [showAddItemsModal, setShowAddItemsModal] = useState(false);
-  const [showPackageSelectionModal, setShowPackageSelectionModal] = useState(false);
+  const [showPackageSelectionModal, setShowPackageSelectionModal] =
+    useState(false);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrLoading, setQrLoading] = useState(false);
@@ -47,7 +58,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [selectedPackages, setSelectedPackages] = useState<any[]>([]);
   const [confirmed, setConfirmed] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
-  const [currentTransxRfqId, setCurrentTransxRfqId] = useState<string | null>(null);
+  const [currentTransxRfqId, setCurrentTransxRfqId] = useState<string | null>(
+    null
+  );
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [vanished, setVanished] = useState(false);
@@ -56,7 +69,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-  const [activeFilter, setActiveFilter] = useState<'Active' | 'Open RFQ' | 'For Seller'>('Active');
+  const [activeFilter, setActiveFilter] = useState<
+    'Active' | 'Open RFQ' | 'For Seller'
+  >('Active');
   const [showNft, setShowNft] = useState<boolean>(false);
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
@@ -65,8 +80,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [GenerateLabel] = useMutation(GENERATE_LABEL);
-
-  const { data, loading, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
+  const {
+    data,
+    loading,
+    refetch: refetchOrderDetails,
+  } = useQuery(GET_ORDER_DETAIL, {
     variables: {
       orderId: orderId,
     },
@@ -88,9 +106,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   }, [data]);
   const { data: checkOrderData } = useQuery(CheckOrderStatus, {
     pollInterval:
-      qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER'
-        ? 5000
-        : 0,
+      qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ? 5000 : 0,
     variables: {
       orderId: orderId,
       orderStatus: orderData?.orderStatus,
@@ -106,8 +122,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
     ) {
       // close QR modal
-      if (showQRModal) setShowQRModal(false);
-
+      if (showQRModal) {
+        setShowQRModal(false);
+        setQrData(null);
+      }
       // show card animation
       setFlyDown(false);
       setshowNftReceivedCard(true);
@@ -115,18 +133,23 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       setTimeout(() => {
         setFlyUp(false);
         setshowNftReceivedCard(false);
+        window.location.reload();
         refetchOrderDetails();
       }, 8000);
     }
   }, [OrderStatusCheckInfo]);
 
   // Get transxOrderDetails array
-  const transxOrderDetails = orderData?.transxOrderDetails && Array.isArray(orderData.transxOrderDetails) && orderData.transxOrderDetails.length > 0
-    ? orderData.transxOrderDetails
-    : [];
+  const transxOrderDetails =
+    orderData?.transxOrderDetails &&
+    Array.isArray(orderData.transxOrderDetails) &&
+    orderData.transxOrderDetails.length > 0
+      ? orderData.transxOrderDetails
+      : [];
 
   // Get first transxOrderDetail for fallback values
-  const transxOrderDetail = transxOrderDetails.length > 0 ? transxOrderDetails[0] : null;
+  const transxOrderDetail =
+    transxOrderDetails.length > 0 ? transxOrderDetails[0] : null;
 
   // Get PO ID for status tracker - moved before conditional returns
   const poId =
@@ -204,9 +227,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       ? orderData.packageDimensions
       : undefined,
     trackerData: orderData.trackerData,
-
   };
-
   // Handler for Generate QR button
   const handleGenerateQR = async (transxOrderDetail: any) => {
     setQrLoading(true);
@@ -219,12 +240,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         },
       });
       if (data?.generateQRData?.success) {
-        toast.success(data?.generateQRData?.message || 'QR code generated successfully');
+        toast.success(
+          data?.generateQRData?.message || 'QR code generated successfully'
+        );
         setQrData(data?.generateQRData?.data);
         setShowQRModal(true);
         toast.dismiss(toastId);
       } else {
-        toast.error(data?.generateQRData?.message || 'Failed to generate QR code');
+        toast.error(
+          data?.generateQRData?.message || 'Failed to generate QR code'
+        );
         toast.dismiss(toastId);
       }
     } catch (error: any) {
@@ -265,7 +290,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         },
       });
       if (data?.generateLabel?.success && data?.generateLabel?.labelUrl) {
-        toast.success(data?.generateLabel?.message || 'Label generated successfully');
+        toast.success(
+          data?.generateLabel?.message || 'Label generated successfully'
+        );
         // Download the label
         window.open(data.generateLabel.labelUrl, '_blank');
         toast.dismiss(toastId);
@@ -298,7 +325,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setShowAddItemsModal(true);
   };
 
-
   // Parse packageDetails from API (it might be a JSON string or already an array)
   const parsePackageDetails = (packageDetails: any): any[] => {
     if (!packageDetails) return [];
@@ -329,7 +355,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   };
 
   // Check if order status is READY_FOR_PICKUP_SELLER
-  const showActionButtons = orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER';
+  const showActionButtons =
+    orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER';
   const isInTransit = orderData?.orderStatus === 'IN_TRANSIT';
   const itemsAdded = selectedPackages.length > 0;
 
@@ -339,7 +366,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     const packageDetailsList = parsePackageDetails(
       transxOrderDetail?.packageDetails || orderData?.packageDetails
     );
-    const packageNames = packageDetailsList.map((pkg: any) => pkg.packageName).filter(Boolean);
+    const packageNames = packageDetailsList
+      .map((pkg: any) => pkg.packageName)
+      .filter(Boolean);
 
     // Create a map of trackerList by packageName for quick lookup
     const trackerMap = new Map<string, any>();
@@ -353,18 +382,28 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     }
 
     // Helper function to parse temperature from string like "25.35 °C" or number
-    const parseTemperature = (tempStr: string | number | null | undefined): number | null => {
+    const parseTemperature = (
+      tempStr: string | number | null | undefined
+    ): number | null => {
       if (tempStr === null || tempStr === undefined) return null;
       if (typeof tempStr === 'number') return tempStr;
-      const match = tempStr.toString().trim().match(/([\d.]+)/);
+      const match = tempStr
+        .toString()
+        .trim()
+        .match(/([\d.]+)/);
       return match ? parseFloat(match[1]) : null;
     };
 
     // Helper function to parse humidity from string like "68.18 %" or number
-    const parseHumidity = (humStr: string | number | null | undefined): number | null => {
+    const parseHumidity = (
+      humStr: string | number | null | undefined
+    ): number | null => {
       if (humStr === null || humStr === undefined) return null;
       if (typeof humStr === 'number') return humStr;
-      const match = humStr.toString().trim().match(/([\d.]+)/);
+      const match = humStr
+        .toString()
+        .trim()
+        .match(/([\d.]+)/);
       return match ? parseFloat(match[1]) : null;
     };
 
@@ -380,7 +419,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           temperature: parseTemperature(tracker.temperature),
           humidity: parseHumidity(tracker.humidity),
           lastUpdate: tracker.lastUpdatedAt || null,
-          status: tracker.trackerId ? ('Active' as const) : ('Not Found' as const),
+          status: tracker.trackerId
+            ? ('Active' as const)
+            : ('Not Found' as const),
         };
       } else {
         // Tracker not found - show packageName with "Not Found" status
@@ -403,31 +444,56 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       <div className={styles.inner}>
         {/* Header Section */}
         <PageHeader
-          title={orderData.item?.name || orderData.productName || 'Order Details'}
+          title={
+            orderData.item?.name || orderData.productName || 'Order Details'
+          }
           onBack={() => router.back()}
           leftBadges={
             <>
               <button
                 onClick={() => setActiveFilter('Active')}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
               >
-                <Badge variant={activeFilter === 'Active' ? 'active' : 'default'}>
+                <Badge
+                  variant={activeFilter === 'Active' ? 'active' : 'default'}
+                >
                   Active
                 </Badge>
               </button>
               <button
                 onClick={() => setActiveFilter('Open RFQ')}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
               >
-                <Badge variant={activeFilter === 'Open RFQ' ? 'active' : 'default'}>
-                  {orderData?.rfqType === 'Invited' ? 'Invited RFQ' : 'Open RFQ'}
+                <Badge
+                  variant={activeFilter === 'Open RFQ' ? 'active' : 'default'}
+                >
+                  {orderData?.rfqType === 'Invited'
+                    ? 'Invited RFQ'
+                    : 'Open RFQ'}
                 </Badge>
               </button>
               <button
                 onClick={() => setActiveFilter('For Seller')}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
               >
-                <Badge variant={activeFilter === 'For Seller' ? 'active' : 'default'}>
+                <Badge
+                  variant={activeFilter === 'For Seller' ? 'active' : 'default'}
+                >
                   For Seller
                 </Badge>
               </button>
@@ -437,16 +503,39 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             <>
               <div style={{ position: 'relative', display: 'inline-block' }}>
                 <button
-                  onClick={() => setIsMessageDropdownOpen(!isMessageDropdownOpen)}
-                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  onClick={() =>
+                    setIsMessageDropdownOpen(!isMessageDropdownOpen)
+                  }
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    padding: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
                   aria-label="Chat"
                 >
                   <Badge>
-                    <Image src={messageIcon} alt="Chat" width={18} height={18} />
+                    <Image
+                      src={messageIcon}
+                      alt="Chat"
+                      width={18}
+                      height={18}
+                    />
                   </Badge>
                 </button>
                 {orderData && (
-                  <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '8px', zIndex: 1050 }}>
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '100%',
+                      right: 0,
+                      marginTop: '8px',
+                      zIndex: 1050,
+                    }}
+                  >
                     <MessageDropdown
                       orderId={orderData?.id || orderId}
                       orderDetails={orderData}
@@ -460,7 +549,15 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               </div>
               <button
                 onClick={() => console.log('Print clicked')}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
                 aria-label="Print"
               >
                 <Badge>
@@ -469,7 +566,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               </button>
               <button
                 onClick={() => console.log('Download clicked')}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
               >
                 {/* <Badge>
                   Download
@@ -480,31 +582,46 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               </button>
               <button
                 onClick={handleViewCardClick}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
               >
                 <Badge>
                   View DSR
-                  <span style={{
-                    width: '18px',
-                    height: '18px',
-                    borderRadius: '4px',
-                    background: 'transparent',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    border: '2px solid black',
-                    justifyContent: 'center',
-                    fontSize: '6px',
-                    fontWeight: 600,
-                    color: 'black',
-                    marginLeft: '6px',
-                  }}>
+                  <span
+                    style={{
+                      width: '18px',
+                      height: '18px',
+                      borderRadius: '4px',
+                      background: 'transparent',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      border: '2px solid black',
+                      justifyContent: 'center',
+                      fontSize: '6px',
+                      fontWeight: 600,
+                      color: 'black',
+                      marginLeft: '6px',
+                    }}
+                  >
                     DSR
                   </span>
                 </Badge>
               </button>
               <button
                 onClick={() => console.log('More options clicked')}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
                 aria-label="More options"
               >
                 <Badge>
@@ -536,8 +653,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   transxDetail?.transxPo?.ppdPOId ||
                   transxDetail?.transxPo?.bstPOId ||
                   poId;
-                const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
-                const productImageUrl = orderData.item?.extraImage?.[0]?.url || orderData.item?.image || null;
+                const detailPackageData = parsePackageDetails(
+                  transxDetail?.packageDetails
+                );
+                const productImageUrl =
+                  orderData.item?.extraImage?.[0]?.url ||
+                  orderData.item?.image ||
+                  null;
 
                 return (
                   <ShipmentTrackingCard
@@ -546,19 +668,25 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     orderDetailsData={orderData}
                     nftHolder={orderData.nftDetails?.nftHolder}
                     transxOrderDetails={transxDetail}
-                    orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                    orderStatus={
+                      transxDetail?.orderStatus || orderData.orderStatus
+                    }
                     orderId={orderData.id}
                     rfqType={rfqType}
                     isAllItemsAdded={transxDetail?.isAllItemsAdded}
                     title={transxDetail?.title || orderData.title}
                     transx={transxDetail?.transx || orderData.transx}
-                    pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
+                    pickupAddress={
+                      transxDetail?.pickupAddress || orderData.pickupAddress
+                    }
                     driverData={orderData.driverData}
                     vehicleData={orderData.vehicleData}
                     packageDetails={detailPackageData}
                     refetchOrder={refetchOrderDetails}
                     trackerList={orderData.trackerList}
-                    pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
+                    pickupDate={
+                      transxDetail?.pickupDate || orderData.pickupDate
+                    }
                     deliveryDate={transxDetail.expectedDeliveryDate}
                     productImage={productImageUrl}
                     renderMode="contentOnly"
@@ -567,8 +695,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     }}
                     onStatusUpdate={() => {}}
                     onShippingLabel={handleShippingLabel}
-                    onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
-                    onGenerateQR={showActionButtons ? () => handleGenerateQR(transxDetail) : undefined}
+                    onAddItems={
+                      showActionButtons
+                        ? () => handleAddItems(transxDetail?.transxPo?.rfqId)
+                        : undefined
+                    }
+                    onGenerateQR={
+                      showActionButtons
+                        ? () => handleGenerateQR(transxDetail)
+                        : undefined
+                    }
                     onComm={() => {}}
                     transxPo={transxDetail?.transxPo}
                   />
@@ -584,8 +720,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 transxDetail?.transxPo?.ppdPOId ||
                 transxDetail?.transxPo?.bstPOId ||
                 poId;
-              const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
-              const productImageUrl = orderData.item?.extraImage?.[0]?.url || orderData.item?.image || null;
+              const detailPackageData = parsePackageDetails(
+                transxDetail?.packageDetails
+              );
+              const productImageUrl =
+                orderData.item?.extraImage?.[0]?.url ||
+                orderData.item?.image ||
+                null;
 
               return (
                 <ShipmentTrackingCard
@@ -594,13 +735,17 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   orderDetailsData={orderData}
                   nftHolder={orderData.nftDetails?.nftHolder}
                   transxOrderDetails={transxDetail}
-                  orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                  orderStatus={
+                    transxDetail?.orderStatus || orderData.orderStatus
+                  }
                   orderId={orderData.id}
                   rfqType={rfqType}
                   isAllItemsAdded={transxDetail?.isAllItemsAdded}
                   title={transxDetail?.title || orderData.title}
                   transx={transxDetail?.transx || orderData.transx}
-                  pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
+                  pickupAddress={
+                    transxDetail?.pickupAddress || orderData.pickupAddress
+                  }
                   driverData={orderData.driverData}
                   vehicleData={orderData.vehicleData}
                   packageDetails={detailPackageData}
@@ -614,8 +759,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   }}
                   onStatusUpdate={() => {}}
                   onShippingLabel={handleShippingLabel}
-                  onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
-                  onGenerateQR={showActionButtons ? () => handleGenerateQR(transxDetail) : undefined}
+                  onAddItems={
+                    showActionButtons
+                      ? () => handleAddItems(transxDetail?.transxPo?.rfqId)
+                      : undefined
+                  }
+                  onGenerateQR={
+                    showActionButtons
+                      ? () => handleGenerateQR(transxDetail)
+                      : undefined
+                  }
                   onComm={() => {}}
                   transxPo={transxDetail?.transxPo}
                 />
@@ -638,7 +791,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             driverData={orderData.driverData}
             vehicleData={orderData.vehicleData}
             packageDetails={packageData}
-            productImage={orderData.item?.extraImage?.[0]?.url || orderData.item?.image || null}
+            productImage={
+              orderData.item?.extraImage?.[0]?.url ||
+              orderData.item?.image ||
+              null
+            }
             trackerList={orderData.trackerList}
             pickupDate={orderData.pickupDate}
             deliveryDate={orderData.deliveryDate}
@@ -649,8 +806,19 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               // Refetch order details if needed
             }}
             onShippingLabel={handleShippingLabel}
-            onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
-            onGenerateQR={showActionButtons ? () => handleGenerateQR(orderData?.transxOrderDetails) : undefined}
+            onAddItems={
+              showActionButtons
+                ? () =>
+                    handleAddItems(
+                      orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId
+                    )
+                : undefined
+            }
+            onGenerateQR={
+              showActionButtons
+                ? () => handleGenerateQR(orderData?.transxOrderDetails)
+                : undefined
+            }
             onComm={() => {
               // Handle communication
             }}
@@ -660,10 +828,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
         {/* Track Order button - Show when status is IN_TRANSIT */}
 
-
         {/* Show Tracker Information when trackerList exists or selected packages exist */}
-        {(orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
-          selectedPackages.length > 0 ? (
+        {(orderData?.trackerList &&
+          Array.isArray(orderData.trackerList) &&
+          orderData.trackerList.length > 0) ||
+        selectedPackages.length > 0 ? (
           <TrackerInformation trackerData={displayTrackerData()} />
         ) : null}
         <RFQDetailsCard
@@ -681,14 +850,20 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             fullName: orderData.buyer?.fullName || orderData.buyer?.name,
             businessName: orderData.buyer?.businessName,
           }}
-          businessAddress={orderData.pickupAddress ? {
-            addressLine1: orderData.pickupAddress.addressLine1,
-            addressLine2: orderData.pickupAddress.addressLine2,
-            city: orderData.pickupAddress.city,
-            state: orderData.pickupAddress.state,
-            country: orderData.pickupAddress.country,
-            zipCode: orderData.pickupAddress.zipCode || orderData.pickupAddress.postalCode,
-          } : undefined}
+          businessAddress={
+            orderData.pickupAddress
+              ? {
+                  addressLine1: orderData.pickupAddress.addressLine1,
+                  addressLine2: orderData.pickupAddress.addressLine2,
+                  city: orderData.pickupAddress.city,
+                  state: orderData.pickupAddress.state,
+                  country: orderData.pickupAddress.country,
+                  zipCode:
+                    orderData.pickupAddress.zipCode ||
+                    orderData.pickupAddress.postalCode,
+                }
+              : undefined
+          }
           formatDate={formatDate}
           onViewProfile={() => {
             const buyerId = orderData?.buyer?.id || orderData?.buyerId;
@@ -706,19 +881,19 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {(quoteData.packageDimensions?.length > 0 ||
           quoteData.pickUpAddress ||
           quoteData.trackerData) && (
-            <TransportDetailsCard
-              packages={quoteData.packageDimensions || []}
-              trackerData={quoteData.trackerData}
-              pickupAddress={quoteData.pickUpAddress}
-              deliveryAddress={orderData?.deliveryAddress?.[0] || null}
-              farmName={orderData?.farmData?.farmName}
-              poType={orderData?.poType}
-              seller={orderData?.seller}
-              buyer={orderData?.buyer}
-              ppd={orderData?.ppd}
-              transx={orderData?.transx}
-            />
-          )}
+          <TransportDetailsCard
+            packages={quoteData.packageDimensions || []}
+            trackerData={quoteData.trackerData}
+            pickupAddress={quoteData.pickUpAddress}
+            deliveryAddress={orderData?.deliveryAddress?.[0] || null}
+            farmName={orderData?.farmData?.farmName}
+            poType={orderData?.poType}
+            seller={orderData?.seller}
+            buyer={orderData?.buyer}
+            ppd={orderData?.ppd}
+            transx={orderData?.transx}
+          />
+        )}
 
         {/* Additional Notes Card */}
         <AdditionalNotesSummaryCard
@@ -727,8 +902,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             orderData.furtherNegotiationPossible === true
               ? 'Yes'
               : orderData.furtherNegotiationPossible === false
-                ? 'No'
-                : 'No'
+              ? 'No'
+              : 'No'
           }
         />
       </div>
@@ -743,7 +918,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           }}
           orderId={orderId}
           refetchOrder={refetchOrderDetails}
-          rfqId={currentTransxRfqId || orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId || null}
+          rfqId={
+            currentTransxRfqId ||
+            orderData?.sellerPo?.rfqId ||
+            orderData?.transxPo?.rfqId ||
+            null
+          }
           packages={packageData}
           onConfirm={(selectedPackageNames: string[]) => {
             // Filter selected packages from packageData
@@ -804,12 +984,21 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           transxDetail={transxDetail}
           details={{
             assignedDriver: orderData?.driverData?.firstName
-              ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
+              ? `${orderData.driverData.firstName} ${
+                  orderData.driverData.lastName || ''
+                }`.trim()
               : orderData?.deliveryAddress?.assignedDriverName || 'N/A',
-            connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
-            vehicle: orderData?.vehicleData?.vehicleNumber || orderData?.deliveryAddress?.assignedVehicleId || 'N/A',
+            connectNumber:
+              orderData?.driverData?.phone ||
+              orderData?.deliveryAddress?.phone ||
+              'N/A',
+            vehicle:
+              orderData?.vehicleData?.vehicleNumber ||
+              orderData?.deliveryAddress?.assignedVehicleId ||
+              'N/A',
             poId: poId || 'N/A',
-            expectedPickupDate: transxDetail?.pickupDate || orderData.pickupDate,
+            expectedPickupDate:
+              transxDetail?.pickupDate || orderData.pickupDate,
             expectedDeliveryDate: transxDetail.expectedDeliveryDate,
             generateData: qrData || undefined,
           }}
