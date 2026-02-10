@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { ContentCard } from '../content-card';
 import DynamicTextarea from '../dynamic-form-fields/DynamicTextarea';
@@ -11,14 +11,18 @@ export interface DocumentItem {
   file?: File;
   name?: string;
   url?: string;
+  type?: string;
 }
 
 export interface AdditionalNotesCardProps {
+  title?: string;
+  showNotes?: boolean;
   notes?: string;
   onNotesChange?: (value: string) => void;
   documents?: DocumentItem[];
   onAddDocument?: () => void;
   onRemoveDocument?: (id: string) => void;
+  onDocumentsChange?: (documents: DocumentItem[]) => void;
   maxDocuments?: number;
   notesError?: string;
   notesTouched?: boolean;
@@ -29,11 +33,14 @@ export interface AdditionalNotesCardProps {
 }
 
 export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
+  title = 'Additional Notes',
+  showNotes = true,
   notes = '',
   onNotesChange,
   documents = [],
   onAddDocument,
   onRemoveDocument,
+  onDocumentsChange,
   maxDocuments = 5,
   notesError,
   notesTouched,
@@ -42,27 +49,67 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
   uploadHint = 'You can upload up to 5 files (Images, PDF, or DOC). Maximum size: 10MB each.',
   removeIcon,
 }) => {
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+
+  const handleDragStart = (id: string) => {
+    if (!onDocumentsChange) return;
+    setDraggedId(id);
+  };
+
+  const handleDrop = (targetId: string) => {
+    if (!onDocumentsChange || !draggedId || draggedId === targetId) {
+      setDraggedId(null);
+      return;
+    }
+
+    const current = [...documents];
+    const fromIndex = current.findIndex((doc) => doc.id === draggedId);
+    const toIndex = current.findIndex((doc) => doc.id === targetId);
+    if (fromIndex === -1 || toIndex === -1) {
+      setDraggedId(null);
+      return;
+    }
+
+    const [moved] = current.splice(fromIndex, 1);
+    current.splice(toIndex, 0, moved);
+    onDocumentsChange(current);
+    setDraggedId(null);
+  };
+
+  const getDocType = (doc: DocumentItem) => {
+    if (doc?.type) return doc.type;
+    if (doc?.file?.type) return doc.file.type;
+    const ext = doc?.url?.split('.')?.pop()?.toLowerCase();
+    if (!ext) return '';
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return 'image';
+    if (['mp4', 'mov', 'webm'].includes(ext)) return 'video';
+    if (['pdf'].includes(ext)) return 'pdf';
+    return '';
+  };
+
   return (
-    <ContentCard title="Additional Notes" className={className}>
-      <div className="mb-4">
-        <DynamicTextarea
-          name="additionalNotes"
-          placeholder={notesPlaceholder}
-          value={notes}
-          onChange={(e) => onNotesChange?.(e.target.value)}
-          rows={6}
-          fullWidth
-          showError={!!notesError && !!notesTouched}
-          errorMessage={notesError}
-          style={{
-            border: '1px solid #e5e7eb',
-            borderRadius: '8px',
-            padding: '12px',
-            resize: 'vertical',
-            fontFamily: "'DM Sans', sans-serif",
-          }}
-        />
-      </div>
+    <ContentCard title={title} className={className}>
+      {showNotes && (
+        <div className="mb-4">
+          <DynamicTextarea
+            name="additionalNotes"
+            placeholder={notesPlaceholder}
+            value={notes}
+            onChange={(e) => onNotesChange?.(e.target.value)}
+            rows={6}
+            fullWidth
+            showError={!!notesError && !!notesTouched}
+            errorMessage={notesError}
+            style={{
+              border: '1px solid #e5e7eb',
+              borderRadius: '8px',
+              padding: '12px',
+              resize: 'vertical',
+              fontFamily: "'DM Sans', sans-serif",
+            }}
+          />
+        </div>
+      )}
 
       {/* Supporting Documents Section */}
       <div>
@@ -145,8 +192,14 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
         {/* Uploaded documents preview */}
         {documents.length > 0 && (
           <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {documents.map((doc) => (
-              <div
+            {documents.map((doc) => {
+              const docType = getDocType(doc);
+              const previewUrl = doc.url;
+              const isImage = docType.startsWith('image') || docType === 'image';
+              const isVideo = docType.startsWith('video') || docType === 'video';
+
+              return (
+                <div
                 key={doc.id}
                 style={{
                   display: 'flex',
@@ -156,19 +209,51 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
                   borderRadius: '8px',
                   padding: '10px 14px',
                   background: '#fff',
+                  gap: '12px',
                 }}
+                draggable={!!onDocumentsChange}
+                onDragStart={() => handleDragStart(doc.id)}
+                onDragOver={(e) => {
+                  if (onDocumentsChange) {
+                    e.preventDefault();
+                  }
+                }}
+                onDrop={() => handleDrop(doc.id)}
               >
-                <span
-                  style={{
-                    fontSize: '14px',
-                    color: '#111827',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {doc.file?.name || doc.name || 'Document'}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
+                  {previewUrl && isImage && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={previewUrl}
+                      alt="preview"
+                      width={48}
+                      height={48}
+                      style={{ borderRadius: '6px', objectFit: 'cover' }}
+                    />
+                  )}
+                  {previewUrl && isVideo && (
+                    <video
+                      src={previewUrl}
+                      width={72}
+                      height={48}
+                      preload="metadata"
+                      muted
+                      style={{ borderRadius: '6px', objectFit: 'cover' }}
+                    />
+                  )}
+                  <span
+                    style={{
+                      fontSize: '14px',
+                      color: '#111827',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                    title={doc.file?.name || doc.name}
+                  >
+                    {doc.file?.name || doc.name || 'Document'}
+                  </span>
+                </div>
                 {onRemoveDocument && (
                   <button
                     type="button"
@@ -202,7 +287,8 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
                   </button>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
