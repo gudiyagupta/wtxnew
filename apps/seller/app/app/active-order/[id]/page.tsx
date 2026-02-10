@@ -234,9 +234,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setTransxDetail(transxOrderDetail);
     const toastId = toast.loading('Generating QR code...');
     try {
+      // Get the specific PO ID from transxOrderDetail, fallback to main poId
+      const specificPoId =
+        transxOrderDetail?.id || poId;
+      
       const { data } = await GenerateQRData({
         variables: {
-          poId: poId,
+          poId: specificPoId,
         },
       });
       if (data?.generateQRData?.success) {

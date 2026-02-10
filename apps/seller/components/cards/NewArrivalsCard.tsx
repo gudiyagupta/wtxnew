@@ -37,7 +37,7 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     if (href && href !== '#') {
-      window.location.href = href;
+      window.open(href, '_blank');
     }
   };
 

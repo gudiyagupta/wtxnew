@@ -136,12 +136,6 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
 
         {/* Table View - grouped by product name */}
         {Object.entries(tableItemsByProduct).map(([productName, tableItems]) => {
-          // Check if any item in this group should show Track Order
-          const hasTrackOrder = tableItems.some(({ item }) => {
-            const status = item.orderStatus || getSellerOrderDetails(item)?.orderStatus || '';
-            return shouldShowTrackOrder(status);
-          });
-
           return (
             <div key={productName} className={materialStyles.pendingActionTableWrapper}>
               {/* Product Name Heading */}
@@ -159,7 +153,7 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
                       <th>Posted Date</th>
                       <th>Vendor</th>
                       <th>Status</th>
-                      {hasTrackOrder && <th>Action</th>}
+                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -172,6 +166,11 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
                       const status = item.orderStatus || sellerOrderDetails?.orderStatus || '—';
                       const displayStatus = getStatusDisplay(status);
                       const showTrackOrder = shouldShowTrackOrder(status);
+                      
+                      // Get connectedOrder data for pending action button
+                      const connectedOrder = (item as any).connectedOrder;
+                      const PoId = connectedOrder?.id || '';
+                      const poType = connectedOrder?.poType || 'Ppd';
 
                       return (
                         <tr key={`${orderId}-${idx}`}>
@@ -190,31 +189,47 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
                               {displayStatus}
                             </span>
                           </td>
-                          {hasTrackOrder && (
-                            <td>
-                              {showTrackOrder && item.sellerPoId ? (
-                                <a
-                                  href="#"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    handleTrackOrder(e, item.sellerPoId!);
-                                  }}
-                                  style={{ 
-                                    color: '#007bff', 
-                                    textDecoration: 'underline',
-                                    cursor: 'pointer',
-                                    fontFamily: 'DM Sans, sans-serif',
-                                    fontSize: '14px'
-                                  }}
-                                  aria-label="Track order"
-                                >
-                                  Track Order
-                                </a>
-                              ) : (
-                                <span>—</span>
-                              )}
-                            </td>
-                          )}
+                          <td>
+                            {showTrackOrder && item.sellerPoId ? (
+                              <a
+                                href="#"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleTrackOrder(e, item.sellerPoId!);
+                                }}
+                                style={{ 
+                                  color: '#007bff', 
+                                  textDecoration: 'underline',
+                                  cursor: 'pointer',
+                                  fontFamily: 'DM Sans, sans-serif',
+                                  fontSize: '14px'
+                                }}
+                                aria-label="Track order"
+                              >
+                                Track Order
+                              </a>
+                            ) : PoId ? (
+                              <button
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  window.location.href = `/app/active-order/${PoId}?PoType=${poType}`;
+                                }}
+                                className={materialStyles.pendingActionButton}
+                                style={{
+                                  fontFamily: 'DM Sans, sans-serif',
+                                  fontSize: '14px',
+                                  padding: '6px 12px',
+                                  cursor: 'pointer'
+                                }}
+                                aria-label="Pending action"
+                              >
+                                Pending Action
+                              </button>
+                            ) : (
+                              <span>—</span>
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
