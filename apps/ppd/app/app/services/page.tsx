@@ -161,7 +161,7 @@ const ServicesPage = () => {
                     label: 'Edit Service',
                     icon: <i className="bi bi-pencil-square" />,
                     onClick: () => {
-                      // TODO: navigate to edit page
+                      window.location.href = `/app/services/${service.id}/edit`;
                     },
                   },
                   {
