@@ -1,8 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ServiceCard } from '@wtx/shared/ui';
+import { useRouter } from 'next/navigation';
+import QRCode from 'react-qr-code';
+import { Modal, ServiceCard } from '@wtx/shared/ui';
 import styles from './services.module.css';
+import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
 import manufacturingImage from 'apps/ppd/assets/manufacturing.jpg';
 import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
 import globalImageTwo from 'apps/ppd/assets/ppd_global-2.jpeg';
@@ -78,6 +81,16 @@ const services: ServiceItem[] = [
 
 const ServicesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const router = useRouter();
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [activeService, setActiveService] = useState<ServiceItem | null>(null);
+
+  const shareUrl = useMemo(() => {
+    if (!activeService) return '';
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}/services/${activeService.id}`;
+  }, [activeService]);
 
   const filteredServices = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
@@ -149,12 +162,15 @@ const ServicesPage = () => {
                 status={service.status}
                 useCases={service.useCases}
                 serviceId={service.id}
+                onCardClick={() => {
+                  router.push(`/services/${service.id}`);
+                }}
                 menuItems={[
                   {
                     label: 'View Public Page',
                     icon: <i className="bi bi-eye" />,
                     onClick: () => {
-                      // TODO: navigate to public view page
+                      router.push(`/services/${service.id}`);
                     },
                   },
                   {
@@ -168,7 +184,8 @@ const ServicesPage = () => {
                     label: 'Share Service',
                     icon: <i className="bi bi-share" />,
                     onClick: () => {
-                      // TODO: open share modal
+                      setActiveService(service);
+                      setIsShareOpen(true);
                     },
                   },
                   {
@@ -176,7 +193,8 @@ const ServicesPage = () => {
                     icon: <i className="bi bi-trash" />,
                     danger: true,
                     onClick: () => {
-                      // TODO: open delete confirmation
+                      setActiveService(service);
+                      setIsDeleteOpen(true);
                     },
                   },
                 ]}
@@ -185,6 +203,73 @@ const ServicesPage = () => {
           </div>
         )}
       </div>
+
+      <Modal
+        open={isShareOpen}
+        setIsOpen={setIsShareOpen}
+        contentStyle={{ width: 'auto', maxWidth: '560px' }}
+      >
+        <div className={modalStyles.modalBody}>
+          <div className={modalStyles.modalHeader}>
+            <div>
+              <h3 className={modalStyles.modalTitle}>Share Service Site</h3>
+              <p className={modalStyles.modalSubtitle}>
+                Share your service link with customers to start selling.
+              </p>
+            </div>
+            <button type="button" className={modalStyles.modalClose} onClick={() => setIsShareOpen(false)}>
+              ×
+            </button>
+          </div>
+          <div className={modalStyles.qrCard}>
+            <QRCode value={shareUrl || 'https://worldtradex.com/services'} size={180} />
+          </div>
+          <div className={modalStyles.modalActions}>
+            <button type="button" className={modalStyles.primaryButton}>
+              <i className="bi bi-download" />
+              Download QR Code
+            </button>
+            <button
+              type="button"
+              className={modalStyles.secondaryButton}
+              onClick={() => {
+                if (shareUrl && navigator?.clipboard) {
+                  navigator.clipboard.writeText(shareUrl);
+                }
+              }}
+            >
+              <i className="bi bi-files" />
+              Copy Link
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={isDeleteOpen}
+        setIsOpen={setIsDeleteOpen}
+        contentStyle={{ width: 'auto', maxWidth: '560px' }}
+      >
+        <div className={modalStyles.deleteBody}>
+          <div className={modalStyles.modalHeader}>
+            <h3 className={modalStyles.modalTitle}>Are you absolutely sure?</h3>
+            <button type="button" className={modalStyles.modalClose} onClick={() => setIsDeleteOpen(false)}>
+              ×
+            </button>
+          </div>
+          <p className={modalStyles.deleteText}>
+            This action cannot be undone. This will permanently delete the service and remove it from our servers.
+          </p>
+          <div className={modalStyles.deleteActions}>
+            <button type="button" className={modalStyles.deleteCancel} onClick={() => setIsDeleteOpen(false)}>
+              Cancel
+            </button>
+            <button type="button" className={modalStyles.deleteConfirm}>
+              Delete Service
+            </button>
+          </div>
+        </div>
+      </Modal>
     </section>
   );
 };

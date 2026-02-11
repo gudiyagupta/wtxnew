@@ -1,0 +1,308 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import clsx from 'clsx';
+import styles from './service-public-view.module.css';
+import { DropdownMenu, DropdownMenuItem } from '../dropdown-menu';
+
+export type ServicePublicUseCase = {
+  id: string;
+  title: string;
+  description?: string;
+  orderSize?: string;
+  market?: string;
+  tags?: string[];
+};
+
+export type ServicePublicMedia = {
+  id: string;
+  title?: string;
+  imageUrl: string;
+};
+
+export type ServicePublicDoc = {
+  id: string;
+  name: string;
+  sizeLabel?: string;
+  statusLabel?: string;
+  url?: string;
+};
+
+export type ServicePublicRelated = {
+  id: string;
+  title: string;
+  description?: string;
+  imageUrl?: string;
+};
+
+export type ServicePublicViewProps = {
+  backHref?: string;
+  backLabel?: string;
+  showPreviewBar?: boolean;
+  previewLabel?: string;
+  actionLabel?: string;
+  onActionClick?: () => void;
+  actionItems?: DropdownMenuItem[];
+  service: {
+    category?: string;
+    title: string;
+    summary?: string;
+    description?: string;
+  };
+  provider: {
+    name: string;
+    logoText?: string;
+    note?: string;
+    ctaLabel?: string;
+    onCtaClick?: () => void;
+  };
+  useCases?: ServicePublicUseCase[];
+  gallery?: ServicePublicMedia[];
+  complianceDocs?: ServicePublicDoc[];
+  relatedServices?: ServicePublicRelated[];
+};
+
+const defaultTabs = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'gallery', label: 'Gallery' },
+  { id: 'compliance', label: 'Compliance' },
+] as const;
+
+type TabId = (typeof defaultTabs)[number]['id'];
+
+export const ServicePublicView = ({
+  backHref = '/app/services',
+  backLabel = 'Back to Services',
+  showPreviewBar = true,
+  previewLabel = 'Preview Mode',
+  actionLabel = 'Actions',
+  onActionClick,
+  actionItems,
+  service,
+  provider,
+  useCases = [],
+  gallery = [],
+  complianceDocs = [],
+  relatedServices = [],
+}: ServicePublicViewProps) => {
+  const [activeTab, setActiveTab] = useState<TabId>('overview');
+
+  const hasOverview = !!service.description || useCases.length > 0;
+  const hasGallery = gallery.length > 0;
+  const hasCompliance = complianceDocs.length > 0;
+
+  const tabState = useMemo(
+    () => ({
+      overview: hasOverview,
+      gallery: hasGallery,
+      compliance: hasCompliance,
+    }),
+    [hasOverview, hasGallery, hasCompliance]
+  );
+
+  const tabs = defaultTabs.filter((tab) => tabState[tab.id]);
+  const resolvedTab = tabs.find((tab) => tab.id === activeTab)?.id ?? tabs[0]?.id ?? 'overview';
+
+  return (
+    <div className={styles.page}>
+      {showPreviewBar && (
+        <div className={styles.previewBar}>
+          <div className={styles.previewLeft}>
+            <a className={styles.previewBack} href={backHref}>
+              <span aria-hidden>{'<'}</span>
+              {backLabel}
+            </a>
+            <span className={styles.previewLabel}>{previewLabel}</span>
+          </div>
+          {actionItems && actionItems.length > 0 ? (
+            <DropdownMenu
+              items={actionItems}
+              align="right"
+              trigger={
+                <button type="button" className={styles.previewAction}>
+                  <div className={styles.previewActionDots} aria-hidden>
+                    &#x2026;
+                  </div>
+                  <div className={styles.previewActionText}>{actionLabel}</div>
+                </button>
+              }
+            />
+          ) : (
+            <button type="button" className={styles.previewAction} onClick={onActionClick}>
+              {actionLabel}
+            </button>
+          )}
+        </div>
+      )}
+
+      <div className={styles.container}>
+        <div className={styles.hero}>
+          {service.category && <span className={styles.categoryPill}>{service.category}</span>}
+          <h1 className={styles.title}>{service.title}</h1>
+          {service.summary && <p className={styles.summary}>{service.summary}</p>}
+        </div>
+
+        <div className={styles.mainGrid}>
+          <div className={styles.mainContent}>
+            {tabs.length > 0 && (
+              <div className={styles.tabs}>
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    className={clsx(styles.tabButton, resolvedTab === tab.id && styles.tabButtonActive)}
+                    onClick={() => setActiveTab(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {resolvedTab === 'overview' && (
+              <div className={styles.sectionStack}>
+                {service.description && (
+                  <section className={styles.section}>
+                    <h2 className={styles.sectionTitle}>Service Details</h2>
+                    <p className={styles.sectionText}>{service.description}</p>
+                  </section>
+                )}
+
+                {useCases.length > 0 && (
+                  <section className={styles.section}>
+                    <h2 className={styles.sectionTitle}>Proven Use Cases</h2>
+                    <div className={styles.useCaseList}>
+                      {useCases.map((useCase) => (
+                        <article key={useCase.id} className={styles.useCaseCard}>
+                          <div className={styles.useCaseHeader}>
+                            <div>
+                              <h3 className={styles.useCaseTitle}>{useCase.title}</h3>
+                              {useCase.tags && useCase.tags.length > 0 && (
+                                <div className={styles.tagRow}>
+                                  {useCase.tags.map((tag) => (
+                                    <span key={`${useCase.id}-${tag}`} className={styles.tag}>
+                                      {tag}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            <div className={styles.useCaseMeta}>
+                              {useCase.orderSize && (
+                                <div>
+                                  <span className={styles.metaLabel}>Order Size</span>
+                                  <span className={styles.metaValue}>{useCase.orderSize}</span>
+                                </div>
+                              )}
+                              {useCase.market && (
+                                <div>
+                                  <span className={styles.metaLabel}>Market</span>
+                                  <span className={styles.metaValue}>{useCase.market}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          {useCase.description && (
+                            <p className={styles.useCaseDescription}>{useCase.description}</p>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
+            )}
+
+            {resolvedTab === 'gallery' && (
+              <section className={styles.section}>
+                <h2 className={styles.sectionTitle}>Gallery</h2>
+                <div className={styles.galleryGrid}>
+                  {gallery.map((item) => (
+                    <div key={item.id} className={styles.galleryItem}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.imageUrl} alt={item.title ?? 'Service media'} className={styles.galleryImage} />
+                      {item.title && <p className={styles.galleryCaption}>{item.title}</p>}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {resolvedTab === 'compliance' && (
+              <section className={styles.section}>
+                <h2 className={styles.sectionTitle}>Compliance & Certificates</h2>
+                <div className={styles.docList}>
+                  {complianceDocs.map((doc) => (
+                    <div key={doc.id} className={styles.docItem}>
+                      <div className={styles.docIcon}>PDF</div>
+                      <div className={styles.docMeta}>
+                        <span className={styles.docName}>{doc.name}</span>
+                        {(doc.sizeLabel || doc.statusLabel) && (
+                          <span className={styles.docSubtext}>
+                            {doc.sizeLabel ?? 'PDF Document'}
+                            {doc.statusLabel ? ` • ${doc.statusLabel}` : ''}
+                          </span>
+                        )}
+                      </div>
+                      {doc.url ? (
+                        <a className={styles.docDownload} href={doc.url} target="_blank" rel="noreferrer">
+                          <span className={styles.docDownloadIcon}>↓</span>
+                          Download
+                        </a>
+                      ) : (
+                        <button type="button" className={styles.docDownload} disabled>
+                          <span className={styles.docDownloadIcon}>↓</span>
+                          Download
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          <aside className={clsx(styles.sidebar, styles.sidebarAlignTitle)}>
+            <div className={styles.providerCard}>
+              <p className={styles.providerLabel}>Provided by</p>
+              <div className={styles.providerRow}>
+                <div className={styles.providerLogo}>{provider.logoText ?? provider.name.slice(0, 3).toUpperCase()}</div>
+                <div>
+                  <p className={styles.providerName}>{provider.name}</p>
+                  {provider.note && <p className={styles.providerNote}>{provider.note}</p>}
+                </div>
+              </div>
+              <button type="button" className={styles.providerCta} onClick={provider.onCtaClick}>
+                {provider.ctaLabel ?? 'Contact PPD'}
+              </button>
+            </div>
+
+            {relatedServices.length > 0 && (
+              <div className={styles.relatedSection}>
+                <h3 className={styles.relatedTitle}>More Services from PPD</h3>
+                <div className={styles.relatedList}>
+                  {relatedServices.map((serviceItem) => (
+                    <div key={serviceItem.id} className={styles.relatedItem}>
+                      {serviceItem.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={serviceItem.imageUrl} alt={serviceItem.title} className={styles.relatedImage} />
+                      ) : (
+                        <div className={styles.relatedPlaceholder} />
+                      )}
+                      <div>
+                        <p className={styles.relatedName}>{serviceItem.title}</p>
+                        {serviceItem.description && (
+                          <p className={styles.relatedDescription}>{serviceItem.description}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+};
