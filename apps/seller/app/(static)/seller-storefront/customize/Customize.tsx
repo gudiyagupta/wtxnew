@@ -215,10 +215,28 @@ export default function StorefrontCustomizer() {
 
   const kycData = React.useMemo(() => {
   if (!onboarding?.success) return null;
+  
+  // Format address from step1Data.addresses array
+  const formatAddress = (addresses: any[]) => {
+    if (!addresses || addresses.length === 0) return '';
+    const addr = addresses[0];
+    const parts = [
+      addr.addressLine1,
+      addr.addressLine2,
+      addr.city,
+      addr.provinceState,
+      addr.zipPostalCode,
+      addr.country
+    ].filter(Boolean);
+    return parts.join(', ');
+  };
+
   return {
     businessInfo: {
       ...onboarding.step2Data,
-      usdaNumber: onboarding.step1Data?.usdaNumber || '', // Add usdaNumber from step-1
+      registeredBusinessName: onboarding.step1Data?.registeredBusinessName || '',
+      usdaNumber: onboarding.step1Data?.usdaNumber || '',
+      businessAddress: formatAddress(onboarding.step1Data?.addresses || []),
     },
     certificatesAndAwards: onboarding.step3Data,
   };
@@ -230,12 +248,25 @@ export default function StorefrontCustomizer() {
     const step1 = onboardingData.getOnboardingProgress.step1Data;
     const step3 = onboardingData.getOnboardingProgress.step3Data;
 
+    // Format address from addresses array
+    const formatAddress = (addresses: any[]) => {
+      if (!addresses || addresses.length === 0) return '';
+      const addr = addresses[0];
+      const parts = [
+        addr.addressLine1,
+        addr.addressLine2,
+        addr.city,
+        addr.provinceState,
+        addr.zipPostalCode,
+        addr.country
+      ].filter(Boolean);
+      return parts.join(', ');
+    };
+
     return {
       avatar: step3?.companyLogo?.url || '', // company logo url
       businessName: step1?.registeredBusinessName || '',
-      address: step1?.addressLine
-        ? `${step1.addressLine}, ${step1.city}, ${step1.provinceState}, ${step1.country}`
-        : '',
+      address: formatAddress(step1?.addresses || []),
     };
   }, [onboardingData]);
 

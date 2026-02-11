@@ -204,8 +204,8 @@ export default function RFQStatusTrackerPpd({
     // Fallback to status-based calculation
     currentStepIndex = normalizedStatus
       ? stepsToUse.findIndex(
-          (step) => step.toLowerCase() === normalizedStatus.toLowerCase()
-        )
+        (step) => step.toLowerCase() === normalizedStatus.toLowerCase()
+      )
       : -1;
   }
 
@@ -217,16 +217,16 @@ export default function RFQStatusTrackerPpd({
         steps={ppdSteps}
         communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
       />
-      {(statusToUse === 'PAYMENT_INITIATED' || statusToUse === 'ON_HOLD'||statusToUse === 'PROCESS') && (
+      {(statusToUse === 'PAYMENT_INITIATED' || statusToUse === 'ON_HOLD' || statusToUse === 'PROCESS') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             {statusToUse === 'PAYMENT_INITIATED'
               ? 'Payment in in Verification process please wait it might take 1-2 days'
               : statusToUse === 'ON_HOLD'
-              ? 'Payment Verified. You can now start processing this order.'
-              : statusToUse === 'PROCESS'
-              ? `${orderData?.additionalRequiredProduct?.length} Material your need to provide to ATZ Prackaging Pvt.LTD`
-              : ''}
+                ? 'Payment Verified. You can now start processing this order.'
+                : statusToUse === 'PROCESS'
+                  ? `${orderData?.additionalRequiredProduct?.length} Material your need to provide to ATZ Prackaging Pvt.LTD`
+                  : ''}
           </p>
           <div className={styles.paymentVerifiedActions}>
             {statusToUse === 'PAYMENT_INITIATED' ? (
@@ -254,7 +254,7 @@ export default function RFQStatusTrackerPpd({
                     if (!data?.updateOrder?.success) {
                       toast.error(
                         data?.updateOrder?.message ||
-                          'Failed to update order status'
+                        'Failed to update order status'
                       );
                     } else {
                       // toast.success(
@@ -285,13 +285,11 @@ export default function RFQStatusTrackerPpd({
           </div>
         </div>
       )}
-  {
+      {
         orderData?.logisticsBy === 'ThirdParty' && (
-          <ThirdPartyLogisticsAccordion orderData={orderData} 
-          currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
-            
-          }
-         
+          <ThirdPartyLogisticsAccordion orderData={orderData}
+            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
+            }
           />
         )
       }
@@ -316,10 +314,10 @@ export default function RFQStatusTrackerPpd({
       {/* PPD RFQ Material Provisioning Sections */}
       {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus ===
         'PROCESS' && (
-        <div className={styles.ppdMaterialSections}>
-          <MaterialProvisioningCard orderData={orderData} refetchOrderDetails={refetchOrderDetails} />
-        </div>
-      )}
+          <div className={styles.ppdMaterialSections}>
+            <MaterialProvisioningCard orderData={orderData} refetchOrderDetails={refetchOrderDetails} />
+          </div>
+        )}
       {/* Seller Order Summary - Map transxOrderDetails array to show multiple cards */}
       {poType === 'Ppd' &&
         orderData?.transxOrderDetails &&
@@ -377,7 +375,7 @@ export default function RFQStatusTrackerPpd({
                         if (!data?.updateOrder?.success) {
                           toast.error(
                             data?.updateOrder?.message ||
-                              'Failed to update order status'
+                            'Failed to update order status'
                           );
                         } else {
                           // toast.success(

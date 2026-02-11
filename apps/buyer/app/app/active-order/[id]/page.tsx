@@ -255,15 +255,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Get box count from RFQ data
   const getBoxCount = (rfq: any): number => {
     // Try to get from deliveryData first
-    if (rfq.deliveryData?.[0]?.PackageDimesions?.boxCount) {
-      return rfq.deliveryData[0].PackageDimesions.boxCount;
+    if (rfq?.packageCount) {
+      return rfq?.packageCount;
     }
-    // Try from quote data
-    if (rfq.quote?.PackageDimesions?.boxCount) {
-      return rfq.quote.PackageDimesions.boxCount;
-    }
-    // Default to order's box count if available
-    return orderData?.packageDimensions?.boxCount || readyItems || 0;
+    return 0;
   };
 
   // Get vendor name from RFQ
