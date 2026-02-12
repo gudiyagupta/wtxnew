@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import clsx from 'clsx';
 import styles from './service-public-view.module.css';
 import { DropdownMenu, DropdownMenuItem } from '../dropdown-menu';
+import AttachmentViewer from 'apps/ppd/components/message/attachment-viewer';
 
 export type ServicePublicUseCase = {
   id: string;
@@ -86,6 +87,8 @@ export const ServicePublicView = ({
   relatedServices = [],
 }: ServicePublicViewProps) => {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(0);
 
   const hasOverview = !!service.description || useCases.length > 0;
   const hasGallery = gallery.length > 0;
@@ -102,6 +105,19 @@ export const ServicePublicView = ({
 
   const tabs = defaultTabs.filter((tab) => tabState[tab.id]);
   const resolvedTab = tabs.find((tab) => tab.id === activeTab)?.id ?? tabs[0]?.id ?? 'overview';
+
+  const viewerAttachments = useMemo(() => {
+    return gallery.map((item) => {
+      const ext = item.imageUrl.split('.').pop()?.toLowerCase() || '';
+      const isVideo = ['mp4', 'mov', 'webm', 'avi', 'mkv'].includes(ext);
+      return {
+        id: item.id,
+        url: item.imageUrl,
+        type: isVideo ? 'video' : 'image',
+        name: item.title,
+      };
+    });
+  }, [gallery]);
 
   return (
     <div className={styles.page}>
@@ -217,12 +233,22 @@ export const ServicePublicView = ({
               <section className={styles.section}>
                 <h2 className={styles.sectionTitle}>Gallery</h2>
                 <div className={styles.galleryGrid}>
-                  {gallery.map((item) => (
-                    <div key={item.id} className={styles.galleryItem}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.imageUrl} alt={item.title ?? 'Service media'} className={styles.galleryImage} />
-                      {item.title && <p className={styles.galleryCaption}>{item.title}</p>}
-                    </div>
+                  {gallery.map((item, index) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={styles.galleryButton}
+                      onClick={() => {
+                        setViewerIndex(index);
+                        setViewerOpen(true);
+                      }}
+                    >
+                      <div className={styles.galleryItem}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={item.imageUrl} alt={item.title ?? 'Service media'} className={styles.galleryImage} />
+                        {item.title && <p className={styles.galleryCaption}>{item.title}</p>}
+                      </div>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -303,6 +329,12 @@ export const ServicePublicView = ({
           </aside>
         </div>
       </div>
+      <AttachmentViewer
+        isOpen={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+        attachments={viewerAttachments}
+        initialIndex={viewerIndex}
+      />
     </div>
   );
 };

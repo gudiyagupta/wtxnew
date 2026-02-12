@@ -243,6 +243,14 @@
   gap: 16px;
 }
 
+.galleryButton {
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
 .galleryItem {
   border: 1px solid #e5e7eb;
   border-radius: 14px;

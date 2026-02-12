@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import {
   AdditionalNotesCard,
   ContentCard,
   DocumentItem,
+  PageHeader,
 } from '@wtx/shared/ui';
 import styles from './create-service.module.css';
 
@@ -31,6 +31,12 @@ type ServiceFormProps = {
   mode?: 'create' | 'edit';
   initialData?: ServiceFormData;
 };
+
+const SERVICE_TITLE_MAX = 30;
+const SHORT_DESCRIPTION_MAX = 120;
+const DETAIL_DESCRIPTION_MAX = 1000;
+const USE_CASE_TITLE_MAX = 30;
+const USE_CASE_DESCRIPTION_MAX = 120;
 
 const productTypes = [
   'Fruits',
@@ -281,12 +287,12 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-        <div>
-          <Link href="/app/services" className={styles.backLink}>
-            {'<'} Back to Services
-          </Link>
-          <h2 className={styles.pageTitle}>{isEdit ? 'Edit Service' : 'Add New Service'}</h2>
-        </div>
+        <PageHeader
+          title={isEdit ? 'Edit Service' : 'Add New Service'}
+          onBack={() => {
+            window.location.href = '/app/services';
+          }}
+        />
 
         <ContentCard title="Basic Information">
           <p className={styles.cardDescription}>
@@ -299,12 +305,12 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
               </div>
               <input
                 className={styles.input}
-                placeholder="e.g. Export-Ready Juice Bottling"
-                maxLength={80}
+                placeholder="e.g. Export-Ready"
+                maxLength={SERVICE_TITLE_MAX}
                 value={serviceTitle}
-                onChange={(event) => setServiceTitle(event.target.value)}
+                onChange={(event) => setServiceTitle(event.target.value.slice(0, SERVICE_TITLE_MAX))}
               />
-              <p className={styles.helpText}>{serviceTitle.length}/80</p>
+              <p className={styles.helpText}>{serviceTitle.length}/{SERVICE_TITLE_MAX}</p>
             </div>
 
             <div className={styles.fieldGroup}>
@@ -314,11 +320,11 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
               <textarea
                 className={styles.textarea}
                 placeholder="Brief overview for listing cards..."
-                maxLength={120}
+                maxLength={SHORT_DESCRIPTION_MAX}
                 value={shortDescription}
-                onChange={(event) => setShortDescription(event.target.value)}
+                onChange={(event) => setShortDescription(event.target.value.slice(0, SHORT_DESCRIPTION_MAX))}
               />
-              <p className={styles.helpText}>{shortDescription.length}/120</p>
+              <p className={styles.helpText}>{shortDescription.length}/{SHORT_DESCRIPTION_MAX}</p>
             </div>
 
             <div className={styles.fieldGroup}>
@@ -326,11 +332,11 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
               <textarea
                 className={styles.textarea}
                 placeholder="Full explanation of the capability..."
-                maxLength={1000}
+                maxLength={DETAIL_DESCRIPTION_MAX}
                 value={detailDescription}
-                onChange={(event) => setDetailDescription(event.target.value)}
+                onChange={(event) => setDetailDescription(event.target.value.slice(0, DETAIL_DESCRIPTION_MAX))}
               />
-              <p className={styles.helpText}>{detailDescription.length}/1000</p>
+              <p className={styles.helpText}>{detailDescription.length}/{DETAIL_DESCRIPTION_MAX}</p>
             </div>
           </div>
         </ContentCard>
@@ -388,9 +394,13 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
               <input
                 className={styles.input}
                 placeholder="e.g. Bulk Wheat Packaging"
+                maxLength={USE_CASE_TITLE_MAX}
                 value={useCaseDraft.title}
-                onChange={(event) => handleUseCaseChange('title', event.target.value)}
+                onChange={(event) =>
+                  handleUseCaseChange('title', event.target.value.slice(0, USE_CASE_TITLE_MAX))
+                }
               />
+              <p className={styles.helpText}>{useCaseDraft.title.length}/{USE_CASE_TITLE_MAX}</p>
             </div>
 
             <div className={styles.fieldGroup}>
@@ -452,9 +462,15 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
               <textarea
                 className={styles.textarea}
                 placeholder="Describe this specific use case..."
+                maxLength={USE_CASE_DESCRIPTION_MAX}
                 value={useCaseDraft.description}
-                onChange={(event) => handleUseCaseChange('description', event.target.value)}
+                onChange={(event) =>
+                  handleUseCaseChange('description', event.target.value.slice(0, USE_CASE_DESCRIPTION_MAX))
+                }
               />
+              <p className={styles.helpText}>
+                {useCaseDraft.description.length}/{USE_CASE_DESCRIPTION_MAX}
+              </p>
             </div>
           </div>
 

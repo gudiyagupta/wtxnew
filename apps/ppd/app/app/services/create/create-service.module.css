@@ -12,22 +12,6 @@
   gap: 20px;
 }
 
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #475467;
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.pageTitle {
-  margin: 6px 0 0;
-  font-size: 28px;
-  font-weight: 700;
-  color: #101828;
-}
-
 .pageSubtitle {
   margin: 0;
   font-size: 14px;
