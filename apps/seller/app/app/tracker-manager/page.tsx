@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
+import moment from 'moment';
 import toast from 'react-hot-toast';
 import { FilterToolbar } from '../../../components/table-header/filter-toolbar';
 import { DynamicTable, DynamicTableColumn } from '../../../components/table/dynamic-table';
@@ -14,9 +15,14 @@ import styles from './tracker-manager.module.css';
 import Link from 'next/link';
 import ConfirmTrackerBulk from '../../../components/integrityTracker/confirmTrackerBulk';
 import DirectBankModal from '../../../components/modal/Direct-bank-Modal ';
+import PayXPaymentModal from '../../../components/modal/PayX-Payment-Modal';
 import { CREATE_DIRECT_PAYMENT } from '../../../graphql/mutation/direct-bank';
 import { MARK_TRACKER_ORDER_AS_DELIVERED, ORDER_TRACKER_IN_BULK } from '../../../graphql/mutation/rfq';
 import { GET_PLATFORM_FEE } from '../../../graphql/queries/payment';
+import { useSocketHook } from '../../../utils/useSocketHook';
+import { initializeSocketListeners } from '../../../utils/socketData';
+import { socket } from '../../../utils/socket';
+import { buildPayxExtraBody } from '../../../utils/socketFunctions';
 
 interface Tracker {
   _id?: string;
@@ -52,6 +58,9 @@ const TrackerManagerPage = () => {
   // Modal states
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showDirectBankModal, setShowDirectBankModal] = useState(false);
+  const [showPayxModal, setShowPayxModal] = useState(false);
+  const [payxOrderId, setPayxOrderId] = useState<string | null>(null);
+  const [payxResponse, setPayxResponse] = useState<any>(null);
   const [orderData, setOrderData] = useState<any>(null);
   const [sendAmount, setSendAmount] = useState<string>('');
   const [platformAmount, setPlatformAmount] = useState<string>('');
@@ -59,6 +68,9 @@ const TrackerManagerPage = () => {
   const [trackerOrders, setTrackerOrders] = useState<any[]>([]);
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
+
+  // PayX socket connection
+  useSocketHook({ type: 'payx' });
 
   useEffect(() => {
     const userid = Cookies.get('userId') || '';
@@ -186,13 +198,43 @@ const TrackerManagerPage = () => {
     setShowDirectBankModal(true);
   };
 
-  const handlePayxSuccess = () => {
-    // Handle PayX payment success
-    // This will be implemented based on your PayX integration
-    toast.success('PayX payment initiated');
-    setShowDirectBankModal(false);
-    // Refetch trackers after payment
-    refetch();
+  const handlePayxClick = async () => {
+    if (!orderData) return;
+
+    const toastId = toast.loading('Creating order...');
+    try {
+      // 1. First call orderTrackerInBulk to get orderId
+      const { data: orderDataRes } = await orderTrackerInBulk({
+        variables: {
+          input: {
+            quantity: orderData.quantity,
+            trackerDeliveryAddress: orderData.selectedAddress,
+          },
+        },
+      });
+
+      if (!orderDataRes?.orderTrackerInBulk?.success) {
+        toast.error(orderDataRes?.orderTrackerInBulk?.message || 'Failed to create order');
+        toast.dismiss(toastId);
+        return;
+      }
+
+      const orderId = orderDataRes.orderTrackerInBulk.orderId;
+      if (!orderId) {
+        toast.error('Order created but no order ID returned');
+        toast.dismiss(toastId);
+        return;
+      }
+
+      setPayxOrderId(orderId);
+      setShowDirectBankModal(false);
+      setShowPayxModal(true);
+      toast.dismiss(toastId);
+    } catch (err: any) {
+      console.error(err.message);
+      toast.error(err.message || 'Failed to create order');
+      toast.dismiss(toastId);
+    }
   };
 
   const makeDirectTransferApiCall = async ({
@@ -284,6 +326,83 @@ const TrackerManagerPage = () => {
     typeof platformFeeAmountValue === 'number'
       ? trackerBaseAmount + platformFeeAmountValue
       : trackerBaseAmount;
+
+  const PaXUserId = () => Cookies.get('payxAccountId') || '';
+
+  const PayxExtraBody = useMemo(
+    () =>
+      buildPayxExtraBody(
+        PaXUserId(),
+        'ad3e07ce-c502-40fd-bce2-842616837ac9',
+        'WTX ADMIN',
+        'ADMIN',
+        'TRACKER',
+        'SELLER',
+        sellerId,
+        payxTotalAmount?.toFixed(2),
+        trackerBaseAmount?.toFixed(2),
+        platformFeeAmountValue?.toFixed(2)
+      ),
+    [sellerId, payxTotalAmount, trackerBaseAmount, platformFeeAmountValue]
+  );
+
+  useEffect(() => {
+    if (showPayxModal && payxOrderId && orderData && socket) {
+      const amount = payxTotalAmount?.toFixed(2) ?? orderData?.totalAmount?.toFixed(2) ?? '0';
+      const cleanup = initializeSocketListeners(
+        socket,
+        payxOrderId,
+        '', // rfqId - not applicable for bulk tracker
+        amount,
+        moment().local().format('YYYY-MM-DD'),
+        PayxExtraBody,
+        setPayxResponse
+      );
+      return cleanup;
+    }
+  }, [socket, showPayxModal, payxOrderId, orderData, payxTotalAmount, PayxExtraBody]);
+
+  const handlePayxPaymentComplete = async (plaidTransactionId: string) => {
+    if (!payxOrderId || !orderData || !plaidTransactionId) return;
+
+    const toastId = toast.loading('Processing payment...');
+    try {
+      const { data } = await createPayment({
+        variables: {
+          input: {
+            accountId: sellerId,
+            amount: orderData.totalAmount.toFixed(2),
+            receipientEmail: 'vani@yopmail.com',
+            receipientName: 'WTX ADMIN',
+            receipientType: 'ADMIN',
+            receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
+            image: '',
+            referenceId: plaidTransactionId,
+            paymentBy: 'TRACKER',
+            orderId: payxOrderId,
+          },
+        },
+      });
+
+      if (data?.createPayment?.success) {
+        toast.success(data?.createPayment?.message);
+        setShowPayxModal(false);
+        setPayxOrderId(null);
+        setPayxResponse(null);
+        setOrderData(null);
+        setActiveOrderId(payxOrderId);
+        refetch();
+        refetchTrackerOrders();
+      } else {
+        toast.error(data?.createPayment?.message);
+      }
+      toast.dismiss(toastId);
+    } catch (err: any) {
+      console.error(err.message);
+      toast.error(err.message || 'Payment failed');
+      toast.dismiss(toastId);
+    }
+  };
 
   // Get all tracker orders from API (excluding delivered orders)
   useEffect(() => {
@@ -608,6 +727,20 @@ const TrackerManagerPage = () => {
         />
       )}
 
+      {/* PayX Payment Modal */}
+      {showPayxModal && (
+        <PayXPaymentModal
+          payxResponse={payxResponse}
+          onClose={() => {
+            setShowPayxModal(false);
+            setPayxOrderId(null);
+            setPayxResponse(null);
+            setOrderData(null);
+          }}
+          acceptOrder={handlePayxPaymentComplete}
+        />
+      )}
+
       {/* Direct Bank Modal */}
       {showDirectBankModal && orderData && (
         <DirectBankModal
@@ -617,7 +750,7 @@ const TrackerManagerPage = () => {
             setOrderData(null);
           }}
           onSubmit={makeDirectTransferApiCall}
-          onPayx={handlePayxSuccess}
+          onPayx={handlePayxClick}
           trackerCount={orderData.quantity}
           trackerCost={trackerBaseAmount}
           platformFeePercent={platformFeePercent}

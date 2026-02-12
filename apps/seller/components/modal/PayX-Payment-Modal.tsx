@@ -9,7 +9,7 @@ import { Info, ArrowRight, Check } from 'lucide-react';
 type PaymentModalProps = {
   onClose: () => void;
   payxResponse?: any;
-  acceptOrder?: () => void;
+  acceptOrder?: (transactionId: string) => void;
 };
 
 const PaymentModal: React.FC<PaymentModalProps> = ({
@@ -43,7 +43,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
           setTimeout(
             () => {
               console.log('accept called');
-              acceptOrder();
+              acceptOrder(payxResponse.plaidTransactionId);
             },
             1500
           );
