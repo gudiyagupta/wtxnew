@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMutation } from '@apollo/client';
+import { Storage } from 'aws-amplify';
 import {
   AdditionalNotesCard,
   ContentCard,
@@ -8,6 +10,8 @@ import {
   PageHeader,
 } from '@wtx/shared/ui';
 import styles from './create-service.module.css';
+import { CREATE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/query';
+import toast from 'react-hot-toast';
 
 type UseCaseItem = {
   id: string;
@@ -67,6 +71,8 @@ const emptyDraft = (): UseCaseItem => ({
 });
 
 const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
+  const [createPpdService, { loading: createLoading }] = useMutation(CREATE_PPD_SERVICE);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [serviceTitle, setServiceTitle] = useState(initialData?.title ?? '');
   const [shortDescription, setShortDescription] = useState(initialData?.shortDescription ?? '');
   const [detailDescription, setDetailDescription] = useState(initialData?.detailDescription ?? '');
@@ -77,6 +83,8 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
   const [complianceDocs, setComplianceDocs] = useState<DocumentItem[]>(initialData?.complianceDocs ?? []);
   const [mediaError, setMediaError] = useState('');
   const [complianceError, setComplianceError] = useState('');
+  const [isMediaUploading, setIsMediaUploading] = useState(false);
+  const [isComplianceUploading, setIsComplianceUploading] = useState(false);
 
   const mediaInputRef = useRef<HTMLInputElement | null>(null);
   const complianceInputRef = useRef<HTMLInputElement | null>(null);
@@ -146,132 +154,108 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
     return { images, pdfs };
   }, [complianceDocs]);
 
-  const handleMediaFiles = (files: FileList | null) => {
+  const makeDoc = (prefix: string, file: File): DocumentItem => ({
+    id: makeId(prefix),
+    file,
+    name: file.name,
+    url: URL.createObjectURL(file),
+    type: file.type,
+  });
+
+  const uploadDocs = async (docs: DocumentItem[], label: string) => {
+    const toastId = toast.loading(`Uploading ${label}...`);
+    try {
+      if (label === 'service media') setIsMediaUploading(true);
+      if (label === 'compliance documents') setIsComplianceUploading(true);
+      const uploaded = await Promise.all(
+        docs.map(async (doc) => {
+          if (!doc.file) return doc;
+          const ext = doc.file.name.split('.').pop() || 'bin';
+          const key = `WTX-${Math.random().toString(36).substring(2, 15)}.${ext}`;
+          const stored: any = await Storage.put(key, doc.file, { contentType: doc.file.type });
+          const url = await Storage.get(stored.key, { level: 'public' });
+          const cleanUrl = typeof url === 'string' ? url.split('?')[0] : doc.url;
+          if (doc.url) URL.revokeObjectURL(doc.url);
+          return {
+            ...doc,
+            id: stored.key,
+            name: stored.key,
+            type: toMediaType(doc.file.type),
+            url: cleanUrl,
+          };
+        })
+      );
+      toast.success(`${label} uploaded`);
+      return uploaded;
+    } catch (err) {
+      console.error(err);
+      docs.forEach((doc) => doc.url && doc.url.startsWith('blob:') && URL.revokeObjectURL(doc.url));
+      toast.error(`Failed to upload ${label}.`);
+      return [];
+    } finally {
+      if (label === 'service media') setIsMediaUploading(false);
+      if (label === 'compliance documents') setIsComplianceUploading(false);
+      toast.dismiss(toastId);
+    }
+  };
+
+  const handleMediaFiles = async (files: FileList | null) => {
     if (!files) return;
     setMediaError('');
-
     const incoming = Array.from(files);
     const validDocs: DocumentItem[] = [];
-    let errorMessage = '';
     let imageCount = serviceMediaCounts.images;
     let videoCount = serviceMediaCounts.videos;
 
     for (const file of incoming) {
-      if (file.size === 0) {
-        errorMessage = 'One or more files are empty (0 KB). Please upload valid files.';
-        break;
-      }
-
-      if (file.type.startsWith('image')) {
-        if (!['image/jpeg', 'image/png'].includes(file.type)) {
-          errorMessage = 'Only JPG or PNG images are supported.';
-          break;
-        }
-        if (file.size > 5 * 1024 * 1024) {
-          errorMessage = 'Images must be 5MB or smaller.';
-          break;
-        }
-        if (imageCount + 1 > 10) {
-          errorMessage = 'You can upload up to 10 images.';
-          break;
-        }
+      if (file.size === 0) return setMediaError('One or more files are empty (0 KB). Please upload valid files.');
+      if (file.type.startsWith('image/')) {
+        if (!['image/jpeg', 'image/png'].includes(file.type)) return setMediaError('Only JPG or PNG images are supported.');
+        if (file.size > 5 * 1024 * 1024) return setMediaError('Images must be 5MB or smaller.');
+        if (imageCount + 1 > 10) return setMediaError('You can upload up to 10 images.');
         imageCount += 1;
-      } else if (file.type.startsWith('video')) {
-        if (file.type !== 'video/mp4') {
-          errorMessage = 'Only MP4 videos are supported.';
-          break;
-        }
-        if (file.size > 50 * 1024 * 1024) {
-          errorMessage = 'Videos must be 50MB or smaller.';
-          break;
-        }
-        if (videoCount + 1 > 3) {
-          errorMessage = 'You can upload up to 3 videos.';
-          break;
-        }
+      } else if (file.type.startsWith('video/')) {
+        if (file.type !== 'video/mp4') return setMediaError('Only MP4 videos are supported.');
+        if (file.size > 50 * 1024 * 1024) return setMediaError('Videos must be 50MB or smaller.');
+        if (videoCount + 1 > 3) return setMediaError('You can upload up to 3 videos.');
         videoCount += 1;
       } else {
-        errorMessage = 'Only images (JPG/PNG) and videos (MP4) are supported.';
-        break;
+        return setMediaError('Only images (JPG/PNG) and videos (MP4) are supported.');
       }
-
-      validDocs.push({
-        id: makeId('media'),
-        file,
-        name: file.name,
-        url: URL.createObjectURL(file),
-        type: file.type,
-      });
+      validDocs.push(makeDoc('media', file));
     }
 
-    if (errorMessage) {
-      setMediaError(errorMessage);
-      return;
-    }
-
-    setServiceMedia((prev) => [...prev, ...validDocs]);
+    const uploaded = await uploadDocs(validDocs, 'service media');
+    if (uploaded.length) setServiceMedia((prev) => [...prev, ...uploaded]);
   };
 
-  const handleComplianceFiles = (files: FileList | null) => {
+  const handleComplianceFiles = async (files: FileList | null) => {
     if (!files) return;
     setComplianceError('');
-
     const incoming = Array.from(files);
     const validDocs: DocumentItem[] = [];
-    let errorMessage = '';
     let imageCount = complianceCounts.images;
     let pdfCount = complianceCounts.pdfs;
 
     for (const file of incoming) {
-      if (file.size === 0) {
-        errorMessage = 'One or more files are empty (0 KB). Please upload valid files.';
-        break;
-      }
-
+      if (file.size === 0) return setComplianceError('One or more files are empty (0 KB). Please upload valid files.');
       if (file.type === 'application/pdf') {
-        if (file.size > 10 * 1024 * 1024) {
-          errorMessage = 'PDF files must be 10MB or smaller.';
-          break;
-        }
-        if (pdfCount + 1 > 5) {
-          errorMessage = 'You can upload up to 5 PDFs.';
-          break;
-        }
+        if (file.size > 10 * 1024 * 1024) return setComplianceError('PDF files must be 10MB or smaller.');
+        if (pdfCount + 1 > 5) return setComplianceError('You can upload up to 5 PDFs.');
         pdfCount += 1;
-      } else if (file.type.startsWith('image')) {
-        if (!['image/jpeg', 'image/png'].includes(file.type)) {
-          errorMessage = 'Only JPG or PNG images are supported.';
-          break;
-        }
-        if (file.size > 5 * 1024 * 1024) {
-          errorMessage = 'Images must be 5MB or smaller.';
-          break;
-        }
-        if (imageCount + 1 > 5) {
-          errorMessage = 'You can upload up to 5 images.';
-          break;
-        }
+      } else if (file.type.startsWith('image/')) {
+        if (!['image/jpeg', 'image/png'].includes(file.type)) return setComplianceError('Only JPG or PNG images are supported.');
+        if (file.size > 5 * 1024 * 1024) return setComplianceError('Images must be 5MB or smaller.');
+        if (imageCount + 1 > 5) return setComplianceError('You can upload up to 5 images.');
         imageCount += 1;
       } else {
-        errorMessage = 'Only PDF and image files are supported.';
-        break;
+        return setComplianceError('Only PDF and image files are supported.');
       }
-
-      validDocs.push({
-        id: makeId('compliance'),
-        file,
-        name: file.name,
-        url: URL.createObjectURL(file),
-        type: file.type,
-      });
+      validDocs.push(makeDoc('compliance', file));
     }
 
-    if (errorMessage) {
-      setComplianceError(errorMessage);
-      return;
-    }
-
-    setComplianceDocs((prev) => [...prev, ...validDocs]);
+    const uploaded = await uploadDocs(validDocs, 'compliance documents');
+    if (uploaded.length) setComplianceDocs((prev) => [...prev, ...uploaded]);
   };
 
   const handleRemoveDoc = (list: DocumentItem[], setList: (value: DocumentItem[]) => void, id: string) => {
@@ -280,6 +264,76 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
       URL.revokeObjectURL(target.url);
     }
     setList(list.filter((doc) => doc.id !== id));
+  };
+
+  const toMediaType = (mimeType?: string) => {
+    if (!mimeType) return 'image';
+    if (mimeType.startsWith('image/')) return 'image';
+    if (mimeType.startsWith('video/')) return 'video';
+    if (mimeType === 'application/pdf') return 'pdf';
+    return 'image';
+  };
+
+  const mapDocumentsToMediaInput = (docs: DocumentItem[]) =>
+    docs.map((doc, index) => ({
+      id: doc.id,
+      url: doc.url,
+      type: toMediaType(doc.file?.type ?? doc.type),
+      name: doc.name ?? doc.file?.name,
+      mimeType: doc.file?.type ?? doc.type,
+      size: doc.file?.size,
+      durationSeconds: undefined,
+      displayOrder: index,
+      thumbnailUrl: undefined,
+    }));
+
+  const handleSaveService = async () => {
+    if (isSubmitting) return;
+    if (!serviceTitle.trim() || !shortDescription.trim()) {
+      toast.error('Please fill in the required fields.');
+      return;
+    }
+    if (useCases.length < 1) {
+      toast.error('Please add at least one use case.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const input = {
+      title: serviceTitle.trim(),
+      shortDescription: shortDescription.trim(),
+      detailedDescription: detailDescription.trim(),
+      useCases: useCases.map((useCase, index) => ({
+        title: useCase.title,
+        description: useCase.description,
+        displayOrder: index,
+        orderSizeRange: useCase.orderSize || undefined,
+        productTypes: useCase.productTypes,
+        marketGeography: useCase.markets,
+      })),
+      serviceMedia: mapDocumentsToMediaInput(serviceMedia),
+      complianceDocuments: mapDocumentsToMediaInput(complianceDocs),
+      };
+
+      const toastId = toast.loading('Saving service...');
+      try {
+        const res = await createPpdService({ variables: { input } });
+        if (res?.data?.createPpdService?.success) {
+          toast.success(res.data.createPpdService.message || 'Service created.');
+          window.location.href = '/app/services';
+        } else {
+          toast.error(res?.data?.createPpdService?.message || 'Failed to create service.');
+        }
+      } finally {
+        toast.dismiss(toastId);
+      }
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error?.message || 'Error creating service.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const isEdit = mode === 'edit';
@@ -483,6 +537,7 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
           title="Service Media"
           showNotes={false}
           documents={serviceMedia}
+          uploadDisabled={isMediaUploading}
           onAddDocument={() => mediaInputRef.current?.click()}
           onRemoveDocument={(id) => handleRemoveDoc(serviceMedia, setServiceMedia, id)}
           onDocumentsChange={setServiceMedia}
@@ -508,6 +563,7 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
           title="Compliance & Certificates"
           showNotes={false}
           documents={complianceDocs}
+          uploadDisabled={isComplianceUploading}
           onAddDocument={() => complianceInputRef.current?.click()}
           onRemoveDocument={(id) => handleRemoveDoc(complianceDocs, setComplianceDocs, id)}
           onDocumentsChange={setComplianceDocs}
@@ -539,7 +595,12 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
           >
             Cancel
           </button>
-          <button type="button" className={styles.saveButton}>
+          <button
+            type="button"
+            className={styles.saveButton}
+            onClick={handleSaveService}
+            disabled={createLoading || isSubmitting}
+          >
             {isEdit ? 'Update Service' : 'Save Service'}
           </button>
         </div>

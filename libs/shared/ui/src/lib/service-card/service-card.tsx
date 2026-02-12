@@ -97,7 +97,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
               {useCases} {useCases === 1 ? 'Use Case' : 'Use Cases'}
             </span>
           )}
-          {serviceId && <span>ID: {serviceId}</span>}
+          {serviceId && <span className={styles.footerId}>ID: {serviceId}</span>}
         </div>
       )}
     </article>

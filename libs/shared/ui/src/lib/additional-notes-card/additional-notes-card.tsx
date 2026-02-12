@@ -24,6 +24,7 @@ export interface AdditionalNotesCardProps {
   onRemoveDocument?: (id: string) => void;
   onDocumentsChange?: (documents: DocumentItem[]) => void;
   maxDocuments?: number;
+  uploadDisabled?: boolean;
   notesError?: string;
   notesTouched?: boolean;
   className?: string;
@@ -42,6 +43,7 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
   onRemoveDocument,
   onDocumentsChange,
   maxDocuments = 5,
+  uploadDisabled = false,
   notesError,
   notesTouched,
   className = '',
@@ -129,7 +131,7 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
           <button
             type="button"
             onClick={onAddDocument}
-            disabled={documents.length >= maxDocuments}
+            disabled={uploadDisabled || documents.length >= maxDocuments}
             style={{
               background: 'transparent',
               border: '1px solid #e5e7eb',
@@ -137,21 +139,21 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
               padding: '8px 16px',
               color: '##404040',
               fontWeight: 400,
-              cursor: documents.length >= maxDocuments ? 'not-allowed' : 'pointer',
+              cursor: uploadDisabled || documents.length >= maxDocuments ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
               fontSize: '16px',
-              opacity: documents.length >= maxDocuments ? 0.6 : 1,
+              opacity: uploadDisabled || documents.length >= maxDocuments ? 0.6 : 1,
             }}
             onMouseEnter={(e) => {
-              if (documents.length < maxDocuments) {
+              if (!uploadDisabled && documents.length < maxDocuments) {
                 e.currentTarget.style.background = '#f9fafb';
                 e.currentTarget.style.borderColor = '#d1d5db';
               }
             }}
             onMouseLeave={(e) => {
-              if (documents.length < maxDocuments) {
+              if (!uploadDisabled && documents.length < maxDocuments) {
                 e.currentTarget.style.background = '#fff';
                 e.currentTarget.style.borderColor = '#e5e7eb';
               }

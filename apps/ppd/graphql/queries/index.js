@@ -1811,6 +1811,28 @@ export const GET_THEME_BY_PPDID = gql`
   }
 `;
 
+export const GET_PPD_SERVICES = gql`
+  query GetPpdServices($page: Int!, $limit: Int!) {
+    getPpdServices(page: $page, limit: $limit) {
+      success
+      message
+      items {
+        id
+        createdAt
+        title
+        shortDescription
+        slug
+        status
+        thumbnailUrl
+        useCaseCount
+        attachedRfqCount
+        updatedAt
+        publicUrl
+      }
+    }
+  }
+`;
+
 //public api
 
 export const GET_STORE_FRONT_THEME = gql`
