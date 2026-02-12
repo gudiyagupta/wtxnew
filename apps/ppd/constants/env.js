@@ -44,5 +44,9 @@ export const TOP_MICROPHONE_URL =
 // Help Route URL
 export const PUBLIC_HELP_ROUTE_URL = process.env?.NEXT_PUBLIC_HELP_ROUTE_URL;
 
+// Socket URLs
+export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
+export const PAYX_SOCKET_URL = process.env.NEXT_PUBLIC_PAYX_SOCKET_URL;
+
 // PPD Module Password
 export const PPD_MODULE_PASSWORD = process.env.NEXT_PUBLIC_MODULE_PASSWORD;
