@@ -440,8 +440,6 @@ export const GET_ORDER_LIST = gql`
         total
         quoteAcceptedDate
         acceptedBid
-        estimatedPreparationTime
-        productQuotePrice
         averageRating
         attachments {
           url
@@ -451,6 +449,9 @@ export const GET_ORDER_LIST = gql`
           id
         }
       }
+      estimatedPreparationTime
+      productQuotePrice
+      expectedPrice
     }
     lastKey
     success
@@ -832,6 +833,17 @@ query GetOrderDetailsById($orderId: String!) {
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign
+      quoteAcceptedDate
+      estimatedPreparationTime
+      productQuotePrice
+      preferredLocation
+      expectedDeliveryDate
+      rfqRaisedDate
+      expectedPrice
+      productRating
+      quotationDate
+      quotationAcceptedDate
+      furtherNegotiationPossible
     }
     success
     message
