@@ -2,94 +2,142 @@
 
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
+import { useQuery } from '@apollo/client';
 import ServiceForm, { ServiceFormData } from '../../create/service-form';
-import manufacturingImage from 'apps/ppd/assets/manufacturing.jpg';
-import orderPlacementImage from 'apps/ppd/assets/order_placement.jpg';
+import { GET_PPD_SERVICE_BY_ID } from 'apps/ppd/graphql/queries';
 
-const buildServiceData = (serviceId: string): ServiceFormData => {
-  if (serviceId === 'srv-001') {
-    return {
-      title: 'Export-Ready Juice Bottling & Labeling',
-      shortDescription:
-        'Complete bottling solution for fruit juices including pasteurization and export-compliant labeling.',
-      detailDescription:
-        'Our facility offers end-to-end bottling services for fruit juices, nectars, and functional beverages. We handle everything from raw material intake to final packaging. Our line is equipped with flash pasteurization technology to ensure shelf stability without compromising flavor. We specialize in export compliance, offering multi-language labeling and nutritional analysis to meet FDA and EU standards. Capacity allows for runs from 1,000 to 50,000 units per shift.',
-      useCases: [
-        {
-          id: 'usecase-edit-1',
-          title: 'Organic Orange Juice for EU Market',
-          orderSize: 'Medium Scale',
-          productTypes: ['Beverages', 'Fruits'],
-          markets: ['Europe'],
-          description:
-            'Processing raw organic oranges into pasteurized juice, bottled in 500ml glass bottles with EU-compliant organic certification labeling.',
-        },
-        {
-          id: 'usecase-edit-2',
-          title: 'Private Label Smoothie Line',
-          orderSize: 'Bulk',
-          productTypes: ['Beverages', 'Frozen Products'],
-          markets: ['USA', 'Global'],
-          description:
-            'Cold-fill smoothie production with branded packaging, nutrition facts panel, and export-ready carton configuration.',
-        },
-      ],
-      serviceMedia: [
-        {
-          id: 'media-edit-1',
-          name: 'service-bottling.jpg',
-          url: manufacturingImage.src,
-          type: 'image/jpeg',
-        },
-        {
-          id: 'media-edit-2',
-          name: 'service-factory.jpg',
-          url: orderPlacementImage.src,
-          type: 'image/jpeg',
-        },
-      ],
-      complianceDocs: [
-        {
-          id: 'compliance-edit-1',
-          name: 'ISO 22000 Certificate.pdf',
-          type: 'application/pdf',
-        },
-        {
-          id: 'compliance-edit-2',
-          name: 'Organic Handling Plan.pdf',
-          type: 'application/pdf',
-        },
-      ],
-    };
-  }
+interface UseCase {
+  id: string;
+  serviceId: string;
+  ppdId: string;
+  title: string;
+  productTypes: string[];
+  orderSizeRange: string;
+  marketGeography: string[];
+  description: string;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
 
+interface ServiceMedia {
+  id: string;
+  url: string;
+  name: string;
+  type: string;
+  size: number;
+  mimeType: string;
+  thumbnailUrl?: string;
+  durationSeconds?: number;
+  displayOrder: number;
+  uploadedAt: string;
+}
+
+interface ComplianceDocument {
+  id: string;
+  url: string;
+  name: string;
+  type: string;
+  size: number;
+  mimeType: string;
+  thumbnailUrl?: string;
+  durationSeconds?: number;
+  displayOrder: number;
+  uploadedAt: string;
+}
+
+interface ApiService {
+  id: string;
+  ppdId: string;
+  title: string;
+  shortDescription: string;
+  detailedDescription: string;
+  slug: string;
+  publicUrl: string;
+  status: string;
+  isDeleted: boolean;
+  deletedAt?: string;
+  useCases: UseCase[];
+  serviceMedia: ServiceMedia[];
+  complianceDocuments: ComplianceDocument[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+const mapServiceToFormData = (service: ApiService): ServiceFormData => {
   return {
-    title: 'Export Documentation & Compliance',
-    shortDescription:
-      'End-to-end documentation support, customs clearance guidance, and trade compliance checks.',
-    detailDescription:
-      'Support for trade documentation, customs clearance prep, and export compliance checks tailored to destination requirements.',
-    useCases: [
-      {
-        id: 'usecase-edit-default',
-        title: 'Customs Clearance Prep',
-        orderSize: 'Sample',
-        productTypes: ['Grains'],
-        markets: ['USA'],
-        description: 'Document verification and HS code validation for multi-modal exports.',
-      },
-    ],
-    serviceMedia: [],
-    complianceDocs: [],
+    title: service.title,
+    shortDescription: service.shortDescription,
+    detailDescription: service.detailedDescription,
+    useCases: service.useCases.map((useCase) => ({
+      id: useCase.id,
+      title: useCase.title,
+      orderSize: useCase.orderSizeRange,
+      productTypes: useCase.productTypes,
+      markets: useCase.marketGeography,
+      description: useCase.description,
+    })),
+    serviceMedia: service.serviceMedia.map((media) => ({
+      id: media.id,
+      name: media.name,
+      url: media.url,
+      type: media.type,
+      size: media.size,
+      mimeType: media.mimeType,
+    })),
+    complianceDocs: service.complianceDocuments.map((doc) => ({
+      id: doc.id,
+      name: doc.name,
+      url: doc.url,
+      type: doc.type,
+      size: doc.size,
+      mimeType: doc.mimeType,
+    })),
   };
 };
 
 const EditServicePage = () => {
   const params = useParams();
   const serviceId = Array.isArray(params?.id) ? params.id[0] : params?.id;
-  const initialData = useMemo(() => buildServiceData(serviceId ?? 'unknown'), [serviceId]);
 
-  return <ServiceForm mode="edit" initialData={initialData} />;
+  const { data, loading, error } = useQuery(GET_PPD_SERVICE_BY_ID, {
+    variables: {
+      getPpdServiceByIdId: serviceId,
+    },
+    skip: !serviceId,
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const initialData = useMemo(() => {
+    if (data?.getPpdServiceById?.success && data.getPpdServiceById.item) {
+      return mapServiceToFormData(data.getPpdServiceById.item);
+    }
+    return null;
+  }, [data]);
+
+  if (!serviceId) {
+    return <div className="error-message">Service ID not found</div>;
+  }
+
+  if (loading) {
+    return (
+      <div className="error-message">
+        <div style={{ padding: '20px', textAlign: 'center' }}>
+          <div style={{ fontSize: '16px', color: '#666' }}>Loading service details...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !initialData) {
+    return (
+      <div className="error-message">
+        {error ? `Error loading service: ${error.message}` : 'Failed to load service'}
+      </div>
+    );
+  }
+
+  return <ServiceForm mode="edit" serviceId={serviceId} initialData={initialData} />;
 };
 
 export default EditServicePage;

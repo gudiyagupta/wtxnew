@@ -1837,24 +1837,86 @@ export const GET_PPD_SERVICES = gql`
 
 export const GET_STORE_FRONT_THEME = gql`
   query GetStoreFrontTheme($input: GetStoreFrontThemeInput!) {
-  getStoreFrontTheme(input: $input) {
-    success
-    message
-    data {
-      user
-      theme {
-        _id
-        userId
-        colorTheme
-        layout
-        aboutUs
-        media {
-          id
-          url
-          name
-          type
+    getStoreFrontTheme(input: $input) {
+      success
+      message
+      data {
+        user
+        theme {
+          _id
+          userId
+          colorTheme
+          layout
+          aboutUs
+          media {
+            id
+            url
+            name
+            type
+          }
         }
       }
     }
   }
-}`
+`;
+
+export const GET_PPD_SERVICE_BY_ID = gql`
+  query GetPpdServiceById($getPpdServiceByIdId: ID!) {
+    getPpdServiceById(id: $getPpdServiceByIdId) {
+      success
+      message
+      errors
+      item {
+        id
+        ppdId
+        title
+        shortDescription
+        detailedDescription
+        slug
+        publicUrl
+        status
+        isDeleted
+        deletedAt
+        useCases {
+          id
+          serviceId
+          ppdId
+          title
+          productTypes
+          orderSizeRange
+          marketGeography
+          description
+          displayOrder
+          createdAt
+          updatedAt
+        }
+        serviceMedia {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        complianceDocuments {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;

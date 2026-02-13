@@ -1,7 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { useMutation } from '@apollo/client';
 import QRCode from 'react-qr-code';
 import { Modal, ServicePublicView, ServicePublicViewProps } from '@wtx/shared/ui';
 import manufacturingImage from 'apps/ppd/assets/manufacturing.jpg';
@@ -10,6 +12,7 @@ import globalImageTwo from 'apps/ppd/assets/ppd_global-2.jpeg';
 import orderPlacementImage from 'apps/ppd/assets/order_placement.jpg';
 import backgroundImage from 'apps/ppd/assets/background.jpeg';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
+import { DELETE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/services';
 
 const buildPublicServiceData = (
   serviceId: string,
@@ -182,9 +185,43 @@ const buildPublicServiceData = (
 
 const PublicServicePage = () => {
   const params = useParams();
+  const router = useRouter();
   const serviceId = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteService] = useMutation(DELETE_PPD_SERVICE);
+
+  const handleDeleteService = async () => {
+    if (!serviceId) return;
+
+    setIsDeleting(true);
+    try {
+      const response = await deleteService({
+        variables: {
+          deletePpdServiceId: serviceId,
+        },
+      });
+
+      if (response.data?.deletePpdService?.success) {
+        toast.success(response.data.deletePpdService.message || 'Service deleted successfully');
+        setIsDeleteOpen(false);
+        // Redirect after successful deletion
+        setTimeout(() => {
+          router.push('/app/services');
+        }, 1000);
+      } else {
+        const errorMessage = response.data?.deletePpdService?.message || 'Failed to delete service';
+        toast.error(errorMessage);
+      }
+    } catch (error: any) {
+      const errorMessage = error?.message || 'An error occurred while deleting the service';
+      toast.error(errorMessage);
+      console.error('Delete service error:', error);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const shareUrl = useMemo(() => {
     if (!serviceId) return '';
@@ -267,8 +304,13 @@ const PublicServicePage = () => {
             <button type="button" className={modalStyles.deleteCancel} onClick={() => setIsDeleteOpen(false)}>
               Cancel
             </button>
-            <button type="button" className={modalStyles.deleteConfirm}>
-              Delete Service
+            <button 
+              type="button" 
+              className={modalStyles.deleteConfirm}
+              onClick={handleDeleteService}
+              disabled={isDeleting}
+            >
+              {isDeleting ? 'Deleting...' : 'Delete Service'}
             </button>
           </div>
         </div>

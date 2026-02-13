@@ -11,6 +11,7 @@ import {
 } from '@wtx/shared/ui';
 import styles from './create-service.module.css';
 import { CREATE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/query';
+import { UPDATE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/services';
 import toast from 'react-hot-toast';
 
 type UseCaseItem = {
@@ -33,6 +34,7 @@ export type ServiceFormData = {
 
 type ServiceFormProps = {
   mode?: 'create' | 'edit';
+  serviceId?: string;
   initialData?: ServiceFormData;
 };
 
@@ -70,8 +72,9 @@ const emptyDraft = (): UseCaseItem => ({
   description: '',
 });
 
-const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
+const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormProps) => {
   const [createPpdService, { loading: createLoading }] = useMutation(CREATE_PPD_SERVICE);
+  const [updatePpdService, { loading: updateLoading }] = useMutation(UPDATE_PPD_SERVICE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serviceTitle, setServiceTitle] = useState(initialData?.title ?? '');
   const [shortDescription, setShortDescription] = useState(initialData?.shortDescription ?? '');
@@ -316,21 +319,37 @@ const ServiceForm = ({ mode = 'create', initialData }: ServiceFormProps) => {
       complianceDocuments: mapDocumentsToMediaInput(complianceDocs),
       };
 
-      const toastId = toast.loading('Saving service...');
+      const toastId = toast.loading(mode === 'edit' ? 'Updating service...' : 'Saving service...');
       try {
-        const res = await createPpdService({ variables: { input } });
-        if (res?.data?.createPpdService?.success) {
-          toast.success(res.data.createPpdService.message || 'Service created.');
-          window.location.href = '/app/services';
+        if (mode === 'edit' && serviceId) {
+          // Update existing service
+          const updateInput = {
+            ...input,
+            id: serviceId,
+          };
+          const res = await updatePpdService({ variables: { input: updateInput } });
+          if (res?.data?.updatePpdService?.success) {
+            toast.success(res.data.updatePpdService.message || 'Service updated successfully.');
+            window.location.href = '/app/services';
+          } else {
+            toast.error(res?.data?.updatePpdService?.message || 'Failed to update service.');
+          }
         } else {
-          toast.error(res?.data?.createPpdService?.message || 'Failed to create service.');
+          // Create new service
+          const res = await createPpdService({ variables: { input } });
+          if (res?.data?.createPpdService?.success) {
+            toast.success(res.data.createPpdService.message || 'Service created.');
+            window.location.href = '/app/services';
+          } else {
+            toast.error(res?.data?.createPpdService?.message || 'Failed to create service.');
+          }
         }
       } finally {
         toast.dismiss(toastId);
       }
     } catch (error: any) {
       console.error(error);
-      toast.error(error?.message || 'Error creating service.');
+      toast.error(error?.message || `Error ${mode === 'edit' ? 'updating' : 'creating'} service.`);
     } finally {
       setIsSubmitting(false);
     }
