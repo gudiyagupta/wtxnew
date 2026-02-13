@@ -89,6 +89,7 @@ export const ServicePublicView = ({
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(0);
+  const [viewerItems, setViewerItems] = useState<Array<{ id: string; url: string; type: string; name?: string }>>([]);
 
   const hasOverview = !!service.description || useCases.length > 0;
   const hasGallery = gallery.length > 0;
@@ -106,7 +107,7 @@ export const ServicePublicView = ({
   const tabs = defaultTabs.filter((tab) => tabState[tab.id]);
   const resolvedTab = tabs.find((tab) => tab.id === activeTab)?.id ?? tabs[0]?.id ?? 'overview';
 
-  const viewerAttachments = useMemo(() => {
+  const galleryAttachments = useMemo(() => {
     return gallery.map((item) => {
       const ext = item.imageUrl.split('.').pop()?.toLowerCase() || '';
       const isVideo = ['mp4', 'mov', 'webm', 'avi', 'mkv'].includes(ext);
@@ -118,6 +119,23 @@ export const ServicePublicView = ({
       };
     });
   }, [gallery]);
+
+  const complianceAttachments = useMemo(() => {
+    return complianceDocs
+      .filter((doc) => !!doc.url)
+      .map((doc) => {
+        const ext = doc.url?.split('.').pop()?.toLowerCase() || '';
+        const isImage = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'].includes(ext);
+        const isVideo = ['mp4', 'mov', 'webm', 'avi', 'mkv'].includes(ext);
+        const isPdf = ext === 'pdf';
+        return {
+          id: doc.id,
+          url: doc.url || '',
+          type: isVideo ? 'video' : isImage ? 'image' : isPdf ? 'pdf' : 'document',
+          name: doc.name,
+        };
+      });
+  }, [complianceDocs]);
 
   return (
     <div className={styles.page}>
@@ -239,6 +257,7 @@ export const ServicePublicView = ({
                       type="button"
                       className={styles.galleryButton}
                       onClick={() => {
+                        setViewerItems(galleryAttachments);
                         setViewerIndex(index);
                         setViewerOpen(true);
                       }}
@@ -258,8 +277,19 @@ export const ServicePublicView = ({
               <section className={styles.section}>
                 <h2 className={styles.sectionTitle}>Compliance & Certificates</h2>
                 <div className={styles.docList}>
-                  {complianceDocs.map((doc) => (
-                    <div key={doc.id} className={styles.docItem}>
+                  {complianceDocs.map((doc, index) => (
+                    <div
+                      key={doc.id}
+                      className={styles.docItem}
+                      role={doc.url ? 'button' : undefined}
+                      tabIndex={doc.url ? 0 : undefined}
+                      onClick={() => {
+                        if (!doc.url) return;
+                        setViewerItems(complianceAttachments);
+                        setViewerIndex(index);
+                        setViewerOpen(true);
+                      }}
+                    >
                       <div className={styles.docIcon}>PDF</div>
                       <div className={styles.docMeta}>
                         <span className={styles.docName}>{doc.name}</span>
@@ -271,7 +301,13 @@ export const ServicePublicView = ({
                         )}
                       </div>
                       {doc.url ? (
-                        <a className={styles.docDownload} href={doc.url} target="_blank" rel="noreferrer">
+                        <a
+                          className={styles.docDownload}
+                          href={doc.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(event) => event.stopPropagation()}
+                        >
                           <span className={styles.docDownloadIcon}>↓</span>
                           Download
                         </a>
@@ -332,7 +368,7 @@ export const ServicePublicView = ({
       <AttachmentViewer
         isOpen={viewerOpen}
         onClose={() => setViewerOpen(false)}
-        attachments={viewerAttachments}
+        attachments={viewerItems.length > 0 ? viewerItems : galleryAttachments}
         initialIndex={viewerIndex}
       />
     </div>
