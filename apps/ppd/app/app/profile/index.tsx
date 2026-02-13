@@ -440,9 +440,22 @@ const ProfileControl = () => {
     if (userData?.payxAccountId) {
       setPayxAccountId(userData?.payxAccountId);
     }
-    if (userData?.refreshAccessToken) {
-      Cookies.set('payxRefreshToken', userData?.refreshAccessToken);
-      Cookies.set('payxAccountId', userData?.payxAccountId);
+    // Get refresh token from the linked PayX account (payxAccounts array)
+    const payxAccounts = userData?.payxAccounts;
+    const linkedAccount =
+      Array.isArray(payxAccounts) &&
+      payxAccounts.find(
+        (acc: any) =>
+          acc?.payxAccount === userData?.payxAccountId ||
+          acc?.isPayxAccountLink === true
+      );
+    const refreshToken = linkedAccount?.refreshAccessToken;
+    if (refreshToken && userData?.payxAccountId) {
+      Cookies.set('payxRefreshToken', refreshToken, { expires: 7, secure: true });
+      Cookies.set('payxAccountId', userData.payxAccountId, {
+        expires: 7,
+        secure: true,
+      });
     }
   }, [data?.getUser?.data]);
 

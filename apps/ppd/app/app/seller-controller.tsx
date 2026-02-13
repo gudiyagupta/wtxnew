@@ -48,7 +48,28 @@ const SellerController = () => {
     fetchPolicy: 'network-only',
   });
   const image = userProfile?.getUser?.data?.image
-  console.log("data",userProfile?.getUser?.data)
+
+  // Store payxAccountId and payxRefreshToken in cookies when user data loads (for PayX socket)
+  useEffect(() => {
+    const userData = userProfile?.getUser?.data;
+    if (!userData?.payxAccountId) return;
+    const payxAccounts = userData?.payxAccounts;
+    const linkedAccount =
+      Array.isArray(payxAccounts) &&
+      payxAccounts.find(
+        (acc: any) =>
+          acc?.payxAccount === userData?.payxAccountId ||
+          acc?.isPayxAccountLink === true
+      );
+    const refreshToken = linkedAccount?.refreshAccessToken;
+    if (refreshToken) {
+      Cookies.set('payxRefreshToken', refreshToken, { expires: 7, secure: true });
+      Cookies.set('payxAccountId', userData.payxAccountId, {
+        expires: 7,
+        secure: true,
+      });
+    }
+  }, [userProfile?.getUser?.data]);
 
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
   const {
