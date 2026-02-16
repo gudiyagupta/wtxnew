@@ -201,6 +201,13 @@ const TrackerManagerPage = () => {
   const handlePayxClick = async () => {
     if (!orderData) return;
 
+    const payxId = Cookies.get('payxAccountId');
+    const refreshToken = Cookies.get('payxRefreshToken');
+    if (!payxId || !refreshToken) {
+      toast.error('PayX account is not linked. Please link your PayX account in your profile to make tracker payments.');
+      return;
+    }
+
     const toastId = toast.loading('Creating order...');
     try {
       // 1. First call orderTrackerInBulk to get orderId

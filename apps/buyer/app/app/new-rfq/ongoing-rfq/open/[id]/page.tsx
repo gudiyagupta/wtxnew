@@ -1143,9 +1143,14 @@ export default function QuoteDetailPage({
                 setDirectOpen={setDirectOpen}
                 onPayClick={(paymentMode: 'bank' | 'payx') => {
                   if (paymentMode === 'bank') {
-                    setDirectOpen(true)
-
+                    setDirectOpen(true);
                   } else if (paymentMode === 'payx') {
+                    const payxId = Cookies.get('PayxId');
+                    const refreshToken = Cookies.get('refreshAccessToken');
+                    if (!payxId || !refreshToken) {
+                      toast.error('PayX account is not linked. Please link your PayX account in your profile to make payments.');
+                      return;
+                    }
                     setPAyxOpen(true);
                   }
                 }}

@@ -262,16 +262,20 @@ const BuyerProfile = () => {
       setPayXButtonText('Update PayX');
     }
   }, [buyerData]);
+  // Set PayX cookies when account is linked (payxAccountId + refreshAccessToken at root); remove when unlinked
   useEffect(() => {
-    if (buyerData?.refreshAccessToken) {
-      Cookies.set('refreshAccessToken', buyerData?.refreshAccessToken, {
+    if (buyerData?.payxAccountId && buyerData?.refreshAccessToken) {
+      Cookies.set('refreshAccessToken', buyerData.refreshAccessToken, {
         expires: 1,
         secure: true,
       });
-      Cookies.set('PayxId', buyerData?.payxAccountId, {
+      Cookies.set('PayxId', buyerData.payxAccountId, {
         expires: 1,
         secure: true,
       });
+    } else {
+      Cookies.remove('refreshAccessToken');
+      Cookies.remove('PayxId');
     }
   }, [buyerData]);
   const backToSignup = () => {
@@ -414,6 +418,8 @@ const BuyerProfile = () => {
 
       if (response?.data?.removePayxAccountByIndex?.success) {
         toast.success(response?.data?.removePayxAccountByIndex?.message);
+        Cookies.remove('refreshAccessToken');
+        Cookies.remove('PayxId');
         getprofile();
       } else {
         toast.error(response?.data?.removePayxAccountByIndex?.message);

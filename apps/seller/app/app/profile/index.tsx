@@ -578,6 +578,8 @@ const UserProfile = () => {
 
       if (response?.data?.unlinkPayxAccount?.success) {
         toast.success(response?.data?.unlinkPayxAccount?.message);
+        Cookies.remove('payxRefreshToken');
+        Cookies.remove('payxAccountId');
         refetchSellerDetails();
       } else {
         toast.error(response?.data?.unlinkPayxAccount?.message);
@@ -607,14 +609,26 @@ const UserProfile = () => {
     }
   };
 
+  // Set PayX cookies when account is linked (payxAccountId + refreshAccessToken at root); remove when unlinked
   useEffect(() => {
     const sellerData = data?.getSellerDetailsById?.data;
     if (sellerData?.payxAccountId) {
       setPayxAccountId(sellerData?.payxAccountId);
+    } else {
+      setPayxAccountId(null);
     }
-    if (sellerData?.refreshAccessToken) {
-      Cookies.set('payxRefreshToken', sellerData?.refreshAccessToken);
-      Cookies.set('payxAccountId', sellerData?.payxAccountId);
+    if (sellerData?.payxAccountId && sellerData?.refreshAccessToken) {
+      Cookies.set('payxRefreshToken', sellerData.refreshAccessToken, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('payxAccountId', sellerData.payxAccountId, {
+        expires: 1,
+        secure: true,
+      });
+    } else {
+      Cookies.remove('payxRefreshToken');
+      Cookies.remove('payxAccountId');
     }
   }, [data?.getSellerDetailsById?.data]);
 
@@ -1067,6 +1081,8 @@ const UserProfile = () => {
 
       if (response?.data?.removePayxAccountByIndex?.success) {
         toast.success(response?.data?.removePayxAccountByIndex?.message);
+        Cookies.remove('payxRefreshToken');
+        Cookies.remove('payxAccountId');
         refetchSellerDetails();
       } else {
         toast.error(response?.data?.removePayxAccountByIndex?.message);

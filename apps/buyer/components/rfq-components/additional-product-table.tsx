@@ -15,7 +15,6 @@ export const AdditionalProductTable = ({
               <th>Unit Type</th>
               <th>Quantity</th>
               <th>Provider</th>
-              <th>Mandatory</th>
             </tr>
           </thead>
           <tbody>
@@ -32,7 +31,6 @@ export const AdditionalProductTable = ({
                     ? 'Buyer will Provide'
                     : material.provider || '-'}
                 </td>
-                <td>{material.mandatory ? 'Yes' : 'No'}</td>
               </tr>
             ))}
           </tbody>
