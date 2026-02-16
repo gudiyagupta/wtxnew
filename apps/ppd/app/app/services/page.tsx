@@ -10,7 +10,7 @@ import styles from './services.module.css';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
 import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
 import { GET_PPD_SERVICES } from 'apps/ppd/graphql/queries';
-import { DELETE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/services';
+import { DELETE_PPD_SERVICE, TOGGLE_PPD_SERVICE_STATUS } from 'apps/ppd/graphql/mutation/services';
 
 type ServiceItem = {
   id: string;
@@ -31,11 +31,13 @@ const ServicesPage = () => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
+  const [togglingServiceId, setTogglingServiceId] = useState<string | null>(null);
   const { data, loading, refetch } = useQuery(GET_PPD_SERVICES, {
     variables: { page: 1, limit: 10 },
     fetchPolicy: 'network-only',
   });
   const [deleteService] = useMutation(DELETE_PPD_SERVICE);
+  const [toggleServiceStatus] = useMutation(TOGGLE_PPD_SERVICE_STATUS);
 
   const shareUrl = useMemo(() => {
     if (!activeService) return '';
@@ -47,6 +49,10 @@ const ServicesPage = () => {
   const services = useMemo<ServiceItem[]>(() => {
     return data?.getPpdServices?.items ?? [];
   }, [data]);
+
+  const isServiceActive = (status?: string | null) => {
+    return (status ?? '').toLowerCase() === 'active';
+  };
 
   const filteredServices = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
@@ -88,6 +94,35 @@ const ServicesPage = () => {
       console.error('Delete service error:', error);
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const handleToggleStatus = async (service: ServiceItem) => {
+    const isActive = isServiceActive(service.status);
+    const nextStatus = isActive ? 'InActive' : 'Active';
+    setTogglingServiceId(service.id);
+    try {
+      const response = await toggleServiceStatus({
+        variables: {
+          togglePpdServiceStatusId: service.id,
+          status: nextStatus,
+        },
+      });
+
+      if (response.data?.togglePpdServiceStatus?.success) {
+        toast.success(response.data.togglePpdServiceStatus.message || 'Service status updated');
+        await refetch();
+      } else {
+        const errorMessage =
+          response.data?.togglePpdServiceStatus?.message || 'Failed to update service status';
+        toast.error(errorMessage);
+      }
+    } catch (error: any) {
+      const errorMessage = error?.message || 'An error occurred while updating the service status';
+      toast.error(errorMessage);
+      console.error('Toggle service status error:', error);
+    } finally {
+      setTogglingServiceId(null);
     }
   };
 
@@ -168,6 +203,12 @@ const ServicesPage = () => {
                     onClick: () => {
                       window.location.href = `/app/services/${service.id}/edit`;
                     },
+                  },
+                  {
+                    label: isServiceActive(service.status) ? 'Disable' : 'Enable',
+                    icon: <i className="bi bi-slash-circle" />,
+                    onClick: () => handleToggleStatus(service),
+                    disabled: togglingServiceId === service.id,
                   },
                   {
                     label: 'Share Service',

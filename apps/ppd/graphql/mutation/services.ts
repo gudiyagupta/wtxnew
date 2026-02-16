@@ -70,3 +70,64 @@ export const UPDATE_PPD_SERVICE = gql`
     }
   }
 `;
+
+export const TOGGLE_PPD_SERVICE_STATUS = gql`
+  mutation TogglePpdServiceStatus($togglePpdServiceStatusId: ID!, $status: PpdServiceStatus!) {
+    togglePpdServiceStatus(id: $togglePpdServiceStatusId, status: $status) {
+      success
+      message
+      errors
+      item {
+        id
+        ppdId
+        title
+        shortDescription
+        detailedDescription
+        slug
+        publicUrl
+        status
+        isDeleted
+        deletedAt
+        useCases {
+          id
+          serviceId
+          ppdId
+          title
+          productTypes
+          orderSizeRange
+          marketGeography
+          description
+          displayOrder
+          createdAt
+          updatedAt
+        }
+        serviceMedia {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        complianceDocuments {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;

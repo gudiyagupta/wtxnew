@@ -3,122 +3,84 @@
 import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import QRCode from 'react-qr-code';
 import { Modal, ServicePublicView, ServicePublicViewProps } from '@wtx/shared/ui';
-import manufacturingImage from 'apps/ppd/assets/manufacturing.jpg';
-import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
-import globalImageTwo from 'apps/ppd/assets/ppd_global-2.jpeg';
-import orderPlacementImage from 'apps/ppd/assets/order_placement.jpg';
-import backgroundImage from 'apps/ppd/assets/background.jpeg';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
-import { DELETE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/services';
+import { DELETE_PPD_SERVICE, TOGGLE_PPD_SERVICE_STATUS } from 'apps/ppd/graphql/mutation/services';
+import { GET_PPD_SERVICE_BY_ID } from 'apps/ppd/graphql/queries';
+import PpdServiceUnavailablePage from 'apps/ppd/components/service-unavailable';
 
-const buildPublicServiceData = (
-  serviceId: string,
-  onShare: () => void,
-  onDelete: () => void
-): ServicePublicViewProps => {
-  if (serviceId === 'srv-001') {
-    return {
-      actionItems: [
-        { label: 'Manage Service', onClick: () => {}, disabled: true },
-        { label: 'Share', onClick: onShare, icon: <i className="bi bi-share" /> },
-        {
-          label: 'Edit Service',
-          onClick: () => {
-            window.location.href = `/app/services/${serviceId}/edit`;
-          },
-          icon: <i className="bi bi-pencil-square" />,
-        },
-        { label: 'Disable', onClick: () => {}, icon: <i className="bi bi-slash-circle" /> },
-        { label: 'Delete', onClick: onDelete, icon: <i className="bi bi-trash" />, danger: true },
-      ],
-      service: {
-        category: 'Packers, Processors & Distributors',
-        title: 'Export-Ready Juice Bottling & Labeling',
-        summary:
-          'Complete bottling solution for fruit juices including pasteurization and export-compliant labeling.',
-        description:
-          'Our facility offers end-to-end bottling services for fruit juices, nectars, and functional beverages. We handle everything from raw material intake to final packaging. Our line is equipped with flash pasteurization technology to ensure shelf stability without compromising flavor. We specialize in export compliance, offering multi-language labeling and nutritional analysis to meet FDA and EU standards. Capacity allows for runs from 1,000 to 50,000 units per shift.',
-      },
-      provider: {
-        name: 'ATZ Packaging Pvt. Ltd',
-        logoText: 'ATZ',
-        note: 'Interested in this service? Contact PPD.',
-        ctaLabel: 'Contact PPD',
-      },
-      useCases: [
-        {
-          id: 'usecase-public-1',
-          title: 'Organic Orange Juice for EU Market',
-          orderSize: 'Medium Scale',
-          market: 'Europe',
-          tags: ['Beverages', 'Fruits'],
-          description:
-            'Processing raw organic oranges into pasteurized juice, bottled in 500ml glass bottles with EU-compliant organic certification labeling.',
-        },
-        {
-          id: 'usecase-public-2',
-          title: 'Functional Energy Shots - Pilot Run',
-          orderSize: 'Small Batch',
-          market: 'USA',
-          tags: ['Beverages'],
-          description:
-            'Pilot-scale run for energy shot blends, glass vial packaging, and export-ready cartons with serialized labels.',
-        },
-      ],
-      gallery: [
-        {
-          id: 'gallery-1',
-          imageUrl: manufacturingImage.src,
-          title: 'Bottling Line',
-        },
-        {
-          id: 'gallery-2',
-          imageUrl: orderPlacementImage.src,
-          title: 'Packaging Floor',
-        },
-      ],
-      complianceDocs: [
-        {
-          id: 'doc-1',
-          name: 'ISO 22000 Certificate.pdf',
-          sizeLabel: 'PDF Document • 2.4 MB',
-          statusLabel: 'Verified',
-          url: 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png',
-        },
-        {
-          id: 'doc-2',
-          name: 'Organic Handling Plan.pdf',
-          sizeLabel: 'PDF Document • 2.4 MB',
-          statusLabel: 'Verified',
-          url: 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png',
-        },
-      ],
-      relatedServices: [
-        {
-          id: 'srv-002',
-          title: 'Dehydrated Fruit Snacks',
-          description: 'Production of healthy dehydrated fruit snacks with no added sugar.',
-          imageUrl: backgroundImage.src,
-        },
-        {
-          id: 'srv-003',
-          title: 'Cold Storage & Blast Freezing',
-          description: 'Industrial scale blast freezing and cold storage for perishable goods.',
-          imageUrl: orderPlacementImage.src,
-        },
-        {
-          id: 'srv-004',
-          title: 'Bulk Grain Processing & Packaging',
-          description: 'Cleaning, sorting, and packaging of grains and pulses for wholesale distribution.',
-          imageUrl: globalImageTwo.src,
-        },
-      ],
-    };
+type UseCase = {
+  id: string;
+  title: string;
+  productTypes: string[];
+  orderSizeRange: string;
+  marketGeography: string[];
+  description: string;
+};
+
+type ServiceMedia = {
+  id: string;
+  url: string;
+  name: string;
+  type: string;
+  size: number;
+  mimeType: string;
+  thumbnailUrl?: string;
+  durationSeconds?: number;
+  displayOrder: number;
+  uploadedAt: string;
+};
+
+type ComplianceDocument = {
+  id: string;
+  url: string;
+  name: string;
+  type: string;
+  size: number;
+  mimeType: string;
+  thumbnailUrl?: string;
+  durationSeconds?: number;
+  displayOrder: number;
+  uploadedAt: string;
+};
+
+type ApiService = {
+  id: string;
+  title: string;
+  shortDescription: string;
+  detailedDescription: string;
+  slug: string;
+  publicUrl: string;
+  status: string;
+  useCases: UseCase[];
+  serviceMedia: ServiceMedia[];
+  complianceDocuments: ComplianceDocument[];
+};
+
+const formatBytes = (bytes?: number) => {
+  if (!bytes || bytes <= 0) return undefined;
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unitIndex = 0;
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value /= 1024;
+    unitIndex += 1;
   }
+  return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unitIndex]}`;
+};
 
+const isServiceActive = (status?: string | null) => {
+  return (status ?? '').toLowerCase() === 'active';
+};
+
+const mapServiceToPublicView = (
+  service: ApiService,
+  onShare: () => void,
+  onDelete: () => void,
+  onToggleStatus: () => void
+): ServicePublicViewProps => {
   return {
     actionItems: [
       { label: 'Manage Service', onClick: () => {}, disabled: true },
@@ -126,19 +88,21 @@ const buildPublicServiceData = (
       {
         label: 'Edit Service',
         onClick: () => {
-          window.location.href = `/app/services/${serviceId}/edit`;
+          window.location.href = `/app/services/${service.id}/edit`;
         },
         icon: <i className="bi bi-pencil-square" />,
       },
-      { label: 'Disable', onClick: () => {}, icon: <i className="bi bi-slash-circle" /> },
+      {
+        label: isServiceActive(service.status) ? 'Disable' : 'Enable',
+        onClick: onToggleStatus,
+        icon: <i className="bi bi-slash-circle" />,
+      },
       { label: 'Delete', onClick: onDelete, icon: <i className="bi bi-trash" />, danger: true },
     ],
     service: {
-      category: 'Trade Compliance',
-      title: 'Export Documentation & Compliance',
-      summary: 'End-to-end documentation support, customs clearance guidance, and trade compliance checks.',
-      description:
-        'Support for trade documentation, customs clearance prep, and export compliance checks tailored to destination requirements.',
+      title: service.title,
+      summary: service.shortDescription,
+      description: service.detailedDescription,
     },
     provider: {
       name: 'World TradeX PPD',
@@ -146,51 +110,50 @@ const buildPublicServiceData = (
       note: 'Interested in this service? Contact PPD.',
       ctaLabel: 'Contact PPD',
     },
-    useCases: [
-      {
-        id: 'usecase-public-3',
-        title: 'Customs Clearance Prep',
-        orderSize: 'Sample',
-        market: 'Global',
-        tags: ['Compliance', 'Documentation'],
-        description: 'Document verification and HS code validation for multi-modal exports.',
-      },
-    ],
-    gallery: [
-      {
-        id: 'gallery-3',
-        imageUrl: globalImageOne.src,
-        title: 'Documentation Support',
-      },
-    ],
-    complianceDocs: [
-      {
-        id: 'doc-3',
-        name: 'Trade Compliance Checklist.pdf',
-        sizeLabel: 'PDF Document • 1.1 MB',
+    useCases: service.useCases.map((useCase) => ({
+      id: useCase.id,
+      title: useCase.title,
+      description: useCase.description,
+      orderSize: useCase.orderSizeRange,
+      market: useCase.marketGeography?.join(', '),
+      tags: useCase.productTypes,
+    })),
+    gallery: service.serviceMedia.map((media) => ({
+      id: media.id,
+      imageUrl: media.url,
+      title: media.name,
+    })),
+    complianceDocs: service.complianceDocuments.map((doc) => {
+      const sizeLabel = formatBytes(doc.size);
+      const typeLabel = doc.mimeType?.includes('pdf') ? 'PDF Document' : 'Document';
+      return {
+        id: doc.id,
+        name: doc.name,
+        url: doc.url,
+        sizeLabel: sizeLabel ? `${typeLabel} - ${sizeLabel}` : typeLabel,
         statusLabel: 'Verified',
-        url: 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png',
-      },
-    ],
-    relatedServices: [
-      {
-        id: 'srv-005',
-        title: 'Global Distribution Network',
-        description: 'Access to distribution partners with cold-chain and last-mile capabilities.',
-        imageUrl: globalImageTwo.src,
-      },
-    ],
+      };
+    }),
   };
 };
 
 const PublicServicePage = () => {
   const params = useParams();
   const router = useRouter();
-  const serviceId = Array.isArray(params?.id) ? params.id[0] : params?.id;
+  const rawId = Array.isArray(params?.id) ? params.id[0] : params?.id;
+  const serviceId = rawId?.includes('-') ? rawId.split('-').slice(-1)[0] : rawId;
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteService] = useMutation(DELETE_PPD_SERVICE);
+  const [toggleServiceStatus] = useMutation(TOGGLE_PPD_SERVICE_STATUS);
+  const { data, loading, error, refetch } = useQuery(GET_PPD_SERVICE_BY_ID, {
+    variables: {
+      getPpdServiceByIdId: serviceId,
+    },
+    skip: !serviceId,
+    fetchPolicy: 'cache-and-network',
+  });
 
   const handleDeleteService = async () => {
     if (!serviceId) return;
@@ -206,7 +169,6 @@ const PublicServicePage = () => {
       if (response.data?.deletePpdService?.success) {
         toast.success(response.data.deletePpdService.message || 'Service deleted successfully');
         setIsDeleteOpen(false);
-        // Redirect after successful deletion
         setTimeout(() => {
           router.push('/app/services');
         }, 1000);
@@ -229,19 +191,67 @@ const PublicServicePage = () => {
     return `${origin}/services/${serviceId}`;
   }, [serviceId]);
 
-  const data = useMemo(
-    () =>
-      buildPublicServiceData(
-        serviceId ?? 'unknown',
-        () => setIsShareOpen(true),
-        () => setIsDeleteOpen(true)
-      ),
-    [serviceId]
-  );
+  const service = data?.getPpdServiceById?.item as ApiService | undefined;
+
+  const handleToggleStatus = async () => {
+    if (!service) return;
+    const nextStatus = isServiceActive(service.status) ? 'InActive' : 'Active';
+    try {
+      const response = await toggleServiceStatus({
+        variables: {
+          togglePpdServiceStatusId: service.id,
+          status: nextStatus,
+        },
+      });
+
+      if (response.data?.togglePpdServiceStatus?.success) {
+        toast.success(response.data.togglePpdServiceStatus.message || 'Service status updated');
+        await refetch();
+      } else {
+        const errorMessage =
+          response.data?.togglePpdServiceStatus?.message || 'Failed to update service status';
+        toast.error(errorMessage);
+      }
+    } catch (error: any) {
+      const errorMessage = error?.message || 'An error occurred while updating the service status';
+      toast.error(errorMessage);
+      console.error('Toggle service status error:', error);
+    }
+  };
+
+  const viewData = useMemo(() => {
+    if (!service) return null;
+    return mapServiceToPublicView(
+      service,
+      () => setIsShareOpen(true),
+      () => setIsDeleteOpen(true),
+      handleToggleStatus
+    );
+  }, [service]);
+
+  if (!serviceId) {
+    return <div className="error-message">Service ID not found</div>;
+  }
+
+  if (loading) {
+    return <div className="error-message">Loading service...</div>;
+  }
+
+  if (error || !service) {
+    return (
+      <div className="error-message">
+        {error ? `Error loading service: ${error.message}` : 'Failed to load service'}
+      </div>
+    );
+  }
+
+  if (!isServiceActive(service.status)) {
+    return <PpdServiceUnavailablePage />;
+  }
 
   return (
     <>
-      <ServicePublicView {...data} />
+      {viewData && <ServicePublicView {...viewData} />}
       <Modal
         open={isShareOpen}
         setIsOpen={setIsShareOpen}
@@ -257,7 +267,7 @@ const PublicServicePage = () => {
               </p>
             </div>
             <button type="button" className={modalStyles.modalClose} onClick={() => setIsShareOpen(false)}>
-              ×
+              x
             </button>
           </div>
           <div className={modalStyles.qrCard}>
@@ -294,7 +304,7 @@ const PublicServicePage = () => {
           <div className={modalStyles.modalHeader}>
             <h3 className={modalStyles.modalTitle}>Are you absolutely sure?</h3>
             <button type="button" className={modalStyles.modalClose} onClick={() => setIsDeleteOpen(false)}>
-              ×
+              x
             </button>
           </div>
           <p className={modalStyles.deleteText}>
@@ -304,8 +314,8 @@ const PublicServicePage = () => {
             <button type="button" className={modalStyles.deleteCancel} onClick={() => setIsDeleteOpen(false)}>
               Cancel
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               className={modalStyles.deleteConfirm}
               onClick={handleDeleteService}
               disabled={isDeleting}

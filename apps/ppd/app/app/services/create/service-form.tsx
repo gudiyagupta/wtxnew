@@ -12,6 +12,7 @@ import {
 import styles from './create-service.module.css';
 import { CREATE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/query';
 import { UPDATE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/services';
+import { useServiceDropdowns } from 'apps/ppd/hooks/useServiceDropdowns';
 import toast from 'react-hot-toast';
 
 type UseCaseItem = {
@@ -57,10 +58,6 @@ const productTypes = [
   'Spices',
 ];
 
-const markets = ['USA', 'Europe', 'Middle East', 'Asia', 'Africa', 'Global'];
-
-const orderSizes = ['Sample', 'Small Batch', 'Medium Scale', 'Bulk'];
-
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 const emptyDraft = (): UseCaseItem => ({
@@ -75,6 +72,7 @@ const emptyDraft = (): UseCaseItem => ({
 const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormProps) => {
   const [createPpdService, { loading: createLoading }] = useMutation(CREATE_PPD_SERVICE);
   const [updatePpdService, { loading: updateLoading }] = useMutation(UPDATE_PPD_SERVICE);
+  const { orderSizes, marketGeographies, productTypes, loading: dropdownsLoading } = useServiceDropdowns();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serviceTitle, setServiceTitle] = useState(initialData?.title ?? '');
   const [shortDescription, setShortDescription] = useState(initialData?.shortDescription ?? '');
@@ -94,6 +92,11 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
 
   const serviceMediaRef = useRef<DocumentItem[]>(serviceMedia);
   const complianceDocsRef = useRef<DocumentItem[]>(complianceDocs);
+
+  // Helper functions for converting IDs to names
+  const getProductTypeNameById = (id: string) => productTypes.find((p) => p.id === id)?.name || id;
+  const getMarketNameById = (id: string) => marketGeographies.find((m) => m.id === id)?.name || id;
+  const getOrderSizeNameById = (id: string) => orderSizes.find((o) => o.id === id)?.name || id;
 
   useEffect(() => {
     serviceMediaRef.current = serviceMedia;
@@ -434,12 +437,17 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
                     <div className={styles.useCaseTagRow}>
                       {useCase.productTypes.map((type) => (
                         <span key={`${useCase.id}-${type}`} className={styles.useCaseTag}>
-                          {type}
+                          {getProductTypeNameById(type)}
                         </span>
                       ))}
+                      {useCase.orderSize && (
+                        <span key={`${useCase.id}-${useCase.orderSize}`} className={styles.useCaseTag}>
+                          {getOrderSizeNameById(useCase.orderSize)}
+                        </span>
+                      )}
                       {useCase.markets.map((market) => (
                         <span key={`${useCase.id}-${market}`} className={styles.useCaseTag}>
-                          {market}
+                          {getMarketNameById(market)}
                         </span>
                       ))}
                     </div>
@@ -482,11 +490,14 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
                 className={styles.select}
                 value={useCaseDraft.orderSize}
                 onChange={(event) => handleUseCaseChange('orderSize', event.target.value)}
+                disabled={dropdownsLoading}
               >
-                <option value="">Select Size...</option>
+                <option value="">
+                  {dropdownsLoading ? 'Loading sizes...' : 'Select Size...'}
+                </option>
                 {orderSizes.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
+                  <option key={size.id} value={size.id}>
+                    {size.name}
                   </option>
                 ))}
               </select>
@@ -497,34 +508,42 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
                 Applicable Product Types <span className={styles.required}>*</span>
               </div>
               <div className={styles.checkboxGrid}>
-                {productTypes.map((type) => (
-                  <label key={type} className={styles.checkboxItem}>
-                    <input
-                      type="checkbox"
-                      className={`form-check-input ${styles.checkboxInput}`}
-                      checked={useCaseDraft.productTypes.includes(type)}
-                      onChange={() => toggleUseCaseArray('productTypes', type)}
-                    />
-                    {type}
-                  </label>
-                ))}
+                {dropdownsLoading ? (
+                  <p style={{ gridColumn: '1 / -1', color: '#999' }}>Loading product types...</p>
+                ) : (
+                  productTypes.map((type) => (
+                    <label key={type.id} className={styles.checkboxItem}>
+                      <input
+                        type="checkbox"
+                        className={`form-check-input ${styles.checkboxInput}`}
+                        checked={useCaseDraft.productTypes.includes(type.id)}
+                        onChange={() => toggleUseCaseArray('productTypes', type.id)}
+                      />
+                      {type.name}
+                    </label>
+                  ))
+                )}
               </div>
             </div>
 
             <div className={styles.fieldGroup}>
               <div className={styles.labelRow}>Market / Geography</div>
               <div className={styles.checkboxGrid}>
-                {markets.map((market) => (
-                  <label key={market} className={styles.checkboxItem}>
-                    <input
-                      type="checkbox"
-                      className={`form-check-input ${styles.checkboxInput}`}
-                      checked={useCaseDraft.markets.includes(market)}
-                      onChange={() => toggleUseCaseArray('markets', market)}
-                    />
-                    {market}
-                  </label>
-                ))}
+                {dropdownsLoading ? (
+                  <p style={{ gridColumn: '1 / -1', color: '#999' }}>Loading markets...</p>
+                ) : (
+                  marketGeographies.map((market) => (
+                    <label key={market.id} className={styles.checkboxItem}>
+                      <input
+                        type="checkbox"
+                        className={`form-check-input ${styles.checkboxInput}`}
+                        checked={useCaseDraft.markets.includes(market.id)}
+                        onChange={() => toggleUseCaseArray('markets', market.id)}
+                      />
+                      {market.name}
+                    </label>
+                  ))
+                )}
               </div>
             </div>
 

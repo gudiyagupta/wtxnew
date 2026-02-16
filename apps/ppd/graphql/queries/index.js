@@ -1920,3 +1920,48 @@ export const GET_PPD_SERVICE_BY_ID = gql`
     }
   }
 `;
+
+export const GET_PPD_SERVICE_ORDER_SIZE_RANGES = gql`
+  query GetPpdServiceOrderSizeRanges {
+    getPpdServiceOrderSizeRanges {
+      success
+      message
+      items {
+        id
+        name
+        displayOrder
+        isActive
+      }
+    }
+  }
+`;
+
+export const GET_PPD_SERVICE_MARKET_GEOGRAPHIES = gql`
+  query GetPpdServiceMarketGeographies {
+    getPpdServiceMarketGeographies {
+      success
+      message
+      items {
+        id
+        name
+        displayOrder
+        isActive
+      }
+    }
+  }
+`;
+
+export const GET_PPD_SERVICE_PRODUCT_TYPES = gql`
+  query GetPpdServiceProductTypes {
+    getPpdServiceProductTypes {
+      success
+      message
+      items {
+        id
+        name
+        displayOrder
+        isActive
+      }
+    }
+  }
+`;
