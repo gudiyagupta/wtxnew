@@ -1,0 +1,318 @@
+'use client';
+
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useQuery } from '@apollo/client';
+import { useCallback, useMemo } from 'react';
+import {
+  RFQDetailsCard,
+  PageHeader,
+  Badge,
+  RFQDetailsData,
+  AttachmentItem,
+  BusinessAddress,
+} from '@wtx/shared/ui';
+import { CenteredLoader } from 'apps/buyer/components';
+import {
+  GET_RFQ_QUOTE_DETAIL,
+  GET_PPDRFQ_DETAILS,
+  GET_TRANSX_RFQ_DETAIL,
+} from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+
+const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY'): string => {
+  if (!dateValue) return 'N/A';
+  try {
+    const date = new Date(dateValue);
+    if (isNaN(date.getTime())) return 'N/A';
+    if (format === 'MM/DD/YYYY') {
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const year = date.getFullYear();
+      return `${month}/${day}/${year}`;
+    }
+    return date.toLocaleString();
+  } catch {
+    return 'N/A';
+  }
+};
+
+const formatExpiryLabel = (expiresOn?: string): string => {
+  if (!expiresOn) return '';
+  const expiry = new Date(expiresOn);
+  if (Number.isNaN(expiry.getTime())) return '';
+  const now = new Date();
+  const diffInMs = expiry.getTime() - now.getTime();
+  const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
+  if (diffInDays > 1) return `Expiring in ${diffInDays} days`;
+  if (diffInDays === 1) return 'Expiring tomorrow';
+  if (diffInDays === 0) return 'Expiring today';
+  return '';
+};
+
+const normalizePreferredLocations = (value: any): string[] => {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.map((loc) => String(loc).trim()).filter(Boolean);
+  if (typeof value === 'string') return value.split(',').map((loc) => loc.trim()).filter(Boolean);
+  return [];
+};
+
+function mapSellerRFQToDetails(
+  data: any,
+  rfqId: string
+): { rfqDetails: RFQDetailsData; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
+  const rfq = data?.getRFQDetails?.data;
+  if (!rfq) return { rfqDetails: {}, attachments: [] };
+
+  const preferredLoc = rfq.preferredLocation || rfq?.quote?.preferredLocation;
+  const preferredLocations = normalizePreferredLocations(preferredLoc);
+
+  const deliveryAddr = rfq.deliveryAddress || rfq.address;
+  const businessAddress: BusinessAddress | undefined = deliveryAddr
+    ? {
+        addressLine1: deliveryAddr.addressLine1 || deliveryAddr.address_line1,
+        addressLine2: deliveryAddr.addressLine2 || deliveryAddr.address_line2,
+        city: deliveryAddr.city,
+        state: deliveryAddr.state,
+        country: deliveryAddr.country,
+        zipCode: deliveryAddr.zipCode || deliveryAddr.postal_code || deliveryAddr.postalCode,
+      }
+    : undefined;
+
+  const rfqDetails: RFQDetailsData = {
+    id: rfq.id || rfqId,
+    productName: rfq.productName || rfq.title,
+    categoryName: rfq.category?.name || rfq.categoryName,
+    createdAt: rfq.createdAt,
+    expiryDate: rfq.expiryDate,
+    quantity: rfq.quantity?.toString(),
+    unit: rfq.unit,
+    detailRequirements: rfq.detailRequirements || rfq.additionalNotes,
+    integrityTracker: Boolean(rfq.integrityTracker),
+    expectedPrice: rfq.productUnitPrice ?? rfq?.quote?.productQuotePrice,
+    productUnitPrice: rfq.productUnitPrice,
+    deliveryAddress: businessAddress,
+  };
+
+  const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
+    id: att.id,
+    url: att.url || att.desc,
+    type: att.type,
+    name: att.name,
+  }));
+
+  return {
+    rfqDetails,
+    attachments,
+    businessAddress,
+    preferredVendorLocation: preferredLocations.join(', '),
+  };
+}
+
+function mapPPDRFQToDetails(
+  data: any,
+  rfqId: string
+): { rfqDetails: RFQDetailsData; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
+  const rfq = data?.getPPDRFQDetails?.data;
+  if (!rfq) return { rfqDetails: {}, attachments: [] };
+
+  const preferredLoc = rfq.preferredLocation || rfq?.quote?.preferredLocation;
+  const preferredLocations = normalizePreferredLocations(preferredLoc);
+
+  const deliveryAddr = rfq.deliveryAddress || rfq.quote?.deliveryAddress || rfq.quote?.materialsDeliveryAddress;
+  const addr = Array.isArray(deliveryAddr) ? deliveryAddr[0] : deliveryAddr;
+  const businessAddress: BusinessAddress | undefined = addr
+    ? {
+        addressLine1: addr.addressLine1 || addr.address_line1,
+        addressLine2: addr.addressLine2 || addr.address_line2,
+        city: addr.city,
+        state: addr.state,
+        country: addr.country,
+        zipCode: addr.zipCode || addr.postal_code || addr.postalCode,
+      }
+    : undefined;
+
+  const rfqDetails: RFQDetailsData = {
+    id: rfq.id || rfqId,
+    productName: rfq.productName || rfq.title,
+    createdAt: rfq.createdAt,
+    expiryDate: rfq.expiryDate,
+    quantity: rfq.quantity?.toString(),
+    unit: rfq.unit,
+    detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
+    integrityTracker: Boolean(rfq.integrityTracker),
+    expectedPrice: rfq.expectedPrice ?? rfq?.quote?.productQuotePrice,
+    productUnitPrice: rfq.expectedPrice,
+    deliveryAddress: businessAddress,
+  };
+
+  const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
+    id: att.id,
+    url: att.url || att.desc,
+    type: att.type,
+    name: att.name,
+  }));
+
+  return {
+    rfqDetails,
+    attachments,
+    businessAddress,
+    preferredVendorLocation: preferredLocations.join(', '),
+  };
+}
+
+function mapTransxRFQToDetails(
+  data: any,
+  rfqId: string
+): { rfqDetails: RFQDetailsData; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
+  const rfq = data?.getTransxRFQDetails?.data;
+  if (!rfq) return { rfqDetails: {}, attachments: [] };
+
+  const preferredLoc = rfq.preferredLocation || rfq?.quote?.preferredLocation;
+  const preferredLocations = normalizePreferredLocations(preferredLoc);
+
+  const deliveryAddr = rfq.deliveryAddress || rfq.quote?.deliveryAddress;
+  const addr = Array.isArray(deliveryAddr) ? deliveryAddr[0] : deliveryAddr;
+  const businessAddress: BusinessAddress | undefined = addr
+    ? {
+        addressLine1: addr.addressLine1 || addr.address_line1,
+        addressLine2: addr.addressLine2 || addr.address_line2,
+        city: addr.city,
+        state: addr.state,
+        country: addr.country,
+        zipCode: addr.zipCode || addr.postal_code || addr.postalCode,
+      }
+    : undefined;
+
+  const rfqDetails: RFQDetailsData = {
+    id: rfq.id || rfqId,
+    productName: rfq.productName || rfq.title,
+    createdAt: rfq.createdAt,
+    expiryDate: rfq.expiryDate,
+    quantity: rfq.packageCount?.toString() || rfq.quantity?.toString(),
+    unit: rfq.unit,
+    detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
+    integrityTracker: Boolean(rfq.integrityTracker),
+    expectedPrice: rfq.expectedPrice ?? rfq.exceptedAmount ?? rfq?.quote?.overallPrice,
+    productUnitPrice: rfq.expectedPrice ?? rfq.exceptedAmount,
+    deliveryAddress: businessAddress,
+  };
+
+  const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
+    id: att.id,
+    url: att.url || att.desc,
+    type: att.type,
+    name: att.name,
+  }));
+
+  return {
+    rfqDetails,
+    attachments,
+    businessAddress,
+    preferredVendorLocation: preferredLocations.join(', '),
+  };
+}
+
+export default function RFQDetailPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const rfqId = searchParams?.get('rfqId') || '';
+  const typename = searchParams?.get('typename') || searchParams?.get('sourcing') || '';
+  const type = searchParams?.get('type') || 'open';
+
+  const isSeller = typename === 'SellerRFQ';
+  const isPpd = typename === 'PpdrRFQ';
+  const isTransx = typename === 'TransxRFQ';
+
+  const { data: sellerData, loading: sellerLoading } = useQuery(GET_RFQ_QUOTE_DETAIL, {
+    variables: {
+      input: {
+        rfqId: rfqId || null,
+        quoteId: null,
+        rfqType: type === 'open' ? 'Open' : 'Invited',
+      },
+    },
+    skip: !rfqId || !isSeller,
+    fetchPolicy: 'network-only',
+  });
+
+  const { data: ppdData, loading: ppdLoading } = useQuery(GET_PPDRFQ_DETAILS, {
+    variables: {
+      input: { rfqId: rfqId || null, quoteId: null },
+    },
+    skip: !rfqId || !isPpd,
+    fetchPolicy: 'network-only',
+  });
+
+  const { data: transxData, loading: transxLoading } = useQuery(GET_TRANSX_RFQ_DETAIL, {
+    variables: {
+      input: { rfqId: rfqId || null, quoteId: null },
+    },
+    skip: !rfqId || !isTransx,
+    fetchPolicy: 'network-only',
+  });
+
+  const loading = sellerLoading || ppdLoading || transxLoading;
+
+  const { rfqDetails, attachments, businessAddress, preferredVendorLocation } = useMemo(() => {
+    if (isSeller && sellerData) return mapSellerRFQToDetails(sellerData, rfqId);
+    if (isPpd && ppdData) return mapPPDRFQToDetails(ppdData, rfqId);
+    if (isTransx && transxData) return mapTransxRFQToDetails(transxData, rfqId);
+    return { rfqDetails: {}, attachments: [], businessAddress: undefined, preferredVendorLocation: '' };
+  }, [isSeller, isPpd, isTransx, sellerData, ppdData, transxData, rfqId]);
+
+  const handleBack = useCallback(() => {
+    router.push('/app/new-rfq');
+  }, [router]);
+
+  const rfq = isSeller ? sellerData?.getRFQDetails?.data : isPpd ? ppdData?.getPPDRFQDetails?.data : transxData?.getTransxRFQDetails?.data;
+  const metrics = {
+    views: rfq?.totalView ?? 0,
+    replies: rfq?.currentBids ?? 0,
+    quotations: rfq?.totalNewQuote ?? 0,
+  };
+  const expiryLabel = formatExpiryLabel(rfqDetails?.expiryDate);
+
+  if (!rfqId || (!isSeller && !isPpd && !isTransx)) {
+    return (
+      <div style={{ padding: '24px' }}>
+        <PageHeader title="RFQ Details" onBack={handleBack} />
+        <p>Invalid RFQ or missing parameters.</p>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div style={{ padding: '24px' }}>
+        <PageHeader title="RFQ Details" onBack={handleBack} />
+        <CenteredLoader />
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: '24px', maxWidth: '900px', margin: '0 auto' }}>
+      <PageHeader
+        title="RFQ Details"
+        onBack={handleBack}
+        leftBadges={
+          <>
+            <Badge variant="active">Active</Badge>
+            <Badge>{metrics.views} Viewed</Badge>
+            <Badge>{metrics.replies} Replies</Badge>
+            <Badge>{metrics.quotations} New Quotations</Badge>
+          </>
+        }
+        rightBadges={expiryLabel ? <Badge variant="days">{expiryLabel}</Badge> : undefined}
+      />
+      <div style={{ marginTop: '16px' }}>
+        <RFQDetailsCard
+          rfqDetails={rfqDetails}
+          attachments={attachments}
+          businessAddress={businessAddress}
+          preferredVendorLocation={preferredVendorLocation}
+          formatDate={defaultFormatDate}
+        />
+      </div>
+    </div>
+  );
+}
