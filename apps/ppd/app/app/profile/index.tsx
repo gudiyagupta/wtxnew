@@ -137,6 +137,8 @@ const ProfileControl = () => {
 
       if (response?.data?.removePayxAccountByIndex?.success) {
         toast.success(response?.data?.removePayxAccountByIndex?.message);
+        Cookies.remove('payxRefreshToken');
+        Cookies.remove('payxAccountId');
         refetchUserDetails();
       } else {
         toast.error(response?.data?.removePayxAccountByIndex?.message);
@@ -398,6 +400,8 @@ const ProfileControl = () => {
 
       if (response?.data?.unlinkPayxAccount?.success) {
         toast.success(response?.data?.unlinkPayxAccount?.message);
+        Cookies.remove('payxRefreshToken');
+        Cookies.remove('payxAccountId');
         refetchUserDetails();
       } else {
         toast.error(response?.data?.unlinkPayxAccount?.message);
@@ -435,27 +439,24 @@ const ProfileControl = () => {
     };
   }, []);
 
+  // Set PayX cookies when account is linked; remove when unlinked
   useEffect(() => {
     const userData = data?.getUser?.data;
     if (userData?.payxAccountId) {
       setPayxAccountId(userData?.payxAccountId);
+    } else {
+      setPayxAccountId(null);
     }
-    // Get refresh token from the linked PayX account (payxAccounts array)
-    const payxAccounts = userData?.payxAccounts;
-    const linkedAccount =
-      Array.isArray(payxAccounts) &&
-      payxAccounts.find(
-        (acc: any) =>
-          acc?.payxAccount === userData?.payxAccountId ||
-          acc?.isPayxAccountLink === true
-      );
-    const refreshToken = linkedAccount?.refreshAccessToken;
+    const refreshToken = userData?.refreshAccessToken;
     if (refreshToken && userData?.payxAccountId) {
       Cookies.set('payxRefreshToken', refreshToken, { expires: 7, secure: true });
       Cookies.set('payxAccountId', userData.payxAccountId, {
         expires: 7,
         secure: true,
       });
+    } else {
+      Cookies.remove('payxRefreshToken');
+      Cookies.remove('payxAccountId');
     }
   }, [data?.getUser?.data]);
 
