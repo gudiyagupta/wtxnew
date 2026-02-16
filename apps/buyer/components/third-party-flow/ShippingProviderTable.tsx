@@ -18,6 +18,7 @@ interface ShippingProviderTableProps {
   onSelect: (provider: string, service: ShippingService) => void;
   onViewRateList?: (provider: string, service: ShippingService) => void;
   selectedServiceId?: string;
+  loadingServiceId?: string | null;
 }
 
 const ShippingProviderTable: React.FC<ShippingProviderTableProps> = ({
@@ -27,6 +28,7 @@ const ShippingProviderTable: React.FC<ShippingProviderTableProps> = ({
   onSelect,
   onViewRateList,
   selectedServiceId,
+  loadingServiceId,
 }) => {
   return (
     <div className={styles.providerTableContainer}>
@@ -56,6 +58,7 @@ const ShippingProviderTable: React.FC<ShippingProviderTableProps> = ({
           {services.map((service, index) => {
             const serviceId = service.id || `${providerName}-${service.type}-${index}`;
             const isSelected = selectedServiceId === serviceId;
+            const isLoading = loadingServiceId === serviceId;
             
             return (
               <tr key={serviceId} className={isSelected ? styles.selectedRow : ''}>
@@ -81,8 +84,9 @@ const ShippingProviderTable: React.FC<ShippingProviderTableProps> = ({
                         type="button"
                         onClick={() => onSelect(providerName, service)}
                         className={`${styles.selectButton} ${isSelected ? styles.selectButtonActive : ''}`}
+                        disabled={isLoading}
                       >
-                        Select
+                        {isLoading ? 'Loading...' : 'Select'}
                       </button>
                     </div>
                   </div>
