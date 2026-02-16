@@ -223,6 +223,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Prepare RFQ data for RFQDetailsSection
   const rfqData = {
     id: orderData.sellerPo?.rfqId || orderData.transxPo?.rfqId || orderData.id,
+    expectedPrice:orderData?.expectedPrice,
     productName: orderData.item?.name || orderData.productName || 'N/A',
     createdAt: orderData.createdAt,
     quantity: orderData.item?.quantity,
@@ -861,6 +862,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         <RFQDetailsCard
           rfqDetails={{
             id: rfqData.id,
+            expectedPrice:rfqData?.expectedPrice,
             productName: rfqData.productName,
             createdAt: rfqData.createdAt,
             quantity: rfqData.quantity ? String(rfqData.quantity) : undefined,
