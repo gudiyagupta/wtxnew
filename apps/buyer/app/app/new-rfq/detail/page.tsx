@@ -3,14 +3,9 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { useCallback, useMemo } from 'react';
-import {
-  RFQDetailsCard,
-  PageHeader,
-  Badge,
-  RFQDetailsData,
-  AttachmentItem,
-  BusinessAddress,
-} from '@wtx/shared/ui';
+import { PageHeader, Badge } from '@wtx/shared/ui';
+import type { RFQDetailsData, AttachmentItem, BusinessAddress } from '@wtx/shared/ui';
+import RfqDetailsCard from 'apps/buyer/components/new-rfq/new-rfq-card/rfq-details-card';
 import { CenteredLoader } from 'apps/buyer/components';
 import {
   GET_RFQ_QUOTE_DETAIL,
@@ -292,7 +287,7 @@ export default function RFQDetailPage() {
   return (
     <div style={{ padding: '24px', maxWidth: '900px', margin: '0 auto' }}>
       <PageHeader
-        title="RFQ Details"
+        title={rfqDetails?.productName || 'RFQ Details'}
         onBack={handleBack}
         leftBadges={
           <>
@@ -305,12 +300,18 @@ export default function RFQDetailPage() {
         rightBadges={expiryLabel ? <Badge variant="days">{expiryLabel}</Badge> : undefined}
       />
       <div style={{ marginTop: '16px' }}>
-        <RFQDetailsCard
-          rfqDetails={rfqDetails}
-          attachments={attachments}
-          businessAddress={businessAddress}
-          preferredVendorLocation={preferredVendorLocation}
-          formatDate={defaultFormatDate}
+        <RfqDetailsCard
+          rfqDetails={{
+            ...rfqDetails,
+            quantity: rfqDetails?.quantity != null ? Number(rfqDetails.quantity) : undefined,
+            address: businessAddress,
+            deliveryaddress: businessAddress,
+            preferredLocation: preferredVendorLocation,
+            attachments,
+            expectedDeliveryDate: rfqDetails?.expiryDate,
+            productUnitPrice: rfqDetails?.expectedPrice != null ? Number(rfqDetails.expectedPrice) : undefined,
+          }}
+          sourcing={typename}
         />
       </div>
     </div>
