@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import QRCode from 'react-qr-code';
 import toast from 'react-hot-toast';
@@ -11,6 +11,7 @@ import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css'
 import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
 import { GET_PPD_SERVICES } from 'apps/ppd/graphql/queries';
 import { DELETE_PPD_SERVICE, TOGGLE_PPD_SERVICE_STATUS } from 'apps/ppd/graphql/mutation/services';
+import { buildServicePublicPath, buildServicePublicUrl } from 'apps/ppd/utils/serviceSlug';
 
 type ServiceItem = {
   id: string;
@@ -32,6 +33,8 @@ const ServicesPage = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const [togglingServiceId, setTogglingServiceId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const qrContainerRef = useRef<HTMLDivElement | null>(null);
   const { data, loading, refetch } = useQuery(GET_PPD_SERVICES, {
     variables: { page: 1, limit: 10 },
     fetchPolicy: 'network-only',
@@ -41,9 +44,11 @@ const ServicesPage = () => {
 
   const shareUrl = useMemo(() => {
     if (!activeService) return '';
-    if (activeService.publicUrl) return activeService.publicUrl;
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    return `${origin}/services/${activeService.slug}-${activeService.id}`;
+    return buildServicePublicUrl(
+      { id: activeService.id, title: activeService.title, slug: activeService.slug },
+      origin
+    );
   }, [activeService]);
 
   const services = useMemo<ServiceItem[]>(() => {
@@ -99,7 +104,7 @@ const ServicesPage = () => {
 
   const handleToggleStatus = async (service: ServiceItem) => {
     const isActive = isServiceActive(service.status);
-    const nextStatus = isActive ? 'InActive' : 'Active';
+    const nextStatus = isActive ? 'inactive' : 'active';
     setTogglingServiceId(service.id);
     try {
       const response = await toggleServiceStatus({
@@ -123,6 +128,33 @@ const ServicesPage = () => {
       console.error('Toggle service status error:', error);
     } finally {
       setTogglingServiceId(null);
+    }
+  };
+
+  const handleDownloadQr = () => {
+    const svg = qrContainerRef.current?.querySelector('svg');
+    if (!svg || !activeService) return;
+    const serializer = new XMLSerializer();
+    const source = serializer.serializeToString(svg);
+    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `service-qr-${activeService.id}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyLink = async () => {
+    if (!shareUrl || !navigator?.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (error) {
+      console.error('Copy link failed', error);
     }
   };
 
@@ -194,7 +226,9 @@ const ServicesPage = () => {
                     label: 'View Public Page',
                     icon: <i className="bi bi-eye" />,
                     onClick: () => {
-                      router.push(service.publicUrl || `/services/${service.slug}-${service.id}`);
+                      router.push(
+                       buildServicePublicPath({ id: service.id, title: service.title, slug: service.slug }) + '?view=owner'
+                      );
                     },
                   },
                   {
@@ -251,25 +285,21 @@ const ServicesPage = () => {
               ×
             </button>
           </div>
-          <div className={modalStyles.qrCard}>
+          <div className={modalStyles.qrCard} ref={qrContainerRef}>
             <QRCode value={shareUrl || 'https://worldtradex.com/services'} size={180} />
           </div>
           <div className={modalStyles.modalActions}>
-            <button type="button" className={modalStyles.primaryButton}>
+            <button type="button" className={modalStyles.primaryButton} onClick={handleDownloadQr}>
               <i className="bi bi-download" />
               Download QR Code
             </button>
             <button
               type="button"
               className={modalStyles.secondaryButton}
-              onClick={() => {
-                if (shareUrl && navigator?.clipboard) {
-                  navigator.clipboard.writeText(shareUrl);
-                }
-              }}
+              onClick={handleCopyLink}
             >
               <i className="bi bi-files" />
-              Copy Link
+              {copied ? 'Copied' : 'Copy Link'}
             </button>
           </div>
         </div>

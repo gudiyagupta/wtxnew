@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { ServicePublicView } from '@wtx/shared/ui';
-import { GET_MORE_PPD_SERVICES, GET_PPD_SERVICE_BY_ID } from 'apps/ppd/graphql/queries';
+import { GET_MORE_PPD_SERVICES, GET_PUBLIC_PPD_SERVICE } from 'apps/ppd/graphql/queries';
 import PpdServiceUnavailablePage from 'apps/ppd/components/service-unavailable';
 import {
   ApiService,
@@ -14,17 +14,21 @@ import {
 
 const PublicServicePage = () => {
   const params = useParams();
+  const searchParams = useSearchParams();
+  const viewMode = searchParams?.get('view');
+  const isOwnerView = viewMode === 'owner';
   const rawId = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const serviceId = rawId?.includes('-') ? rawId.split('-').slice(-1)[0] : rawId;
-  const { data, loading, error } = useQuery(GET_PPD_SERVICE_BY_ID, {
+  const { data, loading, error } = useQuery(GET_PUBLIC_PPD_SERVICE, {
     variables: {
-      getPpdServiceByIdId: serviceId,
+      serviceId: serviceId,
     },
     skip: !serviceId,
+    context: { clientName: 'public' },
     fetchPolicy: 'cache-and-network',
   });
 
-  const service = data?.getPpdServiceById?.item as ApiService | undefined;
+  const service = data?.getPublicPpdService?.item as ApiService | undefined;
   const { data: moreServicesData } = useQuery(GET_MORE_PPD_SERVICES, {
     variables: {
       ppdId: service?.ppdId ?? '',
@@ -32,6 +36,7 @@ const PublicServicePage = () => {
       limit: 5,
     },
     skip: !service?.ppdId,
+    context: { clientName: 'public' },
     fetchPolicy: 'cache-and-network',
   });
 
@@ -40,6 +45,21 @@ const PublicServicePage = () => {
     const relatedItems = moreServicesData?.getMorePpdServices?.items ?? [];
     return {
       ...mapServiceToPublicViewBase(service),
+      showPreviewBar: isOwnerView,
+      showPreviewBack: isOwnerView,
+      previewLabel: 'Preview Mode',
+      backHref: '/app/services',
+      backLabel: 'Back to Services',
+      actionLabel: 'Actions',
+      actionItems: isOwnerView
+        ? [
+            { label: 'Manage Service', onClick: () => {}, disabled: true },
+            { label: 'Share', onClick: () => {}, disabled: true },
+            { label: 'Edit Service', onClick: () => {}, disabled: true },
+            { label: 'Disable', onClick: () => {}, disabled: true },
+            { label: 'Delete', onClick: () => {}, disabled: true, danger: true },
+          ]
+        : undefined,
       relatedServices: relatedItems.map((item: any) => ({
         id: item.id,
         title: item.title,
@@ -47,7 +67,7 @@ const PublicServicePage = () => {
         imageUrl: item.thumbnailUrl,
       })),
     };
-  }, [service, moreServicesData]);
+  }, [service, moreServicesData, isOwnerView]);
 
   if (!serviceId) {
     return <div className="error-message">Service ID not found</div>;
@@ -66,12 +86,18 @@ const PublicServicePage = () => {
   }
 
   if (!isServiceActive(service.status)) {
-    return <PpdServiceUnavailablePage />;
+    return (
+      <PpdServiceUnavailablePage
+        showButton={isOwnerView}
+        buttonText="Back to Services"
+        buttonHref="/app/services"
+      />
+    );
   }
 
   return (
     <>
-      {viewData && <ServicePublicView {...viewData} showPreviewBar={false} />}
+      {viewData && <ServicePublicView {...viewData} />}
     </>
   );
 };

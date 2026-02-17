@@ -1982,3 +1982,68 @@ export const GET_PPD_SERVICE_PRODUCT_TYPES = gql`
     }
   }
 `;
+
+export const GET_PUBLIC_PPD_SERVICE = gql`
+  query GetPublicPpdService($serviceId: String!) {
+    getPublicPpdService(serviceId: $serviceId) {
+      success
+      message
+      item {
+        id
+        ppdId
+        title
+        shortDescription
+        detailedDescription
+        slug
+        publicUrl
+        status
+        useCases {
+          id
+          serviceId
+          ppdId
+          title
+          productTypes
+          orderSizeRange
+          marketGeography
+          description
+          displayOrder
+          createdAt
+          updatedAt
+        }
+        serviceMedia {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        complianceDocuments {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        ppdInfo {
+          id
+          name
+          logoUrl
+        }
+        isOwner
+        isAvailable
+        unavailableReason
+        viewMode
+      }
+    }
+  }
+`;

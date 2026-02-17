@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
@@ -14,6 +14,7 @@ import {
   isServiceActive,
   mapServiceToPublicViewBase,
 } from 'apps/ppd/components/service-public-view-mapper';
+import { buildServicePublicUrl } from 'apps/ppd/utils/serviceSlug';
 
 const ServiceDetailPage = () => {
   const params = useParams();
@@ -23,6 +24,8 @@ const ServiceDetailPage = () => {
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const qrContainerRef = useRef<HTMLDivElement | null>(null);
   const [deleteService] = useMutation(DELETE_PPD_SERVICE);
   const [toggleServiceStatus] = useMutation(TOGGLE_PPD_SERVICE_STATUS);
   const { data, loading, error, refetch } = useQuery(GET_PPD_SERVICE_BY_ID, {
@@ -46,10 +49,12 @@ const ServiceDetailPage = () => {
 
   const shareUrl = useMemo(() => {
     if (!serviceId) return '';
-    if (service?.publicUrl) return service.publicUrl;
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    return `${origin}/services/${service?.slug ?? serviceId}-${serviceId}`;
-  }, [serviceId, service?.publicUrl, service?.slug]);
+    return buildServicePublicUrl(
+      { id: serviceId, title: service?.title, slug: service?.slug },
+      origin
+    );
+  }, [serviceId, service?.slug, service?.title]);
 
   const handleDeleteService = async () => {
     if (!serviceId) return;
@@ -78,6 +83,33 @@ const ServiceDetailPage = () => {
       console.error('Delete service error:', error);
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const handleDownloadQr = () => {
+    const svg = qrContainerRef.current?.querySelector('svg');
+    if (!svg || !service) return;
+    const serializer = new XMLSerializer();
+    const source = serializer.serializeToString(svg);
+    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `service-qr-${service.id}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyLink = async () => {
+    if (!shareUrl || !navigator?.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (error) {
+      console.error('Copy link failed', error);
     }
   };
 
@@ -181,25 +213,21 @@ const ServiceDetailPage = () => {
               x
             </button>
           </div>
-          <div className={modalStyles.qrCard}>
+          <div className={modalStyles.qrCard} ref={qrContainerRef}>
             <QRCode value={shareUrl || 'https://worldtradex.com/services'} size={180} />
           </div>
           <div className={modalStyles.modalActions}>
-            <button type="button" className={modalStyles.primaryButton}>
+            <button type="button" className={modalStyles.primaryButton} onClick={handleDownloadQr}>
               <i className="bi bi-download" />
               Download QR Code
             </button>
             <button
               type="button"
               className={modalStyles.secondaryButton}
-              onClick={() => {
-                if (shareUrl && navigator?.clipboard) {
-                  navigator.clipboard.writeText(shareUrl);
-                }
-              }}
+              onClick={handleCopyLink}
             >
               <i className="bi bi-files" />
-              Copy Link
+              {copied ? 'Copied' : 'Copy Link'}
             </button>
           </div>
         </div>

@@ -40,6 +40,7 @@ export type ServicePublicViewProps = {
   backHref?: string;
   backLabel?: string;
   showPreviewBar?: boolean;
+  showPreviewBack?: boolean;
   previewLabel?: string;
   actionLabel?: string;
   onActionClick?: () => void;
@@ -77,6 +78,7 @@ export const ServicePublicView = ({
   backHref = '/app/services',
   backLabel = 'Back to Services',
   showPreviewBar = true,
+  showPreviewBack = true,
   previewLabel = 'Preview Mode',
   actionLabel = 'Actions',
   onActionClick,
@@ -158,10 +160,12 @@ export const ServicePublicView = ({
       {showPreviewBar && (
         <div className={styles.previewBar}>
           <div className={styles.previewLeft}>
-            <a className={styles.previewBack} href={backHref}>
-              <span aria-hidden>{'<'}</span>
-              {backLabel}
-            </a>
+            {showPreviewBack && (
+              <a className={styles.previewBack} href={backHref}>
+                <span aria-hidden>{'<'}</span>
+                {backLabel}
+              </a>
+            )}
             <span className={styles.previewLabel}>{previewLabel}</span>
           </div>
           {actionItems && actionItems.length > 0 ? (
@@ -177,11 +181,11 @@ export const ServicePublicView = ({
                 </button>
               }
             />
-          ) : (
+          ) : onActionClick ? (
             <button type="button" className={styles.previewAction} onClick={onActionClick}>
               {actionLabel}
             </button>
-          )}
+          ) : null}
         </div>
       )}
 

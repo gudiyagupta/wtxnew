@@ -49,6 +49,15 @@ export type ApiService = {
   useCases: UseCase[];
   serviceMedia: ServiceMedia[];
   complianceDocuments: ComplianceDocument[];
+  ppdInfo?: {
+    id: string;
+    name: string;
+    logoUrl?: string;
+  };
+  isOwner?: boolean;
+  isAvailable?: boolean;
+  unavailableReason?: string;
+  viewMode?: string;
 };
 
 const formatBytes = (bytes?: number) => {
