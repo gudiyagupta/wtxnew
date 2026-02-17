@@ -1062,7 +1062,7 @@ useEffect(() => {
             type="button"
             onClick={handleGetQuotes}
             className={styles.getQuotesButton}
-            disabled={isLoading}
+            disabled={isLoading || !pickupDate}
           >
             {isLoading ? 'Loading rates...' : 'Get quotes'}
           </button>
