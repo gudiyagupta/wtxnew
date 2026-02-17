@@ -62,7 +62,7 @@ interface OrderData {
     postalCode?: string;
     pincode?: string;
   };
-  deliveryAddress?: {
+  deliveryAddress?: Array<{
     addressLine1?: string;
     addressLine2?: string;
     city?: string;
@@ -70,7 +70,7 @@ interface OrderData {
     country?: string;
     postalCode?: string;
     pincode?: string;
-  };
+  }>;
   packageDimensions?: Array<{
     length: number;
     width: number;
@@ -96,6 +96,11 @@ const formatAddressLabel = (address: {
   return [address.addressLine1, address.city, address.state, address.country]
     .filter(Boolean)
     .join(', ');
+};
+
+const getPrimaryDeliveryAddress = (deliveryAddress?: Array<any>): any | null => {
+  if (!Array.isArray(deliveryAddress) || deliveryAddress.length === 0) return null;
+  return deliveryAddress[0];
 };
 
 const formatDateForAPI = (date: Date): string => {
@@ -230,7 +235,7 @@ const ArrangeTransport: React.FC = () => {
     const normalize = (value?: string) => (value || '').trim().toLowerCase();
     const orderZip = normalize(orderAddress.zipCode || orderAddress.postalCode || orderAddress.pincode);
 
-    const matched = addressList.find((addr) => {
+    const exactMatch = addressList.find((addr) => {
       const addrZip = normalize(addr.zipCode);
       return (
         normalize(addr.addressLine1) === normalize(orderAddress.addressLine1) &&
@@ -241,7 +246,25 @@ const ArrangeTransport: React.FC = () => {
       );
     });
 
-    return matched ? String(matched.id) : null;
+    if (exactMatch) return String(exactMatch.id);
+
+    // Fallback without zip code (order data often lacks or formats it differently)
+    const relaxedMatches = addressList.filter((addr) => (
+      normalize(addr.addressLine1) === normalize(orderAddress.addressLine1) &&
+      normalize(addr.city) === normalize(orderAddress.city) &&
+      normalize(addr.state) === normalize(orderAddress.state) &&
+      normalize(addr.country) === normalize(orderAddress.country)
+    ));
+
+    if (relaxedMatches.length === 1) return String(relaxedMatches[0].id);
+
+    // Final fallback: match by address line + city (avoid null selection if only one strong candidate)
+    const minimalMatches = addressList.filter((addr) => (
+      normalize(addr.addressLine1) === normalize(orderAddress.addressLine1) &&
+      normalize(addr.city) === normalize(orderAddress.city)
+    ));
+
+    return minimalMatches.length === 1 ? String(minimalMatches[0].id) : null;
   }, []);
 
   // Fetch addresses
@@ -299,8 +322,9 @@ const ArrangeTransport: React.FC = () => {
         }
 
         // Map delivery address
-        if (order.deliveryAddress) {
-          const deliveryAddr = formatAddressLabel(order.deliveryAddress);
+        const primaryDeliveryAddress = getPrimaryDeliveryAddress(order.deliveryAddress);
+        if (primaryDeliveryAddress) {
+          const deliveryAddr = formatAddressLabel(primaryDeliveryAddress);
           setDeliveryAddress(deliveryAddr);
         }
         
@@ -312,8 +336,8 @@ const ArrangeTransport: React.FC = () => {
               setSelectedPickupAddressId(matchedPickupId);
             }
           }
-          if (order.deliveryAddress) {
-            const matchedDeliveryId = matchAddress(order.deliveryAddress, addresses);
+          if (primaryDeliveryAddress) {
+            const matchedDeliveryId = matchAddress(primaryDeliveryAddress, addresses);
             if (matchedDeliveryId) {
               setSelectedDeliveryAddressId(matchedDeliveryId);
             }
@@ -540,8 +564,9 @@ const ArrangeTransport: React.FC = () => {
       }
       
       // Match delivery address
-      if (orderData.deliveryAddress && !selectedDeliveryAddressId) {
-        const matchedDeliveryId = matchAddress(orderData.deliveryAddress, addresses);
+      const primaryDeliveryAddress = getPrimaryDeliveryAddress(orderData.deliveryAddress);
+      if (primaryDeliveryAddress && !selectedDeliveryAddressId) {
+        const matchedDeliveryId = matchAddress(primaryDeliveryAddress, addresses);
         if (matchedDeliveryId) {
           setSelectedDeliveryAddressId(matchedDeliveryId);
         }
