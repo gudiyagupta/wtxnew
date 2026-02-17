@@ -187,7 +187,7 @@ const ServicesPage = () => {
                 useCases={service.useCaseCount}
                 serviceId={service.id}
                 onCardClick={() => {
-                  router.push(`/services/${service.id}`);
+                  router.push(`/app/services/${service.id}`);
                 }}
                 menuItems={[
                   {

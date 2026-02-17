@@ -39,22 +39,16 @@ export const useServiceDropdowns = (): ServiceDropdowns => {
   );
 
   const result = useMemo(() => {
-    const orderSizes = orderSizesData?.getPpdServiceOrderSizeRanges?.items?.filter(
-      (item: DropdownOption) => item.isActive
-    ) || [];
-    const marketGeographies = geographiesData?.getPpdServiceMarketGeographies?.items?.filter(
-      (item: DropdownOption) => item.isActive
-    ) || [];
-    const productTypes = productTypesData?.getPpdServiceProductTypes?.items?.filter(
-      (item: DropdownOption) => item.isActive
-    ) || [];
+    const orderSizes = orderSizesData?.getPpdServiceOrderSizeRanges?.items || [];
+    const marketGeographies = geographiesData?.getPpdServiceMarketGeographies?.items || [];
+    const productTypes = productTypesData?.getPpdServiceProductTypes?.items || [];
 
     return {
-      orderSizes: orderSizes.sort((a: DropdownOption, b: DropdownOption) => a.displayOrder - b.displayOrder),
-      marketGeographies: marketGeographies.sort(
+      orderSizes: [...orderSizes].sort((a: DropdownOption, b: DropdownOption) => a.displayOrder - b.displayOrder),
+      marketGeographies: [...marketGeographies].sort(
         (a: DropdownOption, b: DropdownOption) => a.displayOrder - b.displayOrder
       ),
-      productTypes: productTypes.sort((a: DropdownOption, b: DropdownOption) => a.displayOrder - b.displayOrder),
+      productTypes: [...productTypes].sort((a: DropdownOption, b: DropdownOption) => a.displayOrder - b.displayOrder),
       loading: orderSizesLoading || geographiesLoading || productTypesLoading,
       error: orderSizesError || geographiesError || productTypesError,
     };

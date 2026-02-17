@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import styles from './service-public-view.module.css';
 import { DropdownMenu, DropdownMenuItem } from '../dropdown-menu';
@@ -61,6 +61,8 @@ export type ServicePublicViewProps = {
   gallery?: ServicePublicMedia[];
   complianceDocs?: ServicePublicDoc[];
   relatedServices?: ServicePublicRelated[];
+  showProviderCta?: boolean;
+  providerCtaDisabled?: boolean;
 };
 
 const defaultTabs = [
@@ -85,11 +87,25 @@ export const ServicePublicView = ({
   gallery = [],
   complianceDocs = [],
   relatedServices = [],
+  showProviderCta = true,
+  providerCtaDisabled = false,
 }: ServicePublicViewProps) => {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(0);
   const [viewerItems, setViewerItems] = useState<Array<{ id: string; url: string; type: string; name?: string }>>([]);
+  const [openMore, setOpenMore] = useState<{ id: string; type: 'tags' | 'market' } | null>(null);
+
+  useEffect(() => {
+    if (!openMore) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('[data-more-root]')) return;
+      setOpenMore(null);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [openMore]);
 
   const hasOverview = !!service.description || useCases.length > 0;
   const hasGallery = gallery.length > 0;
@@ -211,15 +227,46 @@ export const ServicePublicView = ({
                           <div className={styles.useCaseHeader}>
                             <div>
                               <h3 className={styles.useCaseTitle}>{useCase.title}</h3>
-                              {useCase.tags && useCase.tags.length > 0 && (
-                                <div className={styles.tagRow}>
-                                  {useCase.tags.map((tag) => (
-                                    <span key={`${useCase.id}-${tag}`} className={styles.tag}>
-                                      {tag}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
+                              {useCase.tags && useCase.tags.length > 0 && (() => {
+                                const maxTags = 4;
+                                const visibleTags = useCase.tags.slice(0, maxTags);
+                                const remaining = useCase.tags.length - visibleTags.length;
+                                return (
+                                  <div className={styles.tagRow}>
+                                    {visibleTags.map((tag) => (
+                                      <span key={`${useCase.id}-${tag}`} className={styles.tag}>
+                                        {tag}
+                                      </span>
+                                    ))}
+                                    {remaining > 0 && (
+                                      <div className={styles.moreWrap} data-more-root>
+                                        <button
+                                          type="button"
+                                          className={styles.tagMuted}
+                                          onClick={() =>
+                                            setOpenMore(
+                                              openMore?.id === useCase.id && openMore?.type === 'tags'
+                                                ? null
+                                                : { id: useCase.id, type: 'tags' }
+                                            )
+                                          }
+                                        >
+                                          +{remaining} more
+                                        </button>
+                                        {openMore?.id === useCase.id && openMore?.type === 'tags' && (
+                                            <div className={styles.morePopup} data-more-root>
+                                            {useCase.tags.slice(maxTags).map((tag) => (
+                                              <span key={`${useCase.id}-more-${tag}`} className={styles.moreItem}>
+                                                {tag}
+                                              </span>
+                                            ))}
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </div>
                             <div className={styles.useCaseMeta}>
                               {useCase.orderSize && (
@@ -231,7 +278,45 @@ export const ServicePublicView = ({
                               {useCase.market && (
                                 <div>
                                   <span className={styles.metaLabel}>Market</span>
-                                  <span className={styles.metaValue}>{useCase.market}</span>
+                                  {(() => {
+                                    const markets = useCase.market.split(',').map((item) => item.trim()).filter(Boolean);
+                                    const maxMarkets = 1;
+                                    const visibleMarkets = markets.slice(0, maxMarkets);
+                                    const remainingMarkets = markets.length - visibleMarkets.length;
+                                    return (
+                                      <span className={styles.metaValue}>
+                                        {visibleMarkets.join(', ')}
+                                        {remainingMarkets > 0 && (
+                                          <span className={styles.marketMore}>
+                                            <div className={styles.moreWrap} data-more-root>
+                                              <button
+                                                type="button"
+                                                className={styles.tagMuted}
+                                                onClick={() =>
+                                                  setOpenMore(
+                                                    openMore?.id === useCase.id && openMore?.type === 'market'
+                                                      ? null
+                                                      : { id: useCase.id, type: 'market' }
+                                                  )
+                                                }
+                                              >
+                                                +{remainingMarkets} more
+                                              </button>
+                                              {openMore?.id === useCase.id && openMore?.type === 'market' && (
+                                                <div className={styles.morePopup} data-more-root>
+                                                  {markets.slice(maxMarkets).map((market) => (
+                                                    <span key={`${useCase.id}-market-${market}`} className={styles.moreItem}>
+                                                      {market}
+                                                    </span>
+                                                  ))}
+                                                </div>
+                                              )}
+                                            </div>
+                                          </span>
+                                        )}
+                                      </span>
+                                    );
+                                  })()}
                                 </div>
                               )}
                             </div>
@@ -263,8 +348,25 @@ export const ServicePublicView = ({
                       }}
                     >
                       <div className={styles.galleryItem}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.imageUrl} alt={item.title ?? 'Service media'} className={styles.galleryImage} />
+                        {(() => {
+                          const ext = item.imageUrl.split('.').pop()?.toLowerCase() || '';
+                          const isVideo = ['mp4', 'mov', 'webm', 'avi', 'mkv'].includes(ext);
+                          if (isVideo) {
+                            return (
+                              <video className={styles.galleryImage} muted playsInline>
+                                <source src={item.imageUrl} />
+                              </video>
+                            );
+                          }
+                          return (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title ?? 'Service media'}
+                              className={styles.galleryImage}
+                            />
+                          );
+                        })()}
                         {item.title && <p className={styles.galleryCaption}>{item.title}</p>}
                       </div>
                     </button>
@@ -334,9 +436,17 @@ export const ServicePublicView = ({
                   {provider.note && <p className={styles.providerNote}>{provider.note}</p>}
                 </div>
               </div>
-              <button type="button" className={styles.providerCta} onClick={provider.onCtaClick}>
-                {provider.ctaLabel ?? 'Contact PPD'}
-              </button>
+              {showProviderCta && (
+                <button
+                  type="button"
+                  className={styles.providerCta}
+                  onClick={provider.onCtaClick}
+                  disabled={providerCtaDisabled}
+                  aria-disabled={providerCtaDisabled}
+                >
+                  {provider.ctaLabel ?? 'Contact PPD'}
+                </button>
+              )}
             </div>
 
             {relatedServices.length > 0 && (

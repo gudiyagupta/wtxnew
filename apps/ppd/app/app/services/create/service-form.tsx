@@ -79,6 +79,7 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
   const [detailDescription, setDetailDescription] = useState(initialData?.detailDescription ?? '');
   const [useCases, setUseCases] = useState<UseCaseItem[]>(initialData?.useCases ?? []);
   const [useCaseDraft, setUseCaseDraft] = useState<UseCaseItem>(emptyDraft());
+  const [useCaseError, setUseCaseError] = useState('');
 
   const [serviceMedia, setServiceMedia] = useState<DocumentItem[]>(initialData?.serviceMedia ?? []);
   const [complianceDocs, setComplianceDocs] = useState<DocumentItem[]>(initialData?.complianceDocs ?? []);
@@ -114,10 +115,12 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
   }, []);
 
   const handleUseCaseChange = (field: keyof UseCaseItem, value: string | string[]) => {
+    if (useCaseError) setUseCaseError('');
     setUseCaseDraft((prev) => ({ ...prev, [field]: value }));
   };
 
   const toggleUseCaseArray = (field: 'productTypes' | 'markets', value: string) => {
+    if (useCaseError) setUseCaseError('');
     setUseCaseDraft((prev) => {
       const current = prev[field];
       const next = current.includes(value)
@@ -129,7 +132,8 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
 
   const handleAddUseCase = () => {
     const draft = useCaseDraft;
-    if (!draft.title && !draft.description && draft.productTypes.length === 0 && draft.markets.length === 0) {
+    if (!draft.title.trim() || !draft.description.trim() || draft.productTypes.length === 0) {
+      setUseCaseError('Use case title, product types, and description are required.');
       return;
     }
     setUseCases((prev) => [
@@ -140,6 +144,7 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
       },
     ]);
     setUseCaseDraft(emptyDraft());
+    setUseCaseError('');
   };
 
   const handleRemoveUseCase = (id: string) => {
@@ -460,7 +465,7 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
                     title={useCases.length <= 1 ? 'At least one use case is required' : 'Remove use case'}
                     disabled={useCases.length <= 1}
                   >
-                    Ã—
+                    ×
                   </button>
                 </div>
               );
@@ -564,6 +569,7 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
                 {useCaseDraft.description.length}/{USE_CASE_DESCRIPTION_MAX}
               </p>
             </div>
+            {useCaseError && <p className={styles.errorText}>{useCaseError}</p>}
           </div>
 
           <button type="button" className={styles.secondaryButton} onClick={handleAddUseCase}>

@@ -1921,6 +1921,23 @@ export const GET_PPD_SERVICE_BY_ID = gql`
   }
 `;
 
+export const GET_MORE_PPD_SERVICES = gql`
+  query GetMorePpdServices($ppdId: String!, $excludeServiceId: String, $limit: Int) {
+    getMorePpdServices(ppdId: $ppdId, excludeServiceId: $excludeServiceId, limit: $limit) {
+      success
+      message
+      items {
+        id
+        title
+        shortDescription
+        slug
+        thumbnailUrl
+        publicUrl
+      }
+    }
+  }
+`;
+
 export const GET_PPD_SERVICE_ORDER_SIZE_RANGES = gql`
   query GetPpdServiceOrderSizeRanges {
     getPpdServiceOrderSizeRanges {

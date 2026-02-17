@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import ServiceForm, { ServiceFormData } from '../../create/service-form';
 import { GET_PPD_SERVICE_BY_ID } from 'apps/ppd/graphql/queries';
+import { useServiceDropdowns } from 'apps/ppd/hooks/useServiceDropdowns';
 
 interface UseCase {
   id: string;
@@ -96,9 +97,40 @@ const mapServiceToFormData = (service: ApiService): ServiceFormData => {
   };
 };
 
+const normalizeUseCaseIds = (
+  useCase: UseCase,
+  orderSizes: Array<{ id: string; name: string }>,
+  productTypes: Array<{ id: string; name: string }>,
+  marketGeographies: Array<{ id: string; name: string }>
+) => {
+  const orderSizeId = orderSizes.find((item) => item.id === useCase.orderSizeRange)?.id
+    ?? orderSizes.find((item) => item.name === useCase.orderSizeRange)?.id
+    ?? useCase.orderSizeRange;
+
+  const normalizeList = (
+    values: string[],
+    options: Array<{ id: string; name: string }>
+  ) => {
+    return values.map((value) => {
+      const byId = options.find((item) => item.id === value)?.id;
+      if (byId) return byId;
+      const byName = options.find((item) => item.name === value)?.id;
+      return byName ?? value;
+    });
+  };
+
+  return {
+    ...useCase,
+    orderSizeRange: orderSizeId,
+    productTypes: normalizeList(useCase.productTypes, productTypes),
+    marketGeography: normalizeList(useCase.marketGeography, marketGeographies),
+  };
+};
+
 const EditServicePage = () => {
   const params = useParams();
   const serviceId = Array.isArray(params?.id) ? params.id[0] : params?.id;
+  const { orderSizes, productTypes, marketGeographies, loading: dropdownsLoading } = useServiceDropdowns();
 
   const { data, loading, error } = useQuery(GET_PPD_SERVICE_BY_ID, {
     variables: {
@@ -110,16 +142,23 @@ const EditServicePage = () => {
 
   const initialData = useMemo(() => {
     if (data?.getPpdServiceById?.success && data.getPpdServiceById.item) {
-      return mapServiceToFormData(data.getPpdServiceById.item);
+      const service = data.getPpdServiceById.item as ApiService;
+      const normalizedService: ApiService = {
+        ...service,
+        useCases: service.useCases.map((useCase) =>
+          normalizeUseCaseIds(useCase, orderSizes, productTypes, marketGeographies)
+        ),
+      };
+      return mapServiceToFormData(normalizedService);
     }
     return null;
-  }, [data]);
+  }, [data, orderSizes, productTypes, marketGeographies]);
 
   if (!serviceId) {
     return <div className="error-message">Service ID not found</div>;
   }
 
-  if (loading) {
+  if (loading || dropdownsLoading) {
     return (
       <div className="error-message">
         <div style={{ padding: '20px', textAlign: 'center' }}>
