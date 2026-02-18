@@ -221,7 +221,7 @@ query GetRfqViewDetail($input: GetRfqDetail!) {
           serviceMedia
           complianceDocuments
           useCases
-    
+     
         }
       }
       productImage

@@ -256,9 +256,9 @@
 
 .useCaseMeta {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 20px;
-  text-align: right;
+  text-align: left;
   flex-wrap: wrap;
 }
 
