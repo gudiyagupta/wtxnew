@@ -261,15 +261,7 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
     window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}&sourcing=${typename}&type=${type}`;
   }, []);
   const handlerfqclick = useCallback((rfqId: string, typename: any, type: 'open' | 'invited') => {
-    if (typename === 'TransxRFQ') {
-      window.location.href = `/app/new-rfq/create-gox-rfq?rfqId=${rfqId}&mode=detail&type=${type}`;
-    }
-    else if (typename === 'SellerRFQ') {
-      window.location.href = `/app/new-rfq/create-rfq?rfqId=${rfqId}&mode=detail&sourcing=sellers&type=${type}`;
-    }
-    else if (typename === 'PpdrRFQ') {
-      window.location.href = `/app/new-rfq/create-rfq?rfqId=${rfqId}&mode=detail&sourcing=ppd&type=${type}`;
-    }
+    window.location.href = `/app/new-rfq/detail?rfqId=${rfqId}&typename=${encodeURIComponent(typename || '')}&type=${type}`;
   }, []);
 
   const handleBrowse = useCallback(() => {

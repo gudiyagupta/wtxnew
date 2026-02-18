@@ -42,9 +42,16 @@ const rfqValidationSchema = yup.object({
       unitType: yup.string().required('Unit type is required').notOneOf(['Select'], 'Please select a unit type'),
       quantity: yup.number().required('Quantity is required').positive('Must be positive'),
       provider: yup.string().required('Provider is required').notOneOf(['Select'], 'Please select a provider'),
-      mandatory: yup.string().required('Mandatory field is required').notOneOf(['Select'], 'Please select an option'),
     })
-  ).min(1, 'At least one material is required'),
+  ).min(1, 'At least one material is required')
+    .test('unique-names', 'Material names must be unique', (materials) => {
+      if (!materials || materials.length === 0) return true;
+      const names = materials
+        .filter((m: { materialName?: string }) => m?.materialName?.trim())
+        .map((m: { materialName: string }) => m.materialName.trim().toLowerCase());
+      const uniqueNames = new Set(names);
+      return names.length === uniqueNames.size;
+    }),
   pickupDeliveryAddress: yup.string().required('Pickup/Delivery Address is required'),
   packageDimensions: yup.array().of(
     yup.object({
@@ -72,7 +79,6 @@ interface Material {
   unitType: string;
   quantity: string;
   provider: string;
-  mandatory: string;
 }
 
 interface PackageDimension {
@@ -193,14 +199,12 @@ const RfqSubmit = () => {
               unitType: material.unit || 'Select',
               quantity: material.quantity?.toString() || '',
               provider: material.provider || 'Select',
-              mandatory: material.mandatory === true || material.mandatory === 'true' ? 'true' : 'false',
             }))
           : [{ 
               materialName: '', 
               unitType: 'Select', 
               quantity: '', 
-              provider: 'Select',
-              mandatory: 'Select'
+              provider: 'Select'
             }],
         pickupDeliveryAddress: rfqData?.pickUpAddress ? 'rfq-pickup-addr' : '',
         packageDimensions: rfqData.packageDimensions?.length > 0
@@ -249,8 +253,7 @@ const RfqSubmit = () => {
       materialName: '', 
       unitType: 'Select', 
       quantity: '', 
-      provider: 'Select',
-      mandatory: 'Select'
+      provider: 'Select'
     }],
     pickupDeliveryAddress: '',
     packageDimensions: [{ 
@@ -311,7 +314,6 @@ const RfqSubmit = () => {
             unit: material.unitType !== 'Select' ? material.unitType : null,
             quantity: material.quantity ? parseFloat(material.quantity) : null,
             provider: material.provider !== 'Select' ? material.provider : null,
-            mandatory: material.mandatory !== 'Select' ? material.mandatory === 'true' : null,
             productId: null,
             HSNCode: null,
             image: null,
@@ -391,7 +393,6 @@ const RfqSubmit = () => {
               unit: material.unitType !== 'Select' ? material.unitType : null,
               quantity: material.quantity ? parseFloat(material.quantity) : null,
               provider: material.provider !== 'Select' ? material.provider : null,
-              mandatory: material.mandatory !== 'Select' ? material.mandatory === 'true' : null,
             })),
           packageDimensions: values.packageDimensions
             .filter((pkg) => pkg.length && pkg.width && pkg.height)
