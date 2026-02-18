@@ -869,7 +869,6 @@ useEffect(() => {
 
   const hasRates = fedExServices.length > 0 || upsServices.length > 0 || dhlServices.length > 0;
   const isLoading = loadingRates || loadingGetRates || checkingAvailability;
-  console.log(pickupDate,fromTime,toTime,selectedPickupAddressId,selectedDeliveryAddressId,"selectedDeliveryAddressId")
   const isGetQuotesDisabled =
     isLoading ||
     !pickupDate 

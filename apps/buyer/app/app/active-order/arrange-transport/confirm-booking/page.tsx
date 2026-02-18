@@ -184,7 +184,6 @@ export default function ConfirmBookingPage() {
       address.state,
       getPostalCode(address),
     ].filter(Boolean);
-    console.log(parts,"parts")
     return parts.join(' ') || 'N/A';
   }, [getPostalCode]);
 
