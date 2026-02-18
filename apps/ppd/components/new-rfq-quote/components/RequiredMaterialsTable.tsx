@@ -8,7 +8,6 @@ interface Material {
   unitType: string;
   quantity: string;
   provider: string;
-  mandatory: string;
 }
 
 interface RequiredMaterialsTableProps {
@@ -41,7 +40,6 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                     <th>Unit Type <span className={styles.required}>*</span></th>
                     <th>Quantity <span className={styles.required}>*</span></th>
                     <th>Provider <span className={styles.required}>*</span></th>
-                    <th>Mandatory <span className={styles.required}>*</span></th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -107,21 +105,6 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                         />
                       </td>
                       <td>
-                        <Field
-                          as="select"
-                          name={`requiredMaterials.${index}.mandatory`}
-                        >
-                          <option value="Select">Select</option>
-                          <option value="true">Yes</option>
-                          <option value="false">No</option>
-                        </Field>
-                        <ErrorMessage 
-                          name={`requiredMaterials.${index}.mandatory`} 
-                          component="div" 
-                          className={styles.errorMessage}
-                        />
-                      </td>
-                      <td>
                         <button
                           type="button"
                           className={styles.deleteButton}
@@ -159,8 +142,7 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                 materialName: '', 
                 unitType: 'Select', 
                 quantity: '', 
-                provider: 'Select',
-                mandatory: 'Select'
+                provider: 'Select'
               })}
             >
               + Add More
