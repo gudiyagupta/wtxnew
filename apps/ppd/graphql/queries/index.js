@@ -207,6 +207,23 @@ query GetRfqViewDetail($input: GetRfqDetail!) {
       pickUpAddress
       deliveryAddress
       productId
+      connectedPpdServices {
+        id
+        serviceId
+        attachedAt
+        snapshot {
+          serviceId
+          title
+          slug
+          shortDescription
+          detailedDescription
+          snapshotCreatedAt
+          serviceMedia
+          complianceDocuments
+          useCases
+    
+        }
+      }
       productImage
       productName
       reason

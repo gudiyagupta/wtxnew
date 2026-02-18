@@ -14,7 +14,6 @@ import {
   isServiceActive,
   mapServiceToPublicViewBase,
 } from 'apps/ppd/components/service-public-view-mapper';
-import { buildServicePublicUrl } from 'apps/ppd/utils/serviceSlug';
 
 const ServiceDetailPage = () => {
   const params = useParams();
@@ -48,13 +47,8 @@ const ServiceDetailPage = () => {
   });
 
   const shareUrl = useMemo(() => {
-    if (!serviceId) return '';
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    return buildServicePublicUrl(
-      { id: serviceId, title: service?.title, slug: service?.slug },
-      origin
-    );
-  }, [serviceId, service?.slug, service?.title]);
+    return service?.slug || '';
+  }, [service?.slug]);
 
   const handleDeleteService = async () => {
     if (!serviceId) return;

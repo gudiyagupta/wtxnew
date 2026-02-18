@@ -247,6 +247,30 @@ const RfqDetailsView: React.FC = () => {
   const quotationDate = formatDate(rfqData.quoteUpdated || rfqData.createdAt);
   const estimatedTime = rfqData.estimatedDeliveryTime?.[0] || rfqData.estimateTime || 'N/A';
   const expiryDate = rfqData.expiryDate ? formatRelativeTime(rfqData.expiryDate) : 'N/A';
+  const connectedServices = Array.isArray(rfqData?.connectedPpdServices)
+    ? rfqData.connectedPpdServices
+    : [];
+  const connectedServiceCards = connectedServices
+    .map((item: any) => {
+      const snapshot = item?.snapshot || {};
+      const media = Array.isArray(snapshot.serviceMedia) ? snapshot.serviceMedia : [];
+      const firstMedia = media[0];
+      const imageUrl =
+        (typeof firstMedia === 'string' ? firstMedia : firstMedia?.url) || undefined;
+      const ratingValue =
+        snapshot.ppd_service_rating !== undefined && snapshot.ppd_service_rating !== null
+          ? Number(snapshot.ppd_service_rating)
+          : 4.5;
+
+      return {
+        id: item?.id || item?.serviceId,
+        title: snapshot.title || 'Service',
+        subtitle: snapshot.shortDescription || '',
+        imageUrl,
+        ratingLabel: Number.isFinite(ratingValue) ? ratingValue.toFixed(1) : '4.5',
+      };
+    })
+    .filter((item: any) => item.id);
 
   return (
     <div className={styles.pageWrapper} style={{ paddingTop: 12 }}>
@@ -371,7 +395,75 @@ const RfqDetailsView: React.FC = () => {
             }
             integrityTrackerText={rfqData.integrityTracker ? 'Yes' : 'No'}
             expiringInText={expiryDate}
-          />
+          >
+            {connectedServiceCards.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {connectedServiceCards.map((service: any) => (
+                  <div
+                    key={service.id}
+                    style={{
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '12px',
+                      padding: '12px 16px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      background: '#ffffff',
+                    }}
+                  >
+                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                      <div
+                        style={{
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '8px',
+                          background: '#f3f4f6',
+                          overflow: 'hidden',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {service.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={service.imageUrl}
+                            alt={service.title}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
+                        ) : null}
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 700, color: '#404040', lineHeight: 1.4 }}>
+                          {service.title}
+                        </div>
+                        {service.subtitle && (
+                          <div style={{ color: '#6b7280', fontSize: '14px', lineHeight: 1.4 }}>
+                            {service.subtitle}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        border: '1px solid #e5e7eb',
+                        padding: '6px 10px',
+                        borderRadius: '8px',
+                        fontWeight: 600,
+                        color: '#111827',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      <span>{service.ratingLabel}</span>
+                      <span style={{ color: '#000', fontSize: '16px', lineHeight: 1 }}>★</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </QuoteDetailsCard>
         </div>
 
         {/* Required Materials */}

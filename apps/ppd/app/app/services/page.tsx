@@ -11,7 +11,6 @@ import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css'
 import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
 import { GET_PPD_SERVICES } from 'apps/ppd/graphql/queries';
 import { DELETE_PPD_SERVICE, TOGGLE_PPD_SERVICE_STATUS } from 'apps/ppd/graphql/mutation/services';
-import { buildServicePublicPath, buildServicePublicUrl } from 'apps/ppd/utils/serviceSlug';
 
 type ServiceItem = {
   id: string;
@@ -44,11 +43,7 @@ const ServicesPage = () => {
 
   const shareUrl = useMemo(() => {
     if (!activeService) return '';
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    return buildServicePublicUrl(
-      { id: activeService.id, title: activeService.title, slug: activeService.slug },
-      origin
-    );
+    return activeService.slug || '';
   }, [activeService]);
 
   const services = useMemo<ServiceItem[]>(() => {
@@ -226,9 +221,7 @@ const ServicesPage = () => {
                     label: 'View Public Page',
                     icon: <i className="bi bi-eye" />,
                     onClick: () => {
-                      router.push(
-                       buildServicePublicPath({ id: service.id, title: service.title, slug: service.slug }) + '?view=owner'
-                      );
+                      router.push(`${service.slug}?view=owner`);
                     },
                   },
                   {

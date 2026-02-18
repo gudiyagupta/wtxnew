@@ -21,7 +21,7 @@ export interface ServiceCardProps {
 const getStatusClass = (status?: string) => {
   if (!status) return styles.statusNeutral;
   const normalized = status.toLowerCase();
-  return normalized.includes('active') ? styles.statusBadge : styles.statusNeutral;
+  return normalized === 'active' ? styles.statusBadge : styles.statusNeutral;
 };
 
 export const ServiceCard: React.FC<ServiceCardProps> = ({
