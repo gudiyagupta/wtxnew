@@ -872,11 +872,7 @@ useEffect(() => {
   console.log(pickupDate,fromTime,toTime,selectedPickupAddressId,selectedDeliveryAddressId,"selectedDeliveryAddressId")
   const isGetQuotesDisabled =
     isLoading ||
-    !pickupDate ||
-    !fromTime ||
-    !toTime ||
-    !selectedPickupAddressId ||
-    !selectedDeliveryAddressId;
+    !pickupDate 
 
   return (
     <div className={styles.container}>

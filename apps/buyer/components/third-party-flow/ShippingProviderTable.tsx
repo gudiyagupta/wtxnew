@@ -68,7 +68,7 @@ const ShippingProviderTable: React.FC<ShippingProviderTableProps> = ({
                   <div className={styles.costActionsWrapper}>
                     <span className={styles.costValue}>{service.cost}</span>
                     <div className={styles.actionsWrapper}>
-                      {onViewRateList && (
+                      {/* {onViewRateList && (
                         <a
                           href="#"
                           onClick={(e) => {
@@ -79,7 +79,7 @@ const ShippingProviderTable: React.FC<ShippingProviderTableProps> = ({
                         >
                           View Rate List
                         </a>
-                      )}
+                      )} */}
                       <button
                         type="button"
                         onClick={() => onSelect(providerName, service)}
