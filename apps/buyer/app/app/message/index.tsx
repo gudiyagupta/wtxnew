@@ -20,6 +20,9 @@ import ChatSidebarSearch from 'apps/buyer/components/message/chat-sidebar-search
 import ChatBox from 'apps/buyer/components/message/chat-box';
 import ChatComponent from 'apps/buyer/components/message/chat-message';
 import ChatNotFound from 'apps/buyer/components/message/chat-not-found';
+import OrderStatusBanner from 'apps/buyer/components/message/order-status-banner';
+import GroupDetailsModal from 'apps/buyer/components/message/group-details-modal';
+import GroupsSidebar from 'apps/buyer/components/message/groups-sidebar';
 // Import new chat modals
 import { RFQOrdersSelectionModal, UserTypeSelectionModal } from 'apps/buyer/components/message/new-chat-modals';
 import Cookies from 'js-cookie';
@@ -42,6 +45,115 @@ const Message = () => {
   const [searchMessageList, setSearchMessageList] = useState<any>([]);
   const [hoveredUser, setHoveredUser] = useState<any>(null);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<'direct' | 'groups'>('groups'); // Start with groups tab to show dummy data
+  const [isGroupDetailsOpen, setIsGroupDetailsOpen] = useState(false);
+  
+  // Dummy group chat data for UI demonstration
+  // This will be replaced with real data from backend in production
+  const dummyGroupChats = [
+    {
+      id: 'group-1',
+      mainPOId: 'PO-2847',
+      projectTitle: 'Organic Alphonso Mango Export',
+      executionDirection: 'Inbound',
+      primaryCounterparty: 'Jordan Farms',
+      goxPartner: 'GreenLane Logistics',
+      groupName: 'Inbound · Jordan Farms – GreenLane Logistics',
+      orderStatus: 'Pickup Scheduled',
+      onlineParticipantCount: 3,
+      isGroupChat: true,
+      buyerId: 'buyer-1',
+      sellerId: 'seller-1',
+      transxId: 'gox-1',
+      buyerBusinessName: 'Jordan Farms',
+      buyerIndividualName: 'Mical Jordan',
+      sellerBusinessName: 'GreenLane Logistics',
+      sellerIndividualName: 'Sarah Connor',
+      goxBusinessName: 'GreenLane Logistics',
+      goxIndividualName: 'T-800',
+      receiverUser: {
+        fullName: 'GreenLane Logistics',
+        image: null,
+      },
+      lastMessage: {
+        createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+        content: { text: 'Production deployment scheduled for tomorrow at 9 AM.' },
+        sender: 'seller',
+      },
+      unreadCount: { buyer: 3, seller: 0, ppd: 0, transx: 0 },
+      muted: { buyer: false, seller: false, ppd: false, transx: false },
+      participants: [
+        { businessName: 'Jordan Farms', avatar: null },
+        { businessName: 'GreenLane Logistics', avatar: null },
+      ],
+    },
+    {
+      id: 'group-2',
+      mainPOId: 'PO-2847',
+      projectTitle: 'Organic Alphonso Mango Export',
+      executionDirection: 'Inbound',
+      primaryCounterparty: 'Jordan Farms',
+      goxPartner: 'SwiftTrans',
+      groupName: 'Inbound · Jordan Farms – SwiftTrans',
+      orderStatus: 'Order Placed',
+      onlineParticipantCount: 2,
+      isGroupChat: true,
+      buyerId: 'buyer-1',
+      transxId: 'gox-2',
+      buyerBusinessName: 'Jordan Farms',
+      buyerIndividualName: 'Mical Jordan',
+      goxBusinessName: 'SwiftTrans',
+      goxIndividualName: 'T-800',
+      receiverUser: {
+        fullName: 'SwiftTrans',
+        image: null,
+      },
+      lastMessage: {
+        createdAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
+        content: { text: 'Vehicle assigned for pickup.' },
+        sender: 'transx',
+      },
+      unreadCount: { buyer: 1, seller: 0, ppd: 0, transx: 0 },
+      muted: { buyer: false, seller: false, ppd: false, transx: false },
+      participants: [
+        { businessName: 'Jordan Farms', avatar: null },
+        { businessName: 'SwiftTrans', avatar: null },
+      ],
+    },
+    {
+      id: 'group-3',
+      mainPOId: 'PO-2901',
+      projectTitle: 'Premium Cashew Nuts Shipment',
+      executionDirection: 'Outbound',
+      primaryCounterparty: 'Northshore Packaging',
+      goxPartner: 'SwiftTrans',
+      groupName: 'Outbound · Northshore Packaging – SwiftTrans',
+      orderStatus: 'In Transit',
+      onlineParticipantCount: 1,
+      isGroupChat: true,
+      buyerId: 'buyer-2',
+      transxId: 'gox-2',
+      buyerBusinessName: 'Northshore Packaging',
+      buyerIndividualName: 'John Doe',
+      goxBusinessName: 'SwiftTrans',
+      goxIndividualName: 'T-800',
+      receiverUser: {
+        fullName: 'SwiftTrans',
+        image: null,
+      },
+      lastMessage: {
+        createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+        content: { text: 'Driver is 10 mins away.' },
+        sender: 'transx',
+      },
+      unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+      muted: { buyer: true, seller: false, ppd: false, transx: false },
+      participants: [
+        { businessName: 'Northshore Packaging', avatar: null },
+        { businessName: 'SwiftTrans', avatar: null },
+      ],
+    },
+  ];
   const [openRFD, setOpenRFD] = useState<boolean>(false);
   const [openMessageOrder, setOpenMessageOrder] = useState<boolean>(false);
   const [value, setValue] = useState<string>('');
@@ -50,6 +162,117 @@ const Message = () => {
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const typingTimerRef = useRef<any>(null);
   const mainChatList = searchChat?.length > 0 ? searchChatList : chatList;
+  
+  // Separate direct chats and group chats
+  const directChats = mainChatList.filter((chat: any) => {
+    // Group chats have GoX partner (transxId) AND (sellerId OR ppdId)
+    const isGroup = chat.transxId && (chat.sellerId || chat.ppdId);
+    return !isGroup;
+  });
+  
+  // Combine real group chats with dummy data for UI demonstration
+  const realGroupChats = mainChatList.filter((chat: any) => {
+    const isGroup = chat.transxId && (chat.sellerId || chat.ppdId);
+    return isGroup;
+  });
+  
+  // Use dummy data if no real group chats exist, otherwise combine them
+  const groupChats = realGroupChats.length > 0 ? realGroupChats : dummyGroupChats;
+  
+  // Organize group chats by Main PO
+  const organizeGroupsByPO = (groups: any[]) => {
+    const poMap = new Map<string, any>();
+    
+    groups.forEach((group) => {
+      const poId = group.mainPOId || 'PO-2847';
+      const projectTitle = group.projectTitle || 'Organic Alphonso Mango Export';
+      
+      if (!poMap.has(poId)) {
+        poMap.set(poId, {
+          poId,
+          projectTitle,
+          groups: [],
+        });
+      }
+      
+      const po = poMap.get(poId);
+      po.groups.push({
+        ...group,
+        groupName: group.groupName || `${group.executionDirection || 'Inbound'} · ${group.primaryCounterparty || 'Jordan Farms'} – ${group.goxPartner || 'GreenLane Logistics'}`,
+        orderStatus: group.orderStatus || 'Pickup Scheduled',
+        participants: group.participants || [
+          { businessName: 'Jordan Farms', avatar: null },
+          { businessName: 'GreenLane Logistics', avatar: null },
+        ],
+      });
+    });
+    
+    return Array.from(poMap.values());
+  };
+  
+  const groupsByPO = organizeGroupsByPO(groupChats);
+  
+  // Check if selected chat is a group chat
+  const isGroupChat = selectedUser && selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId);
+  
+  // Get group participants for Group Details modal
+  const getGroupParticipants = () => {
+    if (!isGroupChat || !selectedUser) return [];
+    
+    const participants: any[] = [];
+    
+    // Add Buyer
+    if (selectedUser.buyerId) {
+      participants.push({
+        businessName: selectedUser.buyerBusinessName || 'Jordan Farms',
+        individualName: selectedUser.buyerIndividualName || 'Mical Jordan',
+        avatar: selectedUser.buyerAvatar,
+        role: 'Buyer' as const,
+      });
+    }
+    
+    // Add Seller
+    if (selectedUser.sellerId) {
+      participants.push({
+        businessName: selectedUser.sellerBusinessName || selectedUser.receiverUser?.fullName || 'GreenLane Logistics',
+        individualName: selectedUser.sellerIndividualName || 'Sarah Connor',
+        avatar: selectedUser.sellerAvatar || selectedUser.receiverUser?.image,
+        role: 'Seller' as const,
+      });
+    }
+    
+    // Add PPD
+    if (selectedUser.ppdId) {
+      participants.push({
+        businessName: selectedUser.ppdBusinessName || 'PPD Business',
+        individualName: selectedUser.ppdIndividualName,
+        avatar: selectedUser.ppdAvatar,
+        role: 'PPD' as const,
+      });
+    }
+    
+    // Add GoX
+    if (selectedUser.transxId) {
+      participants.push({
+        businessName: selectedUser.goxBusinessName || 'SwiftTrans',
+        individualName: selectedUser.goxIndividualName || 'T-800',
+        avatar: selectedUser.goxAvatar,
+        role: 'GoX' as const,
+      });
+    }
+    
+    return participants;
+  };
+  
+  // Get associated order info
+  const getAssociatedOrder = () => {
+    if (!isGroupChat || !selectedUser) return undefined;
+    
+    return {
+      poId: selectedUser.mainPOId || 'PO-2847',
+      projectTitle: selectedUser.projectTitle || 'Organic Alphonso Mango Export',
+    };
+  };
   const prefetchedSeller = useMemo(() => {
     try {
       const sellerId = searchParams?.get?.('sellerId');
@@ -352,6 +575,45 @@ const Message = () => {
     setActiveChatIndex(index);
     setIsChatOpen(true);
     setmesssageLoading(true);
+    
+    // Add dummy messages for group chats if it's a dummy group chat
+    if (user.isGroupChat && dummyGroupChats.some((dummy) => dummy.id === user.id)) {
+      const dummyMessages = [
+        {
+          id: 'msg-1',
+          sender: 'seller',
+          senderName: 'GreenLane Logistics',
+          senderAvatar: null,
+          content: { text: 'Production deployment scheduled for tomorrow at 9 AM.' },
+          updatedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+          createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+          status: { status: 'read', timestamp: new Date().toISOString() },
+        },
+        {
+          id: 'msg-2',
+          sender: 'buyer',
+          content: { text: 'Yes! They look amazing. The new color scheme works perfectly.' },
+          updatedAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
+          createdAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
+          status: { status: 'read', timestamp: new Date().toISOString() },
+        },
+        {
+          id: 'msg-3',
+          sender: 'transx',
+          senderName: 'SwiftTrans',
+          senderAvatar: null,
+          content: { text: 'Sounds good! I\'ll be available to monitor the deployment.' },
+          updatedAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+          createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+          status: { status: 'read', timestamp: new Date().toISOString() },
+        },
+      ];
+      
+      setTimeout(() => {
+        setMessageList(dummyMessages);
+        setmesssageLoading(false);
+      }, 500);
+    }
   };
 
   // Listen Socket on Chat List event Data
@@ -1267,16 +1529,29 @@ const Message = () => {
                             setSearchChatList={setSearchChatList}
                             setSearchChat={setSearchChat}
                             onNewChat={handleNewChat}
+                            activeTab={activeTab}
+                            onTabChange={setActiveTab}
                           />
                           {/* Chat side bar */}
-                          <ChatSidebar
-                            mainChatList={mainChatList}
-                            selectedUser={selectedUser}
-                            hoveredUser={hoveredUser}
-                            setHoveredUser={setHoveredUser}
-                            handleUserClick={handleUserClick}
-                            formatDate={formatDate}
-                          />
+                          {activeTab === 'direct' ? (
+                            <ChatSidebar
+                              mainChatList={directChats}
+                              selectedUser={selectedUser}
+                              hoveredUser={hoveredUser}
+                              setHoveredUser={setHoveredUser}
+                              handleUserClick={handleUserClick}
+                              formatDate={formatDate}
+                            />
+                          ) : (
+                            <GroupsSidebar
+                              groupsByPO={groupsByPO}
+                              selectedUser={selectedUser}
+                              hoveredUser={hoveredUser}
+                              setHoveredUser={setHoveredUser}
+                              handleUserClick={handleUserClick}
+                              formatDate={formatDate}
+                            />
+                          )}
                         </div>
                       )}
 
@@ -1297,7 +1572,15 @@ const Message = () => {
                             clearChatHandler={clearChatHandler}
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
                             setIsChatOpen={handleBackToList}
+                            onGroupDetailsOpen={() => setIsGroupDetailsOpen(true)}
                           />
+                          {/* Sticky Order Status Banner for Group Chats */}
+                          {isGroupChat && (
+                            <OrderStatusBanner
+                              orderStatus={selectedUser?.orderStatus || 'Pickup Scheduled'}
+                              isGroupChat={isGroupChat}
+                            />
+                          )}
                           {/* Main Chat Component */}
                           <ChatComponent
                             media={media}
@@ -1319,6 +1602,8 @@ const Message = () => {
                             onReply={handleReply}
                             replyToMessage={replyToMessage}
                             taggedProduct={taggedProduct}
+                            isGroupChat={isGroupChat}
+                            selectedUser={selectedUser}
                           />
 
                           <div>
@@ -1338,6 +1623,12 @@ const Message = () => {
                               replyToMessage={replyToMessage}
                               onClearReply={handleClearReply}
                               onTyping={emitTyping}
+                              isGroupChat={isGroupChat}
+                              orderStatus={selectedUser?.orderStatus}
+                              groupParticipants={getGroupParticipants().map((p) => ({
+                                businessName: p.businessName,
+                                role: p.role,
+                              }))}
                             />
                           </div>
                         </div>
@@ -1385,6 +1676,14 @@ const Message = () => {
         onSelect={handleUserTypeSelect}
         onBack={handleBackToRFQOrders}
         preSelectedUserType={preSelectedUserType}
+      />
+
+      {/* Group Details Modal */}
+      <GroupDetailsModal
+        isOpen={isGroupDetailsOpen}
+        onClose={() => setIsGroupDetailsOpen(false)}
+        participants={getGroupParticipants()}
+        associatedOrder={getAssociatedOrder()}
       />
     </Spinner>
   );

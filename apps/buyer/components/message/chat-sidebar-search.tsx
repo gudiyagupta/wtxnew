@@ -15,6 +15,8 @@ interface ChatSearchProps {
   setSearchChatList: (chats: any[]) => void;
   setSearchChat: (value: string) => void;
   onNewChat?: () => void;
+  activeTab?: 'direct' | 'groups';
+  onTabChange?: (tab: 'direct' | 'groups') => void;
 }
 
 const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
@@ -22,6 +24,8 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
   setSearchChatList,
   setSearchChat,
   onNewChat,
+  activeTab = 'direct',
+  onTabChange,
 }) => {
   const [searchChatLocal, setSearchChatLocal] = useState('');
 
@@ -54,6 +58,44 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
             </span>
           )}
         </div>
+      </div>
+
+      {/* Tabs for Direct and Groups */}
+      <div className="d-flex mb-3" style={{ borderBottom: '2px solid #e0e0e0' }}>
+        <button
+          className={`flex-grow-1 btn-tab ${activeTab === 'direct' ? 'active' : ''}`}
+          onClick={() => onTabChange?.('direct')}
+          style={{
+            border: 'none',
+            background: 'transparent',
+            padding: '10px',
+            fontSize: '14px',
+            fontWeight: activeTab === 'direct' ? 600 : 400,
+            color: activeTab === 'direct' ? '#183B59' : '#6c757d',
+            borderBottom: activeTab === 'direct' ? '2px solid #183B59' : '2px solid transparent',
+            cursor: 'pointer',
+            transition: 'all 0.2s',
+          }}
+        >
+          Direct
+        </button>
+        <button
+          className={`flex-grow-1 btn-tab ${activeTab === 'groups' ? 'active' : ''}`}
+          onClick={() => onTabChange?.('groups')}
+          style={{
+            border: 'none',
+            background: 'transparent',
+            padding: '10px',
+            fontSize: '14px',
+            fontWeight: activeTab === 'groups' ? 600 : 400,
+            color: activeTab === 'groups' ? '#183B59' : '#6c757d',
+            borderBottom: activeTab === 'groups' ? '2px solid #183B59' : '2px solid transparent',
+            cursor: 'pointer',
+            transition: 'all 0.2s',
+          }}
+        >
+          Groups
+        </button>
       </div>
 
       {/* Search Bar with Filter and New Chat Button */}
