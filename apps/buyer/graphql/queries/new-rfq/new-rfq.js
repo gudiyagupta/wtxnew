@@ -207,6 +207,22 @@ export const GET_ALL_OPEN_QUOTE = gql`
           type
           url
         }
+        connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            slug
+            shortDescription
+            detailedDescription
+            snapshotCreatedAt
+            serviceMedia
+            complianceDocuments
+            useCases
+          }
+        }
         openRFQId
         buyerId
         expectedPickupDate
@@ -286,6 +302,23 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
             name
             desc
             type
+          }
+          connectedPpdServices {
+            id
+            serviceId
+            attachedAt
+            snapshot {
+              serviceId
+              title
+              slug
+              shortDescription
+              detailedDescription
+              snapshotCreatedAt
+              serviceMedia
+              complianceDocuments
+              useCases
+              ppd_service_rating
+            }
           }
           averageRating
           sellerVerified
@@ -1364,6 +1397,22 @@ export const GET_ORDER_DETAIL = gql`
           timestamp
           orderStatus
         }
+            connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            slug
+            shortDescription
+            detailedDescription
+            snapshotCreatedAt
+            serviceMedia
+            complianceDocuments
+            useCases
+          }
+        }
         transxRfqIds
         rfqType
         item {
@@ -1996,6 +2045,22 @@ export const GET_PPDRFQ_DETAILS = gql`
       }
       success
       message
+      connectedPpdServices {
+        id
+        serviceId
+        attachedAt
+        snapshot {
+          serviceId
+          title
+          shortDescription
+          detailedDescription
+          slug
+          useCases
+          serviceMedia
+          complianceDocuments
+          snapshotCreatedAt
+        }
+      }
     }
   }
 `;

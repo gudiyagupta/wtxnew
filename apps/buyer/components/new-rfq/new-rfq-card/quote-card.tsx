@@ -7,6 +7,26 @@ import VERIFIED_CHECK from '../../../assets/rightVerified.png';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import Tooltip from '../../tooltip/DynamicTooltip';
 
+export interface ServiceSnapshot {
+  serviceId?: string;
+  title?: string;
+  slug?: string;
+  shortDescription?: string;
+  detailedDescription?: string;
+  snapshotCreatedAt?: string;
+  serviceMedia?: Array<any>;
+  complianceDocuments?: Array<any>;
+  useCases?: Array<any>;
+  ppd_service_rating?: string | number;
+}
+
+export interface ConnectedPpdService {
+  id: string;
+  serviceId: string;
+  attachedAt: string;
+  snapshot?: ServiceSnapshot;
+}
+
 export interface QuoteCardData {
   id: string;
   productName: string;
@@ -41,6 +61,8 @@ export interface QuoteCardData {
   businessInfo?: any;
   integrityTracker?: boolean;
   transportQuotePrice?: number;
+  // PPD Services
+  connectedPpdServices?: ConnectedPpdService[];
 }
 
 interface QuoteCardProps {
@@ -194,6 +216,14 @@ export const QuoteCard = ({
   );
 
   const resolvedProductImage = (() => {
+    // Check for PPD service media first if available
+    if (isPpdrRFQ && quote.connectedPpdServices?.[0]?.snapshot?.serviceMedia?.[0]) {
+      const serviceMedia = quote.connectedPpdServices[0].snapshot.serviceMedia[0];
+      const url = typeof serviceMedia === 'string' ? serviceMedia : serviceMedia?.url || serviceMedia?.thumbnailUrl;
+      if (url) return url.trim();
+    }
+    
+    // Fallback to product image
     if (!quote.productImage) return '';
     if (typeof quote.productImage === 'string') return quote.productImage.trim();
     if (Array.isArray(quote.productImage)) {
@@ -344,7 +374,7 @@ export const QuoteCard = ({
               <div className={styles.productImageWrapper}>
                 <img
                   src={resolvedProductImage || NO_IMAGE_AVAILABLE_ICON.src}
-                  alt={quote.productName}
+                  alt={isPpdrRFQ && quote.connectedPpdServices?.[0]?.snapshot?.title ? quote.connectedPpdServices[0].snapshot.title : quote.productName}
                   className={styles.productImage}
                   onError={(event) => {
                     const target = event.currentTarget;
@@ -360,10 +390,21 @@ export const QuoteCard = ({
                   <h3 className={styles.productName}>
                     Transport Type: {formatTransportType()}
                   </h3>
+                ) : isPpdrRFQ && quote.connectedPpdServices?.[0]?.snapshot?.title ? (
+                  <>
+                    <h3 className={styles.productName}>
+                      {quote.connectedPpdServices[0].snapshot.title}
+                    </h3>
+                    {quote.connectedPpdServices[0].snapshot?.shortDescription && (
+                      <p className={styles.ppdServiceDescription}>
+                        {quote.connectedPpdServices[0].snapshot.shortDescription}
+                      </p>
+                    )}
+                  </>
                 ) : (
                   <h3 className={styles.productName}>{quote.productName}</h3>
                 )}
-                {!isTransxRFQ && formatProductCode() && (
+                {!isTransxRFQ && !isPpdrRFQ && formatProductCode() && (
                   <p className={styles.productCode}>{formatProductCode()}</p>
                 )}
               </div>
