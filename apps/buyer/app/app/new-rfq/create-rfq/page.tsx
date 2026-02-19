@@ -917,7 +917,7 @@ const ViewRaisedDetails = () => {
         status: data?.createOpenRFQ?.success,
       });
       if (data?.createOpenRFQ?.success || data?.raiseRFQPPD?.success) {
-        toast.success('Open RFQ Raised Successfully!');
+        // toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
         matchTopRfq(values, data?.createOpenRFQ?.rfqId);
       } else {
