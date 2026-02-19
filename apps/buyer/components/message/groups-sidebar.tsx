@@ -45,6 +45,7 @@ interface GroupsSidebarProps {
   setHoveredUser: (user: GroupChat | null) => void;
   handleUserClick: (user: GroupChat, index: number) => void;
   formatDate: (date: string, format: string) => string;
+  loading?: boolean;
 }
 
 const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
@@ -54,6 +55,7 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
   setHoveredUser,
   handleUserClick,
   formatDate,
+  loading = false,
 }) => {
   const [expandedPOs, setExpandedPOs] = useState<Set<string>>(
     new Set(groupsByPO.map((po) => po.poId))
@@ -97,6 +99,17 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
     const index = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     return colors[index % colors.length];
   };
+
+  if (loading) {
+    return (
+      <div className="chat-sidebar-list" style={{ padding: '20px', textAlign: 'center' }}>
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+        <p style={{ color: '#6c757d', fontSize: '14px', marginTop: '12px' }}>Loading groups...</p>
+      </div>
+    );
+  }
 
   if (groupsByPO.length === 0) {
     return (
