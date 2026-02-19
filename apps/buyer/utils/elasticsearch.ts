@@ -168,12 +168,14 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
               }
             }
           },
-          // Keep the original fuzzy search as a fallback option
+          // Keep the original fuzzy search as a fallback option (stricter to avoid false positives like "finger" matching "ginger")
           {
             match: {
               searchableName: {
                 query: searchQuery,
-                fuzziness: "AUTO",
+                fuzziness: 1,
+                prefix_length: 2,
+                operator: "and",
                 boost: 0.5
               }
             }
@@ -227,13 +229,13 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
         ? {
             bool: {
               should: [
-                { term: { "unitType.keyword": "liters" } },
-                { term: { "unitType.keyword": "litres" } },
+                { term: { "unitType": "liters" } },
+                { term: { "unitType": "litres" } },
               ],
               minimum_should_match: 1,
             },
           }
-        : { term: { "unitType.keyword": filters.unitType } }
+        : { term: { "unitType": filters.unitType } }
     );
   }
  
