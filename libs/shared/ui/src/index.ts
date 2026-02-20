@@ -30,6 +30,7 @@ export * from './lib/service-card';
 export * from './lib/service-select';
 export * from './lib/service-public-view/service-public-view';
 export * from './lib/selected-service-card';
+export * from './lib/tag-overflow/tag-overflow';
 export * from './lib/transport-details-card';
 export * from './lib/order-overview';
 export * from './lib/order-status-stepper';

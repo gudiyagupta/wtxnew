@@ -2000,6 +2000,127 @@ export const GET_PPD_SERVICE_PRODUCT_TYPES = gql`
   }
 `;
 
+// public APIs
+export const LIST_PPD_SERVICE_MARKET_GEOGRAPHIES = gql`
+  query ListPpdServiceMarketGeographies {
+    listPpdServiceMarketGeographies {
+      success
+      message
+      data {
+        id
+        name
+        displayOrder
+      }
+    }
+  }
+`;
+
+export const LIST_PPD_SERVICE_ORDER_SIZE_RANGES = gql`
+  query ListPpdServiceOrderSizeRanges {
+    listPpdServiceOrderSizeRanges {
+      success
+      message
+      data {
+        id
+        name
+        displayOrder
+      }
+    }
+  }
+`;
+
+export const LIST_PPD_SERVICE_PRODUCT_TYPES = gql`
+  query ListPpdServiceProductTypes {
+    listPpdServiceProductTypes {
+      success
+      message
+      data {
+        id
+        name
+        displayOrder
+      }
+    }
+  }
+`;
+
+export const PPD_SEARCH = gql`
+  query PpdSearch($input: PpdSearchInput!) {
+    ppdSearch(input: $input) {
+      success
+      message
+      data {
+        totalActivePpdsWithServices
+        matchedPpdCount
+        totalResults
+        hasMore
+        isExactMatch
+        ppds {
+          ppdId
+          businessName
+          fullName
+          image
+          country
+          totalMatchedServices
+          matchedServices {
+            id
+            ppdId
+            title
+            slug
+            shortDescription
+            detailedDescription
+            status
+            thumbnailUrl
+            serviceMedia {
+              id
+              url
+              name
+              mediaType
+              size
+              mimeType
+              thumbnailUrl
+              durationSeconds
+              displayOrder
+              uploadedAt
+            }
+            useCases {
+              title
+              description
+              productTypeIds
+              productTypes
+              orderSizeRangeId
+              orderSizeRange
+              marketGeographyIds
+              marketGeographies
+              displayOrder
+            }
+            createdAt
+            updatedAt
+            ppd {
+              id
+              businessName
+              fullName
+              image
+              averageRating
+              totalRatingCount
+              country
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export const PPD_SEARCH_SUGGESTION = gql`
+  query PpdSearchSuggestion($prefix: String!) {
+    ppdSearchSuggestion(prefix: $prefix) {
+      success
+      message
+      data
+    }
+  }
+`;
+
 export const GET_PUBLIC_PPD_SERVICE = gql`
   query GetPublicPpdService($serviceId: String!) {
     getPublicPpdService(serviceId: $serviceId) {
