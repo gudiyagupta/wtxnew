@@ -2,15 +2,9 @@
 
 import { useState } from 'react';
 import { useMutation } from '@apollo/client';
-import {
-  AdditionalNotesCard,
-  ContentCard,
-  DocumentItem,
-  PageHeader,
-} from '@wtx/shared/ui';
+import { AdditionalNotesCard, ContentCard, PageHeader } from '@wtx/shared/ui';
 import styles from './create-service.module.css';
-import { CREATE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/query';
-import { UPDATE_PPD_SERVICE } from 'apps/ppd/graphql/mutation/services';
+import { CREATE_PPD_SERVICE, UPDATE_PPD_SERVICE } from '../service-queries';
 import { useServiceDropdowns } from 'apps/ppd/hooks/useServiceDropdowns';
 import toast from 'react-hot-toast';
 import { useDocumentManager } from './useDocumentManager';
@@ -18,15 +12,7 @@ import { useUseCaseManager } from './useUseCaseManager';
 import { BasicInfoSection } from './BasicInfoSection';
 import { UseCasesSection } from './UseCasesSection';
 import { mapDocumentsToMediaInput } from './utils';
-
-export type ServiceFormData = {
-  title: string;
-  shortDescription: string;
-  detailDescription: string;
-  useCases: any[];
-  serviceMedia: DocumentItem[];
-  complianceDocs: DocumentItem[];
-};
+import type { ServiceFormData } from 'apps/ppd/types/ppd-services';
 
 type ServiceFormProps = {
   mode?: 'create' | 'edit';

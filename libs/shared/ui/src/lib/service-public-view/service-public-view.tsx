@@ -34,6 +34,7 @@ export type ServicePublicRelated = {
   title: string;
   description?: string;
   imageUrl?: string;
+  href?: string;
 };
 
 export type ServicePublicViewProps = {
@@ -456,23 +457,43 @@ export const ServicePublicView = ({
             {relatedServices.length > 0 && (
               <div className={styles.relatedSection}>
                 <h3 className={styles.relatedTitle}>More Services from PPD</h3>
-                <div className={styles.relatedList}>
-                  {relatedServices.map((serviceItem) => (
-                    <div key={serviceItem.id} className={styles.relatedItem}>
-                      {serviceItem.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={serviceItem.imageUrl} alt={serviceItem.title} className={styles.relatedImage} />
-                      ) : (
-                        <div className={styles.relatedPlaceholder} />
-                      )}
-                      <div>
-                        <p className={styles.relatedName}>{serviceItem.title}</p>
-                        {serviceItem.description && (
-                          <p className={styles.relatedDescription}>{serviceItem.description}</p>
+                <div className={clsx(styles.relatedList, relatedServices.length > 5 && styles.relatedListScroll)}>
+                  {relatedServices.map((serviceItem) => {
+                    const content = (
+                      <>
+                        {serviceItem.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={serviceItem.imageUrl} alt={serviceItem.title} className={styles.relatedImage} />
+                        ) : (
+                          <div className={styles.relatedPlaceholder} />
                         )}
+                        <div>
+                          <p className={styles.relatedName}>{serviceItem.title}</p>
+                          {serviceItem.description && (
+                            <p className={styles.relatedDescription}>{serviceItem.description}</p>
+                          )}
+                        </div>
+                      </>
+                    );
+
+                    if (serviceItem.href) {
+                      return (
+                        <a
+                          key={serviceItem.id}
+                          className={clsx(styles.relatedItem, styles.relatedItemLink)}
+                          href={serviceItem.href}
+                        >
+                          {content}
+                        </a>
+                      );
+                    }
+
+                    return (
+                      <div key={serviceItem.id} className={styles.relatedItem}>
+                        {content}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

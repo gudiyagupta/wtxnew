@@ -9,20 +9,8 @@ import { useQuery, useMutation } from '@apollo/client';
 import styles from './services.module.css';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
 import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
-import { GET_PPD_SERVICES } from 'apps/ppd/graphql/queries';
-import { DELETE_PPD_SERVICE, TOGGLE_PPD_SERVICE_STATUS } from 'apps/ppd/graphql/mutation/services';
-
-type ServiceItem = {
-  id: string;
-  title: string;
-  shortDescription: string;
-  slug: string;
-  thumbnailUrl?: string | null;
-  status: string;
-  useCaseCount: number;
-  attachedRfqCount?: number;
-  publicUrl?: string | null;
-};
+import { DELETE_PPD_SERVICE, GET_PPD_SERVICES, TOGGLE_PPD_SERVICE_STATUS } from './service-queries';
+import type { ServiceItem } from 'apps/ppd/types/ppd-services';
 
 const ServicesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');

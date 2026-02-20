@@ -22,12 +22,34 @@ const makeDoc = (prefix: string, file: File): DocumentItem => ({
   type: file.type,
 });
 
+type FileKind = 'image' | 'video' | 'pdf' | 'other';
+
 const getMediaType = (mimeType?: string) => {
-  if (!mimeType) return 'image';
-  if (mimeType.startsWith('image/')) return 'image';
-  if (mimeType.startsWith('video/')) return 'video';
-  if (mimeType === 'application/pdf') return 'pdf';
-  return 'image';
+  const type = mimeType ?? '';
+  switch (true) {
+    case type.startsWith('image/'):
+      return 'image';
+    case type.startsWith('video/'):
+      return 'video';
+    case type === 'application/pdf':
+      return 'pdf';
+    default:
+      return 'image';
+  }
+};
+
+const getFileKind = (mimeType?: string): FileKind => {
+  const type = mimeType ?? '';
+  switch (true) {
+    case type.startsWith('image/'):
+      return 'image';
+    case type.startsWith('video/'):
+      return 'video';
+    case type === 'application/pdf':
+      return 'pdf';
+    default:
+      return 'other';
+  }
 };
 
 export const useDocumentManager = (
@@ -91,88 +113,66 @@ export const useDocumentManager = (
     const incoming = Array.from(files);
     const validDocs: DocumentItem[] = [];
 
-    if (type === 'media') {
-      let imageCount = documents.filter((doc) => doc.type?.startsWith('image')).length;
-      let videoCount = documents.filter((doc) => doc.type?.startsWith('video')).length;
+    const counts = {
+      image: documents.filter((doc) => doc.type?.startsWith('image')).length,
+      video: documents.filter((doc) => doc.type?.startsWith('video')).length,
+      pdf: documents.filter((doc) => doc.type === 'application/pdf').length,
+    };
 
-      for (const file of incoming) {
-        if (file.size === 0) {
-          setError('One or more files are empty (0 KB). Please upload valid files.');
-          return;
-        }
-        if (file.type.startsWith('image/')) {
+    const validateMedia = (file: File): string | null => {
+      if (file.size === 0) return 'One or more files are empty (0 KB). Please upload valid files.';
+      const kind = getFileKind(file.type);
+      switch (kind) {
+        case 'image':
           if (!['image/jpeg', 'image/png'].includes(file.type)) {
-            setError('Only JPG or PNG images are supported.');
-            return;
+            return 'Only JPG or PNG images are supported.';
           }
-          if (file.size > MAX_IMAGE_SIZE) {
-            setError('Images must be 5MB or smaller.');
-            return;
-          }
-          if (imageCount + 1 > MAX_IMAGES) {
-            setError('You can upload up to 10 images.');
-            return;
-          }
-          imageCount += 1;
-        } else if (file.type.startsWith('video/')) {
-          if (file.type !== 'video/mp4') {
-            setError('Only MP4 videos are supported.');
-            return;
-          }
-          if (file.size > MAX_VIDEO_SIZE) {
-            setError('Videos must be 50MB or smaller.');
-            return;
-          }
-          if (videoCount + 1 > MAX_VIDEOS) {
-            setError('You can upload up to 3 videos.');
-            return;
-          }
-          videoCount += 1;
-        } else {
-          setError('Only images (JPG/PNG) and videos (MP4) are supported.');
-          return;
-        }
-        validDocs.push(makeDoc('media', file));
+          if (file.size > MAX_IMAGE_SIZE) return 'Images must be 5MB or smaller.';
+          if (counts.image + 1 > MAX_IMAGES) return 'You can upload up to 10 images.';
+          counts.image += 1;
+          return null;
+        case 'video':
+          if (file.type !== 'video/mp4') return 'Only MP4 videos are supported.';
+          if (file.size > MAX_VIDEO_SIZE) return 'Videos must be 50MB or smaller.';
+          if (counts.video + 1 > MAX_VIDEOS) return 'You can upload up to 3 videos.';
+          counts.video += 1;
+          return null;
+        default:
+          return 'Only images (JPG/PNG) and videos (MP4) are supported.';
       }
-    } else if (type === 'compliance') {
-      let imageCount = documents.filter((doc) => doc.type?.startsWith('image')).length;
-      let pdfCount = documents.filter((doc) => doc.type === 'application/pdf').length;
+    };
 
-      for (const file of incoming) {
-        if (file.size === 0) {
-          setError('One or more files are empty (0 KB). Please upload valid files.');
-          return;
-        }
-        if (file.type === 'application/pdf') {
-          if (file.size > MAX_PDF_SIZE) {
-            setError('PDF files must be 10MB or smaller.');
-            return;
-          }
-          if (pdfCount + 1 > MAX_COMPLIANCE_PDFS) {
-            setError('You can upload up to 5 PDFs.');
-            return;
-          }
-          pdfCount += 1;
-        } else if (file.type.startsWith('image/')) {
+    const validateCompliance = (file: File): string | null => {
+      if (file.size === 0) return 'One or more files are empty (0 KB). Please upload valid files.';
+      const kind = getFileKind(file.type);
+      switch (kind) {
+        case 'pdf':
+          if (file.size > MAX_PDF_SIZE) return 'PDF files must be 10MB or smaller.';
+          if (counts.pdf + 1 > MAX_COMPLIANCE_PDFS) return 'You can upload up to 5 PDFs.';
+          counts.pdf += 1;
+          return null;
+        case 'image':
           if (!['image/jpeg', 'image/png'].includes(file.type)) {
-            setError('Only JPG or PNG images are supported.');
-            return;
+            return 'Only JPG or PNG images are supported.';
           }
-          if (file.size > MAX_IMAGE_SIZE) {
-            setError('Images must be 5MB or smaller.');
-            return;
-          }
-          if (imageCount + 1 > MAX_COMPLIANCE_IMAGES) {
-            setError('You can upload up to 5 images.');
-            return;
-          }
-          imageCount += 1;
-        } else {
-          setError('Only PDF and image files are supported.');
-          return;
-        }
-        validDocs.push(makeDoc('compliance', file));
+          if (file.size > MAX_IMAGE_SIZE) return 'Images must be 5MB or smaller.';
+          if (counts.image + 1 > MAX_COMPLIANCE_IMAGES) return 'You can upload up to 5 images.';
+          counts.image += 1;
+          return null;
+        default:
+          return 'Only PDF and image files are supported.';
       }
+    };
+
+    const validator = type === 'media' ? validateMedia : validateCompliance;
+
+    for (const file of incoming) {
+      const message = validator(file);
+      if (message) {
+        setError(message);
+        return;
+      }
+      validDocs.push(makeDoc(type, file));
     }
 
     const uploaded = await uploadDocs(validDocs, type === 'media' ? 'service media' : 'compliance documents');

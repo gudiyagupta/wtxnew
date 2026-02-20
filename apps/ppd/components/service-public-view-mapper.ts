@@ -1,64 +1,7 @@
 'use client';
 
 import { ServicePublicViewProps } from '@wtx/shared/ui';
-
-export type UseCase = {
-  id: string;
-  title: string;
-  productTypes: string[];
-  orderSizeRange: string;
-  marketGeography: string[];
-  description: string;
-};
-
-export type ServiceMedia = {
-  id: string;
-  url: string;
-  name: string;
-  type: string;
-  size: number;
-  mimeType: string;
-  thumbnailUrl?: string;
-  durationSeconds?: number;
-  displayOrder: number;
-  uploadedAt: string;
-};
-
-export type ComplianceDocument = {
-  id: string;
-  url: string;
-  name: string;
-  type: string;
-  size: number;
-  mimeType: string;
-  thumbnailUrl?: string;
-  durationSeconds?: number;
-  displayOrder: number;
-  uploadedAt: string;
-};
-
-export type ApiService = {
-  id: string;
-  ppdId?: string | null;
-  title: string;
-  shortDescription: string;
-  detailedDescription: string;
-  slug: string;
-  publicUrl: string;
-  status: string;
-  useCases: UseCase[];
-  serviceMedia: ServiceMedia[];
-  complianceDocuments: ComplianceDocument[];
-  ppdInfo?: {
-    id: string;
-    name: string;
-    logoUrl?: string;
-  };
-  isOwner?: boolean;
-  isAvailable?: boolean;
-  unavailableReason?: string;
-  viewMode?: string;
-};
+import type { ApiService } from 'apps/ppd/types/ppd-services';
 
 const formatBytes = (bytes?: number) => {
   if (!bytes || bytes <= 0) return undefined;

@@ -1,25 +1,6 @@
 import styles from './create-service.module.css';
-import { UseCaseItem } from './useUseCaseManager';
+import type { UseCasesSectionProps } from 'apps/ppd/types/ppd-services';
 import { USE_CASE_TITLE_MAX, USE_CASE_DESCRIPTION_MAX } from './constants';
-
-type OrderSize = { id: string; name: string };
-type Market = { id: string; name: string };
-type ProductType = { id: string; name: string };
-
-type UseCasesSectionProps = {
-  useCases: UseCaseItem[];
-  draft: UseCaseItem;
-  error: string;
-  orderSizes: OrderSize[];
-  marketGeographies: Market[];
-  productTypes: ProductType[];
-  dropdownsLoading: boolean;
-  onDraftChange: (field: keyof UseCaseItem, value: string | string[]) => void;
-  onToggleArray: (field: 'productTypes' | 'markets', value: string) => void;
-  onAddUseCase: () => void;
-  onRemoveUseCase: (id: string) => void;
-  getNameById: (id: string, type: 'product' | 'market' | 'orderSize') => string;
-};
 
 export const UseCasesSection = ({
   useCases,

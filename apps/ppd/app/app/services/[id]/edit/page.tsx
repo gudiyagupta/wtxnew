@@ -3,67 +3,10 @@
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
-import ServiceForm, { ServiceFormData } from '../../create/service-form';
-import { GET_PPD_SERVICE_BY_ID } from 'apps/ppd/graphql/queries';
+import ServiceForm from '../../create/service-form';
+import { GET_PPD_SERVICE_BY_ID } from '../../service-queries';
 import { useServiceDropdowns } from 'apps/ppd/hooks/useServiceDropdowns';
-
-interface UseCase {
-  id: string;
-  serviceId: string;
-  ppdId: string;
-  title: string;
-  productTypes: string[];
-  orderSizeRange: string;
-  marketGeography: string[];
-  description: string;
-  displayOrder: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface ServiceMedia {
-  id: string;
-  url: string;
-  name: string;
-  type: string;
-  size: number;
-  mimeType: string;
-  thumbnailUrl?: string;
-  durationSeconds?: number;
-  displayOrder: number;
-  uploadedAt: string;
-}
-
-interface ComplianceDocument {
-  id: string;
-  url: string;
-  name: string;
-  type: string;
-  size: number;
-  mimeType: string;
-  thumbnailUrl?: string;
-  durationSeconds?: number;
-  displayOrder: number;
-  uploadedAt: string;
-}
-
-interface ApiService {
-  id: string;
-  ppdId: string;
-  title: string;
-  shortDescription: string;
-  detailedDescription: string;
-  slug: string;
-  publicUrl: string;
-  status: string;
-  isDeleted: boolean;
-  deletedAt?: string;
-  useCases: UseCase[];
-  serviceMedia: ServiceMedia[];
-  complianceDocuments: ComplianceDocument[];
-  createdAt: string;
-  updatedAt: string;
-}
+import type { ApiService, ApiServiceUseCase, ServiceFormData } from 'apps/ppd/types/ppd-services';
 
 const mapServiceToFormData = (service: ApiService): ServiceFormData => {
   return {
@@ -98,7 +41,7 @@ const mapServiceToFormData = (service: ApiService): ServiceFormData => {
 };
 
 const normalizeUseCaseIds = (
-  useCase: UseCase,
+  useCase: ApiServiceUseCase,
   orderSizes: Array<{ id: string; name: string }>,
   productTypes: Array<{ id: string; name: string }>,
   marketGeographies: Array<{ id: string; name: string }>

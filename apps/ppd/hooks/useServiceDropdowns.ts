@@ -5,21 +5,7 @@ import {
   GET_PPD_SERVICE_MARKET_GEOGRAPHIES,
   GET_PPD_SERVICE_PRODUCT_TYPES,
 } from '../graphql/queries/index';
-
-export type DropdownOption = {
-  id: string;
-  name: string;
-  displayOrder: number;
-  isActive: boolean;
-};
-
-export type ServiceDropdowns = {
-  orderSizes: DropdownOption[];
-  marketGeographies: DropdownOption[];
-  productTypes: DropdownOption[];
-  loading: boolean;
-  error?: Error;
-};
+import type { DropdownOption, ServiceDropdowns } from 'apps/ppd/types/ppd-services';
 
 /**
  * Custom hook to fetch service dropdown data

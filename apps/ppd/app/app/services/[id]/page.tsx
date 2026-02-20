@@ -7,13 +7,12 @@ import { useMutation, useQuery } from '@apollo/client';
 import QRCode from 'react-qr-code';
 import { Modal, ServicePublicView } from '@wtx/shared/ui';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
-import { DELETE_PPD_SERVICE, TOGGLE_PPD_SERVICE_STATUS } from 'apps/ppd/graphql/mutation/services';
-import { GET_MORE_PPD_SERVICES, GET_PPD_SERVICE_BY_ID } from 'apps/ppd/graphql/queries';
+import { DELETE_PPD_SERVICE, GET_MORE_PPD_SERVICES, GET_PPD_SERVICE_BY_ID, TOGGLE_PPD_SERVICE_STATUS } from '../service-queries';
 import {
-  ApiService,
   isServiceActive,
   mapServiceToPublicViewBase,
 } from 'apps/ppd/components/service-public-view-mapper';
+import type { ApiService } from 'apps/ppd/types/ppd-services';
 
 const ServiceDetailPage = () => {
   const params = useParams();
@@ -40,7 +39,7 @@ const ServiceDetailPage = () => {
     variables: {
       ppdId: service?.ppdId ?? '',
       excludeServiceId: service?.id ?? null,
-      limit: 5,
+      limit: 50,
     },
     skip: !service?.ppdId,
     fetchPolicy: 'cache-and-network',
@@ -166,6 +165,7 @@ const ServiceDetailPage = () => {
         title: item.title,
         description: item.shortDescription,
         imageUrl: item.thumbnailUrl,
+        href: `/app/services/${item.id}`,
       })),
     };
   }, [service, moreServicesData]);

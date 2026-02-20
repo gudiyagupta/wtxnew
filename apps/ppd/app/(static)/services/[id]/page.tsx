@@ -5,12 +5,12 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { ServicePublicView } from '@wtx/shared/ui';
 import { GET_MORE_PPD_SERVICES, GET_PUBLIC_PPD_SERVICE } from 'apps/ppd/graphql/queries';
-import PpdServiceUnavailablePage from 'apps/ppd/components/service-unavailable';
+import { ServiceUnavailable as PpdServiceUnavailablePage } from 'apps/ppd/components/service-unavailable';
 import {
-  ApiService,
   isServiceActive,
   mapServiceToPublicViewBase,
 } from 'apps/ppd/components/service-public-view-mapper';
+import type { ApiService } from 'apps/ppd/types/ppd-services';
 
 const PublicServicePage = () => {
   const params = useParams();
@@ -33,12 +33,19 @@ const PublicServicePage = () => {
     variables: {
       ppdId: service?.ppdId ?? '',
       excludeServiceId: service?.id ?? null,
-      limit: 5,
+      limit: 50,
     },
     skip: !service?.ppdId,
     context: { clientName: 'public' },
     fetchPolicy: 'cache-and-network',
   });
+
+  const getPublicHref = (rawHref?: string | null) => {
+    if (!rawHref) return undefined;
+    if (!isOwnerView) return rawHref;
+    const joiner = rawHref.includes('?') ? '&' : '?';
+    return `${rawHref}${joiner}view=owner`;
+  };
 
   const viewData = useMemo(() => {
     if (!service) return null;
@@ -65,6 +72,7 @@ const PublicServicePage = () => {
         title: item.title,
         description: item.shortDescription,
         imageUrl: item.thumbnailUrl,
+        href: getPublicHref(item.publicUrl ?? item.slug) ?? `/app/services/${item.id}`,
       })),
     };
   }, [service, moreServicesData, isOwnerView]);

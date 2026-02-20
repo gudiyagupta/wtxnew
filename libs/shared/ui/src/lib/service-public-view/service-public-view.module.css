@@ -484,11 +484,29 @@
   gap: 12px;
 }
 
+.relatedListScroll {
+  max-height: 350px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
 .relatedItem {
   display: grid;
   grid-template-columns: 64px 1fr;
   gap: 12px;
   align-items: center;
+}
+
+.relatedItemLink {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.relatedItemLink .relatedImage,
+.relatedItemLink .relatedPlaceholder,
+.relatedItemLink .relatedName,
+.relatedItemLink .relatedDescription {
+  cursor: pointer;
 }
 
 .relatedImage {
@@ -511,7 +529,12 @@
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-  color: #101828;
+  color: #1f7a57;
+}
+
+.relatedItemLink:hover .relatedName,
+.relatedItemLink:focus-visible .relatedName {
+  color: #14563e;
 }
 
 .relatedDescription {

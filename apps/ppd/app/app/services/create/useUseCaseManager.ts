@@ -1,13 +1,5 @@
 import { useState } from 'react';
-
-export type UseCaseItem = {
-  id: string;
-  title: string;
-  orderSize: string;
-  productTypes: string[];
-  markets: string[];
-  description: string;
-};
+import type { UseCaseItem } from 'apps/ppd/types/ppd-services';
 
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -24,6 +16,17 @@ export const useUseCaseManager = (initialUseCases: UseCaseItem[] = []) => {
   const [useCases, setUseCases] = useState<UseCaseItem[]>(initialUseCases);
   const [draft, setDraft] = useState<UseCaseItem>(emptyDraft());
   const [error, setError] = useState('');
+
+  const getDraftError = (value: UseCaseItem) => {
+    switch (true) {
+      case !value.title.trim():
+      case !value.description.trim():
+      case value.productTypes.length === 0:
+        return 'Use case title, product types, and description are required.';
+      default:
+        return '';
+    }
+  };
 
   const handleChange = (field: keyof UseCaseItem, value: string | string[]) => {
     if (error) setError('');
@@ -42,8 +45,9 @@ export const useUseCaseManager = (initialUseCases: UseCaseItem[] = []) => {
   };
 
   const addUseCase = () => {
-    if (!draft.title.trim() || !draft.description.trim() || draft.productTypes.length === 0) {
-      setError('Use case title, product types, and description are required.');
+    const message = getDraftError(draft);
+    if (message) {
+      setError(message);
       return;
     }
     setUseCases((prev) => [
