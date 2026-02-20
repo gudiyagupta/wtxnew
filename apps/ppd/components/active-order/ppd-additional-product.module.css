@@ -113,12 +113,10 @@
   border-bottom: none;
 }
 
-.vendorCell {
+/* .vendorCell {
   color: #3b82f6;
-  text-decoration: underline;
-  text-decoration-style: dotted;
   cursor: pointer;
-}
+} */
 
 .deliveredStatus {
   color: #10b981;

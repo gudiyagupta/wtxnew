@@ -480,7 +480,6 @@ const RfqDetailsView: React.FC = () => {
                     <th>Unit Type</th>
                     <th>Quantity</th>
                     <th>Provider</th>
-                    <th>Mandatory</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -490,7 +489,6 @@ const RfqDetailsView: React.FC = () => {
                       <td>{m.unit || '—'}</td>
                       <td>{m.quantity || '—'}</td>
                       <td>{m.provider || '—'}</td>
-                      <td>{m.mandatory === true || m.mandatory === 'true' ? 'Yes' : 'No'}</td>
                     </tr>
                   ))}
                 </tbody>

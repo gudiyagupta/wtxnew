@@ -134,6 +134,18 @@ const SearchPage = ({ params }: SearchPageProps) => {
   /** Zero Product Result Mode: when search returns 0 results, we show all active products with a message */
   const [zeroResultMode, setZeroResultMode] = useState<boolean>(false);
 
+  const hasActiveFilters =
+    minRating !== '' ||
+    minPrice !== '' ||
+    maxPrice !== '' ||
+    minOrder !== '' ||
+    unitType !== '' ||
+    selectedCountries.length > 0 ||
+    listingType !== 'all' ||
+    productType !== 'all' ||
+    wtxApprovedSeller ||
+    wtxApprovedFarm;
+
   const formatProducts = (products: SearchProduct[] = []): ProductCardItem[] =>
     products.map((item) => ({
       title: item?.name,
@@ -621,7 +633,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
             )}
 
             {/* Zero Product Result Mode: message when search had 0 results and we show all products */}
-            {zeroResultMode && !loading && (
+            {zeroResultMode && !loading && !hasActiveFilters && (
               <div className="alert alert-light border my-4 py-3 px-4" style={{ color: navyBlue }}>
                 We don&apos;t have &quot;{searchValue}&quot; right now.
                 But here are {totalResults.toLocaleString()} products available on WorldTradeX you may be interested in.

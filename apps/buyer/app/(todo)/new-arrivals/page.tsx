@@ -11,6 +11,7 @@ import NoDataFound from '../../../components/no-data-found';
 import Loader from '../../../components/Loader';
 import { ProductCard1 } from '../../../components/cards/product-card-1';
 import { elasticSearchRequest } from 'apps/buyer/utils/functions';
+import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 
 interface Product {
   key: string;
@@ -35,6 +36,7 @@ export default function TopRanking(props: any) {
   const [options, setOptions] = useState<any>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [subcategorySearch, setSubcategorySearch] = useState<string>('');
+  const debouncedSubcategorySearch = useDebounce(subcategorySearch, 1000);
   const [listData, setListData] = useState<Product[]>([]);
   const [page, setPage] = useState<number>(0);
   const [hasMore, setHasMore] = useState<boolean>(true);
@@ -53,7 +55,7 @@ export default function TopRanking(props: any) {
     }
   );
   const shouldClause = useMemo(() => {
-    const search = subcategorySearch?.trim();
+    const search = debouncedSubcategorySearch?.trim();
     if (!search) return [];
 
     return [
@@ -65,7 +67,7 @@ export default function TopRanking(props: any) {
         },
       },
     ];
-  }, [subcategorySearch]);
+  }, [debouncedSubcategorySearch]);
 
   const fetchProducts = async (reset = false) => {
     setLoading(true);
@@ -106,7 +108,7 @@ export default function TopRanking(props: any) {
 
   useEffect(() => {
     fetchProducts(true);
-  }, [selectedCategory, subcategorySearch]);
+  }, [selectedCategory, debouncedSubcategorySearch]);
 
   useEffect(() => {
     if (page === 0) return;

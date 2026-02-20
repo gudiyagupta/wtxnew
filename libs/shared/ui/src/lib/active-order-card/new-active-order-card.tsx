@@ -236,10 +236,17 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const vendorInfo = getVendorInfo(order);
   const subOrdersCount = subOrders?.length || 0;
   const hasSubOrders = subOrdersCount > 0;
-  const imageErrorRef = useRef(false);
+  const noImageSrc = getImageSrc(NO_IMAGE);
+  const initialImage = order.item?.image || noImageSrc;
+  const [displayImage, setDisplayImage] = useState(initialImage);
+
+  // Reset display image when order changes (avoids stale fallback across list updates)
+  useEffect(() => {
+    setDisplayImage(order.item?.image || noImageSrc);
+  }, [order?.id, order?.item?.image, noImageSrc]);
 
   // Product details
-  const productImage = order.item?.image || getImageSrc(NO_IMAGE);
+  const productImage = displayImage;
   const hsCode = order.item?.HSNCode || '';
   const category = order.categoryName || order.item?.categoryName || '';
   const subCategory = order.subcategoryName || order.item?.subCategoryName || '';
@@ -247,9 +254,9 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const productId = productIdParts.length > 0 ? productIdParts.join(', ') : 'N/A';
   const rating = averageRating ?? null;
 
-  // Dates
-  const quotationDate = order.createdAt;
-  const acceptedDate = order.updatedAt || order.createdAt;
+  // Dates (guard against null/undefined for moment)
+  const quotationDate = order?.createdAt || new Date().toISOString();
+  const acceptedDate = order?.updatedAt || order?.createdAt || quotationDate;
   const estimatedTime = order.estimateTime;
   const estimatedDays =
     estimatedTime !== undefined && estimatedTime !== null && estimatedTime !== ''
@@ -265,7 +272,9 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
     if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).closest('a')) {
       return;
     }
-    onViewOrder?.(order.id, order.poType);
+    if (order?.id) {
+      onViewOrder?.(order.id, order.poType);
+    }
   };
 
   const handleToggleClick = (e: React.MouseEvent) => {
@@ -283,7 +292,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
               {moment(quotationDate).format('DD MMM YYYY h:mm A')}
             </span>
             <h3 className={styles.orderTitle}>
-              {orderPrefix} {order.id} - {order.title || 'N/A'}
+              {orderPrefix} {order?.id || 'N/A'} - {order?.title || 'N/A'}
             </h3>
             <span className={styles.forLabel}>
               For {vendorInfo.displayType}
@@ -324,18 +333,8 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                 src={productImage}
                 alt='Product Image'
                 className={styles.productImage}
-                onError={(e) => {
-                  if (!imageErrorRef.current) {
-                    imageErrorRef.current = true;
-                    const imgElement = e.target as HTMLImageElement;
-                    const noImageSrc = getImageSrc(NO_IMAGE);
-                    if (imgElement.src !== noImageSrc) {
-                      imgElement.src = noImageSrc;
-                    }
-                  }
-                }}
-                onLoad={() => {
-                  imageErrorRef.current = false;
+                onError={() => {
+                  setDisplayImage(noImageSrc);
                 }}
               />
             </div>
@@ -452,12 +451,12 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                           subOrderStatus === 'IN_TRANSIT' ||
                           subOrderStatus === 'IN_TRANSIT_PPD';
                         const hasVendor = subOrderVendor !== '--';
-                        const showPendingAction = hasVendor && !isDelivered && !isInTransit;
+                        const showPendingAction = hasVendor && !isDelivered;
                         const subOrderPoType = subOrder.poType || subOrder.transXOrderType || 'PO';
                         const subOrderPrefix = subOrderPoType === 'Transx' || subOrderPoType === 'Transx_Delivery' ? 'RFQ' : 'PO';
 
                         return (
-                          <tr key={subOrder.id || subOrder.transxOrderId || index}>
+                          <tr key={`${subOrderId}-${index}`}>
                             <td>{subOrderPrefix} {subOrderId}</td>
                             <td>{subOrderTitle}</td>
                             <td>{subOrderVendor}</td>
@@ -467,7 +466,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                               </span>
                             </td>
                             <td>
-                              {isDelivered || isInTransit ? (
+                              {isDelivered ? (
                                 <button
                                   className={styles.trackButton}
                                   onClick={(e) => {

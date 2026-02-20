@@ -95,7 +95,7 @@ interface OrderItem {
   acceptedBidDate?: string;
   productQuotePrice?: number | null;
   totalEstimatedValue?: number | null;
-  estimatedDeliveryTime?: number;
+  estimatedPreparationTime?: number;
   integrityTracker?: boolean | null;
   packageDimensions?: Array<{
     boxCount?: number;
@@ -162,7 +162,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     integrityTracker: order.integrityTracker ?? null,
     productQuotePrice: order.productQuotePrice ?? undefined,
     totalEstimatedValue: order.totalEstimatedValue ?? order.total,
-    estimatedPreparationTimeDays: order.estimatedDeliveryTime,
+    estimatedPreparationTimeDays: order.estimatedPreparationTime,
     acceptedBidDate: order.acceptedBidDate || order.sellerPo?.date,
     numberOfBoxes: numberOfBoxes > 0 ? numberOfBoxes : undefined,
     requiredMaterials: requiredMaterials > 0 ? requiredMaterials : undefined,

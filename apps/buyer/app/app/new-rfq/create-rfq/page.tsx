@@ -917,7 +917,7 @@ const ViewRaisedDetails = () => {
         status: data?.createOpenRFQ?.success,
       });
       if (data?.createOpenRFQ?.success || data?.raiseRFQPPD?.success) {
-        toast.success('Open RFQ Raised Successfully!');
+        // toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
         matchTopRfq(values, data?.createOpenRFQ?.rfqId);
       } else {
@@ -992,6 +992,19 @@ const ViewRaisedDetails = () => {
     // Unit validation
     if (!values.unit || !values.unit.trim()) {
       errors.unit = 'This is a required field';
+    }
+
+    // Expected Price validation (required when sourcing is not PPD)
+    if (sourcing !== 'ppd') {
+      const priceVal = values.expectedPrice ?? expectedPrice ?? '';
+      if (!priceVal || !String(priceVal).trim()) {
+        errors.expectedPrice = 'This is a required field';
+      } else {
+        const priceNum = Number(priceVal);
+        if (isNaN(priceNum) || priceNum < 0) {
+          errors.expectedPrice = 'Please enter a valid price';
+        }
+      }
     }
 
     // Expiry Date validation

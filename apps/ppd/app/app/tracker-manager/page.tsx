@@ -113,7 +113,7 @@ const TrackerManagerPage = () => {
   });
 
   // Fetch tracker inventory stats
-  const { data: inventoryData, loading: inventoryLoading } = useQuery(GET_TRACKER_INVENTORY, {
+  const { data: inventoryData, loading: inventoryLoading, refetch: refetchInventory } = useQuery(GET_TRACKER_INVENTORY, {
     fetchPolicy: 'network-only',
     skip: !sellerId,
   });
@@ -172,9 +172,8 @@ const TrackerManagerPage = () => {
   const inventory = inventoryData?.getTrackerInventory?.data;
   const connectedTrackers = inventory?.connectedTrackers || 0;
   const inStock = inventory?.currentStock || 0;
-  const pendingTrackers = inventory?.totalTrackerPurchased 
-    ? Math.max(0, inventory.totalTrackerPurchased - (inventory.connectedTrackers || 0))
-    : 0;
+  const pendingTrackers = inventory?.totalTrackerPurchased || 0;
+ 
 
   const handleQuantityChange = (delta: number) => {
     setTrackerQuantity((prev) => {
@@ -204,6 +203,13 @@ const TrackerManagerPage = () => {
 
   const handlePayxClick = async () => {
     if (!orderData) return;
+
+    const payxId = Cookies.get('payxAccountId');
+    const refreshToken = Cookies.get('payxRefreshToken');
+    if (!payxId || !refreshToken) {
+      toast.error('PayX account is not linked. Please link your PayX account in your profile to make tracker payments.');
+      return;
+    }
 
     const toastId = toast.loading('Creating order...');
     try {
@@ -465,6 +471,7 @@ const TrackerManagerPage = () => {
         // Refetch trackers to update the UI
         refetch();
         refetchTrackerOrders();
+        refetchInventory();
       } else {
         toast.error(data?.markTrackerOrderAsDelivered?.message || 'Failed to mark order as delivered');
       }

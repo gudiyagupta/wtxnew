@@ -18,20 +18,16 @@ export default function SubCategories(props: any) {
     },
   });
   useEffect(() => {
-    if (subCategory) {
+    if (subCategory?.getProductSubCategory?.data != null) {
+      const products = subCategory.getProductSubCategory.data?.products ?? [];
       if (subcategorySearch === '') {
-        setListData(subCategory?.getProductSubCategory?.data?.products);
+        setListData(products);
       } else {
-        const filteredData =
-          subCategory?.getProductSubCategory?.data?.products?.filter(
+        const filteredData = products.filter(
             (product: any) => {
               const searchTerm = subcategorySearch.toLowerCase();
-
-              const matchesName = product.name
-                .toLowerCase()
-                .includes(searchTerm);
-
-              return matchesName;
+              const matchesName = product?.name?.toLowerCase?.().includes(searchTerm);
+              return !!matchesName;
             }
           );
         setListData(filteredData);
@@ -94,7 +90,7 @@ export default function SubCategories(props: any) {
                   );
                 })
               ) : (
-                <NoDataFound type="Data" />
+                <NoDataFound type="Product" />
               )}
             </div>
           )}

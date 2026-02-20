@@ -225,7 +225,7 @@ export default function RFQStatusTrackerPpd({
               : statusToUse === 'ON_HOLD'
                 ? 'Payment Verified. You can now start processing this order.'
                 : statusToUse === 'PROCESS'
-                  ? `${orderData?.additionalRequiredProduct?.length} Material your need to provide to ATZ Prackaging Pvt.LTD`
+                  ? `${orderData?.additionalRequiredProduct?.filter((item: any) => item?.provider === 'Buyer')?.length ?? 0} Material you need to provide to ${orderData?.ppd?.businessName || 'PPD'}`
                   : ''}
           </p>
           <div className={styles.paymentVerifiedActions}>
