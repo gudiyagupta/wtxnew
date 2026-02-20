@@ -451,7 +451,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                           subOrderStatus === 'IN_TRANSIT' ||
                           subOrderStatus === 'IN_TRANSIT_PPD';
                         const hasVendor = subOrderVendor !== '--';
-                        const showPendingAction = hasVendor && !isDelivered && !isInTransit;
+                        const showPendingAction = hasVendor && !isDelivered;
                         const subOrderPoType = subOrder.poType || subOrder.transXOrderType || 'PO';
                         const subOrderPrefix = subOrderPoType === 'Transx' || subOrderPoType === 'Transx_Delivery' ? 'RFQ' : 'PO';
 
@@ -466,7 +466,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                               </span>
                             </td>
                             <td>
-                              {isDelivered || isInTransit ? (
+                              {isDelivered ? (
                                 <button
                                   className={styles.trackButton}
                                   onClick={(e) => {

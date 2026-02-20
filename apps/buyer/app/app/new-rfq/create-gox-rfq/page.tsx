@@ -1477,9 +1477,9 @@ const CreateGoxPage = () => {
         },
       });
       if (data?.createTransxRFQ?.success) {
-        toast.success(
-          data.createTransxRFQ.message || 'RFQ created successfully!'
-        );
+        // toast.success(
+        //   data.createTransxRFQ.message || 'RFQ created successfully!'
+        // );
         setOpen(true);
         // Call quote recommended API after successful RFQ creation
         // const rfqId = data?.createTransxRFQ?.data
@@ -1487,7 +1487,7 @@ const CreateGoxPage = () => {
         //   await matchTopRfq(values, rfqId)
         // }
 
-        window.location.href = '/app/new-rfq';
+        // window.location.href = '/app/new-rfq';
       } else {
         const errorMessage = data?.createTransxRFQ?.message;
         if (isBoxCountExceededMessage(errorMessage)) {
@@ -1618,6 +1618,20 @@ const CreateGoxPage = () => {
       }
     }
   }, [isDetailMode, pickupAddresses, deliveryAddresses]);
+
+  // Auto-redirect after 3 seconds when success modal is shown
+  useEffect(() => {
+    if (open) {
+      const redirectTimer = setTimeout(() => {
+        setOpen(false);
+        router.push('/app/new-rfq');
+      }, 3000);
+
+      return () => {
+        clearTimeout(redirectTimer);
+      };
+    }
+  }, [open, router]);
 
   return (
     <div className="create-gox-page">
@@ -2533,12 +2547,11 @@ const CreateGoxPage = () => {
       </div>
       {open && (
         <SucessModal
-          title="RFQ Raised Successfully!"
-          btnName="Go back to RFQ Tab"
+          title="RFQ has been raised successfully!"
+          variant="card"
+          showButton={false}
           successHandler={() => {
-            router.back();
             setOpen(false);
-            window.location.href = '/app/new-rfq';
           }}
         />
       )}
