@@ -248,51 +248,64 @@ const Message = () => {
     selectedUser.isGroupChat
   );
   
+  type GroupParticipant = { businessName: string; individualName?: string; avatar?: string; role: 'Buyer' | 'Seller' | 'PPD' | 'GoX' };
   // Get group participants for Group Details modal
-  const getGroupParticipants = () => {
+  // API returns participants as Array<{ userId, role: 'buyer'|'seller'|'ppd'|'gox', businessName, avatarUrl? }>
+  const getGroupParticipants = (): GroupParticipant[] => {
     if (!isGroupChat || !selectedUser) return [];
     
-    // Use API group details if available
-    if (groupDetails?.participants) {
-      const participants: any[] = [];
-      const apiParticipants = groupDetails.participants;
-      
+    // Use API group details if available (participants as array per GROUP_CHAT_API doc)
+    if (groupDetails?.participants && Array.isArray(groupDetails.participants)) {
+      const roleMap: Record<string, 'Buyer' | 'Seller' | 'PPD' | 'GoX'> = {
+        buyer: 'Buyer',
+        seller: 'Seller',
+        ppd: 'PPD',
+        gox: 'GoX',
+      };
+      return groupDetails.participants.map((p: any) => ({
+        businessName: p.businessName,
+        individualName: p.individualName,
+        avatar: p.avatarUrl,
+        role: roleMap[p.role] || 'Buyer',
+      }));
+    }
+    
+    // Support legacy object format (participants.buyer, .seller, etc.)
+    if (groupDetails?.participants && typeof groupDetails.participants === 'object' && !Array.isArray(groupDetails.participants)) {
+      const participants: GroupParticipant[] = [];
+      const apiParticipants = groupDetails.participants as Record<string, any>;
       if (apiParticipants.buyer) {
         participants.push({
           businessName: apiParticipants.buyer.businessName,
           individualName: apiParticipants.buyer.individualName,
           avatar: apiParticipants.buyer.avatarUrl,
-          role: 'Buyer' as const,
+          role: 'Buyer',
         });
       }
-      
       if (apiParticipants.seller) {
         participants.push({
           businessName: apiParticipants.seller.businessName,
           individualName: apiParticipants.seller.individualName,
           avatar: apiParticipants.seller.avatarUrl,
-          role: 'Seller' as const,
+          role: 'Seller',
         });
       }
-      
       if (apiParticipants.ppd) {
         participants.push({
           businessName: apiParticipants.ppd.businessName,
           individualName: apiParticipants.ppd.individualName,
           avatar: apiParticipants.ppd.avatarUrl,
-          role: 'PPD' as const,
+          role: 'PPD',
         });
       }
-      
       if (apiParticipants.gox) {
         participants.push({
           businessName: apiParticipants.gox.businessName,
           individualName: apiParticipants.gox.individualName,
           avatar: apiParticipants.gox.avatarUrl,
-          role: 'GoX' as const,
+          role: 'GoX',
         });
       }
-      
       return participants;
     }
     
@@ -339,7 +352,7 @@ const Message = () => {
       });
     }
     
-    return participants;
+    return participants as GroupParticipant[];
   };
   
   // Get associated order info
@@ -549,9 +562,44 @@ const Message = () => {
 
     Messagesocket.on('groupMessage', handleGroupMessage);
 
+    // Per GROUP_CHAT_API: message delivery/read status for group chats
+    const currentGroupId = selectedUser?.groupChatId || selectedUser?.id;
+    const handleDelivered = (payload: any) => {
+      const list = payload?.data;
+      if (!Array.isArray(list)) return;
+      const ids = new Set<string>();
+      list.forEach((m: any) => {
+        if (m.groupChatId === currentGroupId) ids.add(m.id || m._id);
+      });
+      if (ids.size === 0) return;
+      setMessageList((prev: any[]) =>
+        prev.map((m: any) =>
+          ids.has(m.id) ? { ...m, status: { ...(m.status || {}), status: 'delivered', timestamp: new Date().toISOString() } } : m
+        )
+      );
+    };
+    const handleRead = (payload: any) => {
+      const list = payload?.data;
+      if (!Array.isArray(list)) return;
+      const ids = new Set<string>();
+      list.forEach((m: any) => {
+        if (m.groupChatId === currentGroupId) ids.add(m.id || m._id);
+      });
+      if (ids.size === 0) return;
+      setMessageList((prev: any[]) =>
+        prev.map((m: any) =>
+          ids.has(m.id) ? { ...m, status: { ...(m.status || {}), status: 'read', timestamp: new Date().toISOString() } } : m
+        )
+      );
+    };
+    Messagesocket.on('GroupChat_Message_Delivered', handleDelivered);
+    Messagesocket.on('GroupChat_Message_Read', handleRead);
+
     return () => {
       try {
         Messagesocket.off('groupMessage', handleGroupMessage);
+        Messagesocket.off('GroupChat_Message_Delivered', handleDelivered);
+        Messagesocket.off('GroupChat_Message_Read', handleRead);
       } catch {}
     };
   }, [Messagesocket, isGroupChat, selectedUser?.groupChatId, selectedUser?.id]);
@@ -573,49 +621,45 @@ const Message = () => {
     }
   }, [prefetchedSeller, router, searchParams]);
 
-  // Listen for typing events from the other user for current chat
+  // Listen for typing events (direct chat: 'typing'; group chat: 'groupChatTyping' per GROUP_CHAT_API)
   useEffect(() => {
     if (!Messagesocket) return;
     const handleTyping = (payload: any) => {
-     // Handle array format or direct payload
       const data = Array.isArray(payload) ? payload[1] : payload;
-      
-      console.log('Parsed data:', data);
-      
-      // The status field contains 'typing' or 'stopTyping'
       const status = data?.status;
-            
-      // If success is true and we have a status
       if (data?.success && status) {
         if (status === 'typing') {
           setIsOtherTyping(true);
-          
-          // Clear existing timer
-          if (typingTimerRef.current) {
-            clearTimeout(typingTimerRef.current);
-          }
-          
-          // Auto-hide after 3 seconds
-          typingTimerRef.current = setTimeout(() => {
-            console.log('Auto-hiding typing indicator after 3 seconds');
-            setIsOtherTyping(false);
-          }, 3000);
+          if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+          typingTimerRef.current = setTimeout(() => setIsOtherTyping(false), 3000);
         } else if (status === 'stopTyping') {
-          console.log('Setting isOtherTyping to FALSE');
           setIsOtherTyping(false);
-          if (typingTimerRef.current) {
-            clearTimeout(typingTimerRef.current);
-          }
+          if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
         }
       }
     };
+    const handleGroupChatTyping = (payload: any) => {
+      const { status, data: payloadData } = payload || {};
+      const currentGroupId = selectedUser?.groupChatId || selectedUser?.id;
+      if (payloadData?.groupId !== currentGroupId) return;
+      if (status === 'typing') {
+        setIsOtherTyping(true);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        typingTimerRef.current = setTimeout(() => setIsOtherTyping(false), 3000);
+      } else if (status === 'stopTyping') {
+        setIsOtherTyping(false);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+      }
+    };
     Messagesocket.on('typing', handleTyping);
+    Messagesocket.on('groupChatTyping', handleGroupChatTyping);
     return () => {
       try {
         Messagesocket.off('typing', handleTyping);
+        Messagesocket.off('groupChatTyping', handleGroupChatTyping);
       } catch {}
     };
-  }, [Messagesocket, selectedUser?.id]);
+  }, [Messagesocket, selectedUser?.id, selectedUser?.groupChatId]);
 
   // Initialize socket event handler for message status
   useEffect(() => {
@@ -1169,15 +1213,40 @@ const Message = () => {
     }
   }, [chatList, selectedUser]);
 
+  // Leave group room when navigating away (per GROUP_CHAT_API: groupChat:leave)
+  const leaveGroupRoomRef = useRef<string | null>(null);
+
   // Join group exactly once when selectedUser becomes a real chat with id
+  // Per GROUP_CHAT_API: use groupChat:join for group chats, JOIN_GROUP for direct
   useEffect(() => {
-    if (selectedUser?.id) {
-      if (selectedUserIdRef.current !== selectedUser.id) {
-        selectedUserIdRef.current = selectedUser.id;
-        joinGroupHandler(selectedUser.id);
-      }
+    if (!selectedUser?.id || !Messagesocket) return;
+    if (selectedUserIdRef.current === selectedUser.id) return;
+    selectedUserIdRef.current = selectedUser.id;
+
+    const isGroup = selectedUser.groupChatId || selectedUser.isGroupChat || (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId));
+    const groupId = selectedUser.groupChatId || selectedUser.id;
+
+    if (isGroup) {
+      leaveGroupRoomRef.current = groupId;
+      Messagesocket.emit('groupChat:join', { groupId });
+      joinTimeoutRef.current = setTimeout(() => {
+        setmesssageLoading(false);
+        joinTimeoutRef.current = null;
+      }, 2000);
+    } else {
+      leaveGroupRoomRef.current = null;
+      joinGroupHandler(selectedUser.id);
     }
   }, [selectedUser?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (Messagesocket && leaveGroupRoomRef.current) {
+        Messagesocket.emit('groupChat:leave', { groupId: leaveGroupRoomRef.current });
+        leaveGroupRoomRef.current = null;
+      }
+    };
+  }, [Messagesocket]);
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
@@ -1191,6 +1260,12 @@ const Message = () => {
 
   // Handle back button click - return to chat list
   const handleBackToList = () => {
+    // Per GROUP_CHAT_API: emit groupChat:leave when leaving group chat
+    if (Messagesocket && selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat)) {
+      const groupId = selectedUser.groupChatId || selectedUser.id;
+      Messagesocket.emit('groupChat:leave', { groupId });
+      leaveGroupRoomRef.current = null;
+    }
     setSelectedUser(null);
     setIsChatOpen(false);
     setActiveChatIndex(0);
@@ -1769,16 +1844,18 @@ const Message = () => {
           return; // Don't send empty messages
         }
 
-        // Stop typing when sending
+        // Stop typing when sending (per GROUP_CHAT_API: groupChat:typing)
         try {
-          Messagesocket.emit('typing', { chatId: groupChatId, type: 'stopTyping' });
+          Messagesocket.emit('groupChat:typing', { groupId: groupChatId, type: 'stopTyping' });
         } catch {}
 
         const message = await sendGroupMessage(
           groupChatId,
           value,
           media.length > 0 ? media : undefined,
-          replyToMessage?._id || replyToMessage?.id
+          replyToMessage?._id || replyToMessage?.id,
+          mentionedRfqList?.length ? mentionedRfqList.map((r: any) => ({ id: r.id || r, type: r.type || 'RFQ' })) : undefined,
+          mentionedPoList?.length ? mentionedPoList.map((p: any) => ({ id: p.id || p, type: p.type || 'PO' })) : undefined
         );
 
         if (message) {
@@ -1832,12 +1909,16 @@ const Message = () => {
     }
   };
 
-  // Emit typing events
+  // Emit typing events (per GROUP_CHAT_API: groupChat:typing for groups, 'typing' for direct)
   const emitTyping = (type: 'typing' | 'stopTyping') => {
-    const chatId = selectedUser?.id;
-    if (!chatId) return;
+    if (!Messagesocket || !selectedUser?.id) return;
     try {
-      Messagesocket.emit('typing', { chatId, type });
+      if (isGroupChat) {
+        const groupId = selectedUser.groupChatId || selectedUser.id;
+        Messagesocket.emit('groupChat:typing', { groupId, type });
+      } else {
+        Messagesocket.emit('typing', { chatId: selectedUser.id, type });
+      }
     } catch {}
   };
 
@@ -1957,7 +2038,7 @@ const Message = () => {
                               onTyping={emitTyping}
                               isGroupChat={isGroupChat}
                               orderStatus={selectedUser?.orderStatus}
-                              groupParticipants={getGroupParticipants().map((p) => ({
+                              groupParticipants={getGroupParticipants().map((p: GroupParticipant) => ({
                                 businessName: p.businessName,
                                 role: p.role,
                               }))}

@@ -6,7 +6,6 @@
 import Cookies from 'js-cookie';
 import toast from 'react-hot-toast';
 
-// Base URL for group chat APIs
 const GROUP_CHAT_BASE_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'https://tracker-socket.worldtradex.com';
 
 /**
@@ -107,6 +106,10 @@ export const getGroupDetails = async (groupChatId: string) => {
  * API 3: Get Order Status (Banner)
  * Get the current order status for a group chat
  */
+/**
+ * Get Order Status - API returns { success, data: { status: string } }
+ * Map to orderStatus for banner display.
+ */
 export const getOrderStatus = async (groupChatId: string) => {
   try {
     const response = await fetch(`${GROUP_CHAT_BASE_URL}/group-chats/${groupChatId}/order-status`, {
@@ -119,7 +122,15 @@ export const getOrderStatus = async (groupChatId: string) => {
     }
 
     const data = await response.json();
-    return data.data || null;
+    const apiData = data.data || null;
+    if (apiData) {
+      return {
+        orderStatus: apiData.status || apiData.orderStatus,
+        status: apiData.status,
+        inputDisabled: apiData.inputDisabled ?? (apiData.status === 'Delivered' || apiData.status === 'Cancelled'),
+      };
+    }
+    return null;
   } catch (error: any) {
     handleError(error, 'Failed to fetch order status');
     return null;
@@ -180,7 +191,9 @@ export const sendGroupMessage = async (
   groupChatId: string,
   text: string,
   media?: any[],
-  replyMessageId?: string
+  replyMessageId?: string,
+  mentionedRFQs?: Array<{ id: string; type: string }>,
+  mentionedPOs?: Array<{ id: string; type: string }>
 ) => {
   try {
     const body: any = {
@@ -196,6 +209,13 @@ export const sendGroupMessage = async (
 
     if (replyMessageId) {
       body.replyMessageId = replyMessageId;
+    }
+
+    if (mentionedRFQs?.length) {
+      body.mentionedRFQs = mentionedRFQs;
+    }
+    if (mentionedPOs?.length) {
+      body.mentionedPOs = mentionedPOs;
     }
 
     const response = await fetch(`${GROUP_CHAT_BASE_URL}/group-chats/${groupChatId}/messages`, {
@@ -238,7 +258,8 @@ export const setMuteStatus = async (groupChatId: string, muted: boolean) => {
     }
 
     const data = await response.json();
-    return data.data?.muted ?? muted;
+    // API returns { success, muted } at top level
+    return data.muted ?? data.data?.muted ?? muted;
   } catch (error: any) {
     handleError(error, 'Failed to update mute status');
     return muted;
@@ -307,20 +328,30 @@ export const transformGroupData = (apiGroup: any) => {
 
 /**
  * Transform API message data to match frontend format
+ * API includes messageDeliveryStatus ('SENT'|'DELIVERED'|'READ'), readBy, and media
+ * Response shape: { success, data: { id, groupChatId, content, media[], senderRole, senderDisplayName, ... } }
  */
 export const transformMessageData = (apiMessage: any) => {
+  const deliveryStatus = apiMessage.messageDeliveryStatus || 'SENT';
+  const statusKey = deliveryStatus === 'READ' ? 'read' : deliveryStatus === 'DELIVERED' ? 'delivered' : 'sent';
   return {
-    id: apiMessage.id,
-    sender: apiMessage.senderRole || 'buyer',
+    id: apiMessage.id || apiMessage._id,
+    sender: apiMessage.senderRole || apiMessage.sender || 'buyer',
     senderName: apiMessage.senderDisplayName,
     senderAvatar: apiMessage.senderAvatarUrl,
     content: apiMessage.content,
+    media: apiMessage.media || [],
     createdAt: apiMessage.createdAt,
-    updatedAt: apiMessage.createdAt,
+    updatedAt: apiMessage.updatedAt || apiMessage.createdAt,
     status: {
-      status: 'sent',
-      timestamp: apiMessage.createdAt,
+      status: statusKey,
+      timestamp: apiMessage.updatedAt || apiMessage.createdAt,
+      readBy: apiMessage.readBy,
     },
     replyMessageId: apiMessage.replyMessageId || null,
+    messageDeliveryStatus: apiMessage.messageDeliveryStatus,
+    readBy: apiMessage.readBy,
+    mentionedRFQs: apiMessage.mentionedRFQs,
+    mentionedPOs: apiMessage.mentionedPOs,
   };
 };
