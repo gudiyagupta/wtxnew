@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import moment from 'moment';
 import { Star } from 'apps/buyer/components/star/star';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
@@ -90,7 +90,11 @@ export default function SellerOrderSummary({
   const [showDisconnectModal, setShowDisconnectModal] = useState(false);
   const [disconnectLoading, setDisconnectLoading] = useState(false);
   const [pendingOrderDataForChange, setPendingOrderDataForChange] = useState<any>(null);
-  const ratingSectionRef = useRef<SellerRatingSectionRef>(null);
+  const deliveryRatingSectionRef = useRef<SellerRatingSectionRef>(null);
+  const sellerRatingSectionRef = useRef<SellerRatingSectionRef>(null);
+  const [reviewStep, setReviewStep] = useState<'delivery' | 'seller'>('delivery');
+  const [hasPendingSellerReview, setHasPendingSellerReview] = useState(false);
+  const [sellerReviewSubmitted, setSellerReviewSubmitted] = useState(false);
   console.log(orderData);
 
   // Determine order status for button logic
@@ -101,6 +105,26 @@ export default function SellerOrderSummary({
     orderStatus === 'OPEN';
   const isInTransitStatus =
     orderStatus === 'IN_TRANSIT' || orderStatus === 'INTRANSIT' || isInTransit;
+  const isDelivered = orderData?.orderStatus === 'DELIVERED';
+  const hasExistingReview = !!orderData?.isReviewAdded;
+  const reviewProgressStorageKey = `buyer:seller-review:pending:${orderData?.id || poId || ''}`;
+  const shouldContinueSecondReview = hasPendingSellerReview && !sellerReviewSubmitted;
+  const isReviewFlowActive =
+    isDelivered && (!hasExistingReview || shouldContinueSecondReview) && !sellerReviewSubmitted;
+
+  useEffect(() => {
+    if (!isDelivered || !reviewProgressStorageKey) return;
+    try {
+      const pendingFromStorage =
+        window.localStorage.getItem(reviewProgressStorageKey) === 'true';
+      if (pendingFromStorage) {
+        setHasPendingSellerReview(true);
+        setReviewStep('seller');
+      }
+    } catch {
+      // No-op: storage access can fail in restricted environments.
+    }
+  }, [isDelivered, reviewProgressStorageKey]);
 
   // Get vendor information - handle both seller and transx structures
   const seller = orderData.seller || orderData.transx || vendor;
@@ -376,17 +400,57 @@ export default function SellerOrderSummary({
               </button>
             ) : orderData?.orderStatus === 'DELIVERED' ? (
               <>
-                {!orderData?.isReviewAdded ? (
-                  <button
-                    className={styles.primaryButton}
-                    onClick={() => {
-                      if (ratingSectionRef.current) {
-                        ratingSectionRef.current.submitFeedback();
-                      }
-                    }}
-                  >
-                    Submit
-                  </button>
+                {isReviewFlowActive ? (
+                  <div className="d-flex align-items-center gap-2">
+                    {reviewStep === 'seller' && (
+                      <button
+                        className={styles.secondaryButton}
+                        onClick={() => setReviewStep('delivery')}
+                      >
+                        Back
+                      </button>
+                    )}
+                    <button
+                      className={styles.primaryButton}
+                      onClick={async () => {
+                        if (reviewStep === 'delivery') {
+                          if (hasPendingSellerReview) {
+                            setReviewStep('seller');
+                            return;
+                          }
+                          const deliverySaved =
+                            await deliveryRatingSectionRef.current?.submitFeedback();
+                          if (deliverySaved) {
+                            setHasPendingSellerReview(true);
+                            setReviewStep('seller');
+                            try {
+                              window.localStorage.setItem(reviewProgressStorageKey, 'true');
+                            } catch {
+                              // No-op: storage access can fail in restricted environments.
+                            }
+                          }
+                          return;
+                        }
+
+                        const sellerSaved =
+                          await sellerRatingSectionRef.current?.submitFeedback();
+                        if (sellerSaved) {
+                          setSellerReviewSubmitted(true);
+                          setHasPendingSellerReview(false);
+                          try {
+                            window.localStorage.removeItem(reviewProgressStorageKey);
+                          } catch {
+                            // No-op: storage access can fail in restricted environments.
+                          }
+                          if (refetchOrderDetails) {
+                            refetchOrderDetails();
+                          }
+                        }
+                      }}
+                    >
+                      {reviewStep === 'seller' ? 'Submit' : 'Next'}
+                    </button>
+                  </div>
                 ) : (
                   <button
                   className={styles.successButton}
@@ -402,18 +466,41 @@ export default function SellerOrderSummary({
       )}
 
       {/* Shipment Details Section - Only show when transxOrderDetails has data and not pending action and not in change mode */}
-      {!hasPendingAction && !showChangeSection && orderData?.orderStatus === 'DELIVERED' && !orderData?.isReviewAdded ? (
+      {!hasPendingAction &&
+      !showChangeSection &&
+      orderData?.orderStatus === 'DELIVERED' &&
+      isReviewFlowActive ? (
         <>
-          <SellerRatingSection
-            ref={ratingSectionRef}
-            orderData={orderData}
-            onSuccess={() => {
-              // Refetch order details after successful submission
-              if (refetchOrderDetails) {
-                refetchOrderDetails();
-              }
-            }}
-          />
+          <div style={{ display: reviewStep === 'delivery' ? 'block' : 'none' }}>
+            <SellerRatingSection
+              ref={deliveryRatingSectionRef}
+              orderData={orderData}
+              target="Transx"
+              reviewType="Delivery"
+              resetOnSuccess={false}
+            />
+          </div>
+          {hasPendingSellerReview && (
+            <div style={{ display: reviewStep === 'seller' ? 'block' : 'none' }}>
+              <SellerRatingSection
+                ref={sellerRatingSectionRef}
+                orderData={mainOrderData || orderData}
+                target="Seller"
+                reviewType="Product"
+                revieweeId={
+                  mainOrderData?.seller?.id ||
+                  mainOrderData?.sellerId ||
+                  orderData?.seller?.id ||
+                  orderData?.sellerId
+                }
+                productId={mainOrderData?.item?.id || orderData?.item?.id || null}
+                commentsRequired={false}
+                mediaRequired={false}
+                commentsPlaceholder="Type your Comments (optional)"
+                uploadNoteText="Attach any supporting document (optional) Note you can upload maximum 5 document"
+              />
+            </div>
+          )}
         </>
       ) : !hasPendingAction && !showChangeSection ? (
         <>

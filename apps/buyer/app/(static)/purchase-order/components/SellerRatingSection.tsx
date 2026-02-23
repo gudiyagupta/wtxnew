@@ -29,16 +29,40 @@ interface MediaFile {
 }
 
 export interface SellerRatingSectionRef {
-  submitFeedback: () => Promise<void>;
+  submitFeedback: () => Promise<boolean>;
 }
 
 interface SellerRatingSectionProps {
   orderData: any;
   onSuccess?: () => void;
+  target?: 'Transx' | 'Seller' | 'Ppd';
+  reviewType?: 'Delivery' | 'Product' | 'Order';
+  revieweeId?: string;
+  productId?: string | null;
+  commentsRequired?: boolean;
+  mediaRequired?: boolean;
+  commentsPlaceholder?: string;
+  uploadNoteText?: string;
+  resetOnSuccess?: boolean;
 }
 
 const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSectionProps>(
-  ({ orderData, onSuccess }, ref) => {
+  (
+    {
+      orderData,
+      onSuccess,
+      target = 'Transx',
+      reviewType = 'Delivery',
+      revieweeId,
+      productId,
+      commentsRequired = true,
+      mediaRequired = true,
+      commentsPlaceholder = 'Type your Comments (required)',
+      uploadNoteText = 'Attach any supporting document (required) Note you can upload maximum 5 document',
+      resetOnSuccess = true,
+    },
+    ref
+  ) => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -47,13 +71,22 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
 
   // Get order details
   const orderId = orderData?.id || '';
-  const transxId = orderData?.transxId || '';
-  const productId = orderData?.item?.id || null;
+  const resolvedRevieweeId =
+    revieweeId ||
+    (target === 'Transx'
+      ? orderData?.transxId
+      : target === 'Seller'
+      ? orderData?.seller?.id || orderData?.sellerId
+      : target === 'Ppd'
+      ? orderData?.ppd?.id || orderData?.ppdId
+      : '') ||
+    '';
+  const resolvedProductId = productId ?? orderData?.item?.id ?? null;
 
   // Fetch review questions
   const { loading: questionsLoading, data: questionsData } = useQuery(GET_REVIEW_QUESTION, {
     variables: {
-      target: 'Transx', // Based on user requirement
+      target,
     },
     skip: !orderId,
   });
@@ -69,15 +102,19 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         if (!value) return false;
         return Object.values(value).some((rating: any) => Number(rating) > 0);
       }),
-    mediaFiles: yup
-      .array()
-      .min(1, 'At least one attachment is required')
-      .required('Attachments are required'),
-    comments: yup
-      .string()
-      .trim()
-      .required('Comments are required')
-      .min(1, 'Comments cannot be empty'),
+    mediaFiles: mediaRequired
+      ? yup
+          .array()
+          .min(1, 'At least one attachment is required')
+          .required('Attachments are required')
+      : yup.array(),
+    comments: commentsRequired
+      ? yup
+          .string()
+          .trim()
+          .required('Comments are required')
+          .min(1, 'Comments cannot be empty')
+      : yup.string().trim(),
   });
 
   // Formik form
@@ -212,15 +249,15 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
     formik.setFieldValue('mediaFiles', updatedFiles);
   };
 
-  const handleSubmitFeedback = async (values: typeof formik.values) => {
+  const handleSubmitFeedback = async (values: typeof formik.values): Promise<boolean> => {
     if (!orderId) {
       toast.error('Order ID is missing.');
-      return;
+      return false;
     }
 
-    if (!transxId) {
-      toast.error('Transx ID is missing.');
-      return;
+    if (!resolvedRevieweeId) {
+      toast.error(`${target} ID is missing.`);
+      return false;
     }
 
     try {
@@ -243,12 +280,13 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       }));
 
       const input = {
-        target: 'Transx',
-        revieweeId: transxId,
-        reviewType: 'Delivery',
+        target,
+        revieweeId: resolvedRevieweeId,
+        reviewType,
         questionRatings: questionRatingsArray,
         orderId: orderId,
-        comment: values.comments || null,
+        comment: values.comments?.trim() ? values.comments.trim() : null,
+        ...(resolvedProductId ? { productId: resolvedProductId } : {}),
         media: mediaArray.length > 0 ? mediaArray : null,
       };
 
@@ -260,29 +298,34 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
 
       if (data?.addOrderReview?.success) {
         toast.success(data.addOrderReview.message || 'Feedback submitted successfully!');
-        // Reset form
-        const initialRatings: Record<string, number> = {};
-        questions.forEach((q) => {
-          initialRatings[q.id] = 0;
-        });
-        formik.resetForm({
-          values: {
-            questionRatings: initialRatings,
-            comments: '',
-            mediaFiles: [],
-          },
-        });
-        setMediaFiles([]);
+        if (resetOnSuccess) {
+          // Keep existing default behavior for current usages.
+          const initialRatings: Record<string, number> = {};
+          questions.forEach((q) => {
+            initialRatings[q.id] = 0;
+          });
+          formik.resetForm({
+            values: {
+              questionRatings: initialRatings,
+              comments: '',
+              mediaFiles: [],
+            },
+          });
+          setMediaFiles([]);
+        }
         // Call onSuccess callback if provided
         if (onSuccess) {
           onSuccess();
         }
+        return true;
       } else {
         toast.error(data?.addOrderReview?.message || 'Failed to submit feedback.');
+        return false;
       }
     } catch (error: any) {
       console.error('Error submitting feedback:', error);
       toast.error(error.message || 'Failed to submit feedback. Please try again.');
+      return false;
     } finally {
       setIsSubmitting(false);
     }
@@ -299,9 +342,9 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
           mediaFiles: true as any,
           comments: true,
         });
-        return;
+        return false;
       }
-      await formik.submitForm();
+      return handleSubmitFeedback(formik.values);
     },
   }));
 
@@ -388,7 +431,7 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       <div className={styles.ratingComments}>
         <textarea
           className={styles.commentsTextarea}
-          placeholder="Type your Comments (required)"
+          placeholder={commentsPlaceholder}
           value={formik.values.comments}
           onChange={handleCommentChange}
           rows={4}
@@ -420,7 +463,7 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
             Upload Media
           </button>
           <span className={styles.uploadNote}>
-            Attach any supporting document (required) Note you can upload maximum 5 document
+            {uploadNoteText}
           </span>
         </div>
         {formik.touched.mediaFiles && formik.errors.mediaFiles && (

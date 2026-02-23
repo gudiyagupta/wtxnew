@@ -771,7 +771,27 @@ export default function ShipmentTrackingCard({
           )}
           {statusToUse === 'DELIVERED' && (
             <>
-              <SellerRatingSection />
+              <SellerRatingSection
+                buyerCompanyName={
+                  orderDetailsData?.buyerData?.businessName ||
+                  orderDetailsData?.buyer?.businessName ||
+                  orderDetailsData?.deliveryAddress?.companyName ||
+                  'Buyer Company Pvt. LTD'
+                }
+                buyerCompanyAddress={formatAddress(
+                  Array.isArray(orderDetailsData?.deliveryAddress)
+                    ? orderDetailsData?.deliveryAddress?.[0]
+                    : orderDetailsData?.deliveryAddress || orderDetailsData?.pickupAddress
+                )}
+                buyerCompanyImage={
+                  orderDetailsData?.buyerData?.image ||
+                  orderDetailsData?.buyer?.image ||
+                  productImage
+                }
+                deliveryCompanyName={title || transx?.businessName || 'Transport Company'}
+                deliveryCompanyAddress={formatAddress(pickupAddress)}
+                deliveryCompanyImage={transxOrderDetails?.transxImage || productImage}
+              />
             </>
           )}
           {/* View Items Link */}
