@@ -3,7 +3,9 @@
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
+import Cookies from 'js-cookie';
 import { ServicePublicView } from '@wtx/shared/ui';
+import { BUYER_URL } from 'apps/ppd/constants/env';
 import { GET_MORE_PPD_SERVICES, GET_PUBLIC_PPD_SERVICE } from 'apps/ppd/graphql/queries';
 import { ServiceUnavailable as PpdServiceUnavailablePage } from 'apps/ppd/components/service-unavailable';
 import {
@@ -47,11 +49,40 @@ const PublicServicePage = () => {
     return `${rawHref}${joiner}view=owner`;
   };
 
+  const canContact = !isOwnerView;
+
+  const handleContactPpd = () => {
+    if (!service) return;
+    const ppdId = service.ppdId ?? service.ppdInfo?.id ?? '';
+    const name = service.ppdInfo?.name || 'PPD';
+    const image = service.ppdInfo?.logoUrl || '';
+
+    const params = new URLSearchParams();
+    if (ppdId) params.set('ppdId', ppdId);
+    if (name) params.set('name', name);
+    if (image) params.set('image', image);
+    const query = params.toString();
+
+    const messagePath = `/app/message${query ? `?${query}` : ''}`;
+    const baseUrl = (BUYER_URL || '').replace(/\/+$/, '');
+    const loginUrl = baseUrl
+      ? `${baseUrl}/login?redirect=${encodeURIComponent(messagePath)}`
+      : `/login?redirect=${encodeURIComponent(messagePath)}`;
+    window.location.href = loginUrl;
+  };
   const viewData = useMemo(() => {
     if (!service) return null;
     const relatedItems = moreServicesData?.getMorePpdServices?.items ?? [];
+    const baseView = mapServiceToPublicViewBase(service);
     return {
-      ...mapServiceToPublicViewBase(service),
+      ...baseView,
+      provider: {
+        ...baseView.provider,
+        onCtaClick: canContact ? handleContactPpd : undefined,
+      },
+      showProviderCta: true,
+      providerCtaDisabled: !canContact,
+
       showPreviewBar: isOwnerView,
       showPreviewBack: isOwnerView,
       previewLabel: 'Preview Mode',
@@ -75,7 +106,7 @@ const PublicServicePage = () => {
         href: getPublicHref(item.publicUrl ?? item.slug) ?? `/app/services/${item.id}`,
       })),
     };
-  }, [service, moreServicesData, isOwnerView]);
+  }, [service, moreServicesData, isOwnerView, canContact]);
 
   if (!serviceId) {
     return <div className="error-message">Service ID not found</div>;
@@ -111,3 +142,12 @@ const PublicServicePage = () => {
 };
 
 export default PublicServicePage;
+
+
+
+
+
+
+
+
+
