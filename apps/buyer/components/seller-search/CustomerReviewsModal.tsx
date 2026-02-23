@@ -23,6 +23,7 @@ interface CustomerReviewsModalProps {
   totalReviews: number;
   reviews?: Review[]; // Made optional since we'll fetch from API
   sellerId?: string; // Add sellerId prop
+  reviewType?: 'seller' | 'ppd'; // Add type prop to differentiate between seller and ppd
 }
 
 // Helper function to format time ago
@@ -59,15 +60,17 @@ export const CustomerReviewsModal: React.FC<CustomerReviewsModalProps> = ({
   totalReviews,
   reviews: propReviews,
   sellerId,
+  reviewType = 'seller', // Default to 'seller' for backward compatibility
 }) => {
   // Fetch reviews from API if sellerId is provided
+  // Only fetches for sellers - PPD review API will be integrated later
   const { data: reviewData, loading: reviewsLoading } = useQuery(GET_SELLER_REVIEW, {
     variables: {
       revieweeId: sellerId || '',
       skip: 0,
       limit: 50, // Fetch up to 50 reviews
     },
-    skip: !isOpen || !sellerId, // Only fetch when modal is open and sellerId is provided
+    skip: !isOpen || !sellerId || reviewType === 'ppd', // Skip API call for PPD type
     fetchPolicy: 'network-only',
   });
 
