@@ -36,10 +36,10 @@ export const PpdFilterPanel: React.FC<FilterPanelProps> = ({
   onApply,
   onReset,
 }) => {
-  const [isFiltersExpanded, setIsFiltersExpanded] = React.useState(true);
-  const [isCountryExpanded, setIsCountryExpanded] = React.useState(true);
-  const [isOrderSizeExpanded, setIsOrderSizeExpanded] = React.useState(true);
-  const [isProductTypesExpanded, setIsProductTypesExpanded] = React.useState(true);
+  const [isFiltersExpanded, setIsFiltersExpanded] = useState(true);
+  const [isCountryExpanded, setIsCountryExpanded] = useState(true);
+  const [isOrderSizeExpanded, setIsOrderSizeExpanded] = useState(true);
+  const [isProductTypesExpanded, setIsProductTypesExpanded] = useState(true);
   const [countries, setCountries] = useState<Array<{ name: string; countryCode: string; value: string }>>([]);
   const [filteredCountries, setFilteredCountries] = useState<Array<{ name: string; countryCode: string; value: string }>>([]);
   const [countrySearch, setCountrySearch] = useState('');
@@ -96,6 +96,21 @@ export const PpdFilterPanel: React.FC<FilterPanelProps> = ({
     }
   }, [countrySearch, countries]);
 
+  const renderSectionHeader = (
+    title: string,
+    expanded: boolean,
+    onToggle: () => void
+  ) => (
+    <div className={styles.sectionHeader} onClick={onToggle}>
+      <h5 className={styles.filterSubtitle}>{title}</h5>
+      {expanded ? (
+        <Minus size={16} className={styles.expandIcon} />
+      ) : (
+        <Plus size={16} className={styles.expandIcon} />
+      )}
+    </div>
+  );
+
   const renderCheckboxList = (
     items: Array<{ id: string; name: string }>,
     selected: string[],
@@ -128,10 +143,7 @@ export const PpdFilterPanel: React.FC<FilterPanelProps> = ({
   return (
     <div className={styles.filterPanel}>
       <section className={styles.section}>
-        <div
-          className={styles.sectionHeader}
-          onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}
-        >
+        <div className={styles.sectionHeader} onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}>
           <h3 className={styles.sectionTitle}>Filters</h3>
           {isFiltersExpanded ? (
             <Minus size={16} className={styles.expandIcon} />
@@ -165,17 +177,9 @@ export const PpdFilterPanel: React.FC<FilterPanelProps> = ({
             </div>
 
             <div className={styles.filterContent}>
-              <div
-                className={styles.sectionHeader}
-                onClick={() => setIsCountryExpanded(!isCountryExpanded)}
-              >
-                <h5 className={styles.filterSubtitle}>Country</h5>
-                {isCountryExpanded ? (
-                  <Minus size={16} className={styles.expandIcon} />
-                ) : (
-                  <Plus size={16} className={styles.expandIcon} />
-                )}
-              </div>
+              {renderSectionHeader('Country', isCountryExpanded, () =>
+                setIsCountryExpanded(!isCountryExpanded)
+              )}
               {isCountryExpanded && (
                 <div className={styles.countrySection}>
                   <div className={styles.searchWrapper}>
@@ -220,33 +224,17 @@ export const PpdFilterPanel: React.FC<FilterPanelProps> = ({
             </div>
 
             <div className={styles.filterContent}>
-              <div
-                className={styles.sectionHeader}
-                onClick={() => setIsProductTypesExpanded(!isProductTypesExpanded)}
-              >
-                <h5 className={styles.filterSubtitle}>Applicable Product Types</h5>
-                {isProductTypesExpanded ? (
-                  <Minus size={16} className={styles.expandIcon} />
-                ) : (
-                  <Plus size={16} className={styles.expandIcon} />
-                )}
-              </div>
+              {renderSectionHeader('Applicable Product Types', isProductTypesExpanded, () =>
+                setIsProductTypesExpanded(!isProductTypesExpanded)
+              )}
               {isProductTypesExpanded &&
                 renderCheckboxList(productTypes, selectedProductTypes, onProductTypeToggle, 'product-type')}
             </div>
 
             <div className={styles.filterContent}>
-              <div
-                className={styles.sectionHeader}
-                onClick={() => setIsOrderSizeExpanded(!isOrderSizeExpanded)}
-              >
-                <h5 className={styles.filterSubtitle}>Order Size Range</h5>
-                {isOrderSizeExpanded ? (
-                  <Minus size={16} className={styles.expandIcon} />
-                ) : (
-                  <Plus size={16} className={styles.expandIcon} />
-                )}
-              </div>
+              {renderSectionHeader('Order Size Range', isOrderSizeExpanded, () =>
+                setIsOrderSizeExpanded(!isOrderSizeExpanded)
+              )}
               {isOrderSizeExpanded &&
                 renderCheckboxList(orderSizes, selectedOrderSizes, onOrderSizeToggle, 'order-size')}
             </div>

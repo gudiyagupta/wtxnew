@@ -3,7 +3,6 @@
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
-import Cookies from 'js-cookie';
 import { ServicePublicView } from '@wtx/shared/ui';
 import { BUYER_URL } from 'apps/ppd/constants/env';
 import { GET_MORE_PPD_SERVICES, GET_PUBLIC_PPD_SERVICE } from 'apps/ppd/graphql/queries';
@@ -20,7 +19,7 @@ const PublicServicePage = () => {
   const viewMode = searchParams?.get('view');
   const isOwnerView = viewMode === 'owner';
   const rawId = Array.isArray(params?.id) ? params.id[0] : params?.id;
-  const serviceId = rawId?.includes('-') ? rawId.split('-').slice(-1)[0] : rawId;
+  const serviceId = rawId?.split('-').pop();
   const { data, loading, error } = useQuery(GET_PUBLIC_PPD_SERVICE, {
     variables: {
       serviceId: serviceId,
@@ -50,6 +49,7 @@ const PublicServicePage = () => {
   };
 
   const canContact = !isOwnerView;
+  const buyerBaseUrl = (BUYER_URL || '').replace(/\/+$/, '');
 
   const handleContactPpd = () => {
     if (!service) return;
@@ -64,9 +64,8 @@ const PublicServicePage = () => {
     const query = params.toString();
 
     const messagePath = `/app/message${query ? `?${query}` : ''}`;
-    const baseUrl = (BUYER_URL || '').replace(/\/+$/, '');
-    const loginUrl = baseUrl
-      ? `${baseUrl}/login?redirect=${encodeURIComponent(messagePath)}`
+    const loginUrl = buyerBaseUrl
+      ? `${buyerBaseUrl}/login?redirect=${encodeURIComponent(messagePath)}`
       : `/login?redirect=${encodeURIComponent(messagePath)}`;
     window.location.href = loginUrl;
   };
