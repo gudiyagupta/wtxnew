@@ -14,6 +14,15 @@ export const useOrderDocumentsSections = (mainOrderId?: string | null) => {
     skip: !mainOrderId,
   });
 
+  const normalizeTypeLabel = (poType?: string | null, label?: string | null) => {
+    const normalizedType = poType === 'Transx' ? 'GOX' : poType || '';
+    if (!label) return normalizedType || '';
+    if (poType === 'Transx') {
+      return label.replace(/^Transx\b/, 'GOX');
+    }
+    return label;
+  };
+
   const handleDownloadPo = async (poId?: string) => {
     if (!poId) return;
     const toastId = toast.loading('Preparing purchase order...');
@@ -65,7 +74,7 @@ export const useOrderDocumentsSections = (mainOrderId?: string | null) => {
         items: purchaseOrders.map((item: any) => ({
           id: item.poId || item.displayId,
           title: item.displayId || `PO ${item.poId}`,
-          subtitle: item.label || '',
+          subtitle: normalizeTypeLabel(item.poType, item.label),
           onClick: () => handleDownloadPo(item.poId),
         })),
       },
@@ -74,7 +83,7 @@ export const useOrderDocumentsSections = (mainOrderId?: string | null) => {
         items: paymentReceipts.map((item: any) => ({
           id: item.paymentId || item.displayId,
           title: item.displayId || `PR ${item.paymentId}`,
-          subtitle: item.label || '',
+          subtitle: normalizeTypeLabel(item.poType, item.label),
           onClick: () => handleInvoiceDownload(item.orderId),
         })),
       },

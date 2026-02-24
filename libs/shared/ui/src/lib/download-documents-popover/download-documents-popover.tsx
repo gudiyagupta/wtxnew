@@ -91,8 +91,11 @@ export const DownloadDocumentsPopover = ({
             filteredSections.map((section) => (
               <div key={section.title} className={styles.section}>
                 <div className={styles.sectionTitle}>{section.title}</div>
-                {section.items.map((item) => (
-                  <div key={item.id} className={styles.item}>
+              {section.items.map((item, index) => (
+                <div
+                  key={item.id}
+                  className={`${styles.item} ${index === 0 ? styles.itemFirst : ''}`}
+                >
                     <div className={styles.itemText}>
                       <div className={styles.itemTitle}>{item.title}</div>
                       {item.subtitle && <div className={styles.itemSubtitle}>{item.subtitle}</div>}
