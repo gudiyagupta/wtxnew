@@ -603,7 +603,29 @@ export default function ShipmentTrackingCard({
       )}
       {statusToUse === 'DELIVERED' && (
         <>
-          <SellerRatingSection />
+          <SellerRatingSection
+            buyerCompanyName={
+              orderDetailsData?.buyer?.businessName ||
+              orderDetailsData?.buyer?.name ||
+              'Buyer Company Pvt. LTD'
+            }
+            buyerCompanyAddress={formatAddress(
+              orderDetailsData?.pickupAddress || pickupAddress
+            )}
+            buyerCompanyImage={orderDetailsData?.buyer?.image}
+            sellerCompanyName={
+              orderDetailsData?.seller?.businessName ||
+              orderDetailsData?.seller?.name ||
+              'Quanta Farm Pvt. LTD'
+            }
+            sellerCompanyAddress={formatAddress(
+              orderDetailsData?.deliveryAddress || orderDetailsData?.pickupAddress
+            )}
+            sellerCompanyImage={orderDetailsData?.seller?.image}
+            goxCompanyName={title || transx?.businessName || 'CITY Transport Pvt. LTD'}
+            goxCompanyAddress={formatAddress(pickupAddress)}
+            goxCompanyImage={transxOrderDetails?.transxImage}
+          />
         </>
       )}
       {packageDetails?.length > 0 && (
