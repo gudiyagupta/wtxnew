@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, forwardRef } from 'react';
+import { useState, forwardRef, type ReactNode } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
@@ -121,6 +121,12 @@ interface ShipmentTrackingCardProps {
     poId?: string;
     quoteId?: string;
   };
+  /** 'full' = entire card; 'headerAndStepperOnly' = header + stepper + status sections only; 'contentOnly' = carrier + shipment details only (for multi-transx single box) */
+  variant?: 'full' | 'headerAndStepperOnly' | 'contentOnly';
+  /** From transxOrderDetails: driver/vehicle fields (take precedence over driverData/vehicleData) */
+  assignedDriverName?: string | null;
+  assignedDriverPhone?: string | null;
+  assignedVehicleNumber?: string | null;
 }
 const ppdSteps = [
   'Accepted',
@@ -161,6 +167,10 @@ export default function ShipmentTrackingCard({
   onGenerateQR,
   onComm,
   transxPo,
+  variant = 'full',
+  assignedDriverName,
+  assignedDriverPhone,
+  assignedVehicleNumber,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -228,16 +238,90 @@ export default function ShipmentTrackingCard({
     }
   };
 
+  const displayDriverName = (assignedDriverName ?? formatDriverName()) || 'Not Assigned';
+  const displayDriverPhone = assignedDriverPhone ?? driverData?.phone ?? 'N/A';
+  const displayVehicleNumber = (assignedVehicleNumber ?? formatVehicle()) || 'N/A';
+
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
   const isInTransit = orderStatus === 'IN_TRANSIT';
-  return (
-    <div className={styles.shipmentCard}>
+
+  // contentOnly: only carrier + shipment details (used when multiple transx in one box)
+  if (variant === 'contentOnly') {
+    return (
+      <div className={styles.transxDetailBlock}>
+        <div className={styles.carrierSection}>
+          <div className={styles.carrierInfo}>
+            <div className={styles.carrierLogo}>
+              <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
+                <path d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z" fill="url(#flameGradient)" />
+                <defs>
+                  <linearGradient id="flameGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#FF8C00" />
+                    <stop offset="100%" stopColor="#FFD700" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div className={styles.carrierDetails}>
+              <div className={styles.carrierHeader}>
+                <h3 className={styles.carrierName}>{title || transx?.businessName || 'Transport Company'}</h3>
+                <div className={styles.ratingStars}>
+                  {[...Array(5)].map((_, i) => (
+                    <svg key={`star-${i}`} width="16" height="16" viewBox="0 0 24 24" fill={i < 4 ? '#FFB800' : '#E5E7EB'} className={styles.starIcon}>
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                  ))}
+                </div>
+              </div>
+              <p className={styles.carrierAddress}>{formatAddress(pickupAddress)}</p>
+            </div>
+          </div>
+          <div className={styles.carrierActions}>
+            {isReadyForPickupSeller && !isAllItemsAdded && onAddItems && (
+              <button className={styles.actionButton} onClick={() => onAddItems(transxPo?.rfqId)}>Add Items</button>
+            )}
+            {isReadyForPickupSeller && isAllItemsAdded && onShippingLabel && (
+              <button className={styles.actionButton} onClick={onShippingLabel}>Shipping Label</button>
+            )}
+            {isReadyForPickupSeller && isAllItemsAdded && onGenerateQR && (
+              <button className={styles.generateQRButton} onClick={onGenerateQR}>Generate QR</button>
+            )}
+            {isInTransit && (
+              <button className={styles.actionButton} onClick={() => { window.location.href = `/app/active-order/track-order?id=${orderId}`; }}>Track Order</button>
+            )}
+            {(orderStatus === 'PAYMENT_INITIATED' || orderStatus === 'OPEN') && (
+              <div className={styles.underProcessingBadge}>
+                <span className={styles.badgeText}>Under Processing</span>
+                <RfqTooltip description="Waiting for buyer to initiate processing. Order will become active once buyer starts processing." />
+              </div>
+            )}
+            <button className={styles.moreButton}><MoreVertical size={16} /></button>
+          </div>
+        </div>
+        <div className={styles.shipmentDetails}>
+          <div className={styles.detailsColumn}>
+            <div className={styles.detailRow}><span className={styles.detailLabel}>PO ID</span><span className={styles.detailValue}>{poId}</span></div>
+            <div className={styles.detailRow}><span className={styles.detailLabel}>Expected Pickup Date</span><span className={styles.detailValue}>{formatDate(pickupDate)}</span></div>
+            <div className={styles.detailRow}><span className={styles.detailLabel}>Expected Delivery Date</span><span className={styles.detailValue}>{formatDate(deliveryDate)}</span></div>
+          </div>
+          <div className={styles.detailsColumn}>
+            <div className={styles.detailRow}><span className={styles.detailLabel}>Assigned Driver</span><span className={styles.detailValueLink}>{displayDriverName}</span></div>
+            <div className={styles.detailRow}><span className={styles.detailLabel}>Contact Number</span><span className={styles.detailValue}>{displayDriverPhone}</span></div>
+            <div className={styles.detailRow}><span className={styles.detailLabel}>Vehicle</span><span className={styles.detailValue}>{displayVehicleNumber}</span></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const inner = (
+    <>
       {/* Header */}
       <div className={styles.cardHeader}>
         <h2 className={styles.poId}>PO{' '}{poId}</h2>
         <div className={styles.currentOwner}>
-          Current Owner - {nftHolder || 'N/A'}
+          Current Owner - {orderDetailsData?.currentLocationStatus === 'PPD' ? 'You' : orderDetailsData?.currentLocationStatus}
         </div>
       </div>
 
@@ -316,14 +400,14 @@ export default function ShipmentTrackingCard({
             >
               {isProcessing ? 'Processing..' : 'Start Processing'}
             </button>
-          </>
-        </div>
-      )}
-      {(statusToUse === 'READY_FOR_PICKUP_PPD' || orderStatus === 'READY_FOR_PICKUP_PPD') && (
+      {(orderStatus === 'READY_FOR_PICKUP_PPD') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             Please wait. The buyer will arrange transport for this order.
           </p>
+        </div>
+      )}
+          </>
         </div>
       )}
       {statusToUse === 'PROCESSING' && (
@@ -465,8 +549,8 @@ export default function ShipmentTrackingCard({
         </div>
       )}
 
-      {/* Carrier Information Section - Only show when transxOrderDetails has data */}
-      {transxOrderDetails && statusToUse !== 'DELIVERED' && (
+      {/* Carrier Information Section - Only show when transxOrderDetails has data (full card only) */}
+      {variant === 'full' && transxOrderDetails && statusToUse !== 'DELIVERED' && (
         <>
           <div className={styles.carrierSection}>
             <div className={styles.carrierInfo}>
@@ -600,29 +684,29 @@ export default function ShipmentTrackingCard({
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Assigned Driver</span>
                 <span className={styles.detailValueLink}>
-                  {formatDriverName() || 'Not Assigned'}
+                  {displayDriverName}
                 </span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Contact Number</span>
                 <span className={styles.detailValue}>
-                  {driverData?.phone || 'N/A'}
+                  {displayDriverPhone}
                 </span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Vehicle</span>
-                <span className={styles.detailValue}>{formatVehicle()}</span>
+                <span className={styles.detailValue}>{displayVehicleNumber}</span>
               </div>
             </div>
           </div>
         </>
       )}
-      {statusToUse === 'DELIVERED' && (
+      {variant === 'full' && statusToUse === 'DELIVERED' && (
         <>
           <SellerRatingSection />
         </>
       )}
-      {packageDetails?.length > 0 && (
+      {variant === 'full' && packageDetails?.length > 0 && (
         <div className={styles.viewItemsSection}>
           {/* Items Table */}
           {showItems && (
@@ -751,6 +835,14 @@ export default function ShipmentTrackingCard({
             )}
         </div>
       )}
-    </div>
+    </>
   );
+
+  if (variant === 'headerAndStepperOnly') return inner;
+  return <div className={styles.shipmentCard}>{inner}</div>;
+}
+
+/** Wrapper to show multiple transx details in one card (one stepper, repeated content blocks) */
+export function ShipmentTrackingCardGroupWrapper({ children }: { children: ReactNode }) {
+  return <div className={styles.shipmentCard}>{children}</div>;
 }
