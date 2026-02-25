@@ -1276,6 +1276,7 @@ export const GET_ORDER_LIST = gql`
         easyPostClaimStatus
         transxOrders
         transxOrderDetails
+        sellerOrderDetails
       }
       pagination {
         lastEvaluatedKey
