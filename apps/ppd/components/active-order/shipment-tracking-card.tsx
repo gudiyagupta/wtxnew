@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, forwardRef } from 'react';
+import { useEffect, useState, forwardRef } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
@@ -42,6 +42,7 @@ CustomDateInput.displayName = 'CustomDateInput';
 interface PackageDetail {
   packageName: string;
   transxId?: string;
+  assignedAt?: string;
   unit?: string;
   length?: number;
   width?: number;
@@ -231,6 +232,19 @@ export default function ShipmentTrackingCard({
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
   const isInTransit = orderStatus === 'IN_TRANSIT';
+  const canShowPackageSection =
+    statusToUse === 'READY_FOR_PICKUP_PPD' ||
+    statusToUse === 'IN_TRANSIT' ||
+    statusToUse === 'DELIVERED_TO_PPD' ||
+    orderStatus === 'READY_FOR_PICKUP_PPD' ||
+    orderStatus === 'IN_TRANSIT' ||
+    orderStatus === 'DELIVERED_TO_PPD';
+
+  useEffect(() => {
+    if (packageDetails?.length > 0 && canShowPackageSection) {
+      setShowItems(true);
+    }
+  }, [packageDetails, canShowPackageSection]);
   return (
     <div className={styles.shipmentCard}>
       {/* Header */}
@@ -632,9 +646,8 @@ export default function ShipmentTrackingCard({
                   <tr>
                     <th>Box</th>
                     <th>Tracker Info</th>
-                    <th>Temperate Date</th>
+                    <th>Temperature</th>
                     <th>Last Update</th>
-                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -648,9 +661,7 @@ export default function ShipmentTrackingCard({
                       const formatLastUpdate = (dateString?: string) => {
                         if (!dateString) return '--';
                         try {
-                          return moment(dateString).format(
-                            'h:mm:ss A D MMM YYYY'
-                          );
+                          return moment(dateString).format('h:mm A D MMM YYYY ').replace(/,/g, '');
                         } catch {
                           return '--';
                         }
@@ -663,7 +674,8 @@ export default function ShipmentTrackingCard({
                       const hasHumidity =
                         trackerInfo?.humidity !== undefined &&
                         trackerInfo?.humidity !== null;
-                      const hasLastUpdate = trackerInfo?.lastUpdatedAt;
+                      const lastUpdateValue =
+                        trackerInfo?.lastUpdatedAt || pkg.assignedAt;
 
                       return (
                         <tr key={index}>
@@ -700,23 +712,9 @@ export default function ShipmentTrackingCard({
                             )}
                           </td>
                           <td className={styles.lastUpdateCell}>
-                            {hasLastUpdate
-                              ? formatLastUpdate(trackerInfo.lastUpdatedAt)
+                            {lastUpdateValue
+                              ? formatLastUpdate(lastUpdateValue)
                               : '--'}
-                          </td>
-                          <td className={styles.statusActionsCell}>
-                            {trackerInfo?.trackerId ? (
-                              <div className={styles.statusActionsWrapper}>
-                                <button className={styles.activeBadge}>
-                                  Active
-                                </button>
-                                <button className={styles.moreButtonSmall}>
-                                  <MoreVertical size={16} />
-                                </button>
-                              </div>
-                            ) : (
-                              '--'
-                            )}
                           </td>
                         </tr>
                       );
@@ -724,7 +722,7 @@ export default function ShipmentTrackingCard({
                   ) : (
                     <tr>
                       <td
-                        colSpan={5}
+                        colSpan={4}
                         style={{
                           textAlign: 'center',
                           padding: '20px',
@@ -739,9 +737,7 @@ export default function ShipmentTrackingCard({
               </table>
             </div>
           )}
-          {(statusToUse == 'READY_FOR_PICKUP_PPD' ||
-            statusToUse == 'IN_TRANSIT' ||
-            statusToUse == 'DELIVERED_TO_PPD') && (
+          {canShowPackageSection && (
               <button
                 className={styles.viewItemsLink}
                 onClick={() => setShowItems(!showItems)}
