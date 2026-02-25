@@ -107,6 +107,8 @@ export default function RFQStatusTrackerPpd({
   currentStatus = 'Accepted',
   className = '',
   orderId,
+  rfqType,
+  sourcing,
   poId,
   poType,
   onPostSecondaryMarket,
@@ -164,6 +166,22 @@ export default function RFQStatusTrackerPpd({
   const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
   const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
   const statusToUse = apiStatus || currentStatus;
+  const bspgSignal = [
+    rfqType,
+    sourcing,
+    orderData?.sourcing,
+    orderData?.serviceType,
+    orderData?.title,
+    orderData?.description,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+  const isBspgFlow =
+    bspgSignal.includes('BSPG') ||
+    bspgSignal.includes('BSGP') ||
+    bspgSignal.includes('FINAL PICKUP FROM PPD') ||
+    bspgSignal.includes('BUYER > GOX');
 
   // Determine if this is PPD RFQ - check both sourcing and poType
   const isPpdrRFQ = poType === 'Ppd';
@@ -398,6 +416,7 @@ export default function RFQStatusTrackerPpd({
                         setIsProcessing(false);
                       }
                     }}
+                    isBspgFlow={isBspgFlow}
                   />
                 );
               }
