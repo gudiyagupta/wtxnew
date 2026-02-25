@@ -10,11 +10,13 @@ import {
   TransportDetailsCard,
   PageHeader,
   Badge,
+  DownloadDocumentsPopover,
 } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
+import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import RFQStatusTrackerPpd from 'apps/buyer/components/rfq-components/rfq-status-tracker-ppd';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
@@ -114,6 +116,7 @@ export default function PpdOrder({
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
 
   // Handlers
@@ -124,6 +127,8 @@ export default function PpdOrder({
   const handleViewDSR = () => {
     setShowNft(true);
   };
+
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   const handleChat = () => {
     // Extract PPD data
@@ -194,13 +199,21 @@ export default function PpdOrder({
             >
               <Printer size={20} />
             </button>
-            <button
-              className={styles.downloadButton}
-              aria-label="Download"
-            >
-              <span>Download</span>
-              <ChevronDown size={16} />
-            </button>
+            <DownloadDocumentsPopover
+              open={showDownloadModal}
+              setIsOpen={setShowDownloadModal}
+              sections={downloadSections}
+              searchPlaceholder="Search by name or ID Number"
+              trigger={
+                <button
+                  className={styles.downloadButton}
+                  aria-label="Download"
+                >
+                  <span>Download</span>
+                  <ChevronDown size={16} />
+                </button>
+              }
+            />
             <button
               className={styles.viewDsrButton}
               onClick={handleViewDSR}
@@ -306,6 +319,7 @@ export default function PpdOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
     </>
   );
 }

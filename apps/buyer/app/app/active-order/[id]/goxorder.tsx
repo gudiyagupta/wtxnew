@@ -11,9 +11,17 @@ import styles from './page.module.css';
 import ShowQRPickupModal from 'apps/buyer/components/modal/ShowQRPickupModal';
 import toast from 'react-hot-toast';
 import { GENERATE_BUYER_QR } from 'apps/buyer/graphql/queries/order';
+import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { AdditionalNotesSummaryCard, TransportDetailsCard, PageHeader, Badge, OrderOverview } from '@wtx/shared/ui';
+import {
+  AdditionalNotesSummaryCard,
+  TransportDetailsCard,
+  PageHeader,
+  Badge,
+  OrderOverview,
+  DownloadDocumentsPopover,
+} from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
@@ -102,6 +110,7 @@ export default function GoxOrder({
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
 
   // Handlers for action buttons
@@ -112,6 +121,8 @@ export default function GoxOrder({
   const handleViewDSR = () => {
     setShowNft(true);
   };
+
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   const handleChat = () => {
     // Extract Transx/GoX data
@@ -245,13 +256,21 @@ export default function GoxOrder({
             >
               <Printer size={20} />
             </button>
-            <button
-              className={styles.downloadButton}
-              aria-label="Download"
-            >
-              <span>Download</span>
-              <ChevronDown size={16} />
-            </button>
+            <DownloadDocumentsPopover
+              open={showDownloadModal}
+              setIsOpen={setShowDownloadModal}
+              sections={downloadSections}
+              searchPlaceholder="Search by name or ID Number"
+              trigger={
+                <button
+                  className={styles.downloadButton}
+                  aria-label="Download"
+                >
+                  <span>Download</span>
+                  <ChevronDown size={16} />
+                </button>
+              }
+            />
             <button
               className={styles.viewDsrButton}
               onClick={handleViewDSR}
@@ -373,6 +392,7 @@ export default function GoxOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
     </>
   );
 }
