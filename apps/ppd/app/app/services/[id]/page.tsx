@@ -1,11 +1,10 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
-import QRCode from 'react-qr-code';
-import { Modal, ServicePublicView } from '@wtx/shared/ui';
+import { Modal, ServicePublicView, ShareLinkModal } from '@wtx/shared/ui';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
 import { DELETE_PPD_SERVICE, GET_MORE_PPD_SERVICES, GET_PPD_SERVICE_BY_ID, TOGGLE_PPD_SERVICE_STATUS } from '../service-queries';
 import {
@@ -22,8 +21,6 @@ const ServiceDetailPage = () => {
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const qrContainerRef = useRef<HTMLDivElement | null>(null);
   const [deleteService] = useMutation(DELETE_PPD_SERVICE);
   const [toggleServiceStatus] = useMutation(TOGGLE_PPD_SERVICE_STATUS);
   const { data, loading, error, refetch } = useQuery(GET_PPD_SERVICE_BY_ID, {
@@ -76,33 +73,6 @@ const ServiceDetailPage = () => {
       console.error('Delete service error:', error);
     } finally {
       setIsDeleting(false);
-    }
-  };
-
-  const handleDownloadQr = () => {
-    const svg = qrContainerRef.current?.querySelector('svg');
-    if (!svg || !service) return;
-    const serializer = new XMLSerializer();
-    const source = serializer.serializeToString(svg);
-    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `service-qr-${service.id}.svg`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleCopyLink = async () => {
-    if (!shareUrl || !navigator?.clipboard) return;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch (error) {
-      console.error('Copy link failed', error);
     }
   };
 
@@ -189,43 +159,16 @@ const ServiceDetailPage = () => {
   return (
     <>
       {viewData && <ServicePublicView {...viewData} />}
-      <Modal
+      <ShareLinkModal
         open={isShareOpen}
         setIsOpen={setIsShareOpen}
         contentClassName={modalStyles.modalRoot}
-        contentStyle={{ width: 'auto', maxWidth: '560px' }}
-      >
-        <div className={modalStyles.modalBody}>
-          <div className={modalStyles.modalHeader}>
-            <div>
-              <h3 className={modalStyles.modalTitle}>Share Service Site</h3>
-              <p className={modalStyles.modalSubtitle}>
-                Share your service link with customers to start selling.
-              </p>
-            </div>
-            <button type="button" className={modalStyles.modalClose} onClick={() => setIsShareOpen(false)}>
-              x
-            </button>
-          </div>
-          <div className={modalStyles.qrCard} ref={qrContainerRef}>
-            <QRCode value={shareUrl || 'https://worldtradex.com/services'} size={180} />
-          </div>
-          <div className={modalStyles.modalActions}>
-            <button type="button" className={modalStyles.primaryButton} onClick={handleDownloadQr}>
-              <i className="bi bi-download" />
-              Download QR Code
-            </button>
-            <button
-              type="button"
-              className={modalStyles.secondaryButton}
-              onClick={handleCopyLink}
-            >
-              <i className="bi bi-files" />
-              {copied ? 'Copied' : 'Copy Link'}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        title="Share Service Site"
+        subtitle="Share your service link with customers to start selling."
+        shareUrl={shareUrl}
+        downloadFileName={service ? `service-qr-${service.id}.png` : 'service-qr.png'}
+        copyToastMessage="Service link copied. You can share this with customers."
+      />
 
       <Modal
         open={isDeleteOpen}

@@ -90,7 +90,7 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
   const registeredBusinessName = seller.step1Data?.registeredBusinessName ?? seller.businessName;
   const storefrontUrl = registeredBusinessName
-    ? `${baseUrl}/seller-storefront/${slugify(registeredBusinessName)}?userType=SELLER`
+    ? `${baseUrl}/seller-storefront/${slugify(registeredBusinessName)}`
     : '';
 
   return {

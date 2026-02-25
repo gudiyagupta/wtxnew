@@ -1,10 +1,9 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import QRCode from 'react-qr-code';
 import toast from 'react-hot-toast';
-import { Modal, ServiceCard } from '@wtx/shared/ui';
+import { Modal, ServiceCard, ShareLinkModal } from '@wtx/shared/ui';
 import { useQuery, useMutation } from '@apollo/client';
 import styles from './services.module.css';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
@@ -20,8 +19,6 @@ const ServicesPage = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const [togglingServiceId, setTogglingServiceId] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const qrContainerRef = useRef<HTMLDivElement | null>(null);
   const { data, loading, refetch } = useQuery(GET_PPD_SERVICES, {
     variables: { page: 1, limit: 10 },
     fetchPolicy: 'network-only',
@@ -111,33 +108,6 @@ const ServicesPage = () => {
       console.error('Toggle service status error:', error);
     } finally {
       setTogglingServiceId(null);
-    }
-  };
-
-  const handleDownloadQr = () => {
-    const svg = qrContainerRef.current?.querySelector('svg');
-    if (!svg || !activeService) return;
-    const serializer = new XMLSerializer();
-    const source = serializer.serializeToString(svg);
-    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `service-qr-${activeService.id}.svg`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleCopyLink = async () => {
-    if (!shareUrl || !navigator?.clipboard) return;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch (error) {
-      console.error('Copy link failed', error);
     }
   };
 
@@ -249,42 +219,15 @@ const ServicesPage = () => {
         )}
       </div>
 
-      <Modal
+      <ShareLinkModal
         open={isShareOpen}
         setIsOpen={setIsShareOpen}
-        contentStyle={{ width: 'auto', maxWidth: '560px' }}
-      >
-        <div className={modalStyles.modalBody}>
-          <div className={modalStyles.modalHeader}>
-            <div>
-              <h3 className={modalStyles.modalTitle}>Share Service Site</h3>
-              <p className={modalStyles.modalSubtitle}>
-                Share your service link with customers to start selling.
-              </p>
-            </div>
-            <button type="button" className={modalStyles.modalClose} onClick={() => setIsShareOpen(false)}>
-              ×
-            </button>
-          </div>
-          <div className={modalStyles.qrCard} ref={qrContainerRef}>
-            <QRCode value={shareUrl || 'https://worldtradex.com/services'} size={180} />
-          </div>
-          <div className={modalStyles.modalActions}>
-            <button type="button" className={modalStyles.primaryButton} onClick={handleDownloadQr}>
-              <i className="bi bi-download" />
-              Download QR Code
-            </button>
-            <button
-              type="button"
-              className={modalStyles.secondaryButton}
-              onClick={handleCopyLink}
-            >
-              <i className="bi bi-files" />
-              {copied ? 'Copied' : 'Copy Link'}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        title="Share Service Site"
+        subtitle="Share your service link with customers to start selling."
+        shareUrl={shareUrl}
+        downloadFileName={activeService ? `service-qr-${activeService.id}.png` : 'service-qr.png'}
+        copyToastMessage="Service link copied. You can share this with customers."
+      />
 
       <Modal
         open={isDeleteOpen}

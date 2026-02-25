@@ -3,6 +3,7 @@ export { AdminPageHeader } from './lib/admin-page-header/admin-page-header';
 export { ClientHeader } from './lib/client-header/client-header';
 export { ImageSlider } from './lib/image-slider/image-slider';
 export * from './lib/modal/modal';
+export * from './lib/modal/share-link-modal';
 export * from './lib/privacyPolicy/privacyPolacy';
 export * from './lib/shared-ui';
 export * from './lib/spinner/spinner';
