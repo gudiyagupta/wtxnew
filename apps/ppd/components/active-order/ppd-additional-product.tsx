@@ -73,7 +73,7 @@ const formatVehicle = (vehicleData?: VehicleData) => {
 };
 
 // Tooltip component for RFQ description
-const RfqTooltip = ({ description }: { description: string }) => {
+export const RfqTooltip = ({ description }: { description: string }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState<'left' | 'right'>(
     'right'
