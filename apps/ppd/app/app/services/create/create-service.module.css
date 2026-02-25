@@ -1,32 +1,5 @@
-.container {
-  width: 100%;
-  min-height: calc(100vh - 140px);
-  padding: 16px;
-  background: #ffffff;
-}
-
-.inner {
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.pageSubtitle {
+.checkboxInput {
   margin: 0;
-  font-size: 14px;
-  color: #667085;
-}
-
-.cardDescription {
-  margin: 0 0 16px;
-  font-size: 14px;
-  color: #667085;
-}
-
-.formGrid {
-  display: grid;
-  gap: 16px;
 }
 
 .useCaseSummaryList {
@@ -35,15 +8,31 @@
   margin-bottom: 16px;
 }
 
-.useCaseSummaryItem {
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 14px 16px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+.container {
+  width: 100%;
+  min-height: calc(100vh - 140px);
+  padding: 16px;
   background: #ffffff;
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.pageSubtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #667085;
+}
+
+.useCaseCard {
+  border: 1px dashed #d0d5dd;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .useCaseSummaryTitle {
@@ -57,6 +46,74 @@
   margin: 4px 0 0;
   font-size: 13px;
   color: #667085;
+}
+
+.inner {
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.saveButton {
+  border: 1px solid #1fc16b;
+  background: #1fc16b;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(31, 193, 107, 0.35);
+}
+
+.errorText {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.useCaseSummaryItem {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  background: #ffffff;
+}
+
+.checkboxGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.cardDescription {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #667085;
+}
+
+.input,
+.textarea,
+.select {
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #101828;
+  background: #ffffff;
 }
 
 .useCaseTagRow {
@@ -75,6 +132,22 @@
   background: #eef2f6;
 }
 
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #101828;
+}
+
+.helpText {
+  margin: 0;
+  font-size: 12px;
+  color: #667085;
+  text-align: right;
+}
+
 .useCaseRemove {
   background: transparent;
   border: none;
@@ -83,6 +156,40 @@
   line-height: 1;
   cursor: pointer;
   padding: 4px;
+}
+
+.secondaryButton {
+  border: 1px solid #d0d5dd;
+  background: #f2f4f7;
+  color: #1d2939;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.saveButton:hover {
+  box-shadow: 0 6px 16px rgba(31, 193, 107, 0.4);
+}
+
+.formGrid {
+  display: grid;
+  gap: 16px;
+}
+
+.useCaseSummaryList {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.checkboxItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #344054;
 }
 
 .formActions {
@@ -103,103 +210,8 @@
   cursor: pointer;
 }
 
-.saveButton {
-  border: 1px solid #1fc16b;
-  background: #1fc16b;
-  color: #ffffff;
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-size: 14px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(31, 193, 107, 0.35);
-}
-
-.saveButton:hover {
-  box-shadow: 0 6px 16px rgba(31, 193, 107, 0.4);
-}
-
-.fieldGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.labelRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #101828;
-}
-
 .required {
   color: #dc2626;
-}
-
-.input,
-.textarea,
-.select {
-  border: 1px solid #d0d5dd;
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 14px;
-  color: #101828;
-  background: #ffffff;
-}
-
-.textarea {
-  min-height: 120px;
-  resize: vertical;
-}
-
-.helpText {
-  margin: 0;
-  font-size: 12px;
-  color: #667085;
-  text-align: right;
-}
-
-.useCaseCard {
-  border: 1px dashed #d0d5dd;
-  border-radius: 12px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.checkboxGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-}
-
-.checkboxItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #344054;
-}
-
-.checkboxInput {
-  margin: 0;
-}
-
-.secondaryButton {
-  border: 1px solid #d0d5dd;
-  background: #f2f4f7;
-  color: #1d2939;
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 12px;
 }
 
 .uploadNote {
@@ -208,23 +220,17 @@
   color: #667085;
 }
 
-.errorText {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: #dc2626;
-}
-
 @media (max-width: 600px) {
   .container {
     padding: 20px 16px 40px;
   }
 
-  .pageTitle {
-    font-size: 24px;
-  }
-
   .formActions {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .pageTitle {
+    font-size: 24px;
   }
 }

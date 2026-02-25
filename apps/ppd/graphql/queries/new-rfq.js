@@ -5,7 +5,14 @@ query GetCurrentOrderStatus($orderId: String) {
     data {
       orderStatus
       timeline
+      TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
     }
+      
     success
     message
   }

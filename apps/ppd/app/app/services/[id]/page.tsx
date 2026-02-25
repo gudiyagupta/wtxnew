@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { useParams, useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { Modal, ServicePublicView, ShareLinkModal } from '@wtx/shared/ui';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
@@ -41,11 +41,6 @@ const ServiceDetailPage = () => {
     skip: !service?.ppdId,
     fetchPolicy: 'cache-and-network',
   });
-
-  const shareUrl = useMemo(() => {
-    return service?.slug || '';
-  }, [service?.slug]);
-
   const handleDeleteService = async () => {
     if (!serviceId) return;
 
@@ -101,6 +96,10 @@ const ServiceDetailPage = () => {
       console.error('Toggle service status error:', error);
     }
   };
+
+  const shareUrl = useMemo(() => {
+    return service?.slug || '';
+  }, [service?.slug]);
 
   const viewData = useMemo(() => {
     if (!service) return null;

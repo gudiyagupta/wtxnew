@@ -1,15 +1,15 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useMutation, useQuery } from '@apollo/client';
+import { Modal, ServiceCard, ShareLinkModal } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { Modal, ServiceCard, ShareLinkModal } from '@wtx/shared/ui';
-import { useQuery, useMutation } from '@apollo/client';
+import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
+import type { ServiceItem } from 'apps/ppd/types/ppd-services';
 import styles from './services.module.css';
 import modalStyles from 'libs/shared/ui/src/lib/modal/service-modals.module.css';
-import globalImageOne from 'apps/ppd/assets/ppd_global-1.jpeg';
 import { DELETE_PPD_SERVICE, GET_PPD_SERVICES, TOGGLE_PPD_SERVICE_STATUS } from './service-queries';
-import type { ServiceItem } from 'apps/ppd/types/ppd-services';
 
 const ServicesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -31,13 +31,13 @@ const ServicesPage = () => {
     return activeService.slug || '';
   }, [activeService]);
 
-  const services = useMemo<ServiceItem[]>(() => {
-    return data?.getPpdServices?.items ?? [];
-  }, [data]);
-
   const isServiceActive = (status?: string | null) => {
     return (status ?? '').toLowerCase() === 'active';
   };
+
+  const services = useMemo<ServiceItem[]>(() => {
+    return data?.getPpdServices?.items ?? [];
+  }, [data]);
 
   const filteredServices = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();

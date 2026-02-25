@@ -6,6 +6,12 @@ query GetCurrentOrderStatus($rfqId: String, $rfqType: RfqType) {
     data {
       orderStatus
       timeline
+        TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
     }
     success
     message
@@ -18,6 +24,12 @@ query GetCurrentOrderStatus($orderId: String) {
     data {
       orderStatus
       timeline
+        TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
     }
     success
     message
