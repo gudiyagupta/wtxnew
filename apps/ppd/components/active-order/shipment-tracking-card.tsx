@@ -3,17 +3,17 @@
 import { useState, forwardRef } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
-import { CONFIRM_PICKUP_DATE,GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
+import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
 import { DynamicThirdPartyLogisticsAccordion, PpdStepper } from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
-import { UPDATE_ORDER_STATUS ,UPDATE_PPD_PROCESSING} from 'apps/ppd/graphql/queries/new-rfq';
+import { UPDATE_ORDER_STATUS, UPDATE_PPD_PROCESSING } from 'apps/ppd/graphql/queries/new-rfq';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
 import DATEPICKER_ICON from 'apps/ppd/assets/datepicker.png';
 import toast from 'react-hot-toast';
 import SellerRatingSection from './SellerRatingSection';
-import PpdAdditionalProduct from './ppd-additional-product';
+import PpdAdditionalProduct, { RfqTooltip } from './ppd-additional-product';
 const CustomDateInput = forwardRef<HTMLInputElement, any>(
   ({ value, onClick, placeholder }, ref) => (
     <div className={styles.customDateInputWrapper} onClick={onClick}>
@@ -235,7 +235,7 @@ export default function ShipmentTrackingCard({
     <div className={styles.shipmentCard}>
       {/* Header */}
       <div className={styles.cardHeader}>
-        <h2 className={styles.poId}>{poId}</h2>
+        <h2 className={styles.poId}>PO{' '}{poId}</h2>
         <div className={styles.currentOwner}>
           Current Owner - {nftHolder || 'N/A'}
         </div>
@@ -271,7 +271,7 @@ export default function ShipmentTrackingCard({
         <div className={styles.paymentVerifiedSection}>
           <>
             <p className={styles.paymentVerifiedMessage}>
-              Order Delivered to PPD. You can now start processing this order.'
+              Order Delivered to PPD. You can now start processing this order.
             </p>
 
             <button
@@ -286,21 +286,21 @@ export default function ShipmentTrackingCard({
                 try {
                   const { data } = await updateOrderStatusProcessing({
                     variables: {
-                    
-                        poId: orderId,
-                    
+
+                      poId: orderId,
+
                     },
                   });
 
                   if (!data?.updateOrderStatusProcessing?.success) {
                     toast.error(
                       data?.updateOrderStatusProcessing?.message ||
-                        'Failed to update order status'
+                      'Failed to update order status'
                     );
                   } else {
                     toast.success(
                       data?.updateOrderStatusProcessing?.message ||
-                        'Order status updated to Processing'
+                      'Order status updated to Processing'
                     );
                     // Refetch order status to update the tracker
                     await refetchOrderStatus();
@@ -317,6 +317,13 @@ export default function ShipmentTrackingCard({
               {isProcessing ? 'Processing..' : 'Start Processing'}
             </button>
           </>
+        </div>
+      )}
+      {(statusToUse === 'READY_FOR_PICKUP_PPD' || orderStatus === 'READY_FOR_PICKUP_PPD') && (
+        <div className={styles.paymentVerifiedSection}>
+          <p className={styles.paymentVerifiedMessage}>
+            Please wait. The buyer will arrange transport for this order.
+          </p>
         </div>
       )}
       {statusToUse === 'PROCESSING' && (
@@ -362,12 +369,12 @@ export default function ShipmentTrackingCard({
                     if (!data?.updatePickupDate?.success) {
                       toast.error(
                         data?.updatePickupDate?.message ||
-                          'Failed to confirm pickup date'
+                        'Failed to confirm pickup date'
                       );
                     } else {
                       toast.success(
                         data?.updatePickupDate?.message ||
-                          'Pickup date confirmed successfully'
+                        'Pickup date confirmed successfully'
                       );
                       setIsDateConfirmed(true);
                       setShowDatePicker(false);
@@ -394,8 +401,8 @@ export default function ShipmentTrackingCard({
               <p className={styles.paymentVerifiedMessage}>
                 {selectedDate
                   ? `Pickup date confirmed: ${moment(selectedDate).format(
-                      'DD MMM YYYY'
-                    )}`
+                    'DD MMM YYYY'
+                  )}`
                   : 'Pickup date confirmed'}
               </p>
               <button
@@ -427,12 +434,12 @@ export default function ShipmentTrackingCard({
                     if (!data?.updateOrderStatus?.success) {
                       toast.error(
                         data?.updateOrderStatus?.message ||
-                          'Failed to update order status'
+                        'Failed to update order status'
                       );
                     } else {
                       toast.success(
                         data?.updateOrderStatus?.message ||
-                          'Order status updated to Ready for Pickup'
+                        'Order status updated to Ready for Pickup'
                       );
                       // Refetch order status to update the tracker
                       await refetchOrderStatus();
@@ -552,6 +559,15 @@ export default function ShipmentTrackingCard({
                 </button>
               )}
 
+              {transxOrderDetails && (orderStatus === 'PAYMENT_INITIATED' || orderStatus === 'OPEN') && (
+                <div className={styles.underProcessingBadge}>
+                  <span className={styles.badgeText}>Under Processing</span>
+                  <RfqTooltip
+                    description="Waiting for buyer to initiate processing. Order will become active once buyer starts processing."
+                  />
+                </div>
+              )}
+
               <button className={styles.moreButton}>
                 <MoreVertical size={16} />
               </button>
@@ -582,13 +598,13 @@ export default function ShipmentTrackingCard({
             </div>
             <div className={styles.detailsColumn}>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Assigned Drive</span>
+                <span className={styles.detailLabel}>Assigned Driver</span>
                 <span className={styles.detailValueLink}>
-                  {formatDriverName()}
+                  {formatDriverName() || 'Not Assigned'}
                 </span>
               </div>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Connect Number</span>
+                <span className={styles.detailLabel}>Contact Number</span>
                 <span className={styles.detailValue}>
                   {driverData?.phone || 'N/A'}
                 </span>
@@ -726,13 +742,13 @@ export default function ShipmentTrackingCard({
           {(statusToUse == 'READY_FOR_PICKUP_PPD' ||
             statusToUse == 'IN_TRANSIT' ||
             statusToUse == 'DELIVERED_TO_PPD') && (
-            <button
-              className={styles.viewItemsLink}
-              onClick={() => setShowItems(!showItems)}
-            >
-              {showItems ? 'Close Items' : 'View Items'}
-            </button>
-          )}
+              <button
+                className={styles.viewItemsLink}
+                onClick={() => setShowItems(!showItems)}
+              >
+                {showItems ? 'Close Items' : 'View Items'}
+              </button>
+            )}
         </div>
       )}
     </div>
