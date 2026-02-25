@@ -550,6 +550,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               const transxDetail = transxOrderDetails[0];
               const detailPoId = transxDetail?.id || transxDetail?.transxPo?.ppdPOId || transxDetail?.transxPo?.bstPOId || poId;
               const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
+              const fallbackPackageData = parsePackageDetails(orderData?.packageDetails).filter(
+                (pkg: any) => pkg?.transxOrderId === transxDetail?.id
+              );
+              const scopedPackageData =
+                detailPackageData.length > 0 ? detailPackageData : fallbackPackageData;
+
               return (
                 <ShipmentTrackingCard
                   poId={orderData.id}
@@ -564,7 +570,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
                   driverData={orderData.driverData}
                   vehicleData={orderData.vehicleData}
-                  packageDetails={detailPackageData}
+                  packageDetails={scopedPackageData}
                   additionalRequiredProduct={orderData?.additionalRequiredProduct}
                   transxOrderDetails={transxOrderDetails}
                   trackerList={orderData.trackerList}
