@@ -6,6 +6,12 @@
   margin-bottom: 24px;
 }
 
+/* Per-transx block when multiple transx in one card (contentOnly variant) */
+.transxDetailBlock {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 0;
+}
+
 /* Header Section */
 .cardHeader {
   display: flex;
