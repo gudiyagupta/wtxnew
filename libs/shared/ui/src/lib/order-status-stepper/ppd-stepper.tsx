@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useState, useMemo } from 'react';
 import styles from './order-status-stepper.module.css';
+import { getInboundProgress, getTransxProgress } from './progress-utils';
 
 interface Timeline {
   ACCEPTED?: boolean;
@@ -19,6 +20,13 @@ interface Timeline {
   IN_TRANSIT?: boolean;
   IN_TRANSIT_PPD?: boolean;
   DELIVERED?: boolean;
+  TotalInboundUnits?: number;
+  InboundDelivered?: number;
+  InboundInTransit?: number;
+  TotalTransxUnits?: number;
+  TransxDelivered?: number;
+  TransxInTransit?: number;
+  TransxReadyForPickUp?: number;
 }
 
 interface OrderStatusStepperProps {
@@ -119,6 +127,11 @@ export function PpdStepper({
     communicationLeft: '0px',
     deliveryLeft: '0px',
   });
+  const inboundProgress = getInboundProgress(timeline);
+  const transxProgress = getTransxProgress(
+    timeline,
+    inboundProgress.inboundComplete
+  );
 
   // Map timeline keys to step names, then find index in steps array
   const getStepIndexFromTimeline = useMemo((): number => {
@@ -218,6 +231,35 @@ export function PpdStepper({
   }
 
   const activeStepIndex = currentStepIndex >= 0 ? currentStepIndex : 0;
+  const processIndex = steps.findIndex((s) => s.toLowerCase() === 'process');
+  const deliverToPpdIndex = steps.findIndex(
+    (s) =>
+      s.toLowerCase().includes('deliver to ppd') ||
+      (s.toLowerCase().includes('deliver') && s.toLowerCase().includes('ppd'))
+  );
+  const processingIndex = steps.findIndex(
+    (s) => s.toLowerCase() === 'processing'
+  );
+  const readyForPickupIndex = steps.findIndex(
+    (s) =>
+      s.toLowerCase().includes('pick') || s.toLowerCase().includes('pickup')
+  );
+  const inTransitIndex = steps.findIndex(
+    (s) =>
+      s.toLowerCase().includes('transit') || s.toLowerCase().includes('transport')
+  );
+  const deliveredIndex = steps.findIndex((s) =>
+    s.toLowerCase().includes('delivered')
+  );
+  if (transxProgress.useTransxProgress) {
+    if (transxProgress.fullyDelivered && deliveredIndex >= 0) {
+      currentStepIndex = deliveredIndex;
+    } else if (transxProgress.inTransitTotal > 0 && inTransitIndex >= 0) {
+      currentStepIndex = inTransitIndex;
+    } else if (transxProgress.readyTotal > 0 && readyForPickupIndex >= 0) {
+      currentStepIndex = readyForPickupIndex;
+    }
+  }
 
   // Calculate line position based on actual marker positions
   useEffect(() => {
@@ -346,7 +388,9 @@ export function PpdStepper({
         stepName.includes('deliver to ppd') ||
         (stepName.includes('deliver') && stepName.includes('ppd'))
       ) {
-        return timeline.DELIVER_TO_PPD === true || timeline.DELIVERED_TO_PPD === true;
+        return inboundProgress.useInboundProgress
+          ? inboundProgress.delivered > 0
+          : timeline.DELIVER_TO_PPD === true || timeline.DELIVERED_TO_PPD === true;
       }
       if (stepName === 'processing') {
         return timeline.PROCESSING === true;
@@ -376,6 +420,50 @@ export function PpdStepper({
   // Calculate progress width based on timeline or status
   const calculateProgressWidth = (): string => {
     if (timeline) {
+      if (
+        inboundProgress.useInboundProgress &&
+        processIndex >= 0 &&
+        deliverToPpdIndex >= 0 &&
+        (activeStepIndex === deliverToPpdIndex ||
+          (activeStepIndex >= processIndex &&
+            activeStepIndex < (processingIndex >= 0 ? processingIndex : steps.length)))
+      ) {
+        const totalSteps = steps.length - 1;
+        const baseRatio = processIndex / totalSteps;
+        const progressRatio = baseRatio + inboundProgress.progress * (1 / totalSteps);
+        return `${Math.min(progressRatio * 100, 100)}%`;
+      }
+
+      if (
+        transxProgress.useTransxProgress &&
+        processingIndex >= 0 &&
+        readyForPickupIndex >= 0 &&
+        inTransitIndex >= 0
+      ) {
+        const totalSteps = steps.length - 1;
+        const baseProcessing = processingIndex / totalSteps;
+        const baseReady = readyForPickupIndex / totalSteps;
+        const baseInTransit = inTransitIndex / totalSteps;
+
+        if (activeStepIndex >= inTransitIndex) {
+          const progressRatio =
+            baseInTransit + transxProgress.progressToDelivered * (1 / totalSteps);
+          return `${Math.min(progressRatio * 100, 100)}%`;
+        }
+
+        if (activeStepIndex >= readyForPickupIndex) {
+          const progressRatio =
+            baseReady + transxProgress.progressToInTransit * (1 / totalSteps);
+          return `${Math.min(progressRatio * 100, 100)}%`;
+        }
+
+        if (activeStepIndex >= processingIndex) {
+          const progressRatio =
+            baseProcessing + transxProgress.progressToReady * (1 / totalSteps);
+          return `${Math.min(progressRatio * 100, 100)}%`;
+        }
+      }
+
       // Find the highest completed step index using dynamic mapping
       const highestCompletedIndex = getStepIndexFromTimeline;
 
@@ -417,14 +505,43 @@ export function PpdStepper({
   };
 
   // Find the index of "Ready for Pickup" step for cutoff line
-  const readyForPickupIndex = steps.findIndex(
-    (s) =>
-      s.toLowerCase().includes('pick') || s.toLowerCase().includes('pickup')
-  );
-
   // Show the diagonal cutoff line when progress reaches "Ready for Pickup" or beyond
   const showCutoffLine =
     readyForPickupIndex >= 0 && activeStepIndex >= readyForPickupIndex;
+
+  const getStepLabel = (step: string): string => {
+    if (
+      inboundProgress.useInboundProgress &&
+      deliverToPpdIndex >= 0 &&
+      step.toLowerCase().includes('deliver') &&
+      step.toLowerCase().includes('ppd')
+    ) {
+      return `(${inboundProgress.delivered}/${inboundProgress.total}) Deliver to PPD`;
+    }
+    if (transxProgress.useTransxProgress) {
+      if (
+        readyForPickupIndex >= 0 &&
+        step.toLowerCase().includes('pick')
+      ) {
+        return `(${transxProgress.readyTotal}/${transxProgress.total}) Ready for Pickup`;
+      }
+      if (
+        inTransitIndex >= 0 &&
+        (step.toLowerCase().includes('transit') ||
+          step.toLowerCase().includes('transport'))
+      ) {
+        return `(${transxProgress.inTransitTotal}/${transxProgress.total}) In Transport`;
+      }
+      if (
+        deliveredIndex >= 0 &&
+        step.toLowerCase().includes('delivered') &&
+        transxProgress.delivered > 0
+      ) {
+        return `(${transxProgress.delivered}/${transxProgress.total}) Delivered`;
+      }
+    }
+    return step;
+  };
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
@@ -464,7 +581,7 @@ export function PpdStepper({
                   shouldShowAsActive ? styles.stepLabelActive : styles.stepLabelInactive
                 }`}
               >
-                {step}
+                {getStepLabel(step)}
               </span>
             </div>
           );
