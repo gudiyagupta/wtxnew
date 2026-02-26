@@ -239,7 +239,7 @@ export default function ShipmentTrackingCard({
     }
   };
 
-  const displayDriverName = (assignedDriverName ?? formatDriverName()) || 'Not Assigned';
+  const displayDriverName = (assignedDriverName ?? formatDriverName()) === 'N/A' ? 'Not Assigned' : (assignedDriverName ?? formatDriverName()) || 'Not Assigned';
   const displayDriverPhone = assignedDriverPhone ?? driverData?.phone ?? 'N/A';
   const displayVehicleNumber = (assignedVehicleNumber ?? formatVehicle()) || 'N/A';
 
