@@ -2027,6 +2027,34 @@ export const DISCONNECTED_PPD_ORDERS = gql`
     }
   }
 `;
+export const CONNECT_RFQ_TO_PPD_ORDER = gql`
+  mutation ConnectRFQToPPDOrder($input: ConnectRFQToPPDOrderInput!) {
+    connectRFQToPPDOrder(input: $input) {
+      success
+      message
+      data {
+        poId
+        pendingConnection
+        ppdPoId
+        productIdIndex
+      }
+    }
+  }
+`;
+export const DISCONNECT_RFQ_FROM_PPD_ORDER = gql`
+  mutation DisconnectRFQFromPPDOrder($input: DisconnectRFQFromPPDOrderInput!) {
+    disconnectRFQFromPPDOrder(input: $input) {
+      success
+      message
+      data {
+        poId
+        pendingConnection
+        ppdPoId
+        productIdIndex
+      }
+    }
+  }
+`;
 export const GET_REVIEW_QUESTION = gql`
   query GetFeedbackQuestions($target: FeedbackQuestionTarget!) {
     getFeedbackQuestions(target: $target) {

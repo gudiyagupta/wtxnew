@@ -85,7 +85,12 @@ const CreateGoxPage = () => {
   const [open, setOpen] = useState(false);
   const [expectedPrice, setExpectedPrice] = useState('');
   const searchParams = useSearchParams();
-  const ppdpoid = searchParams.get('ppdPoId');
+  const ppdPOIDForRawMaterial = searchParams.get('ppdPOIDForRawMaterial');
+  const productIdIndexParam = searchParams.get('productIdIndex');
+  const productIdIndex =
+    productIdIndexParam !== null && !Number.isNaN(parseInt(productIdIndexParam, 10))
+      ? parseInt(productIdIndexParam, 10)
+      : null;
   const rfqId = searchParams.get('rfqId');
   const mode = searchParams.get('mode');
   const isDetailMode = Boolean(mode === 'detail' && rfqId);
@@ -1434,7 +1439,8 @@ const CreateGoxPage = () => {
 
       // Prepare API input
       const input = {
-        ...(ppdpoid && { ppdPoId: ppdpoid }),
+        ...(ppdPOIDForRawMaterial && { ppdPOIDForRawMaterial }),
+        ...(productIdIndex !== null && { productIdIndex }),
         additionalNotes: values.requirementDetails || null,
         attachments: formattedAttachments,
         transportedBy: values.transportType || null,
