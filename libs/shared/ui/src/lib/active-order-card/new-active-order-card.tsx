@@ -235,7 +235,12 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const productName = getProductName(order);
   const vendorInfo = getVendorInfo(order);
   const subOrdersCount = subOrders?.length || 0;
-  const hasSubOrders = subOrdersCount > 0;
+  const sellerOrderDetails = Array.isArray((order as any)?.sellerOrderDetails)
+    ? ((order as any).sellerOrderDetails as any[]).filter(Boolean)
+    : [];
+  const subOrderRows = [...(subOrders || []), ...sellerOrderDetails];
+  const connectedOrdersCount = subOrderRows.length;
+  const hasSubOrders = connectedOrdersCount > 0;
   const noImageSrc = getImageSrc(NO_IMAGE);
   const initialImage = order.item?.image || noImageSrc;
   const [displayImage, setDisplayImage] = useState(initialImage);
@@ -405,7 +410,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
           {!isExpanded ? (
             <div className={styles.subOrdersLink} onClick={handleToggleClick}>
               <span className={styles.subOrdersCount}>
-                {String(subOrdersCount)}&nbsp;Order{subOrdersCount > 1 ? 's' : ''}&nbsp;connected
+                {String(connectedOrdersCount)}&nbsp;Order{connectedOrdersCount > 1 ? 's' : ''}&nbsp;connected
               </span>
               <ChevronDownIcon />
             </div>
@@ -413,7 +418,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
             <div className={styles.subOrdersExpanded}>
               <div className={styles.subOrdersHeader} onClick={handleToggleClick}>
                 <span className={styles.subOrdersTitle}>
-                  {subOrdersCount}&nbsp;Order{subOrdersCount > 1 ? 's' : ''}&nbsp;Connected
+                  {connectedOrdersCount}&nbsp;Order{connectedOrdersCount > 1 ? 's' : ''}&nbsp;Connected
                 </span>
                 <ChevronUpIcon />
               </div>
@@ -434,7 +439,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                         <td colSpan={5} className={styles.loadingCell}>Loading...</td>
                       </tr>
                     ) : (
-                      subOrders.map((subOrder: any, index: number) => {
+                      subOrderRows.map((subOrder: any, index: number) => {
                         const subOrderId = subOrder.id || subOrder.transxOrderId || subOrder.transxPo?.transxOrderId || subOrder.transxPo?.bstPOId || subOrder.transxPo?.ppdPOId || `N/A-${index}`;
                         const subOrderTitle = subOrder.title || subOrder.productName || subOrder.item?.name || 'N/A';
                         const subOrderVendor = subOrder.seller?.businessName || subOrder.ppd?.businessName || subOrder.transx?.businessName || '--';
