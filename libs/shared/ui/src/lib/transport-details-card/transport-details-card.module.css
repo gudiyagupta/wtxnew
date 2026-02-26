@@ -29,6 +29,12 @@
   border-right: 1px solid #D7D7D7;
 }
 
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 .packageAccordion {
   overflow: hidden;
   background: #fff;
@@ -118,6 +124,24 @@
   color: #111827;
   font-weight: 500;
   line-height: 1.6;
+}
+
+.addressSection {
+  margin: 0;
+}
+
+.addressSectionTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #404040;
+  margin-bottom: 10px;
+}
+
+.addressMeta {
+  font-size: 14px;
+  font-weight: 500;
+  color: #4B5563;
+  margin-bottom: 2px;
 }
 
 .contactName {
