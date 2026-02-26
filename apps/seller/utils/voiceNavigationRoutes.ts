@@ -26,7 +26,7 @@ export interface RouteConfig {
     },
   
     rfq_dashboard: {
-      path: '/app/rfq',
+      path: '/app/new-rfq',
       requiresAuth: true,
       description: 'RFQ Dashboard - Main RFQ overview',
       category: 'common'
@@ -88,7 +88,7 @@ export interface RouteConfig {
     },
   
     orders: {
-      path: '/app/order',
+      path: '/app/active-order',
       requiresAuth: true,
       description: 'Orders management',
       category: 'common'
@@ -131,28 +131,28 @@ export interface RouteConfig {
   },
   
   rfq_open: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Open RFQs',
     category: 'rfq'
   },
   
   rfq_invited: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Invited RFQs',
     category: 'rfq'
   },
   
   rfq_on_going_discussion: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'On-Going Discussion RFQs',
     category: 'rfq'
   },
   
   rfq_accepted: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Accepted RFQs',
     category: 'rfq'
@@ -160,7 +160,7 @@ export interface RouteConfig {
   
 
   rfq_rejected: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Rejected RFQs',
     category: 'rfq'
