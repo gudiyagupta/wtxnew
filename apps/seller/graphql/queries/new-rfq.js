@@ -1,43 +1,6 @@
 import { gql } from '@apollo/client';
 
-export const GET_CURRENT_ORDER_STATUS=gql`
-query GetCurrentOrderStatus($rfqId: String, $rfqType: RfqType) {
-  getCurrentOrderStatus(rfqId: $rfqId, rfqType: $rfqType) {
-    data {
-      orderStatus
-      timeline
-      TotalInboundUnits
-      TransxReadyForPickUp
-      InboundDelivered
-      InboundInTransit
-      TotalTransxUnits
-      TransxDelivered
-      TransxInTransit
-    }
-    success
-    message
-  }
-}
-`
-export const GET_CURRENT_ORDER_STATUS_BY_ORDER_ID=gql`
-query GetCurrentOrderStatus($orderId: String) {
-  getCurrentOrderStatus(orderId: $orderId) {
-    data {
-      orderStatus
-      timeline
-      TotalInboundUnits
-      TransxReadyForPickUp
-      InboundDelivered
-      InboundInTransit
-      TotalTransxUnits
-      TransxDelivered
-      TransxInTransit
-    }
-    success
-    message
-  }
-}
-`
+
 export const GET_CURRENT_TRANSX_ORDER_STATUS=gql`
 query GetCurrentTransXOrderStatus($orderId: String) {
   getCurrentTransXOrderStatus(orderId: $orderId) {
@@ -50,24 +13,6 @@ query GetCurrentTransXOrderStatus($orderId: String) {
     message
   }
 }
-`
-export const CONFIRM_PICKUP_DATE=gql`
-mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
-  updatePickupDate(poId: $poId, pickupDate: $pickupDate) {
-    success
-    message
-    data
-    statusCounts {
-      new
-      pending
-      open
-      solved
-      closed
-    }
-    totalCount
-  }
-}
-
 `
 export const GET_ORDER_LIST = gql`
  query GetOrderListBySellerId($sellerId: String!, $orderNumber: String, $filter: OrderFilterInput, $page: Int, $limit: Int, $lastKey: String) {
@@ -473,6 +418,78 @@ export const GET_ORDER_LIST = gql`
   }
 }
 `;
+export const CONFIRM_PICKUP_DATE=gql`
+mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
+  updatePickupDate(poId: $poId, pickupDate: $pickupDate) {
+    success
+    message
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+
+`
+export const GET_CURRENT_ORDER_STATUS=gql`
+query GetCurrentOrderStatus($rfqId: String, $rfqType: RfqType) {
+  getCurrentOrderStatus(rfqId: $rfqId, rfqType: $rfqType) {
+    data {
+      orderStatus
+      timeline
+      TotalInboundUnits
+      TransxReadyForPickUp
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
+    }
+    success
+    message
+  }
+}
+`
+export const GET_CURRENT_ORDER_STATUS_BY_ORDER_ID=gql`
+query GetCurrentOrderStatus($orderId: String) {
+  getCurrentOrderStatus(orderId: $orderId) {
+    data {
+      orderStatus
+      timeline
+      TotalInboundUnits
+      TransxReadyForPickUp
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
+    }
+    success
+    message
+  }
+}
+`
+ export const LINK_PAYX=gql`
+ mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
+   verifyAndLinkPayxAccount(input: $input) {
+     success
+     message
+   }
+ }
+ `
+ export const UNLINK_PAYX=gql`
+ mutation UnlinkPayxAccount($input: unlinkPayxAccountInput!) {
+   unlinkPayxAccount(input: $input) {
+     success
+     message
+   }
+ }
+ `
 export const GET_ORDER_DETAIL = gql`
 query GetOrderDetailsById($orderId: String!) {
   getOrderDetailsById(orderId: $orderId) {
@@ -865,22 +882,7 @@ query GetOrderDetailsById($orderId: String!) {
 }
  `
 
- export const LINK_PAYX=gql`
- mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
-   verifyAndLinkPayxAccount(input: $input) {
-     success
-     message
-   }
- }
- `
- export const UNLINK_PAYX=gql`
- mutation UnlinkPayxAccount($input: unlinkPayxAccountInput!) {
-   unlinkPayxAccount(input: $input) {
-     success
-     message
-   }
- }
- `
+
  export const REMOVE_PAYX_ACCOUNT_BY_INDEX=gql`
 mutation RemovePayxAccountByIndex($input: removePayxAccountByIndexInput!) {
   removePayxAccountByIndex(input: $input) {
