@@ -29,6 +29,7 @@ interface ChatComponentProps {
   selectedUser?: any;
   replyToMessage?: any;
   taggedProduct?: any;
+  isGroupChat?: boolean;
 }
 
 const ChatComponent: React.FC<ChatComponentProps> = ({
@@ -52,6 +53,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   selectedUser,
   replyToMessage,
   taggedProduct,
+  isGroupChat = false,
 }) => {
    // Attachment viewer state
    const [isAttachmentViewerOpen, setIsAttachmentViewerOpen] = useState(false);
@@ -81,14 +83,26 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
        }, 2000);
      }
    };
+  const getSenderDisplayName = (message: any) => {
+    if (!isGroupChat || message?.sender === 'ppd') return null;
+    if (message?.senderName) return message.senderName;
+    if (message?.sender === 'buyer') return 'Buyer';
+    if (message?.sender === 'seller') return 'Seller';
+    if (message?.sender === 'transx' || message?.sender === 'gox') return 'GoX';
+    return null;
+  };
+  const getSenderAvatar = (message: any) => (isGroupChat && message?.sender !== 'ppd' ? (message?.senderAvatar ?? null) : null);
+  const getInitials = (name: string) => (!name ? 'NA' : name.trim().split(' ').length === 1 ? name.trim().substring(0, 2).toUpperCase() : (name.trim().split(' ')[0][0] + name.trim().split(' ').pop()![0]).toUpperCase());
+  const getAvatarColor = (name: string) => {
+    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#6C5CE7', '#A29BFE', '#FD79A8'];
+    return colors[name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % colors.length];
+  };
+
   const getMessageClass = () => {
-    // Check if reply, attachment, or tagged product is present
     const hasContent = replyToMessage || media?.length > 0 || taggedProduct;
-    
     if (searchMessage?.length > 0) return '';
     if (hasContent) return 'message-fixed-height-with-content';
-    if (mentionedPoList?.length || mentionedRfqList?.length)
-      return 'message-fixed-height2';
+    if (mentionedPoList?.length || mentionedRfqList?.length) return 'message-fixed-height2';
     return 'message-fixed-height';
   };
 
@@ -350,6 +364,20 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           )}
                         </p>                        
 
+                        {isGroupChat && message?.sender !== 'ppd' && (
+                          <div className="d-flex align-items-center mb-1" style={{ gap: '8px' }}>
+                            {getSenderAvatar(message) ? (
+                              <img src={getSenderAvatar(message)!} alt={getSenderDisplayName(message) || 'Sender'} style={{ width: '24px', height: '24px', borderRadius: '50%', objectFit: 'cover' }} />
+                            ) : (
+                              <div style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: getAvatarColor(getSenderDisplayName(message) || ''), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '10px', fontWeight: 600 }}>
+                                {getInitials(getSenderDisplayName(message) || '')}
+                              </div>
+                            )}
+                            {getSenderDisplayName(message) && (
+                              <span style={{ fontSize: '13px', fontWeight: 600, color: '#495057' }}>{getSenderDisplayName(message)}</span>
+                            )}
+                          </div>
+                        )}
                          {!message?.replyMessage && message?.content?.text && (
                           <div className={`chat-bubble mb-2 position-relative ${message?.sender === 'ppd' ? 'chat-bubble-sender' : 'chat-bubble-receiver'}`}>
                             {/* Reply button for regular messages */}
