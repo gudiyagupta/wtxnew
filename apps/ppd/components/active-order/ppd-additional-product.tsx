@@ -52,6 +52,14 @@ interface AdditionalProduct {
   description?: string | null;
 }
 
+interface SellerOrderLike {
+  id?: string;
+  orderStatus?: string | null;
+  item?: {
+    name?: string;
+  };
+}
+
 interface PpdAdditionalProductProps {
   additionalRequiredProduct?: AdditionalProduct[];
   driverData?: DriverData;
@@ -73,7 +81,7 @@ const formatVehicle = (vehicleData?: VehicleData) => {
 };
 
 // Tooltip component for RFQ description
-const RfqTooltip = ({ description }: { description: string }) => {
+export const RfqTooltip = ({ description }: { description: string }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState<'left' | 'right'>(
     'right'
@@ -226,19 +234,50 @@ export default function PpdAdditionalProduct({
           // If sellerPoId exists, show full table with connected order details
           if (product.sellerPoId && product.connectedOrder) {
             const connectedOrder = product.connectedOrder;
-            const deliveryStatus =
-              connectedOrder.orderStatus === 'DELIVERED'
-                ? 'Delivered'
-                : connectedOrder.orderStatus === 'IN_TRANSIT'
-                ? 'In Transit'
-                : connectedOrder.orderStatus || 'N/A';
-            const isDelivered = connectedOrder.orderStatus === 'DELIVERED';
-            const isInTransitOrder =
-              connectedOrder.orderStatus === 'IN_TRANSIT';
-            // Always show Status column for DELIVERED and IN_TRANSIT statuses
-            // const showStatusColumn = ;
-            // Show Actions column for DELIVERED and IN_TRANSIT statuses
-            const showActionsColumn = isDelivered || isInTransitOrder;
+            // Check if transxOrderDetails exist
+            const hasTransxOrderDetails = connectedOrder.transxOrderDetails && 
+              Array.isArray(connectedOrder.transxOrderDetails) && 
+              connectedOrder.transxOrderDetails.length > 0;
+            
+            // Check if any transxOrderDetail has DELIVERED or IN_TRANSIT status to show Actions column
+            const showActionsColumn = hasTransxOrderDetails && connectedOrder.transxOrderDetails.some((transxOrder: any) => {
+              const status = transxOrder.orderStatus;
+              return status === 'DELIVERED' || status === 'IN_TRANSIT' || status === 'IN_TRANSIT_PPD';
+            });
+
+            if (!hasTransxOrderDetails) {
+              const sellerOrder: SellerOrderLike =
+                (connectedOrder as SellerOrderLike) || {};
+
+              return (
+                <div key={index} className={styles.sellerOnlyWrapper}>
+                  <div className={styles.sellerOnlyHeader}>
+                    {product.sellerPoId || sellerOrder.id || 'N/A'} -{' '}
+                    {product.name || sellerOrder.item?.name || 'N/A'}
+                  </div>
+                  <div className={styles.sellerOnlyBody}>
+                    <div className={styles.sellerOnlyRow}>
+                      <span className={styles.sellerOnlyLabel}>ID</span>
+                      <span className={styles.sellerOnlyValue}>
+                        {sellerOrder.id || product.sellerPoId || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.sellerOnlyRow}>
+                      <span className={styles.sellerOnlyLabel}>Product Name</span>
+                      <span className={styles.sellerOnlyValue}>
+                        {sellerOrder.item?.name || product.name || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.sellerOnlyRow}>
+                      <span className={styles.sellerOnlyLabel}>Order Status</span>
+                      <span className={styles.sellerOnlyValue}>
+                        {sellerOrder.orderStatus || 'N/A'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
 
             return (
               <div key={index} className={styles.productTableWrapper}>
@@ -261,90 +300,85 @@ export default function PpdAdditionalProduct({
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
-                        <td>{product.sellerPoId}</td>
-                        <td>
-                          {connectedOrder.item?.name || product.name || 'N/A'}
-                        </td>
-                        <td className={styles.vendorCell}>
-                          {connectedOrder.seller?.businessName ||
-                            product.seller ||
-                            'N/A'}
-                        </td>
-                        {/* {showStatusColumn && ( */}
-                          <td
-                            className={
-                              isDelivered ? styles.deliveredStatus : ''
-                            }
-                          >
-                            {deliveryStatus}
-                          </td>
-                        {/* )} */}
-                        {showActionsColumn && (
-                          <td className={styles.actionsCell}>
-                            <div className={styles.productActions}>
-                              <button
-                                className={styles.trackOrderButton}
-                                onClick={() => {
-                                  window.location.href = `/app/active-order/track-order?id=${
-                                    connectedOrder.id || product.sellerPoId
-                                  }`;
-                                }}
-                              >
-                                Track Order
-                              </button>
-                              {isInTransitOrder ? (
-                                <button
-                                  className={styles.acceptOrderButtonActive}
-                                  onClick={() => handleAcceptOrder(connectedOrder)}
-                                >
-                                  Accept Order
-                                </button>
-                              ) : (
-                                <button
-                                  className={styles.acceptOrderButton}
-                                  disabled={true}
-                                >
-                                  Accept Order
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                        )}
-                      </tr>
+                      {/* Transx Order Details Rows */}
+                      {connectedOrder.transxOrderDetails.map((transxOrder: any, transxIndex: number) => {
+                         const transxOrderStatus = transxOrder.orderStatus === 'DELIVERED'
+                           ? 'Delivered'
+                           : transxOrder.orderStatus === 'IN_TRANSIT' || transxOrder.orderStatus === 'IN_TRANSIT_PPD'
+                           ? 'In Transit'
+                           : transxOrder.orderStatus || 'N/A';
+                         const isTransxDelivered = transxOrder.orderStatus === 'DELIVERED';
+                         const isTransxInTransit = transxOrder.orderStatus === 'IN_TRANSIT' || transxOrder.orderStatus === 'IN_TRANSIT_PPD';
+                         const showTransxActionsColumn = isTransxDelivered || isTransxInTransit;
+
+                         return (
+                           <tr key={`transx-${transxIndex}`}>
+                             <td>{transxOrder.id || transxOrder.transxOrderId || 'N/A'}</td>
+                             <td>{transxOrder.title || 'N/A'}</td>
+                             <td className={styles.vendorCell}>
+                               {transxOrder.transx?.businessName || transxOrder.transx?.name || 'N/A'}
+                             </td>
+                             <td
+                               className={
+                                 isTransxDelivered ? styles.deliveredStatus : ''
+                               }
+                             >
+                               {transxOrderStatus}
+                             </td>
+                             {showActionsColumn && (
+                               <td className={styles.actionsCell}>
+                                 {showTransxActionsColumn ? (
+                                   <div className={styles.productActions}>
+                                     <button
+                                       className={styles.trackOrderButton}
+                                       onClick={() => {
+                                         window.location.href = `/app/active-order/track-order?id=${
+                                           transxOrder.id || transxOrder.transxOrderId
+                                         }`;
+                                       }}
+                                     >
+                                       Track Order
+                                     </button>
+                                     {isTransxInTransit ? (
+                                       <button
+                                         className={styles.acceptOrderButtonActive}
+                                         onClick={() => handleAcceptOrder(transxOrder)}
+                                       >
+                                         Accept Order
+                                       </button>
+                                     ) : (
+                                       <button
+                                         className={styles.acceptOrderButton}
+                                         disabled={true}
+                                       >
+                                         Accept Order
+                                       </button>
+                                     )}
+                                   </div>
+                                 ) : (
+                                   <div className={styles.productActions}>
+                                     <button
+                                       className={styles.trackOrderButton}
+                                       disabled={true}
+                                       style={{ opacity: 0.6, cursor: 'not-allowed' }}
+                                     >
+                                       Track Order
+                                     </button>
+                                     <button
+                                       className={styles.acceptOrderButton}
+                                       disabled={true}
+                                     >
+                                       Accept Order
+                                     </button>
+                                   </div>
+                                 )}
+                               </td>
+                             )}
+                           </tr>
+                         );
+                       })}
                     </tbody>
                   </table>
-                  {/* Driver info popup for In Transit orders */}
-                  {isInTransitOrder && driverData && (
-                    <div className={styles.driverInfoPopup}>
-                      <div className={styles.driverInfoRow}>
-                        <span className={styles.driverInfoLabel}>
-                          Assigned Drive:
-                        </span>
-                        <span className={styles.driverInfoValue}>
-                          {formatDriverName(driverData)}
-                        </span>
-                      </div>
-                      <div className={styles.driverInfoRow}>
-                        <span className={styles.driverInfoLabel}>
-                          Connect Number:
-                        </span>
-                        <span className={styles.driverInfoValue}>
-                          {driverData.phone || 'N/A'}
-                        </span>
-                      </div>
-                      {vehicleData && (
-                        <div className={styles.driverInfoRow}>
-                          <span className={styles.driverInfoLabel}>
-                            Vehicle:
-                          </span>
-                          <span className={styles.driverInfoValue}>
-                            {formatVehicle(vehicleData)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </div>
               </div>
             );

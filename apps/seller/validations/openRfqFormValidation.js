@@ -29,12 +29,7 @@ const openRfqFormValidation = yup.object().shape({
   zipCode: yup.string().required('Zip Code is required'),
   additionalNotes: yup
     .string()
-    .required('Additional Notes are required')
     .max(2000, 'Must not exceed 2000 characters')
-    .matches(
-      /^[^\s\W\d]/,
-      'Additional Notes must not start with a space, special character, or number'
-    ),
 });
 
 export default openRfqFormValidation;

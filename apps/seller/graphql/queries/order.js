@@ -372,6 +372,8 @@ export const GET_ORDER_LIST = gql`
         startDate
         endDate
       }
+      estimatedPreparationTime
+      productQuotePrice
     }
     lastKey
     success
@@ -681,6 +683,17 @@ export const GET_ORDER_DETAIL = gql`
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign
+      quoteAcceptedDate
+      estimatedPreparationTime
+      productQuotePrice
+      preferredLocation
+      expectedDeliveryDate
+      rfqRaisedDate
+      expectedPrice
+      productRating
+      quotationDate
+      quotationAcceptedDate
+      furtherNegotiationPossible
     }
     success
     message

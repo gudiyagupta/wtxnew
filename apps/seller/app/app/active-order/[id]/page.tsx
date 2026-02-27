@@ -104,15 +104,46 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       setOrderData(data.getOrderDetailsById.data);
     }
   }, [data]);
+  
+  // Get transxOrderDetails array
+  const transxOrderDetails =
+    orderData?.transxOrderDetails &&
+    Array.isArray(orderData.transxOrderDetails) &&
+    orderData.transxOrderDetails.length > 0
+      ? orderData.transxOrderDetails
+      : [];
+  
+  // Check if there are multiple transx orders
+  const hasMultipleTransxOrders = transxOrderDetails.length > 1;
+  
+  // Determine which orderId and orderStatus to use for CheckOrderStatus
+  // For multiple orders: use the specific transxOrderDetail that QR was generated for
+  // For single order: use the main orderId and orderStatus
+  const checkOrderId = transxDetail?.id 
+    ? transxDetail.id 
+    : orderId;
+  
+  const checkOrderStatus =  transxDetail?.orderStatus
+    ? transxDetail.orderStatus
+    : orderData?.orderStatus;
+  
+  // Determine if polling should be active
+  // For multiple orders: check if transxDetail status is PROCESSING or READY_FOR_PICKUP_SELLER
+  // For single order: check if main orderStatus is READY_FOR_PICKUP_SELLER
+  const shouldPoll = qrData && (
+    hasMultipleTransxOrders
+      ? (transxDetail?.orderStatus === 'PROCESSING' || transxDetail?.orderStatus === 'READY_FOR_PICKUP_SELLER')
+      : orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+  );
+  
   const { data: checkOrderData } = useQuery(CheckOrderStatus, {
-    pollInterval:
-      qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ? 5000 : 0,
+    pollInterval: shouldPoll ? 5000 : 0,
     variables: {
-      orderId: orderId,
-      orderStatus: orderData?.orderStatus,
+      orderId: checkOrderId,
+      orderStatus: checkOrderStatus,
     },
     fetchPolicy: 'network-only',
-    skip: !orderId || !qrData,
+    skip: !checkOrderId || !qrData,
   });
 
   const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
@@ -138,14 +169,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       }, 8000);
     }
   }, [OrderStatusCheckInfo]);
-
-  // Get transxOrderDetails array
-  const transxOrderDetails =
-    orderData?.transxOrderDetails &&
-    Array.isArray(orderData.transxOrderDetails) &&
-    orderData.transxOrderDetails.length > 0
-      ? orderData.transxOrderDetails
-      : [];
 
   // Get first transxOrderDetail for fallback values
   const transxOrderDetail =
@@ -200,6 +223,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Prepare RFQ data for RFQDetailsSection
   const rfqData = {
     id: orderData.sellerPo?.rfqId || orderData.transxPo?.rfqId || orderData.id,
+    expectedPrice:orderData?.expectedPrice,
     productName: orderData.item?.name || orderData.productName || 'N/A',
     createdAt: orderData.createdAt,
     quantity: orderData.item?.quantity,
@@ -642,7 +666,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             /* Multiple orders: consolidated UI - one header + status stepper, then per-transport content sections */
             <div className={styles.consolidatedShipmentCard}>
               <ShipmentTrackingCard
-                poId={poId || orderData.id}
+                poId={orderData.id}
                 orderDetailsData={orderData}
                 nftHolder={orderData.nftDetails?.nftHolder}
                 transxOrderDetails={transxOrderDetails[0]}
@@ -672,9 +696,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     orderDetailsData={orderData}
                     nftHolder={orderData.nftDetails?.nftHolder}
                     transxOrderDetails={transxDetail}
-                    orderStatus={
-                      transxDetail?.orderStatus || orderData.orderStatus
-                    }
+                    orderStatus={orderData.orderStatus}
                     orderId={orderData.id}
                     rfqType={rfqType}
                     isAllItemsAdded={transxDetail?.isAllItemsAdded}
@@ -735,13 +757,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               return (
                 <ShipmentTrackingCard
                   key={transxDetail?.id}
-                  poId={detailPoId || orderData.id}
+                  poId={orderData.id}
                   orderDetailsData={orderData}
                   nftHolder={orderData.nftDetails?.nftHolder}
                   transxOrderDetails={transxDetail}
-                  orderStatus={
-                    transxDetail?.orderStatus || orderData.orderStatus
-                  }
+                  orderStatus={orderData.orderStatus}
                   orderId={orderData.id}
                   rfqType={rfqType}
                   isAllItemsAdded={transxDetail?.isAllItemsAdded}
@@ -842,6 +862,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         <RFQDetailsCard
           rfqDetails={{
             id: rfqData.id,
+            expectedPrice:rfqData?.expectedPrice,
             productName: rfqData.productName,
             createdAt: rfqData.createdAt,
             quantity: rfqData.quantity ? String(rfqData.quantity) : undefined,

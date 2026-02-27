@@ -68,6 +68,7 @@ interface OrderItem {
   poType?: string;
   estimateTime?: number | string;
   transxOrderDetail?: any[];
+  transxOrders?: any[];
   transxOrderDetails?: Array<{
     id?: string;
     title?: string;
@@ -151,6 +152,7 @@ const ActiveOrderPage = () => {
   });
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
+  const isSearchTransitioning = searchTerm !== debouncedSearch;
 
   useEffect(() => {
     const userid = Cookies.get('userId') || '';
@@ -238,11 +240,21 @@ const ActiveOrderPage = () => {
     setCurrentPage(0);
   }, [statusFilter, sortBy, searchTerm, datePreset, amountSort, ratingFilter]);
 
+  // Reset state when search/filters change to prevent removeChild crashes during transitions
+  useEffect(() => {
+    if (searchTerm !== debouncedSearch) {
+      setOrders([]);
+    }
+    setExpandedOrders({});
+    setSubOrdersData({});
+  }, [searchTerm, debouncedSearch, statusFilter, datePreset, amountSort, ratingFilter]);
+
   const handlePageChange = (selectedPage: number) => {
     setCurrentPage(selectedPage);
   };
 
   const normalizeTransxOrders = (orders: any[] = []) => {
+    if (!orders || !Array.isArray(orders)) return [];
     return orders.map((subOrder) => {
       const poTypeRaw =
         subOrder.poType ||
@@ -279,8 +291,21 @@ const ActiveOrderPage = () => {
     });
   };
 
+  const getSubOrdersFromOrder = (order: OrderItem): any[] => {
+    const details = order.transxOrderDetails || order.transxOrderDetail;
+    if (details && Array.isArray(details) && details.length > 0) {
+      return normalizeTransxOrders(details);
+    }
+    const transxOrders = order.transxOrders;
+    if (transxOrders && Array.isArray(transxOrders) && transxOrders.length > 0) {
+      return normalizeTransxOrders(transxOrders);
+    }
+    return [];
+  };
+
   const toggleSubOrders = (order: OrderItem, forceExpand = false) => {
-    const orderId = order.id;
+    const orderId = order?.id;
+    if (!orderId) return;
 
     if (expandedOrders[orderId] && !forceExpand) {
       setExpandedOrders((prev) => {
@@ -293,10 +318,8 @@ const ActiveOrderPage = () => {
 
     setExpandedOrders((prev) => ({ ...prev, [orderId]: true }));
 
-    // Seed sub-orders from searchOrders payload if available
     if (!subOrdersData[orderId]) {
-      const transxOrderData = order?.transxOrderDetails || order?.transxOrderDetail || [];
-      const normalized = normalizeTransxOrders(transxOrderData);
+      const normalized = getSubOrdersFromOrder(order);
       setSubOrdersData((prev) => ({
         ...prev,
         [orderId]: normalized,
@@ -305,6 +328,7 @@ const ActiveOrderPage = () => {
   };
 
   const handleViewOrder = (orderId: string, poType?: string) => {
+    if (!orderId) return;
     window.location.href = `/app/active-order/${orderId}?PoType=${poType || ''}`;
   };
 
@@ -325,9 +349,10 @@ const ActiveOrderPage = () => {
   useEffect(() => {
     const newSubOrders: Record<string, any[]> = {};
     orders.forEach((order) => {
-      const transxOrderData = order.transxOrderDetails || order.transxOrderDetail;
-      if (transxOrderData?.length) {
-        newSubOrders[order.id] = normalizeTransxOrders(transxOrderData);
+      if (!order?.id) return;
+      const subs = getSubOrdersFromOrder(order);
+      if (subs.length > 0) {
+        newSubOrders[order.id] = subs;
       }
     });
     if (Object.keys(newSubOrders).length) {
@@ -336,19 +361,21 @@ const ActiveOrderPage = () => {
   }, [orders]);
 
   useEffect(() => {
+    if (isSearchTransitioning) return;
     orders.forEach((order) => {
+      if (!order?.id) return;
       const hasPrefetchedSubs = subOrdersData[order.id]?.length;
-      const transxOrderData = order.transxOrderDetails || order.transxOrderDetail;
+      const hasSubs = getSubOrdersFromOrder(order).length > 0;
       if (
         order.poType === 'Transx' &&
-        (transxOrderData?.length || hasPrefetchedSubs) &&
+        (hasSubs || hasPrefetchedSubs) &&
         !expandedOrders[order.id]
       ) {
         toggleSubOrders(order, true);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orders, expandedOrders, subOrdersData]);
+  }, [orders, expandedOrders, subOrdersData, isSearchTransitioning]);
 
   if (loading && orders.length === 0) {
     return (
@@ -389,23 +416,33 @@ const ActiveOrderPage = () => {
           customUpdateTimeRange={customUpdateDateRange}
         />
 
-        {!loading && orders.length === 0 && (
+        {!loading && orders.length === 0 && !isSearchTransitioning && (
           <div className={styles.emptyResult}>
             <h2 className={styles.emptyResultTitle}>No Active Orders Found</h2>
           </div>
         )}
 
-        {orders.length > 0 && (
+        {isSearchTransitioning && (
+          <div className={styles.emptyResult}>
+            <CenteredLoader />
+          </div>
+        )}
+
+        {orders.length > 0 && !isSearchTransitioning && (
           <>
-            <div className={styles.orderList + ' cursor-pointer'}>
-              {orders.map((order) => {
-                const isExpanded = expandedOrders[order.id];
-                const subOrders = subOrdersData[order.id] || [];
+            <div
+              key={`list-${debouncedSearch}-${currentPage}-${statusFilter}`}
+              className={styles.orderList + ' cursor-pointer'}
+            >
+              {orders.map((order, index) => {
+                const orderKey = order?.id || `order-${index}`;
+                const isExpanded = expandedOrders[orderKey];
+                const subOrders = subOrdersData[orderKey] || [];
                 const isLoadingSubs = false;
 
                 return (
                   <NewActiveOrderCard
-                    key={order.id}
+                    key={orderKey}
                     order={order}
                     isExpanded={isExpanded}
                     subOrders={subOrders}

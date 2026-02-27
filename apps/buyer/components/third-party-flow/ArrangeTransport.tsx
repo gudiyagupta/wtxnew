@@ -62,7 +62,7 @@ interface OrderData {
     postalCode?: string;
     pincode?: string;
   };
-  deliveryAddress?: {
+  deliveryAddress?: Array<{
     addressLine1?: string;
     addressLine2?: string;
     city?: string;
@@ -70,7 +70,7 @@ interface OrderData {
     country?: string;
     postalCode?: string;
     pincode?: string;
-  };
+  }>;
   packageDimensions?: Array<{
     length: number;
     width: number;
@@ -96,6 +96,11 @@ const formatAddressLabel = (address: {
   return [address.addressLine1, address.city, address.state, address.country]
     .filter(Boolean)
     .join(', ');
+};
+
+const getPrimaryDeliveryAddress = (deliveryAddress?: Array<any>): any | null => {
+  if (!Array.isArray(deliveryAddress) || deliveryAddress.length === 0) return null;
+  return deliveryAddress[0];
 };
 
 const formatDateForAPI = (date: Date): string => {
@@ -212,6 +217,7 @@ const ArrangeTransport: React.FC = () => {
   // Provider selection state
   const [selectedProvider, setSelectedProvider] = useState<string>('');
   const [selectedService, setSelectedService] = useState<ShippingService | null>(null);
+  const [loadingServiceId, setLoadingServiceId] = useState<string | null>(null);
 
   // Rates state
   const [fedExServices, setFedExServices] = useState<ShippingService[]>([]);
@@ -225,14 +231,40 @@ const ArrangeTransport: React.FC = () => {
   // Helper function to match addresses
   const matchAddress = useCallback((orderAddress: any, addressList: Array<any>): string | null => {
     if (!orderAddress || !addressList.length) return null;
-    
-    return addressList.find(addr => 
-      addr.addressLine1 === orderAddress.addressLine1 &&
-      addr.city === orderAddress.city &&
-      addr.state === orderAddress.state &&
-      addr.country === orderAddress.country &&
-      addr.zipCode === (orderAddress.zipCode || orderAddress.postalCode || orderAddress.pincode)
-    )?.id || null;
+
+    const normalize = (value?: string) => (value || '').trim().toLowerCase();
+    const orderZip = normalize(orderAddress.zipCode || orderAddress.postalCode || orderAddress.pincode);
+
+    const exactMatch = addressList.find((addr) => {
+      const addrZip = normalize(addr.zipCode);
+      return (
+        normalize(addr.addressLine1) === normalize(orderAddress.addressLine1) &&
+        normalize(addr.city) === normalize(orderAddress.city) &&
+        normalize(addr.state) === normalize(orderAddress.state) &&
+        normalize(addr.country) === normalize(orderAddress.country) &&
+        addrZip === orderZip
+      );
+    });
+
+    if (exactMatch) return String(exactMatch.id);
+
+    // Fallback without zip code (order data often lacks or formats it differently)
+    const relaxedMatches = addressList.filter((addr) => (
+      normalize(addr.addressLine1) === normalize(orderAddress.addressLine1) &&
+      normalize(addr.city) === normalize(orderAddress.city) &&
+      normalize(addr.state) === normalize(orderAddress.state) &&
+      normalize(addr.country) === normalize(orderAddress.country)
+    ));
+
+    if (relaxedMatches.length === 1) return String(relaxedMatches[0].id);
+
+    // Final fallback: match by address line + city (avoid null selection if only one strong candidate)
+    const minimalMatches = addressList.filter((addr) => (
+      normalize(addr.addressLine1) === normalize(orderAddress.addressLine1) &&
+      normalize(addr.city) === normalize(orderAddress.city)
+    ));
+
+    return minimalMatches.length === 1 ? String(minimalMatches[0].id) : null;
   }, []);
 
   // Fetch addresses
@@ -241,7 +273,10 @@ const ArrangeTransport: React.FC = () => {
     fetchPolicy: 'network-only',
     onCompleted: (data) => {
       if (data?.getMyAddresses?.success && Array.isArray(data.getMyAddresses.items)) {
-        const fetchedAddresses = data.getMyAddresses.items;
+        const fetchedAddresses = data.getMyAddresses.items.map((addr: any) => ({
+          ...addr,
+          id: String(addr.id),
+        }));
         setAddresses(fetchedAddresses);
         
         // Match and set initial selected addresses from order data
@@ -287,8 +322,9 @@ const ArrangeTransport: React.FC = () => {
         }
 
         // Map delivery address
-        if (order.deliveryAddress) {
-          const deliveryAddr = formatAddressLabel(order.deliveryAddress);
+        const primaryDeliveryAddress = getPrimaryDeliveryAddress(order.deliveryAddress);
+        if (primaryDeliveryAddress) {
+          const deliveryAddr = formatAddressLabel(primaryDeliveryAddress);
           setDeliveryAddress(deliveryAddr);
         }
         
@@ -300,8 +336,8 @@ const ArrangeTransport: React.FC = () => {
               setSelectedPickupAddressId(matchedPickupId);
             }
           }
-          if (order.deliveryAddress) {
-            const matchedDeliveryId = matchAddress(order.deliveryAddress, addresses);
+          if (primaryDeliveryAddress) {
+            const matchedDeliveryId = matchAddress(primaryDeliveryAddress, addresses);
             if (matchedDeliveryId) {
               setSelectedDeliveryAddressId(matchedDeliveryId);
             }
@@ -528,8 +564,9 @@ const ArrangeTransport: React.FC = () => {
       }
       
       // Match delivery address
-      if (orderData.deliveryAddress && !selectedDeliveryAddressId) {
-        const matchedDeliveryId = matchAddress(orderData.deliveryAddress, addresses);
+      const primaryDeliveryAddress = getPrimaryDeliveryAddress(orderData.deliveryAddress);
+      if (primaryDeliveryAddress && !selectedDeliveryAddressId) {
+        const matchedDeliveryId = matchAddress(primaryDeliveryAddress, addresses);
         if (matchedDeliveryId) {
           setSelectedDeliveryAddressId(matchedDeliveryId);
         }
@@ -637,6 +674,8 @@ const ArrangeTransport: React.FC = () => {
 
   // Provider selection handlers
   const handleProviderSelect = useCallback(async (provider: string, service: ShippingService) => {
+    const serviceId = service.id || `${provider}-${service.type}`;
+    setLoadingServiceId(serviceId);
     setSelectedProvider(provider);
     setSelectedService(service);
 
@@ -647,16 +686,19 @@ const ArrangeTransport: React.FC = () => {
       
       if (!finalPoId?.trim()) {
         toast.error('Order ID is missing');
+        setLoadingServiceId(null);
         return;
       }
 
       if (!pickupDate) {
         toast.error('Please select a pickup date');
+        setLoadingServiceId(null);
         return;
       }
 
       if (!fromTime || !toTime) {
         toast.error('Please select ready time and close time');
+        setLoadingServiceId(null);
         return;
       }
 
@@ -719,7 +761,12 @@ const ArrangeTransport: React.FC = () => {
       } catch (error) {
         console.error('Error in handleProviderSelect:', error);
         // Error is already handled by mutation onError
+      } finally {
+        setLoadingServiceId(null);
       }
+    } else {
+      // No API call for other providers (yet) - clear loader immediately
+      setLoadingServiceId(null);
     }
   }, [orderData?.ppdPo?.poId, poId, pickupDate, fromTime, toTime, note, fedExServices, fedExRatesData, createPickup]);
 
@@ -822,6 +869,9 @@ useEffect(() => {
 
   const hasRates = fedExServices.length > 0 || upsServices.length > 0 || dhlServices.length > 0;
   const isLoading = loadingRates || loadingGetRates || checkingAvailability;
+  const isGetQuotesDisabled =
+    isLoading ||
+    !pickupDate 
 
   return (
     <div className={styles.container}>
@@ -1062,7 +1112,7 @@ useEffect(() => {
             type="button"
             onClick={handleGetQuotes}
             className={styles.getQuotesButton}
-            disabled={isLoading}
+            disabled={isGetQuotesDisabled}
           >
             {isLoading ? 'Loading rates...' : 'Get quotes'}
           </button>
@@ -1081,6 +1131,7 @@ useEffect(() => {
                   onSelect={handleProviderSelect}
                   onViewRateList={handleViewRateList}
                   selectedServiceId={selectedService?.id}
+                  loadingServiceId={loadingServiceId}
                 />
               )}
               {upsServices.length > 0 && (
@@ -1091,6 +1142,7 @@ useEffect(() => {
                   onSelect={handleProviderSelect}
                   onViewRateList={handleViewRateList}
                   selectedServiceId={selectedService?.id}
+                  loadingServiceId={loadingServiceId}
                 />
               )}
               {dhlServices.length > 0 && (
@@ -1101,6 +1153,7 @@ useEffect(() => {
                   onSelect={handleProviderSelect}
                   onViewRateList={handleViewRateList}
                   selectedServiceId={selectedService?.id}
+                  loadingServiceId={loadingServiceId}
                 />
               )}
             </div>

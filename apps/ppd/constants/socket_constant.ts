@@ -1,3 +1,18 @@
+export const SOCKET_EVENTS = {
+  SUCCESSFULLY_SUBSCRIBE: 'successfullySubscribe',
+  SUCCESSFULLY_SUBSCRIBE_TO_SUMMARIZE: 'successfullySubscribeToSummarize',
+  SUCCESSFULLY_SUBSCIBE_TO_LOCATION_UPDATE: 'successfullySubscribeToLocationUpdate',
+  UPDATED_LOCATION: 'UpdatedLocations',
+  LIVE_TRACKER_DATA: 'liveTrackerData',
+  LAST_UPDATED_CALLED: 'lastUpdateCalled',
+  RECORDED_UPDATED: 'RecordUpdated',
+  PAYX_ORDER_PURCHASE: 'orderPurchased',
+  ERROR: 'Error',
+  ORDER_CREATE: 'orderCreate',
+  PAYX_ERROR: 'error',
+  PAYX_STATUS: 'orderStatusUpdated',
+};
+
 export const SOCKET_MESSAGE_EVENTS = {
   // Listener
   LIST_CHAT: 'listChat',

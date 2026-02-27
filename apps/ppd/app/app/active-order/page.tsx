@@ -57,6 +57,7 @@ const RATING_OPTIONS: FilterOption[] = [
 
 interface OrderItem {
   id: string;
+  title?: string;
   productName?: string;
   item?: {
     name?: string;
@@ -205,7 +206,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     'CANCELLED': 'expired',
   };
 
-  const productName = order.productName || order.item?.name || 'N/A';
+  const productName = order.title || order.productName || order.item?.name || 'N/A';
   const buyerName = order.seller?.businessName || order.ppd?.businessName || order.transx?.businessName || 'N/A';
   
   // Calculate total number of boxes from packageDimensions

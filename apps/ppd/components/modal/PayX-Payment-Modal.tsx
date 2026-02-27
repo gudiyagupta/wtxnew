@@ -1,166 +1,216 @@
 'use client';
+
 import React, { useEffect, useState } from 'react';
-import CloseIcon from '../../assets/Close.png';
 import PaymentFailed from '../../assets/paymentFailed.gif';
-import PaymentSuccess from '../../assets/paymentSuccess.gif';
-import Tooltip from '../tooltip/variant';
+import paypaymentModal from '../../assets/paypaymentModal.png';
+import { RefreshCw, X } from 'lucide-react';
 
 type PaymentModalProps = {
   onClose: () => void;
+  payxResponse?: any;
+  acceptOrder?: (transactionId: string) => void;
+  setIsComponentVisible?: (visible: boolean) => void;
+  animation?: boolean;
 };
 
-const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
-  const [timeLeft, setTimeLeft] = useState<number>(120);
-  const [paymentStatus, setPaymentStatus] = useState<
-    'pending' | 'success' | 'failed'
-  >('pending');
+const PaymentModal: React.FC<PaymentModalProps> = ({
+  onClose,
+  payxResponse,
+  acceptOrder,
+  setIsComponentVisible,
+  animation,
+}) => {
+  const [paymentStatus, setPaymentStatus] = useState('');
 
   useEffect(() => {
-    if (timeLeft > 0 && paymentStatus === 'pending') {
-      const timer = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-      return () => clearInterval(timer);
-    } else if (timeLeft === 0) {
-      // Simulate a payment result
-      const isFailed = false;
-      setPaymentStatus(isFailed ? 'failed' : 'success');
+    if (payxResponse?.status === 'pending') {
+      setPaymentStatus(payxResponse?.status);
     }
-  }, [timeLeft, paymentStatus]);
+    if (payxResponse?.orderStatus === 'PENDING') {
+      setPaymentStatus(payxResponse?.orderStatus);
+    }
+  }, [payxResponse]);
 
-  const progress: number = (timeLeft / 120) * 100;
-  const circumference = 2 * Math.PI * 54;
+  useEffect(() => {
+    let closeTimer: NodeJS.Timeout;
+
+    if (paymentStatus === 'PENDING') {
+      closeTimer = setTimeout(() => {
+        animation && setIsComponentVisible?.(true);
+        if (payxResponse?.plaidTransactionId && acceptOrder) {
+          setTimeout(
+            () => acceptOrder(payxResponse.plaidTransactionId),
+            animation ? 6000 : 2500
+          );
+        }
+        onClose();
+      }, 2000);
+    }
+
+    return () => clearTimeout(closeTimer);
+  }, [paymentStatus, payxResponse, acceptOrder, setIsComponentVisible, onClose, animation]);
 
   return (
     <div className="modal show d-block" style={{ background: '#00000080' }}>
       <div className="modal-dialog modal-dialog-centered" role="document">
-        <div className="modal-content position-relative p-4 text-center">
-          <div
-            className="position-absolute"
-            style={{ right: '8px', top: '10px' }}
-          >
-            <img
-              src={CloseIcon.src}
-              alt="close"
-              className="cursor-pointer"
-              onClick={onClose}
-            />
-          </div>
-          {paymentStatus === 'pending' ? (
+        <div
+          className="modal-content position-relative text-center"
+          style={{
+            borderRadius: '20px',
+            overflow: 'hidden',
+            width: '460px',
+          }}
+        >
+          {paymentStatus === '' && (
+            <div
+              className="d-flex justify-content-center align-items-center h-100"
+              style={{ minHeight: '300px' }}
+            >
+              <div className="spinner-border text-primary" role="status"></div>
+            </div>
+          )}
+
+          {paymentStatus === 'pending' && (
             <>
-              <h4 className="modal-title mb-2">Complete the Payment</h4>
-              <p>Go to the PayX application and approve the payment</p>
-              <div className="d-flex justify-content-center my-4">
-                <svg width="170" height="150" viewBox="0 0 120 120">
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="55"
-                    stroke="#E0E0E0"
-                    strokeWidth="10"
-                    fill="none"
-                  />
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="55"
-                    stroke="#002C55"
-                    strokeWidth="10"
-                    fill="none"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={
-                      circumference - (progress * circumference) / 100
-                    }
-                    strokeLinecap="round"
-                    transform="rotate(-90 60 60)"
-                  />
-                  <text
-                    x="50%"
-                    y="50%"
-                    textAnchor="middle"
-                    dy="0.3em"
-                    fontSize="14"
-                    fontWeight="bold"
-                  >
-                    {timeLeft} Sec Left
-                  </text>
-                </svg>
+              <div
+                className="position-relative px-3 py-3"
+                style={{ background: '#eef5ff', borderBottom: '1px solid #d9e6ff' }}
+              >
+                <div className="text-start text-dark" style={{ fontSize: '15px' }}>
+                  <strong>Note:</strong> Please do not press the back button or
+                  close the screen until the payment is complete.
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={onClose}
+                  className="btn p-0 position-absolute"
+                  style={{
+                    right: '20px',
+                    top: '20px',
+                    width: '24px',
+                    height: '24px',
+                    lineHeight: 0,
+                  }}
+                >
+                  <X size={24} />
+                </button>
               </div>
-              <p className="fw-bold cursor-pointer">
-                View Instructions{' '}
-                <Tooltip text="Instrictions">
-                  <div>
-                    {/* <span className="form-label-custom me-2 fw-bold">
-                          Make sure you include:
-                        </span> */}
-                    <p className="form-label-custom me-2">
-                      The Integrity Tracker is a World TradeX temperature and
-                      location sensor that provides real-time data on your
-                      shipment. By enabling this feature, you can:
-                    </p>
-                    <p className="form-label-custom me-2 m-0">
-                      <b>Real-Time Monitoring</b>: Track temperature and
-                      location changes instantly.
-                    </p>
-                    <p className="form-label-custom me-2 m-0">
-                      <b>Data Accuracy</b>: Ensure your shipment data stays
-                      consistent from origin to destination.
-                    </p>
-                    <p className="form-label-custom me-2 m-0">
-                      <b>Instant Alerts</b>: Receive notifications for any
-                      unexpected changes to prevent potential issues.
-                    </p>
-                    <p className="form-label-custom me-2 m-0">
-                      <b>Comprehensive Logs</b>:: Access detailed logs for
-                      auditing and compliance.
-                    </p>
-                    <p className="form-label-custom me-2 mb-2 mt-2">
-                      Opting in strengthens the protection of your shipment,
-                      giving you full visibility into its journey.
-                    </p>
-                    <p className="form-label-custom me-2">
-                      <b>Note: </b> Enabling the Integrity Tracker may increase
-                      your quoted cost.
+
+              <div className="px-4 pt-4 pb-4">
+                <h5 className="text-center fw-semibold mb-4" style={{ color: '#333' }}>
+                  Complete your payment
+                </h5>
+
+                <div className="d-flex justify-content-center mb-4">
+                  <img
+                    src={paypaymentModal.src}
+                    alt="PayX payment"
+                    style={{ width: 140, height: 140 }}
+                  />
+                </div>
+
+                <div className="px-2">
+                  <div className="d-flex align-items-start mb-4">
+                    <div className="d-flex flex-column align-items-center me-3">
+                      <div
+                        style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: 9,
+                          border: '2px solid #1f2937',
+                        }}
+                      />
+                      <div style={{ width: 2, height: 28, background: '#d1d5db' }} />
+                    </div>
+                    <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
+                      Go to PayX linked mobile app or click the notification from
+                      your PayX app.
                     </p>
                   </div>
-                </Tooltip>
-              </p>
-            </>
-          ) : paymentStatus === 'success' ? (
-            <>
-              <div className="d-flex flex-column align-items-center gap-6 mt-4">
-                <img
-                  src={PaymentSuccess.src}
-                  alt="Success"
-                  width="150"
-                  height="125"
-                  className="mb-3"
-                />
-                <h4 className="modal-title mb-2 fs-2">Payment Completed</h4>
-                <button className="btn btn-dark px-10 py-3" onClick={onClose}>
-                  Back to Home
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="d-flex flex-column align-items-center gap-6 mt-4">
-                <img
-                  src={PaymentFailed.src}
-                  alt="Failed"
-                  width="160"
-                  height="100"
-                  className="mb-3"
-                />
-                <h4 className="modal-title mb-2 fs-3">Payment Failed</h4>
+                  <div className="d-flex align-items-start mb-4">
+                    <div className="d-flex flex-column align-items-center me-3">
+                      <div
+                        style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: 9,
+                          border: '2px solid #9ca3af',
+                          background: '#f9fafb',
+                        }}
+                      />
+                      <div style={{ width: 2, height: 28, background: '#d1d5db' }} />
+                    </div>
+                    <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
+                      Check pending transactions.
+                    </p>
+                  </div>
+                  <div className="d-flex align-items-start">
+                    <div className="d-flex flex-column align-items-center me-3">
+                      <div
+                        style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: 9,
+                          border: '2px solid #9ca3af',
+                          background: '#f9fafb',
+                        }}
+                      />
+                    </div>
+                    <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
+                      Complete the payment by selecting the bank and entering your PIN.
+                    </p>
+                  </div>
+                </div>
+
                 <button
-                  className="btn btn-outline-danger px-11 py-3 mt-3"
-                  onClick={() => setPaymentStatus('pending')}
+                  type="button"
+                  className="btn w-100 d-flex align-items-center justify-content-center gap-2 mt-4"
+                  style={{
+                    background: '#173b5a',
+                    color: '#fff',
+                    borderRadius: 10,
+                    padding: '10px 12px',
+                    fontWeight: 600,
+                  }}
                 >
-                  Try Again
+                  <RefreshCw size={16} />
+                  Waiting for PayX app...
                 </button>
               </div>
             </>
+          )}
+
+          {paymentStatus === 'PENDING' && (
+            <div className="d-flex flex-column align-items-center gap-6 mt-4">
+              <img
+                src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
+                alt="Success"
+                width="180"
+                height="150"
+                className="mb-3"
+              />
+              <h4 className="modal-title mb-2 fs-2">Order Payment completed</h4>
+            </div>
+          )}
+
+          {paymentStatus === 'failed' && (
+            <div className="d-flex flex-column align-items-center gap-6 mt-4">
+              <img
+                src={PaymentFailed.src}
+                alt="Failed"
+                width="160"
+                height="100"
+                className="mb-3"
+              />
+              <h4 className="modal-title mb-2 fs-3">Payment Failed</h4>
+              <button
+                className="btn btn-outline-danger px-11 py-3 mt-3"
+                onClick={() => setPaymentStatus('pending')}
+              >
+                Try Again
+              </button>
+            </div>
           )}
         </div>
       </div>

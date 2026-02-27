@@ -178,6 +178,7 @@ export default function ConfirmBookingPage() {
   const formatAddressDisplay = useCallback((address: any) => {
     if (!address) return 'N/A';
     const parts = [
+      address?.addressLine1,
       address.country,
       address.city,
       address.state,
@@ -740,7 +741,7 @@ export default function ConfirmBookingPage() {
                   <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Address:</span>
                     <span className={styles.detailValue}>
-                      {formatAddressDisplay(order.deliveryAddress)}
+                      {formatAddressDisplay(order.deliveryAddress[0])}
                     </span>
                   </div>
                   <div className={styles.detailRow}>
@@ -752,7 +753,7 @@ export default function ConfirmBookingPage() {
                   <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Phone Number:</span>
                     <span className={styles.detailValue}>
-                      {formatPhoneNumber(order.deliveryAddress?.phone)}
+                      {formatPhoneNumber(order.deliveryAddress[0]?.phone)}
                     </span>
                   </div>
                 </div>

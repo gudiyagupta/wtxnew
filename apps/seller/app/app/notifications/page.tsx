@@ -44,15 +44,15 @@ const Notifications = () => {
   const getRedirectionRoute = (type: string) => {
     switch (type) {
       case 'RFQ':
-        return '/app/rfq';
+        return '/app/new-rfq';
       case 'CHAT':
         return '/app/message';
       case 'QUOTE':
-        return '/app/rfq';
+        return '/app/new-rfq';
       case 'PAYMENT':
         return '/app/payment';
       case 'ORDER':
-        return '/app/order';
+        return '/app/active-order';
       case 'PRODUCT':
         return '/app/product';
       default:

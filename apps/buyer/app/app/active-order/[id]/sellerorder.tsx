@@ -6,11 +6,19 @@ import { Printer, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
-import { AdditionalNotesSummaryCard, OrderOverview, TransportDetailsCard, PageHeader, Badge } from '@wtx/shared/ui';
+import {
+  AdditionalNotesSummaryCard,
+  OrderOverview,
+  TransportDetailsCard,
+  PageHeader,
+  Badge,
+  DownloadDocumentsPopover,
+} from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
+import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
@@ -108,6 +116,7 @@ export default function SellerOrder({
   // State for action buttons
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
 
   if (!orderData) return null;
@@ -122,6 +131,8 @@ export default function SellerOrder({
   const handleViewDSR = () => {
     setShowNft(true);
   };
+
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   const handleChat = () => {
     // Extract seller data
@@ -200,13 +211,21 @@ export default function SellerOrder({
             >
               <Printer size={20} />
             </button>
-            <button
-              className={styles.downloadButton}
-              aria-label="Download"
-            >
-              <span>Download</span>
-              <ChevronDown size={16} />
-            </button>
+            <DownloadDocumentsPopover
+              open={showDownloadModal}
+              setIsOpen={setShowDownloadModal}
+              sections={downloadSections}
+              searchPlaceholder="Search by name or ID Number"
+              trigger={
+                <button
+                  className={styles.downloadButton}
+                  aria-label="Download"
+                >
+                  <span>Download</span>
+                  <ChevronDown size={16} />
+                </button>
+              }
+            />
             <button
               className={styles.viewDsrButton}
               onClick={handleViewDSR}
@@ -314,6 +333,7 @@ export default function SellerOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
     </>
   );
 }
