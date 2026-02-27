@@ -6,7 +6,7 @@ import { useQuery } from '@apollo/client';
 import { Search, ArrowLeft, MessageCircle } from 'lucide-react';
 import { Spinner, TagOverflow } from '@wtx/shared/ui';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
-import { PpdFilterPanel } from 'apps/buyer/components/ppd-search/FilterPanel';
+import { FilterPanel } from 'apps/buyer/components/seller-search/FilterPanel';
 import { PPD_SEARCH } from 'apps/ppd/graphql/queries';
 import { CustomerReviewsModal } from 'apps/buyer/components/seller-search/CustomerReviewsModal';
 import styles from './page.module.css';
@@ -171,11 +171,17 @@ const PpdSearchPage = () => {
             <ArrowLeft size={20} />
             <span>Back</span>
           </button>
-          <PpdFilterPanel
+          <FilterPanel
             minRating={minRating}
             selectedCountries={selectedCountries}
             selectedOrderSizes={selectedOrderSizes}
             selectedProductTypes={selectedProductTypes}
+            showOrderSizes
+            showProductTypes
+            showVerificationFilter={false}
+            countryValueKey="value"
+            ratingTitle="PPD Reviews"
+            countryTitle="Country"
             onRatingChange={setMinRating}
             onCountryToggle={(country) =>
               setSelectedCountries((prev) =>
