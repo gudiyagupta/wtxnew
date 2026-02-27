@@ -336,7 +336,7 @@ export default function ShipmentTrackingCard({
       <div className={styles.cardHeader}>
         <h2 className={styles.poId}>PO{' '}{poId}</h2>
         <div className={styles.currentOwner}>
-          Current Owner - {orderDetailsData?.currentLocationStatus === 'PPD' ? 'You' : orderDetailsData?.currentLocationStatus}
+          Current Owner - {(orderDetailsData?.currentLocationStatus || orderStatusData?.getCurrentOrderStatus?.data?.currentLocationStatus || 'N/A')?.toUpperCase()}
         </div>
       </div>
 
