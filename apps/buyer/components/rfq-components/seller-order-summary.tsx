@@ -99,10 +99,10 @@ export default function SellerOrderSummary({
   const [hasPendingFollowupReview, setHasPendingFollowupReview] = useState(false);
   const [submittedReviewSteps, setSubmittedReviewSteps] = useState<{
     delivery: boolean;
-    ppd: boolean;
+    seller: boolean;
   }>({
     delivery: false,
-    ppd: false,
+    seller: false,
   });
   const [sellerReviewSubmitted, setSellerReviewSubmitted] = useState(false);
   console.log(orderData);
@@ -121,16 +121,18 @@ export default function SellerOrderSummary({
   const shouldContinueSecondReview = hasPendingFollowupReview && !sellerReviewSubmitted;
   const isReviewFlowActive =
     isDelivered && (!hasExistingReview || shouldContinueSecondReview) && !sellerReviewSubmitted;
-  const getStepAfterDelivery = () => (isBspgFlow ? 'ppd' : 'seller');
+  const reviewOrderFlow = isBspgFlow ? 'BSPG' : 'BSG';
+  const finalReviewStep: 'seller' | 'ppd' = isBspgFlow ? 'ppd' : 'seller';
+  const getStepAfterDelivery = (): 'seller' => 'seller';
   const getStepBeforeCurrent = () => {
-    if (reviewStep === 'seller') return isBspgFlow ? 'ppd' : 'delivery';
-    if (reviewStep === 'ppd') return 'delivery';
+    if (reviewStep === 'seller') return 'delivery';
+    if (reviewStep === 'ppd') return 'seller';
     return 'delivery';
   };
 
   const persistReviewProgress = (
     nextStep: 'delivery' | 'ppd' | 'seller',
-    nextSubmitted: { delivery: boolean; ppd: boolean }
+    nextSubmitted: { delivery: boolean; seller: boolean }
   ) => {
     try {
       window.localStorage.setItem(
@@ -156,17 +158,29 @@ export default function SellerOrderSummary({
         // Backward-compat for older persisted state.
         setHasPendingFollowupReview(true);
         setReviewStep(getStepAfterDelivery());
-        setSubmittedReviewSteps({ delivery: true, ppd: false });
+        setSubmittedReviewSteps({ delivery: true, seller: false });
         return;
       }
 
       const parsed = JSON.parse(persisted);
       if (parsed?.hasPendingFollowupReview) {
+        const parsedDeliverySubmitted = !!parsed?.submittedReviewSteps?.delivery;
+        const parsedSellerSubmitted =
+          !!parsed?.submittedReviewSteps?.seller ||
+          !!parsed?.submittedReviewSteps?.ppd;
+        const parsedStep = parsed?.reviewStep as 'delivery' | 'seller' | 'ppd' | undefined;
+        const normalizedStep: 'delivery' | 'seller' | 'ppd' =
+          parsedStep === 'ppd' && !parsedSellerSubmitted
+            ? 'seller'
+            : parsedStep === 'seller' && isBspgFlow && parsedSellerSubmitted
+            ? 'ppd'
+            : parsedStep || getStepAfterDelivery();
+
         setHasPendingFollowupReview(true);
-        setReviewStep(parsed?.reviewStep || getStepAfterDelivery());
+        setReviewStep(normalizedStep);
         setSubmittedReviewSteps({
-          delivery: !!parsed?.submittedReviewSteps?.delivery,
-          ppd: !!parsed?.submittedReviewSteps?.ppd,
+          delivery: parsedDeliverySubmitted,
+          seller: parsedSellerSubmitted,
         });
       }
     } catch {
@@ -211,6 +225,27 @@ export default function SellerOrderSummary({
   );
   const ppdEntity = mainOrderData?.ppd || mainOrderData?.ppdr || {};
   const sellerEntity = mainOrderData?.seller || {};
+  const sellerRevieweeId =
+    mainOrderData?.seller?.id ||
+    mainOrderData?.seller?.sellerId ||
+    mainOrderData?.seller?.userId ||
+    (typeof mainOrderData?.seller === 'string' ? mainOrderData?.seller : null) ||
+    mainOrderData?.sellerId ||
+    mainOrderData?.sellerID ||
+    mainOrderData?.quoteData?.sellerId ||
+    mainOrderData?.sellerPo?.sellerId ||
+    mainOrderData?.sellerOrderDetails?.find((item: any) => item?.sellerId)?.sellerId ||
+    mainOrderData?.transxOrderDetails?.find((item: any) => item?.sellerId)?.sellerId ||
+    orderData?.seller?.id ||
+    orderData?.seller?.sellerId ||
+    orderData?.seller?.userId ||
+    (typeof orderData?.seller === 'string' ? orderData?.seller : null) ||
+    orderData?.sellerId ||
+    orderData?.sellerID ||
+    orderData?.quoteData?.sellerId ||
+    orderData?.sellerPo?.sellerId ||
+    orderData?.sellerOrderDetails?.find((item: any) => item?.sellerId)?.sellerId ||
+    orderData?.transxOrderDetails?.find((item: any) => item?.sellerId)?.sellerId;
   const currentCarrierName =
     reviewStep === 'ppd'
       ? ppdEntity?.businessName || 'PPD'
@@ -509,19 +544,29 @@ export default function SellerOrderSummary({
                           return;
                         }
 
-                        if (reviewStep === 'ppd') {
-                          if (submittedReviewSteps.ppd) {
-                            setReviewStep('seller');
-                            return;
-                          }
-                          const ppdSaved =
-                            await ppdRatingSectionRef.current?.submitFeedback();
-                          if (ppdSaved) {
+                        if (reviewStep === 'seller' && isBspgFlow) {
+                          if (!sellerRevieweeId) {
+                            const nextStep: 'ppd' = 'ppd';
                             const nextSubmitted = {
                               ...submittedReviewSteps,
-                              ppd: true,
                             };
-                            const nextStep: 'seller' = 'seller';
+                            setHasPendingFollowupReview(true);
+                            setReviewStep(nextStep);
+                            persistReviewProgress(nextStep, nextSubmitted);
+                            return;
+                          }
+                          if (submittedReviewSteps.seller) {
+                            setReviewStep('ppd');
+                            return;
+                          }
+                          const sellerSaved =
+                            await sellerRatingSectionRef.current?.submitFeedback();
+                          if (sellerSaved) {
+                            const nextSubmitted = {
+                              ...submittedReviewSteps,
+                              seller: true,
+                            };
+                            const nextStep: 'ppd' = 'ppd';
                             setSubmittedReviewSteps(nextSubmitted);
                             setHasPendingFollowupReview(true);
                             setReviewStep(nextStep);
@@ -530,23 +575,29 @@ export default function SellerOrderSummary({
                           return;
                         }
 
-                        const sellerSaved =
-                          await sellerRatingSectionRef.current?.submitFeedback();
-                        if (sellerSaved) {
-                          setSellerReviewSubmitted(true);
-                          setHasPendingFollowupReview(false);
-                          try {
-                            window.localStorage.removeItem(reviewProgressStorageKey);
-                          } catch {
-                            // No-op: storage access can fail in restricted environments.
-                          }
-                          if (refetchOrderDetails) {
-                            refetchOrderDetails();
-                          }
+                        if (reviewStep === 'ppd') {
+                          const ppdSaved =
+                            await ppdRatingSectionRef.current?.submitFeedback();
+                          if (!ppdSaved) return;
+                        } else {
+                          const sellerSaved =
+                            await sellerRatingSectionRef.current?.submitFeedback();
+                          if (!sellerSaved) return;
+                        }
+
+                        setSellerReviewSubmitted(true);
+                        setHasPendingFollowupReview(false);
+                        try {
+                          window.localStorage.removeItem(reviewProgressStorageKey);
+                        } catch {
+                          // No-op: storage access can fail in restricted environments.
+                        }
+                        if (refetchOrderDetails) {
+                          refetchOrderDetails();
                         }
                       }}
                     >
-                      {reviewStep === 'seller' ? 'Submit' : 'Next'}
+                      {reviewStep === finalReviewStep ? 'Submit' : 'Next'}
                     </button>
                   </div>
                 ) : (
@@ -575,6 +626,7 @@ export default function SellerOrderSummary({
               orderData={orderData}
               target="Transx"
               reviewType="Delivery"
+              orderFlow={reviewOrderFlow}
               resetOnSuccess={false}
             />
           </div>
@@ -594,6 +646,7 @@ export default function SellerOrderSummary({
                 mediaRequired={false}
                 commentsPlaceholder="Type your Comments (optional)"
                 uploadNoteText="Attach any supporting document (optional) Note you can upload maximum 5 document"
+                orderFlow={reviewOrderFlow}
                 resetOnSuccess={false}
               />
             </div>
@@ -605,17 +658,13 @@ export default function SellerOrderSummary({
                 orderData={mainOrderData || orderData}
                 target="Seller"
                 reviewType={isBspgFlow ? 'Order' : 'Product'}
-                revieweeId={
-                  mainOrderData?.seller?.id ||
-                  mainOrderData?.sellerId ||
-                  orderData?.seller?.id ||
-                  orderData?.sellerId
-                }
+                revieweeId={sellerRevieweeId}
                 productId={mainOrderData?.item?.id || orderData?.item?.id || null}
                 commentsRequired={false}
                 mediaRequired={false}
                 commentsPlaceholder="Type your Comments (optional)"
                 uploadNoteText="Attach any supporting document (optional) Note you can upload maximum 5 document"
+                orderFlow={reviewOrderFlow}
                 resetOnSuccess={false}
               />
             </div>
