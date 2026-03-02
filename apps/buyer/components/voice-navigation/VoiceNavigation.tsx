@@ -12,7 +12,6 @@ import './VoiceNavigation.css';
 import Cookies from 'js-cookie';
 import { TOP_MICROPHONE_URL } from 'apps/buyer/constants/env';
 import { VOICE_ICON } from 'libs/shared/new-rfq/assets';
-import VoiceNavigationModal from './VoiceNavigationModal';
 import VoiceNavigationModalContent from './VoiceNavigationModalContent';
 
 interface VoiceNavigationProps {
@@ -700,11 +699,16 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       title="Voice Navigation"
       />
 
-      <VoiceNavigationModal
-        isOpen={modalState !== 'closed'}
-        portalContainer={portalContainer}
-        onClose={handleClose}
-      >
+      {modalState !== 'closed' && portalContainer && createPortal(
+        <div className="voice-nav-overlay">
+          <div className="voice-nav-modal">
+            <div className="voice-nav-header">
+              <h3 className="voice-nav-title">Voice Navigation</h3>
+              <button className="voice-nav-close" onClick={handleClose}>
+                <X size={20} />
+              </button>
+            </div>
+            <div className="voice-nav-content">
         <VoiceNavigationModalContent
           modalState={modalState}
           transcript={transcript}
@@ -718,7 +722,11 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           onRetry={handleRetry}
           onStopRedirect={handleStopRedirect}
         />
-      </VoiceNavigationModal>
+            </div>
+          </div>
+        </div>,
+        portalContainer
+      )}
     </>
   );
 };
