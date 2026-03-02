@@ -12,7 +12,6 @@ import { PiNavigationArrowFill } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
 import { 
   VoiceNavigationHandler,
-  getNavigationActionDescription,
   validateNavigationRequest,
   type NavigationResult
 } from '../../utils/voiceNavigationHandler';
@@ -441,28 +440,54 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       }
 
       const data: VoiceResponse = await response.json();
+        console.log(data,"data")
+      const hasInstructions = !!data?.instructions;
+      const hasRedirectPath = !!data?.instructions?.redirect_path;
 
-      if (data.success && data.instructions) {
+      if ((data.success && hasInstructions) || hasRedirectPath) {
         const { instructions } = data;
 
         // Validate navigation request
         const isAuthenticated = !!Cookies.get('accessToken');
         let routeKey = '';
         let searchTerm = '';
+        let redirectPath = '';
 
         if (instructions.execute && instructions.execution === 'search') {
           // Handle search execution
           routeKey = 'search_product';
           searchTerm = instructions.execution_helper;
           setIdentifiedAction(`Searching for "${searchTerm}"`);
-        } else if (instructions.redirect) {
+        } else if (instructions.redirect || hasRedirectPath) {
           // Handle redirect navigation
-          routeKey = instructions.redirect_path;
-          setIdentifiedAction(getNavigationActionDescription(routeKey));
+          const trimmedPath = instructions.redirect_path.trim();
+          const normalizedPath = trimmedPath.startsWith('/')
+            ? trimmedPath
+            : `/${trimmedPath}`;
+          const requiresAuth = normalizedPath === '/app' || normalizedPath.startsWith('/app/');
+
+          if (requiresAuth && !isAuthenticated) {
+            setTimeout(() => {
+              setModalState('error');
+              setErrorMessage('Authentication required');
+              toast.error('Please log in to access this feature');
+            }, 0);
+            return;
+          }
+
+          redirectPath = normalizedPath;
+          const cleanedLabel = trimmedPath
+            .trim()
+            .replace(/^\/+/, '')
+            .replace(/[\/_-]+/g, ' ')
+            .trim();
+          setIdentifiedAction(cleanedLabel ? `Opening ${cleanedLabel}` : 'Opening requested page');
         }
 
         // Validate the navigation request
-        const validation = validateNavigationRequest(routeKey, isAuthenticated);
+        const validation = redirectPath
+          ? { valid: true }
+          : validateNavigationRequest(routeKey, isAuthenticated);
 
         if (!validation.valid) {
           setTimeout(() => {
@@ -478,7 +503,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         }
 
         // Store navigation data for execution
-        (window as any).__voiceNavData = { routeKey, searchTerm };
+        (window as any).__voiceNavData = { routeKey, searchTerm, redirectPath };
 
         // Show confirmation state with setTimeout to avoid render conflicts
         setTimeout(() => {
@@ -500,21 +525,21 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           countdownRef.current = countdownInterval;
         }, 0);
 
-      } else {
+        } else {
+          setTimeout(() => {
+            setModalState('error');
+            setErrorMessage('Command not recognized. Please try again.');
+            toast.error('Command not recognized. Please try again.');
+          }, 0);
+        }
+      } catch (error) {
+        console.error('Error processing voice command:', error);
         setTimeout(() => {
           setModalState('error');
           setErrorMessage('Command not recognized. Please try again.');
-          // toast.error(data.message || 'Failed to process voice command');
+          toast.error('Command not recognized. Please try again.');
         }, 0);
       }
-    } catch (error) {
-      console.error('Error processing voice command:', error);
-      setTimeout(() => {
-        setModalState('error');
-        setErrorMessage('Command not recognized. Please try again.');
-        // toast.error('Network error. Please check your connection.');
-      }, 0);
-    }
   };
 
   const executeNavigation = useCallback(async () => {
@@ -528,7 +553,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       return;
     }
 
-    const { routeKey, searchTerm } = navData;
+    const { routeKey, searchTerm, redirectPath } = navData;
 
     try {
       let result: NavigationResult;
@@ -536,6 +561,14 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       if (searchTerm) {
         // Handle search navigation
         result = await navigationHandlerRef.current.navigateToSearch(searchTerm);
+      } else if (redirectPath) {
+        // Handle dynamic path navigation
+        window.location.href = redirectPath;
+        result = {
+          success: true,
+          message: `Successfully navigated to ${redirectPath}`,
+          route: redirectPath
+        };
       } else {
         // Handle regular route navigation
         result = await navigationHandlerRef.current.navigateToRoute(routeKey);
