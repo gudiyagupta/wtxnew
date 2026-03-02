@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, forwardRef } from 'react';
+import { useState, useEffect, useRef, forwardRef, useMemo } from 'react';
 import { MoreVertical, Thermometer, Droplets, Info } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import {
@@ -168,6 +168,7 @@ export default function ShipmentTrackingCard({
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isReviewSubmittedLocal, setIsReviewSubmittedLocal] = useState(false);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
   const [confirmPickupDate] = useMutation(CONFIRM_PICKUP_DATE);
 
@@ -285,6 +286,14 @@ export default function ShipmentTrackingCard({
   // Check if there are multiple transxOrderDetails (array with length > 1)
   const hasMultipleTransxOrders = Array.isArray(orderDetailsData?.transxOrderDetails) && 
     orderDetailsData.transxOrderDetails.length > 1;
+  const primaryTransxDetail = Array.isArray(orderDetailsData?.transxOrderDetails)
+    ? orderDetailsData.transxOrderDetails[0]
+    : null;
+  const isPrimaryTransxReviewCard = !hasMultipleTransxOrders
+    ? true
+    : transxOrderDetails?.id && primaryTransxDetail?.id
+    ? transxOrderDetails.id === primaryTransxDetail.id
+    : transxOrderDetails === primaryTransxDetail;
 
   // Check if items are added (packageDetails has items)
   const hasItemsAdded = packageDetails && packageDetails.length > 0;
@@ -297,16 +306,46 @@ export default function ShipmentTrackingCard({
   
   // Check if current transxOrderDetail status is OPEN
   const isTransxOrderOpen = transxOrderDetails?.orderStatus === 'OPEN';
+  const reviewSubmittedOrderIds = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          [transxOrderDetails?.id, orderId, orderDetailsData?.id, poId]
+            .map((id) => String(id || '').trim())
+            .filter(Boolean)
+        )
+      ),
+    [transxOrderDetails?.id, orderId, orderDetailsData?.id, poId]
+  );
+  const reviewSubmittedStorageKeys = useMemo(
+    () => reviewSubmittedOrderIds.map((id) => `seller-review-submitted:${id}`),
+    [reviewSubmittedOrderIds]
+  );
+  const isReviewSubmittedFromFlags =
+    !!orderDetailsData?.isReviewAdded ||
+    !!orderDetailsData?.isTransxReviewAdded ||
+    !!orderDetailsData?.isPPDReviewAdded ||
+    !!transxOrderDetails?.isReviewAdded ||
+    !!transxOrderDetails?.isTransxReviewAdded ||
+    !!transxOrderDetails?.isPPDReviewAdded ||
+    (Array.isArray(orderDetailsData?.transxOrderDetails) &&
+      orderDetailsData.transxOrderDetails.some((item: any) => !!item?.isReviewAdded));
+  const isReviewSubmittedFromStorage =
+    typeof window !== 'undefined' &&
+    reviewSubmittedStorageKeys.some((key) => window.localStorage.getItem(key) === '1');
+  const isReviewAlreadySubmitted =
+    isReviewSubmittedLocal || isReviewSubmittedFromFlags || isReviewSubmittedFromStorage;
+
+  useEffect(() => {
+    if (isReviewSubmittedFromFlags || isReviewSubmittedFromStorage) {
+      setIsReviewSubmittedLocal(true);
+    }
+  }, [isReviewSubmittedFromFlags, isReviewSubmittedFromStorage]);
   
   // Use transxOrderDetails status when transxOrderDetails exists (single or multiple), otherwise use main orderStatus
   const effectiveOrderStatus = hasTransxOrderDetailsArray && transxOrderDetails?.orderStatus
     ? transxOrderDetails.orderStatus 
     : orderStatus;
-  
-  // Check if order is in transit (for both single and multiple orders)
-  const isInTransit = effectiveOrderStatus === 'IN_TRANSIT' || 
-                      effectiveOrderStatus === 'IN_TRANSIT_PPD' || 
-                      effectiveOrderStatus === 'DELIVERED';
   
   // Check if ready for pickup (for both single and multiple orders)
   const isReadyForPickup = hasTransxOrderDetailsArray
@@ -518,7 +557,7 @@ export default function ShipmentTrackingCard({
           )}
 
           {/* Carrier Information Section - Only show when transxOrderDetails has data */}
-          {hasTransxOrderDetails && statusToUse !== 'DELIVERED' && (
+          {hasTransxOrderDetails && (statusToUse !== 'DELIVERED' || isReviewAlreadySubmitted) && (
             <>
               <div className={styles.carrierSection}>
                 <div className={styles.carrierInfo}>
@@ -699,22 +738,13 @@ export default function ShipmentTrackingCard({
                         Generate QR
                       </button>
                     )}
-                  {/* Show Track Order button - for both single and multiple orders when in transit */}
-                  {isInTransit && (
-                    <button
-                      className={styles.actionButton}
-                      onClick={() => {
-                        // Navigate to track order page
-                        // For transxOrderDetails (single or multiple), use transxOrderDetails id; otherwise use orderId
-                        const trackOrderId = hasTransxOrderDetailsArray && transxOrderDetails?.id
-                          ? transxOrderDetails.id 
-                          : orderId;
-                        window.location.href = `/app/active-order/track-order?id=${trackOrderId}`;
-                      }}
-                    >
-                      Track Order
-                    </button>
-                  )}
+                  {statusToUse === 'DELIVERED' &&
+                    isPrimaryTransxReviewCard &&
+                    isReviewAlreadySubmitted && (
+                      <button className={styles.actionButton} disabled>
+                        Feedback Submited
+                      </button>
+                    )}
 
                   <button className={styles.moreButton}>
                     <MoreVertical size={16} />
@@ -769,7 +799,8 @@ export default function ShipmentTrackingCard({
               </div>
             </>
           )}
-          {statusToUse === 'DELIVERED' && (
+          {statusToUse === 'DELIVERED' &&
+            isPrimaryTransxReviewCard && (
             <>
               <SellerRatingSection
                 buyerCompanyName={
@@ -791,11 +822,23 @@ export default function ShipmentTrackingCard({
                 deliveryCompanyName={title || transx?.businessName || 'Transport Company'}
                 deliveryCompanyAddress={formatAddress(pickupAddress)}
                 deliveryCompanyImage={transxOrderDetails?.transxImage || productImage}
+                orderDetailsData={orderDetailsData}
+                transxOrderDetails={transxOrderDetails}
+                orderId={transxOrderDetails?.id || orderId}
+                onSuccess={() => {
+                  setIsReviewSubmittedLocal(true);
+                  refetchOrder?.();
+                  refetchOrderStatus();
+                }}
               />
             </>
           )}
           {/* View Items Link */}
-          {packageDetails?.length > 0 && isAllItemsAdded && (
+          {packageDetails?.length > 0 &&
+            isAllItemsAdded &&
+            (!hasMultipleTransxOrders ||
+              statusToUse !== 'DELIVERED' ||
+              isPrimaryTransxReviewCard) && (
             <div className={styles.viewItemsSection}>
               {/* Items Table */}
               {showItems && (
