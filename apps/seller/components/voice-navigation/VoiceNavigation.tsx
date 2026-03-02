@@ -3,9 +3,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { X } from 'lucide-react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
+import { X } from 'lucide-react';
 import { IoInformationCircleSharp } from "react-icons/io5";
 import { BsArrowRepeat } from "react-icons/bs";
 import { PiNavigationArrowFill } from "react-icons/pi";

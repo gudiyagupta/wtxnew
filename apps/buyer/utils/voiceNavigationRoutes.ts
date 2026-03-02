@@ -24,17 +24,18 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     category: 'common'
   },
   
-  rfq_dashboard: {
-    path: '/app/new-rfq',
-    requiresAuth: true,
-    description: 'RFQ Dashboard - Main RFQ overview',
-    category: 'common'
-  },
+
   
   messages_view: {
     path: '/app/message',
     requiresAuth: true,
     description: 'Messages overview',
+    category: 'common'
+  },
+    rfq_dashboard: {
+    path: '/app/new-rfq',
+    requiresAuth: true,
+    description: 'RFQ Dashboard - Main RFQ overview',
     category: 'common'
   },
   
@@ -45,7 +46,14 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     category: 'common'
   },
   
-  dashboard: {
+
+  message: {
+    path: '/app/message',
+    requiresAuth: true,
+    description: 'Messages',
+    category: 'common'
+  },
+    dashboard: {
     path: '/app/dashboard',
     requiresAuth: true,
     description: 'Main dashboard',
@@ -56,13 +64,6 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     path: '/app/profile',
     requiresAuth: true,
     description: 'User profile settings',
-    category: 'common'
-  },
-  
-  message: {
-    path: '/app/message',
-    requiresAuth: true,
-    description: 'Messages',
     category: 'common'
   },
   
@@ -94,6 +95,13 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     category: 'common'
   },
   
+  
+  new_arrivals: {
+    path: '/new-arrivals',
+    requiresAuth: false,
+    description: 'New product arrivals',
+    category: 'buyer'
+  },
   training_resource: {
     path: '/app/training',
     requiresAuth: true,
@@ -113,13 +121,6 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     path: '/browsing-history',
     requiresAuth: true,
     description: 'Product browsing history',
-    category: 'buyer'
-  },
-  
-  new_arrivals: {
-    path: '/new-arrivals',
-    requiresAuth: false,
-    description: 'New product arrivals',
     category: 'buyer'
   },
   
@@ -164,7 +165,15 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     category: 'rfq'
   },
   
-  rfq_seller_raised: {
+ 
+  
+  rfq_ppd_ongoing: {
+    path: '/app/new-rfq',
+    requiresAuth: true,
+    description: 'Ongoing PPD RFQs',
+    category: 'rfq'
+  },
+   rfq_seller_raised: {
     path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Raised seller RFQs',
@@ -203,13 +212,6 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Raised PPD RFQs',
-    category: 'rfq'
-  },
-  
-  rfq_ppd_ongoing: {
-    path: '/app/new-rfq',
-    requiresAuth: true,
-    description: 'Ongoing PPD RFQs',
     category: 'rfq'
   },
   
