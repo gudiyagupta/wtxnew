@@ -33,5 +33,6 @@ export * from './lib/selected-service-card';
 export * from './lib/transport-details-card';
 export * from './lib/order-overview';
 export * from './lib/order-status-stepper';
+export * from './lib/download-documents-popover';
 export * from './components/module-password';
 export * from './lib/third-party-logistics/Dynamic-third-party-accordian';

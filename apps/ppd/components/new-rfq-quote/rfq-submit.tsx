@@ -1095,6 +1095,12 @@ const RfqSubmit = () => {
                     noOfBoxes: value,
                   };
                   setFieldValue('packageDimensions', updated);
+                  const totalBoxes = updated.reduce((sum, p) => sum + (parseInt(String(p.noOfBoxes), 10) || 0), 0);
+                  setFieldValue('trackerRequirement', {
+                    ...values.trackerRequirement,
+                    totalTrackers: totalBoxes,
+                    cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
+                  });
                 }}
                 onAddPackage={() => {
                   setFieldValue('packageDimensions', [
@@ -1128,6 +1134,12 @@ const RfqSubmit = () => {
                   handleDeleteConfirmation(() => {
                     const updated = values.packageDimensions.filter((_, i) => i !== index);
                     setFieldValue('packageDimensions', updated);
+                    const totalBoxes = updated.reduce((sum, p) => sum + (parseInt(String(p.noOfBoxes), 10) || 0), 0);
+                    setFieldValue('trackerRequirement', {
+                      ...values.trackerRequirement,
+                      totalTrackers: totalBoxes,
+                      cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
+                    });
                   });
                 }}
                 packageError={touched.packageDimensions && errors.packageDimensions ? (typeof errors.packageDimensions === 'string' ? errors.packageDimensions : 'Package dimensions are required') : undefined}

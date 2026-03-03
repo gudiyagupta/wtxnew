@@ -5,6 +5,7 @@ query GetCurrentOrderStatus($orderId: String) {
     data {
       orderStatus
       timeline
+      currentLocationStatus
     }
     success
     message

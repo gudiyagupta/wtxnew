@@ -6,6 +6,12 @@
   margin-bottom: 24px;
 }
 
+/* Per-transx block when multiple transx in one card (contentOnly variant) */
+.transxDetailBlock {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 0;
+}
+
 /* Header Section */
 .cardHeader {
   display: flex;
@@ -115,6 +121,24 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* Under Processing Badge (matches ppd-additional-product) */
+.underProcessingBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background-color: #ffeedc;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.badgeText {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #ff8d28;
 }
 
 .actionButton {

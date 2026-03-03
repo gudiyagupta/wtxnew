@@ -337,7 +337,7 @@ export default function ShipmentTrackingCard({
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO&nbsp;{poId}</h2>
             <div className={styles.currentOwner}>
-              Current Owner - {nftHolder || 'N/A'}
+              Current Owner - {(orderDetailsData?.currentLocationStatus || 'N/A')?.toUpperCase()}
             </div>
           </div>
 

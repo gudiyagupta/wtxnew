@@ -20,6 +20,7 @@ type ChatHeaderProps = {
   clearChatHandler: () => void;
   setIsChatOpen: any;
   muteUnMuteChatHandler: (status: boolean) => void;
+  onGroupDetailsOpen?: () => void;
 };
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -35,6 +36,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   setIsChatOpen,
   clearChatHandler,
   muteUnMuteChatHandler,
+  onGroupDetailsOpen,
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -177,6 +179,37 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
     (selectedUser?.transxId && selectedUser?.muted?.transx);
 
+  // Check if this is a group chat (has GoX partner)
+  const isGroupChat = !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
+  
+  // Get group chat name format: <Execution direction> · <Primary counterparty> – <GoX partner>
+  const getGroupChatName = () => {
+    if (!isGroupChat) return userName?.name || selectedUser?.receiverUser?.fullName;
+    
+    const executionDirection = selectedUser?.executionDirection || 'Inbound';
+    const primaryCounterparty = selectedUser?.primaryCounterparty || selectedUser?.receiverUser?.fullName || 'Unknown';
+    const goxPartner = selectedUser?.goxPartner || selectedUser?.receiverUser?.fullName || 'Unknown';
+    
+    return `${executionDirection} · ${primaryCounterparty} – ${goxPartner}`;
+  };
+
+  // Get online participant count for group chats
+  const getOnlineStatus = () => {
+    if (!isGroupChat) {
+      return selectedUser?.receiverUser?.isOnline 
+        ? 'Online' 
+        : selectedUser?.receiverUser?.lastSeen 
+          ? `Last seen ${formatLastSeen(selectedUser.receiverUser.lastSeen)}`
+          : 'Offline';
+    }
+    
+    const onlineCount = selectedUser?.onlineParticipantCount || 0;
+    if (onlineCount === 0) {
+      return 'No one online';
+    }
+    return `${onlineCount} online`;
+  };
+
   return (
     <>
       <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
@@ -200,36 +233,61 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           )} */}
           <div>
             <h3 className="fs-5 mb-0">
-              {userName?.name || selectedUser?.receiverUser?.fullName}
+              {getGroupChatName()}
             </h3>
             <small className="text-muted">
-              {selectedUser?.receiverUser?.isOnline 
-                ? 'Online' 
-                : selectedUser?.receiverUser?.lastSeen 
-                  ? `Last seen ${formatLastSeen(selectedUser.receiverUser.lastSeen)}`
-                  : 'Offline'
-              }
+              {isGroupChat && (
+                <span className="d-inline-flex align-items-center gap-1">
+                  <span className="online-dot" style={{ 
+                    width: '8px', 
+                    height: '8px', 
+                    borderRadius: '50%', 
+                    backgroundColor: selectedUser?.onlineParticipantCount > 0 ? '#28a745' : '#6c757d',
+                    display: 'inline-block'
+                  }}></span>
+                  {getOnlineStatus()}
+                </span>
+              )}
+              {!isGroupChat && getOnlineStatus()}
             </small>
           </div>
         </div>
         <div className="chat-usersection d-flex justify-content-end justify-lg-content-between align-items-center flex-grow-1 mt-2 mt-md-0">
           <div className="d-flex align-items-center">
-            {/* Profile Button */}
-            <button
-              className="input-group-buttons me-2"
-              type="button"
-              onClick={handleProfileOpen}
-              title="View Profile"
-              disabled={profileLoading || !selectedUser}
-            >
-              {profileLoading ? (
-                <div className="spinner-border spinner-border-sm" role="status">
-                  <span className="visually-hidden">Loading...</span>
-                </div>
-              ) : (
-                <i className="bi bi-person-circle fs-3"></i>
-              )}
-            </button>
+            {/* Profile/Group Details Button */}
+            {isGroupChat ? (
+              <button
+                className="input-group-buttons me-2"
+                type="button"
+                onClick={onGroupDetailsOpen || handleProfileOpen}
+                title="Group Details"
+                disabled={profileLoading || !selectedUser}
+              >
+                {profileLoading ? (
+                  <div className="spinner-border spinner-border-sm" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                ) : (
+                  <i className="bi bi-info-circle fs-3"></i>
+                )}
+              </button>
+            ) : (
+              <button
+                className="input-group-buttons me-2"
+                type="button"
+                onClick={handleProfileOpen}
+                title="View Profile"
+                disabled={profileLoading || !selectedUser}
+              >
+                {profileLoading ? (
+                  <div className="spinner-border spinner-border-sm" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                ) : (
+                  <i className="bi bi-person-circle fs-3"></i>
+                )}
+              </button>
+            )}
             
             <div className="search-container" ref={searchRef}>
               {!isSearchOpen ? (
@@ -296,11 +354,15 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                       }
                     >
                       <p className="user-option-text">
-                        {(selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
-                        (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
-                        (selectedUser?.transxId && selectedUser?.muted?.transx)
-                          ? 'Unmute User'
-                          : 'Mute User'}
+                        {isGroupChat ? (
+                          isMuted ? 'Unmute Group' : 'Mute Group'
+                        ) : (
+                          (selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
+                          (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
+                          (selectedUser?.transxId && selectedUser?.muted?.transx)
+                            ? 'Unmute User'
+                            : 'Mute User'
+                        )}
                       </p>
                     </a>
                   </li>

@@ -25,7 +25,7 @@ export interface RouteConfig {
     },
   
     rfq_dashboard: {
-      path: '/app/rfq',
+      path: '/app/new-rfq',
       requiresAuth: true,
       description: 'RFQ Dashboard - Main RFQ overview',
       category: 'common'
@@ -81,12 +81,20 @@ export interface RouteConfig {
     },
   
     orders: {
-      path: '/app/order-history',
+      path: '/app/active-order',
       requiresAuth: true,
       description: 'Orders management',
       category: 'common'
     },
   
+  
+  // ===== PPD-SPECIFIC ROUTES =====
+  ppd_transactions: {
+    path: '/app/transactions',
+    requiresAuth: true,
+    description: 'PPD Transactions',
+    category: 'ppd'
+  },
     disputes: {
       path: '/app/disputes',
       requiresAuth: true,
@@ -108,46 +116,40 @@ export interface RouteConfig {
       category: 'common'
     },
   
-  // ===== PPD-SPECIFIC ROUTES =====
-  ppd_transactions: {
-    path: '/app/transactions',
-    requiresAuth: true,
-    description: 'PPD Transactions',
-    category: 'ppd'
-  },
   
   ppd_order_history: {
-    path: '/app/order-history',
+    path: '/app/active-order',
     requiresAuth: true,
     description: 'PPD Order History',
     category: 'ppd'
   },
-  
+
   ppd_rfq_open: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Open PPD RFQs',
     category: 'rfq'
   },
   
-  ppd_rfq_ongoing: {
-    path: '/app/rfq',
-    requiresAuth: true,
-    description: 'Ongoing PPD RFQs',
-    category: 'rfq'
-  },
+
   
   ppd_rfq_accepted: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Accepted PPD RFQs',
     category: 'rfq'
   },
   
   ppd_rfq_rejected: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Rejected PPD RFQs',
+    category: 'rfq'
+  },
+    ppd_rfq_ongoing: {
+    path: '/app/new-rfq',
+    requiresAuth: true,
+    description: 'Ongoing PPD RFQs',
     category: 'rfq'
   }
   };

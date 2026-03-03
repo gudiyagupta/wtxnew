@@ -26,7 +26,7 @@ export interface RouteConfig {
     },
   
     rfq_dashboard: {
-      path: '/app/rfq',
+      path: '/app/new-rfq',
       requiresAuth: true,
       description: 'RFQ Dashboard - Main RFQ overview',
       category: 'common'
@@ -45,7 +45,15 @@ export interface RouteConfig {
       description: 'Chat interface',
       category: 'common'
     },
+
   
+    message: {
+      path: '/app/message',
+      requiresAuth: true,
+      description: 'Messages',
+      category: 'common'
+    },
+      
     dashboard: {
       path: '/app/dashboard',
       requiresAuth: true,
@@ -57,13 +65,6 @@ export interface RouteConfig {
       path: '/app/profile',
       requiresAuth: true,
       description: 'User profile settings',
-      category: 'common'
-    },
-  
-    message: {
-      path: '/app/message',
-      requiresAuth: true,
-      description: 'Messages',
       category: 'common'
     },
   
@@ -88,7 +89,7 @@ export interface RouteConfig {
     },
   
     orders: {
-      path: '/app/order',
+      path: '/app/active-order',
       requiresAuth: true,
       description: 'Orders management',
       category: 'common'
@@ -101,17 +102,18 @@ export interface RouteConfig {
       category: 'common'
     },
   
-    training_resource: {
-      path: '/app/training',
-      requiresAuth: true,
-      description: 'Training resources',
-      category: 'common'
-    },
+
   
     transaction: {
       path: '/app/transactions',
       requiresAuth: true,
       description: 'Transaction history',
+      category: 'common'
+    },
+        training_resource: {
+      path: '/app/training',
+      requiresAuth: true,
+      description: 'Training resources',
       category: 'common'
     },
   
@@ -131,40 +133,38 @@ export interface RouteConfig {
   },
   
   rfq_open: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Open RFQs',
     category: 'rfq'
   },
   
+  rfq_rejected: {
+    path: '/app/new-rfq',
+    requiresAuth: true,
+    description: 'Rejected RFQs',
+    category: 'rfq'
+  },
   rfq_invited: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Invited RFQs',
     category: 'rfq'
   },
   
   rfq_on_going_discussion: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'On-Going Discussion RFQs',
     category: 'rfq'
   },
   
   rfq_accepted: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Accepted RFQs',
     category: 'rfq'
   },
-  
-
-  rfq_rejected: {
-    path: '/app/rfq',
-    requiresAuth: true,
-    description: 'Rejected RFQs',
-    category: 'rfq'
-  }
   
   };
   
