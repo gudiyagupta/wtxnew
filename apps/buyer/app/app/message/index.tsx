@@ -388,6 +388,21 @@ const Message = () => {
   }, [searchParams]);
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
+  const prefetchedPpd = useMemo(() => {
+    try {
+      const ppdId = searchParams?.get?.('ppdId');
+      if (!ppdId) {
+        return null;
+      }
+      return {
+        ppdId,
+        name: searchParams?.get?.('name') || '',
+        image: searchParams?.get?.('image') || '',
+      };
+    } catch {
+      return null;
+    }
+  }, [searchParams]);
   const [taggedProduct, setTaggedProduct] = useState<any>(null);
   const [customSelected, setCustomSelected] = useState<any>(false);
   const [startDate, SetStartDate] = useState<any>('');
@@ -395,8 +410,9 @@ const Message = () => {
   const selectedUserIdRef = useRef<string | null>(null);
   const joinTimeoutRef = useRef<any>(null);
   const prefetchHandledRef = useRef(false);
+  const prefetchPpdHandledRef = useRef(false);
   const prefetchChatAttemptedRef = useRef(false);
-  
+
   // New Chat Modal States
   const [showRFQOrdersModal, setShowRFQOrdersModal] = useState(false);
   const [showUserTypeModal, setShowUserTypeModal] = useState(false);
@@ -621,6 +637,57 @@ const Message = () => {
     }
   }, [prefetchedSeller, router, searchParams]);
 
+  useEffect(() => {
+    if (!prefetchedPpd || prefetchPpdHandledRef.current) {
+      return;
+    }
+    prefetchPpdHandledRef.current = true;
+    const ppdId = prefetchedPpd.ppdId;
+    const name = prefetchedPpd.name || 'PPD';
+    const image = prefetchedPpd.image || '';
+    const existingIndex = chatList.findIndex((chat: any) => chat?.ppdId === ppdId);
+    if (existingIndex !== -1) {
+      setmesssageLoading(true);
+      setSelectedUser(chatList[existingIndex]);
+      setActiveChatIndex(existingIndex);
+      setIsChatOpen(true);
+    } else if (ppdId) {
+      const newUser = {
+        id: '',
+        buyerId: null,
+        sellerId: null,
+        ppdId: ppdId || null,
+        transxId: null,
+        updatedAt: '',
+        chatMessageId: '',
+        receiverUser: { image, fullName: name },
+        muted: { buyer: false, seller: false, ppd: false, transx: false },
+        lastMessage: {},
+        unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+      };
+      setChatList((prev: any[]) => {
+        const exists = prev.some((chat) => chat?.ppdId === ppdId);
+        return exists ? prev : [newUser, ...prev];
+      });
+      setSelectedUser(newUser);
+      setActiveChatIndex(0);
+      setIsChatOpen(true);
+      setmesssageLoading(false);
+    }
+    try {
+      const current = searchParams?.toString?.() ?? '';
+      const cleaned = new URLSearchParams(current);
+      cleaned.delete('ppdId');
+      cleaned.delete('name');
+      cleaned.delete('image');
+      const nextQuery = cleaned.toString();
+      router.replace(nextQuery ? `/app/message?${nextQuery}` : '/app/message');
+    } catch (error) {
+      console.warn('Unable to normalize message query params', error);
+    }
+  }, [prefetchedPpd, router, searchParams, chatList]);
+
+  // Listen for typing events from the other user for current chat
   // Listen for typing events (direct chat: 'typing'; group chat: 'groupChatTyping' per GROUP_CHAT_API)
   useEffect(() => {
     if (!Messagesocket) return;
@@ -937,6 +1004,10 @@ const Message = () => {
           unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
         };
         setChatList([newUser, ...chatList]);
+        setSelectedUser(newUser);
+        setActiveChatIndex(0);
+        setIsChatOpen(true);
+        setmesssageLoading(false);
       }
     }
     // Don't auto-select any chat - let user click to open
@@ -2103,3 +2174,5 @@ const Message = () => {
 };
 
 export default Message;
+
+

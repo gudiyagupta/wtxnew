@@ -439,6 +439,12 @@ export const GET_CURRENT_ORDER_STATUS = gql`
       data {
         orderStatus
         timeline
+          TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
       }
       success
       message
@@ -451,6 +457,12 @@ export const GET_CURRENT_ORDER_STATUS_BY_ORDER_ID = gql`
       data {
         orderStatus
         timeline
+          TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
       }
       success
       message

@@ -1,6 +1,6 @@
-import styles from './create-service.module.css';
 import type { UseCasesSectionProps } from 'apps/ppd/types/ppd-services';
 import { USE_CASE_TITLE_MAX, USE_CASE_DESCRIPTION_MAX } from './constants';
+import styles from './create-service.module.css';
 
 export const UseCasesSection = ({
   useCases,

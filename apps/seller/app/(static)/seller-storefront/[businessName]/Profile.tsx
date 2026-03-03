@@ -7,11 +7,12 @@ import type { StaticImageData } from 'next/image';
 import { ArrowLeft, Settings } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 // custom imports
 import { useTheme } from '../theme-context';
 import { Button } from 'apps/seller/components/seller-storefront/ui/button';
+import { ShareLinkModal } from '@wtx/shared/ui';
 // graphql imports
 import { GET_PRODUCT_LIST_STOREFRONT, GET_SELLER_PRODUCT_OF_STOREFRONT, GET_STORE_FRONT_THEME, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
 import { PUBLISH_PRODUCTS, PUBLISH_THEME, TOGGLE_STOREFRONT, UNPUBLISH_PRODUCTS } from 'apps/seller/graphql/mutation';
@@ -25,7 +26,7 @@ import ProductFirst from "../../../../assets/layoutProductFirst.png"
 import HeroBannerImage from "../../../../assets/HeroBanner.png";
 import PdfIcon from "../../../../assets/Frame.png";
 import DownloadVector from "../../../../assets/DownloadVector.png";
-import { deslugify } from 'apps/seller/utils';
+import { deslugify, slugify } from 'apps/seller/utils';
 import Cookies from 'js-cookie';
 import { BsArrowBarLeft } from 'react-icons/bs';
 import { BUYER_URL } from 'apps/seller/constants/env';
@@ -173,9 +174,9 @@ export default function StorefrontCustomizer() {
       // keep as-is if invalid encoding
     }
     const businessName = deslugify(rawBusinessName);
-    // Get the query parameter 'userType'
-    const searchParams = useSearchParams();
-    const userType = searchParams.get('userType') || '';
+    // Temporarily disable userType from query params
+    // const searchParams = useSearchParams();
+    // const userType = searchParams.get('userType') || '';
 
     const loggedInUserId = typeof window !== 'undefined' ? Cookies.get('userId') : null;
 
@@ -186,6 +187,7 @@ export default function StorefrontCustomizer() {
   const [layout, setLayout] = useState<string>("layout-1");
 
   const [storefrontEnabled, setStorefrontEnabled] = useState(true);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [aboutText, setAboutText] = useState('');
@@ -210,14 +212,14 @@ export default function StorefrontCustomizer() {
 
   // Queries for visitor/common mode (context: sellerStorefront)
   const { data: productsDataRes, loading: productsLoadingRes } = useQuery(GET_SELLER_PRODUCT_OF_STOREFRONT, {
-    variables: { input: { businessName, userType } },
+    variables: { input: { businessName } },
     skip: isOwner || !businessName,
     context: { clientName: 'sellerStorefront' },
     fetchPolicy: 'network-only',
   });
 
   const { data: themeDataRes, loading: themeLoadingRes } = useQuery(GET_STORE_FRONT_THEME, {
-    variables: { input: { businessName, userType } },
+    variables: { input: { businessName } },
     skip: isOwner || !businessName,
     context: { clientName: 'sellerStorefront' },
     fetchPolicy: 'network-only',
@@ -359,6 +361,11 @@ export default function StorefrontCustomizer() {
   const displayAboutText = isOwner ? aboutText : (visitorStorefrontMapped?.aboutUs ?? '');
   const displayAssets = isOwner ? assets : (visitorStorefrontMapped?.media ? [visitorStorefrontMapped.media] : []);
   const displayStorefrontEnabled = isOwner ? storefrontEnabled : (visitorStorefrontMapped?.storefrontEnabled ?? true);
+  const storefrontBaseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
+  const storefrontShareUrl = React.useMemo(() => {
+    const name = registeredBusinessName || displaySellerData?.businessName || '';
+    return name ? `${storefrontBaseUrl}/seller-storefront/${slugify(name)}` : '';
+  }, [registeredBusinessName, displaySellerData?.businessName, storefrontBaseUrl]);
 
   // Visitor: no storefront found for this business name
   const visitorQueriesDone = !productsLoadingRes && !themeLoadingRes;
@@ -563,6 +570,15 @@ export default function StorefrontCustomizer() {
                Back to Profile.
             </Link>
             </div>
+
+            <Button
+              size="sm"
+              className="sm:size-lg shadow-lg text-xs sm:text-sm"
+              type="button"
+              onClick={() => setIsShareOpen(true)}
+            >
+              <span className="hidden sm:inline">Share</span>
+            </Button>
 
             <Link href="/seller-storefront/customize">
               <Button size="sm" className="sm:size-lg shadow-lg text-xs sm:text-sm">
@@ -941,6 +957,21 @@ export default function StorefrontCustomizer() {
           </div>
        
        )}
+      {isOwner && (
+        <ShareLinkModal
+          open={isShareOpen}
+          setIsOpen={setIsShareOpen}
+          title="Share Storefront"
+          subtitle="Share your storefront link with customers to start selling."
+          shareUrl={storefrontShareUrl}
+          downloadFileName={
+            storefrontShareUrl
+              ? `storefront-qr-${slugify(registeredBusinessName || displaySellerData?.businessName || 'seller')}.png`
+              : 'storefront-qr.png'
+          }
+          copyToastMessage="Storefront link copied. You can share this with buyers."
+        />
+      )}
     </>
   );
 }

@@ -2,9 +2,13 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
-import { Search, ChevronDown, ChevronUp, Plus, Minus } from 'lucide-react';
+import { Search, ChevronDown, Plus, Minus } from 'lucide-react';
 import ReactCountryFlag from 'react-country-flag';
 import { LIST_PRODUCT_CATEGORIES } from '../../graphql/queries';
+import {
+  LIST_PPD_SERVICE_ORDER_SIZE_RANGES,
+  LIST_PPD_SERVICE_PRODUCT_TYPES,
+} from 'apps/ppd/graphql/queries';
 import styles from './FilterPanel.module.css';
 
 interface Country {
@@ -27,16 +31,35 @@ interface Category {
 interface FilterPanelProps {
   minRating: string;
   selectedCountries: string[];
-  countrySearch: string;
-  verifiedFilter: string; // 'all', 'verified', 'non-verified'
+  countrySearch?: string;
+  verifiedFilter?: string; // 'all', 'verified', 'non-verified'
   onRatingChange: (rating: string) => void;
   onCountryToggle: (country: string) => void;
-  onCountrySearchChange: (search: string) => void;
-  onVerifiedFilterChange: (filter: string) => void;
+  onCountrySearchChange?: (search: string) => void;
+  onVerifiedFilterChange?: (filter: string) => void;
   onApply: () => void;
   onReset: () => void;
   showCategories?: boolean;
-  onCategoryClick?: (categoryName: string, categoryId: string, subcategoryName?: string, subcategoryId?: string) => void;
+  onCategoryClick?: (
+    categoryName: string,
+    categoryId: string,
+    subcategoryName?: string,
+    subcategoryId?: string
+  ) => void;
+  showVerificationFilter?: boolean;
+  ratingTitle?: string;
+  ratingSubtitle?: string;
+  ratingOptions?: Array<{ label: string; value: string }>;
+  countryValueKey?: 'name' | 'value';
+  showOrderSizes?: boolean;
+  selectedOrderSizes?: string[];
+  onOrderSizeToggle?: (orderSize: string) => void;
+  showProductTypes?: boolean;
+  selectedProductTypes?: string[];
+  onProductTypeToggle?: (productType: string) => void;
+  orderSizeTitle?: string;
+  productTypesTitle?: string;
+  countryTitle?: string;
 }
 
 export const FilterPanel: React.FC<FilterPanelProps> = ({
@@ -52,15 +75,35 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   onReset,
   showCategories = false,
   onCategoryClick,
+  showVerificationFilter = true,
+  ratingTitle = 'Vendor Reviews',
+  ratingSubtitle = 'Based on a 5-star rating system',
+  ratingOptions,
+  countryValueKey = 'name',
+  showOrderSizes = false,
+  selectedOrderSizes = [],
+  onOrderSizeToggle,
+  showProductTypes = false,
+  selectedProductTypes = [],
+  onProductTypeToggle,
+  orderSizeTitle = 'Order Size Range',
+  productTypesTitle = 'Applicable Product Types',
+  countryTitle = 'Vendor country/region',
 }) => {
+  const [localCountrySearch, setLocalCountrySearch] = useState('');
   const [countries, setCountries] = useState<Country[]>([]);
   const [filteredCountries, setFilteredCountries] = useState<Country[]>([]);
   const [isCountryExpanded, setIsCountryExpanded] = useState(true);
   const [isCategoriesExpanded, setIsCategoriesExpanded] = useState(true);
   const [isFiltersExpanded, setIsFiltersExpanded] = useState(true);
+  const [isOrderSizeExpanded, setIsOrderSizeExpanded] = useState(true);
+  const [isProductTypesExpanded, setIsProductTypesExpanded] = useState(true);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
-  // Fetch categories from API
+  const effectiveCountrySearch = countrySearch ?? localCountrySearch;
+  const handleCountrySearchChange = onCountrySearchChange ?? setLocalCountrySearch;
+  const effectiveVerifiedFilter = verifiedFilter ?? 'all';
+
   const { data: productCategoriesData, loading: categoriesLoading } = useQuery(
     LIST_PRODUCT_CATEGORIES,
     {
@@ -74,10 +117,19 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     }
   );
 
-  // Map API response to Category interface
+  const { data: orderSizeData } = useQuery(LIST_PPD_SERVICE_ORDER_SIZE_RANGES, {
+    context: { clientName: 'public' },
+    skip: !showOrderSizes,
+  });
+
+  const { data: productTypesData } = useQuery(LIST_PPD_SERVICE_PRODUCT_TYPES, {
+    context: { clientName: 'public' },
+    skip: !showProductTypes,
+  });
+
   const categories: Category[] = useMemo(() => {
     if (!productCategoriesData?.listProductCategories?.items) return [];
-    
+
     return productCategoriesData.listProductCategories.items
       .filter((item: any) => item.active)
       .map((item: any) => ({
@@ -90,10 +142,27 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             name: sub.name || '',
           })),
       }))
-      .filter((cat: Category) => cat.name && cat.id); // Filter out categories without names or IDs
+      .filter((cat: Category) => cat.name && cat.id);
   }, [productCategoriesData]);
 
-  // Set first category as expanded by default when categories are loaded
+  const orderSizes = useMemo(
+    () =>
+      (orderSizeData?.listPpdServiceOrderSizeRanges?.data || []).map((item: any) => ({
+        id: item.id,
+        name: item.name,
+      })),
+    [orderSizeData]
+  );
+
+  const productTypes = useMemo(
+    () =>
+      (productTypesData?.listPpdServiceProductTypes?.data || []).map((item: any) => ({
+        id: item.id,
+        name: item.name,
+      })),
+    [productTypesData]
+  );
+
   useEffect(() => {
     if (categories.length > 0 && expandedCategories.size === 0) {
       setExpandedCategories(new Set([categories[0].name]));
@@ -113,15 +182,15 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   };
 
   useEffect(() => {
-    // Fetch countries list
     fetch('https://countriesnow.space/api/v0.1/countries/states')
       .then((res) => res.json())
       .then((result) => {
-        const transformed = result?.data?.map((c: any) => ({
-          name: c.name,
-          countryCode: c.iso2,
-          value: c.iso2?.toLowerCase() || '',
-        })) || [];
+        const transformed =
+          result?.data?.map((c: any) => ({
+            name: c.name,
+            countryCode: c.iso2,
+            value: c.iso2?.toLowerCase() || '',
+          })) || [];
         setCountries(transformed);
         setFilteredCountries(transformed);
       })
@@ -129,17 +198,17 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!countrySearch) {
+    if (!effectiveCountrySearch) {
       setFilteredCountries(countries);
     } else {
       const filtered = countries.filter((c) =>
-        c.name.toLowerCase().includes(countrySearch.toLowerCase())
+        c.name.toLowerCase().includes(effectiveCountrySearch.toLowerCase())
       );
       setFilteredCountries(filtered);
     }
-  }, [countrySearch, countries]);
+  }, [effectiveCountrySearch, countries]);
 
-  const ratingOptions = [
+  const defaultRatingOptions = [
     { label: 'All', value: '' },
     { label: '1.0 & up', value: '1' },
     { label: '2.0 & up', value: '2' },
@@ -148,9 +217,56 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     { label: '5.0', value: '5' },
   ];
 
+  const ratingOptionsToUse = ratingOptions ?? defaultRatingOptions;
+
+  const renderSectionHeader = (
+    title: string,
+    expanded: boolean,
+    onToggle: () => void
+  ) => (
+    <div className={styles.sectionHeader} onClick={onToggle}>
+      <h5 className={styles.filterSubtitle}>{title}</h5>
+      {expanded ? (
+        <Minus size={16} className={styles.expandIcon} />
+      ) : (
+        <Plus size={16} className={styles.expandIcon} />
+      )}
+    </div>
+  );
+
+  const renderCheckboxList = (
+    items: Array<{ id: string; name: string }>,
+    selected: string[],
+    onToggle: (value: string) => void,
+    idPrefix: string
+  ) => (
+    <div className={styles.countryList}>
+      {items.map((item) => (
+        <div key={item.id} className={styles.checkboxItem}>
+          <input
+            type="checkbox"
+            id={`${idPrefix}-${item.id}`}
+            checked={selected.includes(item.id)}
+            onChange={() => onToggle(item.id)}
+            className={styles.checkboxInput}
+          />
+          <label htmlFor={`${idPrefix}-${item.id}`} className={styles.checkboxLabel}>
+            <span>{item.name}</span>
+          </label>
+        </div>
+      ))}
+    </div>
+  );
+
+  const handleReset = () => {
+    if (!onCountrySearchChange) {
+      setLocalCountrySearch('');
+    }
+    onReset();
+  };
+
   return (
     <div className={styles.filterPanel}>
-      {/* Categories Section */}
       {showCategories && (
         <section className={styles.section}>
           <div
@@ -182,7 +298,11 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                           isExpanded ? (
                             <ChevronDown size={14} className={styles.categoryChevron} />
                           ) : (
-                            <ChevronDown size={14} className={styles.categoryChevron} style={{ transform: 'rotate(-90deg)' }} />
+                            <ChevronDown
+                              size={14}
+                              className={styles.categoryChevron}
+                              style={{ transform: 'rotate(-90deg)' }}
+                            />
                           )
                         ) : (
                           <span className={styles.categoryChevron} style={{ width: '14px' }} />
@@ -205,7 +325,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                             <div
                               key={subcategory.id}
                               className={styles.subcategoryItem}
-                              onClick={() => onCategoryClick?.(category.name, category.id, subcategory.name, subcategory.id)}
+                              onClick={() =>
+                                onCategoryClick?.(
+                                  category.name,
+                                  category.id,
+                                  subcategory.name,
+                                  subcategory.id
+                                )
+                              }
                             >
                               {subcategory.name}
                             </div>
@@ -223,7 +350,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         </section>
       )}
 
-      {/* Filters Section */}
       <section className={styles.section}>
         <div
           className={styles.sectionHeader}
@@ -238,12 +364,11 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         </div>
         {isFiltersExpanded && (
           <>
-            {/* Product Reviews Section */}
             <div className={styles.filterContent}>
-              <h5 className={styles.filterSubtitle}>Vendor Reviews</h5>
-              <p className={styles.sectionSubtitle}>Based on a 5-star rating system</p>
+              <h5 className={styles.filterSubtitle}>{ratingTitle}</h5>
+              <p className={styles.sectionSubtitle}>{ratingSubtitle}</p>
               <div className={styles.radioGroup}>
-                {ratingOptions.map((option) => (
+                {ratingOptionsToUse.map((option) => (
                   <div key={option.value} className={styles.radioItem}>
                     <input
                       type="radio"
@@ -262,124 +387,145 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               </div>
             </div>
 
-            {/* Verification Status Section */}
-            <div className={styles.filterContent}>
-              <h5 className={styles.filterSubtitle}>Vendor Verification Status</h5>
-              <div className={styles.radioGroup}>
-                <div className={styles.radioItem}>
-                  <input
-                    type="radio"
-                    id="verified-all"
-                    name="verified"
-                    value="all"
-                    checked={verifiedFilter === 'all'}
-                    onChange={(e) => onVerifiedFilterChange(e.target.value)}
-                    className={styles.radioInput}
-                  />
-                  <label htmlFor="verified-all" className={styles.radioLabel}>
-                    All
-                  </label>
-                </div>
-                <div className={styles.radioItem}>
-                  <input
-                    type="radio"
-                    id="verified-verified"
-                    name="verified"
-                    value="verified"
-                    checked={verifiedFilter === 'verified'}
-                    onChange={(e) => onVerifiedFilterChange(e.target.value)}
-                    className={styles.radioInput}
-                  />
-                  <label htmlFor="verified-verified" className={styles.radioLabel}>
-                    Verified
-                  </label>
-                </div>
-                <div className={styles.radioItem}>
-                  <input
-                    type="radio"
-                    id="verified-non-verified"
-                    name="verified"
-                    value="non-verified"
-                    checked={verifiedFilter === 'non-verified'}
-                    onChange={(e) => onVerifiedFilterChange(e.target.value)}
-                    className={styles.radioInput}
-                  />
-                  <label htmlFor="verified-non-verified" className={styles.radioLabel}>
-                    Non-Verified
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* Farmer Country/Region Section */}
-            <div className={styles.filterContent}>
-              <div
-                className={styles.sectionHeader}
-                onClick={() => setIsCountryExpanded(!isCountryExpanded)}
-              >
-                <h5 className={styles.filterSubtitle}>Vendor country/region</h5>
-                {isCountryExpanded ? (
-                  <Minus size={16} className={styles.expandIcon} />
-                ) : (
-                  <Plus size={16} className={styles.expandIcon} />
-                )}
-              </div>
-        {isCountryExpanded && (
-          <div className={styles.countrySection}>
-            <div className={styles.searchWrapper}>
-              <Search size={16} className={styles.searchIcon} />
-              <input
-                type="search"
-                placeholder="Search"
-                value={countrySearch}
-                onChange={(e) => onCountrySearchChange(e.target.value)}
-                className={styles.searchInput}
-              />
-            </div>
-            <div className={styles.countryList}>
-              {filteredCountries.length > 0 ? (
-                filteredCountries.map((country) => (
-                  <div key={country.name} className={styles.checkboxItem}>
+            {showVerificationFilter && (
+              <div className={styles.filterContent}>
+                <h5 className={styles.filterSubtitle}>Vendor Verification Status</h5>
+                <div className={styles.radioGroup}>
+                  <div className={styles.radioItem}>
                     <input
-                      type="checkbox"
-                      id={`country-${country.name}`}
-                      checked={selectedCountries.includes(country.name)}
-                      onChange={() => onCountryToggle(country.name)}
-                      className={styles.checkboxInput}
+                      type="radio"
+                      id="verified-all"
+                      name="verified"
+                      value="all"
+                      checked={effectiveVerifiedFilter === 'all'}
+                      onChange={(e) => onVerifiedFilterChange?.(e.target.value)}
+                      className={styles.radioInput}
                     />
-                    <label
-                      htmlFor={`country-${country.name}`}
-                      className={styles.checkboxLabel}
-                    >
-                      {country.countryCode && (
-                        <ReactCountryFlag
-                          countryCode={country.countryCode}
-                          svg
-                          style={{ width: '30px', height: '20px' }}
-                        />
-                      )}
-                      <span>{country.name}</span>
+                    <label htmlFor="verified-all" className={styles.radioLabel}>
+                      All
                     </label>
                   </div>
-                ))
-              ) : (
-                <p className={styles.noResults}>No countries found</p>
-              )}
+                  <div className={styles.radioItem}>
+                    <input
+                      type="radio"
+                      id="verified-verified"
+                      name="verified"
+                      value="verified"
+                      checked={effectiveVerifiedFilter === 'verified'}
+                      onChange={(e) => onVerifiedFilterChange?.(e.target.value)}
+                      className={styles.radioInput}
+                    />
+                    <label htmlFor="verified-verified" className={styles.radioLabel}>
+                      Verified
+                    </label>
+                  </div>
+                  <div className={styles.radioItem}>
+                    <input
+                      type="radio"
+                      id="verified-non-verified"
+                      name="verified"
+                      value="non-verified"
+                      checked={effectiveVerifiedFilter === 'non-verified'}
+                      onChange={(e) => onVerifiedFilterChange?.(e.target.value)}
+                      className={styles.radioInput}
+                    />
+                    <label htmlFor="verified-non-verified" className={styles.radioLabel}>
+                      Non-Verified
+                    </label>
+                  </div>
+                </div>
               </div>
-            </div>
             )}
+
+            <div className={styles.filterContent}>
+              {renderSectionHeader(countryTitle, isCountryExpanded, () =>
+                setIsCountryExpanded(!isCountryExpanded)
+              )}
+              {isCountryExpanded && (
+                <div className={styles.countrySection}>
+                  <div className={styles.searchWrapper}>
+                    <Search size={16} className={styles.searchIcon} />
+                    <input
+                      type="search"
+                      placeholder="Search"
+                      value={effectiveCountrySearch}
+                      onChange={(e) => handleCountrySearchChange(e.target.value)}
+                      className={styles.searchInput}
+                    />
+                  </div>
+                  <div className={styles.countryList}>
+                    {filteredCountries.length > 0 ? (
+                      filteredCountries.map((country) => {
+                        const countryKey = countryValueKey === 'value' ? country.value : country.name;
+                        return (
+                          <div key={countryKey} className={styles.checkboxItem}>
+                            <input
+                              type="checkbox"
+                              id={`country-${countryKey}`}
+                              checked={selectedCountries.includes(countryKey)}
+                              onChange={() => onCountryToggle(countryKey)}
+                              className={styles.checkboxInput}
+                            />
+                            <label htmlFor={`country-${countryKey}`} className={styles.checkboxLabel}>
+                              {country.countryCode && (
+                                <ReactCountryFlag
+                                  countryCode={country.countryCode}
+                                  svg
+                                  style={{ width: '30px', height: '20px' }}
+                                />
+                              )}
+                              <span>{country.name}</span>
+                            </label>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <p className={styles.noResults}>No countries found</p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
+
+            {showProductTypes && onProductTypeToggle && (
+              <div className={styles.filterContent}>
+                {renderSectionHeader(productTypesTitle, isProductTypesExpanded, () =>
+                  setIsProductTypesExpanded(!isProductTypesExpanded)
+                )}
+                {isProductTypesExpanded &&
+                  renderCheckboxList(
+                    productTypes,
+                    selectedProductTypes,
+                    onProductTypeToggle,
+                    'product-type'
+                  )}
+              </div>
+            )}
+
+            {showOrderSizes && onOrderSizeToggle && (
+              <div className={styles.filterContent}>
+                {renderSectionHeader(orderSizeTitle, isOrderSizeExpanded, () =>
+                  setIsOrderSizeExpanded(!isOrderSizeExpanded)
+                )}
+                {isOrderSizeExpanded &&
+                  renderCheckboxList(
+                    orderSizes,
+                    selectedOrderSizes,
+                    onOrderSizeToggle,
+                    'order-size'
+                  )}
+              </div>
+            )}
           </>
         )}
       </section>
 
-      {/* Action Buttons */}
       {isFiltersExpanded && (
         <div className={styles.actions}>
-        <button className={styles.applyBtn} onClick={onApply}>
-          Apply
-        </button>
-          <button className={styles.resetBtn} onClick={onReset}>
+          <button className={styles.applyBtn} onClick={onApply}>
+            Apply
+          </button>
+          <button className={styles.resetBtn} onClick={handleReset}>
             Reset
           </button>
         </div>
@@ -387,4 +533,3 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     </div>
   );
 };
-
