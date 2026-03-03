@@ -1144,3 +1144,109 @@ mutation RemovePayxAccountByIndex($input: removePayxAccountByIndexInput!) {
     message
   }
 }`
+
+export const LIST_RATING_QUESTIONS_BY_ROLE = gql`
+  query ListRatingQuestionsByRole($input: ListRatingQuestionsByRoleInput!) {
+    listRatingQuestionsByRole(input: $input) {
+      success
+      message
+      items {
+        id
+        ratingTypeId
+        ratingType
+        fromRole
+        toRole
+        orderFlow
+        question
+        weight
+        sequence
+        isActive
+        createdAt
+        updatedAt
+      }
+      total
+    }
+  }
+`;
+
+export const LEGACY_GET_FEEDBACK_QUESTIONS = gql`
+  query GetFeedbackQuestions($target: FeedbackQuestionTarget!) {
+    getFeedbackQuestions(target: $target) {
+      success
+      message
+      items {
+        id
+        question
+        target
+        isActive
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
+export const ADD_REVIEW = gql`
+  mutation AddReview($input: AddReviewInput!) {
+    addReview(input: $input) {
+      success
+      message
+      reviewId
+    }
+  }
+`;
+
+export const LEGACY_ADD_ORDER_REVIEW = gql`
+  mutation AddOrderReview($input: OrderReviewInput!) {
+    addOrderReview(input: $input) {
+      success
+      message
+      data
+    }
+  }
+`;
+
+export const GET_REVIEW = gql`
+  query GetReview($input: GetReviewInput!) {
+    getReview(input: $input) {
+      success
+      message
+      data {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          name
+          desc
+          type
+        }
+        questionRatings {
+          questionId
+          rating
+          question {
+            id
+            question
+            target
+            isActive
+            createdAt
+            updatedAt
+          }
+        }
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;

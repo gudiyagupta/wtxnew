@@ -231,6 +231,16 @@ export default function ShipmentTrackingCard({
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
   const isInTransit = orderStatus === 'IN_TRANSIT';
+  const resolvedGoxRevieweeId = Array.isArray(transxOrderDetails)
+    ? transxOrderDetails.find((item: any) => item?.transxId)?.transxId ||
+      transxOrderDetails[0]?.transx?.id ||
+      orderDetailsData?.transx?.id ||
+      ''
+    : transxOrderDetails?.transxId ||
+      transxOrderDetails?.transx?.id ||
+      orderDetailsData?.transx?.id ||
+      '';
+
   return (
     <div className={styles.shipmentCard}>
       {/* Header */}
@@ -604,6 +614,12 @@ export default function ShipmentTrackingCard({
       {statusToUse === 'DELIVERED' && (
         <>
           <SellerRatingSection
+            orderId={orderDetailsData?.id || orderId}
+            orderFlow={rfqType}
+            orderDetailsData={orderDetailsData}
+            buyerRevieweeId={orderDetailsData?.buyer?.id || orderDetailsData?.buyerId}
+            sellerRevieweeId={orderDetailsData?.seller?.id || orderDetailsData?.sellerId}
+            goxRevieweeId={resolvedGoxRevieweeId}
             buyerCompanyName={
               orderDetailsData?.buyer?.businessName ||
               orderDetailsData?.buyer?.name ||

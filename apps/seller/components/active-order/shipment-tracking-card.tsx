@@ -321,26 +321,17 @@ export default function ShipmentTrackingCard({
     () => reviewSubmittedOrderIds.map((id) => `seller-review-submitted:${id}`),
     [reviewSubmittedOrderIds]
   );
-  const isReviewSubmittedFromFlags =
-    !!orderDetailsData?.isReviewAdded ||
-    !!orderDetailsData?.isTransxReviewAdded ||
-    !!orderDetailsData?.isPPDReviewAdded ||
-    !!transxOrderDetails?.isReviewAdded ||
-    !!transxOrderDetails?.isTransxReviewAdded ||
-    !!transxOrderDetails?.isPPDReviewAdded ||
-    (Array.isArray(orderDetailsData?.transxOrderDetails) &&
-      orderDetailsData.transxOrderDetails.some((item: any) => !!item?.isReviewAdded));
   const isReviewSubmittedFromStorage =
     typeof window !== 'undefined' &&
     reviewSubmittedStorageKeys.some((key) => window.localStorage.getItem(key) === '1');
   const isReviewAlreadySubmitted =
-    isReviewSubmittedLocal || isReviewSubmittedFromFlags || isReviewSubmittedFromStorage;
+    isReviewSubmittedLocal || isReviewSubmittedFromStorage;
 
   useEffect(() => {
-    if (isReviewSubmittedFromFlags || isReviewSubmittedFromStorage) {
+    if (isReviewSubmittedFromStorage) {
       setIsReviewSubmittedLocal(true);
     }
-  }, [isReviewSubmittedFromFlags, isReviewSubmittedFromStorage]);
+  }, [isReviewSubmittedFromStorage]);
   
   // Use transxOrderDetails status when transxOrderDetails exists (single or multiple), otherwise use main orderStatus
   const effectiveOrderStatus = hasTransxOrderDetailsArray && transxOrderDetails?.orderStatus

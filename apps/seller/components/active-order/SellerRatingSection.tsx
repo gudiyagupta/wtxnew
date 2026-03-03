@@ -153,15 +153,6 @@ export default function SellerRatingSection({
   );
   const reviewSubmittedStorageKey = reviewSubmittedStorageKeys[0] || '';
   const reviewStateStorageKey = resolvedOrderId ? `seller-review-state:${resolvedOrderId}` : '';
-  const hasServerSubmittedFlag =
-    !!orderDetailsData?.isReviewAdded ||
-    !!orderDetailsData?.isTransxReviewAdded ||
-    !!orderDetailsData?.isPPDReviewAdded ||
-    !!transxOrderDetails?.isReviewAdded ||
-    !!transxOrderDetails?.isTransxReviewAdded ||
-    !!transxOrderDetails?.isPPDReviewAdded ||
-    (Array.isArray(orderDetailsData?.transxOrderDetails) &&
-      orderDetailsData.transxOrderDetails.some((item: any) => !!item?.isReviewAdded));
   const flowSignal = [
     orderDetailsData?.rfqType,
     orderDetailsData?.sourcing,
@@ -205,7 +196,7 @@ export default function SellerRatingSection({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingQuestions, setIsLoadingQuestions] = useState(false);
-  const [isReviewSubmitted, setIsReviewSubmitted] = useState<boolean>(hasServerSubmittedFlag);
+  const [isReviewSubmitted, setIsReviewSubmitted] = useState<boolean>(false);
   const [isNewReviewApiSupported, setIsNewReviewApiSupported] = useState(
     process.env.NEXT_PUBLIC_ENABLE_NEW_REVIEW_API === 'true'
   );
@@ -431,11 +422,10 @@ export default function SellerRatingSection({
     const fromStorage =
       typeof window !== 'undefined' &&
       reviewSubmittedStorageKeys.some((key) => window.localStorage.getItem(key) === '1');
-    if (hasServerSubmittedFlag || fromStorage) {
+    if (fromStorage) {
       setIsReviewSubmitted(true);
     }
   }, [
-    hasServerSubmittedFlag,
     reviewSubmittedStorageKeys,
   ]);
 
