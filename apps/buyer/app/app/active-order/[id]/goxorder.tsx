@@ -219,6 +219,18 @@ export default function GoxOrder({
     }
   };
   if (!orderData) return null;
+
+  const normalizedOrderStatus = String(orderData?.orderStatus || '')
+    .toUpperCase()
+    .replace(/[^A-Z]/g, '');
+  const isInTransitStatus = normalizedOrderStatus === 'INTRANSIT';
+  const hasMainOrderId = Boolean(orderData?.mainOrderId);
+
+  const handleMainOrderRedirect = () => {
+    if (!orderData?.mainOrderId) return;
+    window.location.href = `/app/active-order/${orderData.mainOrderId}?PoType=Seller`;
+  };
+
   return (
     <>
       {/* Header Section */}
@@ -303,6 +315,19 @@ export default function GoxOrder({
             </span>
           </div>
         </div>
+
+        {isInTransitStatus && hasMainOrderId && (
+          <div className={styles.mainPoNotice}>
+            <span>This PO has been assigned to PO ID: </span>
+            <button
+              type="button"
+              className={styles.mainPoLink}
+              onClick={handleMainOrderRedirect}
+            >
+              {orderData.mainOrderId}
+            </button>
+          </div>
+        )}
 
         {/* RFQ Status Tracker */}
         <RFQStatusTrackerGox

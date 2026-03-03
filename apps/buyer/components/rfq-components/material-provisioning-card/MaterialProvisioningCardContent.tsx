@@ -235,8 +235,15 @@ export function MaterialProvisioningCardContent({
     try {
       const selectedOrder = selectedOrders[0];
 
-      if (!material?.connectedOrder) {
-        // When connectedOrder is null, use ConnectRFQToPPDOrder
+      const selectedStatus = selectedOrder?.rfqData?.status;
+      const isAcceptedRFQ =
+        typeof selectedStatus === 'string' &&
+        selectedStatus.toLowerCase() === 'accepted';
+      const shouldUseConnectToPPDOrder =
+        isAcceptedRFQ || Boolean(material?.connectedOrder);
+
+      if (!shouldUseConnectToPPDOrder) {
+        // For non-accepted RFQ without connected order, use ConnectRFQToPPDOrder
         const { data } = await connectRFQToPPDOrder({
           variables: {
             input: {
@@ -261,7 +268,7 @@ export function MaterialProvisioningCardContent({
           );
         }
       } else {
-        // Otherwise, use the existing ConnectToPPDOrder API
+        // Accepted RFQ (or existing connected order) must use ConnectToPPDOrder
         const { data } = await connectToPPDOrder({
           variables: {
             input: {
@@ -294,7 +301,15 @@ export function MaterialProvisioningCardContent({
     } finally {
       setConnecting(false);
     }
-  }, [selectedOrders, ppdPoId, productIdIndex, connectToPPDOrder, refetchOrderDetails]);
+  }, [
+    selectedOrders,
+    ppdPoId,
+    productIdIndex,
+    connectToPPDOrder,
+    connectRFQToPPDOrder,
+    material?.connectedOrder,
+    refetchOrderDetails,
+  ]);
 
   // Handle search for Find Product tab
   const handleProductSearch = useCallback(() => {
