@@ -511,6 +511,22 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         orderStatus
       }
       createdAt
+       connectedPpdServices {
+        id
+        serviceId
+        attachedAt
+        snapshot {
+          serviceId
+          title
+          slug
+          shortDescription
+          detailedDescription
+          snapshotCreatedAt
+          serviceMedia
+          complianceDocuments
+          useCases
+        }
+      }
       currency
       currentLocationStatus
       deliveryAddress {
@@ -969,6 +985,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
           rfqId
           quoteId
         }
+
         transXOrderType
         transxOrderId
         transportedBy

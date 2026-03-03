@@ -89,7 +89,16 @@ const uploadLink = createUploadLink({
   },
 });
 
-const authLink = setContext((_, { headers }) => {
+const authLink = setContext((operation, { headers }) => {
+  // Skip auth for public APIs - GetPublicPpdService and GetMorePpdServices
+  const publicOperations = ['GetPublicPpdService', 'GetMorePpdServices'];
+  const isPublic = publicOperations.includes(operation.operationName || '');
+  
+  if (isPublic) {
+    // Return empty headers for public APIs - no Authorization or IdToken
+    return { headers: {} };
+  }
+  
   const accessToken = Cookies.get('accessToken');
   const idToken = Cookies.get('idToken');
   return {

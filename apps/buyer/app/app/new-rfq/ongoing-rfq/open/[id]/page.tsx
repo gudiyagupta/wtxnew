@@ -68,6 +68,11 @@ import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/add
 const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): QuoteCardData => {
   const quote = quoteData || {};
   const rfq = rfqData || {};
+  const connectedService =
+    (Array.isArray(quote?.connectedPpdServices) && quote.connectedPpdServices[0]) ||
+    (Array.isArray(rfq?.connectedPpdServices) && rfq.connectedPpdServices[0]) ||
+    null;
+  const serviceSnapshot = connectedService?.snapshot || {};
 
   // Format address from pickUpAddress (check quote first, then rfq level)
   let address = 'N/A';
@@ -94,9 +99,11 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     : quote?.sellerName || quote?.ppdName || rfq?.sellerName || rfq?.ppdName || 'N/A';
 
   // Get product name - for TransxRFQ, it might be at rfq level
-  const productName = sourcing === 'TransxRFQ'
-    ? quote?.productName || rfq?.productName || 'N/A'
-    : quote?.productName || rfq?.productName || 'N/A';
+  const productName = serviceSnapshot?.title
+    ? serviceSnapshot.title
+    : sourcing === 'TransxRFQ'
+      ? quote?.productName || rfq?.productName || 'N/A'
+      : quote?.productName || rfq?.productName || 'N/A';
 
   const resolveImageUrl = (value: any): string => {
     if (!value) return '';
@@ -107,7 +114,11 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     return (value?.url || value?.image || '').trim();
   };
 
+  const serviceMedia = Array.isArray(serviceSnapshot?.serviceMedia) ? serviceSnapshot.serviceMedia : [];
+  const serviceMediaUrl =
+    resolveImageUrl(serviceMedia[0]) || resolveImageUrl(serviceMedia?.[0]?.url);
   const productImage =
+    serviceMediaUrl ||
     resolveImageUrl(quote?.productImage) ||
     resolveImageUrl(quote?.productExtraImage?.[0]) ||
     resolveImageUrl(rfq?.productImage) ||
@@ -122,7 +133,10 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     sellerName: sellerName,
     sellerImage: quote?.sellerImage?.image || quote?.ppdImage?.image || quote?.transxImage?.image || '',
     isVerified: false, // Not available in current query
-    averageRating: quote?.averageRating || 0, // Not available in current query
+    averageRating:
+      serviceSnapshot?.ppd_service_rating !== undefined && serviceSnapshot?.ppd_service_rating !== null
+        ? Number(serviceSnapshot.ppd_service_rating)
+        : quote?.averageRating || 0, // Not available in current query
     address: address,
     farmName: quote?.farmName || rfq?.farmName || '',
     isSelectedForPayment: (quote?.isSelectedForPayment || rfq?.isSelectedForPayment || false),
@@ -158,7 +172,10 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
       sourcing === 'TransxRFQ'
         ? quote?.transportType || quote?.transportedBy || rfq?.transportedBy || ''
         : quote?.transportType || quote?.transportedBy || rfq?.transportedBy || '',
-
+    // PPD Services - include full array for component display
+    connectedPpdServices: Array.isArray(quote?.connectedPpdServices)
+      ? quote.connectedPpdServices
+      : undefined,
   };
 };
 
@@ -283,7 +300,20 @@ export default function QuoteDetailPage({
       : sourcing === 'PpdrRFQ'
         ? ppdrData?.getPPDRFQDetails?.data
         : data?.getRFQDetails?.data;
-  const quoteData = rfqData?.quote;
+  
+  // Extract connectedPpdServices from root level of PPD response
+  const connectedPpdServicesFromRoot = sourcing === 'PpdrRFQ'
+    ? ppdrData?.getPPDRFQDetails?.connectedPpdServices
+    : undefined;
+  
+  // Merge connectedPpdServices into quoteData if available
+  const quoteData = rfqData?.quote 
+    ? {
+        ...rfqData.quote,
+        // Use services from root level if available, otherwise from quote
+        connectedPpdServices: connectedPpdServicesFromRoot || rfqData.quote?.connectedPpdServices,
+      }
+    : undefined;
   const Rfq_Quote_Detail = rfqData;
   const QuoteDetail = quoteData;
   useEffect(() => {
@@ -892,7 +922,14 @@ export default function QuoteDetailPage({
         <div className={styles.inner}>
           <div className='d-flex justify-content-between align-items-center'>
 
-            <TopHeader title={rfqData?.productName || rfqData?.title} backoption={true} />
+            <TopHeader 
+              title={
+                sourcing === 'PpdrRFQ' && quoteData?.connectedPpdServices?.[0]?.snapshot?.title
+                  ? quoteData.connectedPpdServices[0].snapshot.title
+                  : rfqData?.productName || rfqData?.title
+              } 
+              backoption={true} 
+            />
             <div>
 
             </div>
