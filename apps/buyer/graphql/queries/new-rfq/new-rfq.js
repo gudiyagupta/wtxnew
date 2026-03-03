@@ -137,7 +137,6 @@ export const GET_ALL_RFQS_LIST = gql`
     }
   }
 `;
-
 export const GET_RFQ_QUOTE_DETAIL = gql`
   query GetRFQDetails($input: GetRFQDetailsInput!) {
     getRFQDetails(input: $input) {
@@ -204,6 +203,23 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
             name
             desc
             type
+          }
+          connectedPpdServices {
+            id
+            serviceId
+            attachedAt
+            snapshot {
+              serviceId
+              title
+              slug
+              shortDescription
+              detailedDescription
+              snapshotCreatedAt
+              serviceMedia
+              complianceDocuments
+              useCases
+              ppd_service_rating
+            }
           }
           averageRating
           sellerVerified
@@ -1380,6 +1396,22 @@ export const GET_ORDER_DETAIL = gql`
           timestamp
           orderStatus
         }
+            connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            slug
+            shortDescription
+            detailedDescription
+            snapshotCreatedAt
+            serviceMedia
+            complianceDocuments
+            useCases
+          }
+        }
         transxRfqIds
         rfqType
         item {
@@ -2012,6 +2044,22 @@ export const GET_PPDRFQ_DETAILS = gql`
       }
       success
       message
+      connectedPpdServices {
+        id
+        serviceId
+        attachedAt
+        snapshot {
+          serviceId
+          title
+          shortDescription
+          detailedDescription
+          slug
+          useCases
+          serviceMedia
+          complianceDocuments
+          snapshotCreatedAt
+        }
+      }
     }
   }
 `;
@@ -2032,6 +2080,34 @@ export const CONNECTED_PPD_ORDERS = gql`
 export const DISCONNECTED_PPD_ORDERS = gql`
   mutation DisconnectFromPPDOrder($input: DisconnectFromPPDOrderInput!) {
     disconnectFromPPDOrder(input: $input) {
+      success
+      message
+      data {
+        poId
+        pendingConnection
+        ppdPoId
+        productIdIndex
+      }
+    }
+  }
+`;
+export const CONNECT_RFQ_TO_PPD_ORDER = gql`
+  mutation ConnectRFQToPPDOrder($input: ConnectRFQToPPDOrderInput!) {
+    connectRFQToPPDOrder(input: $input) {
+      success
+      message
+      data {
+        poId
+        pendingConnection
+        ppdPoId
+        productIdIndex
+      }
+    }
+  }
+`;
+export const DISCONNECT_RFQ_FROM_PPD_ORDER = gql`
+  mutation DisconnectRFQFromPPDOrder($input: DisconnectRFQFromPPDOrderInput!) {
+    disconnectRFQFromPPDOrder(input: $input) {
       success
       message
       data {

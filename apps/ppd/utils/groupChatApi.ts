@@ -1,0 +1,211 @@
+/**
+ * Group Chat API Utilities (PPD)
+ * Handles all API calls for group chat functionality
+ */
+
+import Cookies from 'js-cookie';
+import toast from 'react-hot-toast';
+
+const GROUP_CHAT_BASE_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'https://tracker-socket.worldtradex.com';
+
+const getAuthToken = (): string => {
+  return Cookies.get('accessToken') || localStorage.getItem('authToken') || '';
+};
+
+const getHeaders = () => {
+  const token = getAuthToken();
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  };
+};
+
+const handleError = (error: any, defaultMessage: string = 'An error occurred') => {
+  console.error('API Error:', error);
+  if (error.response?.status === 401) {
+    toast.error('Session expired. Please login again.');
+    setTimeout(() => { window.location.href = '/login'; }, 2000);
+    throw new Error('Unauthorized');
+  }
+  if (error.response?.status === 403) {
+    const msg = error.response?.data?.message || 'Access forbidden';
+    if (msg === 'ChatClosed') toast.error('This chat is read-only (order delivered/cancelled)');
+    else toast.error(msg);
+    throw new Error(msg);
+  }
+  toast.error(error.response?.data?.message || error.message || defaultMessage);
+  throw new Error(error.response?.data?.message || error.message || defaultMessage);
+};
+
+export const getGroupsTab = async () => {
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/groups-tab`, { method: 'GET', headers: getHeaders() });
+    if (!response.ok) throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    const data = await response.json();
+    return data.items || [];
+  } catch (error: any) {
+    handleError(error, 'Failed to fetch groups');
+    return [];
+  }
+};
+
+export const getGroupDetails = async (groupChatId: string) => {
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/group-chats/${groupChatId}/details`, { method: 'GET', headers: getHeaders() });
+    if (!response.ok) throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    const data = await response.json();
+    return data.data || null;
+  } catch (error: any) {
+    handleError(error, 'Failed to fetch group details');
+    return null;
+  }
+};
+
+export const getOrderStatus = async (groupChatId: string) => {
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/group-chats/${groupChatId}/order-status`, { method: 'GET', headers: getHeaders() });
+    if (!response.ok) throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    const data = await response.json();
+    const apiData = data.data || null;
+    if (apiData) {
+      return {
+        orderStatus: apiData.status || apiData.orderStatus,
+        status: apiData.status,
+        inputDisabled: apiData.inputDisabled ?? (apiData.status === 'Delivered' || apiData.status === 'Cancelled'),
+      };
+    }
+    return null;
+  } catch (error: any) {
+    handleError(error, 'Failed to fetch order status');
+    return null;
+  }
+};
+
+export const getOnlinePresence = async (groupChatId: string) => {
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/group-chats/${groupChatId}/presence`, { method: 'GET', headers: getHeaders() });
+    if (!response.ok) throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    const data = await response.json();
+    return data.data?.onlineCount || 0;
+  } catch (error: any) {
+    console.error('Failed to fetch online presence:', error);
+    return 0;
+  }
+};
+
+export const getGroupMessages = async (groupChatId: string) => {
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/group-chats/${groupChatId}/messages`, { method: 'GET', headers: getHeaders() });
+    if (!response.ok) throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    const data = await response.json();
+    return data.data?.items || [];
+  } catch (error: any) {
+    handleError(error, 'Failed to fetch messages');
+    return [];
+  }
+};
+
+export const sendGroupMessage = async (
+  groupChatId: string,
+  text: string,
+  media?: any[],
+  replyMessageId?: string,
+  mentionedRFQs?: Array<{ id: string; type: string }>,
+  mentionedPOs?: Array<{ id: string; type: string }>
+) => {
+  try {
+    const body: any = { content: { type: 'text', text } };
+    if (media?.length) body.media = media;
+    if (replyMessageId) body.replyMessageId = replyMessageId;
+    if (mentionedRFQs?.length) body.mentionedRFQs = mentionedRFQs;
+    if (mentionedPOs?.length) body.mentionedPOs = mentionedPOs;
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/group-chats/${groupChatId}/messages`, { method: 'POST', headers: getHeaders(), body: JSON.stringify(body) });
+    if (response.status === 403) { toast.error('This chat is read-only now'); return null; }
+    if (!response.ok) throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    const data = await response.json();
+    return data.data || null;
+  } catch (error: any) {
+    handleError(error, 'Failed to send message');
+    return null;
+  }
+};
+
+export const setMuteStatus = async (groupChatId: string, muted: boolean) => {
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/group-chats/${groupChatId}/mute`, { method: 'POST', headers: getHeaders(), body: JSON.stringify({ muted }) });
+    if (!response.ok) throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    const data = await response.json();
+    return data.muted ?? data.data?.muted ?? muted;
+  } catch (error: any) {
+    handleError(error, 'Failed to update mute status');
+    return muted;
+  }
+};
+
+export const clearGroupChat = async (groupChatId: string) => {
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/group-chats/${groupChatId}/clear`, { method: 'POST', headers: getHeaders() });
+    if (!response.ok) throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    const data = await response.json();
+    return data.success || false;
+  } catch (error: any) {
+    handleError(error, 'Failed to clear chat');
+    return false;
+  }
+};
+
+/** Transform API group data for PPD (unreadCount.ppd) */
+export const transformGroupData = (apiGroup: any) => {
+  return {
+    id: apiGroup.groupChatId,
+    groupChatId: apiGroup.groupChatId,
+    groupName: apiGroup.groupName,
+    mainPOId: apiGroup.mainPoId,
+    projectTitle: apiGroup.projectTitle,
+    executionDirection: apiGroup.direction === 'OUTBOUND' ? 'Outbound' : 'Inbound',
+    primaryCounterparty: apiGroup.primaryCounterparty,
+    goxPartner: apiGroup.goxName,
+    orderStatus: apiGroup.orderStatus,
+    onlineParticipantCount: apiGroup.onlineCount || 0,
+    isGroupChat: true,
+    unreadCount: {
+      buyer: 0,
+      seller: 0,
+      ppd: apiGroup.unreadCount || 0,
+      transx: 0,
+    },
+    muted: {
+      buyer: false,
+      seller: false,
+      ppd: apiGroup.muted || false,
+      transx: false,
+    },
+    lastMessage: apiGroup.lastMessage ? {
+      createdAt: apiGroup.lastMessage.createdAt,
+      content: { text: apiGroup.lastMessage.text },
+      sender: apiGroup.lastMessage.senderRole || 'buyer',
+    } : undefined,
+    participants: apiGroup.participants || [],
+  };
+};
+
+export const transformMessageData = (apiMessage: any) => {
+  const deliveryStatus = apiMessage.messageDeliveryStatus || 'SENT';
+  const statusKey = deliveryStatus === 'READ' ? 'read' : deliveryStatus === 'DELIVERED' ? 'delivered' : 'sent';
+  return {
+    id: apiMessage.id || apiMessage._id,
+    sender: apiMessage.senderRole || apiMessage.sender || 'buyer',
+    senderName: apiMessage.senderDisplayName,
+    senderAvatar: apiMessage.senderAvatarUrl,
+    content: apiMessage.content,
+    media: apiMessage.media || [],
+    createdAt: apiMessage.createdAt,
+    updatedAt: apiMessage.updatedAt || apiMessage.createdAt,
+    status: { status: statusKey, timestamp: apiMessage.updatedAt || apiMessage.createdAt, readBy: apiMessage.readBy },
+    replyMessageId: apiMessage.replyMessageId || null,
+    messageDeliveryStatus: apiMessage.messageDeliveryStatus,
+    readBy: apiMessage.readBy,
+    mentionedRFQs: apiMessage.mentionedRFQs,
+    mentionedPOs: apiMessage.mentionedPOs,
+  };
+};

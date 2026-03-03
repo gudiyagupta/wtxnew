@@ -1,6 +1,41 @@
 import { gql } from '@apollo/client';
 
-
+export const GET_CURRENT_ORDER_STATUS=gql`
+query GetCurrentOrderStatus($rfqId: String, $rfqType: RfqType) {
+  getCurrentOrderStatus(rfqId: $rfqId, rfqType: $rfqType) {
+    data {
+      orderStatus
+      timeline
+        TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
+    }
+    success
+    message
+  }
+}
+`
+export const GET_CURRENT_ORDER_STATUS_BY_ORDER_ID=gql`
+query GetCurrentOrderStatus($orderId: String) {
+  getCurrentOrderStatus(orderId: $orderId) {
+    data {
+      orderStatus
+      timeline
+        TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
+    }
+    success
+    message
+  }
+}
+`
 export const GET_CURRENT_TRANSX_ORDER_STATUS=gql`
 query GetCurrentTransXOrderStatus($orderId: String) {
   getCurrentTransXOrderStatus(orderId: $orderId) {
@@ -436,44 +471,7 @@ mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
 }
 
 `
-export const GET_CURRENT_ORDER_STATUS=gql`
-query GetCurrentOrderStatus($rfqId: String, $rfqType: RfqType) {
-  getCurrentOrderStatus(rfqId: $rfqId, rfqType: $rfqType) {
-    data {
-      orderStatus
-      timeline
-      TotalInboundUnits
-      TransxReadyForPickUp
-      InboundDelivered
-      InboundInTransit
-      TotalTransxUnits
-      TransxDelivered
-      TransxInTransit
-    }
-    success
-    message
-  }
-}
-`
-export const GET_CURRENT_ORDER_STATUS_BY_ORDER_ID=gql`
-query GetCurrentOrderStatus($orderId: String) {
-  getCurrentOrderStatus(orderId: $orderId) {
-    data {
-      orderStatus
-      timeline
-      TotalInboundUnits
-      TransxReadyForPickUp
-      InboundDelivered
-      InboundInTransit
-      TotalTransxUnits
-      TransxDelivered
-      TransxInTransit
-    }
-    success
-    message
-  }
-}
-`
+
  export const LINK_PAYX=gql`
  mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
    verifyAndLinkPayxAccount(input: $input) {
