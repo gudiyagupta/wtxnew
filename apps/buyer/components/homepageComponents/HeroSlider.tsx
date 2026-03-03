@@ -92,15 +92,6 @@ const HeroSlider = () => {
             >
               Growers and Suppliers
             </div>
-<<<<<<< Updated upstream
-=======
-            <div
-              onClick={() => setActiveTab('ppd')}
-              className={`hero-search-tab ${activeTab === 'ppd' ? 'active' : ''}`}
-            >
-              Packers, Processors & Distributors
-            </div>
->>>>>>> Stashed changes
           </div>
           <AiSearchBar activeTab={activeTab} />
         </div>
