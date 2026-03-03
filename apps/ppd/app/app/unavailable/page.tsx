@@ -1,7 +1,7 @@
 'use client';
 
-import PpdServiceUnavailablePage from 'apps/ppd/components/service-unavailable';
+import { ServiceUnavailable } from 'apps/ppd/components/service-unavailable';
 
 export default function Page() {
-  return <PpdServiceUnavailablePage />;
+  return <ServiceUnavailable />;
 }

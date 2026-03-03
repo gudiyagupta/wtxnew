@@ -482,7 +482,7 @@ export function PpdStepper({
     }
 
     // Find the index of "Ready for Pickup" or similar step for cutoff
-    const readyForPickupIndex = steps.findIndex(
+    const readyForPickupCutoffIndex = steps.findIndex(
       (s) =>
         s.toLowerCase().includes('pick') || s.toLowerCase().includes('pickup')
     );
@@ -490,8 +490,8 @@ export function PpdStepper({
     // Special case: when active step is beyond "Ready for Pickup",
     // progress extends only to "Ready for Pickup"
     const progressStep =
-      readyForPickupIndex >= 0 && activeStepIndex > readyForPickupIndex
-        ? readyForPickupIndex
+      readyForPickupCutoffIndex >= 0 && activeStepIndex > readyForPickupCutoffIndex
+        ? readyForPickupCutoffIndex
         : activeStepIndex;
 
     // Calculate the distance from the start (center of first marker) to the center of the progress step

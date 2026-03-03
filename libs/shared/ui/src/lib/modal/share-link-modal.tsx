@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
 import toast from 'react-hot-toast';
@@ -79,7 +81,7 @@ export const ShareLinkModal = ({
 
   const handleDownloadQr = async () => {
     const svg = qrContainerRef.current?.querySelector('svg');
-    if (!svg) return;
+    if (!svg || !(svg instanceof SVGElement)) return;
     const svgBounds = svg.getBoundingClientRect();
     const size = Math.max(180, Math.round(svgBounds.width || 180));
 
