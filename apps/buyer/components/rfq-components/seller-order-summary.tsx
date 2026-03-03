@@ -391,7 +391,7 @@ export default function SellerOrderSummary({
                     ratingSectionRef.current.submitFeedback();
                   }
                 }}
-                useCompletionActionButtons={true}
+                useCompletionActionButtons={false}
                 hideActions={true}
               />
             </div>
@@ -426,7 +426,7 @@ export default function SellerOrderSummary({
                   ratingSectionRef.current.submitFeedback();
                 }
               }}
-              useCompletionActionButtons={true}
+              useCompletionActionButtons={false}
             />
           )
         )}

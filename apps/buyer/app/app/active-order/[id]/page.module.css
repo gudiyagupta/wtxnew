@@ -187,6 +187,28 @@ font-size: 16px;
 
 }
 
+.mainPoNotice {
+  padding: 0 20px 12px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: #393939;
+  text-align: left;
+}
+
+.mainPoLink {
+  border: none;
+  background: transparent;
+  color: #1d4ed8;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+.mainPoLink:hover {
+  color: #1e40af;
+}
+
 
 
 .itemsReadyRow {
