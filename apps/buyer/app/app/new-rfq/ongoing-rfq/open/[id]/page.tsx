@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import moment from 'moment';
 import { ArrowLeft, MoreVertical } from 'lucide-react';
@@ -220,6 +220,7 @@ export default function QuoteDetailPage({
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [profileImageOverride, setProfileImageOverride] = useState<string>('');
   const [profileImageError, setProfileImageError] = useState(false);
+  const markReadTriggeredRef = useRef<Record<string, boolean>>({});
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
@@ -746,7 +747,7 @@ export default function QuoteDetailPage({
     }
   };
   // Mark as Read
-  const MarkQuoteRead = async () => {
+  const MarkQuoteRead = useCallback(async () => {
     if (!quoteId) return;
 
     try {
@@ -764,7 +765,7 @@ export default function QuoteDetailPage({
       console.log(err);
       toast.error(err.message);
     }
-  };
+  }, [markQuoteRead, quoteId]);
 
   // Unselect Payment Handler
   const handleUnselectPayment = async () => {
@@ -802,10 +803,20 @@ export default function QuoteDetailPage({
   };
 
   useEffect(() => {
-    if (QuoteDetail?.newQuote) {
-      MarkQuoteRead();
+    if (!quoteId) return;
+
+    if (!QuoteDetail?.newQuote) {
+      markReadTriggeredRef.current[quoteId] = false;
+      return;
     }
-  }, [QuoteDetail]);
+
+    if (markReadTriggeredRef.current[quoteId]) {
+      return;
+    }
+
+    markReadTriggeredRef.current[quoteId] = true;
+    MarkQuoteRead();
+  }, [quoteId, QuoteDetail?.newQuote, MarkQuoteRead]);
 
   // Get Current Order Status for Status Tracker
   const { data: orderStatusData } = useQuery(

@@ -942,6 +942,7 @@ export const GET_ACTIVE_ORDER_DETAILS = gql`
         sellerOrderDetails
         materialsDeliveryAddress
         expectedDeliveryDate
+        mainOrderId
       }
     }
   }
@@ -1748,6 +1749,7 @@ export const GET_ORDER_DETAIL = gql`
         sellerOrderDetails
         materialsDeliveryAddress
         expectedDeliveryDate
+        mainOrderId
         transportStatus
         payment {
           contact {

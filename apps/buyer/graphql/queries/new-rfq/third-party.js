@@ -130,6 +130,7 @@ query GetOrder($getOrderId: String!) {
       easyPostClaim
       bstPOId
       orderStatus
+      mainOrderId
     }
   }
 }
