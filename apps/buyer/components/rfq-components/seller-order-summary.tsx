@@ -13,6 +13,7 @@ import SellerRatingSection, {
 import { MoreVertical } from 'lucide-react';
 import { ThirdPartySection } from './third-party-section';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
+import ShipmentDetailsCard from 'apps/buyer/components/common/shipment-details-card';
 
 interface SellerOrderSummaryProps {
   orderData: any;
@@ -136,6 +137,23 @@ export default function SellerOrderSummary({
 
   const vendorAddress = formatAddress(
     seller?.address || getDeliveryAddress() || orderData.pickupAddress
+  );
+
+  // Prefer transport partner identity/address for the shipment header card.
+  const carrierBusinessName =
+    orderData?.transx?.businessName ||
+    orderData?.transxOrderDetails?.[0]?.transx?.businessName ||
+    orderData?.seller?.businessName ||
+    vendor?.businessName ||
+    orderData?.title ||
+    'Transport Company';
+  const carrierDisplayAddress = formatAddress(
+    orderData?.transx?.address ||
+      orderData?.transxOrderDetails?.[0]?.transx?.address ||
+      orderData?.seller?.address ||
+      vendor?.address ||
+      getDeliveryAddress() ||
+      orderData?.pickupAddress
   );
 
   // Format IDs
@@ -301,206 +319,117 @@ export default function SellerOrderSummary({
         </div>
       )}
 
-      {/* Carrier Information Section - Only show when pendingAction is false and not in change mode */}
-      {!hasPendingAction && !showChangeSection && (
-        <div className={styles.carrierSection}>
-          <div className={styles.carrierInfo}>
-            <div className={styles.carrierLogo}>
-              <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
-                <path
-                  d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
-                  fill="url(#flameGradient)"
-                />
-                <defs>
-                  <linearGradient
-                    id="flameGradient"
-                    x1="0%"
-                    y1="0%"
-                    x2="0%"
-                    y2="100%"
-                  >
-                    <stop offset="0%" stopColor="#FF8C00" />
-                    <stop offset="100%" stopColor="#FFD700" />
-                  </linearGradient>
-                </defs>
-              </svg>
+      {/* Keep review header/button card intact, then show shipment card below */}
+      {!hasPendingAction &&
+        !showChangeSection &&
+        orderData?.orderStatus === 'DELIVERED' &&
+        !orderData?.isReviewAdded ? (
+          <>
+            <ShipmentDetailsCard
+              businessName={orderData.title || 'Transport Company'}
+              address={formatAddress(orderData.pickupAddress)}
+              isInTransitStatus={isInTransitStatus}
+              isOnHold={isOnHold}
+              isDelivered={orderData?.orderStatus === 'DELIVERED'}
+              isReviewAdded={Boolean(orderData?.isReviewAdded)}
+              isProcessing={isProcessing}
+              rfqId={rfqId}
+              quotationId={quotationId}
+              formattedQuotationDate={formattedQuotationDate}
+              poIdFormatted={poIdFormatted}
+              formattedBuyerAcceptedDate={formattedBuyerAcceptedDate}
+              estimatedDelivery={estimatedDelivery}
+              currency={currency}
+              productQuotePrice={productQuotePrice}
+              totalEstimatedValue={totalEstimatedValue}
+              assignedDriver={assignedDriver}
+              vehicle={vehicle}
+              onTrackOrder={handleTrackOrder}
+              onAcceptOrder={() => setShowAcceptModal(true)}
+              onStartProcessing={onStartProcessing}
+              onSubmitFeedback={() => {
+                if (ratingSectionRef.current) {
+                  ratingSectionRef.current.submitFeedback();
+                }
+              }}
+              showShipmentDetails={false}
+            />
+            <SellerRatingSection
+              ref={ratingSectionRef}
+              orderData={orderData}
+              onSuccess={() => {
+                if (refetchOrderDetails) {
+                  refetchOrderDetails();
+                }
+              }}
+            />
+            <div style={{ marginTop: '12px' }}>
+              <ShipmentDetailsCard
+                businessName={carrierBusinessName}
+                address={carrierDisplayAddress}
+                isInTransitStatus={isInTransitStatus}
+                isOnHold={isOnHold}
+                isDelivered={orderData?.orderStatus === 'DELIVERED'}
+                isReviewAdded={Boolean(orderData?.isReviewAdded)}
+                isProcessing={isProcessing}
+                rfqId={rfqId}
+                quotationId={quotationId}
+                formattedQuotationDate={formattedQuotationDate}
+                poIdFormatted={poIdFormatted}
+                formattedBuyerAcceptedDate={formattedBuyerAcceptedDate}
+                estimatedDelivery={estimatedDelivery}
+                currency={currency}
+                productQuotePrice={productQuotePrice}
+                totalEstimatedValue={totalEstimatedValue}
+                assignedDriver={assignedDriver}
+                vehicle={vehicle}
+                onTrackOrder={handleTrackOrder}
+                onAcceptOrder={() => setShowAcceptModal(true)}
+                onStartProcessing={onStartProcessing}
+                onSubmitFeedback={() => {
+                  if (ratingSectionRef.current) {
+                    ratingSectionRef.current.submitFeedback();
+                  }
+                }}
+                useCompletionActionButtons={true}
+                hideActions={true}
+              />
             </div>
-            <div className={styles.carrierDetails}>
-              <div className={styles.carrierHeader}>
-                <h3 className={styles.carrierName}>
-                  {orderData.title || 'Transport Company'}
-                </h3>
-                <div className={styles.ratingStars}>
-                  {[...Array(5)].map((_, i) => (
-                    <svg
-                      key={`star-${i}`}
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill={i < 4 ? '#FFB800' : '#E5E7EB'}
-                      className={styles.starIcon}
-                    >
-                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                    </svg>
-                  ))}
-                </div>
-              </div>
-              <p className={styles.carrierAddress}>
-                {formatAddress(orderData.pickupAddress)}
-              </p>
-            </div>
-          </div>
-          <div className={styles.carrierActions}>
-            {isInTransitStatus ? (
-              <div className="d-flex align-items-center gap-2">
-                <button
-                  className={styles.secondaryButton}
-                  onClick={handleTrackOrder}
-                >
-                  Track Order
-                </button>
-                <button
-                  className={styles.primaryButton}
-                  onClick={() => setShowAcceptModal(true)}
-                >
-                  Accept Order
-                </button>
-              </div>
-            ) : isOnHold ? (
-              <button
-                className={styles.startProcessingButton}
-                onClick={onStartProcessing}
-                disabled={isProcessing}
-              >
-                {isProcessing ? 'Processing...' : 'Start Processing'}
-              </button>
-            ) : orderData?.orderStatus === 'DELIVERED' ? (
-              <>
-                {!orderData?.isReviewAdded ? (
-                  <button
-                    className={styles.primaryButton}
-                    onClick={() => {
-                      if (ratingSectionRef.current) {
-                        ratingSectionRef.current.submitFeedback();
-                      }
-                    }}
-                  >
-                    Submit
-                  </button>
-                ) : (
-                  <button
-                  className={styles.successButton}
-                
-                >
-                  Feedback Submited
-                </button>
-                )}
-              </>
-            ) : null}
-          </div>
-        </div>
-      )}
-
-      {/* Shipment Details Section - Only show when transxOrderDetails has data and not pending action and not in change mode */}
-      {!hasPendingAction && !showChangeSection && orderData?.orderStatus === 'DELIVERED' && !orderData?.isReviewAdded ? (
-        <>
-          <SellerRatingSection
-            ref={ratingSectionRef}
-            orderData={orderData}
-            onSuccess={() => {
-              // Refetch order details after successful submission
-              if (refetchOrderDetails) {
-                refetchOrderDetails();
-              }
-            }}
-          />
-        </>
-      ) : !hasPendingAction && !showChangeSection ? (
-        <>
-          <div className={styles.shipmentDetails}>
-            <div className={styles.detailsColumn}>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>RFQ ID:</span>
-                <span className={styles.detailValue}>{rfqId}</span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Quotation ID:</span>
-                <span className={styles.detailValue}>{quotationId}</span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Quotation Date:</span>
-                <span className={styles.detailValue}>
-                  {formattedQuotationDate}
-                </span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>PO ID:</span>
-                <span className={styles.detailValue}>{poIdFormatted}</span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>
-                  Buyer Accepted Dated:
-                </span>
-                <span className={styles.detailValue}>
-                  {formattedBuyerAcceptedDate}
-                </span>
-              </div>
-            </div>
-            <div className={styles.detailsColumn}>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>
-                  Estimated Delivery (days):
-                </span>
-                <span className={styles.detailValue}>{estimatedDelivery}</span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>
-                  Product Quote Price ($):
-                </span>
-                <span className={styles.detailValue}>
-                  {currency}{' '}
-                  {productQuotePrice.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>
-                  Total Estimated Value ($):
-                </span>
-                <span className={styles.detailValue}>
-                  {currency}{' '}
-                  {totalEstimatedValue.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Assigned Drive:</span>
-                <span className={styles.detailValue}>
-                  {assignedDriver !== 'N/A' ? (
-                    <a
-                      href="#"
-                      className={styles.driverLink}
-                      onClick={(e) => e.preventDefault()}
-                    >
-                      {assignedDriver}
-                    </a>
-                  ) : (
-                    assignedDriver
-                  )}
-                </span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Vehicle:</span>
-                <span className={styles.detailValue}>{vehicle}</span>
-              </div>
-            </div>
-          </div>
-        </>
-      ) : null}
+          </>
+        ) : (
+          !hasPendingAction &&
+          !showChangeSection && (
+            <ShipmentDetailsCard
+              businessName={carrierBusinessName}
+              address={carrierDisplayAddress}
+              isInTransitStatus={isInTransitStatus}
+              isOnHold={isOnHold}
+              isDelivered={orderData?.orderStatus === 'DELIVERED'}
+              isReviewAdded={Boolean(orderData?.isReviewAdded)}
+              isProcessing={isProcessing}
+              rfqId={rfqId}
+              quotationId={quotationId}
+              formattedQuotationDate={formattedQuotationDate}
+              poIdFormatted={poIdFormatted}
+              formattedBuyerAcceptedDate={formattedBuyerAcceptedDate}
+              estimatedDelivery={estimatedDelivery}
+              currency={currency}
+              productQuotePrice={productQuotePrice}
+              totalEstimatedValue={totalEstimatedValue}
+              assignedDriver={assignedDriver}
+              vehicle={vehicle}
+              onTrackOrder={handleTrackOrder}
+              onAcceptOrder={() => setShowAcceptModal(true)}
+              onStartProcessing={onStartProcessing}
+              onSubmitFeedback={() => {
+                if (ratingSectionRef.current) {
+                  ratingSectionRef.current.submitFeedback();
+                }
+              }}
+              useCompletionActionButtons={true}
+            />
+          )
+        )}
 
       <ConfirmItemsModal
         open={showAcceptModal}

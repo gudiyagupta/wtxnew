@@ -1321,6 +1321,7 @@ export const GET_ORDER_LIST = gql`
         easyPostClaimStatus
         transxOrders
         transxOrderDetails
+        sellerOrderDetails
       }
       pagination {
         lastEvaluatedKey
@@ -2093,6 +2094,34 @@ export const CONNECTED_PPD_ORDERS = gql`
 export const DISCONNECTED_PPD_ORDERS = gql`
   mutation DisconnectFromPPDOrder($input: DisconnectFromPPDOrderInput!) {
     disconnectFromPPDOrder(input: $input) {
+      success
+      message
+      data {
+        poId
+        pendingConnection
+        ppdPoId
+        productIdIndex
+      }
+    }
+  }
+`;
+export const CONNECT_RFQ_TO_PPD_ORDER = gql`
+  mutation ConnectRFQToPPDOrder($input: ConnectRFQToPPDOrderInput!) {
+    connectRFQToPPDOrder(input: $input) {
+      success
+      message
+      data {
+        poId
+        pendingConnection
+        ppdPoId
+        productIdIndex
+      }
+    }
+  }
+`;
+export const DISCONNECT_RFQ_FROM_PPD_ORDER = gql`
+  mutation DisconnectRFQFromPPDOrder($input: DisconnectRFQFromPPDOrderInput!) {
+    disconnectRFQFromPPDOrder(input: $input) {
       success
       message
       data {

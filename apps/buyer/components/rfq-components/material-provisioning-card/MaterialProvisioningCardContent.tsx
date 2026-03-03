@@ -3,7 +3,10 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import { CONNECTED_PPD_ORDERS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import {
+  CONNECTED_PPD_ORDERS,
+  CONNECT_RFQ_TO_PPD_ORDER,
+} from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { useGetAllRFQs, GetAllRFQsInput } from 'apps/buyer/services/rfqService';
 import Cookies from 'js-cookie';
 import toast from 'react-hot-toast';
@@ -56,6 +59,7 @@ export function MaterialProvisioningCardContent({
   const router = useRouter();
   
   const [connectToPPDOrder] = useMutation(CONNECTED_PPD_ORDERS);
+  const [connectRFQToPPDOrder] = useMutation(CONNECT_RFQ_TO_PPD_ORDER);
 
   const { fetchRFQs, loading: rfqsLoading } = useGetAllRFQs();
 
@@ -231,30 +235,56 @@ export function MaterialProvisioningCardContent({
     try {
       const selectedOrder = selectedOrders[0];
 
-      const { data } = await connectToPPDOrder({
-        variables: {
-          input: {
-            ppdPoId: ppdPoId,
-            productIdIndex: productIdIndex.toString(),
-            rfqId: selectedOrder.rfqData.id,
+      if (!material?.connectedOrder) {
+        // When connectedOrder is null, use ConnectRFQToPPDOrder
+        const { data } = await connectRFQToPPDOrder({
+          variables: {
+            input: {
+              rfqId: selectedOrder.rfqData.id,
+              productIdIndex: productIdIndex.toString(),
+              ppdPoId: ppdPoId,
+            },
           },
-        },
-      });
+        });
 
-      if (data?.connectToPPDOrder?.success) {
-        toast.success(
-          data.connectToPPDOrder.message || 'Order connected successfully'
-        );
-        // Clear selected orders after successful assignment
-        setSelectedOrders([]);
-        // Refetch order details instead of reloading
-        if (refetchOrderDetails) {
-          await refetchOrderDetails();
+        if (data?.connectRFQToPPDOrder?.success) {
+          toast.success(
+            data.connectRFQToPPDOrder.message || 'Order connected successfully'
+          );
+          setSelectedOrders([]);
+          if (refetchOrderDetails) {
+            await refetchOrderDetails();
+          }
+        } else {
+          toast.error(
+            data?.connectRFQToPPDOrder?.message || 'Failed to connect order'
+          );
         }
       } else {
-        toast.error(
-          data?.connectToPPDOrder?.message || 'Failed to connect order'
-        );
+        // Otherwise, use the existing ConnectToPPDOrder API
+        const { data } = await connectToPPDOrder({
+          variables: {
+            input: {
+              ppdPoId: ppdPoId,
+              productIdIndex: productIdIndex.toString(),
+              rfqId: selectedOrder.rfqData.id,
+            },
+          },
+        });
+
+        if (data?.connectToPPDOrder?.success) {
+          toast.success(
+            data.connectToPPDOrder.message || 'Order connected successfully'
+          );
+          setSelectedOrders([]);
+          if (refetchOrderDetails) {
+            await refetchOrderDetails();
+          }
+        } else {
+          toast.error(
+            data?.connectToPPDOrder?.message || 'Failed to connect order'
+          );
+        }
       }
     } catch (error: unknown) {
       const errorMessage =
@@ -389,10 +419,12 @@ export function MaterialProvisioningCardContent({
                         </button>
                       )}
                       {isTransportTab && (
-                        <button className={materialStyles.materialActionButton}
-                        onClick={()=>{
-                          window.location.href = `/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}`;
-                        }}>
+                        <button
+                          className={materialStyles.materialActionButton}
+                          onClick={() => {
+                            window.location.href = `/app/new-rfq/create-gox-rfq?ppdPOIDForRawMaterial=${ppdPoId}&productIdIndex=${productIdIndex}`;
+                          }}
+                        >
                           Post New Requirement
                         </button>
                       )}
