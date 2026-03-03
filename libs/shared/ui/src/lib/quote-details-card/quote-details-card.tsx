@@ -15,6 +15,7 @@ export interface QuoteDetailsCardProps {
   productName?: string;
   productMeta?: string;
   ratingValue?: number | string;
+  children?: React.ReactNode;
 }
 
 export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
@@ -29,6 +30,7 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
   productName,
   productMeta,
   ratingValue,
+  children,
 }) => {
   const ratingText =
     ratingValue !== undefined && ratingValue !== null
@@ -115,6 +117,8 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
           )}
         </div>
       )}
+
+      {children && <div className={styles.footerContent}>{children}</div>}
     </div>
   );
 };
