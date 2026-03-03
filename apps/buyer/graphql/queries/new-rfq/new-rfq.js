@@ -137,105 +137,6 @@ export const GET_ALL_RFQS_LIST = gql`
     }
   }
 `;
-export const GET_ALL_OPEN_QUOTE = gql`
-  query Items($input: GetQuotesRFQInput!) {
-    getQuotesRFQ(input: $input) {
-      items {
-        transportQuote
-        id
-        sellerName
-        sellerId
-        sellerImage {
-          image
-        }
-        ppdName
-        ppdId
-        ppdImage {
-          image
-        }
-        productId
-        productName
-        productImage
-        productRating
-        overallPrice
-        productQuotePrice
-        totalEstimatedValue
-        createdAt
-        sellerVerified
-        hsnCode
-        estimateTime
-        pickUpAddress {
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-        }
-        newQuote
-        quoteUpdated
-        quoteStatus
-        transxName
-        transxId
-        transxImage {
-          image
-        }
-        averageRating
-        isSampleOrder
-        rank
-        productScore
-        deliveryScore
-        priceScore
-        totalScore
-        quantityScore
-        notesScore
-        estimateTimeScore
-        isSelectedForPayment
-        categoryName
-        subCategoryName
-        farmName
-        unitPrice
-        estimatedTime
-        furtherNegotiationPossible
-        isBST
-        serviceId
-        estimateTransportTime
-        additionalNotes
-        attachments {
-          id
-          name
-          type
-          url
-        }
-        connectedPpdServices {
-          id
-          serviceId
-          attachedAt
-          snapshot {
-            serviceId
-            title
-            slug
-            shortDescription
-            detailedDescription
-            snapshotCreatedAt
-            serviceMedia
-            complianceDocuments
-            useCases
-          }
-        }
-        openRFQId
-        buyerId
-        expectedPickupDate
-        expectedDeliveryDate
-      }
-      lastKey
-      message
-      rfqDetails
-      success
-      totalCount
-    }
-  }
-`;
 export const GET_RFQ_QUOTE_DETAIL = gql`
   query GetRFQDetails($input: GetRFQDetailsInput!) {
     getRFQDetails(input: $input) {
@@ -388,6 +289,89 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
     }
   }
 `;
+export const GET_ALL_OPEN_QUOTE = gql`
+  query Items($input: GetQuotesRFQInput!) {
+    getQuotesRFQ(input: $input) {
+      items {
+        transportQuote
+        id
+        sellerName
+        sellerId
+        sellerImage {
+          image
+        }
+        ppdName
+        ppdId
+        ppdImage {
+          image
+        }
+        productId
+        productName
+        productImage
+        productRating
+        overallPrice
+        productQuotePrice
+        totalEstimatedValue
+        createdAt
+        sellerVerified
+        hsnCode
+        estimateTime
+        pickUpAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+        }
+        newQuote
+        quoteUpdated
+        quoteStatus
+        transxName
+        transxId
+        transxImage {
+          image
+        }
+        averageRating
+        isSampleOrder
+        rank
+        productScore
+        deliveryScore
+        priceScore
+        totalScore
+        quantityScore
+        notesScore
+        estimateTimeScore
+        isSelectedForPayment
+        categoryName
+        subCategoryName
+        farmName
+        unitPrice
+        estimatedTime
+        furtherNegotiationPossible
+        isBST
+        serviceId
+        estimateTransportTime
+        additionalNotes
+        attachments {
+          id
+          name
+          type
+          url
+        }
+        openRFQId
+        buyerId
+        expectedPickupDate
+        expectedDeliveryDate
+      }
+      lastKey
+      message
+      rfqDetails
+      success
+      totalCount
+    }
+  }
+`;
 export const GER_ADDRESS = gql`
   query GetMyAddresses {
     getMyAddresses {
@@ -439,7 +423,8 @@ export const GET_CURRENT_ORDER_STATUS = gql`
       data {
         orderStatus
         timeline
-          TotalInboundUnits
+      TotalInboundUnits
+      TransxReadyForPickUp
       InboundDelivered
       InboundInTransit
       TotalTransxUnits
@@ -457,7 +442,8 @@ export const GET_CURRENT_ORDER_STATUS_BY_ORDER_ID = gql`
       data {
         orderStatus
         timeline
-          TotalInboundUnits
+      TransxReadyForPickUp
+      TotalInboundUnits
       InboundDelivered
       InboundInTransit
       TotalTransxUnits

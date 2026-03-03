@@ -6,6 +6,7 @@ query GetCurrentOrderStatus($orderId: String) {
       orderStatus
       timeline
       TotalInboundUnits
+      TransxReadyForPickUp
       InboundDelivered
       InboundInTransit
       TotalTransxUnits

@@ -49,24 +49,6 @@ query GetCurrentTransXOrderStatus($orderId: String) {
   }
 }
 `
-export const CONFIRM_PICKUP_DATE=gql`
-mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
-  updatePickupDate(poId: $poId, pickupDate: $pickupDate) {
-    success
-    message
-    data
-    statusCounts {
-      new
-      pending
-      open
-      solved
-      closed
-    }
-    totalCount
-  }
-}
-
-`
 export const GET_ORDER_LIST = gql`
  query GetOrderListBySellerId($sellerId: String!, $orderNumber: String, $filter: OrderFilterInput, $page: Int, $limit: Int, $lastKey: String) {
   getOrderListBySellerId(sellerId: $sellerId, orderNumber: $orderNumber, filter: $filter, page: $page, limit: $limit, lastKey: $lastKey) {
@@ -471,6 +453,41 @@ export const GET_ORDER_LIST = gql`
   }
 }
 `;
+export const CONFIRM_PICKUP_DATE=gql`
+mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
+  updatePickupDate(poId: $poId, pickupDate: $pickupDate) {
+    success
+    message
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+
+`
+
+ export const LINK_PAYX=gql`
+ mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
+   verifyAndLinkPayxAccount(input: $input) {
+     success
+     message
+   }
+ }
+ `
+ export const UNLINK_PAYX=gql`
+ mutation UnlinkPayxAccount($input: unlinkPayxAccountInput!) {
+   unlinkPayxAccount(input: $input) {
+     success
+     message
+   }
+ }
+ `
 export const GET_ORDER_DETAIL = gql`
 query GetOrderDetailsById($orderId: String!) {
   getOrderDetailsById(orderId: $orderId) {
@@ -863,22 +880,7 @@ query GetOrderDetailsById($orderId: String!) {
 }
  `
 
- export const LINK_PAYX=gql`
- mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
-   verifyAndLinkPayxAccount(input: $input) {
-     success
-     message
-   }
- }
- `
- export const UNLINK_PAYX=gql`
- mutation UnlinkPayxAccount($input: unlinkPayxAccountInput!) {
-   unlinkPayxAccount(input: $input) {
-     success
-     message
-   }
- }
- `
+
  export const REMOVE_PAYX_ACCOUNT_BY_INDEX=gql`
 mutation RemovePayxAccountByIndex($input: removePayxAccountByIndexInput!) {
   removePayxAccountByIndex(input: $input) {

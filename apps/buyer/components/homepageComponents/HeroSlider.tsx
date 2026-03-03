@@ -96,7 +96,7 @@ const HeroSlider = () => {
               onClick={() => setActiveTab('ppd')}
               className={`hero-search-tab ${activeTab === 'ppd' ? 'active' : ''}`}
             >
-              PPD (Processing)
+              Packers, Processors & Distributors
             </div>
           </div>
           <AiSearchBar activeTab={activeTab} />
