@@ -218,7 +218,6 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
               serviceMedia
               complianceDocuments
               useCases
-              ppd_service_rating
             }
           }
           averageRating
