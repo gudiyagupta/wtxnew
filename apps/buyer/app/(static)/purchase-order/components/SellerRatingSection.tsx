@@ -86,6 +86,7 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
     process.env.NEXT_PUBLIC_ENABLE_NEW_REVIEW_API === 'true'
   );
   const legacyTargetByRoleRef = useRef<Record<string, string>>({});
+  const submitLockRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Get order details
@@ -151,6 +152,14 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         (fallbackMsg.includes('AddReviewInput') ||
           fallbackMsg.includes('listRatingQuestionsByRole') ||
           fallbackMsg.includes('addReview')))
+    );
+  };
+
+  const isAlreadySubmittedMessage = (message: string) => {
+    const normalized = String(message || '').toLowerCase();
+    return (
+      normalized.includes('already review submitted') ||
+      normalized.includes('review already submitted')
     );
   };
 
@@ -396,7 +405,12 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       return false;
     }
 
+    if (submitLockRef.current || isSubmitting) {
+      return false;
+    }
+
     try {
+      submitLockRef.current = true;
       setIsSubmitting(true);
 
       // Map question ratings to the required format
@@ -538,15 +552,30 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         }
         return true;
       } else {
+        if (isAlreadySubmittedMessage(submitMessage)) {
+          toast.success(submitMessage || 'Review already submitted.');
+          if (onSuccess) {
+            onSuccess();
+          }
+          return true;
+        }
         toast.error(submitMessage || 'Failed to submit feedback.');
         return false;
       }
     } catch (error: any) {
       console.error('Error submitting feedback:', error);
+      if (isAlreadySubmittedMessage(error?.message || '')) {
+        toast.success(error?.message || 'Review already submitted.');
+        if (onSuccess) {
+          onSuccess();
+        }
+        return true;
+      }
       toast.error(error.message || 'Failed to submit feedback. Please try again.');
       return false;
     } finally {
       setIsSubmitting(false);
+      submitLockRef.current = false;
     }
   };
 
