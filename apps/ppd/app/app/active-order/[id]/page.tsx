@@ -11,7 +11,7 @@ import { GET_ORDER_DETAIL,   } from 'apps/ppd/graphql/queries/new-rfq';
 import { GENERATE_LABEL ,GENERATE_QR_PPD,CHECK_ORDER_STATUS} from 'apps/ppd/graphql/queries/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
-import { OrderOverview } from '@wtx/shared/ui';
+import { OrderOverview, DownloadDocumentsPopover } from '@wtx/shared/ui';
 import TrackerInformation from 'apps/ppd/components/active-order/tracker-information';
 import ShipmentTrackingCard, { ShipmentTrackingCardGroupWrapper } from 'apps/ppd/components/active-order/shipment-tracking-card';
 import AddItemsTransportModal from 'apps/ppd/components/modal/AddItemsTransportModal';
@@ -32,6 +32,7 @@ import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-ico
 import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.png';
 import NftCardPreview from 'apps/ppd/components/nft-card-preview';
 import OrderDetailModal from '../../order-history/OrderDetailModal';
+import { useOrderDocumentsSections } from 'apps/ppd/components/order-documents/useOrderDocumentsSections';
 
 
 
@@ -60,6 +61,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [isflyUp, setFlyUp] = useState(true);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
@@ -83,6 +85,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const platformFeeItem = feedetail?.find(
     (fee: any) => fee.feeType === 'Platform Fee'
   );
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   useEffect(() => {
     if (data?.viewOrderHistory?.data) {
@@ -330,7 +333,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setShowMessageDropdown(!showMessageDropdown);
   };
 
-
   // Parse packageDetails from API (it might be a JSON string or already an array)
   const parsePackageDetails = (packageDetails: any): any[] => {
     if (!packageDetails) return [];
@@ -447,13 +449,21 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   height={20}
                 />
               </button>
-              <button
-                className={styles.downloadButton}
-                aria-label="Download"
-              >
-                <span>Download</span>
-                <ChevronDown size={16} />
-              </button>
+              <DownloadDocumentsPopover
+                open={showDownloadModal}
+                setIsOpen={setShowDownloadModal}
+                sections={downloadSections}
+                searchPlaceholder="Search by name or ID Number"
+                trigger={
+                  <button
+                    className={styles.downloadButton}
+                    aria-label="Download"
+                  >
+                    <span>Download</span>
+                    <ChevronDown size={16} />
+                  </button>
+                }
+              />
               <button
                 className={styles.viewDsrButton}
                 onClick={handleViewDSR}
