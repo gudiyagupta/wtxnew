@@ -12,7 +12,6 @@ query GetCurrentOrderStatus($orderId: String) {
       TotalTransxUnits
       TransxDelivered
       TransxInTransit
-      currentLocationStatus
     }
       
     success

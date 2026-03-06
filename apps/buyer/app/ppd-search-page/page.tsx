@@ -3,8 +3,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
-import { Search, ArrowLeft, MessageCircle } from 'lucide-react';
-import { Spinner, TagOverflow } from '@wtx/shared/ui';
+import { Search, ArrowLeft, MessageCircle, AlertCircle } from 'lucide-react';
+import { TagOverflow } from '@wtx/shared/ui';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { FilterPanel } from 'apps/buyer/components/seller-search/FilterPanel';
 import { PPD_SEARCH } from 'apps/ppd/graphql/queries';
@@ -106,6 +106,12 @@ const PpdSearchPage = () => {
   }, [data]);
 
   const totalCount = data?.ppdSearch?.data?.totalResults || 0;
+  const apiMessage = data?.ppdSearch?.message?.trim();
+  const isExactMatch = data?.ppdSearch?.data?.isExactMatch;
+  const searchMessage =
+    apiMessage || `${totalCount} PPD${totalCount === 1 ? '' : 's'} found`;
+  const showWarningMessage = isExactMatch === false;
+  const showResultsMessage = !loading && !error;
 
   // Calculate pagination
   const totalPages = Math.ceil(ppdList.length / cardsPerPage);
@@ -220,13 +226,30 @@ const PpdSearchPage = () => {
             </form>
           </div>
 
-          <div className={styles.resultsHeader}>
-            <h2 className={styles.resultsCount}>
-              {totalCount} PPDs found
-            </h2>
-          </div>
+          {showResultsMessage && (
+            <div className={styles.resultsHeader}>
+              <div
+                className={`${styles.resultsMessage} ${
+                  showWarningMessage ? styles.resultsMessageWarning : styles.resultsMessageDefault
+                }`}
+              >
+                {showWarningMessage && <AlertCircle size={18} className={styles.resultsMessageIcon} />}
+                <p className={styles.resultsMessageText}>{searchMessage}</p>
+              </div>
+            </div>
+          )}
 
-          <Spinner show={loading}>
+          {loading ? (
+            <div className={styles.loadingState}>
+              <div
+                className={`spinner-border text-primary ${styles.loadingSpinner}`}
+                role="status"
+                aria-label="Loading PPD search results"
+              />
+              <p className={styles.loadingText}>Searching processing partners...</p>
+            </div>
+          ) : (
+            <>
           {error && <div>Error loading PPDs.</div>}
           {ppdList.length > 0 ? (
             <>
@@ -316,7 +339,8 @@ const PpdSearchPage = () => {
               </div>
             )
           )}
-          </Spinner>
+            </>
+          )}
         </main>
       </div>
 
