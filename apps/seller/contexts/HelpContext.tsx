@@ -46,12 +46,12 @@ export const HelpProvider: React.FC<HelpProviderProps> = ({
   const getRouteFromPathname = (path: string): string => {
     // Remove leading slash and get first segment
     const segments = path.split('/').filter(Boolean);
-    
-    // For /app/orders, /app/dashboard, etc., use the second segment
+
+    // For /app/orders, /app/dashboard, etc., use "app/<second>"
     if (segments[0] === 'app' && segments[1]) {
-      return segments[1];
+      return `${segments[0]}/${segments[1]}`;
     }
-    
+
     // For other routes, use the first segment
     return segments[0] || 'home';
   };

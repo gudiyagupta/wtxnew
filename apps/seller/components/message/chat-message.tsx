@@ -31,6 +31,7 @@ interface ChatComponentProps {
   selectedUser?: any;
   replyToMessage?: any;
   taggedProduct?: any;
+  isGroupChat?: boolean;
 }
 
 const ChatComponent: React.FC<ChatComponentProps> = ({
@@ -54,6 +55,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   selectedUser,
   replyToMessage,
   taggedProduct,
+  isGroupChat = false,
 }) => {
   // Attachment viewer state
   const [isAttachmentViewerOpen, setIsAttachmentViewerOpen] = useState(false);
@@ -85,6 +87,28 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
         messageElement.classList.remove('highlight-message');
       }, 2000);
     }
+  };
+
+  const getSenderDisplayName = (message: any) => {
+    if (!isGroupChat || message?.sender === 'seller') return null;
+    if (message?.senderName) return message.senderName;
+    if (message?.sender === 'buyer') return 'Buyer';
+    if (message?.sender === 'ppd') return 'PPD';
+    if (message?.sender === 'transx' || message?.sender === 'gox') return 'GoX';
+    return null;
+  };
+  const getSenderAvatar = (message: any) => {
+    if (!isGroupChat || message?.sender === 'seller') return null;
+    return message?.senderAvatar ?? null;
+  };
+  const getInitials = (name: string) => {
+    if (!name) return 'NA';
+    const words = name.trim().split(' ');
+    return words.length === 1 ? words[0].substring(0, 2).toUpperCase() : (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  };
+  const getAvatarColor = (name: string) => {
+    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#6C5CE7', '#A29BFE', '#FD79A8'];
+    return colors[name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % colors.length];
   };
 
   const getMessageClass = () => {
@@ -359,6 +383,40 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           )}
                         </p>
 
+                        {/* Sender name/avatar for group chats (messages not from seller) */}
+                        {isGroupChat && message?.sender !== 'seller' && (
+                          <div className="d-flex align-items-center mb-1" style={{ gap: '8px' }}>
+                            {getSenderAvatar(message) ? (
+                              <img
+                                src={getSenderAvatar(message)!}
+                                alt={getSenderDisplayName(message) || 'Sender'}
+                                style={{ width: '24px', height: '24px', borderRadius: '50%', objectFit: 'cover' }}
+                              />
+                            ) : (
+                              <div
+                                style={{
+                                  width: '24px',
+                                  height: '24px',
+                                  borderRadius: '50%',
+                                  backgroundColor: getAvatarColor(getSenderDisplayName(message) || ''),
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  color: 'white',
+                                  fontSize: '10px',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {getInitials(getSenderDisplayName(message) || '')}
+                              </div>
+                            )}
+                            {getSenderDisplayName(message) && (
+                              <span style={{ fontSize: '13px', fontWeight: 600, color: '#495057' }}>
+                                {getSenderDisplayName(message)}
+                              </span>
+                            )}
+                          </div>
+                        )}
                         {/* Regular message text (only if not a reply) */}
                         {!message?.replyMessage && message?.content?.text && (
                           <div className={`chat-bubble mb-2 position-relative ${message?.sender === 'seller' ? 'chat-bubble-sender' : 'chat-bubble-receiver'}`}>

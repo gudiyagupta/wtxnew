@@ -216,8 +216,18 @@ export default function RFQStatusTracker({
   const [disconnectOrderFromRFQ] = useMutation(DISCONNECT_ORDER_FROM_RFQ);
 
   // Get status and timeline from API or use prop
-  const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
-  const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
+  const statusPayload = orderStatusData?.getCurrentOrderStatus?.data;
+  const apiStatus = statusPayload?.orderStatus;
+  const timeline = {
+    ...statusPayload?.timeline,
+    TotalInboundUnits: statusPayload?.TotalInboundUnits,
+    InboundDelivered: statusPayload?.InboundDelivered,
+    InboundInTransit: statusPayload?.InboundInTransit,
+    TotalTransxUnits: statusPayload?.TotalTransxUnits,
+    TransxDelivered: statusPayload?.TransxDelivered,
+    TransxInTransit: statusPayload?.TransxInTransit,
+    TransxReadyForPickUp: statusPayload?.TransxReadyForPickUp,
+  };
   const statusToUse = apiStatus || currentStatus;
   
   // Determine if this is PPD RFQ - check both sourcing and poType
