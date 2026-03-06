@@ -156,6 +156,9 @@ export const clearGroupChat = async (groupChatId: string) => {
 
 /** Transform API group data for seller (unreadCount.seller) */
 export const transformGroupData = (apiGroup: any) => {
+  const isMuted = apiGroup.muted ?? apiGroup.mute ?? false;
+  const normalizedOnlineCount = Number(apiGroup.onlineCount ?? apiGroup.onlineParticipantCount ?? 0);
+
   return {
     id: apiGroup.groupChatId,
     groupChatId: apiGroup.groupChatId,
@@ -166,7 +169,7 @@ export const transformGroupData = (apiGroup: any) => {
     primaryCounterparty: apiGroup.primaryCounterparty,
     goxPartner: apiGroup.goxName,
     orderStatus: apiGroup.orderStatus,
-    onlineParticipantCount: apiGroup.onlineCount || 0,
+    onlineParticipantCount: Number.isFinite(normalizedOnlineCount) ? normalizedOnlineCount : 0,
     isGroupChat: true,
     unreadCount: {
       buyer: 0,
@@ -176,7 +179,7 @@ export const transformGroupData = (apiGroup: any) => {
     },
     muted: {
       buyer: false,
-      seller: apiGroup.muted || false,
+      seller: isMuted,
       ppd: false,
       transx: false,
     },

@@ -293,6 +293,9 @@ export const clearGroupChat = async (groupChatId: string) => {
  * Transform API group data to match frontend format
  */
 export const transformGroupData = (apiGroup: any) => {
+  const isMuted = apiGroup.muted ?? apiGroup.mute ?? false;
+  const normalizedOnlineCount = Number(apiGroup.onlineCount ?? apiGroup.onlineParticipantCount ?? 0);
+
   return {
     id: apiGroup.groupChatId,
     groupChatId: apiGroup.groupChatId,
@@ -303,7 +306,7 @@ export const transformGroupData = (apiGroup: any) => {
     primaryCounterparty: apiGroup.primaryCounterparty,
     goxPartner: apiGroup.goxName,
     orderStatus: apiGroup.orderStatus,
-    onlineParticipantCount: apiGroup.onlineCount || 0,
+    onlineParticipantCount: Number.isFinite(normalizedOnlineCount) ? normalizedOnlineCount : 0,
     isGroupChat: true,
     unreadCount: {
       buyer: apiGroup.unreadCount || 0,
@@ -312,7 +315,7 @@ export const transformGroupData = (apiGroup: any) => {
       transx: 0,
     },
     muted: {
-      buyer: apiGroup.muted || false,
+      buyer: isMuted,
       seller: false,
       ppd: false,
       transx: false,

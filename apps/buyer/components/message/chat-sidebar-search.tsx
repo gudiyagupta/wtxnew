@@ -14,6 +14,8 @@ interface ChatSearchProps {
   chatList: any[];
   setSearchChatList: (chats: any[]) => void;
   setSearchChat: (value: string) => void;
+  groupSearch?: string;
+  setGroupSearch?: (value: string) => void;
   onNewChat?: () => void;
   activeTab?: 'direct' | 'groups';
   onTabChange?: (tab: 'direct' | 'groups') => void;
@@ -23,6 +25,8 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
   chatList,
   setSearchChatList,
   setSearchChat,
+  groupSearch = '',
+  setGroupSearch,
   onNewChat,
   activeTab = 'direct',
   onTabChange,
@@ -44,6 +48,11 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
     setSearchChatLocal(query);
     setSearchChat(query);
     handleSearch(query);
+  };
+
+  const handleGroupSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const query = event.target.value;
+    setGroupSearch?.(query);
   };
 
   return (
@@ -125,6 +134,24 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
               New Chat
             </button>
           )}
+        </div>
+      )}
+
+      {activeTab === 'groups' && (
+        <div className="mb-3">
+          <div className="position-relative">
+            <i className="bi bi-search position-absolute" style={{ left: '20px', top: '50%', transform: 'translateY(-50%)', color: 'black', zIndex: 10 }}></i>
+            <input
+              className="form-control ps-5"
+              placeholder="Search messages..."
+              aria-label="Search group messages"
+              type="search"
+              value={groupSearch}
+              onChange={handleGroupSearchChange}
+              onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+              style={{ paddingLeft: '40px' }}
+            />
+          </div>
         </div>
       )}
     </div>

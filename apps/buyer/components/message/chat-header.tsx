@@ -21,6 +21,7 @@ type ChatHeaderProps = {
   setIsChatOpen: any;
   muteUnMuteChatHandler: (status: boolean) => void;
   onGroupDetailsOpen?: () => void;
+  groupChatOnlineCount?: number;
 };
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -37,6 +38,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   clearChatHandler,
   muteUnMuteChatHandler,
   onGroupDetailsOpen,
+  groupChatOnlineCount = 0,
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -173,14 +175,22 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
       setIsProfileOpen(true);
     }
   };
-  // Check if chat is muted
-  const isMuted = 
-    (selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
-    (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
-    (selectedUser?.transxId && selectedUser?.muted?.transx);
-
   // Check if this is a group chat (has GoX partner)
   const isGroupChat = !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
+  
+  // Check mute state
+  const groupMuted = !!(
+    selectedUser?.muted?.buyer ||
+    selectedUser?.muted?.seller ||
+    selectedUser?.muted?.ppd ||
+    selectedUser?.muted?.transx
+  );
+  const directMuted = !!(
+    (selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
+    (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
+    (selectedUser?.transxId && selectedUser?.muted?.transx)
+  );
+  const isMuted = isGroupChat ? groupMuted : directMuted;
   
   // Get group chat name format: <Execution direction> · <Primary counterparty> – <GoX partner>
   const getGroupChatName = () => {
@@ -202,12 +212,11 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           ? `Last seen ${formatLastSeen(selectedUser.receiverUser.lastSeen)}`
           : 'Offline';
     }
-    
-    const onlineCount = selectedUser?.onlineParticipantCount || 0;
-    if (onlineCount === 0) {
+    // Use the prop passed from parent
+    if (groupChatOnlineCount === 0) {
       return 'No one online';
     }
-    return `${onlineCount} online`;
+    return `${groupChatOnlineCount} ${groupChatOnlineCount === 1 ? 'person' : 'people'} online`;
   };
 
   return (
@@ -242,7 +251,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                     width: '8px', 
                     height: '8px', 
                     borderRadius: '50%', 
-                    backgroundColor: selectedUser?.onlineParticipantCount > 0 ? '#28a745' : '#6c757d',
+                    backgroundColor: groupChatOnlineCount > 0 ? '#28a745' : '#6c757d',
                     display: 'inline-block'
                   }}></span>
                   {getOnlineStatus()}
@@ -345,7 +354,9 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                       className="dropdown-item"
                       onClick={() =>
                         muteUnMuteChatHandler(
-                          selectedUser?.ppdId
+                          isGroupChat
+                            ? !groupMuted
+                            : selectedUser?.ppdId
                             ? !selectedUser?.muted?.ppd
                             : selectedUser?.sellerId
                             ? !selectedUser?.muted?.seller

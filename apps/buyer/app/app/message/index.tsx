@@ -32,7 +32,6 @@ import {
   getGroupsTab,
   getGroupDetails,
   getOrderStatus,
-  getOnlinePresence,
   getGroupMessages,
   sendGroupMessage,
   setMuteStatus,
@@ -54,6 +53,7 @@ const Message = () => {
   const [searchMessage, setSearchMessage] = useState<any>('');
   const [searchChatList, setSearchChatList] = useState<any>([]);
   const [searchChat, setSearchChat] = useState('');
+  const [groupSearch, setGroupSearch] = useState('');
   const [searchMessageList, setSearchMessageList] = useState<any>([]);
   const [hoveredUser, setHoveredUser] = useState<any>(null);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
@@ -61,9 +61,9 @@ const Message = () => {
   const [isGroupDetailsOpen, setIsGroupDetailsOpen] = useState(false);
   const [groupsTabData, setGroupsTabData] = useState<any[]>([]);
   const [groupOrderStatus, setGroupOrderStatus] = useState<any>(null);
-  const [groupOnlineCount, setGroupOnlineCount] = useState<number>(0);
   const [groupDetails, setGroupDetails] = useState<any>(null);
   const [loadingGroups, setLoadingGroups] = useState<boolean>(false);
+  const [groupChatOnlineCount, setGroupChatOnlineCount] = useState<number>(0);
   
   // Dummy group chat data for UI demonstration (fallback only)
   const dummyGroupChats = [
@@ -240,6 +240,33 @@ const Message = () => {
   };
   
   const groupsByPO = organizeGroupsByPO(groupChats);
+  const filteredGroupsByPO = useMemo(() => {
+    const query = groupSearch.trim().toLowerCase();
+    if (!query) return groupsByPO;
+
+    return groupsByPO
+      .map((po: any) => {
+        const filteredGroups = (po.groups || []).filter((group: any) => {
+          const groupName = (group.groupName || '').toLowerCase();
+          const lastMessageText = (group.lastMessage?.content?.text || '').toLowerCase();
+          const poId = (po.poId || '').toLowerCase();
+          const projectTitle = (po.projectTitle || '').toLowerCase();
+
+          return (
+            groupName.includes(query) ||
+            lastMessageText.includes(query) ||
+            poId.includes(query) ||
+            projectTitle.includes(query)
+          );
+        });
+
+        return {
+          ...po,
+          groups: filteredGroups,
+        };
+      })
+      .filter((po: any) => po.groups?.length > 0);
+  }, [groupSearch, groupsByPO]);
   
   // Check if selected chat is a group chat
   const isGroupChat = selectedUser && (
@@ -468,7 +495,7 @@ const Message = () => {
     }
   }, [activeTab]);
 
-  // Fetch group details, order status, and online presence when group chat is selected
+  // Fetch group details and order status when group chat is selected
   useEffect(() => {
     if (isGroupChat && selectedUser?.groupChatId) {
       const groupChatId = selectedUser.groupChatId || selectedUser.id;
@@ -478,10 +505,19 @@ const Message = () => {
         .then((details) => {
           if (details) {
             setGroupDetails(details);
+            const {
+              id: _detailId,
+              groupChatId: _detailGroupChatId,
+              onlineParticipantCount: _onlineParticipantCount,
+              onlineCount: _onlineCount,
+              ...safeDetails
+            } = details;
             // Update selectedUser with details
             setSelectedUser((prev: any) => ({
               ...prev,
-              ...details,
+              ...safeDetails,
+              id: prev?.id || groupChatId,
+              groupChatId: prev?.groupChatId || groupChatId,
               participants: details.participants || prev.participants,
             }));
           }
@@ -506,39 +542,35 @@ const Message = () => {
           console.error('Failed to fetch order status:', error);
         });
 
-      // Fetch online presence
-      getOnlinePresence(groupChatId)
-        .then((count) => {
-          setGroupOnlineCount(count);
-          setSelectedUser((prev: any) => ({
-            ...prev,
-            onlineParticipantCount: count,
-          }));
-        })
-        .catch((error) => {
-          console.error('Failed to fetch online presence:', error);
-        });
-
-      // Poll online presence every 30 seconds
-      const presenceInterval = setInterval(() => {
-        getOnlinePresence(groupChatId)
-          .then((count) => {
-            setGroupOnlineCount(count);
-            setSelectedUser((prev: any) => ({
-              ...prev,
-              onlineParticipantCount: count,
-            }));
-          })
-          .catch(() => {
-            // Silently fail for polling
-          });
-      }, 30000);
-
-      return () => {
-        clearInterval(presenceInterval);
-      };
     }
   }, [isGroupChat, selectedUser?.groupChatId, selectedUser?.id]);
+
+  // Listen for group presence updates from socket
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    const handleGroupPresence = (incoming: any) => {
+      const payload = Array.isArray(incoming) ? (incoming[1] ?? incoming[0]) : incoming;
+      const data = payload?.data ?? payload;
+      const onlineCount = Number(data?.onlineCount ?? data?.count ?? 0);
+
+      console.log('[Socket] groupChat:presenceData received - online count:', onlineCount);
+
+      if (!Number.isFinite(onlineCount)) return;
+      
+      // Update dedicated online count state
+      setGroupChatOnlineCount(onlineCount);
+      console.log('[Socket] ✅ Updated groupChatOnlineCount to:', onlineCount);
+    };
+
+    Messagesocket.on('groupChat:presenceData', handleGroupPresence);
+
+    return () => {
+      try {
+        Messagesocket.off('groupChat:presenceData', handleGroupPresence);
+      } catch {}
+    };
+  }, [Messagesocket]);
 
   // Listen for group messages via WebSocket
   useEffect(() => {
@@ -903,6 +935,13 @@ const Message = () => {
   }, [selectedUser, activeChatIndex]);
 
   const selectChat = async (user: any, index: number) => {
+    console.log('[selectChat] Switching to user:', {
+      id: user?.id,
+      name: user?.receiverUser?.fullName || user?.goxPartner,
+      isGroup: user?.groupChatId || (user?.transxId && (user?.sellerId || user?.ppdId))
+    });
+    // Reset online count when switching chats
+    setGroupChatOnlineCount(0);
     setSelectedUser(user);
     setActiveChatIndex(index);
     setIsChatOpen(true);
@@ -1256,6 +1295,15 @@ const Message = () => {
   // Update selectedUser when chatList changes and we have a matching chat
   useEffect(() => {
     if (selectedUser && chatList.length > 0) {
+      // Do not overwrite selected group chat from direct chat list sync.
+      const selectedIsGroup =
+        !!selectedUser.groupChatId ||
+        !!selectedUser.isGroupChat ||
+        (!!selectedUser.transxId && (!!selectedUser.sellerId || !!selectedUser.ppdId));
+      if (selectedIsGroup) {
+        return;
+      }
+
       // If it's a new chat with no id, ensure loader is not shown indefinitely
       if (selectedUser.id === '') {
         setmesssageLoading(false);
@@ -1300,6 +1348,10 @@ const Message = () => {
     if (isGroup) {
       leaveGroupRoomRef.current = groupId;
       Messagesocket.emit('groupChat:join', { groupId });
+      // Ask server to send current presence for this group
+      try {
+        Messagesocket.emit('groupChat:presence', { groupId });
+      } catch {}
       joinTimeoutRef.current = setTimeout(() => {
         setmesssageLoading(false);
         joinTimeoutRef.current = null;
@@ -1308,7 +1360,7 @@ const Message = () => {
       leaveGroupRoomRef.current = null;
       joinGroupHandler(selectedUser.id);
     }
-  }, [selectedUser?.id]);
+  }, [selectedUser?.id, Messagesocket]);
 
   useEffect(() => {
     return () => {
@@ -1321,6 +1373,10 @@ const Message = () => {
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
+    // Reset for next group chat
+    if (selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat)) {
+      selectedUserIdRef.current = null;
+    }
     setmesssageLoading(true);
     setUserName({ name: user?.receiverUser?.fullName, index });
     selectChat(user, index);
@@ -1337,6 +1393,8 @@ const Message = () => {
       Messagesocket.emit('groupChat:leave', { groupId });
       leaveGroupRoomRef.current = null;
     }
+    // Reset selectedUserIdRef to allow fresh join when selecting new group
+    selectedUserIdRef.current = null;
     setSelectedUser(null);
     setIsChatOpen(false);
     setActiveChatIndex(0);
@@ -1993,6 +2051,8 @@ const Message = () => {
     } catch {}
   };
 
+  const selectedUserForHeader = selectedUser;
+
   return (
     <Spinner show={loading}>
       {!loading && chatList?.length > 0 ? (
@@ -2011,6 +2071,8 @@ const Message = () => {
                             chatList={chatList}
                             setSearchChatList={setSearchChatList}
                             setSearchChat={setSearchChat}
+                            groupSearch={groupSearch}
+                            setGroupSearch={setGroupSearch}
                             onNewChat={handleNewChat}
                             activeTab={activeTab}
                             onTabChange={setActiveTab}
@@ -2027,7 +2089,7 @@ const Message = () => {
                             />
                           ) : (
                             <GroupsSidebar
-                              groupsByPO={groupsByPO}
+                              groupsByPO={filteredGroupsByPO}
                               selectedUser={selectedUser}
                               hoveredUser={hoveredUser}
                               setHoveredUser={setHoveredUser}
@@ -2044,7 +2106,7 @@ const Message = () => {
                         <div className="col-12 chat chat-fixed-height">
                           {/* Main Chat Header*/}
                           <ChatHeader
-                            selectedUser={selectedUser}
+                            selectedUser={selectedUserForHeader}
                             userName={userName}
                             searchMessage={searchMessage}
                             setSearchMessage={setSearchMessage}
@@ -2057,6 +2119,7 @@ const Message = () => {
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
                             setIsChatOpen={handleBackToList}
                             onGroupDetailsOpen={() => setIsGroupDetailsOpen(true)}
+                            groupChatOnlineCount={groupChatOnlineCount}
                           />
                           {/* Sticky Order Status Banner for Group Chats */}
                           {isGroupChat && (

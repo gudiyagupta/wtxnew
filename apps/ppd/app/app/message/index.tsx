@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
@@ -20,7 +20,6 @@ import {
   getGroupsTab,
   getGroupDetails,
   getOrderStatus,
-  getOnlinePresence,
   getGroupMessages,
   sendGroupMessage,
   setMuteStatus,
@@ -55,13 +54,13 @@ const Message = () => {
   const [searchChatList, setSearchChatList] = useState<any>([]);
   const [searchMessageList, setSearchMessageList] = useState<any>([]);
   const [searchChat, setSearchChat] = useState('');
+  const [groupSearch, setGroupSearch] = useState('');
   const [hoveredUser, setHoveredUser] = useState<any>(null);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'direct' | 'groups'>('direct');
   const [isGroupDetailsOpen, setIsGroupDetailsOpen] = useState(false);
   const [groupsTabData, setGroupsTabData] = useState<any[]>([]);
   const [groupOrderStatus, setGroupOrderStatus] = useState<any>(null);
-  const [groupOnlineCount, setGroupOnlineCount] = useState<number>(0);
   const [groupDetails, setGroupDetails] = useState<any>(null);
   const [loadingGroups, setLoadingGroups] = useState<boolean>(false);
   const leaveGroupRoomRef = useRef<string | null>(null);
@@ -99,6 +98,33 @@ const Message = () => {
     return Array.from(poMap.values());
   };
   const groupsByPO = organizeGroupsByPO(groupChats);
+  const filteredGroupsByPO = useMemo(() => {
+    const query = groupSearch.trim().toLowerCase();
+    if (!query) return groupsByPO;
+
+    return groupsByPO
+      .map((po: any) => {
+        const filteredGroups = (po.groups || []).filter((group: any) => {
+          const groupName = (group.groupName || '').toLowerCase();
+          const lastMessageText = (group.lastMessage?.content?.text || '').toLowerCase();
+          const poId = (po.poId || '').toLowerCase();
+          const projectTitle = (po.projectTitle || '').toLowerCase();
+
+          return (
+            groupName.includes(query) ||
+            lastMessageText.includes(query) ||
+            poId.includes(query) ||
+            projectTitle.includes(query)
+          );
+        });
+
+        return {
+          ...po,
+          groups: filteredGroups,
+        };
+      })
+      .filter((po: any) => po.groups?.length > 0);
+  }, [groupSearch, groupsByPO]);
 
   const isGroupChat = selectedUser && ((selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId)) || selectedUser.groupChatId || selectedUser.isGroupChat);
 
@@ -166,10 +192,6 @@ const Message = () => {
   });
 
   useEffect(() => {
-    selectedUserIdRef.current = selectedUser?.id || null;
-  }, [selectedUser]);
-
-  useEffect(() => {
     if (activeTab === 'groups' && !loadingGroups) {
       setLoadingGroups(true);
       getGroupsTab().then((data) => setGroupsTabData(data || [])).catch(() => setGroupsTabData([])).finally(() => setLoadingGroups(false));
@@ -179,13 +201,58 @@ const Message = () => {
   useEffect(() => {
     if (isGroupChat && (selectedUser?.groupChatId || selectedUser?.id)) {
       const groupChatId = selectedUser.groupChatId || selectedUser.id;
-      getGroupDetails(groupChatId).then((details) => { if (details) { setGroupDetails(details); setSelectedUser((prev: any) => ({ ...prev, ...details, participants: details.participants || prev?.participants })); } }).catch(() => {});
+      getGroupDetails(groupChatId).then((details) => {
+        if (details) {
+          setGroupDetails(details);
+          const {
+            id: _detailId,
+            groupChatId: _detailGroupChatId,
+            onlineParticipantCount: _onlineParticipantCount,
+            onlineCount: _onlineCount,
+            ...safeDetails
+          } = details;
+          setSelectedUser((prev: any) => ({
+            ...prev,
+            ...safeDetails,
+            id: prev?.id || groupChatId,
+            groupChatId: prev?.groupChatId || groupChatId,
+            participants: details.participants || prev?.participants,
+            onlineParticipantCount: prev?.onlineParticipantCount,
+          }));
+        }
+      }).catch(() => {});
       getOrderStatus(groupChatId).then((status) => { if (status) { setGroupOrderStatus(status); setSelectedUser((prev: any) => ({ ...prev, orderStatus: status.orderStatus, inputDisabled: status.inputDisabled })); } }).catch(() => {});
-      getOnlinePresence(groupChatId).then((count) => { setGroupOnlineCount(count); setSelectedUser((prev: any) => (prev ? { ...prev, onlineParticipantCount: count } : prev)); }).catch(() => {});
-      const presenceInterval = setInterval(() => { getOnlinePresence(groupChatId).then((count) => { setGroupOnlineCount(count); setSelectedUser((prev: any) => (prev ? { ...prev, onlineParticipantCount: count } : prev)); }).catch(() => {}); }, 30000);
-      return () => clearInterval(presenceInterval);
     }
   }, [isGroupChat, selectedUser?.groupChatId, selectedUser?.id]);
+
+  // Listen for group presence updates from socket
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    const handleGroupPresence = (incoming: any) => {
+      const payload = Array.isArray(incoming) ? (incoming[1] ?? incoming[0]) : incoming;
+      const data = payload?.data ?? payload;
+      const onlineCount = Number(data?.onlineCount ?? data?.count ?? 0);
+
+      if (!Number.isFinite(onlineCount)) return;
+
+      setSelectedUser((prev: any) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          onlineParticipantCount: onlineCount,
+        };
+      });
+    };
+
+    Messagesocket.on('groupChat:presenceData', handleGroupPresence);
+
+    return () => {
+      try {
+        Messagesocket.off('groupChat:presenceData', handleGroupPresence);
+      } catch {}
+    };
+  }, [Messagesocket]);
 
   // Message Socket Initilization
   useMessageSocketHook();
@@ -450,12 +517,15 @@ const Message = () => {
     if (isGroup) {
       leaveGroupRoomRef.current = groupId;
       Messagesocket.emit('groupChat:join', { groupId });
+      try {
+        Messagesocket.emit('groupChat:presence', { groupId });
+      } catch {}
       joinTimeoutRef.current = setTimeout(() => { setmesssageLoading(false); joinTimeoutRef.current = null; }, 2000);
     } else {
       leaveGroupRoomRef.current = null;
       joinGroupHandler(selectedUser.id);
     }
-  }, [selectedUser?.id]);
+  }, [selectedUser?.id, Messagesocket]);
 
   useEffect(() => {
     return () => {
@@ -538,6 +608,9 @@ const Message = () => {
   }, [chatList]);
 
   const handleUserClick = (user: any, index: number) => {
+    if (selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat)) {
+      selectedUserIdRef.current = null;
+    }
     setmesssageLoading(true);
     setUserName({ name: user.groupName || user?.receiverUser?.fullName || 'Group', index });
     selectChat(user, index);
@@ -551,6 +624,7 @@ const Message = () => {
       Messagesocket.emit('groupChat:leave', { groupId: selectedUser.groupChatId || selectedUser.id });
       leaveGroupRoomRef.current = null;
     }
+    selectedUserIdRef.current = null;
     setSelectedUser(null);
     setIsChatOpen(false);
     setActiveChatIndex(0);
@@ -1018,6 +1092,8 @@ const Message = () => {
                             chatList={chatList}
                             setSearchChatList={setSearchChatList}
                             setSearchChat={setSearchChat}
+                            groupSearch={groupSearch}
+                            setGroupSearch={setGroupSearch}
                             onNewChat={handleNewChat}
                             activeTab={activeTab}
                             onTabChange={setActiveTab}
@@ -1033,7 +1109,7 @@ const Message = () => {
                             />
                           ) : (
                             <GroupsSidebar
-                              groupsByPO={groupsByPO}
+                              groupsByPO={filteredGroupsByPO}
                               selectedUser={selectedUser}
                               hoveredUser={hoveredUser}
                               setHoveredUser={setHoveredUser}
@@ -1061,7 +1137,7 @@ const Message = () => {
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
                             setIsChatOpen={handleBackToList}
                             onGroupDetailsOpen={isGroupChat ? () => setIsGroupDetailsOpen(true) : undefined}
-                            onlineParticipantCount={isGroupChat ? (groupOnlineCount ?? selectedUser?.onlineParticipantCount) : undefined}
+                            onlineParticipantCount={isGroupChat ? selectedUser?.onlineParticipantCount : undefined}
                           />
                           {isGroupChat && (
                             <OrderStatusBanner

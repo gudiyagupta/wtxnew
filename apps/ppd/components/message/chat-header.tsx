@@ -183,9 +183,20 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const isGroupChat = !!selectedUser?.groupChatId || !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
   const groupTitle = isGroupChat ? (selectedUser?.groupName || userName?.name || selectedUser?.receiverUser?.fullName || 'Group') : (userName?.name || selectedUser?.receiverUser?.fullName);
   const onlineCount = onlineParticipantCount ?? selectedUser?.onlineParticipantCount ?? 0;
-  const groupSubtitle = isGroupChat ? (onlineCount === 0 ? 'No one online' : `${onlineCount} online`) : null;
+  const groupSubtitle = isGroupChat ? (onlineCount === 0 ? 'No one Online' : `${onlineCount} online`) : null;
 
-  const isMuted = isGroupChat ? selectedUser?.muted?.ppd : ((selectedUser?.buyerId && selectedUser?.muted?.buyer) || (selectedUser?.sellerId && selectedUser?.muted?.seller) || (selectedUser?.transxId && selectedUser?.muted?.transx));
+  const groupMuted = !!(
+    selectedUser?.muted?.buyer ||
+    selectedUser?.muted?.seller ||
+    selectedUser?.muted?.ppd ||
+    selectedUser?.muted?.transx
+  );
+  const directMuted = !!(
+    (selectedUser?.buyerId && selectedUser?.muted?.buyer) ||
+    (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
+    (selectedUser?.transxId && selectedUser?.muted?.transx)
+  );
+  const isMuted = isGroupChat ? groupMuted : directMuted;
 
   return (
     <>
@@ -296,7 +307,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                   className="dropdown-item"
                   onClick={() =>
                     muteUnMuteChatHandler(
-                      isGroupChat ? !selectedUser?.muted?.ppd : (selectedUser?.buyerId ? !selectedUser?.muted?.buyer : selectedUser?.sellerId ? !selectedUser?.muted?.seller : !selectedUser?.muted?.transx)
+                      isGroupChat ? !groupMuted : (selectedUser?.buyerId ? !selectedUser?.muted?.buyer : selectedUser?.sellerId ? !selectedUser?.muted?.seller : !selectedUser?.muted?.transx)
                     )
                   }
                 >

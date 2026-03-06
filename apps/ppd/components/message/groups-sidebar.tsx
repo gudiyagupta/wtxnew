@@ -136,7 +136,7 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                   const isHovered = id === hoveredUser?.id;
                   const isMuted = muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
                   const unreadMessages = isMuted ? 0 : groupUnreadCount?.ppd || 0;
-                  const participantAvatars = participants?.slice(0, 2) || [];
+                    const participantAvatars = participants&& participants.length>0 && participants?.slice(0, 2) || [];
 
                   return (
                     <div

@@ -178,7 +178,7 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                   const unreadMessages = isMuted ? 0 : groupUnreadCount?.buyer || 0;
 
                   // Get participant avatars (up to 2)
-                  const participantAvatars = participants?.slice(0, 2) || [];
+                  const participantAvatars = participants&& participants.length>0 && participants?.slice(0, 2) || [];
 
                   return (
                     <div

@@ -169,14 +169,21 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const isGroupChat = !!selectedUser?.groupChatId || !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
   const groupTitle = isGroupChat ? (selectedUser?.groupName || userName?.name || selectedUser?.receiverUser?.fullName || 'Group') : (userName?.name || selectedUser?.receiverUser?.fullName);
   const onlineCount = onlineParticipantCount ?? selectedUser?.onlineParticipantCount ?? 0;
-  const groupSubtitle = isGroupChat ? (onlineCount === 0 ? 'No one online' : `${onlineCount} online`) : null;
+  const groupSubtitle = isGroupChat ? (onlineCount === 0 ? 'No one Online' : `${onlineCount} online`) : null;
 
-  // Check if chat is muted (seller panel: seller can mute so we check muted.seller for group, and buyer/ppd/transx for direct)
-  const isMuted = isGroupChat
-    ? selectedUser?.muted?.seller
-    : ((selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
-       (selectedUser?.buyerId && selectedUser?.muted?.buyer) ||
-       (selectedUser?.transxId && selectedUser?.muted?.transx));
+  // Check mute state
+  const groupMuted = !!(
+    selectedUser?.muted?.buyer ||
+    selectedUser?.muted?.seller ||
+    selectedUser?.muted?.ppd ||
+    selectedUser?.muted?.transx
+  );
+  const directMuted = !!(
+    (selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
+    (selectedUser?.buyerId && selectedUser?.muted?.buyer) ||
+    (selectedUser?.transxId && selectedUser?.muted?.transx)
+  );
+  const isMuted = isGroupChat ? groupMuted : directMuted;
 
   return (
     <>
@@ -303,7 +310,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                   onClick={() =>
                     muteUnMuteChatHandler(
                       isGroupChat
-                        ? !selectedUser?.muted?.seller
+                        ? !groupMuted
                         : selectedUser?.ppdId
                         ? !selectedUser?.muted?.ppd
                         : selectedUser?.buyerId
