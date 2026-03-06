@@ -13,7 +13,7 @@ import {
 } from 'apps/seller/graphql/queries/order';
 import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
-import { OrderOverview } from '@wtx/shared/ui';
+import { OrderOverview, DownloadDocumentsPopover } from '@wtx/shared/ui';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
 import RFQStatusTracker from 'apps/seller/components/rfq-components/rfq-status-tracker';
 import TrackerInformation from 'apps/seller/components/active-order/tracker-information';
@@ -36,10 +36,11 @@ import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../order/OrderDetailModal';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import MessageDropdown from '../../../../components/message/message-dropdown';
-import { Download, MoreVertical } from 'lucide-react';
+import { ChevronDown, MoreVertical } from 'lucide-react';
 import Image from 'next/image';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.png';
+import { useOrderDocumentsSections } from 'apps/seller/components/order-documents/useOrderDocumentsSections';
 
 interface OrderDetailsPageProps {
   params: { id: string };
@@ -76,6 +77,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [isMessageDropdownOpen, setIsMessageDropdownOpen] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const orderId = params.id;
 
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
@@ -98,6 +100,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const platformFeeItem = feedetail?.find(
     (fee: any) => fee.feeType === 'Platform Fee'
   );
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   useEffect(() => {
     if (data?.getOrderDetailsById?.data) {
@@ -252,6 +255,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       : undefined,
     trackerData: orderData.trackerData,
   };
+
   // Handler for Generate QR button
   const handleGenerateQR = async (transxOrderDetail: any) => {
     setQrLoading(true);
@@ -592,22 +596,28 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   <Image src={printIcon} alt="Print" width={18} height={18} />
                 </Badge>
               </button>
-              <button
-                onClick={() => console.log('Download clicked')}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  cursor: 'pointer',
-                  padding: 0,
-                }}
-              >
-                {/* <Badge>
-                  Download
-                  <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginLeft: '6px' }}>
-                    <path d="M1 1L4 4L7 1" stroke="#666666" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </Badge> */}
-              </button>
+              <DownloadDocumentsPopover
+                open={showDownloadModal}
+                setIsOpen={setShowDownloadModal}
+                sections={downloadSections}
+                searchPlaceholder="Search by name or ID Number"
+                trigger={
+                  <button
+                    style={{
+                      border: 'none',
+                      background: 'transparent',
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                    aria-label="Download"
+                  >
+                    <Badge>
+                      Download
+                      <ChevronDown size={14} style={{ marginLeft: '6px' }} />
+                    </Badge>
+                  </button>
+                }
+              />
               <button
                 onClick={handleViewCardClick}
                 style={{
