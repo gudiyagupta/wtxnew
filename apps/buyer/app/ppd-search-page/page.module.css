@@ -129,6 +129,42 @@
   margin: 0;
 }
 
+.resultsMessage {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.resultsMessageDefault {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.resultsMessageWarning {
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+}
+
+.resultsMessageIcon {
+  color: #f04438;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.resultsMessageText {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #344054;
+}
+
+.resultsMessageWarning .resultsMessageText {
+  color: #9f2c00;
+}
+
 .ppdListContainer {
   padding: 20px;
   background: #ffffff;
@@ -310,6 +346,29 @@
   gap: 6px;
   margin-top: auto;
   padding-top: 8px;
+}
+
+.loadingState {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 56px;
+  gap: 12px;
+}
+
+.loadingSpinner {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-width: 0.28em;
+}
+
+.loadingText {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #475467;
+  font-weight: 500;
 }
 
 .noResults {

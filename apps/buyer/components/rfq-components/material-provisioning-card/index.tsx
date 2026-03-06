@@ -71,17 +71,17 @@ export default function MaterialProvisioningCard({
         }
       }
 
-      // Fall back to sellerPoId if rfqId is still not found
-      const rfqOrPoId = rfqId || item.sellerPoId;
-
       try {
-        // If connectedOrder is null for this additionalRequiredProduct,
-        // use the DisconnectRFQFromPPDOrder API; otherwise use the existing one.
-        if (!item.connectedOrder) {
+        // Use strict null/undefined check for connectedOrder.
+        if (item.connectedOrder == null) {
+          if (!rfqId) {
+            toast.error('RFQ ID is missing');
+            return;
+          }
           const { data } = await disconnectRFQFromPPDOrder({
             variables: {
               input: {
-                rfqId: rfqOrPoId ?? null,
+                rfqId,
               },
             },
           });
@@ -102,8 +102,8 @@ export default function MaterialProvisioningCard({
             toast.error('PPD PO ID is missing');
             return;
           }
-          if (!rfqOrPoId) {
-            toast.error('RFQ ID or Seller PO ID is missing');
+          if (!rfqId) {
+            toast.error('RFQ ID is missing');
             return;
           }
           const { data } = await disconnectFromPPDOrder({
@@ -111,7 +111,7 @@ export default function MaterialProvisioningCard({
               input: {
                 ppdPoId: ppdPoId,
                 productIdIndex: productIndex.toString(),
-                rfqId: rfqOrPoId,
+                rfqId,
               },
             },
           });
