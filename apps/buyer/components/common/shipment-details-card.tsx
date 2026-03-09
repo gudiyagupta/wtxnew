@@ -218,7 +218,7 @@ export default function ShipmentDetailsCard({
             </span>
           </div>
           <div className={styles.detailRow}>
-            <span className={styles.detailLabel}>Assigned Drive:</span>
+            <span className={styles.detailLabel}>Assigned Driver:</span>
             <span className={styles.detailValue}>
               {assignedDriver !== 'N/A' ? (
                 <a

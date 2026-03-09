@@ -154,7 +154,7 @@ const QRCodeModal = (props) => {
                   <div className={styles.detailsSection}>
                     <div className={styles.detailRow}>
                       <span className={styles.detailLabel}>
-                        Assigned Drive:
+                        Assigned Driver:
                       </span>
                       <span className={styles.detailValue}>
                         {displaydata?.assignedDriverName || 'N/A'}

@@ -70,7 +70,10 @@ export default function ShipmentTrackingCard({
   const currency = orderData?.currency || '$';
 
   // Extract driver and vehicle info
-  const assignedDriverName = pickupAddress?.assignedDriverName;
+  const assignedDriverName =
+    pickupAddress?.assignedDriverName ||
+    orderData?.assignedDriverName ||
+    orderData?.driverData?.driverName;
   const assignedVehicleNumber = pickupAddress?.assignedVehicleNumber;
   const assignedVehicleType =
     pickupAddress?.assignedVehicleType ||
@@ -311,7 +314,7 @@ export default function ShipmentTrackingCard({
           </div>
 
           <div className={styles.detailRow}>
-            <span className={styles.detailLabel}>Assigned Drive</span>
+            <span className={styles.detailLabel}>Assigned Driver</span>
             <span className={styles.detailValueLink}>{formatDriverName()}</span>
           </div>
 
