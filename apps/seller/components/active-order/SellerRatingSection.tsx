@@ -47,6 +47,9 @@ interface ReviewQuestionRating {
 }
 
 interface ReviewData {
+  id?: string;
+  target?: string | null;
+  revieweeId?: string | null;
   comment?: string | null;
   media?: Array<{
     id?: string;
@@ -202,6 +205,7 @@ export default function SellerRatingSection({
   );
   const legacyTargetByRoleRef = useRef<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const hasFetchedSubmittedReviewsRef = useRef(false);
 
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
@@ -418,6 +422,52 @@ export default function SellerRatingSection({
     }));
   };
 
+  const fetchAndHydrateOrderReviews = async () => {
+    if (!resolvedOrderId) return;
+    try {
+      const { data } = await getReviewById({
+        variables: {
+          input: {
+            orderId: resolvedOrderId,
+          },
+        },
+        fetchPolicy: 'network-only',
+      });
+
+      if (!data?.getReview?.success) return;
+
+      const rawReviews = data?.getReview?.data;
+      const reviews: ReviewData[] = Array.isArray(rawReviews)
+        ? rawReviews
+        : rawReviews
+        ? [rawReviews]
+        : [];
+
+      const normalize = (value?: string | null) => String(value || '').toLowerCase();
+      const usedIndexes = new Set<number>();
+
+      steps.forEach((step) => {
+        const expectedTarget = normalize(getStepTarget(step));
+        const expectedRevieweeId = String(getRevieweeId(step) || '');
+        const reviewIndex = reviews.findIndex((review, index) => {
+          if (usedIndexes.has(index)) return false;
+          const sameTarget = normalize(review?.target) === expectedTarget;
+          if (!sameTarget) return false;
+          if (!expectedRevieweeId) return true;
+          return String(review?.revieweeId || '') === expectedRevieweeId;
+        });
+
+        if (reviewIndex < 0) return;
+        usedIndexes.add(reviewIndex);
+        hydrateStepFromReviewData(step, reviews[reviewIndex]);
+      });
+    } catch (error: any) {
+      if (isSchemaMismatchError(error)) {
+        setIsNewReviewApiSupported(false);
+      }
+    }
+  };
+
   useEffect(() => {
     const fromStorage =
       typeof window !== 'undefined' &&
@@ -450,6 +500,12 @@ export default function SellerRatingSection({
       // Ignore invalid cached state.
     }
   }, [isReviewSubmitted, reviewStateStorageKey]);
+
+  useEffect(() => {
+    if (!isReviewSubmitted || !resolvedOrderId || hasFetchedSubmittedReviewsRef.current) return;
+    hasFetchedSubmittedReviewsRef.current = true;
+    fetchAndHydrateOrderReviews();
+  }, [isReviewSubmitted, resolvedOrderId]);
 
   useEffect(() => {
     if (isReviewSubmitted) return;
@@ -606,14 +662,11 @@ export default function SellerRatingSection({
 
         let success = false;
         let message = '';
-        let reviewId: string | null = null;
-
         if (isNewReviewApiSupported) {
           try {
             const { data } = await addReview({ variables: { input } });
             success = !!data?.addReview?.success;
             message = data?.addReview?.message || '';
-            reviewId = data?.addReview?.reviewId || null;
           } catch (error: any) {
             if (!isSchemaMismatchError(error)) {
               throw error;
@@ -622,23 +675,11 @@ export default function SellerRatingSection({
             const { data } = await addOrderReview({ variables: { input: legacyInput } });
             success = !!data?.addOrderReview?.success;
             message = data?.addOrderReview?.message || '';
-            reviewId =
-              data?.addOrderReview?.reviewId ||
-              data?.addOrderReview?.data?.id ||
-              (typeof data?.addOrderReview?.data === 'string'
-                ? data?.addOrderReview?.data
-                : null);
           }
         } else {
           const { data } = await addOrderReview({ variables: { input: legacyInput } });
           success = !!data?.addOrderReview?.success;
           message = data?.addOrderReview?.message || '';
-          reviewId =
-            data?.addOrderReview?.reviewId ||
-            data?.addOrderReview?.data?.id ||
-            (typeof data?.addOrderReview?.data === 'string'
-              ? data?.addOrderReview?.data
-              : null);
         }
 
         if (!success && isAlreadyReviewedError(message)) {
@@ -650,21 +691,9 @@ export default function SellerRatingSection({
           return;
         }
 
-        if (reviewId) {
-          try {
-            const { data } = await getReviewById({
-              variables: { input: { reviewId } },
-              fetchPolicy: 'network-only',
-            });
-            if (data?.getReview?.success && data?.getReview?.data) {
-              hydrateStepFromReviewData(step, data.getReview.data as ReviewData);
-            }
-          } catch {
-            // Do not break UI on detail fetch failure.
-          }
-        }
       }
 
+      await fetchAndHydrateOrderReviews();
       setIsReviewSubmitted(true);
       toast.success('Review submitted successfully!');
       if (reviewStateStorageKey && typeof window !== 'undefined') {

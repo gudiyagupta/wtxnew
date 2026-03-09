@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import moment from 'moment';
+import { useLazyQuery } from '@apollo/client';
 import { Star } from 'apps/buyer/components/star/star';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
 import styles from './seller-order-summary.module.css';
@@ -13,6 +14,7 @@ import SellerRatingSection, {
 import { MoreVertical } from 'lucide-react';
 import { ThirdPartySection } from './third-party-section';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
+import { GET_REVIEW } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 
 interface SellerOrderSummaryProps {
   orderData: any;
@@ -105,6 +107,8 @@ export default function SellerOrderSummary({
     seller: false,
   });
   const [sellerReviewSubmitted, setSellerReviewSubmitted] = useState(false);
+  const [getReviewByOrder] = useLazyQuery(GET_REVIEW);
+  const hasFetchedSubmittedReviewsRef = useRef(false);
   console.log(orderData);
 
   // Determine order status for button logic
@@ -187,6 +191,49 @@ export default function SellerOrderSummary({
       // No-op: storage access can fail in restricted environments.
     }
   }, [isDelivered, reviewProgressStorageKey, isBspgFlow]);
+
+  useEffect(() => {
+    const loadSubmittedReviews = async () => {
+      const isSubmittedReviewView =
+        isDelivered &&
+        hasExistingReview &&
+        !sellerReviewSubmitted &&
+        !hasPendingFollowupReview;
+      if (
+        !isSubmittedReviewView ||
+        !orderData?.id ||
+        hasFetchedSubmittedReviewsRef.current
+      ) {
+        return;
+      }
+      hasFetchedSubmittedReviewsRef.current = true;
+      try {
+        await getReviewByOrder({
+          variables: {
+            input: {
+              orderId: orderData.id,
+            },
+          },
+          fetchPolicy: 'network-only',
+        });
+      } catch {
+        hasFetchedSubmittedReviewsRef.current = false;
+      }
+    };
+
+    loadSubmittedReviews();
+  }, [
+    isDelivered,
+    hasExistingReview,
+    sellerReviewSubmitted,
+    hasPendingFollowupReview,
+    orderData?.id,
+    getReviewByOrder,
+  ]);
+
+  useEffect(() => {
+    hasFetchedSubmittedReviewsRef.current = false;
+  }, [orderData?.id]);
 
   // Get vendor information - handle both seller and transx structures
   const seller = orderData.seller || orderData.transx || vendor;
@@ -628,6 +675,7 @@ export default function SellerOrderSummary({
               reviewType="Delivery"
               orderFlow={reviewOrderFlow}
               resetOnSuccess={false}
+              fetchReviewAfterSubmit={false}
             />
           </div>
           {hasPendingFollowupReview && isBspgFlow && (
@@ -648,6 +696,7 @@ export default function SellerOrderSummary({
                 uploadNoteText="Attach any supporting document (optional) Note you can upload maximum 5 document"
                 orderFlow={reviewOrderFlow}
                 resetOnSuccess={false}
+                fetchReviewAfterSubmit={isBspgFlow}
               />
             </div>
           )}
@@ -666,6 +715,7 @@ export default function SellerOrderSummary({
                 uploadNoteText="Attach any supporting document (optional) Note you can upload maximum 5 document"
                 orderFlow={reviewOrderFlow}
                 resetOnSuccess={false}
+                fetchReviewAfterSubmit={!isBspgFlow}
               />
             </div>
           )}

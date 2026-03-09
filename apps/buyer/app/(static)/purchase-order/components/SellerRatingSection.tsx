@@ -56,6 +56,7 @@ interface SellerRatingSectionProps {
   commentsPlaceholder?: string;
   uploadNoteText?: string;
   resetOnSuccess?: boolean;
+  fetchReviewAfterSubmit?: boolean;
   orderFlow?: 'BSG' | 'BSPG' | string;
 }
 
@@ -73,6 +74,7 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       commentsPlaceholder = 'Type your Comments (required)',
       uploadNoteText = 'Attach any supporting document (required) Note you can upload maximum 5 document',
       resetOnSuccess = true,
+      fetchReviewAfterSubmit = true,
       orderFlow = 'BSG',
     },
     ref
@@ -455,7 +457,36 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
 
       let submitSuccess = false;
       let submitMessage = '';
-      let reviewId: string | null = null;
+
+      const fetchAllReviewsForOrder = async (): Promise<boolean> => {
+        if (!fetchReviewAfterSubmit) return true;
+        try {
+          const { data: reviewData } = await getReviewById({
+            variables: {
+              input: {
+                orderId,
+              },
+            },
+            fetchPolicy: 'network-only',
+          });
+          if (!reviewData?.getReview?.success) {
+            toast.error(
+              reviewData?.getReview?.message ||
+                'Review submitted, but failed to fetch review details.'
+            );
+            return false;
+          }
+          return true;
+        } catch (reviewError: any) {
+          if (isSchemaMismatchError(reviewError)) {
+            setIsNewReviewApiSupported(false);
+          } else {
+            console.error('Error fetching review details:', reviewError);
+            toast.error('Review submitted, but failed to fetch review details.');
+          }
+          return false;
+        }
+      };
 
       if (isNewReviewApiSupported) {
         try {
@@ -467,7 +498,6 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
 
           submitSuccess = !!data?.addReview?.success;
           submitMessage = data?.addReview?.message || '';
-          reviewId = data?.addReview?.reviewId || null;
         } catch (error: any) {
           if (!isSchemaMismatchError(error)) {
             throw error;
@@ -481,12 +511,6 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
 
           submitSuccess = !!fallbackData?.addOrderReview?.success;
           submitMessage = fallbackData?.addOrderReview?.message || '';
-          reviewId =
-            fallbackData?.addOrderReview?.reviewId ||
-            fallbackData?.addOrderReview?.data?.id ||
-            (typeof fallbackData?.addOrderReview?.data === 'string'
-              ? fallbackData?.addOrderReview?.data
-              : null);
         }
       } else {
         const { data: fallbackData } = await addOrderReview({
@@ -497,37 +521,12 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
 
         submitSuccess = !!fallbackData?.addOrderReview?.success;
         submitMessage = fallbackData?.addOrderReview?.message || '';
-        reviewId =
-          fallbackData?.addOrderReview?.reviewId ||
-          fallbackData?.addOrderReview?.data?.id ||
-          (typeof fallbackData?.addOrderReview?.data === 'string'
-            ? fallbackData?.addOrderReview?.data
-            : null);
       } 
 
       if (submitSuccess) {
-        if (reviewId) {
-          try {
-            const { data: reviewData } = await getReviewById({
-              variables: {
-                input: {
-                  reviewId,
-                },
-              },
-              fetchPolicy: 'network-only',
-            });
-            if (!reviewData?.getReview?.success) {
-              toast.error(
-                reviewData?.getReview?.message ||
-                  'Review submitted, but failed to fetch review details.'
-              );
-            }
-          } catch (reviewError: any) {
-            if (!isSchemaMismatchError(reviewError)) {
-              console.error('Error fetching review details:', reviewError);
-              toast.error('Review submitted, but failed to fetch review details.');
-            }
-          }
+        const reviewFetched = await fetchAllReviewsForOrder();
+        if (!reviewFetched) {
+          return false;
         }
 
         toast.success(submitMessage || 'Feedback submitted successfully!');
@@ -553,6 +552,10 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         return true;
       } else {
         if (isAlreadySubmittedMessage(submitMessage)) {
+          const reviewFetched = await fetchAllReviewsForOrder();
+          if (!reviewFetched) {
+            return false;
+          }
           toast.success(submitMessage || 'Review already submitted.');
           if (onSuccess) {
             onSuccess();
@@ -565,6 +568,26 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
     } catch (error: any) {
       console.error('Error submitting feedback:', error);
       if (isAlreadySubmittedMessage(error?.message || '')) {
+        if (fetchReviewAfterSubmit) {
+          try {
+            const { data: reviewData } = await getReviewById({
+              variables: {
+                input: {
+                  orderId,
+                },
+              },
+              fetchPolicy: 'network-only',
+            });
+            if (!reviewData?.getReview?.success) {
+              return false;
+            }
+          } catch (reviewError: any) {
+            if (isSchemaMismatchError(reviewError)) {
+              setIsNewReviewApiSupported(false);
+            }
+            return false;
+          }
+        }
         toast.success(error?.message || 'Review already submitted.');
         if (onSuccess) {
           onSuccess();
