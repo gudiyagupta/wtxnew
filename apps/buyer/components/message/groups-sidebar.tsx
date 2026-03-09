@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { formatmesssageDate } from 'apps/buyer/utils/functions';
+import { GroupParticipantsAvatar } from '@wtx/shared/ui';
 import './chat-sidebar.css';
 
 interface GroupChat {
@@ -26,10 +27,7 @@ interface GroupChat {
     ppd?: number;
     transx?: number;
   };
-  participants?: Array<{
-    avatar?: string;
-    businessName?: string;
-  }>;
+  participants?: any;
 }
 
 interface MainPO {
@@ -78,26 +76,6 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
     return groups.reduce((total, group) => {
       return total + (group.unreadCount?.buyer || 0);
     }, 0);
-  };
-
-  // Get initials for avatar
-  const getInitials = (name: string = '') => {
-    if (!name) return 'NA';
-    const words = name.trim().split(' ');
-    if (words.length === 1) {
-      return words[0].substring(0, 2).toUpperCase();
-    }
-    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
-  };
-
-  // Get avatar color
-  const getAvatarColor = (name: string = '') => {
-    const colors = [
-      '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A',
-      '#98D8C8', '#6C5CE7', '#A29BFE', '#FD79A8'
-    ];
-    const index = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return colors[index % colors.length];
   };
 
   if (loading) {
@@ -177,9 +155,6 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                   const isMuted = muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
                   const unreadMessages = isMuted ? 0 : groupUnreadCount?.buyer || 0;
 
-                  // Get participant avatars (up to 2)
-                  const participantAvatars = participants&& participants.length>0 && participants?.slice(0, 2) || [];
-
                   return (
                     <div
                       key={id}
@@ -195,48 +170,13 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                       onClick={() => handleUserClick(group, groupIndex)}
                     >
                       <div className="d-flex align-items-start w-100">
-                        {/* Multiple Avatars */}
-                        <div className="position-relative me-3" style={{ display: 'flex', gap: '-8px' }}>
-                          {participantAvatars.length > 0 ? (
-                            participantAvatars.map((participant, idx) => (
-                              <div
-                                key={idx}
-                                className="chat-avatar-wrapper"
-                                style={{
-                                  marginLeft: idx > 0 ? '-8px' : '0',
-                                  zIndex: participantAvatars.length - idx,
-                                }}
-                              >
-                                {participant.avatar ? (
-                                  <img
-                                    src={participant.avatar}
-                                    alt={participant.businessName || 'Participant'}
-                                    className="chat-avatar"
-                                    style={{ border: '2px solid white' }}
-                                  />
-                                ) : (
-                                  <div
-                                    className="chat-avatar chat-avatar-initials"
-                                    style={{
-                                      backgroundColor: getAvatarColor(participant.businessName || ''),
-                                      border: '2px solid white',
-                                    }}
-                                  >
-                                    <span>{getInitials(participant.businessName || '')}</span>
-                                  </div>
-                                )}
-                              </div>
-                            ))
-                          ) : (
-                            <div className="chat-avatar-wrapper">
-                              <div
-                                className="chat-avatar chat-avatar-initials"
-                                style={{ backgroundColor: getAvatarColor(groupName) }}
-                              >
-                                <span>{getInitials(groupName)}</span>
-                              </div>
-                            </div>
-                          )}
+                        {/* Group participants avatar */}
+                        <div className="me-3 d-flex align-items-center">
+                          <GroupParticipantsAvatar
+                            participants={participants}
+                            fallbackName={groupName}
+                            size={48}
+                          />
                         </div>
 
                         {/* Chat Info */}

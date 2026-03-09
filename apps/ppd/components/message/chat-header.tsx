@@ -7,6 +7,7 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import ProfileModal from './profile-modal';
 import { getUserData } from 'apps/ppd/utils';
+import { GroupParticipantsAvatar } from '@wtx/shared/ui';
 
 type ChatHeaderProps = {
   selectedUser: any;
@@ -22,7 +23,7 @@ type ChatHeaderProps = {
   setIsChatOpen: any;
   muteUnMuteChatHandler: (status: boolean) => void;
   onGroupDetailsOpen?: () => void;
-  onlineParticipantCount?: number;
+  groupChatOnlineCount?: number;
 };
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -39,7 +40,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   clearChatHandler,
   muteUnMuteChatHandler,
   onGroupDetailsOpen,
-  onlineParticipantCount,
+  groupChatOnlineCount = 0,
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -181,9 +182,10 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   };
 
   const isGroupChat = !!selectedUser?.groupChatId || !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
-  const groupTitle = isGroupChat ? (selectedUser?.groupName || userName?.name || selectedUser?.receiverUser?.fullName || 'Group') : (userName?.name || selectedUser?.receiverUser?.fullName);
-  const onlineCount = onlineParticipantCount ?? selectedUser?.onlineParticipantCount ?? 0;
-  const groupSubtitle = isGroupChat ? (onlineCount === 0 ? 'No one Online' : `${onlineCount} online`) : null;
+  const groupTitle = isGroupChat
+    ? (selectedUser?.groupName || selectedUser?.groupDetails?.groupName || 'Group')
+    : (userName?.name || selectedUser?.receiverUser?.fullName);
+  const groupSubtitle = isGroupChat ? (groupChatOnlineCount === 0 ? 'No one Online' : `${groupChatOnlineCount} online`) : null;
 
   const groupMuted = !!(
     selectedUser?.muted?.buyer ||
@@ -208,14 +210,23 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         >
           <img src={backIcon.src} alt="Back" width={28} height={28} />
         </button>
-        <img
-          className="avatar rounded-circle me-2"
-          src={
-            selectedUser?.receiverUser?.image ||
-            'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-          }
-          alt="User"
-        />
+        {isGroupChat ? (
+          <GroupParticipantsAvatar
+            participants={selectedUser?.participants}
+            fallbackName={groupTitle}
+            size={48}
+            className="me-2"
+          />
+        ) : (
+          <img
+            className="avatar rounded-circle me-2"
+            src={
+              selectedUser?.receiverUser?.image ||
+              'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
+            }
+            alt="User"
+          />
+        )}
         <div>
           <h3 className="fs-5 mb-0">
             {groupTitle}

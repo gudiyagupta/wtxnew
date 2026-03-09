@@ -6,6 +6,7 @@ import ProfileModal from './profile-modal';
 import Cookies from 'js-cookie';
 import { getUserData } from '../../utils/functions';
 import moment from 'moment';
+import { GroupParticipantsAvatar } from '@wtx/shared/ui';
 
 type ChatHeaderProps = {
   selectedUser: any;
@@ -38,7 +39,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   clearChatHandler,
   muteUnMuteChatHandler,
   onGroupDetailsOpen,
-  groupChatOnlineCount = 0,
+  groupChatOnlineCount=0,
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -195,12 +196,12 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   // Get group chat name format: <Execution direction> · <Primary counterparty> – <GoX partner>
   const getGroupChatName = () => {
     if (!isGroupChat) return userName?.name || selectedUser?.receiverUser?.fullName;
-    
-    const executionDirection = selectedUser?.executionDirection || 'Inbound';
-    const primaryCounterparty = selectedUser?.primaryCounterparty || selectedUser?.receiverUser?.fullName || 'Unknown';
-    const goxPartner = selectedUser?.goxPartner || selectedUser?.receiverUser?.fullName || 'Unknown';
-    
-    return `${executionDirection} · ${primaryCounterparty} – ${goxPartner}`;
+
+    return (
+      selectedUser?.groupName ||
+      selectedUser?.groupDetails?.groupName ||
+      'Group'
+    );
   };
 
   // Get online participant count for group chats
@@ -216,7 +217,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     if (groupChatOnlineCount === 0) {
       return 'No one online';
     }
-    return `${groupChatOnlineCount} ${groupChatOnlineCount === 1 ? 'person' : 'people'} online`;
+    return `${groupChatOnlineCount} online`;
   };
 
   return (
@@ -229,14 +230,23 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           >
             <img src={backIcon.src} alt="Back" width={28} height={28} />
           </button>
-          <img
-            className="avatar rounded-circle me-2"
-            src={
-              selectedUser?.receiverUser?.image ||
-              'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-            }
-            alt="User"
-          />
+          {isGroupChat ? (
+            <GroupParticipantsAvatar
+              participants={selectedUser?.participants}
+              fallbackName={getGroupChatName()}
+              size={48}
+              className="me-2"
+            />
+          ) : (
+            <img
+              className="avatar rounded-circle me-2"
+              src={
+                selectedUser?.receiverUser?.image ||
+                'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
+              }
+              alt="User"
+            />
+          )}
           {/* {selectedUser?.receiverUser?.isOnline && (
             <div className="online header-online"></div>
           )} */}
@@ -426,3 +436,4 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
 };
 
 export default ChatHeader;
+

@@ -292,7 +292,7 @@ const Message = () => {
       return groupDetails.participants.map((p: any) => ({
         businessName: p.businessName,
         individualName: p.individualName,
-        avatar: p.avatarUrl,
+        avatar: p.avatarUrl || p.profilePicture || p.avatar,
         role: roleMap[p.role] || 'Buyer',
       }));
     }
@@ -305,7 +305,7 @@ const Message = () => {
         participants.push({
           businessName: apiParticipants.buyer.businessName,
           individualName: apiParticipants.buyer.individualName,
-          avatar: apiParticipants.buyer.avatarUrl,
+          avatar: apiParticipants.buyer.avatarUrl || apiParticipants.buyer.profilePicture || apiParticipants.buyer.avatar,
           role: 'Buyer',
         });
       }
@@ -313,7 +313,7 @@ const Message = () => {
         participants.push({
           businessName: apiParticipants.seller.businessName,
           individualName: apiParticipants.seller.individualName,
-          avatar: apiParticipants.seller.avatarUrl,
+          avatar: apiParticipants.seller.avatarUrl || apiParticipants.seller.profilePicture || apiParticipants.seller.avatar,
           role: 'Seller',
         });
       }
@@ -321,7 +321,7 @@ const Message = () => {
         participants.push({
           businessName: apiParticipants.ppd.businessName,
           individualName: apiParticipants.ppd.individualName,
-          avatar: apiParticipants.ppd.avatarUrl,
+          avatar: apiParticipants.ppd.avatarUrl || apiParticipants.ppd.profilePicture || apiParticipants.ppd.avatar,
           role: 'PPD',
         });
       }
@@ -329,7 +329,7 @@ const Message = () => {
         participants.push({
           businessName: apiParticipants.gox.businessName,
           individualName: apiParticipants.gox.individualName,
-          avatar: apiParticipants.gox.avatarUrl,
+          avatar: apiParticipants.gox.avatarUrl || apiParticipants.gox.profilePicture || apiParticipants.gox.avatar,
           role: 'GoX',
         });
       }
@@ -554,13 +554,10 @@ const Message = () => {
       const data = payload?.data ?? payload;
       const onlineCount = Number(data?.onlineCount ?? data?.count ?? 0);
 
-      console.log('[Socket] groupChat:presenceData received - online count:', onlineCount);
-
       if (!Number.isFinite(onlineCount)) return;
       
       // Update dedicated online count state
       setGroupChatOnlineCount(onlineCount);
-      console.log('[Socket] ✅ Updated groupChatOnlineCount to:', onlineCount);
     };
 
     Messagesocket.on('groupChat:presenceData', handleGroupPresence);
@@ -935,13 +932,14 @@ const Message = () => {
   }, [selectedUser, activeChatIndex]);
 
   const selectChat = async (user: any, index: number) => {
-    console.log('[selectChat] Switching to user:', {
-      id: user?.id,
-      name: user?.receiverUser?.fullName || user?.goxPartner,
-      isGroup: user?.groupChatId || (user?.transxId && (user?.sellerId || user?.ppdId))
-    });
-    // Reset online count when switching chats
-    setGroupChatOnlineCount(0);
+    // Check if this is a group chat
+    const isGroupmain = user.groupChatId || (user.transxId && (user.sellerId || user.ppdId));
+    
+    // Only reset online count for non-group chats
+    // For group chats, the socket will update the count after joining
+    if (!isGroupmain) {
+      setGroupChatOnlineCount(0);
+    }
     setSelectedUser(user);
     setActiveChatIndex(index);
     setIsChatOpen(true);
@@ -1543,8 +1541,6 @@ const Message = () => {
   };
 
   const handleRFQOrdersSelect = (item: any) => {
-    console.log('Selected RFQ/Order:', item);
-    
     if (item.type === 'rfq' && item.data.userType) {
       // For RFQ with known user type, create/select chat directly
       handleRFQWithUserType(item.data);
@@ -1733,9 +1729,6 @@ const Message = () => {
   };
 
   const handleUserTypeSelect = (userType: any) => {
-    console.log('Selected RFQ/PO:', selectedRFQPO);
-    console.log('Selected User Type:', userType);
-    
     // TODO: Implement logic to create new chat with selected RFQ/PO and user type
     // This will involve calling your backend API to create a new conversation
     toast.success(`Starting new chat with ${userType.type} about ${selectedRFQPO.id}`);

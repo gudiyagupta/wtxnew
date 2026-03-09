@@ -133,14 +133,14 @@ const Message = () => {
     if (!isGroupChat || !selectedUser) return [];
     if (groupDetails?.participants && Array.isArray(groupDetails.participants)) {
       const roleMap: Record<string, 'Buyer' | 'Seller' | 'PPD' | 'GoX'> = { buyer: 'Buyer', seller: 'Seller', ppd: 'PPD', gox: 'GoX' };
-      return groupDetails.participants.map((p: any) => ({ businessName: p.businessName, individualName: p.individualName, avatar: p.avatarUrl, role: roleMap[p.role] || 'Buyer' }));
+      return groupDetails.participants.map((p: any) => ({ businessName: p.businessName, individualName: p.individualName, avatar: p.avatarUrl || p.profilePicture || p.avatar, role: roleMap[p.role] || 'Buyer' }));
     }
     if (groupDetails?.participants && typeof groupDetails.participants === 'object' && !Array.isArray(groupDetails.participants)) {
       const participants: GroupParticipant[] = [];
       const apiParticipants = groupDetails.participants as Record<string, any>;
       ['buyer', 'seller', 'ppd', 'gox'].forEach((role) => {
         const p = apiParticipants[role];
-        if (p) participants.push({ businessName: p.businessName, individualName: p.individualName, avatar: p.avatarUrl, role: role === 'gox' ? 'GoX' : (role.charAt(0).toUpperCase() + role.slice(1)) as GroupParticipant['role'] });
+        if (p) participants.push({ businessName: p.businessName, individualName: p.individualName, avatar: p.avatarUrl || p.profilePicture || p.avatar, role: role === 'gox' ? 'GoX' : (role.charAt(0).toUpperCase() + role.slice(1)) as GroupParticipant['role'] });
       });
       return participants;
     }
@@ -166,6 +166,7 @@ const Message = () => {
   const [startDate, SetStartDate] = useState<any>('');
   const [endDate, SetEndDate] = useState('');
   const [isOtherTyping, setIsOtherTyping] = useState(false);
+  const [groupChatOnlineCount, setGroupChatOnlineCount] = useState<number>(0);
   const typingTimerRef = useRef<any>(null);
   const [showRFQOrdersModal, setShowRFQOrdersModal] = useState(false);
   const [showUserTypeModal, setShowUserTypeModal] = useState(false);
@@ -236,6 +237,7 @@ const Message = () => {
 
       if (!Number.isFinite(onlineCount)) return;
 
+      setGroupChatOnlineCount(onlineCount);
       setSelectedUser((prev: any) => {
         if (!prev) return prev;
         return {
@@ -542,6 +544,9 @@ const Message = () => {
     setIsChatOpen(true);
     setmesssageLoading(true);
     const isGroup = user.groupChatId || user.isGroupChat || (user.transxId && (user.sellerId || user.ppdId));
+    if (!isGroup) {
+      setGroupChatOnlineCount(0);
+    }
     if (isGroup) {
       const groupChatId = user.groupChatId || user.id;
       try {
@@ -1137,7 +1142,7 @@ const Message = () => {
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
                             setIsChatOpen={handleBackToList}
                             onGroupDetailsOpen={isGroupChat ? () => setIsGroupDetailsOpen(true) : undefined}
-                            onlineParticipantCount={isGroupChat ? selectedUser?.onlineParticipantCount : undefined}
+                            groupChatOnlineCount={isGroupChat ? groupChatOnlineCount : undefined}
                           />
                           {isGroupChat && (
                             <OrderStatusBanner

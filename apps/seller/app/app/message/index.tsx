@@ -83,6 +83,7 @@ const Message = () => {
   const [endDate, SetEndDate] = useState('');
   const selectedUserIdRef = useRef<string | null>(null);
   const [isOtherTyping, setIsOtherTyping] = useState(false);
+  const [groupChatOnlineCount, setGroupChatOnlineCount] = useState<number>(0);
   const typingTimerRef = useRef<any>(null);
   const [showRFQOrdersModal, setShowRFQOrdersModal] = useState(false);
   const [showUserTypeModal, setShowUserTypeModal] = useState(false);
@@ -175,7 +176,7 @@ const Message = () => {
       return groupDetails.participants.map((p: any) => ({
         businessName: p.businessName,
         individualName: p.individualName,
-        avatar: p.avatarUrl,
+        avatar: p.avatarUrl || p.profilePicture || p.avatar,
         role: roleMap[p.role] || 'Buyer',
       }));
     }
@@ -187,7 +188,7 @@ const Message = () => {
         if (p) participants.push({
           businessName: p.businessName,
           individualName: p.individualName,
-          avatar: p.avatarUrl,
+          avatar: p.avatarUrl || p.profilePicture || p.avatar,
           role: role === 'gox' ? 'GoX' : (role.charAt(0).toUpperCase() + role.slice(1)) as GroupParticipant['role'],
         });
       });
@@ -281,6 +282,7 @@ const Message = () => {
 
       if (!Number.isFinite(onlineCount)) return;
 
+      setGroupChatOnlineCount(onlineCount);
       setSelectedUser((prev: any) => {
         if (!prev) return prev;
         return {
@@ -624,6 +626,9 @@ const Message = () => {
     setIsChatOpen(true);
     setmesssageLoading(true);
     const isGroup = user.groupChatId || user.isGroupChat || (user.transxId && (user.sellerId || user.ppdId));
+    if (!isGroup) {
+      setGroupChatOnlineCount(0);
+    }
     if (isGroup) {
       const groupChatId = user.groupChatId || user.id;
       try {
@@ -1281,7 +1286,7 @@ const Message = () => {
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
                             setIsChatOpen={handleBackToList}
                             onGroupDetailsOpen={isGroupChat ? () => setIsGroupDetailsOpen(true) : undefined}
-                            onlineParticipantCount={isGroupChat ? selectedUser?.onlineParticipantCount : undefined}
+                            groupChatOnlineCount={isGroupChat ? groupChatOnlineCount : undefined}
                           />
                           {isGroupChat && (
                             <OrderStatusBanner
