@@ -1,5 +1,5 @@
-'use client';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿'use client';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -463,6 +463,25 @@ const Message = () => {
     skip: !selectedUser?.id,
   });
 
+  const fetchGroupsTabData = useCallback(async () => {
+    setLoadingGroups(true);
+    try {
+      const data = await getGroupsTab();
+      setGroupsTabData(data || []);
+    } catch (error) {
+      console.error('Failed to fetch groups:', error);
+      setGroupsTabData([]);
+    } finally {
+      setLoadingGroups(false);
+    }
+  }, []);
+
+  const fetchDirectChats = useCallback(() => {
+    if (!Messagesocket) return;
+    setloading(true);
+    Messagesocket.emit(SOCKET_MESSAGE_EVENTS.SEARCH_CHAT);
+  }, []);
+
 
   // Message Socket Initilization
   useMessageSocketHook();
@@ -479,21 +498,10 @@ const Message = () => {
 
   // Fetch groups tab data when groups tab is active
   useEffect(() => {
-    if (activeTab === 'groups' && !loadingGroups) {
-      setLoadingGroups(true);
-      getGroupsTab()
-        .then((data) => {
-          setGroupsTabData(data || []);
-        })
-        .catch((error) => {
-          console.error('Failed to fetch groups:', error);
-          setGroupsTabData([]);
-        })
-        .finally(() => {
-          setLoadingGroups(false);
-        });
+    if (activeTab === 'groups') {
+      fetchGroupsTabData();
     }
-  }, [activeTab]);
+  }, [activeTab, fetchGroupsTabData]);
 
   // Fetch group details and order status when group chat is selected
   useEffect(() => {
@@ -1385,17 +1393,30 @@ const Message = () => {
 
   // Handle back button click - return to chat list
   const handleBackToList = () => {
+    const isGroupSelection = !!selectedUser && (
+      selectedUser.groupChatId ||
+      selectedUser.isGroupChat ||
+      (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId))
+    );
     // Per GROUP_CHAT_API: emit groupChat:leave when leaving group chat
-    if (Messagesocket && selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat)) {
+    if (Messagesocket && isGroupSelection) {
       const groupId = selectedUser.groupChatId || selectedUser.id;
       Messagesocket.emit('groupChat:leave', { groupId });
       leaveGroupRoomRef.current = null;
     }
+    const shouldRefreshGroups = activeTab === 'groups' && isGroupSelection;
+    const shouldRefreshDirectChats = activeTab === 'direct' && !!selectedUser && !isGroupSelection;
     // Reset selectedUserIdRef to allow fresh join when selecting new group
     selectedUserIdRef.current = null;
     setSelectedUser(null);
     setIsChatOpen(false);
     setActiveChatIndex(0);
+    if (shouldRefreshGroups) {
+      fetchGroupsTabData();
+    }
+    if (shouldRefreshDirectChats) {
+      fetchDirectChats();
+    }
   };
 
   // Handle Message Response
@@ -2230,5 +2251,6 @@ const Message = () => {
 };
 
 export default Message;
+
 
 
