@@ -469,28 +469,49 @@ export default function ProductDetailsPage() {
   }, [socket]);
   const { convertPrice } = useConvertedPrice();
 
+  const sanitizeAndDedupeImageUrls = (rawImages: unknown[]): string[] => {
+    const uniqueImages: string[] = [];
+    const seen = new Set<string>();
+
+    rawImages.forEach((image) => {
+      if (typeof image !== 'string') {
+        return;
+      }
+
+      const normalizedImage = image.trim();
+      if (!normalizedImage || seen.has(normalizedImage)) {
+        return;
+      }
+
+      seen.add(normalizedImage);
+      uniqueImages.push(normalizedImage);
+    });
+
+    return uniqueImages;
+  };
+
   // Prepare image gallery URLs
   const getImageGalleryUrls = (): string[] => {
     if (SecondaryProductDetail?.productImages && Array.isArray(SecondaryProductDetail.productImages)) {
-      return SecondaryProductDetail.productImages.filter((img: string) => img && typeof img === 'string' && img.trim() !== '');
+      return sanitizeAndDedupeImageUrls(SecondaryProductDetail.productImages);
     }
 
     // Fallback to old method (poDetails.item.image and extraImage)
-    const images: string[] = [];
+    const rawImages: string[] = [];
     const mainImage = SecondaryProductDetail?.poDetails?.item?.image;
     const extraImages = SecondaryProductDetail?.poDetails?.item?.extraImage || [];
 
     if (mainImage) {
-      images.push(mainImage);
+      rawImages.push(mainImage);
     }
 
     extraImages.forEach((img: any) => {
       if (img?.url) {
-        images.push(img.url);
+        rawImages.push(img.url);
       }
     });
 
-    return images;
+    return sanitizeAndDedupeImageUrls(rawImages);
   };
 
   const imageGalleryUrls = getImageGalleryUrls();
@@ -588,125 +609,37 @@ export default function ProductDetailsPage() {
             }
           />
 
-          {/* Main Content Grid */}
-          <div className={styles.contentGrid}>
-            {/* Left Section - NFT Card */}
-            <div className={styles.nftSection}>
-              <NFTCard
-                size="large"
-                id={id}
-                name={SecondaryProductDetail?.productName}
-                quantity={SecondaryProductDetail?.quantity || SecondaryProductDetail?.poDetails?.item?.quantity}
-                unit={SecondaryProductDetail?.unit || SecondaryProductDetail?.poDetails?.item?.unit}
-                productImage={SecondaryProductDetail?.poDetails?.item?.image}
-              />
-            </div>
-
-            {/* Middle Section - Image Gallery */}
-            <ImageGallery
-              images={imageGalleryUrls}
-              maxImages={5}
-              onImageClick={(imageUrl, index) => {
-                // Optional: Handle image click (e.g., open lightbox)
-                console.log('Image clicked:', imageUrl, index);
-              }}
-            />
-
-            {/* Right Section - Purchase Card */}
-            <div className={styles.purchaseCard}>
-              {SecondaryProductDetail?.orderType === 'AUCTION' ? (
-                // Auction Product Layout
-                <>
-                  <div className={styles.priceSection}>
-                    <p className={styles.price}>
-                      {convertPrice(
-                        SecondaryProductDetail.highestBid === '0'
-                          ? SecondaryProductDetail?.auctionDetails?.startingBid
-                          : SecondaryProductDetail?.highestBid
-                      ) || 'N/A'}
-                    </p>
-                  </div>
-                  <div className={styles.quantitySection}>
-                    <span className={styles.quantityText}>Quantity: {formatQuantity()}</span>
-                  </div>
-                  <div className={styles.detailsGrid}>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>Expires In</span>
-                      <span className={styles.detailValue}>
-                        {SecondaryProductDetail?.auctionDetails?.endTime
-                          ? moment(SecondaryProductDetail?.auctionDetails?.endTime).diff(moment(), 'days')
-                          : 0}{' '}
-                        Days
-                      </span>
-                    </div>
-                    <div className={styles.detailItem}>
-                      {/* Empty space for alignment */}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setIsModalOpen(true)}
-                    className={styles.buyButton}
-                    disabled={
-                      new Date(
-                        SecondaryProductDetail?.auctionDetails?.endTime
-                      ) < currentTime
-                    }
-                  >
-                    Place Your Bid
-                  </button>
-                  <CountTimer
-                    item={SecondaryProductDetail}
-                    endTime={SecondaryProductDetail?.auctionDetails?.endTime}
-                    startTime={
-                      SecondaryProductDetail?.auctionDetails?.startTime
-                    }
+          <div className={styles.pageLayout}>
+            <div className={styles.leftColumn}>
+              {/* Main Content Grid */}
+              <div className={styles.contentGrid}>
+                {/* Left Section - NFT Card */}
+                <div className={styles.nftSection}>
+                  <NFTCard
+                    size="large"
+                    id={id}
+                    name={SecondaryProductDetail?.productName}
+                    quantity={SecondaryProductDetail?.quantity || SecondaryProductDetail?.poDetails?.item?.quantity}
+                    unit={SecondaryProductDetail?.unit || SecondaryProductDetail?.poDetails?.item?.unit}
+                    productImage={SecondaryProductDetail?.poDetails?.item?.image}
                   />
-                </>
-              ) : (
-                // Fixed Price Product Layout
-                <>
-                  <div className={styles.priceSection}>
-                    <p className={styles.price}>{convertPrice(price) || 'N/A'}</p>
-                  </div>
-                  <div className={styles.quantitySection}>
-                    <span className={styles.quantityText}>Quantity: {formatQuantity()}</span>
-                  </div>
-                  <div className={styles.detailsGrid}>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>Est. Preparation Time</span>
-                      <span className={styles.detailValue}>
-                        {preparationTime} {preparationTime === 1 ? 'Day' : 'Days'}
-                      </span>
-                    </div>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>Expires In</span>
-                      <span className={styles.detailValue}>
-                        {daysUntilExpiry} {daysUntilExpiry === 1 ? 'Day' : 'Days'}
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => {
-                      trackMixpanelEvent(BUYER_SECONDARY_ORDER_BUYNOW, {
-                        orderId: id,
-                      });
-                      router.push(`/productdetailpage/${id}/checkout`);
-                    }}
-                    disabled={transferLoader || isExpired}
-                    className={styles.buyButton}
-                  >
-                    Buy Now
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
+                </div>
 
-          {/* Buyer Info Content - No Tabs */}
-          <div className="mt-4">
-            <div className={styles.buyerInfoLayout}>
-              {/* Left Section - 70% width */}
-              <div className={styles.detailsSection}>
+                {/* Middle Section - Image Gallery */}
+                <ImageGallery
+                  images={imageGalleryUrls}
+                  maxImages={5}
+                  hideEmptySlots={true}
+                  onImageClick={(imageUrl, index) => {
+                    // Optional: Handle image click (e.g., open lightbox)
+                    console.log('Image clicked:', imageUrl, index);
+                  }}
+                />
+              </div>
+
+              {/* Buyer Info Content - No Tabs */}
+              <div className="mt-4">
+                <div className={styles.detailsSection}>
                 {/* Description Section */}
                 <div className={styles.descriptionSection}>
                   <p className={styles.descriptionText}>
@@ -834,42 +767,134 @@ export default function ProductDetailsPage() {
                   />
                 </div>
               </div>
-
-              {/* Right Section - 30% width - How it works */}
-              <div className={styles.howItWorksSection}>
-                <ContentCard title="How it works?">
-                  <div className={styles.stepsContainer}>
-                    <div className={styles.stepItem}>
-                      {/* <div className={styles.stepNumber}>1</div> */}
-                      <div className={styles.stepContent}>
-                        <h6 className={styles.stepTitle}>Buy & Order Creation</h6>
-                        <p className={styles.stepDescription}>
-                          Purchase the order, and it will be automatically added to your Orders page.
-                        </p>
-                      </div>
-                    </div>
-                    <div className={styles.stepItem}>
-                      {/* <div className={styles.stepNumber}>2</div> */}
-                      <div className={styles.stepContent}>
-                        <h6 className={styles.stepTitle}>Arrange Transport & Assign Seller</h6>
-                        <p className={styles.stepDescription}>
-                          Arrange transport, and the seller will ship the product to the assigned transport provider.
-                        </p>
-                      </div>
-                    </div>
-                    <div className={styles.stepItem}>
-                      {/* <div className={styles.stepNumber}>3</div> */}
-                      <div className={styles.stepContent}>
-                        <h6 className={styles.stepTitle}>Final Pickup & Completion</h6>
-                        <p className={styles.stepDescription}>
-                          The transport provider picks up the product from the seller, delivers it to the specified delivery address, and the order is marked as completed.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </ContentCard>
               </div>
             </div>
+
+            {/* Right Sidebar - Sticky */}
+            <aside className={styles.rightSidebar}>
+              <div className={styles.rightSidebarSticky}>
+                {/* Right Section - Purchase Card */}
+                <div className={styles.purchaseCard}>
+                  {SecondaryProductDetail?.orderType === 'AUCTION' ? (
+                    // Auction Product Layout
+                    <>
+                      <div className={styles.priceSection}>
+                        <p className={styles.price}>
+                          {convertPrice(
+                            SecondaryProductDetail.highestBid === '0'
+                              ? SecondaryProductDetail?.auctionDetails?.startingBid
+                              : SecondaryProductDetail?.highestBid
+                          ) || 'N/A'}
+                        </p>
+                      </div>
+                      <div className={styles.quantitySection}>
+                        <span className={styles.quantityText}>Quantity: {formatQuantity()}</span>
+                      </div>
+                      <div className={styles.detailsGrid}>
+                        <div className={styles.detailItem}>
+                          <span className={styles.detailLabel}>Expires In</span>
+                          <span className={styles.detailValue}>
+                            {SecondaryProductDetail?.auctionDetails?.endTime
+                              ? moment(SecondaryProductDetail?.auctionDetails?.endTime).diff(moment(), 'days')
+                              : 0}{' '}
+                            Days
+                          </span>
+                        </div>
+                        <div className={styles.detailItem}>
+                          {/* Empty space for alignment */}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setIsModalOpen(true)}
+                        className={styles.buyButton}
+                        disabled={
+                          new Date(
+                            SecondaryProductDetail?.auctionDetails?.endTime
+                          ) < currentTime
+                        }
+                      >
+                        Place Your Bid
+                      </button>
+                      <CountTimer
+                        item={SecondaryProductDetail}
+                        endTime={SecondaryProductDetail?.auctionDetails?.endTime}
+                        startTime={
+                          SecondaryProductDetail?.auctionDetails?.startTime
+                        }
+                      />
+                    </>
+                  ) : (
+                    // Fixed Price Product Layout
+                    <>
+                      <div className={styles.priceSection}>
+                        <p className={styles.price}>{convertPrice(price) || 'N/A'}</p>
+                      </div>
+                      <div className={styles.quantitySection}>
+                        <span className={styles.quantityText}>Quantity: {formatQuantity()}</span>
+                      </div>
+                      <div className={styles.detailsGrid}>
+                        <div className={styles.detailItem}>
+                          <span className={styles.detailLabel}>Est. Preparation Time</span>
+                          <span className={styles.detailValue}>
+                            {preparationTime} {preparationTime === 1 ? 'Day' : 'Days'}
+                          </span>
+                        </div>
+                        <div className={styles.detailItem}>
+                          <span className={styles.detailLabel}>Expires In</span>
+                          <span className={styles.detailValue}>
+                            {daysUntilExpiry} {daysUntilExpiry === 1 ? 'Day' : 'Days'}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => {
+                          trackMixpanelEvent(BUYER_SECONDARY_ORDER_BUYNOW, {
+                            orderId: id,
+                          });
+                          router.push(`/productdetailpage/${id}/checkout`);
+                        }}
+                        disabled={transferLoader || isExpired}
+                        className={styles.buyButton}
+                      >
+                        Buy Now
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {/* How it works */}
+                <div className={styles.howItWorksSection}>
+                  <ContentCard title="How it works?">
+                    <div className={styles.stepsContainer}>
+                      <div className={styles.stepItem}>
+                        <div className={styles.stepContent}>
+                          <h6 className={styles.stepTitle}>Buy & Order Creation</h6>
+                          <p className={styles.stepDescription}>
+                            Purchase the order, and it will be automatically added to your Orders page.
+                          </p>
+                        </div>
+                      </div>
+                      <div className={styles.stepItem}>
+                        <div className={styles.stepContent}>
+                          <h6 className={styles.stepTitle}>Arrange Transport & Assign Seller</h6>
+                          <p className={styles.stepDescription}>
+                            Arrange transport, and the seller will ship the product to the assigned transport provider.
+                          </p>
+                        </div>
+                      </div>
+                      <div className={styles.stepItem}>
+                        <div className={styles.stepContent}>
+                          <h6 className={styles.stepTitle}>Final Pickup & Completion</h6>
+                          <p className={styles.stepDescription}>
+                            The transport provider picks up the product from the seller, delivers it to the specified delivery address, and the order is marked as completed.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </ContentCard>
+                </div>
+              </div>
+            </aside>
           </div>
           {isModalOpen && (
             <PlaceBidModal

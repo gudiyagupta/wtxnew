@@ -21,11 +21,16 @@ export default function MaterialProvisioningCard({
 }: MaterialProvisioningCardProps) {
   const additionalRequiredProducts = useMemo(() => {
     const products = orderData?.additionalRequiredProduct || [];
-    // Filter to show only products where provider is 'Buyer' or 'buyer'
-    return products.filter(
-      (product: AdditionalRequiredProduct) =>
-        product?.provider === 'Buyer' || product?.provider === 'buyer'
-    );
+    // Keep original array index so connect/disconnect always target correct backend slot.
+    return products
+      .map((product: AdditionalRequiredProduct, index: number) => ({
+        ...product,
+        sourceIndex: index,
+      }))
+      .filter(
+        (product: AdditionalRequiredProduct) =>
+          product?.provider === 'Buyer' || product?.provider === 'buyer'
+      );
   }, [orderData]);
 
   const ppdPoId = useMemo(() => {
@@ -173,11 +178,11 @@ export default function MaterialProvisioningCard({
           }
 
           const materialName = material?.name || 'Material';
-          const productIdIndex = materialIndex;
+          const productIdIndex = material?.sourceIndex ?? materialIndex;
 
           return (
             <MaterialProvisioningCardContent
-              key={material?.productId || materialIndex}
+              key={material?.productId || productIdIndex}
               materialName={materialName}
               productIdIndex={productIdIndex}
               ppdPoId={ppdPoId}

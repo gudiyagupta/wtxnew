@@ -8,10 +8,12 @@ import materialStyles from '../../material-provisioning-card.module.css';
 export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
   ({ materials, orderData, onPendingAction, onChangeOrder }) => {
     // Helper function to get seller order details for an item
-    const getSellerOrderDetails = useCallback((item: AdditionalRequiredProduct) => {
+    const getSellerOrderDetails = useCallback((item: any) => {
       if (!orderData?.sellerOrderDetails || !item.sellerPoId) return null;
       return orderData.sellerOrderDetails.find(
-        (sellerOrder) => sellerOrder.sellerPo?.poId === item.sellerPoId
+        (sellerOrder) =>
+          sellerOrder.sellerPo?.poId === item.sellerPoId ||
+          sellerOrder.id === item.sellerPoId
       );
     }, [orderData]);
 
@@ -98,6 +100,7 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
               const orderId = item.sellerPoId || item.rfqId || '';
               const productName = item.name || 'N/A';
               const displayId = item.sellerPoId || item.rfqId || '';
+              const targetProductIndex = item.sourceIndex ?? originalIndex;
 
               return (
                 <div key={`${orderId}-${idx}`} className={materialStyles.pendingActionListItem}>
@@ -109,7 +112,7 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
                   <div className={materialStyles.pendingActionListActions}>
                     <button
                       className={materialStyles.changeButton}
-                      onClick={(e) => handleChangeClick(e, item, originalIndex)}
+                      onClick={(e) => handleChangeClick(e, item, targetProductIndex)}
                       aria-label="Change order"
                     >
                       Change
@@ -160,17 +163,60 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
                     {tableItems.map(({ item, originalIndex }, idx: number) => {
                       const orderId = item.sellerPoId || item.rfqId || '';
                       const sellerOrderDetails = getSellerOrderDetails(item);
-                      const projectHeading = sellerOrderDetails?.productName || sellerOrderDetails?.item?.name || item.name || 'N/A';
-                      const postedDate = formatDate(sellerOrderDetails?.createdAt || sellerOrderDetails?.sellerPo?.date);
-                      const vendor = sellerOrderDetails?.seller?.businessName || '—';
-                      const status = item.orderStatus || sellerOrderDetails?.orderStatus || '—';
+                      const connectedOrder = (item as any).connectedOrder;
+                      const sellerOrderDetailsAny = sellerOrderDetails as any;
+                      const effectiveOrder = sellerOrderDetailsAny || connectedOrder;
+                      const orderKind = String(effectiveOrder?.poType || '').toLowerCase();
+                      const isGoXOrder =
+                        orderKind === 'transx' ||
+                        orderKind === 'gox' ||
+                        orderKind.includes('transx');
+                      const projectHeading =
+                        sellerOrderDetails?.productName ||
+                        sellerOrderDetails?.item?.name ||
+                        connectedOrder?.item?.name ||
+                        connectedOrder?.title ||
+                        item.name ||
+                        'N/A';
+                      const postedDate = isGoXOrder
+                        ? formatDate(
+                            connectedOrder?.createdAt ||
+                              sellerOrderDetailsAny?.createdAt ||
+                              item.connectedAt ||
+                              item.createdAt
+                          )
+                        : formatDate(
+                            sellerOrderDetails?.createdAt ||
+                              sellerOrderDetails?.sellerPo?.date ||
+                              connectedOrder?.createdAt ||
+                              item.connectedAt ||
+                              item.createdAt
+                          );
+                      const vendor = isGoXOrder
+                        ? (
+                            connectedOrder?.transx?.businessName ||
+                            sellerOrderDetailsAny?.transx?.businessName ||
+                            connectedOrder?.seller?.businessName ||
+                            item.seller ||
+                            '—'
+                          )
+                        : (
+                            sellerOrderDetails?.seller?.businessName ||
+                            connectedOrder?.seller?.businessName ||
+                            connectedOrder?.ppd?.businessName ||
+                            item.seller ||
+                            '—'
+                          );
+                      const status =
+                        item.orderStatus ||
+                        effectiveOrder?.orderStatus ||
+                        '—';
                       const displayStatus = getStatusDisplay(status);
                       const showTrackOrder = shouldShowTrackOrder(status);
                       
                       // Get connectedOrder data for pending action button
-                      const connectedOrder = (item as any).connectedOrder;
                       const PoId = connectedOrder?.id || '';
-                      const poType = connectedOrder?.poType || 'Ppd';
+                      const poType = connectedOrder?.poType || effectiveOrder?.poType || 'Ppd';
 
                       return (
                         <tr key={`${orderId}-${idx}`}>
@@ -244,4 +290,5 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
   }
 );
 PendingActionList.displayName = 'PendingActionList';
+
 
