@@ -63,14 +63,19 @@ const toNormalized = (participants: ParticipantsInput): NormalizedParticipant[] 
     return participants.map(collect).filter(Boolean) as NormalizedParticipant[];
   }
 
-  const roleOrder = ['buyer', 'seller', 'gox', 'transx', 'ppd'];
-  const ordered = roleOrder.reduce<RawParticipant[]>((acc, role) => {
-    if (participants[role]) acc.push(participants[role]);
-    return acc;
-  }, []);
+  const roleOrder = ['buyer', 'seller', 'gox', 'transx', 'ppd'] as const;
+  const ordered: RawParticipant[] = [];
+
+  roleOrder.forEach((role) => {
+    const participant = participants[role];
+    if (participant) ordered.push(participant);
+  });
 
   Object.keys(participants).forEach((key) => {
-    if (!roleOrder.includes(key) && participants[key]) ordered.push(participants[key]);
+    const participant = participants[key];
+    if (!roleOrder.includes(key as (typeof roleOrder)[number]) && participant) {
+      ordered.push(participant);
+    }
   });
 
   return ordered.map(collect).filter(Boolean) as NormalizedParticipant[];
