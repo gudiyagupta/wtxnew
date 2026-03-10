@@ -156,6 +156,39 @@ export const clearGroupChat = async (groupChatId: string) => {
 
 /** Transform API group data for PPD (unreadCount.ppd) */
 export const transformGroupData = (apiGroup: any) => {
+  const isMuted = apiGroup.muted ?? apiGroup.mute ?? false;
+  const normalizedOnlineCount = Number(apiGroup.onlineCount ?? apiGroup.onlineParticipantCount ?? 0);
+  const rawParticipants = apiGroup.participants;
+  let normalizedParticipants: any = rawParticipants || [];
+
+  // Some responses omit seller/gox participant objects in the list payload.
+  // Fill minimal display entries so group avatars remain role-consistent.
+  if (rawParticipants && typeof rawParticipants === 'object' && !Array.isArray(rawParticipants)) {
+    normalizedParticipants = { ...rawParticipants };
+
+    const sellerName =
+      normalizedParticipants?.seller?.businessName ||
+      normalizedParticipants?.seller?.name ||
+      normalizedParticipants?.seller?.fullName;
+    if (!sellerName && apiGroup.primaryCounterparty) {
+      normalizedParticipants.seller = {
+        ...(normalizedParticipants.seller || {}),
+        businessName: apiGroup.primaryCounterparty,
+      };
+    }
+
+    const goxName =
+      normalizedParticipants?.gox?.businessName ||
+      normalizedParticipants?.gox?.name ||
+      normalizedParticipants?.gox?.fullName;
+    if (!goxName && apiGroup.goxName) {
+      normalizedParticipants.gox = {
+        ...(normalizedParticipants.gox || {}),
+        businessName: apiGroup.goxName,
+      };
+    }
+  }
+
   return {
     id: apiGroup.groupChatId,
     groupChatId: apiGroup.groupChatId,
@@ -166,7 +199,7 @@ export const transformGroupData = (apiGroup: any) => {
     primaryCounterparty: apiGroup.primaryCounterparty,
     goxPartner: apiGroup.goxName,
     orderStatus: apiGroup.orderStatus,
-    onlineParticipantCount: apiGroup.onlineCount || 0,
+    onlineParticipantCount: Number.isFinite(normalizedOnlineCount) ? normalizedOnlineCount : 0,
     isGroupChat: true,
     unreadCount: {
       buyer: 0,
@@ -177,7 +210,7 @@ export const transformGroupData = (apiGroup: any) => {
     muted: {
       buyer: false,
       seller: false,
-      ppd: apiGroup.muted || false,
+      ppd: isMuted,
       transx: false,
     },
     lastMessage: apiGroup.lastMessage ? {
@@ -185,7 +218,7 @@ export const transformGroupData = (apiGroup: any) => {
       content: { text: apiGroup.lastMessage.text },
       sender: apiGroup.lastMessage.senderRole || 'buyer',
     } : undefined,
-    participants: apiGroup.participants || [],
+    participants: normalizedParticipants,
   };
 };
 

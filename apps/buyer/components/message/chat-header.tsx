@@ -6,6 +6,7 @@ import ProfileModal from './profile-modal';
 import Cookies from 'js-cookie';
 import { getUserData } from '../../utils/functions';
 import moment from 'moment';
+import { GroupParticipantsAvatar } from '@wtx/shared/ui';
 
 type ChatHeaderProps = {
   selectedUser: any;
@@ -21,6 +22,7 @@ type ChatHeaderProps = {
   setIsChatOpen: any;
   muteUnMuteChatHandler: (status: boolean) => void;
   onGroupDetailsOpen?: () => void;
+  groupChatOnlineCount?: number;
 };
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -37,6 +39,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   clearChatHandler,
   muteUnMuteChatHandler,
   onGroupDetailsOpen,
+  groupChatOnlineCount=0,
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -173,24 +176,32 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
       setIsProfileOpen(true);
     }
   };
-  // Check if chat is muted
-  const isMuted = 
-    (selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
-    (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
-    (selectedUser?.transxId && selectedUser?.muted?.transx);
-
   // Check if this is a group chat (has GoX partner)
   const isGroupChat = !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
+  
+  // Check mute state
+  const groupMuted = !!(
+    selectedUser?.muted?.buyer ||
+    selectedUser?.muted?.seller ||
+    selectedUser?.muted?.ppd ||
+    selectedUser?.muted?.transx
+  );
+  const directMuted = !!(
+    (selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
+    (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
+    (selectedUser?.transxId && selectedUser?.muted?.transx)
+  );
+  const isMuted = isGroupChat ? groupMuted : directMuted;
   
   // Get group chat name format: <Execution direction> · <Primary counterparty> – <GoX partner>
   const getGroupChatName = () => {
     if (!isGroupChat) return userName?.name || selectedUser?.receiverUser?.fullName;
-    
-    const executionDirection = selectedUser?.executionDirection || 'Inbound';
-    const primaryCounterparty = selectedUser?.primaryCounterparty || selectedUser?.receiverUser?.fullName || 'Unknown';
-    const goxPartner = selectedUser?.goxPartner || selectedUser?.receiverUser?.fullName || 'Unknown';
-    
-    return `${executionDirection} · ${primaryCounterparty} – ${goxPartner}`;
+
+    return (
+      selectedUser?.groupName ||
+      selectedUser?.groupDetails?.groupName ||
+      'Group'
+    );
   };
 
   // Get online participant count for group chats
@@ -202,12 +213,11 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           ? `Last seen ${formatLastSeen(selectedUser.receiverUser.lastSeen)}`
           : 'Offline';
     }
-    
-    const onlineCount = selectedUser?.onlineParticipantCount || 0;
-    if (onlineCount === 0) {
+    // Use the prop passed from parent
+    if (groupChatOnlineCount === 0) {
       return 'No one online';
     }
-    return `${onlineCount} online`;
+    return `${groupChatOnlineCount} online`;
   };
 
   return (
@@ -220,14 +230,23 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           >
             <img src={backIcon.src} alt="Back" width={28} height={28} />
           </button>
-          <img
-            className="avatar rounded-circle me-2"
-            src={
-              selectedUser?.receiverUser?.image ||
-              'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-            }
-            alt="User"
-          />
+          {isGroupChat ? (
+            <GroupParticipantsAvatar
+              participants={selectedUser?.participants}
+              fallbackName={getGroupChatName()}
+              size={48}
+              className="me-2"
+            />
+          ) : (
+            <img
+              className="avatar rounded-circle me-2"
+              src={
+                selectedUser?.receiverUser?.image ||
+                'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
+              }
+              alt="User"
+            />
+          )}
           {/* {selectedUser?.receiverUser?.isOnline && (
             <div className="online header-online"></div>
           )} */}
@@ -242,7 +261,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                     width: '8px', 
                     height: '8px', 
                     borderRadius: '50%', 
-                    backgroundColor: selectedUser?.onlineParticipantCount > 0 ? '#28a745' : '#6c757d',
+                    backgroundColor: groupChatOnlineCount > 0 ? '#28a745' : '#6c757d',
                     display: 'inline-block'
                   }}></span>
                   {getOnlineStatus()}
@@ -345,7 +364,9 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                       className="dropdown-item"
                       onClick={() =>
                         muteUnMuteChatHandler(
-                          selectedUser?.ppdId
+                          isGroupChat
+                            ? !groupMuted
+                            : selectedUser?.ppdId
                             ? !selectedUser?.muted?.ppd
                             : selectedUser?.sellerId
                             ? !selectedUser?.muted?.seller
@@ -415,3 +436,4 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
 };
 
 export default ChatHeader;
+

@@ -3,7 +3,6 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { useCallback, useMemo } from 'react';
-import { Files } from 'lucide-react';
 import { PageHeader, Badge } from '@wtx/shared/ui';
 import type { RFQDetailsData, AttachmentItem, BusinessAddress } from '@wtx/shared/ui';
 import RfqDetailsCard from 'apps/buyer/components/new-rfq/new-rfq-card/rfq-details-card';
@@ -13,7 +12,6 @@ import {
   GET_PPDRFQ_DETAILS,
   GET_TRANSX_RFQ_DETAIL,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import styles from './page.module.css';
 
 const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY'): string => {
   if (!dateValue) return 'N/A';
@@ -287,7 +285,7 @@ export default function RFQDetailPage() {
   }
 
   return (
-    <div className={styles.pageContainer}>
+    <div style={{ padding: '24px', maxWidth: '900px', margin: '0 auto' }}>
       <PageHeader
         title={rfqDetails?.productName || 'RFQ Details'}
         onBack={handleBack}
@@ -301,7 +299,7 @@ export default function RFQDetailPage() {
         }
         rightBadges={expiryLabel ? <Badge variant="days">{expiryLabel}</Badge> : undefined}
       />
-      <div className={styles.rfqDetailsWrapper}>
+      <div style={{ marginTop: '16px' }}>
         <RfqDetailsCard
           rfqDetails={{
             ...rfqDetails,
@@ -316,12 +314,6 @@ export default function RFQDetailPage() {
           sourcing={typename}
         />
       </div>
-      {metrics.quotations === 0 && (
-        <div className={styles.reviewedQuotesPlaceholder}>
-          <Files size={56} strokeWidth={1.6} className={styles.reviewedQuotesIcon} />
-          <p className={styles.reviewedQuotesText}>Received Quotes will appear here</p>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { formatmesssageDate } from 'apps/ppd/utils/functions';
+import { GroupParticipantsAvatar } from '@wtx/shared/ui';
 import './chat-sidebar.css';
 
 interface GroupChat {
@@ -26,7 +27,7 @@ interface GroupChat {
     ppd?: number;
     transx?: number;
   };
-  participants?: Array<{ avatar?: string; businessName?: string }>;
+  participants?: any;
 }
 
 interface MainPO {
@@ -67,17 +68,6 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
 
   const getPOUnreadCount = (groups: GroupChat[]) =>
     groups.reduce((total, group) => total + (group.unreadCount?.ppd || 0), 0);
-
-  const getInitials = (name: string = '') => {
-    if (!name) return 'NA';
-    const words = name.trim().split(' ');
-    return words.length === 1 ? words[0].substring(0, 2).toUpperCase() : (words[0][0] + words[words.length - 1][0]).toUpperCase();
-  };
-
-  const getAvatarColor = (name: string = '') => {
-    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#6C5CE7', '#A29BFE', '#FD79A8'];
-    return colors[name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % colors.length];
-  };
 
   if (loading) {
     return (
@@ -136,8 +126,6 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                   const isHovered = id === hoveredUser?.id;
                   const isMuted = muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
                   const unreadMessages = isMuted ? 0 : groupUnreadCount?.ppd || 0;
-                  const participantAvatars =participants && participants?.length>0 &&  participants?.slice(0, 2) || [];
-
                   return (
                     <div
                       key={id}
@@ -148,24 +136,12 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                       onClick={() => handleUserClick(group, groupIndex)}
                     >
                       <div className="d-flex align-items-start w-100">
-                        <div className="position-relative me-3" style={{ display: 'flex', gap: '-8px' }}>
-                          {participantAvatars.length > 0 ? (
-                            participantAvatars.map((participant, idx) => (
-                              <div key={idx} className="chat-avatar-wrapper" style={{ marginLeft: idx > 0 ? '-8px' : '0', zIndex: participantAvatars.length - idx }}>
-                                {participant.avatar ? (
-                                  <img src={participant.avatar} alt={participant.businessName || 'Participant'} className="chat-avatar" style={{ border: '2px solid white' }} />
-                                ) : (
-                                  <div className="chat-avatar chat-avatar-initials" style={{ backgroundColor: getAvatarColor(participant.businessName || ''), border: '2px solid white' }}>
-                                    <span>{getInitials(participant.businessName || '')}</span>
-                                  </div>
-                                )}
-                              </div>
-                            ))
-                          ) : (
-                            <div className="chat-avatar-wrapper">
-                              <div className="chat-avatar chat-avatar-initials" style={{ backgroundColor: getAvatarColor(groupName) }}><span>{getInitials(groupName)}</span></div>
-                            </div>
-                          )}
+                        <div className="me-3 d-flex align-items-center">
+                          <GroupParticipantsAvatar
+                            participants={participants}
+                            fallbackName={groupName}
+                            size={48}
+                          />
                         </div>
                         <div className="chat-info flex-grow-1 overflow-hidden">
                           <div className="d-flex justify-content-between align-items-start mb-1">
