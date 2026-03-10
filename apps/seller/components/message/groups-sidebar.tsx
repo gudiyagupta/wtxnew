@@ -126,6 +126,11 @@ const GroupsSidebar: React.FC<GroupsSidebarProps> = ({
                   const isHovered = id === hoveredUser?.id;
                   const isMuted = muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
                   const unreadMessages = isMuted ? 0 : groupUnreadCount?.seller || 0;
+<<<<<<< HEAD
+=======
+                   const participantAvatars =participants && participants?.length>0 &&  participants?.slice(0, 2) || [];
+
+>>>>>>> 2a2eea41715eda98e203341537299e6dbb5855d2
                   return (
                     <div
                       key={id}
