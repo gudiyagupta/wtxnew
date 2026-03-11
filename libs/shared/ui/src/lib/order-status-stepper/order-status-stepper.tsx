@@ -291,7 +291,7 @@ export function OrderStatusStepper({
   // Show the diagonal cutoff line when progress reaches "Ready for Pickup" (index 5) or beyond
   const showCutoffLine = activeStepIndex >= 5;
   return (
-    <div className={`${styles.progressTracker} ${className}`}>
+    <div className={`${styles.progressTracker} ${styles.sellerProgressTracker} ${className}`}>
       <div className={styles.stageLabelsContainer}>
         <div
           className={`${styles.stageLabelWrapper} ${styles.stageLabelCommunication}`}
