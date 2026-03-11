@@ -106,6 +106,10 @@ export default function PpdOrder({
 
   // Ppd-specific data
   const ppd = safeOrderData.ppd || vendor;
+  const currentOwnerLabel =
+    safeOrderData?.nftDetails?.nftHolder ||
+    safeOrderData?.currentLocationStatus ||
+    '--';
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -235,7 +239,7 @@ export default function PpdOrder({
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
           <div className={styles.currentOwner}>
-            <span>Current Owner - {orderData.nftDetails?.nftHolder}</span>
+            <span>Current Owner - {currentOwnerLabel}</span>
           </div>
         </div>
 

@@ -249,7 +249,7 @@ export default function RFQStatusTrackerGox({
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             {statusToUse === 'PAYMENT_INITIATED'
-              ? 'Payment in in Verification process please wait it might take 1-2 days'
+              ? 'Payment is in Verification process please wait it might take 1-2 days'
               : statusToUse === 'ON_HOLD'
               ? 'Payment Verified. You can now start processing this order.'
               : statusToUse === 'PROCESSING'

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NFTCard } from '../nft-card/NftCard';
 import { MoreVertical } from 'lucide-react';
 import moment from 'moment';
@@ -18,6 +18,8 @@ export interface ProductListingCardProps {
   
   // Product details
   description?: string;
+  enableDescriptionToggle?: boolean;
+  descriptionPreviewLimit?: number;
   categoryName?: string;
   subcategoryName?: string;
   
@@ -89,6 +91,21 @@ const formatQuantity = (qty: number, unit: string): string => {
   return `${qty} ${unit}`;
 };
 
+const truncateDescriptionAtWordBoundary = (text: string, maxChars: number): string => {
+  if (!text || maxChars <= 0 || text.length <= maxChars) {
+    return text;
+  }
+
+  const clipped = text.slice(0, maxChars);
+  const lastSpaceIndex = clipped.lastIndexOf(' ');
+  const safeText =
+    lastSpaceIndex > Math.floor(maxChars * 0.6)
+      ? clipped.slice(0, lastSpaceIndex).trimEnd()
+      : clipped.trimEnd();
+
+  return `${safeText}...`;
+};
+
 export const ProductListingCard: React.FC<ProductListingCardProps> = ({
   id,
   productName,
@@ -97,6 +114,8 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
   unit,
   productImage,
   description = 'No description available',
+  enableDescriptionToggle = false,
+  descriptionPreviewLimit = 180,
   categoryName,
   subcategoryName,
   listedPrice = 0,
@@ -115,9 +134,25 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
   onMenuClick,
   className = '',
 }) => {
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const { convertPrice } = useConvertedPrice();
   const daysUntilExpiry = calculateDaysUntilExpiry(expiresIn);
   const isActive = status === 'active';
+  const hasLongDescription =
+    enableDescriptionToggle &&
+    descriptionPreviewLimit > 0 &&
+    description.length > descriptionPreviewLimit;
+  const previewLimitWithReadMoreSpace = Math.max(40, descriptionPreviewLimit - 24);
+  const previewDescription = hasLongDescription
+    ? truncateDescriptionAtWordBoundary(description, previewLimitWithReadMoreSpace)
+    : description;
+  const visibleDescription =
+    enableDescriptionToggle && !isDescriptionExpanded ? previewDescription : description;
+  const descriptionStateClass = enableDescriptionToggle
+    ? isDescriptionExpanded
+      ? styles.descriptionExpanded
+      : styles.descriptionCollapsed
+    : styles.descriptionCollapsed;
   // Check if expired: daysUntilExpiry is 0 and expiryDate exists (meaning date has passed)
   const isExpired = daysUntilExpiry === 0 && expiryDate && expiresIn !== undefined;
   
@@ -157,8 +192,16 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
     onMenuClick?.();
   };
 
+  const handleDescriptionToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setIsDescriptionExpanded((previous) => !previous);
+  };
+
   return (
-    <div className={`${styles.cardWrapper} ${className}`} onClick={handleCardClick}>
+    <div
+      className={`${styles.cardWrapper} ${isDescriptionExpanded ? styles.cardWrapperExpanded : ''} ${className}`}
+      onClick={handleCardClick}
+    >
       {/* Left Panel - NFT Card */}
       <div className={styles.nftSection}>
         <div className={styles.nftCardContainer}>
@@ -179,7 +222,7 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
       </div>
 
       {/* Right Panel - Product Details */}
-      <div className={styles.detailsSection}>
+      <div className={`${styles.detailsSection} ${isDescriptionExpanded ? styles.detailsSectionExpanded : ''}`}>
         {/* Header with timestamp */}
         <div className={styles.header}>
           <span className={styles.timestamp}>{formatTimeAgo(createdAt)}</span>
@@ -212,7 +255,20 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
         )}
 
         {/* Description */}
-        <p className={styles.description}>{description}</p>
+        <div className={styles.descriptionBlock}>
+          <p className={`${styles.description} ${descriptionStateClass}`}>
+            {visibleDescription}
+            {hasLongDescription && (
+              <button
+                type="button"
+                className={styles.readMoreInlineButton}
+                onClick={handleDescriptionToggle}
+              >
+                {isDescriptionExpanded ? ' Read less' : ' Read more'}
+              </button>
+            )}
+          </p>
+        </div>
 
         {/* Key Metrics */}
         <div className={styles.metrics}>
