@@ -173,8 +173,11 @@ export default function RootLayout({
                         role="region"
                         aria-label="scrollable content"
                         style={{ 
-                          height: '100%', 
-                          overflow: 'hidden scroll',
+                          height: '100%',
+                          maxHeight: '100%',
+                          overflowY: 'auto',
+                          overflowX: 'hidden',
+                          WebkitOverflowScrolling: 'touch',
                         }}
                       >
                         <AdminMenu />

@@ -155,6 +155,15 @@
   row-gap: 18px;
 }
 
+.specifyNeedsSection .sectionCardHeading {
+  padding-right: 15px;
+}
+
+.specifyNeedsSection .sectionCardBody {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
 .specifyNeedsItem {
   display: flex;
   flex-direction: column;
@@ -1607,6 +1616,33 @@ select.specifySelectInline {
   box-shadow: none;
 }
 
+@media (max-width: 1199.98px) {
+  .footerBar {
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 12px;
+    gap: 12px;
+    z-index: 200;
+  }
+
+  .footerDateField {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .footerDatePicker,
+  .footerDatePicker :global(.react-datepicker-wrapper),
+  .footerDatePicker :global(.react-datepicker__input-container) {
+    width: 100%;
+  }
+
+  .footerButtons {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+}
+
 
 @media (max-width: 1024px) {
   .pageWrapper {
@@ -1670,15 +1706,41 @@ select.specifySelectInline {
 }
 
 @media (max-width: 576px) {
+  .pageWrapper {
+    padding: 0 8px 0 8px;
+  }
+
+  .form {
+    margin-top: 16px;
+    gap: 20px;
+    padding-bottom: 108px;
+  }
+
   .pageHeader {
     flex-direction: column;
     gap: 16px;
   }
 
+  .sectionCard {
+    border-radius: 10px;
+  }
+
+  .sectionCardHeading {
+    font-size: 18px;
+    line-height: 26px;
+    padding: 12px 0 12px 12px;
+  }
+
+  .specifyNeedsSection .sectionCardHeading {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
   .sectionHeader {
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
     align-items: stretch;
+    padding: 12px 0 12px 12px;
   }
 
   .secondaryButton {
@@ -1689,6 +1751,70 @@ select.specifySelectInline {
   .quickLocationGroup {
     gap: 8px;
   }
+
+  .specifyNeedsGrid {
+    row-gap: 12px;
+    column-gap: 12px;
+  }
+
+  .sectionCardBody {
+    padding: 12px;
+  }
+
+  .specifyNeedsSection .sectionCardBody {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .specifyPillContainer {
+    min-width: 0;
+    min-height: 50px;
+  }
+
+  .integrityTrackerLabelGroup {
+    padding: 0 10px;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .integrityTrackerPill .specifyLabelInline {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .specifyInput,
+  .specifyInputFull,
+  .specifySelectInline,
+  .specifyLabelInline,
+  .datePickerPlaceholder,
+  .expectedDatePickerInline :global(.react-datepicker__input-container input) {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .specifyInput,
+  .specifyInputFull,
+  .expectedDatePickerInline :global(.react-datepicker__input-container input) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .specifySelectInline {
+    flex: 0 0 104px;
+    min-width: 104px;
+    max-width: 104px;
+    padding-left: 10px;
+    padding-right: 28px;
+  }
+
+  .datePickerIconWrapper {
+    flex: 0 0 116px;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
 }
 
 /* Global classes for DocumentUpload component - using wrapper pattern */
