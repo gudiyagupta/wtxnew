@@ -1,10 +1,10 @@
 /* Product Detail Page Layout */
 .productDetailContainer {
   padding: 24px 0;
-  height: calc(100vh - 86px);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  min-height: calc(100vh - 86px);
+  height: auto;
+  overflow: visible;
+  display: block;
 }
 
 .backButton {
@@ -34,11 +34,9 @@
 
 .leftColumn {
   min-width: 0;
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 8px;
-  scrollbar-gutter: stable;
+  height: auto;
+  overflow: visible;
+  padding-right: 0;
 }
 
 .rightSidebar {
@@ -48,8 +46,6 @@
 }
 
 .rightSidebarSticky {
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
   gap: 24px;
