@@ -30,6 +30,8 @@ interface ChatComponentProps {
   onReply?: (message: any) => void;
   replyToMessage?: any;
   taggedProduct?: any;
+  isGroupChat?: boolean;
+  selectedUser?: any;
 }
 
 const ChatComponent: React.FC<ChatComponentProps> = ({
@@ -52,6 +54,8 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   onReply,
   replyToMessage,
   taggedProduct,
+  isGroupChat = false,
+  selectedUser,
 }) => {
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerAttachments, setViewerAttachments] = useState<any[]>([]);
@@ -132,6 +136,55 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
       }, 2000);
     }
   };
+
+  // Get sender display name for group chats
+  const getSenderDisplayName = (message: any) => {
+    if (!isGroupChat || message?.sender === 'buyer') return null;
+    
+    // For group chats, show business name for Seller/PPD/GoX
+    if (message?.senderName) {
+      return message.senderName;
+    }
+    
+    // Fallback to sender type
+    if (message?.sender === 'seller') return 'Seller';
+    if (message?.sender === 'ppd') return 'PPD';
+    if (message?.sender === 'transx' || message?.sender === 'gox') return 'GoX';
+    
+    return null;
+  };
+
+  // Get sender avatar for group chats
+  const getSenderAvatar = (message: any) => {
+    if (!isGroupChat || message?.sender === 'buyer') return null;
+    
+    if (message?.senderAvatar) {
+      return message.senderAvatar;
+    }
+    
+    // Return null to use initials fallback
+    return null;
+  };
+
+  // Get initials for avatar
+  const getInitials = (name: string) => {
+    if (!name) return 'NA';
+    const words = name.trim().split(' ');
+    if (words.length === 1) {
+      return words[0].substring(0, 2).toUpperCase();
+    }
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  };
+
+  // Get avatar color
+  const getAvatarColor = (name: string) => {
+    const colors = [
+      '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A',
+      '#98D8C8', '#6C5CE7', '#A29BFE', '#FD79A8'
+    ];
+    const index = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return colors[index % colors.length];
+  };
   return (
     <div className={`${getMessageClass()} pb-2`} ref={chatContainerRef}>
       <Spinner show={messageLoading}>
@@ -210,6 +263,59 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                             : 'align-items-start'
                         }`}
                       >
+                        {/* Sender Name and Avatar for Group Chats */}
+                        {isGroupChat && message?.sender !== 'buyer' && (
+                          <div className="d-flex align-items-center mb-1" style={{ gap: '8px' }}>
+                            {(() => {
+                              const senderAvatar = getSenderAvatar(message);
+                              const senderName = getSenderDisplayName(message);
+                              return (
+                                <>
+                                  {senderAvatar ? (
+                                    <img
+                                      src={senderAvatar}
+                                      alt={senderName || 'Sender'}
+                                      style={{
+                                        width: '24px',
+                                        height: '24px',
+                                        borderRadius: '50%',
+                                        objectFit: 'cover',
+                                      }}
+                                    />
+                                  ) : (
+                                    <div
+                                      style={{
+                                        width: '24px',
+                                        height: '24px',
+                                        borderRadius: '50%',
+                                        backgroundColor: getAvatarColor(senderName || ''),
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        color: 'white',
+                                        fontSize: '10px',
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      {getInitials(senderName || '')}
+                                    </div>
+                                  )}
+                                  {senderName && (
+                                    <span
+                                      style={{
+                                        fontSize: '13px',
+                                        fontWeight: 600,
+                                        color: '#495057',
+                                      }}
+                                    >
+                                      {senderName}
+                                    </span>
+                                  )}
+                                </>
+                              );
+                            })()}
+                          </div>
+                        )}
                         {message?.media?.length > 0 && (
                           <div className="d-flex flex-wrap gap-2 mb-2">
                             {message?.media?.map((item: any, index: number) => (

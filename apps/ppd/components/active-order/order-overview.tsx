@@ -36,21 +36,33 @@ export default function OrderOverview({ orderData }: OrderOverviewProps) {
   const vendorName = vendor?.businessName || 'N/A';
   const isVerified = vendor?.isVerified || false;
 
+  const connectedService = Array.isArray(orderData?.connectedPpdServices)
+    ? orderData.connectedPpdServices[0]
+    : null;
+  const serviceSnapshot = connectedService?.snapshot || {};
+  const serviceMedia = Array.isArray(serviceSnapshot.serviceMedia) ? serviceSnapshot.serviceMedia : [];
+  const firstServiceMedia = serviceMedia[0];
+  const connectedServiceImage =
+    (typeof firstServiceMedia === 'string' ? firstServiceMedia : firstServiceMedia?.url) || '';
+
   // Product information
-  const productName = orderData.item?.name || orderData.productName || 'N/A';
-  const productImage = orderData.item?.image || '';
+  const productName =
+    serviceSnapshot?.title || orderData.item?.name || orderData.productName || 'N/A';
+  const productImage = connectedServiceImage || orderData.item?.image || '';
   const hsCode = orderData.item?.HSNCode || 'N/A';
   const category = orderData.categoryName || orderData.item?.categoryName || 'N/A';
   const subCategory =
     orderData.subcategoryName || orderData.item?.subCategoryName || 'N/A';
-  const productDescription = [
-    hsCode !== 'N/A' && hsCode ? hsCode : null,
-    category !== 'N/A' ? category : null,
-    subCategory !== 'N/A' ? subCategory : null
-  ].filter(Boolean).join(', ');
+  const productDescription =
+    serviceSnapshot?.shortDescription ||
+    [hsCode !== 'N/A' && hsCode ? hsCode : null, category !== 'N/A' ? category : null, subCategory !== 'N/A' ? subCategory : null]
+      .filter(Boolean)
+      .join(', ');
 
   // Rating - default to 4.7 if not available
-  const rating = 4.7;
+  const rating = serviceSnapshot?.ppd_service_rating
+    ? Number(serviceSnapshot.ppd_service_rating)
+    : 4.7;
 
   // Order identifiers
   const rfqId =

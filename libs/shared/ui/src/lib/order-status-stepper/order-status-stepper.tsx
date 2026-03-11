@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import styles from './order-status-stepper.module.css';
+import { getTransxProgress } from './progress-utils';
 
 // All steps in order based on the image
 const allSteps = [
@@ -32,6 +33,10 @@ interface Timeline {
   READY_FOR_PICKUP_PPD?: boolean;
   IN_TRANSIT?: boolean;
   DELIVERED?: boolean;
+  TotalTransxUnits?: number;
+  TransxDelivered?: number;
+  TransxInTransit?: number;
+  TransxReadyForPickUp?: number;
 }
 
 interface OrderStatusStepperProps {
@@ -93,6 +98,7 @@ export function OrderStatusStepper({
   const currentStepName = mapApiStatusToStep(currentStatus);
 
   const hasTimeline = !!timeline && Object.keys(timeline).length > 0;
+  const transxProgress = getTransxProgress(timeline, hasTimeline);
 
   // Calculate current step index based on timeline or status
   let currentStepIndex = -1;
@@ -117,6 +123,12 @@ export function OrderStatusStepper({
   } else {
     // Fallback to status-based calculation
     currentStepIndex = allSteps.findIndex((step) => step === currentStepName);
+  }
+
+  if (transxProgress.useTransxProgress) {
+    if (transxProgress.fullyDelivered) currentStepIndex = 7;
+    else if (transxProgress.hasStarted) currentStepIndex = 6;
+    else if (transxProgress.readyTotal > 0) currentStepIndex = 5;
   }
 
   const activeStepIndex = currentStepIndex >= 0 ? currentStepIndex : 0;
@@ -224,9 +236,13 @@ export function OrderStatusStepper({
             timeline.READY_FOR_PICKUP_PPD === true
           );
         case 6: // In Transport
-          return timeline.IN_TRANSIT === true;
+          return transxProgress.useTransxProgress
+            ? transxProgress.hasStarted
+            : timeline.IN_TRANSIT === true;
         case 7: // Delivered
-          return timeline.DELIVERED === true;
+          return transxProgress.useTransxProgress
+            ? transxProgress.fullyDelivered
+            : timeline.DELIVERED === true;
         default:
           return false;
       }
@@ -242,6 +258,32 @@ export function OrderStatusStepper({
   // Calculate progress width based on timeline or status
   const calculateProgressWidth = (): string => {
     if (hasTimeline) {
+      if (transxProgress.useTransxProgress) {
+        const totalSteps = allSteps.length - 1;
+        const baseProcessing = 4 / totalSteps;
+        const baseReady = 5 / totalSteps;
+        const baseInTransit = 6 / totalSteps;
+
+        if (activeStepIndex >= 6) {
+          const progressRatio =
+            baseInTransit +
+            transxProgress.progressToDelivered * (1 / totalSteps);
+          return `${Math.min(progressRatio * 100, 100)}%`;
+        }
+
+        if (activeStepIndex >= 5) {
+          const progressRatio =
+            baseReady + transxProgress.progressToInTransit * (1 / totalSteps);
+          return `${Math.min(progressRatio * 100, 100)}%`;
+        }
+
+        if (activeStepIndex >= 4) {
+          const progressRatio =
+            baseProcessing + transxProgress.progressToReady * (1 / totalSteps);
+          return `${Math.min(progressRatio * 100, 100)}%`;
+        }
+      }
+
       // Find the highest completed step index
       let highestCompletedIndex = -1;
 
@@ -290,6 +332,24 @@ export function OrderStatusStepper({
 
   // Show the diagonal cutoff line when progress reaches "Ready for Pickup" (index 5) or beyond
   const showCutoffLine = activeStepIndex >= 5;
+
+  const getStepLabel = (step: string, index: number): string => {
+    if (!transxProgress.useTransxProgress) return step;
+
+    if (index === 5 && transxProgress.readyTotal > 0) {
+      return `(${transxProgress.readyTotal}/${transxProgress.total}) Ready for Pickup`;
+    }
+
+    if (index === 6 && transxProgress.inTransitTotal > 0) {
+      return `(${transxProgress.inTransitTotal}/${transxProgress.total}) In Transport`;
+    }
+
+    if (index === 7 && transxProgress.delivered > 0) {
+      return `(${transxProgress.delivered}/${transxProgress.total}) Delivered`;
+    }
+
+    return step;
+  };
   return (
     <div className={`${styles.progressTracker} ${className}`}>
       <div className={styles.stageLabelsContainer}>
@@ -313,7 +373,9 @@ export function OrderStatusStepper({
             const active = isStepActive(index);
             // Special handling: "In Transport" (index 6) and later steps show as inactive even when active
             // Progress line stops at "Ready for Pickup" (index 5)
-            const shouldShowAsActive = completed || (active && index <= 5);
+            const shouldShowAsActive =
+              completed ||
+              (active && (transxProgress.useTransxProgress ? index <= 6 : index <= 5));
 
             return (
               <div key={step} className={styles.stepperStep}>
@@ -332,7 +394,7 @@ export function OrderStatusStepper({
                       : styles.stepLabelInactive
                   }`}
                 >
-                  {step}
+                  {getStepLabel(step, index)}
                 </span>
               </div>
             );

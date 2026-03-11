@@ -671,7 +671,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onViewProfile={handleViewProfile}
         />
         {/* Order Overview Section */}
-        <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
+        <OrderOverview
+          orderData={{ ...orderData, platformFeeItem }}
+          useConnectedPpdServices
+        />
         <AdditionalProductTable
         additionalRequiredProduct={orderData.additionalRequiredProduct}
       />

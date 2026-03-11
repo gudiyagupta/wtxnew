@@ -276,7 +276,11 @@ export default function PpdOrder({
       </div>
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem , poType: 'Ppd' }} poType={poType} />
+      <OrderOverview
+        orderData={{ ...orderData, platformFeeItem, poType: 'Ppd' }}
+        poType={poType}
+        useConnectedPpdServices
+      />
       <AdditionalProductTable
         additionalRequiredProduct={orderData.additionalRequiredProduct}
       />

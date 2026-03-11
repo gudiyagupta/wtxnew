@@ -6,7 +6,9 @@ export interface ModalProps {
   children?: React.ReactNode;
   button?: JSX.Element,
   open?: boolean,
-  setIsOpen?: any
+  setIsOpen?: any,
+  contentStyle?: React.CSSProperties,
+  contentClassName?: string
 }
 
 export function Modal(props: ModalProps) {
@@ -30,7 +32,13 @@ export function Modal(props: ModalProps) {
   return (
     <>
       {props.button && React.cloneElement(props.button, { onClick: openModal })}
-      <Popup open={props.open} closeOnDocumentClick contentStyle={customContentStyle} onClose={handleModalClose}>
+      <Popup
+        open={props.open}
+        closeOnDocumentClick
+        contentStyle={{ ...customContentStyle, ...(props.contentStyle || {}) }}
+        className={props.contentClassName}
+        onClose={handleModalClose}
+      >
         {props.children}
       </Popup>
     </>

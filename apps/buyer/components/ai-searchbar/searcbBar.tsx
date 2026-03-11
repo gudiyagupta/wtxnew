@@ -1,6 +1,7 @@
 'use client';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useLazyQuery } from '@apollo/client';
 import { useDispatch } from 'react-redux';
 import { ButtonSpinner } from 'apps/buyer/components';
 import { Search } from 'lucide-react';
@@ -11,6 +12,7 @@ import ProductSlider from '../product-slider/ProductSlider';
 import Cookies from 'js-cookie';
 import { MdHistory } from "react-icons/md";
 import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
+import { PPD_SEARCH_SUGGESTION } from 'apps/ppd/graphql/queries';
 import '../search-producet/search-dropdown.css';
 
 export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' }: any) => {
@@ -25,13 +27,17 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
   const [suggestionsLoading, setSuggestionsLoading] = useState<boolean>(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [fetchPpdSuggestions] = useLazyQuery(PPD_SEARCH_SUGGESTION, {
+    context: { clientName: 'public' },
+    fetchPolicy: 'network-only',
+  });
   
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     
     // If seller tab is active and search is empty, redirect to seller search page
-    if (activeTab === 'seller' && !searchQuery.trim() && !isAiEnabled && pathname === '/') {
-      window.location.href = '/seller-search-page';
+    if ((activeTab === 'seller' || activeTab === 'ppd') && !searchQuery.trim() && !isAiEnabled && pathname === '/') {
+      window.location.href = activeTab === 'ppd' ? '/ppd-search-page' : '/seller-search-page';
       return;
     }
     
@@ -75,6 +81,8 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
         if (activeTab === 'seller') {
           // Redirect to seller search page with product name
           window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+        } else if (activeTab === 'ppd') {
+          window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
         } else {
           // Product Search functionality
           trackMixpanelEvent(BUYER_PRODUCT_SEARCH, {
@@ -101,9 +109,16 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
       if (!isAiEnabled && pathname !== '/ai-source' && query.length >= 3) {
         setSuggestionsLoading(true);
         try {
-          const { suggestions: fetchedSuggestions, recentSearches: fetchedRecent } = await getAutocompleteSuggestions(query);
-          setSuggestions(fetchedSuggestions);
-          setRecentSearches(fetchedRecent);
+          if (activeTab === 'ppd') {
+            const result = await fetchPpdSuggestions({ variables: { prefix: query } });
+            const values = result?.data?.ppdSearchSuggestion?.data || [];
+            setSuggestions(values.map((text: string) => ({ text })));
+            setRecentSearches([]);
+          } else {
+            const { suggestions: fetchedSuggestions, recentSearches: fetchedRecent } = await getAutocompleteSuggestions(query);
+            setSuggestions(fetchedSuggestions);
+            setRecentSearches(fetchedRecent);
+          }
         } catch (error) {
           console.error('Error fetching suggestions:', error);
           setSuggestions([]);
@@ -116,7 +131,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
         setRecentSearches([]);
       }
     }, 300),
-    [isAiEnabled, pathname]
+    [isAiEnabled, pathname, activeTab, fetchPpdSuggestions]
   );
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -151,6 +166,8 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     addToRecentSearches(suggestion.text);
     if (activeTab === 'seller') {
       window.location.href = `/seller-search-page?q=${encodeURIComponent(suggestion.text)}`;
+    } else if (activeTab === 'ppd') {
+      window.location.href = `/ppd-search-page?q=${encodeURIComponent(suggestion.text)}`;
     } else {
       window.location.href = `/search-page/${encodeURIComponent(suggestion.text)}`;
     }
@@ -165,6 +182,8 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     addToRecentSearches(searchTerm);
     if (activeTab === 'seller') {
       window.location.href = `/seller-search-page?q=${encodeURIComponent(searchTerm)}`;
+    } else if (activeTab === 'ppd') {
+      window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchTerm)}`;
     } else {
       window.location.href = `/search-page/${encodeURIComponent(searchTerm)}`;
     }
@@ -183,10 +202,16 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           window.location.href = '/seller-search-page';
           return;
         }
+        if (activeTab === 'ppd' && !searchQuery.trim()) {
+          window.location.href = '/ppd-search-page';
+          return;
+        }
         if (searchQuery.length) {
           addToRecentSearches(searchQuery);
           if (activeTab === 'seller') {
             window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+          } else if (activeTab === 'ppd') {
+            window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
           } else {
             window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
           }
@@ -203,10 +228,16 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           window.location.href = '/seller-search-page';
           return;
         }
+        if (activeTab === 'ppd' && !searchQuery.trim()) {
+          window.location.href = '/ppd-search-page';
+          return;
+        }
         if (searchQuery.length) {
           addToRecentSearches(searchQuery);
           if (activeTab === 'seller') {
             window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+          } else if (activeTab === 'ppd') {
+            window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
           } else {
             window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
           }
@@ -234,10 +265,14 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           // If seller tab and empty search, redirect to seller search page
           if (activeTab === 'seller' && !searchQuery.trim()) {
             window.location.href = '/seller-search-page';
+          } else if (activeTab === 'ppd' && !searchQuery.trim()) {
+            window.location.href = '/ppd-search-page';
           } else if (searchQuery.length) {
             addToRecentSearches(searchQuery);
             if (activeTab === 'seller') {
               window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
+            } else if (activeTab === 'ppd') {
+              window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
             } else {
               window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
             }
