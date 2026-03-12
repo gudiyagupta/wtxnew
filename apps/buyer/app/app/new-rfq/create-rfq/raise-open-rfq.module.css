@@ -24,7 +24,7 @@
   background: #ffffff;
   border-radius: 10px;
   padding: 0;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   max-width: 1600px;
   /* overflow: hidden; */
 }
@@ -36,7 +36,7 @@
   gap: 16px;
   margin: 0;
   padding: 13px 0 16px 15px;
-  border-bottom: 1px solid #DFDFDF;
+  border-bottom: 1px solid #dfdfdf;
   width: 100%;
 }
 
@@ -61,7 +61,7 @@
   color: #404040;
   margin: 0;
   padding: 13px 0 16px 15px;
-  border-bottom: 1px solid #D7D7D7;
+  border-bottom: 1px solid #d7d7d7;
   width: 100%;
   display: block;
   box-sizing: border-box;
@@ -104,7 +104,6 @@
 
 .textareaControl {
   padding: 20px;
-
 }
 
 .textareaControl::placeholder {
@@ -122,7 +121,7 @@
   width: 100%;
   padding: 10px 20px;
   border-radius: 10px;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   font-size: 15px;
   background-color: #ffffff;
   outline: none !important;
@@ -182,7 +181,7 @@
   font-size: 12px;
   line-height: 160%;
   letter-spacing: 0%;
-  color: #FF383C;
+  color: #ff383c;
   box-sizing: border-box;
 }
 
@@ -197,7 +196,7 @@
 .textareaControl:focus,
 .selectControl:focus {
   outline: none !important;
-  border-color: #D7D7D7;
+  border-color: #d7d7d7;
   border-radius: 10px;
   box-shadow: none;
 }
@@ -210,7 +209,6 @@ select.selectControl {
   background-size: 12px 8px;
 }
 
-
 /* Default placeholder color */
 .inputControl::placeholder,
 .textareaControl::placeholder,
@@ -221,11 +219,11 @@ select.selectControl {
 }
 
 /* For select dropdowns, style the option */
-.specifySelect option[value=""] {
+.specifySelect option[value=''] {
   color: #404040;
 }
 
-.specifySelect option[value=""]::after {
+.specifySelect option[value='']::after {
   content: '*';
   color: #dc2626;
 }
@@ -251,43 +249,47 @@ select.selectControl {
   font-size: 12px;
   line-height: 160%;
   letter-spacing: 0%;
-  color: #FF383C;
+  color: #ff383c;
 }
 
 .errorIcon {
-  color: #FF383C;
+  color: #ff383c;
   flex-shrink: 0;
 }
 
 .inputError {
-  border-color: #FF383C !important;
-  background-color: #FB374812 !important;
+  border-color: #ff383c !important;
+  background-color: #fb374812 !important;
 }
 
 .inputError::placeholder {
-  color: #FF383C !important;
+  color: #ff383c !important;
 }
 
 .pillError {
-  border-color: #FF383C !important;
+  border-color: #ff383c !important;
   background-color: rgba(251, 55, 72, 0.12) !important;
 }
 
 .pillError .specifyInput::placeholder,
 .pillError .specifyInputFull::placeholder {
-  color: #FF383C !important;
+  color: #ff383c !important;
 }
 
-.pillError .expectedDatePickerInline :global(.react-datepicker__input-container input) {
-  color: #FF383C !important;
+.pillError
+  .expectedDatePickerInline
+  :global(.react-datepicker__input-container input) {
+  color: #ff383c !important;
 }
 
-.pillError .expectedDatePickerInline :global(.react-datepicker__input-container input::placeholder) {
-  color: #FF383C !important;
+.pillError
+  .expectedDatePickerInline
+  :global(.react-datepicker__input-container input::placeholder) {
+  color: #ff383c !important;
 }
 
 .pillError .specifySelectInline {
-  color: #FF383C !important;
+  color: #ff383c !important;
 }
 
 .sectionSubheader {
@@ -417,7 +419,7 @@ select.selectControl {
   padding: 16px 20px;
   background: #ffffff;
   border-radius: 10px;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   transition: all 0.2s;
 }
 
@@ -575,7 +577,7 @@ select.selectControl {
   display: flex;
   align-items: center;
   gap: 0;
-  border: 1px solid #DFDFDF;
+  border: 1px solid #dfdfdf;
   border-radius: 10px;
   /* padding: 10px 20px; */
   background: #ffffff;
@@ -586,7 +588,7 @@ select.selectControl {
 }
 
 .specifyPillContainer:focus-within {
-  border-color: #D7D7D7;
+  border-color: #d7d7d7;
   border-radius: 10px;
   box-shadow: none;
   outline: none;
@@ -667,7 +669,7 @@ select.selectControl {
 
 .specifySelect {
   min-width: 120px;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 14px;
@@ -684,7 +686,7 @@ select.specifySelect {
 
 .specifySelect:focus {
   outline: none;
-  border-color: #D7D7D7;
+  border-color: #d7d7d7;
   border-radius: 10px;
   box-shadow: none;
 }
@@ -724,11 +726,11 @@ select.specifySelectInline {
 }
 
 .integrityTrackerPill .specifySelectInline {
-  border-left: 1px solid #D7D7D7;
+  border-left: 1px solid #d7d7d7;
 }
 
-.specifyPillContainer .specifyInput+.specifySelectInline {
-  border-left: 1px solid #D7D7D7;
+.specifyPillContainer .specifyInput + .specifySelectInline {
+  border-left: 1px solid #d7d7d7;
 }
 
 .specifyLabelInline {
@@ -777,7 +779,7 @@ select.specifySelectInline {
 
 .expectedDatePicker :global(.react-datepicker__input-container input) {
   width: 100%;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 14px;
@@ -785,7 +787,7 @@ select.specifySelectInline {
 
 .expectedDatePicker :global(.react-datepicker__input-container input:focus) {
   outline: none !important;
-  border-color: #D7D7D7;
+  border-color: #d7d7d7;
   border-radius: 10px;
   box-shadow: none;
 }
@@ -794,7 +796,8 @@ select.specifySelectInline {
   outline: none !important;
 }
 
-.expectedDatePicker :global(.react-datepicker__input-container input::placeholder) {
+.expectedDatePicker
+  :global(.react-datepicker__input-container input::placeholder) {
   color: #404040;
   font-weight: 400;
 }
@@ -820,7 +823,7 @@ select.specifySelectInline {
 .datePickerSeparator {
   width: 1px;
   height: 100%;
-  background-color: #D7D7D7;
+  background-color: #d7d7d7;
   flex-shrink: 0;
 }
 
@@ -882,13 +885,15 @@ select.specifySelectInline {
   color: #404040;
 }
 
-.expectedDatePickerInline :global(.react-datepicker__input-container input:focus) {
+.expectedDatePickerInline
+  :global(.react-datepicker__input-container input:focus) {
   outline: none !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-.expectedDatePickerInline :global(.react-datepicker__input-container input::placeholder) {
+.expectedDatePickerInline
+  :global(.react-datepicker__input-container input::placeholder) {
   font-family: DM Sans;
   font-weight: 400;
   font-size: 16px;
@@ -980,13 +985,13 @@ select.specifySelectInline {
   width: 100%;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   font-size: 15px;
 }
 
 .datePickerWrapper :global(.react-datepicker__input-container input:focus) {
   outline: none !important;
-  border-color: #D7D7D7;
+  border-color: #d7d7d7;
   border-radius: 10px;
   box-shadow: none;
 }
@@ -1067,7 +1072,7 @@ select.specifySelectInline {
   gap: 8px;
   padding: 6px 12px;
   border-radius: 8px;
-  background: #F4F6F7;
+  background: #f4f6f7;
   color: #404040;
   font-size: 14px;
 }
@@ -1144,7 +1149,7 @@ select.specifySelectInline {
   justify-content: space-between;
   padding: 0 0;
   border: none;
-  border-bottom: 1px solid #E8E8E8;
+  border-bottom: 1px solid #e8e8e8;
   border-radius: 0;
   background: #ffffff;
   cursor: pointer;
@@ -1166,7 +1171,7 @@ select.specifySelectInline {
 }
 
 .addressCard:last-child {
-  border-bottom: 1px solid #E8E8E8;
+  border-bottom: 1px solid #e8e8e8;
   padding-bottom: 0;
 }
 
@@ -1225,25 +1230,25 @@ select.specifySelectInline {
   flex-shrink: 0;
 }
 
-.addressRadio input[type="radio"] {
+.addressRadio input[type='radio'] {
   width: 24px;
   height: 24px;
   margin: 0;
   cursor: pointer;
   appearance: none;
-  border: 2px solid #D7D7D7;
+  border: 2px solid #d7d7d7;
   border-radius: 50%;
   background: #ffffff;
   position: relative;
   flex-shrink: 0;
 }
 
-.addressRadio input[type="radio"]:checked {
+.addressRadio input[type='radio']:checked {
   border-color: #404040;
   background: #ffffff;
 }
 
-.addressRadio input[type="radio"]:checked::after {
+.addressRadio input[type='radio']:checked::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -1273,7 +1278,7 @@ select.specifySelectInline {
 .addressAddButton {
   background: none;
   border: none;
-  color: #0088FF;
+  color: #0088ff;
   padding: 24px 0 0 0;
   margin-top: 0;
   margin-left: 0;
@@ -1291,7 +1296,7 @@ select.specifySelectInline {
 }
 
 .addressAddButton:hover {
-  color: #0066CC;
+  color: #0066cc;
 }
 
 .removeAddressLink {
@@ -1330,7 +1335,7 @@ select.specifySelectInline {
   padding: 24px;
   border-radius: 18px;
   background: #ffffff;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1341,7 +1346,7 @@ select.specifySelectInline {
   padding: 24px;
   border-radius: 18px;
   background: #ffffff;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1391,7 +1396,7 @@ select.specifySelectInline {
   width: 100%;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   font-size: 15px;
   background-color: #ffffff;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -1399,7 +1404,7 @@ select.specifySelectInline {
 
 .addressFormInput:focus {
   outline: none !important;
-  border-color: #D7D7D7;
+  border-color: #d7d7d7;
   border-radius: 10px;
   box-shadow: none;
 }
@@ -1460,7 +1465,7 @@ select.specifySelectInline {
 
 .addressFormSave {
   border: none;
-  background: #183B59;
+  background: #183b59;
   color: #ffffff;
   border-radius: 12px;
   padding: 10px 20px;
@@ -1489,7 +1494,7 @@ select.specifySelectInline {
   right: 0;
   z-index: 100;
   background: #ffffff;
-  border-top: 1px solid #E0E0E0;
+  border-top: 1px solid #e0e0e0;
   padding: 20px;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
   display: flex;
@@ -1519,7 +1524,7 @@ select.specifySelectInline {
 
 .footerDatePicker :global(.react-datepicker__input-container input) {
   width: 100%;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   border-radius: 10px;
   padding: 10px 40px 10px 12px;
   font-size: 14px;
@@ -1531,7 +1536,7 @@ select.specifySelectInline {
 
 .footerDatePicker :global(.react-datepicker__input-container input:focus) {
   outline: none !important;
-  border-color: #D7D7D7;
+  border-color: #d7d7d7;
   border-radius: 10px;
   box-shadow: none;
 }
@@ -1541,7 +1546,8 @@ select.specifySelectInline {
   outline: none !important;
 }
 
-.footerDatePicker :global(.react-datepicker__input-container input::placeholder) {
+.footerDatePicker
+  :global(.react-datepicker__input-container input::placeholder) {
   color: #404040;
   font-weight: 400;
 }
@@ -1552,13 +1558,13 @@ select.specifySelectInline {
 }
 
 .footerDatePicker :global(.react-datepicker) {
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   border-radius: 10px;
   font-family: inherit;
 }
 
 .footerDatePicker :global(.react-datepicker__header) {
-  border-bottom: 1px solid #D7D7D7;
+  border-bottom: 1px solid #d7d7d7;
   background: #ffffff;
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
@@ -1586,7 +1592,7 @@ select.specifySelectInline {
 }
 
 .cancelButton {
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   background: #ffffff;
   color: #111827;
   border-radius: 10px;
@@ -1597,7 +1603,7 @@ select.specifySelectInline {
 
 .submitButton {
   border: none;
-  background-color: #183B59;
+  background-color: #183b59;
   color: #ffffff;
   font-weight: 600;
   padding: 10px 24px;
@@ -1642,7 +1648,6 @@ select.specifySelectInline {
     gap: 8px;
   }
 }
-
 
 @media (max-width: 1024px) {
   .pageWrapper {
@@ -1833,7 +1838,6 @@ select.specifySelectInline {
     padding: 0 10px;
     gap: 8px;
   }
-
 }
 
 @media (max-width: 430px) {
