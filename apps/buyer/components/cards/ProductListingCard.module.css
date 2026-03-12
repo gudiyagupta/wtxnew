@@ -459,12 +459,20 @@
   .nftSection {
     width: 100%;
     display: block;
+    padding: 0;
   }
 
   .nftCardContainer {
     width: 100%;
-    height: 200px;
-    aspect-ratio: auto;
+    height: auto;
+    min-height: 200px;
+    aspect-ratio: 165 / 222;
+  }
+
+  .nftCardContainer :global(.nft-card-2.secondary-market) {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
   }
 
   .detailsSection {
@@ -534,7 +542,8 @@
   }
 
   .nftCardContainer {
-    height: 180px;
+    height: auto;
+    min-height: 180px;
   }
 
   .detailsSection {
@@ -595,7 +604,8 @@
 /* Responsive Design - Extra Small Mobile */
 @media (max-width: 360px) {
   .nftCardContainer {
-    height: 160px;
+    height: auto;
+    min-height: 160px;
   }
 
   .detailsSection {

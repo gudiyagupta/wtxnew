@@ -173,7 +173,7 @@ export const RfqCard = ({
             </h2>
             <p className={styles.rfqDateTime}>For {createdForLabel}</p>
           </div>
-          <div className={styles.cardActions}>
+          <div className={styles.headerActionsRight}>
             <div>
               {rfq.rfqStatus === 'Ongoing_Discussion' &&
                 rfq.status === 'active' &&
@@ -184,18 +184,6 @@ export const RfqCard = ({
                   </span>
                 )}
             </div>
-            {showPostButton && (
-              <button
-                className={styles.postButton}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onPostClick?.(rfq.id, rfq.typename || '');
-                }}
-                aria-label="Post on Secondary Market"
-              >
-                Post on Secondary Market
-              </button>
-            )}
             <button className={styles.menuButton} aria-label="RFQ options">
               {/* <MoreIcon /> */}
               <EllipsisVertical size={20} />
@@ -204,6 +192,21 @@ export const RfqCard = ({
         </header>
 
         <p className={styles.rfqDescription}>{parse(rfq.description)}</p>
+
+        {showPostButton && (
+          <div className={styles.postButtonRow}>
+            <button
+              className={styles.postButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                onPostClick?.(rfq.id, rfq.typename || '');
+              }}
+              aria-label="Post on Secondary Market"
+            >
+              Post on Secondary Market
+            </button>
+          </div>
+        )}
       </div>
 
       <div className={styles.rfqCardDivider}></div>

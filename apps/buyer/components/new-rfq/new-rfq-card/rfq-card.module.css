@@ -60,10 +60,11 @@
   gap: 14px;
 }
 
-.cardActions {
+.cardActions,
+.headerActionsRight {
   display: inline-flex;
-  align-items: center;
-  /* gap: 8px; */
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .postButton {
@@ -77,11 +78,17 @@
   font-size: 14px;
   cursor: pointer;
   transition: background 0.2s ease;
-  margin-right: 8px;
+  margin-right: 0;
 }
 
 .postButton:hover {
   background: #2d2d2d;
+}
+
+.postButtonRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
 }
 
 .menuButton {
@@ -245,8 +252,20 @@
 
 @media (max-width: 600px) {
   .rfqCardHeader {
-    flex-direction: column;
+    flex-direction: row;
+    justify-content: space-between;
     align-items: flex-start;
+    gap: 10px;
+  }
+
+  .rfqCardHeader > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .headerActionsRight {
+    flex: 0 0 auto;
+    align-self: flex-start;
   }
 
   .rfqCardNewRfq {
@@ -322,6 +341,16 @@
   .rfqCardNewRfq .menuButton {
     width: 28px;
     height: 28px;
+  }
+
+  .postButton {
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.2;
+    border-radius: 8px;
+    max-width: 156px;
+    text-align: center;
+    white-space: normal;
   }
 
   .rfqCardNewRfq .notificationBadge {
