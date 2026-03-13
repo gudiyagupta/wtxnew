@@ -212,7 +212,7 @@ const ToolbarSelect = <T extends string>({
     if (onChange) {
       onChange({
         target: { value: selectedValue },
-      } as ChangeEvent<HTMLSelectElement>);
+      } as unknown as ChangeEvent<HTMLSelectElement>);
     }
     setIsOpen(false);
   };
