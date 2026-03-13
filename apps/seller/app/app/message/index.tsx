@@ -658,10 +658,15 @@ const Message = () => {
   };
 
   const selectAndJoinChat = (user: any, index: number) => {
+    if (!user) return;
+    const isGroup = user.groupChatId || user.isGroupChat || (user.transxId && (user.sellerId || user.ppdId));
+    // For direct chats, avoid opening an invalid placeholder chat with empty id.
+    if (!isGroup && !user.id) return;
+
     setSelectedUser(user);
     setActiveChatIndex(index);
     setIsChatOpen(true);
-    if (user.groupChatId || user.isGroupChat || (user.transxId && (user.sellerId || user.ppdId))) {
+    if (isGroup) {
       setmesssageLoading(true);
       const groupChatId = user.groupChatId || user.id;
       getGroupMessages(groupChatId)
@@ -689,11 +694,13 @@ const Message = () => {
 
       const existingUser = chatList.find(findUser);
 
-      if (existingUser && !loading) {
-        selectAndJoinChat(existingUser, chatList.findIndex(findUser));
-        localStorage.removeItem('mDetails');
-      } else {
-        // Add new user and set pendingMDetails
+      if (existingUser) {
+        if (!loading && !selectedUser) {
+          selectAndJoinChat(existingUser, chatList.findIndex(findUser));
+          localStorage.removeItem('mDetails');
+        }
+      } else if (!loading) {
+        // Add pending target once; keep sidebar view until user opens/creates chat.
         const newUser = {
           id: '',
           buyerId: buyerId || null,
@@ -707,12 +714,13 @@ const Message = () => {
           lastMessage: {},
           unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
         };
-        setChatList([newUser, ...chatList]);
+        setChatList((prev: any[]) => {
+          if (prev.some(findUser)) return prev;
+          return [newUser, ...prev];
+        });
       }
-    } else if (!selectedUser && chatList.length > 0) {
-      selectAndJoinChat(chatList[0], 0);
     }
-  }, [chatList]);
+  }, [chatList, loading, selectedUser]);
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
