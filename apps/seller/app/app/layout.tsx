@@ -230,11 +230,14 @@ export default function RootLayout({
 
           <main className="w-100">
             <section
-            className={`container-fluid ${
-              pathname.includes('/new-rfq') ? "bg-white" : ""
-            } `}
-          
-              style={{ height: '100vh' , marginTop: isMobile ? '0' : '75px' }}
+              className={`container-fluid ${
+                pathname.includes('/new-rfq') ? 'bg-white' : ''
+              } `}
+              style={{
+                minHeight: '100vh',
+                marginTop: isMobile ? '0' : '75px',
+                overflowY: 'auto',
+              }}
             >
               {children}
             </section>
