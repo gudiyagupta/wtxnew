@@ -315,8 +315,9 @@ export default function RFQDetailPage() {
           }}
           sourcing={typename}
         />
+         
       </div>
-      {metrics.quotations === 0 && (
+        {metrics.quotations === 0 && (
         <div className={styles.reviewedQuotesPlaceholder}>
           <Files size={56} strokeWidth={1.6} className={styles.reviewedQuotesIcon} />
           <p className={styles.reviewedQuotesText}>Received Quotes will appear here</p>

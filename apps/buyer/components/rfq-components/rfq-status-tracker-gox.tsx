@@ -122,9 +122,15 @@ export default function RFQStatusTrackerGox({
   const [updateOnholdStatusAction] = useMutation(UPDATE_ONHOLD_STATUS);
 
   // Get status and timeline from API or use prop
-  const apiStatus =
-    orderStatusData?.getCurrentTransXOrderStatus?.data?.orderStatus;
-  const timeline = orderStatusData?.getCurrentTransXOrderStatus?.data?.timeline;
+  const statusPayload = orderStatusData?.getCurrentTransXOrderStatus?.data;
+  const apiStatus = statusPayload?.orderStatus;
+  const timeline = {
+    ...statusPayload?.timeline,
+    TotalTransxUnits: statusPayload?.TotalTransxUnits,
+    TransxDelivered: statusPayload?.TransxDelivered,
+    TransxInTransit: statusPayload?.TransxInTransit,
+    TransxReadyForPickUp: statusPayload?.TransxReadyForPickUp,
+  };
   const statusToUse = apiStatus;
 
   // Determine if we have a valid status to highlight
