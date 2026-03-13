@@ -342,6 +342,19 @@
   margin: 0;
 }
 
+.package-heading-row {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.package-heading-title {
+  margin: 0;
+}
+
+.package-order-dropdown-wrap {
+  margin-left: auto;
+}
+
 .package-dimensions-container {
   background: #fff;
   border: none;
@@ -1621,6 +1634,58 @@
   .create-gox-cancel-button,
   .create-gox-submit-button {
     width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .package-heading-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 6px;
+  }
+
+  .package-heading-row .package-heading-title {
+    width: 100%;
+    margin-bottom: 0;
+    line-height: 1.2;
+  }
+
+  .package-order-dropdown-wrap {
+    width: 100%;
+    margin-left: 0;
+    display: flex;
+    align-items: center;
+    padding-top: 2px;
+  }
+
+  .package-order-dropdown-wrap .order-dropdown-container {
+    display: flex;
+    width: auto;
+    max-width: 100%;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  .package-order-dropdown-wrap .order-dropdown-trigger {
+    line-height: 1;
+    align-items: center;
+  }
+
+  .package-order-dropdown-wrap .order-dropdown-text {
+    line-height: 1.1;
+  }
+
+  .package-order-dropdown-wrap .order-dropdown-arrow {
+    margin-left: 4px;
+    position: relative;
+    top: 1px;
+  }
+
+  .package-order-dropdown-wrap .order-dropdown-menu {
+    left: 0 !important;
+    right: auto !important;
+    width: min(320px, calc(100vw - 32px)) !important;
+    max-width: calc(100vw - 32px) !important;
   }
 }
 

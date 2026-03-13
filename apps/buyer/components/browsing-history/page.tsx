@@ -5,6 +5,7 @@ import Loader from '../../components/Loader';
 import { BROWSING_HISTORY } from '../../graphql/queries/index';
 import { ProductTile } from '../cards/ProductTile';
 import { FiArrowUpRight } from "react-icons/fi";
+import styles from '../home-sections-mobile.module.css';
 
 
 export default function ViewBrowsingHistory(props: any) {
@@ -33,17 +34,11 @@ export default function ViewBrowsingHistory(props: any) {
         getRecentlyViewedProducts?.getRecentlyViewedProducts?.items?.length >
           0 && (
           <>
-            <div className="d-flex mx-3 mt-10 justify-content-between">
-              <h2 className="p-0 mb-5">Your browsing history</h2>
-              <a className="text-primary mb-4" href="/browsing-history">
-              <u className="fw-bold py-1 py-md-3 text-decoration-none">
-                  View All <FiArrowUpRight size={20} />
-                </u>
-                {/* <img
-                  src="/data/next.png"
-                  alt="Grocery Ecommerce Template"
-                  className="arrowRight1"
-                /> */}
+            <div className={`mx-3 mt-10 ${styles.sectionHeader}`}>
+              <h2 className={`p-0 mb-5 ${styles.sectionTitle}`}>Your browsing history</h2>
+              <a className={`text-primary mb-4 ${styles.viewAllLink}`} href="/browsing-history">
+                <span className="fw-bold py-1 py-md-3">View All</span>
+                <FiArrowUpRight size={20} className={styles.viewAllIcon} />
               </a>
             </div>
             <div className={`container-fluid ${!props?.limit && 'my-5'}`}>

@@ -120,15 +120,51 @@ export default function SecondaryOrderDetailsPage() {
     return null;
   };
 
-  // Prepare images for ImageGallery
-  const productImages = orderData?.poDetails?.item?.extraImage
-    ?.map((img: any) => img?.url)
-    .filter((url: string) => url && url.trim() !== '') || [];
+  const sanitizeAndDedupeImageUrls = (rawImages: unknown[]): string[] => {
+    const uniqueImages: string[] = [];
+    const seen = new Set<string>();
 
-  // Add main product image if available
-  if (orderData?.poDetails?.item?.image && !productImages.includes(orderData.poDetails.item.image)) {
-    productImages.unshift(orderData.poDetails.item.image);
-  }
+    rawImages.forEach((image) => {
+      if (typeof image !== 'string') {
+        return;
+      }
+
+      const normalizedImage = image.trim();
+      if (!normalizedImage || seen.has(normalizedImage)) {
+        return;
+      }
+
+      seen.add(normalizedImage);
+      uniqueImages.push(normalizedImage);
+    });
+
+    return uniqueImages;
+  };
+
+  // Same image logic as secondary market product detail page
+  const getImageGalleryUrls = (): string[] => {
+    if (Array.isArray(orderData?.productImages)) {
+      return sanitizeAndDedupeImageUrls(orderData.productImages);
+    }
+
+    const rawImages: string[] = [];
+    const mainImage = orderData?.poDetails?.item?.image;
+    const extraImages = orderData?.poDetails?.item?.extraImage || [];
+
+    if (mainImage) {
+      rawImages.push(mainImage);
+    }
+
+    extraImages.forEach((img: any) => {
+      if (img?.url) {
+        rawImages.push(img.url);
+      }
+    });
+
+    return sanitizeAndDedupeImageUrls(rawImages);
+  };
+
+  const productImages = getImageGalleryUrls();
 
   if (loading) {
     return <CenteredLoader size="lg" minHeight="60vh" />;
@@ -202,7 +238,7 @@ export default function SecondaryOrderDetailsPage() {
         {/* Right Section - Image Gallery */}
         {productImages.length > 0 && (
           <div className={styles.imageGallerySection}>
-            <ImageGallery images={productImages} maxImages={5} />
+            <ImageGallery images={productImages} maxImages={5} hideEmptySlots={true} />
           </div>
         )}
       </div>

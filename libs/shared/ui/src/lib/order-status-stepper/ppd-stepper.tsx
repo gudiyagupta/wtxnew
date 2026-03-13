@@ -544,7 +544,7 @@ export function PpdStepper({
   };
 
   return (
-    <div className={`${styles.progressTracker} ${className}`}>
+    <div className={`${styles.progressTracker} ${styles.ppdProgressTracker} ${className}`}>
     <div className={styles.stageLabelsContainer}>
       <div
         className={`${styles.stageLabelWrapper} ${styles.stageLabelCommunication}`}
