@@ -141,6 +141,19 @@
     top: 1px;
   }
 
+  /* Match buyer-like compact spacing below mobile header */
+  .main-wrapper > main.w-100.mt-6 {
+    margin-top: 0.75rem !important;
+  }
+
+  .main-wrapper > main .back-content {
+    padding-top: 12px !important;
+  }
+
+  .main-wrapper > main .table-tabs {
+    margin-top: 12px !important;
+  }
+
   /* Ensure containers fit screen */
   .container,
   .container-fluid,

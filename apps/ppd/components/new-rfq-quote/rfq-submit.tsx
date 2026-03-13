@@ -114,6 +114,12 @@ interface FormValues {
   supportingDocs: { id: string; name: string; file?: File }[];
 }
 
+const getTotalBoxesFromPackages = (packages: PackageDimension[] = []): number =>
+  packages.reduce(
+    (sum, pkg) => sum + (parseInt(String(pkg.noOfBoxes), 10) || 0),
+    0
+  );
+
 const RfqSubmit = () => {
   const router = useRouter();
   const params = useParams();
@@ -201,6 +207,32 @@ const RfqSubmit = () => {
   // Get initial values - populate from API if in update mode
   const initialValues: FormValues = useMemo(() => {
     if (isUpdateMode && rfqData) {
+      const mappedPackageDimensions: PackageDimension[] = rfqData.packageDimensions?.length > 0
+        ? rfqData.packageDimensions.map((pkg: any) => ({
+            length: pkg.length?.toString() || '',
+            width: pkg.width?.toString() || '',
+            height: pkg.height?.toString() || '',
+            unit: (() => {
+              const unit = pkg.measurementUnit || pkg.unit || 'cm';
+              // Convert 'meters' to 'cm' if needed
+              return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
+            })(),
+            weight: pkg.weight?.toString() || '',
+            noOfBoxes: pkg.boxCount?.toString() || '',
+          }))
+        : [{
+            length: '',
+            width: '',
+            height: '',
+            unit: 'cm',
+            weight: '',
+            noOfBoxes: '',
+          }];
+
+      const totalTrackersFromPackages = getTotalBoxesFromPackages(
+        mappedPackageDimensions
+      );
+
       return {
         productQuotePrice: rfqData.productQuotePrice?.toString() || '',
         estimatedPreparationTime: rfqData.estimatedDeliveryTime?.[0]?.toString() || rfqData.estimateTime?.toString() || '',
@@ -222,31 +254,11 @@ const RfqSubmit = () => {
               provider: 'Select'
             }],
         pickupDeliveryAddress: rfqData?.pickUpAddress ? 'rfq-pickup-addr' : '',
-        packageDimensions: rfqData.packageDimensions?.length > 0
-          ? rfqData.packageDimensions.map((pkg: any) => ({
-              length: pkg.length?.toString() || '',
-              width: pkg.width?.toString() || '',
-              height: pkg.height?.toString() || '',
-              unit: (() => {
-                const unit = pkg.measurementUnit || pkg.unit || 'cm';
-                // Convert 'meters' to 'cm' if needed
-                return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
-              })(),
-              weight: pkg.weight?.toString() || '',
-              noOfBoxes: pkg.boxCount?.toString() || '',
-            }))
-          : [{ 
-              length: '', 
-              width: '', 
-              height: '', 
-              unit: 'cm', 
-              weight: '', 
-              noOfBoxes: '' 
-            }],
+        packageDimensions: mappedPackageDimensions,
         trackerRequirement: {
           requiredTrackers: 0,
           perBox: 'Per Box',
-          totalTrackers: 0,
+          totalTrackers: totalTrackersFromPackages,
           cost: 0,
         },
         additionalNotes: rfqData.quoteAdditionalNotes || rfqData.additionalNotes || '',
@@ -1095,7 +1107,7 @@ const RfqSubmit = () => {
                     noOfBoxes: value,
                   };
                   setFieldValue('packageDimensions', updated);
-                  const totalBoxes = updated.reduce((sum, p) => sum + (parseInt(String(p.noOfBoxes), 10) || 0), 0);
+                  const totalBoxes = getTotalBoxesFromPackages(updated);
                   setFieldValue('trackerRequirement', {
                     ...values.trackerRequirement,
                     totalTrackers: totalBoxes,
@@ -1134,7 +1146,7 @@ const RfqSubmit = () => {
                   handleDeleteConfirmation(() => {
                     const updated = values.packageDimensions.filter((_, i) => i !== index);
                     setFieldValue('packageDimensions', updated);
-                    const totalBoxes = updated.reduce((sum, p) => sum + (parseInt(String(p.noOfBoxes), 10) || 0), 0);
+                    const totalBoxes = getTotalBoxesFromPackages(updated);
                     setFieldValue('trackerRequirement', {
                       ...values.trackerRequirement,
                       totalTrackers: totalBoxes,
