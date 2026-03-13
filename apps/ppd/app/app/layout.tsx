@@ -99,7 +99,7 @@ export default function RootLayout({
           </div>
           </nav>
 
-        <div className="main-wrapper">
+        <div className="main-wrapper overflow-x-hidden">
           <nav className="navbar-vertical-nav d-none d-xl-block ">
             <div className="navbar-vertical">
               <div className="px-4 py-3" style={{borderBottom: '1px solid #D7D7D7'}}>
@@ -233,7 +233,7 @@ export default function RootLayout({
           </nav>
           <main className="w-100 mt-6">
             <section className="container-fluid back-content
-            "   style={{ height: '100vh' }}>
+            "   style={{ minHeight: '100vh' }}>
               {children}
             </section>
           </main>
