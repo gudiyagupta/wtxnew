@@ -111,7 +111,7 @@ const ShowQRPickupModal: React.FC<ShowQRPickupModalProps> = ({
                   {/* Details Section */}
                   <div className={styles.detailsSection}>
                     <div className={styles.detailRow}>
-                      <span className={styles.detailLabel}>Assigned Drive:</span>
+                      <span className={styles.detailLabel}>Assigned Driver:</span>
                       <span className={styles.detailValue}>
                         {displayDetails.assignedDriver || 'N/A'}
                       </span>
