@@ -344,31 +344,49 @@ export default function Id({ params }: Props) {
                         let userId = null;
                         let userName = null;
                         let userType = null;
+                        let userImage = null;
                         
                         if (PoType === 'Seller' && order?.seller) {
                           userId = order.seller.id || order.sellerId;
                           userName = order.seller.businessName;
                           userType = 'seller';
+                          userImage = order.seller.image || null;
                         } else if (PoType === 'Ppd' && order?.ppd) {
                           userId = order.ppd.id || order.ppdId;
                           userName = order.ppd.businessName;
                           userType = 'ppd';
+                          userImage = order.ppd.image || null;
                         } else if (PoType === 'Transx' && order?.transx) {
-                          userId = order.transxId || order.transxId;
+                          userId = order.transx?.id || order.transxId;
                           userName = order.transx.businessName;
                           userType = 'transx';
+                          userImage = order.transx.image || null;
                         }
                         
                         if (userId && userName) {
+                          const buyerId = Cookies.get('userId') || null;
+
+                          // Primary key consumed by buyer message page for auto-opening exact chat
+                          const mDetails: Record<string, any> = {
+                            buyerId,
+                            image: userImage,
+                            name: userName,
+                          };
+                          if (userType === 'seller') mDetails.sellerId = userId;
+                          if (userType === 'ppd') mDetails.ppdId = userId;
+                          if (userType === 'transx') mDetails.transxId = userId;
+                          localStorage.setItem('mDetails', JSON.stringify(mDetails));
+
                           // Store user data in localStorage for message page
                           const messageUserData = {
                             userType,
                             userId,
                             userName,
+                            userImage,
                             userInfo: {
                               [`${userType}Id`]: userId,
                               name: userName,
-                              image: null
+                              image: userImage
                             }
                           };
                           
