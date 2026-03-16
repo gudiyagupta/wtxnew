@@ -9,7 +9,6 @@ import {
   LIST_RATING_QUESTIONS_BY_ROLE,
   LEGACY_GET_FEEDBACK_QUESTIONS,
   ADD_REVIEW,
-  LEGACY_ADD_ORDER_REVIEW,
   GET_REVIEW,
 } from 'apps/seller/graphql/queries/new-rfq';
 
@@ -210,7 +209,6 @@ export default function SellerRatingSection({
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
-  const [addOrderReview] = useMutation(LEGACY_ADD_ORDER_REVIEW);
   const [getReviewById] = useLazyQuery(GET_REVIEW);
   const isAlreadyReviewedError = (message?: string) =>
     String(message || '')
@@ -643,44 +641,26 @@ export default function SellerRatingSection({
         })).filter((item) => item.questionId && item.rating > 0);
 
         const input = {
-          target,
-          revieweeId,
-          reviewType: getStepReviewType(step),
-          questionRatings,
-          orderId: resolvedOrderId,
-          comment: ratings.comments?.trim() ? ratings.comments.trim() : null,
-          media:
+          reviewMedia:
             uploadedFilesByStep[step] && uploadedFilesByStep[step].length > 0
-              ? uploadedFilesByStep[step]
+              ? uploadedFilesByStep[step].map((file) => ({
+                  fileType: file.type,
+                  fileUrl: file.url,
+                }))
               : null,
-        };
-        const legacyInput = {
-          ...input,
-          target:
-            legacyTargetByRoleRef.current[target] || getLegacyTargetCandidates(target)[0],
+          comment: ratings.comments?.trim() ? ratings.comments.trim() : null,
+          orderId: resolvedOrderId,
+          questionRatings,
+          reviewType: getStepReviewType(step),
+          revieweeId,
+          target,
         };
 
         let success = false;
         let message = '';
-        if (isNewReviewApiSupported) {
-          try {
-            const { data } = await addReview({ variables: { input } });
-            success = !!data?.addReview?.success;
-            message = data?.addReview?.message || '';
-          } catch (error: any) {
-            if (!isSchemaMismatchError(error)) {
-              throw error;
-            }
-            setIsNewReviewApiSupported(false);
-            const { data } = await addOrderReview({ variables: { input: legacyInput } });
-            success = !!data?.addOrderReview?.success;
-            message = data?.addOrderReview?.message || '';
-          }
-        } else {
-          const { data } = await addOrderReview({ variables: { input: legacyInput } });
-          success = !!data?.addOrderReview?.success;
-          message = data?.addOrderReview?.message || '';
-        }
+        const { data } = await addReview({ variables: { input } });
+        success = !!data?.addReview?.success;
+        message = data?.addReview?.message || '';
 
         if (!success && isAlreadyReviewedError(message)) {
           continue;

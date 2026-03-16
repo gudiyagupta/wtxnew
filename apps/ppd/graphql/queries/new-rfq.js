@@ -1196,16 +1196,6 @@ export const ADD_REVIEW = gql`
   }
 `;
 
-export const LEGACY_ADD_ORDER_REVIEW = gql`
-  mutation AddOrderReview($input: OrderReviewInput!) {
-    addOrderReview(input: $input) {
-      success
-      message
-      data
-    }
-  }
-`;
-
 export const GET_REVIEW = gql`
   query GetReview($input: GetReviewInput!) {
     getReview(input: $input) {

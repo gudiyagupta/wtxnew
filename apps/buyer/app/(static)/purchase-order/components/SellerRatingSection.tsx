@@ -10,7 +10,6 @@ import {
   LIST_RATING_QUESTIONS_BY_ROLE,
   LEGACY_GET_FEEDBACK_QUESTIONS,
   ADD_REVIEW,
-  LEGACY_ADD_ORDER_REVIEW,
   GET_REVIEW,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from '../page.module.css';
@@ -68,7 +67,6 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       target = 'Transx',
       reviewType = 'Delivery',
       revieweeId,
-      productId,
       commentsRequired = true,
       mediaRequired = true,
       commentsPlaceholder = 'Type your Comments (required)',
@@ -117,7 +115,6 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         orderData?.ppdID
       : '') ||
     '';
-  const resolvedProductId = productId ?? orderData?.item?.id ?? null;
   const getLegacyTargetCandidates = (role: string) => {
     if (role === 'Ppd') return ['PPD', 'Ppd'];
     if (role === 'Seller') return ['Seller', 'SELLER'];
@@ -125,11 +122,10 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
     return [role];
   };
 
-  // Review APIs (new + legacy fallback for schema compatibility)
+  // Review APIs
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
-  const [addOrderReview] = useMutation(LEGACY_ADD_ORDER_REVIEW);
   const [getReviewById] = useLazyQuery(GET_REVIEW);
 
   const isSchemaMismatchError = (error: any) => {
@@ -424,37 +420,20 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         }));
 
       // Map media files to the required format
-      const mediaArray = values.mediaFiles.map((file) => ({
-        id: file.id,
-        name: file.name,
-        type: file.type,
-        url: file.url,
+      const reviewMedia = values.mediaFiles.map((file) => ({
+        fileType: file.type,
+        fileUrl: file.url,
       }));
 
       const input = {
-        target,
-        revieweeId: resolvedRevieweeId,
-        reviewType,
-        questionRatings: questionRatingsArray,
-        orderId: orderId,
+        reviewMedia: reviewMedia.length > 0 ? reviewMedia : null,
         comment: values.comments?.trim() ? values.comments.trim() : null,
-        ...(resolvedProductId ? { productId: resolvedProductId } : {}),
-        media: mediaArray.length > 0 ? mediaArray : null,
+        orderId,
+        questionRatings: questionRatingsArray,
+        reviewType,
+        revieweeId: resolvedRevieweeId,
+        target,
       };
-      const legacyReviewType =
-        reviewType === 'Order'
-          ? target === 'Seller'
-            ? 'Product'
-            : 'Delivery'
-          : reviewType;
-      const legacyInput = {
-        ...input,
-        target:
-          legacyTargetByRoleRef.current[target] ||
-          getLegacyTargetCandidates(target)[0],
-        reviewType: legacyReviewType,
-      };
-
       let submitSuccess = false;
       let submitMessage = '';
 
@@ -488,40 +467,14 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         }
       };
 
-      if (isNewReviewApiSupported) {
-        try {
-          const { data } = await addReview({
-            variables: {
-              input,
-            },
-          });
+      const { data } = await addReview({
+        variables: {
+          input,
+        },
+      });
 
-          submitSuccess = !!data?.addReview?.success;
-          submitMessage = data?.addReview?.message || '';
-        } catch (error: any) {
-          if (!isSchemaMismatchError(error)) {
-            throw error;
-          }
-          setIsNewReviewApiSupported(false);
-          const { data: fallbackData } = await addOrderReview({
-            variables: {
-              input: legacyInput,
-            },
-          });
-
-          submitSuccess = !!fallbackData?.addOrderReview?.success;
-          submitMessage = fallbackData?.addOrderReview?.message || '';
-        }
-      } else {
-        const { data: fallbackData } = await addOrderReview({
-          variables: {
-            input: legacyInput,
-          },
-        });
-
-        submitSuccess = !!fallbackData?.addOrderReview?.success;
-        submitMessage = fallbackData?.addOrderReview?.message || '';
-      } 
+      submitSuccess = !!data?.addReview?.success;
+      submitMessage = data?.addReview?.message || '';
 
       if (submitSuccess) {
         const reviewFetched = await fetchAllReviewsForOrder();

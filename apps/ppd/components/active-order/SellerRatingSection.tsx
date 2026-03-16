@@ -7,7 +7,6 @@ import toast from 'react-hot-toast';
 import {
   ADD_REVIEW,
   GET_REVIEW,
-  LEGACY_ADD_ORDER_REVIEW,
   LEGACY_GET_FEEDBACK_QUESTIONS,
   LIST_RATING_QUESTIONS_BY_ROLE,
 } from 'apps/ppd/graphql/queries/new-rfq';
@@ -204,7 +203,6 @@ export default function SellerRatingSection({
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
-  const [addOrderReview] = useMutation(LEGACY_ADD_ORDER_REVIEW);
   const [getReview] = useLazyQuery(GET_REVIEW);
   const isReviewSubmittedFromServer =
     orderDetailsData?.isReviewAdded === true ||
@@ -567,47 +565,29 @@ export default function SellerRatingSection({
         let success = false;
         let message = '';
 
-        if (isNewReviewApiSupported) {
-          try {
-            const { data: submitData } = await addReview({
-              variables: {
-                input: {
-                  orderId: resolvedOrderId,
-                  revieweeId,
-                  target: flow.target,
-                  questionRatings,
-                },
-              },
-            });
-            success = !!submitData?.addReview?.success;
-            message = submitData?.addReview?.message || '';
-          } catch (error: any) {
-            if (!isSchemaMismatchError(error)) {
-              throw error;
-            }
-            setIsNewReviewApiSupported(false);
-          }
-        }
-
-        if (!success) {
-          const legacyTarget = flow.legacyTarget;
-          const resolvedLegacyTarget =
-            legacyTargetByRoleRef.current[legacyTarget] ||
-            getLegacyTargetCandidates(legacyTarget)[0];
-          const { data: legacySubmitData } = await addOrderReview({
-            variables: {
-              input: {
-                orderId: resolvedOrderId,
-                revieweeId,
-                target: resolvedLegacyTarget,
-                reviewType: flow.key === 'ppdBuyer' ? 'Product' : 'Delivery',
-                questionRatings,
-              },
+        const { data: submitData } = await addReview({
+          variables: {
+            input: {
+              reviewMedia:
+                filesByFlow[flow.key] && filesByFlow[flow.key].length > 0
+                  ? filesByFlow[flow.key].map((file) => ({
+                      fileType: file.type,
+                      fileUrl: file.url,
+                    }))
+                  : null,
+              comment: ratingsByFlow[flow.key].comments?.trim()
+                ? ratingsByFlow[flow.key].comments.trim()
+                : null,
+              orderId: resolvedOrderId,
+              questionRatings,
+              reviewType: flow.key === 'ppdBuyer' ? 'Product' : 'Delivery',
+              revieweeId,
+              target: flow.target,
             },
-          });
-          success = !!legacySubmitData?.addOrderReview?.success;
-          message = legacySubmitData?.addOrderReview?.message || '';
-        }
+          },
+        });
+        success = !!submitData?.addReview?.success;
+        message = submitData?.addReview?.message || '';
 
         if (!success) {
           if (isAlreadyReviewedError(message)) {
