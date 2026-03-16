@@ -71,6 +71,8 @@ interface RFQStatusTrackerProps {
   refetchOrderDetails?: () => void;
   // Props for SellerOrderSummary
   orderData?: any;
+  connectedOrdersData?: any;
+  refetchConnectedOrders?: () => Promise<any>;
   vendor?: any;
   quoteData?: {
     id?: string;
@@ -146,6 +148,8 @@ export default function RFQStatusTracker({
   sourcing,
   ppdrData,
   orderData,
+  connectedOrdersData,
+  refetchConnectedOrders,
   vendor,
   quoteData,
   refetchOrderDetails,
@@ -169,6 +173,38 @@ export default function RFQStatusTracker({
   const [showDisconnectModal, setShowDisconnectModal] = useState(false);
   const [rfqToDisconnect, setRfqToDisconnect] = useState<{ id?: string; title?: string } | null>(null);
   const [disconnectLoading, setDisconnectLoading] = useState(false);
+  const transxOrdersToRender = useMemo(() => {
+    const orderTransxOrders = Array.isArray(orderData?.transxOrderDetails)
+      ? orderData.transxOrderDetails
+      : [];
+
+    if (orderTransxOrders.length > 0) {
+      return orderTransxOrders;
+    }
+
+    if (poType !== 'Seller') {
+      return [];
+    }
+
+    const connectedTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
+      ? connectedOrdersData.transxOrders
+      : [];
+
+    const seenIds = new Set<string>();
+    return connectedTransxOrders.filter((item: any) => {
+      const recordId = String(item?.id || item?.transxId || '').trim();
+      if (!recordId || seenIds.has(recordId)) {
+        return false;
+      }
+      seenIds.add(recordId);
+      return true;
+    });
+  }, [connectedOrdersData?.transxOrders, orderData?.transxOrderDetails, poType]);
+  const sellerSummaryOrder = connectedOrdersData?.order || orderData;
+  const shouldShowSellerSummaryCard =
+    poType === 'Seller' &&
+    orderData?.remainingBoxes === 0 &&
+    !!sellerSummaryOrder;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
@@ -385,14 +421,15 @@ export default function RFQStatusTracker({
         const unconvertedRfqDetails = (orderData?.transxRfqDetails || []).filter(
           (rfq: { id?: string }) => rfq?.id && !convertedRfqIds.has(rfq.id)
         );
-        const hasTransxOrdersWithPendingAction = (orderData?.transxOrderDetails || []).some(
+        const hasTransxOrdersWithPendingAction = transxOrdersToRender.some(
           (t: { pendingAction?: boolean }) => t?.pendingAction === true
         );
         const showTransxCards =
-          poType === 'Seller' &&
-          ((orderData?.transxOrderDetails?.length > 0 &&
+          (poType === 'Seller' &&
+          ((transxOrdersToRender.length > 0 &&
             (orderData?.remainingBoxes === 0 || hasTransxOrdersWithPendingAction)) ||
-            unconvertedRfqDetails.length > 0);
+            unconvertedRfqDetails.length > 0)) ||
+          shouldShowSellerSummaryCard;
 
         return showTransxCards ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '24px' }}>
@@ -433,8 +470,8 @@ export default function RFQStatusTracker({
               </div>
             </div>
           ))}
-          {/* Transx order cards (from transxOrderDetails) */}
-          {(orderData?.transxOrderDetails || []).map((transxOrder: any, index: number) => {
+          {/* Transx order cards */}
+          {transxOrdersToRender.map((transxOrder: any, index: number) => {
             // Determine if this order is in transit
             const orderIsInTransit = 
               transxOrder.orderStatus === 'IN_TRANSIT' 
@@ -492,12 +529,14 @@ export default function RFQStatusTracker({
               <div key={transxOrder.id || transxOrder.transxId || index}>
                 <SellerOrderSummary
                   orderData={transxOrder}
+                  connectedOrdersData={connectedOrdersData}
                   vendor={transxOrder.transx || vendor}
                   isInTransit={orderIsInTransit}
                   isProcessing={isProcessing}
                   quoteData={quoteData}
                   rfqData={rfqData}
                   refetchOrderDetails={refetchOrderDetails}
+                  refetchConnectedOrders={refetchConnectedOrders}
                   poId={transxOrder.id}
                   packageDetails={filteredPackageDetails}
                   onDisconnect={async (rfqId) => {
@@ -572,6 +611,23 @@ export default function RFQStatusTracker({
               </div>
             );
           })}
+          {shouldShowSellerSummaryCard && (
+            <SellerOrderSummary
+              orderData={sellerSummaryOrder}
+              connectedOrdersData={connectedOrdersData}
+              vendor={sellerSummaryOrder?.seller || vendor}
+              isProcessing={isProcessing}
+              quoteData={quoteData}
+              rfqData={rfqData}
+              refetchOrderDetails={refetchOrderDetails}
+              refetchConnectedOrders={refetchConnectedOrders}
+              poId={sellerSummaryOrder?.id || poId}
+              packageDetails={orderData?.packageDetails}
+              mainOrderData={sellerSummaryOrder}
+              displayReviewStep="seller"
+              summaryOnly
+            />
+          )}
         </div>
         ) : null;
       })()}

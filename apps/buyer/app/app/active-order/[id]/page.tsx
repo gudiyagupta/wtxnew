@@ -5,8 +5,11 @@ import { useQuery, useMutation } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import moment from 'moment';
 import Cookies from 'js-cookie';
-import { GET_ORDER_DETAIL } from '../../../../graphql/queries/new-rfq/new-rfq';
-import { CONNECT_GOX_RFQ_ORDER } from '../../../../graphql/queries/new-rfq/new-rfq';
+import {
+  GET_ORDER_DETAIL,
+  CONNECT_GOX_RFQ_ORDER,
+  GET_CONNECTED_ORDERS,
+} from '../../../../graphql/queries/new-rfq/new-rfq';
 import { CenteredLoader } from 'apps/buyer/components';
 import {
   QuoteCardData,
@@ -22,6 +25,49 @@ import GoxOrder from './goxorder';
 
 interface OrderDetailsPageProps {
   params: { id: string };
+};
+
+const parseConnectedOrdersValue = (value: any) => {
+  if (!value) return null;
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  return value;
+};
+
+const ensureArray = (value: any) => {
+  const parsed = parseConnectedOrdersValue(value);
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed) return [parsed];
+  return [];
+};
+
+const resolvePoTypeValue = (order: any, urlPoType?: string | null): string | null => {
+  if (urlPoType) {
+    const normalized = urlPoType.toLowerCase();
+    if (normalized === 'seller') return 'Seller';
+    if (normalized === 'ppd') return 'Ppd';
+    if (normalized === 'transx' || normalized === 'gox') return 'Transx';
+    return urlPoType;
+  }
+
+  if (order?.poType) {
+    const poType = String(order.poType).toLowerCase();
+    if (poType === 'seller') return 'Seller';
+    if (poType === 'ppd') return 'Ppd';
+    if (poType === 'transx' || poType === 'gox') return 'Transx';
+    return order.poType;
+  }
+
+  if (order?.sellerId || order?.sellerPo) return 'Seller';
+  if (order?.ppdId || order?.ppdPo) return 'Ppd';
+  if (order?.transxId || order?.transxPo) return 'Transx';
+
+  return null;
 };
 
 // Map order data to QuoteCardData format - moved outside component
@@ -93,6 +139,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [rfqs, setRfqs] = useState<any[]>([]);
   const [rfqsLoading, setRfqsLoading] = useState(false);
   const [connectLoading, setConnectLoading] = useState<Record<string, boolean>>({});
+  const [connectedOrdersData, setConnectedOrdersData] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRFQ, setSelectedRFQ] = useState<string | null>(null);
   const [isAssigning, setIsAssigning] = useState(false);
@@ -110,11 +157,47 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     skip: !orderId,
     fetchPolicy: 'network-only',
   });
+  const { data: connectedOrdersResponse, refetch: refetchConnectedOrders } = useQuery(GET_CONNECTED_ORDERS, {
+    variables: {
+      orderId: orderData?.id || '',
+    },
+    skip:
+      !orderData?.id ||
+      !['Seller', 'Ppd'].includes(
+        resolvePoTypeValue(orderData, searchParams?.get('PoType'))
+      ),
+    fetchPolicy: 'network-only',
+    context: {
+      headers: {
+        Authorization: Cookies.get('accessToken') || '',
+      },
+    },
+  });
   useEffect(() => {
     if (data?.getOrder?.data) {
       setOrderData(data.getOrder.data);
     }
   }, [data]);
+  useEffect(() => {
+    if (
+      connectedOrdersResponse &&
+      !connectedOrdersResponse?.getConnectedOrders?.success
+    ) {
+      setConnectedOrdersData(null);
+      return;
+    }
+    const payload = connectedOrdersResponse?.getConnectedOrders?.data;
+    if (!payload) {
+      setConnectedOrdersData(null);
+      return;
+    }
+
+    setConnectedOrdersData({
+      order: parseConnectedOrdersValue(payload.order),
+      sellerOrders: ensureArray(payload.sellerOrders),
+      transxOrders: ensureArray(payload.transxOrders),
+    });
+  }, [connectedOrdersResponse]);
 
   // Get buyerId from cookies
   useEffect(() => {
@@ -379,36 +462,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Payment date - use updatedAt if payment was made, otherwise createdAt
   const paymentDate = orderData.updatedAt || orderData.createdAt;
 
-  // Determine poType from orderData or URL params
-  const getPoType = (): string | null => {
-    // First check URL params (if provided)
-    const urlPoType = searchParams?.get('PoType');
-    if (urlPoType) {
-      const normalized = urlPoType.toLowerCase();
-      if (normalized === 'seller') return 'Seller';
-      if (normalized === 'ppd') return 'Ppd';
-      if (normalized === 'transx' || normalized === 'gox') return 'Transx';
-      return urlPoType;
-    }
-
-    // Check if poType is directly available in orderData
-    if (orderData.poType) {
-      const poType = orderData.poType.toLowerCase();
-      if (poType === 'seller') return 'Seller';
-      if (poType === 'ppd') return 'Ppd';
-      if (poType === 'transx' || poType === 'gox') return 'Transx';
-      return orderData.poType;
-    }
-
-    // Fallback: determine from available IDs or PO objects
-    if (orderData.sellerId || orderData.sellerPo) return 'Seller';
-    if (orderData.ppdId || orderData.ppdPo) return 'Ppd';
-    if (orderData.transxId || orderData.transxPo) return 'Transx';
-
-    return null;
-  };
-
-  const poType = getPoType();
+  const poType = resolvePoTypeValue(orderData, searchParams?.get('PoType'));
 
   return (
     <div className={styles.container}>
@@ -444,7 +498,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             handleAssign={handleAssign}
             getBoxCount={getBoxCount}
             getVendorName={getVendorName}
-            refetchOrderDetails={refetchOrderDetails} poType={poType}
+            refetchOrderDetails={refetchOrderDetails}
+            refetchConnectedOrders={refetchConnectedOrders}
+            poType={poType}
+            connectedOrdersData={connectedOrdersData}
           />
         )}
         {poType === 'Ppd' && (
@@ -477,7 +534,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             getBoxCount={getBoxCount}
             getVendorName={getVendorName}
             refetchOrderDetails={refetchOrderDetails}
+            refetchConnectedOrders={refetchConnectedOrders}
             poType={poType}
+            connectedOrdersData={connectedOrdersData}
           />
         )}
         {(poType === 'Transx' || poType === 'GOX') && (

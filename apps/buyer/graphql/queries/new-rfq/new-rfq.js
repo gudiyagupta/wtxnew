@@ -2119,6 +2119,19 @@ export const GET_REVIEW = gql`
     }
   }
 `;
+export const GET_CONNECTED_ORDERS = gql`
+  query GetConnectedOrders($orderId: String!) {
+    getConnectedOrders(orderId: $orderId) {
+      success
+      message
+      data {
+        order
+        sellerOrders
+        transxOrders
+      }
+    }
+  }
+`;
 export const LINK_PAYX = gql`
   mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
     verifyAndLinkPayxAccount(input: $input) {

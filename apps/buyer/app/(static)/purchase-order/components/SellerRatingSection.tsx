@@ -10,7 +10,6 @@ import {
   LIST_RATING_QUESTIONS_BY_ROLE,
   LEGACY_GET_FEEDBACK_QUESTIONS,
   ADD_REVIEW,
-  GET_REVIEW,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from '../page.module.css';
 
@@ -126,7 +125,6 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
-  const [getReviewById] = useLazyQuery(GET_REVIEW);
 
   const isSchemaMismatchError = (error: any) => {
     const gqlErrors = [
@@ -437,36 +435,6 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       let submitSuccess = false;
       let submitMessage = '';
 
-      const fetchAllReviewsForOrder = async (): Promise<boolean> => {
-        if (!fetchReviewAfterSubmit) return true;
-        try {
-          const { data: reviewData } = await getReviewById({
-            variables: {
-              input: {
-                orderId,
-              },
-            },
-            fetchPolicy: 'network-only',
-          });
-          if (!reviewData?.getReview?.success) {
-            toast.error(
-              reviewData?.getReview?.message ||
-                'Review submitted, but failed to fetch review details.'
-            );
-            return false;
-          }
-          return true;
-        } catch (reviewError: any) {
-          if (isSchemaMismatchError(reviewError)) {
-            setIsNewReviewApiSupported(false);
-          } else {
-            console.error('Error fetching review details:', reviewError);
-            toast.error('Review submitted, but failed to fetch review details.');
-          }
-          return false;
-        }
-      };
-
       const { data } = await addReview({
         variables: {
           input,
@@ -477,11 +445,6 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       submitMessage = data?.addReview?.message || '';
 
       if (submitSuccess) {
-        const reviewFetched = await fetchAllReviewsForOrder();
-        if (!reviewFetched) {
-          return false;
-        }
-
         toast.success(submitMessage || 'Feedback submitted successfully!');
         if (resetOnSuccess) {
           // Keep existing default behavior for current usages.
@@ -505,10 +468,6 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         return true;
       } else {
         if (isAlreadySubmittedMessage(submitMessage)) {
-          const reviewFetched = await fetchAllReviewsForOrder();
-          if (!reviewFetched) {
-            return false;
-          }
           toast.success(submitMessage || 'Review already submitted.');
           if (onSuccess) {
             onSuccess();
@@ -521,26 +480,6 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
     } catch (error: any) {
       console.error('Error submitting feedback:', error);
       if (isAlreadySubmittedMessage(error?.message || '')) {
-        if (fetchReviewAfterSubmit) {
-          try {
-            const { data: reviewData } = await getReviewById({
-              variables: {
-                input: {
-                  orderId,
-                },
-              },
-              fetchPolicy: 'network-only',
-            });
-            if (!reviewData?.getReview?.success) {
-              return false;
-            }
-          } catch (reviewError: any) {
-            if (isSchemaMismatchError(reviewError)) {
-              setIsNewReviewApiSupported(false);
-            }
-            return false;
-          }
-        }
         toast.success(error?.message || 'Review already submitted.');
         if (onSuccess) {
           onSuccess();
