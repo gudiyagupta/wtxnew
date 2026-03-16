@@ -5,9 +5,10 @@ import { useQuery, useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
-import { GET_ORDER_DETAIL,   } from 'apps/ppd/graphql/queries/new-rfq';
+import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL } from 'apps/ppd/graphql/queries/new-rfq';
 import { GENERATE_LABEL ,GENERATE_QR_PPD,CHECK_ORDER_STATUS} from 'apps/ppd/graphql/queries/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
@@ -39,9 +40,45 @@ interface OrderDetailsPageProps {
   params: { id: string };
 }
 
+const parseConnectedOrdersValue = (value: any) => {
+  if (!value) return null;
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  return value;
+};
+
+const ensureArray = (value: any) => {
+  const parsed = parseConnectedOrdersValue(value);
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed) return [parsed];
+  return [];
+};
+
+const resolvePoTypeValue = (order: any): string | null => {
+  if (order?.poType) {
+    const poType = String(order.poType).toLowerCase();
+    if (poType === 'seller') return 'Seller';
+    if (poType === 'ppd') return 'Ppd';
+    if (poType === 'transx' || poType === 'gox') return 'Transx';
+    return order.poType;
+  }
+
+  if (order?.sellerId || order?.sellerPo) return 'Seller';
+  if (order?.ppdId || order?.ppdPo) return 'Ppd';
+  if (order?.transxId || order?.transxPo) return 'Transx';
+
+  return null;
+};
+
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
   const [orderData, setOrderData] = useState<any>(null);
+  const [connectedOrdersData, setConnectedOrdersData] = useState<any>(null);
   const [showAddItemsModal, setShowAddItemsModal] = useState(false);
   const [showPackageSelectionModal, setShowPackageSelectionModal] = useState(false);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
@@ -76,6 +113,21 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     skip: !orderId,
     fetchPolicy: 'network-only',
   });
+  const { data: connectedOrdersResponse, refetch: refetchConnectedOrders } =
+    useQuery(GET_CONNECTED_ORDERS, {
+      variables: {
+        orderId: orderData?.id || '',
+      },
+      skip:
+        !orderData?.id ||
+        !['Seller', 'Ppd'].includes(resolvePoTypeValue(orderData) || ''),
+      fetchPolicy: 'network-only',
+      context: {
+        headers: {
+          Authorization: Cookies.get('accessToken') || '',
+        },
+      },
+    });
 
   // Get Platform Fee from API
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -89,6 +141,27 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       setOrderData(data.viewOrderHistory.data);
     }
   }, [data]);
+  useEffect(() => {
+    if (
+      connectedOrdersResponse &&
+      !connectedOrdersResponse?.getConnectedOrders?.success
+    ) {
+      setConnectedOrdersData(null);
+      return;
+    }
+
+    const payload = connectedOrdersResponse?.getConnectedOrders?.data;
+    if (!payload) {
+      setConnectedOrdersData(null);
+      return;
+    }
+
+    setConnectedOrdersData({
+      order: parseConnectedOrdersValue(payload.order),
+      sellerOrders: ensureArray(payload.sellerOrders),
+      transxOrders: ensureArray(payload.transxOrders),
+    });
+  }, [connectedOrdersResponse]);
   const { data: checkOrderData } = useQuery(CHECK_ORDER_STATUS, {
     pollInterval:
     qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_PPD'
@@ -496,6 +569,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   key={transxDetail?.id || index}
                   poId={detailPoId || orderData.id}
                   orderDetailsData={orderData}
+                  connectedOrdersData={connectedOrdersData}
+                  refetchConnectedOrders={refetchConnectedOrders}
                   nftHolder={orderData.nftDetails?.nftHolder}
                   orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                   orderId={orderData.id}
@@ -534,6 +609,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               poId={poId || orderData.id}
               orderStatus={orderData.orderStatus}
               orderDetailsData={orderData}
+              connectedOrdersData={connectedOrdersData}
+              refetchConnectedOrders={refetchConnectedOrders}
               orderId={orderData.id}
               nftHolder={orderData.nftDetails?.nftHolder}
               rfqType={rfqType}

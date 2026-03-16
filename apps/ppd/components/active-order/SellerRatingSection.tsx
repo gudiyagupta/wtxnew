@@ -6,7 +6,6 @@ import { Storage } from 'aws-amplify';
 import toast from 'react-hot-toast';
 import {
   ADD_REVIEW,
-  GET_REVIEW,
   LEGACY_GET_FEEDBACK_QUESTIONS,
   LIST_RATING_QUESTIONS_BY_ROLE,
 } from 'apps/ppd/graphql/queries/new-rfq';
@@ -42,6 +41,8 @@ interface SellerRatingSectionProps {
   goxCompanyName?: string;
   goxCompanyAddress?: string;
   goxCompanyImage?: string;
+  connectedOrdersData?: any;
+  refetchConnectedOrders?: () => Promise<any>;
 }
 
 interface ReviewFlowConfig {
@@ -57,19 +58,6 @@ interface RatingQuestion {
   question: string;
   sequence?: number;
   isActive?: boolean;
-}
-
-interface ReviewResponseQuestionRating {
-  questionId?: string;
-  rating?: number;
-}
-
-interface ReviewResponseData {
-  id?: string;
-  target?: string;
-  revieweeId?: string;
-  comment?: string;
-  questionRatings?: ReviewResponseQuestionRating[];
 }
 
 interface UploadedMediaFile {
@@ -159,6 +147,22 @@ const ratingFieldOrder: Array<keyof Omit<RatingData, 'comments'>> = [
   'packagingProper',
 ];
 
+const formatAddressValue = (address?: any): string => {
+  if (!address) return 'N/A';
+  if (Array.isArray(address)) {
+    return formatAddressValue(address[0]);
+  }
+  const parts = [
+    address.addressLine1,
+    address.addressLine2,
+    address.city,
+    address.state,
+    address.country,
+    address.zipCode || address.pincode || address.postalCode,
+  ].filter(Boolean);
+  return parts.join(' ') || 'N/A';
+};
+
 export default function SellerRatingSection({
   orderId,
   orderFlow,
@@ -175,12 +179,10 @@ export default function SellerRatingSection({
   goxCompanyName,
   goxCompanyAddress,
   goxCompanyImage,
+  connectedOrdersData,
+  refetchConnectedOrders,
 }: SellerRatingSectionProps) {
   const resolvedOrderId = orderId || orderDetailsData?.id || '';
-  const reviewSubmittedStorageKeys = [orderId, orderDetailsData?.id]
-    .map((id) => String(id || '').trim())
-    .filter(Boolean)
-    .map((id) => `ppd-review-submitted:${id}`);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [ratingsByFlow, setRatingsByFlow] = useState<
     Record<ReviewFlowKey, RatingData>
@@ -190,7 +192,12 @@ export default function SellerRatingSection({
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [isReviewSubmitted, setIsReviewSubmitted] = useState(false);
+  const [submittedSteps, setSubmittedSteps] = useState<Record<ReviewFlowKey, boolean>>({
+    ppdBuyer: false,
+    ppdSeller: false,
+    ppdGoxDeliveredToPpd: false,
+    ppdGoxDeliveredToBuyer: false,
+  });
   const [isNewReviewApiSupported, setIsNewReviewApiSupported] = useState(
     process.env.NEXT_PUBLIC_ENABLE_NEW_REVIEW_API === 'true'
   );
@@ -199,17 +206,9 @@ export default function SellerRatingSection({
   >(createInitialFilesState);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const legacyTargetByRoleRef = useRef<Record<string, string>>({});
-  const hasFetchedSubmittedReviewsRef = useRef(false);
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
-  const [getReview] = useLazyQuery(GET_REVIEW);
-  const isReviewSubmittedFromServer =
-    orderDetailsData?.isReviewAdded === true ||
-    (Array.isArray(orderDetailsData?.transxOrderDetails) &&
-      orderDetailsData.transxOrderDetails.some(
-        (item: any) => item?.isReviewAdded === true
-      ));
   const flowSignal = [
     orderFlow,
     orderDetailsData?.rfqType,
@@ -223,6 +222,67 @@ export default function SellerRatingSection({
     .join(' ')
     .toUpperCase();
   const isBspgFlow = flowSignal.includes('BSPG') || flowSignal.includes('BSGP');
+  const matchesOrderRecord = (item: any) => {
+    const candidateIds = [
+      item?.id,
+      item?.poId,
+      item?.orderId,
+      item?.transxId,
+      item?.mainOrderId,
+      item?.sellerId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+    const currentIds = [
+      resolvedOrderId,
+      orderDetailsData?.id,
+      buyerRevieweeId,
+      sellerRevieweeId,
+      goxRevieweeId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+
+    return candidateIds.some((candidateId) => currentIds.includes(candidateId));
+  };
+  const connectedOrder = connectedOrdersData?.order || null;
+  const connectedSellerOrder =
+    connectedOrdersData?.sellerOrders?.find((item: any) => matchesOrderRecord(item)) ||
+    connectedOrdersData?.sellerOrders?.[0] ||
+    null;
+  const connectedTransxOrder =
+    connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
+    connectedOrdersData?.transxOrders?.[0] ||
+    null;
+  const matchedTransxOrderDetail =
+    Array.isArray(orderDetailsData?.transxOrderDetails)
+      ? orderDetailsData.transxOrderDetails.find((item: any) =>
+          matchesOrderRecord(item)
+        ) || orderDetailsData.transxOrderDetails[0]
+      : null;
+  const effectiveSubmittedSteps: Record<ReviewFlowKey, boolean> = {
+    ppdBuyer:
+      submittedSteps.ppdBuyer ||
+      orderDetailsData?.isReviewAdded === true ||
+      connectedOrder?.isReviewAdded === true,
+    ppdSeller:
+      submittedSteps.ppdSeller ||
+      connectedSellerOrder?.isReviewAdded === true ||
+      connectedOrder?.isReviewAdded === true,
+    ppdGoxDeliveredToPpd:
+      submittedSteps.ppdGoxDeliveredToPpd ||
+      matchedTransxOrderDetail?.isTransxReviewAdded === true ||
+      connectedTransxOrder?.isTransxReviewAdded === true ||
+      connectedTransxOrder?.isReviewAdded === true,
+    ppdGoxDeliveredToBuyer:
+      submittedSteps.ppdGoxDeliveredToBuyer ||
+      matchedTransxOrderDetail?.isTransxReviewAdded === true ||
+      connectedTransxOrder?.isTransxReviewAdded === true ||
+      connectedTransxOrder?.isReviewAdded === true,
+  };
+  const isReviewSubmitted = FLOW_CONFIG.every(
+    (flow) => effectiveSubmittedSteps[flow.key]
+  );
 
   const currentFlow = FLOW_CONFIG[currentStepIndex];
   const currentFlowKey = currentFlow.key;
@@ -278,30 +338,16 @@ export default function SellerRatingSection({
       .includes('already submitted a review');
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !reviewSubmittedStorageKeys.length) return;
-    const submitted = reviewSubmittedStorageKeys.some(
-      (key) => window.localStorage.getItem(key) === '1'
+    if (isReviewSubmitted) return;
+    const nextPendingStep = FLOW_CONFIG.find(
+      (flow) => !effectiveSubmittedSteps[flow.key]
     );
-    if (submitted || isReviewSubmittedFromServer) {
-      setIsReviewSubmitted(true);
+    if (!nextPendingStep) return;
+    const nextIndex = FLOW_CONFIG.findIndex((flow) => flow.key === nextPendingStep.key);
+    if (nextIndex >= 0 && nextIndex !== currentStepIndex) {
+      setCurrentStepIndex(nextIndex);
     }
-  }, [isReviewSubmittedFromServer, reviewSubmittedStorageKeys]);
-
-  useEffect(() => {
-    if (
-      !isReviewSubmitted ||
-      typeof window === 'undefined' ||
-      !reviewSubmittedStorageKeys.length
-    )
-      return;
-    reviewSubmittedStorageKeys.forEach((key) => window.localStorage.setItem(key, '1'));
-  }, [isReviewSubmitted, reviewSubmittedStorageKeys]);
-
-  useEffect(() => {
-    if (!isReviewSubmitted || !resolvedOrderId || hasFetchedSubmittedReviewsRef.current) return;
-    hasFetchedSubmittedReviewsRef.current = true;
-    fetchAndHydrateOrderReviews();
-  }, [isReviewSubmitted, resolvedOrderId]);
+  }, [currentStepIndex, effectiveSubmittedSteps, isReviewSubmitted]);
 
   useEffect(() => {
     const fetchQuestionsForCurrentStep = async () => {
@@ -415,119 +461,16 @@ export default function SellerRatingSection({
     }));
   };
 
-  const handleBack = () => {
-    if (currentStepIndex > 0) {
-      setCurrentStepIndex((prev) => prev - 1);
-    }
-  };
-
-  const applyFetchedReviewData = (
-    flowKey: ReviewFlowKey,
-    reviewData?: ReviewResponseData
-  ) => {
-    if (!reviewData) return;
-
-    const flowQuestions = questionsByFlow[flowKey] || [];
-    const ratingMap = new Map<string, number>();
-
-    (reviewData.questionRatings || []).forEach((item) => {
-      if (item?.questionId) {
-        ratingMap.set(item.questionId, Number(item.rating || 0));
-      }
-    });
-
-    setRatingsByFlow((prev) => {
-      const next = { ...prev };
-      const current = { ...next[flowKey] };
-
-      ratingFieldOrder.forEach((field, index) => {
-        const questionId = flowQuestions[index]?.id;
-        if (questionId && ratingMap.has(questionId)) {
-          current[field] = ratingMap.get(questionId) || 0;
-        }
-      });
-
-      if (typeof reviewData.comment === 'string') {
-        current.comments = reviewData.comment;
-      }
-
-      next[flowKey] = current;
-      return next;
-    });
-
-  };
-
   const getRevieweeByFlow = (): Record<ReviewFlowKey, string> => ({
     ppdBuyer: buyerRevieweeId || '',
     ppdSeller: sellerRevieweeId || '',
     ppdGoxDeliveredToPpd: goxRevieweeId || '',
     ppdGoxDeliveredToBuyer: goxRevieweeId || '',
   });
-
-  const fetchAndHydrateOrderReviews = async () => {
-    if (!resolvedOrderId) return;
-    try {
-      const { data: reviewData } = await getReview({
-        variables: {
-          input: {
-            orderId: resolvedOrderId,
-          },
-        },
-        fetchPolicy: 'network-only',
-      });
-
-      if (!reviewData?.getReview?.success) return;
-
-      const rawReviews = reviewData?.getReview?.data;
-      const reviews: ReviewResponseData[] = Array.isArray(rawReviews)
-        ? rawReviews
-        : rawReviews
-        ? [rawReviews]
-        : [];
-      const revieweeByFlow = getRevieweeByFlow();
-      const usedIndexes = new Set<number>();
-      const normalize = (value?: string) => String(value || '').toLowerCase();
-
-      FLOW_CONFIG.forEach((flow) => {
-        const expectedRevieweeId = String(revieweeByFlow[flow.key] || '');
-        const expectedTargets = [normalize(flow.target), normalize(flow.legacyTarget)];
-
-        const reviewIndex = reviews.findIndex((item, index) => {
-          if (usedIndexes.has(index)) return false;
-          const target = normalize(item?.target);
-          const targetMatches =
-            expectedTargets.includes(target) ||
-            (flow.key.startsWith('ppdGox') && (target.includes('gox') || target === 'transx'));
-          if (!targetMatches) return false;
-          if (!expectedRevieweeId) return true;
-          return String(item?.revieweeId || '') === expectedRevieweeId;
-        });
-
-        if (reviewIndex < 0) return;
-        usedIndexes.add(reviewIndex);
-        applyFetchedReviewData(flow.key, reviews[reviewIndex]);
-      });
-    } catch (error: any) {
-      if (isSchemaMismatchError(error)) {
-        setIsNewReviewApiSupported(false);
-      }
-    }
-  };
-
-  const handleFinalSubmit = async () => {
-    if (isReviewSubmitted) return;
-
-    if (!isBspgFlow) {
-      console.log('PPD review submitted:', {
-        ratingsByFlow,
-        filesByFlow,
-      });
-      return;
-    }
-
+  const submitReviewStep = async (flow: ReviewFlowConfig) => {
     if (!resolvedOrderId) {
       toast.error('Order ID is required for review submission.');
-      return;
+      return false;
     }
 
     const revieweeByFlow: Record<ReviewFlowKey, string> = {
@@ -536,87 +479,111 @@ export default function SellerRatingSection({
       ppdGoxDeliveredToPpd: goxRevieweeId || '',
       ppdGoxDeliveredToBuyer: goxRevieweeId || '',
     };
-
-    setIsSubmitting(true);
     try {
-      for (const flow of FLOW_CONFIG) {
-        const revieweeId = revieweeByFlow[flow.key];
-        const flowQuestions = questionsByFlow[flow.key] || [];
+      const revieweeId = revieweeByFlow[flow.key];
+      const flowQuestions = questionsByFlow[flow.key] || [];
 
-        if (!revieweeId || !flowQuestions.length) {
-          continue;
-        }
-
-        const questionRatings = ratingFieldOrder
-          .map((field, index) => {
-            const questionId = flowQuestions[index]?.id;
-            if (!questionId) return null;
-            return {
-              questionId,
-              rating: Number(ratingsByFlow[flow.key][field] || 0),
-            };
-          })
-          .filter((item): item is { questionId: string; rating: number } => !!item);
-
-        if (!questionRatings.length) {
-          continue;
-        }
-
-        let success = false;
-        let message = '';
-
-        const { data: submitData } = await addReview({
-          variables: {
-            input: {
-              reviewMedia:
-                filesByFlow[flow.key] && filesByFlow[flow.key].length > 0
-                  ? filesByFlow[flow.key].map((file) => ({
-                      fileType: file.type,
-                      fileUrl: file.url,
-                    }))
-                  : null,
-              comment: ratingsByFlow[flow.key].comments?.trim()
-                ? ratingsByFlow[flow.key].comments.trim()
-                : null,
-              orderId: resolvedOrderId,
-              questionRatings,
-              reviewType: flow.key === 'ppdBuyer' ? 'Product' : 'Delivery',
-              revieweeId,
-              target: flow.target,
-            },
-          },
-        });
-        success = !!submitData?.addReview?.success;
-        message = submitData?.addReview?.message || '';
-
-        if (!success) {
-          if (isAlreadyReviewedError(message)) {
-            continue;
-          }
-          throw new Error(
-            message || `Failed to submit ${flow.toRole} review.`
-          );
-        }
-
+      if (!revieweeId) {
+        return true;
       }
-      await fetchAndHydrateOrderReviews();
-      setIsReviewSubmitted(true);
-      toast.success('Review submitted successfully.');
+
+      const questionRatings = ratingFieldOrder
+        .map((field, index) => {
+          const questionId = flowQuestions[index]?.id;
+          if (!questionId) return null;
+          return {
+            questionId,
+            rating: Number(ratingsByFlow[flow.key][field] || 0),
+          };
+        })
+        .filter((item): item is { questionId: string; rating: number } => !!item);
+
+      const { data: submitData } = await addReview({
+        variables: {
+          input: {
+            reviewMedia:
+              filesByFlow[flow.key] && filesByFlow[flow.key].length > 0
+                ? filesByFlow[flow.key].map((file) => ({
+                    fileType: file.type,
+                    fileUrl: file.url,
+                  }))
+                : null,
+            comment: ratingsByFlow[flow.key].comments?.trim()
+              ? ratingsByFlow[flow.key].comments.trim()
+              : null,
+            orderId: resolvedOrderId,
+            questionRatings,
+            reviewType: flow.key === 'ppdBuyer' ? 'Product' : 'Delivery',
+            revieweeId,
+            target: flow.target,
+          },
+        },
+      });
+      const success = !!submitData?.addReview?.success;
+      const message = submitData?.addReview?.message || '';
+
+      if (!success && isAlreadyReviewedError(message)) {
+        return true;
+      }
+
+      if (!success) {
+        throw new Error(message || `Failed to submit ${flow.toRole} review.`);
+      }
+
+      return true;
     } catch (error: any) {
-      console.error('Failed to submit BSPG reviews:', error);
-      toast.error(error?.message || 'Failed to submit BSPG reviews.');
-    } finally {
-      setIsSubmitting(false);
+      if (isSchemaMismatchError(error)) {
+        setIsNewReviewApiSupported(false);
+      }
+      toast.error(error?.message || 'Failed to submit review.');
+      return false;
     }
   };
 
-  const handleNext = () => {
-    if (currentStepIndex < FLOW_CONFIG.length - 1) {
-      setCurrentStepIndex((prev) => prev + 1);
+  const handlePrimaryAction = async () => {
+    if (isReviewSubmitted) return;
+
+    await refetchConnectedOrders?.();
+
+    if (effectiveSubmittedSteps[currentFlowKey]) {
+      const nextPendingIndex = FLOW_CONFIG.findIndex(
+        (flow, index) => index > currentStepIndex && !effectiveSubmittedSteps[flow.key]
+      );
+      if (nextPendingIndex >= 0) {
+        setCurrentStepIndex(nextPendingIndex);
+      }
       return;
     }
 
-    handleFinalSubmit();
+    setIsSubmitting(true);
+    try {
+      const saved = await submitReviewStep(currentFlow);
+      if (!saved) return;
+
+      const nextSubmitted = {
+        ...submittedSteps,
+        [currentFlowKey]: true,
+      };
+      setSubmittedSteps(nextSubmitted);
+
+      const nextPendingIndex = FLOW_CONFIG.findIndex(
+        (flow, index) =>
+          index > currentStepIndex &&
+          !(nextSubmitted[flow.key] || effectiveSubmittedSteps[flow.key])
+      );
+
+      if (nextPendingIndex >= 0) {
+        setCurrentStepIndex(nextPendingIndex);
+        return;
+      }
+
+      await refetchConnectedOrders?.();
+      toast.success('Review submitted successfully.');
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to submit review.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleFileUpload = async (flowKey: ReviewFlowKey, files: FileList | null) => {
@@ -693,25 +660,72 @@ export default function SellerRatingSection({
 
   const getCompanyDetails = (flowKey: ReviewFlowKey) => {
     if (flowKey === 'ppdBuyer') {
+      const buyerAddress = connectedOrder?.buyer?.address
+        ? formatAddressValue(connectedOrder?.buyer?.address)
+        : buyerCompanyAddress;
       return {
-        name: buyerCompanyName || 'Buyer Company Pvt. LTD',
-        address: buyerCompanyAddress || 'N/A',
-        image: buyerCompanyImage,
+        name:
+          connectedOrder?.buyer?.businessName ||
+          connectedOrder?.buyer?.fullName ||
+          buyerCompanyName ||
+          'Buyer Company Pvt. LTD',
+        address: buyerAddress || 'N/A',
+        image:
+          connectedOrder?.buyer?.profileImage ||
+          connectedOrder?.buyer?.image ||
+          buyerCompanyImage,
+        averageRating:
+          connectedOrder?.averageRating ??
+          orderDetailsData?.averageRating ??
+          orderDetailsData?.productRating ??
+          0,
       };
     }
 
     if (flowKey === 'ppdSeller') {
+      const sellerAddress = connectedSellerOrder?.seller?.address
+        ? formatAddressValue(connectedSellerOrder?.seller?.address)
+        : sellerCompanyAddress;
       return {
-        name: sellerCompanyName || 'Seller Company Pvt. LTD',
-        address: sellerCompanyAddress || 'N/A',
-        image: sellerCompanyImage,
+        name:
+          connectedSellerOrder?.seller?.businessName ||
+          sellerCompanyName ||
+          orderDetailsData?.seller?.businessName ||
+          'Seller Company Pvt. LTD',
+        address: sellerAddress || 'N/A',
+        image:
+          connectedSellerOrder?.seller?.profileImage ||
+          connectedSellerOrder?.seller?.image ||
+          sellerCompanyImage,
+        averageRating:
+          connectedSellerOrder?.averageRating ??
+          connectedOrder?.averageRating ??
+          orderDetailsData?.productRating ??
+          0,
       };
     }
 
+    const goxAddress = connectedTransxOrder?.transx?.address
+      ? formatAddressValue(connectedTransxOrder?.transx?.address)
+      : matchedTransxOrderDetail?.transx?.address
+        ? formatAddressValue(matchedTransxOrderDetail?.transx?.address)
+        : goxCompanyAddress;
     return {
-      name: goxCompanyName || 'CITY Transport Pvt. LTD',
-      address: goxCompanyAddress || 'N/A',
-      image: goxCompanyImage,
+      name:
+        connectedTransxOrder?.transx?.businessName ||
+        goxCompanyName ||
+        matchedTransxOrderDetail?.transx?.businessName ||
+        'CITY Transport Pvt. LTD',
+      address: goxAddress || 'N/A',
+      image:
+        connectedTransxOrder?.transxImage ||
+        connectedTransxOrder?.transx?.profileImage ||
+        connectedTransxOrder?.transx?.image ||
+        goxCompanyImage,
+      averageRating:
+        connectedTransxOrder?.averageRating ??
+        matchedTransxOrderDetail?.averageRating ??
+        0,
     };
   };
 
@@ -745,8 +759,9 @@ export default function SellerRatingSection({
   };
 
   const company = getCompanyDetails(currentFlowKey);
-  const isLastStep = currentStepIndex === FLOW_CONFIG.length - 1;
-  const showBack = currentStepIndex > 0;
+  const hasPendingStepAfterCurrent = FLOW_CONFIG.some(
+    (flow, index) => index > currentStepIndex && !effectiveSubmittedSteps[flow.key]
+  );
 
   if (isReviewSubmitted) {
     const submittedFlows = isBspgFlow ? FLOW_CONFIG : [currentFlow];
@@ -782,17 +797,28 @@ export default function SellerRatingSection({
                       </svg>
                     )}
                   </div>
-                  <div className={styles.companyText}>
-                    <div className={styles.companyNameRow}>
-                      <div className={styles.companyName}>{submittedCompany.name}</div>
-                      <div className={styles.companyStars}>
-                        {[...Array(5)].map((_, i) => (
+                    <div className={styles.companyText}>
+                      <div className={styles.companyNameRow}>
+                        <div className={styles.companyName}>{submittedCompany.name}</div>
+                        <div className={styles.companyStars}>
+                          {[...Array(5)].map((_, i) => (
                           <svg
                             key={`submitted-company-star-${flow.key}-${i}`}
                             width="16"
                             height="16"
                             viewBox="0 0 24 24"
-                            fill="#FFB800"
+                            fill={
+                              i <
+                              Math.max(
+                                0,
+                                Math.min(
+                                  5,
+                                  Math.floor(Number(submittedCompany.averageRating || 0))
+                                )
+                              )
+                                ? '#FFB800'
+                                : '#E5E7EB'
+                            }
                             className={styles.starIcon}
                           >
                             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -805,7 +831,7 @@ export default function SellerRatingSection({
                 </div>
                 <div className={styles.ratingButtons}>
                   <button className={styles.noThanksButton} disabled>
-                    Feedback Submited
+                    Feedback Submitted
                   </button>
                 </div>
               </div>
@@ -854,7 +880,15 @@ export default function SellerRatingSection({
                     width="16"
                     height="16"
                     viewBox="0 0 24 24"
-                    fill="#FFB800"
+                    fill={
+                      i <
+                      Math.max(
+                        0,
+                        Math.min(5, Math.floor(Number(company.averageRating || 0)))
+                      )
+                        ? '#FFB800'
+                        : '#E5E7EB'
+                    }
                     className={styles.starIcon}
                   >
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -866,23 +900,16 @@ export default function SellerRatingSection({
           </div>
         </div>
         <div className={styles.ratingButtons}>
-          {showBack && (
-            <button className={styles.noThanksButton} onClick={handleBack}>
-              Back
-            </button>
-          )}
           <button
             className={styles.giveRatingButton}
-            onClick={handleNext}
-            disabled={isSubmitting}
+            onClick={handlePrimaryAction}
+            disabled={isSubmitting || isReviewSubmitted}
           >
-            {isLastStep
-              ? isBspgFlow
-                ? isSubmitting
-                  ? 'Submitting...'
-                  : 'Final Submit'
-                : 'Submit'
-              : 'Next'}
+            {isSubmitting
+              ? 'Submitting...'
+              : hasPendingStepAfterCurrent
+                ? 'Next'
+                : 'Submit'}
           </button>
         </div>
       </div>

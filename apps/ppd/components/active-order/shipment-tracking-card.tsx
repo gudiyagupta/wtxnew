@@ -90,6 +90,8 @@ interface ShipmentTrackingCardProps {
   orderId: string;
   rfqType: string;
   orderDetailsData?: any;
+  connectedOrdersData?: any;
+  refetchConnectedOrders?: () => Promise<any>;
   title?: string; // Transport company name
   transx?: TransxData;
   pickupAddress?: {
@@ -139,6 +141,7 @@ export default function ShipmentTrackingCard({
   additionalRequiredProduct,
   transxOrderDetails,
   orderDetailsData,
+  connectedOrdersData,
   poId,
   nftHolder,
   orderStatus,
@@ -161,6 +164,7 @@ export default function ShipmentTrackingCard({
   onGenerateQR,
   onComm,
   transxPo,
+  refetchConnectedOrders,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -191,16 +195,19 @@ export default function ShipmentTrackingCard({
   const statusToUse = apiStatus || orderStatus;
 
   const formatAddress = (
-    address?: ShipmentTrackingCardProps['pickupAddress']
+    address?: ShipmentTrackingCardProps['pickupAddress'] | any
   ) => {
     if (!address) return 'N/A';
+    if (Array.isArray(address)) {
+      return formatAddress(address[0]);
+    }
     const parts = [
       address.addressLine1,
       address.addressLine2,
       address.city,
       address.state,
       address.country,
-      address.zipCode,
+      address.zipCode || address.pincode || address.postalCode,
     ].filter(Boolean);
     return parts.join(' ') || 'N/A';
   };
@@ -240,6 +247,71 @@ export default function ShipmentTrackingCard({
       transxOrderDetails?.transx?.id ||
       orderDetailsData?.transx?.id ||
       '';
+  const matchesOrderRecord = (item: any) => {
+    const candidateIds = [
+      item?.id,
+      item?.poId,
+      item?.orderId,
+      item?.transxId,
+      item?.mainOrderId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+    const currentIds = [
+      orderId,
+      poId,
+      orderDetailsData?.id,
+      resolvedGoxRevieweeId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+
+    return candidateIds.some((candidateId) => currentIds.includes(candidateId));
+  };
+  const connectedOrder = connectedOrdersData?.order || null;
+  const connectedSellerOrder =
+    connectedOrdersData?.sellerOrders?.find((item: any) => matchesOrderRecord(item)) ||
+    connectedOrdersData?.sellerOrders?.[0] ||
+    null;
+  const connectedTransxOrder =
+    connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
+    connectedOrdersData?.transxOrders?.[0] ||
+    null;
+  const matchedTransxOrderDetail =
+    Array.isArray(transxOrderDetails)
+      ? transxOrderDetails.find((item: any) => matchesOrderRecord(item)) || transxOrderDetails[0]
+      : transxOrderDetails || null;
+  const parsedDeliveryRating = Number(
+    connectedTransxOrder?.averageRating ?? matchedTransxOrderDetail?.averageRating ?? NaN
+  );
+  const filledStars = Number.isFinite(parsedDeliveryRating)
+    ? Math.max(0, Math.min(5, Math.floor(parsedDeliveryRating)))
+    : 0;
+  const buyerReviewAlreadySubmitted = Boolean(
+    orderDetailsData?.isReviewAdded || connectedOrder?.isReviewAdded
+  );
+  const sellerReviewAlreadySubmitted = Boolean(
+    connectedSellerOrder?.isReviewAdded || connectedOrder?.isReviewAdded
+  );
+  const deliveryReviewAlreadySubmitted = Boolean(
+    matchedTransxOrderDetail?.isTransxReviewAdded ||
+      connectedTransxOrder?.isTransxReviewAdded ||
+      connectedTransxOrder?.isReviewAdded
+  );
+  const isReviewAlreadySubmitted =
+    buyerReviewAlreadySubmitted &&
+    sellerReviewAlreadySubmitted &&
+    deliveryReviewAlreadySubmitted;
+  const deliveryCompanyName =
+    connectedTransxOrder?.transx?.businessName ||
+    title ||
+    transx?.businessName ||
+    'Transport Company';
+  const deliveryCompanyAddress = formatAddress(
+    connectedTransxOrder?.pickupAddress ||
+      connectedTransxOrder?.deliveryAddress ||
+      pickupAddress
+  );
 
   return (
     <div className={styles.shipmentCard}>
@@ -469,7 +541,7 @@ export default function ShipmentTrackingCard({
       )}
 
       {/* Carrier Information Section - Only show when transxOrderDetails has data */}
-      {transxOrderDetails && statusToUse !== 'DELIVERED' && (
+      {transxOrderDetails && (statusToUse !== 'DELIVERED' || isReviewAlreadySubmitted) && (
         <>
           <div className={styles.carrierSection}>
             <div className={styles.carrierInfo}>
@@ -500,7 +572,7 @@ export default function ShipmentTrackingCard({
               <div className={styles.carrierDetails}>
                 <div className={styles.carrierHeader}>
                   <h3 className={styles.carrierName}>
-                    {title || transx?.businessName || 'Transport Company'}
+                    {deliveryCompanyName}
                   </h3>
                   <div className={styles.ratingStars}>
                     {[...Array(5)].map((_, i) => (
@@ -509,7 +581,7 @@ export default function ShipmentTrackingCard({
                         width="16"
                         height="16"
                         viewBox="0 0 24 24"
-                        fill={i < 4 ? '#FFB800' : '#E5E7EB'}
+                        fill={i < filledStars ? '#FFB800' : '#E5E7EB'}
                         className={styles.starIcon}
                       >
                         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -518,7 +590,7 @@ export default function ShipmentTrackingCard({
                   </div>
                 </div>
                 <p className={styles.carrierAddress}>
-                  {formatAddress(pickupAddress)}
+                  {deliveryCompanyAddress}
                 </p>
               </div>
             </div>
@@ -559,6 +631,11 @@ export default function ShipmentTrackingCard({
                   }}
                 >
                   Track Order
+                </button>
+              )}
+              {statusToUse === 'DELIVERED' && isReviewAlreadySubmitted && (
+                <button className={styles.actionButton} disabled>
+                  Feedback Submitted
                 </button>
               )}
 
@@ -617,6 +694,8 @@ export default function ShipmentTrackingCard({
             orderId={orderDetailsData?.id || orderId}
             orderFlow={rfqType}
             orderDetailsData={orderDetailsData}
+            connectedOrdersData={connectedOrdersData}
+            refetchConnectedOrders={refetchConnectedOrders}
             buyerRevieweeId={orderDetailsData?.buyer?.id || orderDetailsData?.buyerId}
             sellerRevieweeId={orderDetailsData?.seller?.id || orderDetailsData?.sellerId}
             goxRevieweeId={resolvedGoxRevieweeId}
@@ -638,8 +717,8 @@ export default function ShipmentTrackingCard({
               orderDetailsData?.deliveryAddress || orderDetailsData?.pickupAddress
             )}
             sellerCompanyImage={orderDetailsData?.seller?.image}
-            goxCompanyName={title || transx?.businessName || 'CITY Transport Pvt. LTD'}
-            goxCompanyAddress={formatAddress(pickupAddress)}
+            goxCompanyName={deliveryCompanyName || 'CITY Transport Pvt. LTD'}
+            goxCompanyAddress={deliveryCompanyAddress}
             goxCompanyImage={transxOrderDetails?.transxImage}
           />
         </>

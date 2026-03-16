@@ -416,6 +416,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
   viewOrderHistory(id: $viewOrderHistoryId) {
     data {
       id
+      isReviewAdded
       assignedDriverId
       assignedVehicleId
        deliveryData {
@@ -996,7 +997,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
   }
 }
  `
- export const GENERATE_LABEL=gql`
+export const GENERATE_LABEL=gql`
  mutation GenerateLabel($poId: String!) {
   generateLabel(poId: $poId) {
     success
@@ -1004,7 +1005,20 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
     labelUrl
   }
 }
- `
+`
+export const GET_CONNECTED_ORDERS = gql`
+  query GetConnectedOrders($orderId: String!) {
+    getConnectedOrders(orderId: $orderId) {
+      success
+      message
+      data {
+        order
+        sellerOrders
+        transxOrders
+      }
+    }
+  }
+`
  export const GENERATE_QR_PPD=gql`
  mutation GenerateQRDataPPD($poId: String!) {
   generateQRDataPPD(poId: $poId) {

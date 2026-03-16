@@ -64,6 +64,7 @@ interface OrderItem {
     unit?: string;
   };
   orderStatus: string;
+  currentLocationStatus?: string;
   createdAt: string;
   updatedAt?: string;
   total: number;
@@ -118,6 +119,26 @@ const formatDateTime = (dateString?: string) => {
     minute: '2-digit',
     hour12: true,
   });
+};
+
+const normalizeStatusValue = (value?: string | null) =>
+  String(value || '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .toUpperCase();
+
+const isCompletedOrder = (order?: OrderItem) => {
+  if (!order) return false;
+
+  const statusCandidates = [
+    order.orderStatus,
+    order.currentLocationStatus,
+    ...(Array.isArray((order as any)?.changeLog)
+      ? (order as any).changeLog.map((item: any) => item?.orderStatus)
+      : []),
+  ].map(normalizeStatusValue);
+
+  return statusCandidates.includes('DELIVERED') || statusCandidates.includes('COMPLETED');
 };
 
 const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
@@ -280,7 +301,7 @@ const ActiveOrderPage = () => {
   // Build filter object for API - matching exact API structure
   const filterValues = useMemo(() => {
     const filter: any = {
-      orderStatus: null,
+      orderStatus: ['DELIVERED'],
       postedOn: null,
       customPostedOn: {
         from: null,
@@ -447,6 +468,11 @@ const ActiveOrderPage = () => {
     }
   };
 
+  const completedOrders = useMemo(
+    () => orders?.filter((order) => isCompletedOrder(order)) || [],
+    [orders]
+  );
+
   if (loading && orders.length === 0) {
     return (
       <section className={styles.container}>
@@ -456,7 +482,6 @@ const ActiveOrderPage = () => {
       </section>
     );
   }
-const completedOrders = orders?.filter((order) => order?.orderStatus === 'DELIVERED');
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
