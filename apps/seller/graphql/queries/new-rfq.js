@@ -464,6 +464,7 @@ query GetOrderDetailsById($orderId: String!) {
   getOrderDetailsById(orderId: $orderId) {
     data {
       id
+      isReviewAdded
       assignedDriverId
          deliveryData {
         PackageDimesions {
@@ -942,6 +943,20 @@ export const GET_REVIEW = gql`
         }
         createdAt
         updatedAt
+      }
+    }
+  }
+`;
+
+export const GET_CONNECTED_ORDERS = gql`
+  query GetConnectedOrders($orderId: String!) {
+    getConnectedOrders(orderId: $orderId) {
+      success
+      message
+      data {
+        order
+        sellerOrders
+        transxOrders
       }
     }
   }

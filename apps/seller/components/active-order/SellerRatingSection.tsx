@@ -9,7 +9,6 @@ import {
   LIST_RATING_QUESTIONS_BY_ROLE,
   LEGACY_GET_FEEDBACK_QUESTIONS,
   ADD_REVIEW,
-  GET_REVIEW,
 } from 'apps/seller/graphql/queries/new-rfq';
 
 interface RatingData {
@@ -36,29 +35,6 @@ interface MediaFile {
   url: string;
 }
 
-interface ReviewQuestionRating {
-  questionId?: string;
-  rating?: number;
-  question?: {
-    id?: string;
-    question?: string;
-  };
-}
-
-interface ReviewData {
-  id?: string;
-  target?: string | null;
-  revieweeId?: string | null;
-  comment?: string | null;
-  media?: Array<{
-    id?: string;
-    name?: string;
-    type?: string;
-    url?: string;
-  }> | null;
-  questionRatings?: ReviewQuestionRating[] | null;
-}
-
 interface SellerRatingSectionProps {
   buyerCompanyName?: string;
   buyerCompanyAddress?: string;
@@ -70,6 +46,8 @@ interface SellerRatingSectionProps {
   transxOrderDetails?: any;
   orderId?: string;
   onSuccess?: () => void;
+  connectedOrdersData?: any;
+  refetchConnectedOrders?: () => Promise<any>;
 }
 
 const EMPTY_RATING: RatingData = {
@@ -125,6 +103,22 @@ const formatDateValue = (value?: string | null) => {
   });
 };
 
+const formatAddressValue = (address?: any): string => {
+  if (!address) return 'N/A';
+  if (Array.isArray(address)) {
+    return formatAddressValue(address[0]);
+  }
+  const parts = [
+    address.addressLine1,
+    address.addressLine2,
+    address.city,
+    address.state,
+    address.country,
+    address.zipCode || address.pincode || address.postalCode,
+  ].filter(Boolean);
+  return parts.join(' ') || 'N/A';
+};
+
 export default function SellerRatingSection({
   buyerCompanyName,
   buyerCompanyAddress,
@@ -136,25 +130,10 @@ export default function SellerRatingSection({
   transxOrderDetails,
   orderId,
   onSuccess,
+  connectedOrdersData,
+  refetchConnectedOrders,
 }: SellerRatingSectionProps) {
   const resolvedOrderId = orderId || transxOrderDetails?.id || orderDetailsData?.id || '';
-  const submittedOrderIds = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          [orderId, transxOrderDetails?.id, orderDetailsData?.id]
-            .map((id) => String(id || '').trim())
-            .filter(Boolean)
-        )
-      ),
-    [orderId, transxOrderDetails?.id, orderDetailsData?.id]
-  );
-  const reviewSubmittedStorageKeys = useMemo(
-    () => submittedOrderIds.map((id) => `seller-review-submitted:${id}`),
-    [submittedOrderIds]
-  );
-  const reviewSubmittedStorageKey = reviewSubmittedStorageKeys[0] || '';
-  const reviewStateStorageKey = resolvedOrderId ? `seller-review-state:${resolvedOrderId}` : '';
   const flowSignal = [
     orderDetailsData?.rfqType,
     orderDetailsData?.sourcing,
@@ -198,25 +177,80 @@ export default function SellerRatingSection({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingQuestions, setIsLoadingQuestions] = useState(false);
-  const [isReviewSubmitted, setIsReviewSubmitted] = useState<boolean>(false);
+  const [submittedSteps, setSubmittedSteps] = useState<Record<ReviewStep, boolean>>({
+    buyer: false,
+    delivery: false,
+    ppdToPpd: false,
+    ppdToBuyer: false,
+  });
   const [isNewReviewApiSupported, setIsNewReviewApiSupported] = useState(
     process.env.NEXT_PUBLIC_ENABLE_NEW_REVIEW_API === 'true'
   );
   const legacyTargetByRoleRef = useRef<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const hasFetchedSubmittedReviewsRef = useRef(false);
 
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
-  const [getReviewById] = useLazyQuery(GET_REVIEW);
   const isAlreadyReviewedError = (message?: string) =>
     String(message || '')
       .toLowerCase()
       .includes('already submitted a review');
 
   const currentStepIndex = steps.indexOf(reviewStep);
-  const isFinalStep = currentStepIndex === steps.length - 1;
+  const matchesOrderRecord = (item: any) => {
+    const candidateIds = [
+      item?.id,
+      item?.poId,
+      item?.orderId,
+      item?.transxId,
+      item?.mainOrderId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+    const currentIds = [
+      resolvedOrderId,
+      orderDetailsData?.id,
+      transxOrderDetails?.id,
+      transxOrderDetails?.transxId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+
+    return candidateIds.some((candidateId) => currentIds.includes(candidateId));
+  };
+  const connectedOrder = connectedOrdersData?.order || null;
+  const matchedTransxOrderDetail =
+    (Array.isArray(orderDetailsData?.transxOrderDetails)
+      ? orderDetailsData.transxOrderDetails.find((item: any) =>
+          matchesOrderRecord(item)
+        )
+      : null) || null;
+  const connectedTransxOrder =
+    connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
+    connectedOrdersData?.transxOrders?.[0] ||
+    null;
+  const buyerReviewAlreadySubmitted = Boolean(
+    orderDetailsData?.isReviewAdded || connectedOrder?.isReviewAdded
+  );
+  const deliveryReviewAlreadySubmitted = Boolean(
+    transxOrderDetails?.isTransxReviewAdded ||
+      matchedTransxOrderDetail?.isTransxReviewAdded ||
+      connectedTransxOrder?.isTransxReviewAdded ||
+      connectedTransxOrder?.isReviewAdded
+  );
+  const ppdReviewAlreadySubmitted = Boolean(
+    orderDetailsData?.isPPDReviewAdded ||
+      connectedOrder?.isPPDReviewAdded ||
+      connectedOrder?.isReviewAdded
+  );
+  const effectiveSubmittedSteps: Record<ReviewStep, boolean> = {
+    buyer: submittedSteps.buyer || buyerReviewAlreadySubmitted,
+    delivery: submittedSteps.delivery || deliveryReviewAlreadySubmitted,
+    ppdToPpd: submittedSteps.ppdToPpd || ppdReviewAlreadySubmitted,
+    ppdToBuyer: submittedSteps.ppdToBuyer || ppdReviewAlreadySubmitted,
+  };
+  const isReviewSubmitted = steps.every((step) => effectiveSubmittedSteps[step]);
 
   const getStepTarget = (step: ReviewStep): 'Buyer' | 'Transx' | 'Ppd' => {
     if (step === 'buyer') return 'Buyer';
@@ -290,30 +324,81 @@ export default function SellerRatingSection({
   };
 
   const getCompanyMeta = (step: ReviewStep) => {
+    const buyerEntity = connectedOrder?.buyer || orderDetailsData?.buyer || {};
+    const ppdEntity = connectedOrder?.ppd || orderDetailsData?.ppd || {};
+    const parsedBuyerRating = Number(
+      connectedOrder?.averageRating ?? buyerEntity?.averageRating ?? NaN
+    );
+    const parsedDeliveryRating = Number(
+      connectedTransxOrder?.averageRating ??
+        transxOrderDetails?.averageRating ??
+        NaN
+    );
+    const parsedPpdRating = Number(
+      connectedOrder?.averageRating ?? ppdEntity?.averageRating ?? NaN
+    );
     const ppdCompanyName =
-      orderDetailsData?.ppd?.registeredBusinessName ||
-      orderDetailsData?.ppd?.businessName ||
+      ppdEntity?.registeredBusinessName ||
+      ppdEntity?.businessName ||
       'PPD';
-    const ppdCompanyAddress = buyerCompanyAddress || 'N/A';
+    const ppdCompanyAddress =
+      formatAddressValue(
+        ppdEntity?.address ||
+          connectedOrder?.pickupAddress ||
+          orderDetailsData?.pickupAddress
+      ) || 'N/A';
 
     if (step === 'buyer') {
       return {
-        name: buyerCompanyName || 'Buyer Company Pvt. LTD',
-        address: buyerCompanyAddress || 'N/A',
-        image: buyerCompanyImage,
+        name:
+          buyerCompanyName ||
+          buyerEntity?.businessName ||
+          buyerEntity?.fullName ||
+          buyerEntity?.name ||
+          'Buyer Company Pvt. LTD',
+        address:
+          buyerCompanyAddress ||
+          formatAddressValue(
+            buyerEntity?.address ||
+              connectedOrder?.deliveryAddress ||
+              orderDetailsData?.deliveryAddress
+          ) ||
+          'N/A',
+        image: buyerCompanyImage || buyerEntity?.image,
+        averageRating: Number.isFinite(parsedBuyerRating)
+          ? Math.max(0, Math.min(5, parsedBuyerRating))
+          : null,
       };
     }
     if (step === 'delivery') {
       return {
-        name: deliveryCompanyName || 'Transport Company',
-        address: deliveryCompanyAddress || 'N/A',
-        image: deliveryCompanyImage,
+        name:
+          deliveryCompanyName ||
+          connectedTransxOrder?.transx?.businessName ||
+          transxOrderDetails?.transx?.businessName ||
+          'Transport Company',
+        address:
+          deliveryCompanyAddress ||
+          formatAddressValue(
+            connectedTransxOrder?.pickupAddress ||
+              connectedTransxOrder?.deliveryAddress ||
+              transxOrderDetails?.pickupAddress ||
+              orderDetailsData?.pickupAddress
+          ) ||
+          'N/A',
+        image: deliveryCompanyImage || connectedTransxOrder?.transx?.image,
+        averageRating: Number.isFinite(parsedDeliveryRating)
+          ? Math.max(0, Math.min(5, parsedDeliveryRating))
+          : null,
       };
     }
     return {
       name: ppdCompanyName,
       address: ppdCompanyAddress,
       image: deliveryCompanyImage,
+      averageRating: Number.isFinite(parsedPpdRating)
+        ? Math.max(0, Math.min(5, parsedPpdRating))
+        : null,
     };
   };
 
@@ -376,134 +461,13 @@ export default function SellerRatingSection({
     };
   };
 
-  const hydrateStepFromReviewData = (step: ReviewStep, data?: ReviewData | null) => {
-    if (!data) return;
-    const stepQuestions = questionsByStep[step] || [];
-    const ratingsMap: Record<string, number> = {};
-    (data.questionRatings || []).forEach((item) => {
-      if (item?.questionId) ratingsMap[item.questionId] = Number(item?.rating || 0);
-    });
-    const fallbackRatings = (data.questionRatings || []).map((item) => Number(item?.rating || 0));
-
-    const nextStepRatings: RatingData = {
-      ...EMPTY_RATING,
-      comments: data.comment || '',
-      responsive:
-        stepQuestions[0]?.id && ratingsMap[stepQuestions[0].id] !== undefined
-          ? ratingsMap[stepQuestions[0].id]
-          : fallbackRatings[0] || 0,
-      productAsDescribed:
-        stepQuestions[1]?.id && ratingsMap[stepQuestions[1].id] !== undefined
-          ? ratingsMap[stepQuestions[1].id]
-          : fallbackRatings[1] || 0,
-      priceFair:
-        stepQuestions[2]?.id && ratingsMap[stepQuestions[2].id] !== undefined
-          ? ratingsMap[stepQuestions[2].id]
-          : fallbackRatings[2] || 0,
-      packagingProper:
-        stepQuestions[3]?.id && ratingsMap[stepQuestions[3].id] !== undefined
-          ? ratingsMap[stepQuestions[3].id]
-          : fallbackRatings[3] || 0,
-    };
-
-    setRatingsByStep((prev) => ({ ...prev, [step]: nextStepRatings }));
-    setUploadedFilesByStep((prev) => ({
-      ...prev,
-      [step]: (data.media || [])
-        .filter((m) => m?.url)
-        .map((m) => ({
-          id: m?.id || m?.name || m?.url || '',
-          name: m?.name || m?.id || 'file',
-          type: m?.type || 'file',
-          url: m?.url || '',
-        })),
-    }));
-  };
-
-  const fetchAndHydrateOrderReviews = async () => {
-    if (!resolvedOrderId) return;
-    try {
-      const { data } = await getReviewById({
-        variables: {
-          input: {
-            orderId: resolvedOrderId,
-          },
-        },
-        fetchPolicy: 'network-only',
-      });
-
-      if (!data?.getReview?.success) return;
-
-      const rawReviews = data?.getReview?.data;
-      const reviews: ReviewData[] = Array.isArray(rawReviews)
-        ? rawReviews
-        : rawReviews
-        ? [rawReviews]
-        : [];
-
-      const normalize = (value?: string | null) => String(value || '').toLowerCase();
-      const usedIndexes = new Set<number>();
-
-      steps.forEach((step) => {
-        const expectedTarget = normalize(getStepTarget(step));
-        const expectedRevieweeId = String(getRevieweeId(step) || '');
-        const reviewIndex = reviews.findIndex((review, index) => {
-          if (usedIndexes.has(index)) return false;
-          const sameTarget = normalize(review?.target) === expectedTarget;
-          if (!sameTarget) return false;
-          if (!expectedRevieweeId) return true;
-          return String(review?.revieweeId || '') === expectedRevieweeId;
-        });
-
-        if (reviewIndex < 0) return;
-        usedIndexes.add(reviewIndex);
-        hydrateStepFromReviewData(step, reviews[reviewIndex]);
-      });
-    } catch (error: any) {
-      if (isSchemaMismatchError(error)) {
-        setIsNewReviewApiSupported(false);
-      }
+  useEffect(() => {
+    if (isReviewSubmitted) return;
+    const nextPendingStep = steps.find((step) => !effectiveSubmittedSteps[step]);
+    if (nextPendingStep && nextPendingStep !== reviewStep) {
+      setReviewStep(nextPendingStep);
     }
-  };
-
-  useEffect(() => {
-    const fromStorage =
-      typeof window !== 'undefined' &&
-      reviewSubmittedStorageKeys.some((key) => window.localStorage.getItem(key) === '1');
-    if (fromStorage) {
-      setIsReviewSubmitted(true);
-    }
-  }, [
-    reviewSubmittedStorageKeys,
-  ]);
-
-  useEffect(() => {
-    if (!isReviewSubmitted || !reviewSubmittedStorageKeys.length || typeof window === 'undefined') return;
-    reviewSubmittedStorageKeys.forEach((key) => window.localStorage.setItem(key, '1'));
-  }, [isReviewSubmitted, reviewSubmittedStorageKeys]);
-
-  useEffect(() => {
-    if (!isReviewSubmitted || !reviewStateStorageKey || typeof window === 'undefined') return;
-    try {
-      const raw = window.localStorage.getItem(reviewStateStorageKey);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (parsed?.ratingsByStep) {
-        setRatingsByStep((prev) => ({ ...prev, ...parsed.ratingsByStep }));
-      }
-      if (parsed?.uploadedFilesByStep) {
-        setUploadedFilesByStep((prev) => ({ ...prev, ...parsed.uploadedFilesByStep }));
-      }
-    } catch {
-      // Ignore invalid cached state.
-    }
-  }, [isReviewSubmitted, reviewStateStorageKey]);
-
-  useEffect(() => {
-    if (!isReviewSubmitted || !resolvedOrderId || hasFetchedSubmittedReviewsRef.current) return;
-    hasFetchedSubmittedReviewsRef.current = true;
-    fetchAndHydrateOrderReviews();
-  }, [isReviewSubmitted, resolvedOrderId]);
+  }, [effectiveSubmittedSteps, isReviewSubmitted, reviewStep, steps]);
 
   useEffect(() => {
     if (isReviewSubmitted) return;
@@ -603,91 +567,105 @@ export default function SellerRatingSection({
     }));
   };
 
-  const handleNext = () => {
-    if (isReviewSubmitted) return;
-    if (currentStepIndex < steps.length - 1) {
-      setReviewStep(steps[currentStepIndex + 1]);
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStepIndex > 0) {
-      setReviewStep(steps[currentStepIndex - 1]);
-    }
-  };
-
-  const handleSubmit = async () => {
-    if (isReviewSubmitted) return;
+  const submitReviewStep = async (step: ReviewStep) => {
     if (!resolvedOrderId) {
       toast.error('Order ID is missing.');
+      return false;
+    }
+
+    try {
+      const target = getStepTarget(step);
+      const revieweeId = getRevieweeId(step);
+      if (!revieweeId) {
+        return true;
+      }
+
+      const ratings = ratingsByStep[step];
+      const stepQuestions = questionsByStep[step] || [];
+      const questionRatings = STEP_CATEGORY_ORDER.map((category, idx) => ({
+        questionId: stepQuestions[idx]?.id,
+        rating: ratings[category],
+      })).filter((item) => item.questionId && item.rating > 0);
+
+      const input = {
+        reviewMedia:
+          uploadedFilesByStep[step] && uploadedFilesByStep[step].length > 0
+            ? uploadedFilesByStep[step].map((file) => ({
+                fileType: file.type,
+                fileUrl: file.url,
+              }))
+            : null,
+        comment: ratings.comments?.trim() ? ratings.comments.trim() : null,
+        orderId: resolvedOrderId,
+        questionRatings,
+        reviewType: getStepReviewType(step),
+        revieweeId,
+        target,
+      };
+
+      const { data } = await addReview({ variables: { input } });
+      const success = !!data?.addReview?.success;
+      const message = data?.addReview?.message || '';
+
+      if (!success && isAlreadyReviewedError(message)) {
+        return true;
+      }
+
+      if (!success) {
+        toast.error(message || 'Failed to submit review.');
+        return false;
+      }
+
+      return true;
+    } catch (error: any) {
+      if (isSchemaMismatchError(error)) {
+        setIsNewReviewApiSupported(false);
+      }
+      toast.error(error?.message || 'Failed to submit review.');
+      return false;
+    }
+  };
+
+  const handlePrimaryAction = async () => {
+    if (isReviewSubmitted) return;
+
+    await refetchConnectedOrders?.();
+
+    if (effectiveSubmittedSteps[reviewStep]) {
+      const nextPendingStep = steps.find(
+        (step, index) => index > currentStepIndex && !effectiveSubmittedSteps[step]
+      );
+      if (nextPendingStep) {
+        setReviewStep(nextPendingStep);
+      }
       return;
     }
 
-    const stepsToSubmit = steps;
     setIsSubmitting(true);
     try {
-      for (const step of stepsToSubmit) {
-        const target = getStepTarget(step);
-        const revieweeId = getRevieweeId(step);
-        if (!revieweeId) {
-          continue;
-        }
+      const saved = await submitReviewStep(reviewStep);
+      if (!saved) return;
 
-        const ratings = ratingsByStep[step];
-        const stepQuestions = questionsByStep[step] || [];
-        const questionRatings = STEP_CATEGORY_ORDER.map((category, idx) => ({
-          questionId: stepQuestions[idx]?.id,
-          rating: ratings[category],
-        })).filter((item) => item.questionId && item.rating > 0);
+      const nextSubmittedSteps = {
+        ...submittedSteps,
+        [reviewStep]: true,
+      };
+      setSubmittedSteps(nextSubmittedSteps);
 
-        const input = {
-          reviewMedia:
-            uploadedFilesByStep[step] && uploadedFilesByStep[step].length > 0
-              ? uploadedFilesByStep[step].map((file) => ({
-                  fileType: file.type,
-                  fileUrl: file.url,
-                }))
-              : null,
-          comment: ratings.comments?.trim() ? ratings.comments.trim() : null,
-          orderId: resolvedOrderId,
-          questionRatings,
-          reviewType: getStepReviewType(step),
-          revieweeId,
-          target,
-        };
+      const nextPendingStep = steps.find(
+        (step, index) =>
+          index > currentStepIndex &&
+          !(nextSubmittedSteps[step] || effectiveSubmittedSteps[step])
+      );
 
-        let success = false;
-        let message = '';
-        const { data } = await addReview({ variables: { input } });
-        success = !!data?.addReview?.success;
-        message = data?.addReview?.message || '';
-
-        if (!success && isAlreadyReviewedError(message)) {
-          continue;
-        }
-
-        if (!success) {
-          toast.error(message || 'Failed to submit review.');
-          return;
-        }
-
+      if (nextPendingStep) {
+        setReviewStep(nextPendingStep);
+        return;
       }
 
-      await fetchAndHydrateOrderReviews();
-      setIsReviewSubmitted(true);
+      await refetchConnectedOrders?.();
       toast.success('Review submitted successfully!');
-      if (reviewStateStorageKey && typeof window !== 'undefined') {
-        window.localStorage.setItem(
-          reviewStateStorageKey,
-          JSON.stringify({
-            ratingsByStep,
-            uploadedFilesByStep,
-          })
-        );
-      }
       onSuccess?.();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to submit review.');
     } finally {
       setIsSubmitting(false);
     }
@@ -799,6 +777,9 @@ export default function SellerRatingSection({
   const stepQuestions = questionsByStep[reviewStep] || [];
   const fallbackQuestions = DEFAULT_QUESTIONS[reviewStep];
   const currentStepFiles = uploadedFilesByStep[reviewStep] || [];
+  const hasPendingStepAfterCurrent = steps.some(
+    (step, index) => index > currentStepIndex && !effectiveSubmittedSteps[step]
+  );
   const submittedDisplaySteps = useMemo(() => {
     const hasTransxDetailsCard =
       !!transxOrderDetails ||
@@ -843,7 +824,15 @@ export default function SellerRatingSection({
                             width="16"
                             height="16"
                             viewBox="0 0 24 24"
-                            fill={i < 4 ? '#FFB800' : '#E5E7EB'}
+                            fill={
+                              i <
+                              Math.max(
+                                0,
+                                Math.min(5, Math.floor(Number(company.averageRating || 0)))
+                              )
+                                ? '#FFB800'
+                                : '#E5E7EB'
+                            }
                           >
                             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                           </svg>
@@ -855,7 +844,7 @@ export default function SellerRatingSection({
                 </div>
                 <div className={styles.ratingButtons}>
                   <button className={styles.noThanksButton} disabled>
-                    Feedback Submited
+                    Feedback Submitted
                   </button>
                 </div>
               </div>
@@ -901,17 +890,12 @@ export default function SellerRatingSection({
           </div>
         </div>
         <div className={styles.ratingButtons}>
-          {currentStepIndex > 0 && !isReviewSubmitted && (
-            <button className={styles.noThanksButton} onClick={handleBack}>
-              Back
-            </button>
-          )}
           <button
             className={styles.giveRatingButton}
-            onClick={isReviewSubmitted ? undefined : isFinalStep ? handleSubmit : handleNext}
+            onClick={isReviewSubmitted ? undefined : handlePrimaryAction}
             disabled={isSubmitting || isReviewSubmitted}
           >
-            {isFinalStep ? 'Submit' : 'Next'}
+            {hasPendingStepAfterCurrent ? 'Next' : 'Submit'}
           </button>
         </div>
       </div>

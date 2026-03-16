@@ -5,7 +5,8 @@ import { useQuery, useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import toast from 'react-hot-toast';
-import { GET_ORDER_DETAIL } from 'apps/seller/graphql/queries/new-rfq';
+import Cookies from 'js-cookie';
+import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL } from 'apps/seller/graphql/queries/new-rfq';
 import {
   GENERATE_RQ_CODE_SELLER,
   GENERATE_LABEL,
@@ -45,9 +46,45 @@ interface OrderDetailsPageProps {
   params: { id: string };
 }
 
+const parseConnectedOrdersValue = (value: any) => {
+  if (!value) return null;
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  return value;
+};
+
+const ensureArray = (value: any) => {
+  const parsed = parseConnectedOrdersValue(value);
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed) return [parsed];
+  return [];
+};
+
+const resolvePoTypeValue = (order: any): string | null => {
+  if (order?.poType) {
+    const poType = String(order.poType).toLowerCase();
+    if (poType === 'seller') return 'Seller';
+    if (poType === 'ppd') return 'Ppd';
+    if (poType === 'transx' || poType === 'gox') return 'Transx';
+    return order.poType;
+  }
+
+  if (order?.sellerId || order?.sellerPo) return 'Seller';
+  if (order?.ppdId || order?.ppdPo) return 'Ppd';
+  if (order?.transxId || order?.transxPo) return 'Transx';
+
+  return null;
+};
+
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
   const [orderData, setOrderData] = useState<any>(null);
+  const [connectedOrdersData, setConnectedOrdersData] = useState<any>(null);
   const [showAddItemsModal, setShowAddItemsModal] = useState(false);
   const [showPackageSelectionModal, setShowPackageSelectionModal] =
     useState(false);
@@ -91,6 +128,21 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     skip: !orderId,
     fetchPolicy: 'network-only',
   });
+  const { data: connectedOrdersResponse, refetch: refetchConnectedOrders } =
+    useQuery(GET_CONNECTED_ORDERS, {
+      variables: {
+        orderId: orderData?.id || '',
+      },
+      skip:
+        !orderData?.id ||
+        !['Seller', 'Ppd'].includes(resolvePoTypeValue(orderData) || ''),
+      fetchPolicy: 'network-only',
+      context: {
+        headers: {
+          Authorization: Cookies.get('accessToken') || '',
+        },
+      },
+    });
 
   // Get Platform Fee from API
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -104,6 +156,27 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       setOrderData(data.getOrderDetailsById.data);
     }
   }, [data]);
+  useEffect(() => {
+    if (
+      connectedOrdersResponse &&
+      !connectedOrdersResponse?.getConnectedOrders?.success
+    ) {
+      setConnectedOrdersData(null);
+      return;
+    }
+
+    const payload = connectedOrdersResponse?.getConnectedOrders?.data;
+    if (!payload) {
+      setConnectedOrdersData(null);
+      return;
+    }
+
+    setConnectedOrdersData({
+      order: parseConnectedOrdersValue(payload.order),
+      sellerOrders: ensureArray(payload.sellerOrders),
+      transxOrders: ensureArray(payload.transxOrders),
+    });
+  }, [connectedOrdersResponse]);
   
   // Get transxOrderDetails array
   const transxOrderDetails =
@@ -668,11 +741,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               <ShipmentTrackingCard
                 poId={orderData.id}
                 orderDetailsData={orderData}
+                connectedOrdersData={connectedOrdersData}
                 nftHolder={orderData.nftDetails?.nftHolder}
                 transxOrderDetails={transxOrderDetails[0]}
                 orderStatus={orderData.orderStatus}
                 orderId={orderData.id}
                 rfqType={rfqType}
+                refetchConnectedOrders={refetchConnectedOrders}
                 renderMode="headerAndStepperOnly"
               />
               {transxOrderDetails.map((transxDetail: any, index: number) => {
@@ -694,6 +769,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     key={transxDetail?.id || index}
                     poId={detailPoId || orderData.id}
                     orderDetailsData={orderData}
+                    connectedOrdersData={connectedOrdersData}
                     nftHolder={orderData.nftDetails?.nftHolder}
                     transxOrderDetails={transxDetail}
                     orderStatus={orderData.orderStatus}
@@ -709,6 +785,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     vehicleData={orderData.vehicleData}
                     packageDetails={detailPackageData}
                     refetchOrder={refetchOrderDetails}
+                    refetchConnectedOrders={refetchConnectedOrders}
                     trackerList={orderData.trackerList}
                     pickupDate={
                       transxDetail?.pickupDate || orderData.pickupDate
@@ -759,6 +836,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   key={transxDetail?.id}
                   poId={orderData.id}
                   orderDetailsData={orderData}
+                  connectedOrdersData={connectedOrdersData}
                   nftHolder={orderData.nftDetails?.nftHolder}
                   transxOrderDetails={transxDetail}
                   orderStatus={orderData.orderStatus}
@@ -774,6 +852,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   vehicleData={orderData.vehicleData}
                   packageDetails={detailPackageData}
                   refetchOrder={refetchOrderDetails}
+                  refetchConnectedOrders={refetchConnectedOrders}
                   trackerList={orderData.trackerList}
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
                   deliveryDate={transxDetail.expectedDeliveryDate}
@@ -806,10 +885,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             orderStatus={orderData.orderStatus}
             orderId={orderData.id}
             orderDetailsData={orderData}
+            connectedOrdersData={connectedOrdersData}
             nftHolder={orderData.nftDetails?.nftHolder}
             rfqType={rfqType}
             title={orderData.title}
             refetchOrder={refetchOrderDetails}
+            refetchConnectedOrders={refetchConnectedOrders}
             transx={orderData.transx}
             pickupAddress={orderData.pickupAddress}
             driverData={orderData.driverData}

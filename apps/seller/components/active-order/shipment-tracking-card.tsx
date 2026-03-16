@@ -99,6 +99,7 @@ interface ShipmentTrackingCardProps {
   orderStatus: string;
   orderId: string;
   refetchOrder?: () => void;
+  refetchConnectedOrders?: () => Promise<any>;
   rfqType: string;
   title?: string; // Transport company name
   transx?: TransxData;
@@ -135,11 +136,13 @@ interface ShipmentTrackingCardProps {
   };
   productImage?: string; // Product image URL from extraImage array
   orderDetailsData?: any;
+  connectedOrdersData?: any;
 }
 
 export default function ShipmentTrackingCard({
   poId,
   orderDetailsData,
+  connectedOrdersData,
   nftHolder,
   orderStatus,
   transxOrderDetails,
@@ -156,6 +159,7 @@ export default function ShipmentTrackingCard({
   pickupDate,
   deliveryDate,
   refetchOrder,
+  refetchConnectedOrders,
   onPostSecondaryMarket,
   onStatusUpdate,
   onShippingLabel,
@@ -238,16 +242,19 @@ export default function ShipmentTrackingCard({
       : refetchOrderStatusBase?.();
 
   const formatAddress = (
-    address?: ShipmentTrackingCardProps['pickupAddress']
+    address?: ShipmentTrackingCardProps['pickupAddress'] | any
   ) => {
     if (!address) return 'N/A';
+    if (Array.isArray(address)) {
+      return formatAddress(address[0]);
+    }
     const parts = [
       address.addressLine1,
       address.addressLine2,
       address.city,
       address.state,
       address.country,
-      address.zipCode,
+      address.zipCode || address.pincode || address.postalCode,
     ].filter(Boolean);
     return parts.join(' ') || 'N/A';
   };
@@ -286,6 +293,22 @@ export default function ShipmentTrackingCard({
   // Check if there are multiple transxOrderDetails (array with length > 1)
   const hasMultipleTransxOrders = Array.isArray(orderDetailsData?.transxOrderDetails) && 
     orderDetailsData.transxOrderDetails.length > 1;
+  const flowSignal = [
+    orderDetailsData?.rfqType,
+    orderDetailsData?.sourcing,
+    orderDetailsData?.serviceType,
+    orderDetailsData?.title,
+    orderDetailsData?.description,
+    orderDetailsData?.transxOrderDetails?.[0]?.serviceType,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+  const isBspgFlow =
+    flowSignal.includes('BSPG') ||
+    flowSignal.includes('BSGP') ||
+    flowSignal.includes('FINAL PICKUP FROM PPD') ||
+    flowSignal.includes('BUYER > GOX');
   const primaryTransxDetail = Array.isArray(orderDetailsData?.transxOrderDetails)
     ? orderDetailsData.transxOrderDetails[0]
     : null;
@@ -306,32 +329,76 @@ export default function ShipmentTrackingCard({
   
   // Check if current transxOrderDetail status is OPEN
   const isTransxOrderOpen = transxOrderDetails?.orderStatus === 'OPEN';
-  const reviewSubmittedOrderIds = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          [transxOrderDetails?.id, orderId, orderDetailsData?.id, poId]
-            .map((id) => String(id || '').trim())
-            .filter(Boolean)
-        )
-      ),
-    [transxOrderDetails?.id, orderId, orderDetailsData?.id, poId]
-  );
-  const reviewSubmittedStorageKeys = useMemo(
-    () => reviewSubmittedOrderIds.map((id) => `seller-review-submitted:${id}`),
-    [reviewSubmittedOrderIds]
-  );
-  const isReviewSubmittedFromStorage =
-    typeof window !== 'undefined' &&
-    reviewSubmittedStorageKeys.some((key) => window.localStorage.getItem(key) === '1');
-  const isReviewAlreadySubmitted =
-    isReviewSubmittedLocal || isReviewSubmittedFromStorage;
+  const matchesOrderRecord = (item: any) => {
+    const candidateIds = [
+      item?.id,
+      item?.poId,
+      item?.orderId,
+      item?.transxId,
+      item?.mainOrderId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+    const currentIds = [
+      transxOrderDetails?.id,
+      transxOrderDetails?.transxId,
+      orderId,
+      poId,
+      orderDetailsData?.id,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
 
-  useEffect(() => {
-    if (isReviewSubmittedFromStorage) {
-      setIsReviewSubmittedLocal(true);
-    }
-  }, [isReviewSubmittedFromStorage]);
+    return candidateIds.some((candidateId) => currentIds.includes(candidateId));
+  };
+  const connectedOrder = connectedOrdersData?.order || null;
+  const matchedTransxOrderDetail =
+    (Array.isArray(orderDetailsData?.transxOrderDetails)
+      ? orderDetailsData.transxOrderDetails.find((item: any) =>
+          matchesOrderRecord(item)
+        )
+      : null) || null;
+  const connectedTransxOrder =
+    connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
+    connectedOrdersData?.transxOrders?.[0] ||
+    null;
+  const parsedDeliveryRating = Number(
+    connectedTransxOrder?.averageRating ?? transxOrderDetails?.averageRating ?? NaN
+  );
+  const filledStars = Number.isFinite(parsedDeliveryRating)
+    ? Math.max(0, Math.min(5, Math.floor(parsedDeliveryRating)))
+    : 0;
+  const buyerReviewAlreadySubmitted = Boolean(
+    orderDetailsData?.isReviewAdded || connectedOrder?.isReviewAdded
+  );
+  const deliveryReviewAlreadySubmitted = Boolean(
+    transxOrderDetails?.isTransxReviewAdded ||
+      matchedTransxOrderDetail?.isTransxReviewAdded ||
+      connectedTransxOrder?.isTransxReviewAdded ||
+      connectedTransxOrder?.isReviewAdded
+  );
+  const ppdReviewAlreadySubmitted = Boolean(
+    orderDetailsData?.isPPDReviewAdded ||
+      connectedOrder?.isPPDReviewAdded ||
+      connectedOrder?.isReviewAdded
+  );
+  const allReviewStepsSubmitted =
+    buyerReviewAlreadySubmitted &&
+    deliveryReviewAlreadySubmitted &&
+    (!isBspgFlow || ppdReviewAlreadySubmitted);
+  const isReviewAlreadySubmitted =
+    isReviewSubmittedLocal || allReviewStepsSubmitted;
+  const deliveryCompanyName =
+    connectedTransxOrder?.transx?.businessName ||
+    title ||
+    transx?.businessName ||
+    'Transport Company';
+  const deliveryCompanyAddress =
+    formatAddress(
+      connectedTransxOrder?.pickupAddress ||
+        connectedTransxOrder?.deliveryAddress ||
+        pickupAddress
+    );
   
   // Use transxOrderDetails status when transxOrderDetails exists (single or multiple), otherwise use main orderStatus
   const effectiveOrderStatus = hasTransxOrderDetailsArray && transxOrderDetails?.orderStatus
@@ -593,7 +660,7 @@ export default function ShipmentTrackingCard({
                   <div className={styles.carrierDetails}>
                     <div className={styles.carrierHeader}>
                       <h3 className={styles.carrierName}>
-                        {title || transx?.businessName || 'Transport Company'}
+                        {deliveryCompanyName}
                       </h3>
                       <div className={styles.ratingStars}>
                         {[...Array(5)].map((_, i) => (
@@ -602,7 +669,7 @@ export default function ShipmentTrackingCard({
                             width="16"
                             height="16"
                             viewBox="0 0 24 24"
-                            fill={i < 4 ? '#FFB800' : '#E5E7EB'}
+                            fill={i < filledStars ? '#FFB800' : '#E5E7EB'}
                             className={styles.starIcon}
                           >
                             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -611,7 +678,7 @@ export default function ShipmentTrackingCard({
                       </div>
                     </div>
                     <p className={styles.carrierAddress}>
-                      {formatAddress(pickupAddress)}
+                      {deliveryCompanyAddress}
                     </p>
                   </div>
                 </div>
@@ -733,7 +800,7 @@ export default function ShipmentTrackingCard({
                     isPrimaryTransxReviewCard &&
                     isReviewAlreadySubmitted && (
                       <button className={styles.actionButton} disabled>
-                        Feedback Submited
+                        Feedback Submitted
                       </button>
                     )}
 
@@ -810,15 +877,18 @@ export default function ShipmentTrackingCard({
                   orderDetailsData?.buyer?.image ||
                   productImage
                 }
-                deliveryCompanyName={title || transx?.businessName || 'Transport Company'}
-                deliveryCompanyAddress={formatAddress(pickupAddress)}
+                deliveryCompanyName={deliveryCompanyName}
+                deliveryCompanyAddress={deliveryCompanyAddress}
                 deliveryCompanyImage={transxOrderDetails?.transxImage || productImage}
                 orderDetailsData={orderDetailsData}
                 transxOrderDetails={transxOrderDetails}
                 orderId={transxOrderDetails?.id || orderId}
+                connectedOrdersData={connectedOrdersData}
+                refetchConnectedOrders={refetchConnectedOrders}
                 onSuccess={() => {
                   setIsReviewSubmittedLocal(true);
                   refetchOrder?.();
+                  refetchConnectedOrders?.();
                   refetchOrderStatus();
                 }}
               />
