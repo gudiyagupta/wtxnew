@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import moment from 'moment';
 import { Star } from 'apps/buyer/components/star/star';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
@@ -54,7 +54,38 @@ interface SellerOrderSummaryProps {
   isBspgFlow?: boolean;
   displayReviewStep?: 'delivery' | 'ppd' | 'seller';
   summaryOnly?: boolean;
+  showReviewSection?: boolean;
 }
+
+const getReviewRecordId = (item: any, fallbackId = '') =>
+  [
+    item?.id,
+    item?.poId,
+    item?.orderId,
+    item?.transxId,
+    item?.sellerId,
+    item?.mainOrderId,
+  ]
+    .map((value) => String(value || '').trim())
+    .find(Boolean) || fallbackId;
+
+const buildPendingTransxReviewQueue = (items: any[] = []) => {
+  const seenIds = new Set<string>();
+
+  return items.filter((item: any, index: number) => {
+    if (item?.isReviewAdded !== false) {
+      return false;
+    }
+
+    const recordId = getReviewRecordId(item, `pending-transx-${index}`);
+    if (seenIds.has(recordId)) {
+      return false;
+    }
+
+    seenIds.add(recordId);
+    return true;
+  });
+};
 
 export default function SellerOrderSummary({
   orderData,
@@ -87,6 +118,7 @@ export default function SellerOrderSummary({
   isBspgFlow = false,
   displayReviewStep,
   summaryOnly = false,
+  showReviewSection = true,
 }: SellerOrderSummaryProps) {
   if (!orderData) return null;
 
@@ -113,6 +145,9 @@ export default function SellerOrderSummary({
     seller: false,
   });
   const [sellerReviewSubmitted, setSellerReviewSubmitted] = useState(false);
+  const [completedDeliveryReviewIds, setCompletedDeliveryReviewIds] = useState<
+    string[]
+  >([]);
   console.log(orderData);
 
   // Determine order status for button logic
@@ -175,8 +210,8 @@ export default function SellerOrderSummary({
           parsedStep === 'ppd' && !parsedSellerSubmitted
             ? 'seller'
             : parsedStep === 'seller' && isBspgFlow && parsedSellerSubmitted
-            ? 'ppd'
-            : parsedStep || getStepAfterDelivery();
+              ? 'ppd'
+              : parsedStep || getStepAfterDelivery();
 
         setHasPendingFollowupReview(true);
         setReviewStep(normalizedStep);
@@ -189,6 +224,10 @@ export default function SellerOrderSummary({
       // No-op: storage access can fail in restricted environments.
     }
   }, [isDelivered, reviewProgressStorageKey, isBspgFlow, summaryOnly]);
+
+  useEffect(() => {
+    setCompletedDeliveryReviewIds([]);
+  }, [reviewProgressStorageKey]);
 
   // Get vendor information - handle both seller and transx structures
   const seller = orderData.seller || orderData.transx || vendor;
@@ -261,6 +300,26 @@ export default function SellerOrderSummary({
     connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
     connectedOrdersData?.transxOrders?.[0] ||
     null;
+  const pendingDeliveryReviewQueue = useMemo(() => {
+    const connectedTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
+      ? connectedOrdersData.transxOrders
+      : [];
+    const pendingReviewQueue = buildPendingTransxReviewQueue(connectedTransxOrders);
+
+    if (!completedDeliveryReviewIds.length) {
+      return pendingReviewQueue;
+    }
+
+    const completedIds = new Set(completedDeliveryReviewIds);
+    return pendingReviewQueue.filter((item: any, index: number) => {
+      const recordId = getReviewRecordId(item, `pending-transx-${index}`);
+      return !completedIds.has(recordId);
+    });
+  }, [completedDeliveryReviewIds, connectedOrdersData?.transxOrders]);
+  const currentDeliveryReviewOrder =
+    showReviewSection && pendingDeliveryReviewQueue.length > 0
+      ? pendingDeliveryReviewQueue[0]
+      : connectedTransxOrder || orderData;
   const resolveReviewMeta = (
     record: any,
     role: 'seller' | 'ppd' | 'transx',
@@ -270,8 +329,8 @@ export default function SellerOrderSummary({
       role === 'ppd'
         ? record?.ppd || record?.ppdr
         : role === 'seller'
-        ? record?.seller
-        : record?.transx;
+          ? record?.seller
+          : record?.transx;
     const source = record || {};
     const parsedRating = Number(
       source?.averageRating ?? entity?.averageRating ?? NaN
@@ -284,10 +343,10 @@ export default function SellerOrderSummary({
         fallbackName,
       address: formatAddress(
         entity?.address ||
-          source?.deliveryAddress ||
-          source?.pickupAddress ||
-          source?.address ||
-          null
+        source?.deliveryAddress ||
+        source?.pickupAddress ||
+        source?.address ||
+        null
       ),
       averageRating: Number.isFinite(parsedRating)
         ? Math.max(0, Math.min(5, parsedRating))
@@ -295,7 +354,7 @@ export default function SellerOrderSummary({
     };
   };
   const deliveryReviewMeta = resolveReviewMeta(
-    connectedTransxOrder || orderData,
+    currentDeliveryReviewOrder || orderData,
     'transx',
     orderData?.title || 'Transport Company'
   );
@@ -311,24 +370,27 @@ export default function SellerOrderSummary({
   );
   const orderReviewAlreadySubmitted = Boolean(
     mainOrderData?.isReviewAdded ||
-      connectedOrder?.isReviewAdded ||
-      orderData?.isReviewAdded
+    connectedOrder?.isReviewAdded ||
+    orderData?.isReviewAdded
   );
-  const deliveryReviewAlreadySubmitted = Boolean(
+  const legacyDeliveryReviewAlreadySubmitted = Boolean(
     orderReviewAlreadySubmitted ||
-      orderData?.isTransxReviewAdded ||
-      connectedTransxOrder?.isTransxReviewAdded ||
-      connectedTransxOrder?.isReviewAdded
+    orderData?.isTransxReviewAdded ||
+    connectedTransxOrder?.isTransxReviewAdded ||
+    connectedTransxOrder?.isReviewAdded
   );
+  const deliveryReviewAlreadySubmitted = Array.isArray(connectedOrdersData?.transxOrders)
+    ? pendingDeliveryReviewQueue.length === 0
+    : legacyDeliveryReviewAlreadySubmitted;
   const sellerReviewAlreadySubmitted = Boolean(
     orderReviewAlreadySubmitted ||
-      connectedSellerOrder?.isReviewAdded ||
-      connectedOrder?.isReviewAdded
+    connectedSellerOrder?.isReviewAdded ||
+    connectedOrder?.isReviewAdded
   );
   const ppdReviewAlreadySubmitted = Boolean(
     mainOrderData?.isPPDReviewAdded ||
-      connectedOrder?.isPPDReviewAdded ||
-      connectedOrder?.isReviewAdded
+    connectedOrder?.isPPDReviewAdded ||
+    connectedOrder?.isReviewAdded
   );
   const activeDisplayStep = displayReviewStep || reviewStep;
   const sellerRevieweeId =
@@ -356,35 +418,35 @@ export default function SellerOrderSummary({
     activeDisplayStep === 'ppd'
       ? ppdReviewMeta.businessName || ppdEntity?.businessName || 'PPD'
       : activeDisplayStep === 'seller'
-      ? sellerReviewMeta.businessName || sellerEntity?.businessName || orderData?.title || 'Seller'
-      : deliveryReviewMeta.businessName || orderData?.title || 'Transport Company';
+        ? sellerReviewMeta.businessName || sellerEntity?.businessName || orderData?.title || 'Seller'
+        : deliveryReviewMeta.businessName || orderData?.title || 'Transport Company';
   const currentCarrierAddress =
     activeDisplayStep === 'ppd'
       ? ppdReviewMeta.address ||
-        formatAddress(ppdEntity?.address || mainOrderData?.pickupAddress || orderData?.pickupAddress)
+      formatAddress(ppdEntity?.address || mainOrderData?.pickupAddress || orderData?.pickupAddress)
       : activeDisplayStep === 'seller'
-      ? sellerReviewMeta.address ||
+        ? sellerReviewMeta.address ||
         formatAddress(
           sellerEntity?.address ||
-            mainOrderData?.deliveryAddress ||
-            mainOrderData?.pickupAddress ||
-            orderData?.pickupAddress
+          mainOrderData?.deliveryAddress ||
+          mainOrderData?.pickupAddress ||
+          orderData?.pickupAddress
         )
-      : deliveryReviewMeta.address || formatAddress(orderData.pickupAddress);
+        : deliveryReviewMeta.address || formatAddress(orderData.pickupAddress);
   const currentCarrierRating =
     activeDisplayStep === 'ppd'
       ? ppdReviewMeta.averageRating
       : activeDisplayStep === 'seller'
-      ? sellerReviewMeta.averageRating
-      : deliveryReviewMeta.averageRating;
+        ? sellerReviewMeta.averageRating
+        : deliveryReviewMeta.averageRating;
   const filledStars =
     currentCarrierRating != null ? Math.floor(currentCarrierRating) : 0;
   const currentCardReviewSubmitted =
     activeDisplayStep === 'ppd'
       ? ppdReviewAlreadySubmitted
       : activeDisplayStep === 'seller'
-      ? sellerReviewAlreadySubmitted
-      : deliveryReviewAlreadySubmitted;
+        ? sellerReviewAlreadySubmitted
+        : deliveryReviewAlreadySubmitted;
   const effectiveSubmittedSteps = {
     delivery: submittedReviewSteps.delivery || deliveryReviewAlreadySubmitted,
     seller: submittedReviewSteps.seller || sellerReviewAlreadySubmitted,
@@ -400,12 +462,14 @@ export default function SellerOrderSummary({
       (isBspgFlow && !ppdReviewAlreadySubmitted));
   const isReviewFlowActive =
     !summaryOnly &&
+    showReviewSection &&
     isDelivered &&
-    (!hasExistingReview || shouldContinueSecondReview) &&
+    (!hasExistingReview || shouldContinueSecondReview || pendingFollowupFromApi) &&
     !sellerReviewSubmitted;
+  const isReviewAlreadySubmitted = sellerReviewSubmitted || allReviewStepsSubmitted;
 
   useEffect(() => {
-    if (summaryOnly) return;
+    if (summaryOnly || !showReviewSection) return;
     const nextSubmitted = {
       delivery: effectiveSubmittedSteps.delivery,
       seller: effectiveSubmittedSteps.seller,
@@ -444,6 +508,7 @@ export default function SellerOrderSummary({
     pendingFollowupFromApi,
     ppdReviewAlreadySubmitted,
     sellerRevieweeId,
+    showReviewSection,
     submittedReviewSteps.delivery,
     submittedReviewSteps.seller,
     summaryOnly,
@@ -477,10 +542,10 @@ export default function SellerOrderSummary({
   );
   const poIdFormatted = formatPoId(
     orderData.sellerPo?.poId ||
-      orderData.transxPo?.bstPOId ||
-      orderData.transxPo?.ppdPOId ||
-      orderData.mainOrderId ||
-      poId
+    orderData.transxPo?.bstPOId ||
+    orderData.transxPo?.ppdPOId ||
+    orderData.mainOrderId ||
+    poId
   );
 
   // Format dates
@@ -498,10 +563,10 @@ export default function SellerOrderSummary({
   const estimatedDelivery = orderData.pickupDate
     ? moment(orderData.pickupDate).format('DD MMM YYYY')
     : quoteData?.estimateTime
-    ? moment(orderData.createdAt)
+      ? moment(orderData.createdAt)
         .add(quoteData.estimateTime, 'days')
         .format('DD MMM YYYY')
-    : 'N/A';
+      : 'N/A';
 
   // Pricing - handle transxOrderDetails structure
   const currency = orderData.currency || '$';
@@ -514,8 +579,8 @@ export default function SellerOrderSummary({
     quoteData?.overallPrice ||
     orderData.total ||
     (orderData.subTotal || 0) +
-      (orderData.taxTotal || 0) +
-      (orderData.paymentFees || 0);
+    (orderData.taxTotal || 0) +
+    (orderData.paymentFees || 0);
 
   // Driver and Vehicle information
   const assignedDriver =
@@ -529,11 +594,11 @@ export default function SellerOrderSummary({
   const boxes =
     packageDetails && Array.isArray(packageDetails) && packageDetails.length > 0
       ? packageDetails
-          .map(
-            (pkg: any) =>
-              pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`
-          )
-          .filter(Boolean)
+        .map(
+          (pkg: any) =>
+            pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`
+        )
+        .filter(Boolean)
       : [];
 
   const handleTrackOrder = () => {
@@ -601,12 +666,12 @@ export default function SellerOrderSummary({
             getBoxCount={getBoxCount || (() => 0)}
             pickupDate={mainOrderData?.pickupDate || orderData?.pickupDate}
             rfqloading={rfqloading || false}
-            handleToggleSelect={handleToggleSelect || (() => {})}
-            handleAssign={handleAssign || (() => {})}
+            handleToggleSelect={handleToggleSelect || (() => { })}
+            handleAssign={handleAssign || (() => { })}
             selectedRFQ={selectedRFQ || ''}
             isassigning={isassigning || false}
             searchTerm={searchTerm || ''}
-            setSearchTerm={setSearchTerm || (() => {})}
+            setSearchTerm={setSearchTerm || (() => { })}
             orderData={orderData}
           />
         </div>
@@ -700,7 +765,6 @@ export default function SellerOrderSummary({
                     <button
                       className={styles.primaryButton}
                       onClick={async () => {
-                        await refetchConnectedOrders?.();
                         if (reviewStep === 'delivery') {
                           if (submittedReviewSteps.delivery) {
                             setReviewStep(getStepAfterDelivery());
@@ -709,6 +773,23 @@ export default function SellerOrderSummary({
                           const deliverySaved =
                             await deliveryRatingSectionRef.current?.submitFeedback();
                           if (deliverySaved) {
+                            const currentDeliveryReviewId = getReviewRecordId(
+                              currentDeliveryReviewOrder
+                            );
+                            if (currentDeliveryReviewId) {
+                              setCompletedDeliveryReviewIds((prev) =>
+                                prev.includes(currentDeliveryReviewId)
+                                  ? prev
+                                  : [...prev, currentDeliveryReviewId]
+                              );
+                            }
+
+                            await refetchConnectedOrders?.();
+                            if (pendingDeliveryReviewQueue.length > 1) {
+                              setReviewStep('delivery');
+                              return;
+                            }
+
                             const nextSubmitted = {
                               ...submittedReviewSteps,
                               delivery: true,
@@ -778,13 +859,12 @@ export default function SellerOrderSummary({
                       {reviewStep === finalReviewStep ? 'Submit' : 'Next'}
                     </button>
                   </div>
+                ) : isReviewAlreadySubmitted ? (
+                  <button className={styles.successButton}>
+                    Feedback Submitted
+                  </button>
                 ) : (
-                  <button
-                  className={styles.successButton}
-                
-                >
-                  Feedback Submitted
-                </button>
+                  null
                 )}
               </>
             ) : null}
@@ -794,14 +874,15 @@ export default function SellerOrderSummary({
 
       {/* Shipment Details Section - Only show when transxOrderDetails has data and not pending action and not in change mode */}
       {!hasPendingAction &&
-      !showChangeSection &&
-      orderData?.orderStatus === 'DELIVERED' &&
-      isReviewFlowActive ? (
+        !showChangeSection &&
+        orderData?.orderStatus === 'DELIVERED' &&
+        isReviewFlowActive ? (
         <>
           <div style={{ display: reviewStep === 'delivery' ? 'block' : 'none' }}>
             <SellerRatingSection
+              key={`delivery-review-${currentDeliveryReviewOrder?.id || orderData?.id || poId || 'current'}`}
               ref={deliveryRatingSectionRef}
-              orderData={orderData}
+              orderData={currentDeliveryReviewOrder || orderData}
               target="Transx"
               reviewType="Delivery"
               orderFlow={reviewOrderFlow}
@@ -974,10 +1055,10 @@ export default function SellerOrderSummary({
             orderData?.PoType === 'Seller'
               ? orderData?.seller?.businessName
               : orderData?.PoType === 'Ppd'
-              ? orderData?.ppd?.businessName
-              : orderData?.PoType === 'Transx'
-              ? orderData?.transx?.businessName
-              : ''
+                ? orderData?.ppd?.businessName
+                : orderData?.PoType === 'Transx'
+                  ? orderData?.transx?.businessName
+                  : ''
           }
           setshowNftReceivedCard={setshowNftReceivedCard}
           isfly={isflyDown}

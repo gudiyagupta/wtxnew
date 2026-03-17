@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import { Storage } from 'aws-amplify';
 import toast from 'react-hot-toast';
@@ -19,11 +19,9 @@ interface RatingData {
   comments: string;
 }
 
-type ReviewFlowKey =
-  | 'ppdBuyer'
-  | 'ppdSeller'
-  | 'ppdGoxDeliveredToPpd'
-  | 'ppdGoxDeliveredToBuyer';
+type ReviewFlowKey = string;
+type ReviewPoType = 'Transx' | 'Seller';
+type TransxReviewVariant = 'inbound' | 'outbound';
 
 interface SellerRatingSectionProps {
   orderId?: string;
@@ -47,10 +45,14 @@ interface SellerRatingSectionProps {
 
 interface ReviewFlowConfig {
   key: ReviewFlowKey;
+  poType: ReviewPoType;
+  order: any;
   toRole: string;
-  target: string;
+  target: ReviewPoType;
   legacyTarget: string;
   questions: [string, string, string, string];
+  reviewType: 'Delivery';
+  variant?: TransxReviewVariant;
 }
 
 interface RatingQuestion {
@@ -67,77 +69,33 @@ interface UploadedMediaFile {
   url: string;
 }
 
-const FLOW_CONFIG: ReviewFlowConfig[] = [
-  {
-    key: 'ppdBuyer',
-    toRole: 'Buyer',
-    target: 'Buyer',
-    legacyTarget: 'Buyer',
-    questions: [
-      'Buyer requirement clarity',
-      'Buyer communication quality',
-      'Easy to work with?',
-      'Fair negotiations?',
-    ],
-  },
-  {
-    key: 'ppdSeller',
-    toRole: 'Seller',
-    target: 'Seller',
-    legacyTarget: 'Seller',
-    questions: [
-      'Was the raw material quality as expected?',
-      'Was the quantity supplied accurate as per agreement?',
-      'Was the material received in proper condition?',
-      'Was the raw material prepared and packed appropriately for processing?',
-    ],
-  },
-  {
-    key: 'ppdGoxDeliveredToPpd',
-    toRole: 'GoX (Inbound)',
-    target: 'GoX (Inbound)',
-    legacyTarget: 'Transx',
-    questions: [
-      'Was the raw material delivered in proper condition to the PPD facility?',
-      'Was the delivery completed within the agreed timeframe?',
-      'Was the material handled and transported properly?',
-      'Was coordination during inbound delivery smooth and responsive?',
-    ],
-  },
-  {
-    key: 'ppdGoxDeliveredToBuyer',
-    toRole: 'GoX (Outbound)',
-    target: 'GoX (Outbound)',
-    legacyTarget: 'Transx',
-    questions: [
-      'Was the shipment picked up from the PPD facility at the scheduled time?',
-      'Was the final product handled and transported properly?',
-      'Was communication during dispatch clear and professional?',
-      'Was the overall logistics service reliable and efficient?',
-    ],
-  },
+const SELLER_QUESTIONS: [string, string, string, string] = [
+  'Was the raw material quality as expected?',
+  'Was the quantity supplied accurate as per agreement?',
+  'Was the material received in proper condition?',
+  'Was the raw material prepared and packed appropriately for processing?',
+];
+
+const GOX_INBOUND_QUESTIONS: [string, string, string, string] = [
+  'Was the raw material delivered in proper condition to the PPD facility?',
+  'Was the delivery completed within the agreed timeframe?',
+  'Was the material handled and transported properly?',
+  'Was coordination during inbound delivery smooth and responsive?',
+];
+
+const GOX_OUTBOUND_QUESTIONS: [string, string, string, string] = [
+  'Was the shipment picked up from the PPD facility at the scheduled time?',
+  'Was the final product handled and transported properly?',
+  'Was communication during dispatch clear and professional?',
+  'Was the overall logistics service reliable and efficient?',
 ];
 
 const createInitialRating = (): RatingData => ({
-    responsive: 0,
-    productAsDescribed: 0,
-    priceFair: 0,
-    packagingProper: 0,
-    comments: '',
-});
-
-const createInitialRatingsState = (): Record<ReviewFlowKey, RatingData> => ({
-  ppdBuyer: createInitialRating(),
-  ppdSeller: createInitialRating(),
-  ppdGoxDeliveredToPpd: createInitialRating(),
-  ppdGoxDeliveredToBuyer: createInitialRating(),
-});
-
-const createInitialFilesState = (): Record<ReviewFlowKey, UploadedMediaFile[]> => ({
-  ppdBuyer: [],
-  ppdSeller: [],
-  ppdGoxDeliveredToPpd: [],
-  ppdGoxDeliveredToBuyer: [],
+  responsive: 0,
+  productAsDescribed: 0,
+  priceFair: 0,
+  packagingProper: 0,
+  comments: '',
 });
 
 const ratingFieldOrder: Array<keyof Omit<RatingData, 'comments'>> = [
@@ -163,6 +121,105 @@ const formatAddressValue = (address?: any): string => {
   return parts.join(' ') || 'N/A';
 };
 
+const getQueueItemId = (item: any, fallbackId: string) =>
+  [
+    item?.id,
+    item?.orderId,
+    item?.poId,
+    item?.transxOrderId,
+    item?.mainOrderId,
+    item?.sellerId,
+    item?.transxId,
+  ]
+    .map((value) => String(value || '').trim())
+    .find(Boolean) || fallbackId;
+
+const getTransxReviewVariant = (item: any): TransxReviewVariant => {
+  const signal = [
+    item?.transXOrderType,
+    item?.transxOrderType,
+    item?.serviceType,
+    item?.title,
+    item?.description,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+
+  if (
+    signal.includes('TRANSX_DELIVERY') ||
+    signal.includes('FINAL PICKUP FROM PPD') ||
+    signal.includes('DELIVERY TO BUYER') ||
+    signal.includes('OUTBOUND') ||
+    signal.includes('BUYER')
+  ) {
+    return 'outbound';
+  }
+
+  return 'inbound';
+};
+
+const createQueueFlow = (
+  item: any,
+  poType: ReviewPoType,
+  index: number
+): ReviewFlowConfig => {
+  const baseFlow: ReviewFlowConfig = {
+    key: `${poType}:${getQueueItemId(item, `${poType.toLowerCase()}-${index}`)}`,
+    poType,
+    order: {
+      ...item,
+      poType,
+    },
+    toRole: poType,
+    target: poType,
+    legacyTarget: poType === 'Seller' ? 'Seller' : 'Transx',
+    questions: poType === 'Seller' ? SELLER_QUESTIONS : GOX_INBOUND_QUESTIONS,
+    reviewType: 'Delivery',
+  };
+
+  if (poType === 'Transx') {
+    const variant = getTransxReviewVariant(item);
+    return {
+      ...baseFlow,
+      variant,
+      toRole: variant === 'outbound' ? 'GoX (Outbound)' : 'GoX (Inbound)',
+      questions:
+        variant === 'outbound'
+          ? GOX_OUTBOUND_QUESTIONS
+          : GOX_INBOUND_QUESTIONS,
+    };
+  }
+
+  return {
+    ...baseFlow,
+    toRole: 'Seller',
+    questions: SELLER_QUESTIONS,
+  };
+};
+
+const buildReviewQueue = (connectedOrdersData?: any): ReviewFlowConfig[] => {
+  const pendingTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
+    ? connectedOrdersData.transxOrders.filter(
+      (item: any) => item?.isReviewAdded === false
+    )
+    : [];
+  const pendingSellerOrders = Array.isArray(connectedOrdersData?.sellerOrders)
+    ? connectedOrdersData.sellerOrders.filter(
+      (item: any) => item?.isReviewAdded === false
+    )
+    : [];
+
+  return [
+    ...pendingTransxOrders.map((item: any, index: number) =>
+      createQueueFlow(item, 'Transx', index)
+    ),
+    ...pendingSellerOrders.map((item: any, index: number) =>
+      createQueueFlow(item, 'Seller', index)
+    ),
+  ];
+};
+
 export default function SellerRatingSection({
   orderId,
   orderFlow,
@@ -183,27 +240,26 @@ export default function SellerRatingSection({
   refetchConnectedOrders,
 }: SellerRatingSectionProps) {
   const resolvedOrderId = orderId || orderDetailsData?.id || '';
+  const [reviewQueue, setReviewQueue] = useState<ReviewFlowConfig[]>(() =>
+    buildReviewQueue(connectedOrdersData)
+  );
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [ratingsByFlow, setRatingsByFlow] = useState<
     Record<ReviewFlowKey, RatingData>
-  >(createInitialRatingsState);
+  >({});
   const [questionsByFlow, setQuestionsByFlow] = useState<
     Partial<Record<ReviewFlowKey, RatingQuestion[]>>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [submittedSteps, setSubmittedSteps] = useState<Record<ReviewFlowKey, boolean>>({
-    ppdBuyer: false,
-    ppdSeller: false,
-    ppdGoxDeliveredToPpd: false,
-    ppdGoxDeliveredToBuyer: false,
-  });
+  const [lastCompletedFlow, setLastCompletedFlow] =
+    useState<ReviewFlowConfig | null>(null);
   const [isNewReviewApiSupported, setIsNewReviewApiSupported] = useState(
     process.env.NEXT_PUBLIC_ENABLE_NEW_REVIEW_API === 'true'
   );
   const [filesByFlow, setFilesByFlow] = useState<
     Record<ReviewFlowKey, UploadedMediaFile[]>
-  >(createInitialFilesState);
+  >({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const legacyTargetByRoleRef = useRef<Record<string, string>>({});
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
@@ -222,86 +278,51 @@ export default function SellerRatingSection({
     .join(' ')
     .toUpperCase();
   const isBspgFlow = flowSignal.includes('BSPG') || flowSignal.includes('BSGP');
-  const matchesOrderRecord = (item: any) => {
-    const candidateIds = [
-      item?.id,
-      item?.poId,
-      item?.orderId,
-      item?.transxId,
-      item?.mainOrderId,
-      item?.sellerId,
-    ]
-      .map((value) => String(value || '').trim())
-      .filter(Boolean);
-    const currentIds = [
-      resolvedOrderId,
-      orderDetailsData?.id,
-      buyerRevieweeId,
-      sellerRevieweeId,
-      goxRevieweeId,
-    ]
-      .map((value) => String(value || '').trim())
-      .filter(Boolean);
-
-    return candidateIds.some((candidateId) => currentIds.includes(candidateId));
-  };
-  const connectedOrder = connectedOrdersData?.order || null;
-  const connectedSellerOrder =
-    connectedOrdersData?.sellerOrders?.find((item: any) => matchesOrderRecord(item)) ||
-    connectedOrdersData?.sellerOrders?.[0] ||
-    null;
-  const connectedTransxOrder =
-    connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
-    connectedOrdersData?.transxOrders?.[0] ||
-    null;
-  const matchedTransxOrderDetail =
-    Array.isArray(orderDetailsData?.transxOrderDetails)
-      ? orderDetailsData.transxOrderDetails.find((item: any) =>
-          matchesOrderRecord(item)
-        ) || orderDetailsData.transxOrderDetails[0]
-      : null;
-  const effectiveSubmittedSteps: Record<ReviewFlowKey, boolean> = {
-    ppdBuyer:
-      submittedSteps.ppdBuyer ||
-      orderDetailsData?.isReviewAdded === true ||
-      connectedOrder?.isReviewAdded === true,
-    ppdSeller:
-      submittedSteps.ppdSeller ||
-      connectedSellerOrder?.isReviewAdded === true ||
-      connectedOrder?.isReviewAdded === true,
-    ppdGoxDeliveredToPpd:
-      submittedSteps.ppdGoxDeliveredToPpd ||
-      matchedTransxOrderDetail?.isTransxReviewAdded === true ||
-      connectedTransxOrder?.isTransxReviewAdded === true ||
-      connectedTransxOrder?.isReviewAdded === true,
-    ppdGoxDeliveredToBuyer:
-      submittedSteps.ppdGoxDeliveredToBuyer ||
-      matchedTransxOrderDetail?.isTransxReviewAdded === true ||
-      connectedTransxOrder?.isTransxReviewAdded === true ||
-      connectedTransxOrder?.isReviewAdded === true,
-  };
-  const isReviewSubmitted = FLOW_CONFIG.every(
-    (flow) => effectiveSubmittedSteps[flow.key]
+  const sourceReviewQueue = useMemo(
+    () => buildReviewQueue(connectedOrdersData),
+    [connectedOrdersData]
+  );
+  const sourceQueueSignature = useMemo(
+    () => sourceReviewQueue.map((flow) => flow.key).join('|'),
+    [sourceReviewQueue]
   );
 
-  const currentFlow = FLOW_CONFIG[currentStepIndex];
-  const currentFlowKey = currentFlow.key;
-  const currentRatings = ratingsByFlow[currentFlowKey];
-  const currentFiles = filesByFlow[currentFlowKey];
+  useEffect(() => {
+    setReviewQueue(sourceReviewQueue);
+    setCurrentStepIndex((prevIndex) => {
+      if (sourceReviewQueue.length === 0) return 0;
+      return Math.min(prevIndex, sourceReviewQueue.length - 1);
+    });
+  }, [sourceQueueSignature]);
+
+  useEffect(() => {
+    setReviewQueue(sourceReviewQueue);
+    setCurrentStepIndex(0);
+    setRatingsByFlow({});
+    setQuestionsByFlow({});
+    setFilesByFlow({});
+    setLastCompletedFlow(null);
+  }, [resolvedOrderId]);
+
+  const currentFlow = reviewQueue[currentStepIndex] || null;
+  const currentFlowKey = currentFlow?.key || '';
+  const isReviewSubmitted = reviewQueue.length === 0;
+  const currentRatings = currentFlowKey
+    ? ratingsByFlow[currentFlowKey] || createInitialRating()
+    : createInitialRating();
+  const currentFiles = currentFlowKey ? filesByFlow[currentFlowKey] || [] : [];
   const currentQuestions =
-    questionsByFlow[currentFlowKey]?.length
+    currentFlow && questionsByFlow[currentFlowKey]?.length
       ? ratingFieldOrder.map(
-          (_, index) =>
-            questionsByFlow[currentFlowKey]?.[index]?.question ||
-            currentFlow.questions[index]
-        )
-      : currentFlow.questions;
+        (_, index) =>
+          questionsByFlow[currentFlowKey]?.[index]?.question ||
+          currentFlow.questions[index]
+      )
+      : currentFlow?.questions || SELLER_QUESTIONS;
 
   const getLegacyTargetCandidates = (role: string) => {
-    if (role === 'Buyer') return ['Buyer', 'BUYER'];
     if (role === 'Seller') return ['Seller', 'SELLER'];
     if (role === 'Transx') return ['Transx', 'TRANSX'];
-    if (role === 'Ppd') return ['Ppd', 'PPD'];
     return [role];
   };
 
@@ -338,20 +359,8 @@ export default function SellerRatingSection({
       .includes('already submitted a review');
 
   useEffect(() => {
-    if (isReviewSubmitted) return;
-    const nextPendingStep = FLOW_CONFIG.find(
-      (flow) => !effectiveSubmittedSteps[flow.key]
-    );
-    if (!nextPendingStep) return;
-    const nextIndex = FLOW_CONFIG.findIndex((flow) => flow.key === nextPendingStep.key);
-    if (nextIndex >= 0 && nextIndex !== currentStepIndex) {
-      setCurrentStepIndex(nextIndex);
-    }
-  }, [currentStepIndex, effectiveSubmittedSteps, isReviewSubmitted]);
-
-  useEffect(() => {
     const fetchQuestionsForCurrentStep = async () => {
-      if (!isBspgFlow) return;
+      if (!isBspgFlow || !currentFlow || !currentFlowKey) return;
 
       try {
         if (isNewReviewApiSupported) {
@@ -425,8 +434,8 @@ export default function SellerRatingSection({
 
     fetchQuestionsForCurrentStep();
   }, [
-    currentFlow.toRole,
-    currentFlow.legacyTarget,
+    currentFlow?.toRole,
+    currentFlow?.legacyTarget,
     currentFlowKey,
     getFeedbackQuestions,
     isBspgFlow,
@@ -442,7 +451,7 @@ export default function SellerRatingSection({
     setRatingsByFlow((prev) => ({
       ...prev,
       [flowKey]: {
-        ...prev[flowKey],
+        ...(prev[flowKey] || createInitialRating()),
         [category]: value,
       },
     }));
@@ -455,33 +464,57 @@ export default function SellerRatingSection({
     setRatingsByFlow((prev) => ({
       ...prev,
       [flowKey]: {
-        ...prev[flowKey],
+        ...(prev[flowKey] || createInitialRating()),
         comments: e.target.value,
       },
     }));
   };
 
-  const getRevieweeByFlow = (): Record<ReviewFlowKey, string> => ({
-    ppdBuyer: buyerRevieweeId || '',
-    ppdSeller: sellerRevieweeId || '',
-    ppdGoxDeliveredToPpd: goxRevieweeId || '',
-    ppdGoxDeliveredToBuyer: goxRevieweeId || '',
-  });
+  const getRevieweeId = (flow: ReviewFlowConfig) => {
+    if (flow.poType === 'Seller') {
+      return (
+        flow.order?.seller?.id ||
+        flow.order?.seller?.sellerId ||
+        flow.order?.seller?.userId ||
+        flow.order?.sellerId ||
+        sellerRevieweeId ||
+        ''
+      );
+    }
+
+    return (
+      flow.order?.transx?.id ||
+      flow.order?.transxId ||
+      flow.order?.transxOrderId ||
+      goxRevieweeId ||
+      ''
+    );
+  };
+
+  const getReviewOrderId = (flow: ReviewFlowConfig) =>
+    [
+      flow.order?.id,
+      flow.order?.orderId,
+      flow.order?.poId,
+      flow.order?.transxOrderId,
+      flow.order?.mainOrderId,
+      resolvedOrderId,
+    ]
+      .map((value) => String(value || '').trim())
+      .find(Boolean) || '';
+
   const submitReviewStep = async (flow: ReviewFlowConfig) => {
-    if (!resolvedOrderId) {
+    const reviewOrderId = getReviewOrderId(flow);
+    if (!reviewOrderId) {
       toast.error('Order ID is required for review submission.');
       return false;
     }
 
-    const revieweeByFlow: Record<ReviewFlowKey, string> = {
-      ppdBuyer: buyerRevieweeId || '',
-      ppdSeller: sellerRevieweeId || '',
-      ppdGoxDeliveredToPpd: goxRevieweeId || '',
-      ppdGoxDeliveredToBuyer: goxRevieweeId || '',
-    };
     try {
-      const revieweeId = revieweeByFlow[flow.key];
+      const revieweeId = getRevieweeId(flow);
       const flowQuestions = questionsByFlow[flow.key] || [];
+      const flowRatings = ratingsByFlow[flow.key] || createInitialRating();
+      const flowFiles = filesByFlow[flow.key] || [];
 
       if (!revieweeId) {
         return true;
@@ -493,7 +526,7 @@ export default function SellerRatingSection({
           if (!questionId) return null;
           return {
             questionId,
-            rating: Number(ratingsByFlow[flow.key][field] || 0),
+            rating: Number(flowRatings[field] || 0),
           };
         })
         .filter((item): item is { questionId: string; rating: number } => !!item);
@@ -502,18 +535,18 @@ export default function SellerRatingSection({
         variables: {
           input: {
             reviewMedia:
-              filesByFlow[flow.key] && filesByFlow[flow.key].length > 0
-                ? filesByFlow[flow.key].map((file) => ({
-                    fileType: file.type,
-                    fileUrl: file.url,
-                  }))
+              flowFiles.length > 0
+                ? flowFiles.map((file) => ({
+                  fileType: file.type,
+                  fileUrl: file.url,
+                }))
                 : null,
-            comment: ratingsByFlow[flow.key].comments?.trim()
-              ? ratingsByFlow[flow.key].comments.trim()
+            comment: flowRatings.comments?.trim()
+              ? flowRatings.comments.trim()
               : null,
-            orderId: resolvedOrderId,
+            orderId: reviewOrderId,
             questionRatings,
-            reviewType: flow.key === 'ppdBuyer' ? 'Product' : 'Delivery',
+            reviewType: flow.reviewType,
             revieweeId,
             target: flow.target,
           },
@@ -541,44 +574,25 @@ export default function SellerRatingSection({
   };
 
   const handlePrimaryAction = async () => {
-    if (isReviewSubmitted) return;
-
-    await refetchConnectedOrders?.();
-
-    if (effectiveSubmittedSteps[currentFlowKey]) {
-      const nextPendingIndex = FLOW_CONFIG.findIndex(
-        (flow, index) => index > currentStepIndex && !effectiveSubmittedSteps[flow.key]
-      );
-      if (nextPendingIndex >= 0) {
-        setCurrentStepIndex(nextPendingIndex);
-      }
-      return;
-    }
+    if (!currentFlow) return;
 
     setIsSubmitting(true);
     try {
       const saved = await submitReviewStep(currentFlow);
       if (!saved) return;
 
-      const nextSubmitted = {
-        ...submittedSteps,
-        [currentFlowKey]: true,
-      };
-      setSubmittedSteps(nextSubmitted);
-
-      const nextPendingIndex = FLOW_CONFIG.findIndex(
-        (flow, index) =>
-          index > currentStepIndex &&
-          !(nextSubmitted[flow.key] || effectiveSubmittedSteps[flow.key])
-      );
-
-      if (nextPendingIndex >= 0) {
-        setCurrentStepIndex(nextPendingIndex);
-        return;
-      }
-
+      const nextQueue = reviewQueue.filter((_, index) => index !== currentStepIndex);
+      setLastCompletedFlow(currentFlow);
+      setReviewQueue(nextQueue);
+      setCurrentStepIndex(() => {
+        if (nextQueue.length === 0) return 0;
+        return Math.min(currentStepIndex, nextQueue.length - 1);
+      });
       await refetchConnectedOrders?.();
-      toast.success('Review submitted successfully.');
+
+      if (nextQueue.length === 0) {
+        toast.success('Review submitted successfully.');
+      }
     } catch (error: any) {
       toast.error(error?.message || 'Failed to submit review.');
     } finally {
@@ -654,77 +668,81 @@ export default function SellerRatingSection({
   const handleRemoveFile = (flowKey: ReviewFlowKey, indexToRemove: number) => {
     setFilesByFlow((prev) => ({
       ...prev,
-      [flowKey]: prev[flowKey].filter((_, idx) => idx !== indexToRemove),
+      [flowKey]: (prev[flowKey] || []).filter((_, idx) => idx !== indexToRemove),
     }));
   };
 
-  const getCompanyDetails = (flowKey: ReviewFlowKey) => {
-    if (flowKey === 'ppdBuyer') {
-      const buyerAddress = connectedOrder?.buyer?.address
-        ? formatAddressValue(connectedOrder?.buyer?.address)
-        : buyerCompanyAddress;
+  const getCompanyDetails = (flow: ReviewFlowConfig | null) => {
+    if (!flow) {
       return {
         name:
-          connectedOrder?.buyer?.businessName ||
-          connectedOrder?.buyer?.fullName ||
+          sellerCompanyName ||
+          goxCompanyName ||
           buyerCompanyName ||
-          'Buyer Company Pvt. LTD',
-        address: buyerAddress || 'N/A',
-        image:
-          connectedOrder?.buyer?.profileImage ||
-          connectedOrder?.buyer?.image ||
-          buyerCompanyImage,
-        averageRating:
-          connectedOrder?.averageRating ??
-          orderDetailsData?.averageRating ??
-          orderDetailsData?.productRating ??
-          0,
+          'WTX',
+        address:
+          sellerCompanyAddress ||
+          goxCompanyAddress ||
+          buyerCompanyAddress ||
+          'N/A',
+        image: sellerCompanyImage || goxCompanyImage || buyerCompanyImage,
+        averageRating: 0,
       };
     }
 
-    if (flowKey === 'ppdSeller') {
-      const sellerAddress = connectedSellerOrder?.seller?.address
-        ? formatAddressValue(connectedSellerOrder?.seller?.address)
-        : sellerCompanyAddress;
+    if (flow.poType === 'Seller') {
+      const sellerEntity = flow.order?.seller || {};
       return {
         name:
-          connectedSellerOrder?.seller?.businessName ||
+          sellerEntity?.businessName ||
+          flow.order?.businessName ||
           sellerCompanyName ||
           orderDetailsData?.seller?.businessName ||
           'Seller Company Pvt. LTD',
-        address: sellerAddress || 'N/A',
+        address:
+          sellerEntity?.address
+            ? formatAddressValue(sellerEntity.address)
+            : formatAddressValue(
+              flow.order?.deliveryAddress || flow.order?.pickupAddress
+            ) ||
+            sellerCompanyAddress ||
+            'N/A',
         image:
-          connectedSellerOrder?.seller?.profileImage ||
-          connectedSellerOrder?.seller?.image ||
+          sellerEntity?.profileImage ||
+          sellerEntity?.image ||
+          flow.order?.sellerImage ||
           sellerCompanyImage,
         averageRating:
-          connectedSellerOrder?.averageRating ??
-          connectedOrder?.averageRating ??
-          orderDetailsData?.productRating ??
+          flow.order?.averageRating ??
+          sellerEntity?.averageRating ??
           0,
       };
     }
 
-    const goxAddress = connectedTransxOrder?.transx?.address
-      ? formatAddressValue(connectedTransxOrder?.transx?.address)
-      : matchedTransxOrderDetail?.transx?.address
-        ? formatAddressValue(matchedTransxOrderDetail?.transx?.address)
-        : goxCompanyAddress;
+    const transxEntity = flow.order?.transx || {};
     return {
       name:
-        connectedTransxOrder?.transx?.businessName ||
+        transxEntity?.businessName ||
+        flow.order?.businessName ||
+        flow.order?.title ||
         goxCompanyName ||
-        matchedTransxOrderDetail?.transx?.businessName ||
         'CITY Transport Pvt. LTD',
-      address: goxAddress || 'N/A',
+      address:
+        transxEntity?.address
+          ? formatAddressValue(transxEntity.address)
+          : formatAddressValue(
+            flow.order?.pickupAddress || flow.order?.deliveryAddress
+          ) ||
+          goxCompanyAddress ||
+          'N/A',
       image:
-        connectedTransxOrder?.transxImage ||
-        connectedTransxOrder?.transx?.profileImage ||
-        connectedTransxOrder?.transx?.image ||
+        flow.order?.transxImage ||
+        transxEntity?.profileImage ||
+        transxEntity?.image ||
         goxCompanyImage,
       averageRating:
-        connectedTransxOrder?.averageRating ??
-        matchedTransxOrderDetail?.averageRating ??
+        flow.order?.averageRating ??
+        transxEntity?.averageRating ??
         0,
     };
   };
@@ -758,87 +776,94 @@ export default function SellerRatingSection({
     );
   };
 
-  const company = getCompanyDetails(currentFlowKey);
-  const hasPendingStepAfterCurrent = FLOW_CONFIG.some(
-    (flow, index) => index > currentStepIndex && !effectiveSubmittedSteps[flow.key]
-  );
+  if (
+    !connectedOrdersData ||
+    (!reviewQueue.length && sourceReviewQueue.length > 0 && !lastCompletedFlow)
+  ) {
+    return null;
+  }
+
+  const company = getCompanyDetails(currentFlow);
+  const hasPendingStepAfterCurrent = currentStepIndex < reviewQueue.length - 1;
+  const submittedFlow =
+    lastCompletedFlow ||
+    (Array.isArray(connectedOrdersData?.transxOrders) &&
+      connectedOrdersData.transxOrders.length > 0
+      ? createQueueFlow(connectedOrdersData.transxOrders[0], 'Transx', 0)
+      : Array.isArray(connectedOrdersData?.sellerOrders) &&
+        connectedOrdersData.sellerOrders.length > 0
+        ? createQueueFlow(connectedOrdersData.sellerOrders[0], 'Seller', 0)
+        : null);
 
   if (isReviewSubmitted) {
-    const submittedFlows = isBspgFlow ? FLOW_CONFIG : [currentFlow];
+    const submittedCompany = getCompanyDetails(submittedFlow);
     return (
-      <>
-        {submittedFlows.map((flow) => {
-          const submittedCompany = getCompanyDetails(flow.key);
-          return (
-            <div className={styles.ratingSection} key={`submitted-${flow.key}`}>
-              <div className={styles.companyHeader}>
-                <div className={styles.companyInfo}>
-                  <div className={styles.companyLogo}>
-                    {submittedCompany.image ? (
-                      <img src={submittedCompany.image} alt={submittedCompany.name} />
-                    ) : (
-                      <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
-                        <path
-                          d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
-                          fill={`url(#flameGradientPpdSubmitted-${flow.key})`}
-                        />
-                        <defs>
-                          <linearGradient
-                            id={`flameGradientPpdSubmitted-${flow.key}`}
-                            x1="0%"
-                            y1="0%"
-                            x2="0%"
-                            y2="100%"
-                          >
-                            <stop offset="0%" stopColor="#FF8C00" />
-                            <stop offset="100%" stopColor="#FFD700" />
-                          </linearGradient>
-                        </defs>
-                      </svg>
-                    )}
-                  </div>
-                    <div className={styles.companyText}>
-                      <div className={styles.companyNameRow}>
-                        <div className={styles.companyName}>{submittedCompany.name}</div>
-                        <div className={styles.companyStars}>
-                          {[...Array(5)].map((_, i) => (
-                          <svg
-                            key={`submitted-company-star-${flow.key}-${i}`}
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill={
-                              i <
-                              Math.max(
-                                0,
-                                Math.min(
-                                  5,
-                                  Math.floor(Number(submittedCompany.averageRating || 0))
-                                )
-                              )
-                                ? '#FFB800'
-                                : '#E5E7EB'
-                            }
-                            className={styles.starIcon}
-                          >
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                          </svg>
-                        ))}
-                      </div>
-                    </div>
-                    <div className={styles.companyAddress}>{submittedCompany.address}</div>
-                  </div>
-                </div>
-                <div className={styles.ratingButtons}>
-                  <button className={styles.noThanksButton} disabled>
-                    Feedback Submitted
-                  </button>
+      <div className={styles.ratingSection}>
+        <div className={styles.companyHeader}>
+          <div className={styles.companyInfo}>
+            <div className={styles.companyLogo}>
+              {submittedCompany.image ? (
+                <img src={submittedCompany.image} alt={submittedCompany.name} />
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
+                  <path
+                    d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
+                    fill="url(#flameGradientPpdSubmitted)"
+                  />
+                  <defs>
+                    <linearGradient
+                      id="flameGradientPpdSubmitted"
+                      x1="0%"
+                      y1="0%"
+                      x2="0%"
+                      y2="100%"
+                    >
+                      <stop offset="0%" stopColor="#FF8C00" />
+                      <stop offset="100%" stopColor="#FFD700" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              )}
+            </div>
+            <div className={styles.companyText}>
+              <div className={styles.companyNameRow}>
+                <div className={styles.companyName}>{submittedCompany.name}</div>
+                <div className={styles.companyStars}>
+                  {[...Array(5)].map((_, i) => (
+                    <svg
+                      key={`submitted-company-star-${i}`}
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill={
+                        i <
+                          Math.max(
+                            0,
+                            Math.min(
+                              5,
+                              Math.floor(Number(submittedCompany.averageRating || 0))
+                            )
+                          )
+                          ? '#FFB800'
+                          : '#E5E7EB'
+                      }
+                      className={styles.starIcon}
+                    >
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                  ))}
                 </div>
               </div>
+              <div className={styles.companyAddress}>{submittedCompany.address}</div>
             </div>
-          );
-        })}
-      </>
+          </div>
+          <div className={styles.ratingButtons}>
+            <button className={styles.noThanksButton} disabled>
+              Feedback Submitted
+            </button>
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -882,10 +907,10 @@ export default function SellerRatingSection({
                     viewBox="0 0 24 24"
                     fill={
                       i <
-                      Math.max(
-                        0,
-                        Math.min(5, Math.floor(Number(company.averageRating || 0)))
-                      )
+                        Math.max(
+                          0,
+                          Math.min(5, Math.floor(Number(company.averageRating || 0)))
+                        )
                         ? '#FFB800'
                         : '#E5E7EB'
                     }

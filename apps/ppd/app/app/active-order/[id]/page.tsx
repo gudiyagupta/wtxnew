@@ -9,7 +9,7 @@ import Cookies from 'js-cookie';
 import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
 import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL } from 'apps/ppd/graphql/queries/new-rfq';
-import { GENERATE_LABEL ,GENERATE_QR_PPD,CHECK_ORDER_STATUS} from 'apps/ppd/graphql/queries/new-rfq';
+import { GENERATE_LABEL, GENERATE_QR_PPD, CHECK_ORDER_STATUS } from 'apps/ppd/graphql/queries/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
 import { OrderOverview } from '@wtx/shared/ui';
@@ -102,11 +102,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const orderId = params.id;
-  
+
   const [GenerateQRDataPPD] = useMutation(GENERATE_QR_PPD);
   const [GenerateLabel] = useMutation(GENERATE_LABEL);
 
-  const { data, loading ,refetch:refetchOrderDetails} = useQuery(GET_ORDER_DETAIL, {
+  const { data, loading, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
     variables: {
       viewOrderHistoryId: orderId,
     },
@@ -164,7 +164,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   }, [connectedOrdersResponse]);
   const { data: checkOrderData } = useQuery(CHECK_ORDER_STATUS, {
     pollInterval:
-    qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_PPD'
+      qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_PPD'
         ? 5000
         : 0,
     variables: {
@@ -200,7 +200,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const transxOrderDetails = orderData?.transxOrderDetails && Array.isArray(orderData.transxOrderDetails) && orderData.transxOrderDetails.length > 0
     ? orderData.transxOrderDetails
     : [];
-  
+
   // Get first transxOrderDetail for fallback values
   const transxOrderDetail = transxOrderDetails.length > 0 ? transxOrderDetails[0] : null;
 
@@ -225,10 +225,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       ? orderData.childOrder
       : [orderData.childOrder]
     : orderData?.childOrderData
-    ? Array.isArray(orderData.childOrderData)
-      ? orderData.childOrderData
-      : [orderData.childOrderData]
-    : [];
+      ? Array.isArray(orderData.childOrderData)
+        ? orderData.childOrderData
+        : [orderData.childOrderData]
+      : [];
   const totalItems = childOrders.length || 1;
   const readyItems =
     childOrders.filter(
@@ -266,8 +266,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     additionalNotes: orderData.notes,
     productQuotePrice: orderData.item?.price || orderData.subTotal,
     estimateTime: orderData.pickupDate
-    ? moment(orderData.pickupDate).diff(moment(orderData.createdAt), 'days')
-    : undefined,
+      ? moment(orderData.pickupDate).diff(moment(orderData.createdAt), 'days')
+      : undefined,
     buyerName: orderData.buyer?.name || orderData.buyer?.fullName || 'N/A',
   };
 
@@ -285,7 +285,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       ? orderData.packageDimensions
       : undefined,
     trackerData: orderData.trackerData,
-    
+
   };
 
   // Handler for Generate QR button
@@ -442,13 +442,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const displayTrackerData = () => {
     const trackerList = orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0
       ? orderData.trackerList.map((tracker: any) => ({
-          box: tracker.packageName || tracker.name || '--',
-          trackerInfo: tracker.trackerId || tracker.name || null,
-          temperature: tracker.temperature ?? null,
-          humidity: tracker.humidity ?? null,
-          lastUpdate: tracker.lastUpdatedAt || null,
-          status: tracker.trackerId ? 'Active' : 'Not Found',
-        }))
+        box: tracker.packageName || tracker.name || '--',
+        trackerInfo: tracker.trackerId || tracker.name || null,
+        temperature: tracker.temperature ?? null,
+        humidity: tracker.humidity ?? null,
+        lastUpdate: tracker.lastUpdatedAt || null,
+        status: tracker.trackerId ? 'Active' : 'Not Found',
+      }))
       : [];
 
     // Add selected packages that aren't already in trackerList
@@ -551,103 +551,104 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           <button className={styles.tab}>For Seller</button>
         </div> */}
 
-          {/* Shipment Tracking Cards - Render all transxOrderDetails */}
-          {transxOrderDetails.length > 0 ? (
-            transxOrderDetails.map((transxDetail: any, index: number) => {
-              // Get PO ID for this specific transx order
-              const detailPoId =
-                transxDetail?.id ||
-                transxDetail?.transxPo?.ppdPOId ||
-                transxDetail?.transxPo?.bstPOId ||
-                poId;
+        {/* Shipment Tracking Cards - Render all transxOrderDetails */}
+        {transxOrderDetails.length > 0 ? (
+          transxOrderDetails.map((transxDetail: any, index: number) => {
+            // Get PO ID for this specific transx order
+            const detailPoId =
+              transxDetail?.id ||
+              transxDetail?.transxPo?.ppdPOId ||
+              transxDetail?.transxPo?.bstPOId ||
+              poId;
 
-              // Parse package details for this specific transx order
-              const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
+            // Parse package details for this specific transx order
+            const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
 
-              return (
-                <ShipmentTrackingCard
-                  key={transxDetail?.id || index}
-                  poId={detailPoId || orderData.id}
-                  orderDetailsData={orderData}
-                  connectedOrdersData={connectedOrdersData}
-                  refetchConnectedOrders={refetchConnectedOrders}
-                  nftHolder={orderData.nftDetails?.nftHolder}
-                  orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
-                  orderId={orderData.id}
-                  rfqType={rfqType}
-                  isAllItemsAdded={transxDetail?.isAllItemsAdded}
-                  title={transxDetail?.title || orderData.title}
-                  transx={transxDetail?.transx || orderData.transx}
-                  pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
-                  driverData={orderData.driverData}
-                  vehicleData={orderData.vehicleData}
-                  packageDetails={detailPackageData}
-                  additionalRequiredProduct={orderData?.additionalRequiredProduct}
-                  transxOrderDetails={transxOrderDetails}
-                  trackerList={orderData.trackerList}
-                  pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
-                  deliveryDate={transxDetail.expectedDeliveryDate}
-                  onPostSecondaryMarket={() => {
-                    window.location.href = '/app/secondary-market';
-                  }}
-                  onStatusUpdate={() => {
-                    // Refetch order details if needed
-                  }}
-                  onShippingLabel={handleShippingLabel}
-                  onAddItems={ () => handleAddItems(transxDetail?.transxPo?.rfqId)}
-                  onGenerateQR={  handleGenerateQR }
-                  onComm={() => {
-                    // Handle communication
-                  }}
-                  transxPo={transxDetail?.transxPo}
-                />
-              );
-            })
-          ) : (
-            // Fallback: Show main order data if no transxOrderDetails
-            <ShipmentTrackingCard
-              poId={poId || orderData.id}
-              orderStatus={orderData.orderStatus}
-              orderDetailsData={orderData}
-              connectedOrdersData={connectedOrdersData}
-              refetchConnectedOrders={refetchConnectedOrders}
-              orderId={orderData.id}
-              nftHolder={orderData.nftDetails?.nftHolder}
-              rfqType={rfqType}
-              title={orderData.title}
-              additionalRequiredProduct={orderData?.additionalRequiredProduct}
-              // transxOrderDetails={transxOrderDetails}
-              transx={orderData.transx}
-              pickupAddress={orderData.pickupAddress}
-              driverData={orderData.driverData}
-              vehicleData={orderData.vehicleData}
-              packageDetails={packageData}
-              
-              trackerList={orderData.trackerList}
-              pickupDate={orderData.pickupDate}
-              deliveryDate={orderData.deliveryDate}
-              onPostSecondaryMarket={() => {
-                window.location.href = '/app/secondary-market';
-              }}
-              onStatusUpdate={() => {
-                // Refetch order details if needed
-              }}
-              onShippingLabel={ handleShippingLabel}
-              onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
-              onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
-              onComm={() => {
-                // Handle communication
-              }}
-              transxPo={orderData?.transxPo}
-            />
-          )}
+            return (
+              <ShipmentTrackingCard
+                key={transxDetail?.id || index}
+                poId={detailPoId || orderData.id}
+                orderDetailsData={orderData}
+                connectedOrdersData={connectedOrdersData}
+                refetchConnectedOrders={refetchConnectedOrders}
+                nftHolder={orderData.nftDetails?.nftHolder}
+                orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                orderId={orderData.id}
+                rfqType={rfqType}
+                isAllItemsAdded={transxDetail?.isAllItemsAdded}
+                title={transxDetail?.title || orderData.title}
+                transx={transxDetail?.transx || orderData.transx}
+                pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
+                driverData={orderData.driverData}
+                vehicleData={orderData.vehicleData}
+                packageDetails={detailPackageData}
+                additionalRequiredProduct={orderData?.additionalRequiredProduct}
+                transxOrderDetails={transxDetail}
+                trackerList={orderData.trackerList}
+                pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
+                deliveryDate={transxDetail.expectedDeliveryDate}
+                showReviewSection={index === 0}
+                onPostSecondaryMarket={() => {
+                  window.location.href = '/app/secondary-market';
+                }}
+                onStatusUpdate={() => {
+                  // Refetch order details if needed
+                }}
+                onShippingLabel={handleShippingLabel}
+                onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
+                onGenerateQR={handleGenerateQR}
+                onComm={() => {
+                  // Handle communication
+                }}
+                transxPo={transxDetail?.transxPo}
+              />
+            );
+          })
+        ) : (
+          // Fallback: Show main order data if no transxOrderDetails
+          <ShipmentTrackingCard
+            poId={poId || orderData.id}
+            orderStatus={orderData.orderStatus}
+            orderDetailsData={orderData}
+            connectedOrdersData={connectedOrdersData}
+            refetchConnectedOrders={refetchConnectedOrders}
+            orderId={orderData.id}
+            nftHolder={orderData.nftDetails?.nftHolder}
+            rfqType={rfqType}
+            title={orderData.title}
+            additionalRequiredProduct={orderData?.additionalRequiredProduct}
+            // transxOrderDetails={transxOrderDetails}
+            transx={orderData.transx}
+            pickupAddress={orderData.pickupAddress}
+            driverData={orderData.driverData}
+            vehicleData={orderData.vehicleData}
+            packageDetails={packageData}
 
-          {/* Track Order button - Show when status is IN_TRANSIT */}
-        
+            trackerList={orderData.trackerList}
+            pickupDate={orderData.pickupDate}
+            deliveryDate={orderData.deliveryDate}
+            onPostSecondaryMarket={() => {
+              window.location.href = '/app/secondary-market';
+            }}
+            onStatusUpdate={() => {
+              // Refetch order details if needed
+            }}
+            onShippingLabel={handleShippingLabel}
+            onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
+            onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
+            onComm={() => {
+              // Handle communication
+            }}
+            transxPo={orderData?.transxPo}
+          />
+        )}
+
+        {/* Track Order button - Show when status is IN_TRANSIT */}
+
 
         {/* Show Tracker Information when trackerList exists or selected packages exist */}
         {(orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
-        selectedPackages.length > 0 ? (
+          selectedPackages.length > 0 ? (
           <TrackerInformation trackerData={displayTrackerData()} />
         ) : null}
         <RFQDetailsCard
@@ -679,20 +680,20 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {/* Order Overview Section */}
         <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
         <AdditionalProductTable
-        additionalRequiredProduct={orderData.additionalRequiredProduct}
-      />
+          additionalRequiredProduct={orderData.additionalRequiredProduct}
+        />
 
         {/* Transport Details Card */}
         {(quoteData.packageDimensions?.length > 0 ||
           quoteData.pickUpAddress ||
           quoteData.trackerData) && (
-          <TransportDetailsCard
-            packages={quoteData.packageDimensions || []}
-            trackerData={quoteData.trackerData}
-            pickupAddress={quoteData.pickUpAddress}
-            farmName={orderData?.farmData?.farmName}
-          />
-        )}
+            <TransportDetailsCard
+              packages={quoteData.packageDimensions || []}
+              trackerData={quoteData.trackerData}
+              pickupAddress={quoteData.pickUpAddress}
+              farmName={orderData?.farmData?.farmName}
+            />
+          )}
 
         {/* Additional Notes Card */}
         <AdditionalNotesSummaryCard
@@ -701,8 +702,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             orderData.furtherNegotiationPossible === true
               ? 'Yes'
               : orderData.furtherNegotiationPossible === false
-              ? 'No'
-              : 'No'
+                ? 'No'
+                : 'No'
           }
         />
       </div>
@@ -754,29 +755,29 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onDownloadLabel={handlePackageSelect}
         />
       )}
-  {showNftReceivedCard && (
-          <NftSentCard
-            flipped={flipped}
-            setFlipped={setFlipped}
-            vanished={vanished}
-            setVanished={setVanished}
-            initial={initial}
-            setInitial={setInitial}
-            handleClick={handleClick}
-            order={orderData}
-            setshowNftReceivedCard={setshowNftReceivedCard}
-            isfly={isflyDown}
-            isflyUp={isflyUp}
-            handleUpdate={handleUpdate}
-          />
-        )}
+      {showNftReceivedCard && (
+        <NftSentCard
+          flipped={flipped}
+          setFlipped={setFlipped}
+          vanished={vanished}
+          setVanished={setVanished}
+          initial={initial}
+          setInitial={setInitial}
+          handleClick={handleClick}
+          order={orderData}
+          setshowNftReceivedCard={setshowNftReceivedCard}
+          isfly={isflyDown}
+          isflyUp={isflyUp}
+          handleUpdate={handleUpdate}
+        />
+      )}
       {/* QR Modal */}
       {showQRModal && (
         <ShowQRPickupModal
           isOpen={showQRModal}
           onClose={() => setShowQRModal(false)}
           details={{
-            assignedDriver: orderData?.driverData?.firstName 
+            assignedDriver: orderData?.driverData?.firstName
               ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
               : orderData?.deliveryAddress?.assignedDriverName || 'N/A',
             connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',

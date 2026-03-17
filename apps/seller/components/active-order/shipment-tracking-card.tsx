@@ -139,6 +139,39 @@ interface ShipmentTrackingCardProps {
   connectedOrdersData?: any;
 }
 
+const getReviewRecordId = (item: any, fallbackId = '') =>
+  [
+    item?.id,
+    item?.poId,
+    item?.orderId,
+    item?.transxId,
+    item?.mainOrderId,
+    item?.buyerId,
+  ]
+    .map((value) => String(value || '').trim())
+    .find(Boolean) || fallbackId;
+
+const buildPendingTransxReviewQueue = (
+  items: any[] = [],
+  isPending: (item: any) => boolean
+) => {
+  const seenIds = new Set<string>();
+
+  return items.filter((item: any, index: number) => {
+    if (!isPending(item)) {
+      return false;
+    }
+
+    const recordId = getReviewRecordId(item, `transx-review-${index}`);
+    if (seenIds.has(recordId)) {
+      return false;
+    }
+
+    seenIds.add(recordId);
+    return true;
+  });
+};
+
 export default function ShipmentTrackingCard({
   poId,
   orderDetailsData,
@@ -243,7 +276,7 @@ export default function ShipmentTrackingCard({
 
   const formatAddress = (
     address?: ShipmentTrackingCardProps['pickupAddress'] | any
-  ) => {
+  ): string => {
     if (!address) return 'N/A';
     if (Array.isArray(address)) {
       return formatAddress(address[0]);
@@ -287,11 +320,11 @@ export default function ShipmentTrackingCard({
   const hasTransxOrderDetails = !!(orderDetailsData?.transxOrderDetails);
 
   // Check if there are transxOrderDetails (single or multiple)
-  const hasTransxOrderDetailsArray = Array.isArray(orderDetailsData?.transxOrderDetails) && 
+  const hasTransxOrderDetailsArray = Array.isArray(orderDetailsData?.transxOrderDetails) &&
     orderDetailsData.transxOrderDetails.length > 0;
-  
+
   // Check if there are multiple transxOrderDetails (array with length > 1)
-  const hasMultipleTransxOrders = Array.isArray(orderDetailsData?.transxOrderDetails) && 
+  const hasMultipleTransxOrders = Array.isArray(orderDetailsData?.transxOrderDetails) &&
     orderDetailsData.transxOrderDetails.length > 1;
   const flowSignal = [
     orderDetailsData?.rfqType,
@@ -315,18 +348,18 @@ export default function ShipmentTrackingCard({
   const isPrimaryTransxReviewCard = !hasMultipleTransxOrders
     ? true
     : transxOrderDetails?.id && primaryTransxDetail?.id
-    ? transxOrderDetails.id === primaryTransxDetail.id
-    : transxOrderDetails === primaryTransxDetail;
+      ? transxOrderDetails.id === primaryTransxDetail.id
+      : transxOrderDetails === primaryTransxDetail;
 
   // Check if items are added (packageDetails has items)
   const hasItemsAdded = packageDetails && packageDetails.length > 0;
 
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_SELLER';
-  
+
   // Check if current transxOrderDetail status is PROCESSING
   const isTransxOrderProcessing = transxOrderDetails?.orderStatus === 'PROCESSING' || transxOrderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER';
-  
+
   // Check if current transxOrderDetail status is OPEN
   const isTransxOrderOpen = transxOrderDetails?.orderStatus === 'OPEN';
   const matchesOrderRecord = (item: any) => {
@@ -355,32 +388,45 @@ export default function ShipmentTrackingCard({
   const matchedTransxOrderDetail =
     (Array.isArray(orderDetailsData?.transxOrderDetails)
       ? orderDetailsData.transxOrderDetails.find((item: any) =>
-          matchesOrderRecord(item)
-        )
+        matchesOrderRecord(item)
+      )
       : null) || null;
   const connectedTransxOrder =
     connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
     connectedOrdersData?.transxOrders?.[0] ||
     null;
+  const hasConnectedTransxReviewQueue =
+    Array.isArray(connectedOrdersData?.transxOrders) &&
+    connectedOrdersData.transxOrders.length > 0;
+  const pendingDeliveryReviewCount = hasConnectedTransxReviewQueue
+    ? buildPendingTransxReviewQueue(
+      connectedOrdersData?.transxOrders,
+      (item: any) => item?.isReviewAdded === false
+    ).length
+    : 0;
   const parsedDeliveryRating = Number(
     connectedTransxOrder?.averageRating ?? transxOrderDetails?.averageRating ?? NaN
   );
   const filledStars = Number.isFinite(parsedDeliveryRating)
     ? Math.max(0, Math.min(5, Math.floor(parsedDeliveryRating)))
     : 0;
-  const buyerReviewAlreadySubmitted = Boolean(
+  const legacyBuyerReviewAlreadySubmitted = Boolean(
     orderDetailsData?.isReviewAdded || connectedOrder?.isReviewAdded
   );
-  const deliveryReviewAlreadySubmitted = Boolean(
+  const legacyDeliveryReviewAlreadySubmitted = Boolean(
     transxOrderDetails?.isTransxReviewAdded ||
-      matchedTransxOrderDetail?.isTransxReviewAdded ||
-      connectedTransxOrder?.isTransxReviewAdded ||
-      connectedTransxOrder?.isReviewAdded
+    matchedTransxOrderDetail?.isTransxReviewAdded ||
+    connectedTransxOrder?.isTransxReviewAdded ||
+    connectedTransxOrder?.isReviewAdded
   );
+  const buyerReviewAlreadySubmitted = legacyBuyerReviewAlreadySubmitted;
+  const deliveryReviewAlreadySubmitted = hasConnectedTransxReviewQueue
+    ? pendingDeliveryReviewCount === 0
+    : legacyDeliveryReviewAlreadySubmitted;
   const ppdReviewAlreadySubmitted = Boolean(
     orderDetailsData?.isPPDReviewAdded ||
-      connectedOrder?.isPPDReviewAdded ||
-      connectedOrder?.isReviewAdded
+    connectedOrder?.isPPDReviewAdded ||
+    connectedOrder?.isReviewAdded
   );
   const allReviewStepsSubmitted =
     buyerReviewAlreadySubmitted &&
@@ -396,20 +442,20 @@ export default function ShipmentTrackingCard({
   const deliveryCompanyAddress =
     formatAddress(
       connectedTransxOrder?.pickupAddress ||
-        connectedTransxOrder?.deliveryAddress ||
-        pickupAddress
+      connectedTransxOrder?.deliveryAddress ||
+      pickupAddress
     );
-  
+
   // Use transxOrderDetails status when transxOrderDetails exists (single or multiple), otherwise use main orderStatus
   const effectiveOrderStatus = hasTransxOrderDetailsArray && transxOrderDetails?.orderStatus
-    ? transxOrderDetails.orderStatus 
+    ? transxOrderDetails.orderStatus
     : orderStatus;
-  
+
   // Check if ready for pickup (for both single and multiple orders)
   const isReadyForPickup = hasTransxOrderDetailsArray
     ? (effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' || effectiveOrderStatus === 'PROCESSING')
     : isReadyForPickupSeller;
-  
+
   // Determine PO ID to display - use transxOrderDetails id when available, otherwise use prop poId
   const displayPoId = hasTransxOrderDetailsArray && transxOrderDetails?.id
     ? transxOrderDetails.id
@@ -424,8 +470,8 @@ export default function ShipmentTrackingCard({
   const cardClassName = isContentOnly
     ? styles.shipmentCardContentOnly
     : isHeaderOnly
-    ? styles.shipmentCardHeaderOnly
-    : styles.shipmentCard;
+      ? styles.shipmentCardHeaderOnly
+      : styles.shipmentCard;
   return (
     <div className={cardClassName}>
       {showHeader && (
@@ -492,7 +538,7 @@ export default function ShipmentTrackingCard({
                       const orderIdForApi = hasTransxOrderDetailsArray && transxOrderDetails?.id
                         ? transxOrderDetails.id
                         : poId;
-                      
+
                       if (!orderIdForApi) {
                         toast.error('Order ID is required');
                         return;
@@ -512,12 +558,12 @@ export default function ShipmentTrackingCard({
                         if (!data?.updatePickupDate?.success) {
                           toast.error(
                             data?.updatePickupDate?.message ||
-                              'Failed to confirm pickup date'
+                            'Failed to confirm pickup date'
                           );
                         } else {
                           toast.success(
                             data?.updatePickupDate?.message ||
-                              'Pickup date confirmed successfully'
+                            'Pickup date confirmed successfully'
                           );
                           setIsDateConfirmed(true);
                           setShowDatePicker(false);
@@ -545,8 +591,8 @@ export default function ShipmentTrackingCard({
                   <p className={styles.paymentVerifiedMessage}>
                     {selectedDate
                       ? `You have set the ready for pickup date as : ${moment(
-                          selectedDate
-                        ).format('DD MMM YYYY')}`
+                        selectedDate
+                      ).format('DD MMM YYYY')}`
                       : 'Pickup date confirmed'}
                   </p>
                   <button
@@ -566,7 +612,7 @@ export default function ShipmentTrackingCard({
                       const orderIdForApi = hasTransxOrderDetailsArray && transxOrderDetails?.id
                         ? transxOrderDetails.id
                         : poId;
-                      
+
                       if (!orderIdForApi) {
                         toast.error('Order ID is required');
                         return;
@@ -583,12 +629,12 @@ export default function ShipmentTrackingCard({
                         if (!data?.updateOrderStatus?.success) {
                           toast.error(
                             data?.updateOrderStatus?.message ||
-                              'Failed to update order status'
+                            'Failed to update order status'
                           );
                         } else {
                           toast.success(
                             data?.updateOrderStatus?.message ||
-                              'Order status updated to Ready for Pickup'
+                            'Order status updated to Ready for Pickup'
                           );
                           // Refetch order status to update the tracker
                           await refetchOrderStatus();
@@ -688,92 +734,92 @@ export default function ShipmentTrackingCard({
                       2. No transxOrderDetails: show if READY_FOR_PICKUP_SELLER and items not added (backward compatibility)
                   */}
                   {/* Show Add Items button */}
-                  {onAddItems && 
-                   !isAllItemsAdded && 
-                   ((hasTransxOrderDetailsArray && isTransxOrderProcessing) ||
-                    (!hasTransxOrderDetailsArray && isReadyForPickupSeller)) && (
-                    <button
-                      className={styles.actionButton}
-                      onClick={() => onAddItems(transxPo?.rfqId)}
-                    >
-                      Add Items
-                    </button>
-                  )}
-                  
-                  {/* Show Pending Action label for OPEN status when transxOrderDetails exist (single or multiple) */}
-                  {hasTransxOrderDetailsArray && 
-                   isTransxOrderOpen && 
-                   !isAllItemsAdded && (
-                    <div 
-                      style={{ 
-                        position: 'relative', 
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '6px 12px',
-                        backgroundColor: '#f3f4f6',
-                        // border: '1px solid #e5e7eb',
-                        borderRadius: '6px',
-                        fontSize: '14px',
-                        color: '#6b7280',
-                        fontWeight: 500,
-                      }}
-                    >
-                      <span>Pending Action</span>
-                      <div
-                        ref={infoIconRef}
-                        style={{ position: 'relative', display: 'inline-flex' }}
-                        onMouseEnter={(e) => {
-                          if (infoIconRef.current) {
-                            const rect = infoIconRef.current.getBoundingClientRect();
-                            setTooltipPosition({
-                              top: rect.top - 10,
-                              left: rect.left + rect.width / 2,
-                            });
-                            setShowPendingActionTooltip(true);
-                          }
-                        }}
-                        onMouseLeave={() => setShowPendingActionTooltip(false)}
+                  {onAddItems &&
+                    !isAllItemsAdded &&
+                    ((hasTransxOrderDetailsArray && isTransxOrderProcessing) ||
+                      (!hasTransxOrderDetailsArray && isReadyForPickupSeller)) && (
+                      <button
+                        className={styles.actionButton}
+                        onClick={() => onAddItems(transxPo?.rfqId)}
                       >
-                        <Info size={16} style={{ cursor: 'help', flexShrink: 0, color: '#9ca3af' }} />
-                      </div>
-                      {showPendingActionTooltip && (
+                        Add Items
+                      </button>
+                    )}
+
+                  {/* Show Pending Action label for OPEN status when transxOrderDetails exist (single or multiple) */}
+                  {hasTransxOrderDetailsArray &&
+                    isTransxOrderOpen &&
+                    !isAllItemsAdded && (
+                      <div
+                        style={{
+                          position: 'relative',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '6px 12px',
+                          backgroundColor: '#f3f4f6',
+                          // border: '1px solid #e5e7eb',
+                          borderRadius: '6px',
+                          fontSize: '14px',
+                          color: '#6b7280',
+                          fontWeight: 500,
+                        }}
+                      >
+                        <span>Pending Action</span>
                         <div
-                          ref={tooltipRef}
-                          style={{
-                            position: 'fixed',
-                            top: `${tooltipPosition.top}px`,
-                            left: `${tooltipPosition.left}px`,
-                            transform: 'translate(-50%, -100%)',
-                            marginBottom: '8px',
-                            padding: '10px 14px',
-                            backgroundColor: '#1f2937',
-                            color: 'white',
-                            borderRadius: '6px',
-                            fontSize: '12px',
-                            zIndex: 999999,
-                            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                            // whiteSpace: 'nowrap',
-                            width: '200px',
-                            lineHeight: '1.4',
-                            pointerEvents: 'none',
+                          ref={infoIconRef}
+                          style={{ position: 'relative', display: 'inline-flex' }}
+                          onMouseEnter={(e) => {
+                            if (infoIconRef.current) {
+                              const rect = infoIconRef.current.getBoundingClientRect();
+                              setTooltipPosition({
+                                top: rect.top - 10,
+                                left: rect.left + rect.width / 2,
+                              });
+                              setShowPendingActionTooltip(true);
+                            }
                           }}
+                          onMouseLeave={() => setShowPendingActionTooltip(false)}
                         >
-                          Waiting for buyer approval in GoX to start processing.
-                          <div
-                            style={{
-                              position: 'absolute',
-                              top: '100%',
-                              left: '50%',
-                              transform: 'translateX(-50%)',
-                              border: '6px solid transparent',
-                              borderTopColor: '#1f2937',
-                            }}
-                          />
+                          <Info size={16} style={{ cursor: 'help', flexShrink: 0, color: '#9ca3af' }} />
                         </div>
-                      )}
-                    </div>
-                  )}
+                        {showPendingActionTooltip && (
+                          <div
+                            ref={tooltipRef}
+                            style={{
+                              position: 'fixed',
+                              top: `${tooltipPosition.top}px`,
+                              left: `${tooltipPosition.left}px`,
+                              transform: 'translate(-50%, -100%)',
+                              marginBottom: '8px',
+                              padding: '10px 14px',
+                              backgroundColor: '#1f2937',
+                              color: 'white',
+                              borderRadius: '6px',
+                              fontSize: '12px',
+                              zIndex: 999999,
+                              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                              // whiteSpace: 'nowrap',
+                              width: '200px',
+                              lineHeight: '1.4',
+                              pointerEvents: 'none',
+                            }}
+                          >
+                            Waiting for buyer approval in GoX to start processing.
+                            <div
+                              style={{
+                                position: 'absolute',
+                                top: '100%',
+                                left: '50%',
+                                transform: 'translateX(-50%)',
+                                border: '6px solid transparent',
+                                borderTopColor: '#1f2937',
+                              }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
                   {/* Show Shipping Label button - for both single and multiple orders */}
                   {isReadyForPickup &&
                     isAllItemsAdded &&
@@ -859,206 +905,206 @@ export default function ShipmentTrackingCard({
           )}
           {statusToUse === 'DELIVERED' &&
             isPrimaryTransxReviewCard && (
-            <>
-              <SellerRatingSection
-                buyerCompanyName={
-                  orderDetailsData?.buyerData?.businessName ||
-                  orderDetailsData?.buyer?.businessName ||
-                  orderDetailsData?.deliveryAddress?.companyName ||
-                  'Buyer Company Pvt. LTD'
-                }
-                buyerCompanyAddress={formatAddress(
-                  Array.isArray(orderDetailsData?.deliveryAddress)
-                    ? orderDetailsData?.deliveryAddress?.[0]
-                    : orderDetailsData?.deliveryAddress || orderDetailsData?.pickupAddress
-                )}
-                buyerCompanyImage={
-                  orderDetailsData?.buyerData?.image ||
-                  orderDetailsData?.buyer?.image ||
-                  productImage
-                }
-                deliveryCompanyName={deliveryCompanyName}
-                deliveryCompanyAddress={deliveryCompanyAddress}
-                deliveryCompanyImage={transxOrderDetails?.transxImage || productImage}
-                orderDetailsData={orderDetailsData}
-                transxOrderDetails={transxOrderDetails}
-                orderId={transxOrderDetails?.id || orderId}
-                connectedOrdersData={connectedOrdersData}
-                refetchConnectedOrders={refetchConnectedOrders}
-                onSuccess={() => {
-                  setIsReviewSubmittedLocal(true);
-                  refetchOrder?.();
-                  refetchConnectedOrders?.();
-                  refetchOrderStatus();
-                }}
-              />
-            </>
-          )}
+              <>
+                <SellerRatingSection
+                  buyerCompanyName={
+                    orderDetailsData?.buyerData?.businessName ||
+                    orderDetailsData?.buyer?.businessName ||
+                    orderDetailsData?.deliveryAddress?.companyName ||
+                    'Buyer Company Pvt. LTD'
+                  }
+                  buyerCompanyAddress={formatAddress(
+                    Array.isArray(orderDetailsData?.deliveryAddress)
+                      ? orderDetailsData?.deliveryAddress?.[0]
+                      : orderDetailsData?.deliveryAddress || orderDetailsData?.pickupAddress
+                  )}
+                  buyerCompanyImage={
+                    orderDetailsData?.buyerData?.image ||
+                    orderDetailsData?.buyer?.image ||
+                    productImage
+                  }
+                  deliveryCompanyName={deliveryCompanyName}
+                  deliveryCompanyAddress={deliveryCompanyAddress}
+                  deliveryCompanyImage={transxOrderDetails?.transxImage || productImage}
+                  orderDetailsData={orderDetailsData}
+                  transxOrderDetails={transxOrderDetails}
+                  orderId={transxOrderDetails?.id || orderId}
+                  connectedOrdersData={connectedOrdersData}
+                  refetchConnectedOrders={refetchConnectedOrders}
+                  onSuccess={() => {
+                    setIsReviewSubmittedLocal(true);
+                    refetchOrder?.();
+                    refetchConnectedOrders?.();
+                    refetchOrderStatus();
+                  }}
+                />
+              </>
+            )}
           {/* View Items Link */}
           {packageDetails?.length > 0 &&
             isAllItemsAdded &&
             (!hasMultipleTransxOrders ||
               statusToUse !== 'DELIVERED' ||
               isPrimaryTransxReviewCard) && (
-            <div className={styles.viewItemsSection}>
-              {/* Items Table */}
-              {showItems && (
-                <div className={styles.itemsTableContainer}>
-                  <table className={styles.itemsTable}>
-                    <thead>
-                      <tr>
-                        <th>Box</th>
-                        <th>Tracker Info</th>
-                        <th>Temperate Date</th>
-                        <th>Last Update</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {packageDetails && packageDetails.length > 0 ? (
-                        packageDetails.map((pkg, index) => {
-                          // Find all matching trackers for this package
-                          // Ensure trackerList is an array before filtering
-                          const validTrackerList = Array.isArray(trackerList) ? trackerList : [];
-                          const matchingTrackers = validTrackerList.filter(
-                            (tracker) => tracker?.packageName === pkg?.packageName
-                          );
-
-                          const formatLastUpdate = (dateString?: string) => {
-                            if (!dateString) return '--';
-                            try {
-                              return moment(dateString).format(
-                                'h:mm:ss A D MMM YYYY'
-                              );
-                            } catch {
-                              return '--';
-                            }
-                          };
-
-                          // If no trackers found, show one row with package info
-                          if (matchingTrackers.length === 0) {
-                            return [
-                              <tr key={`${pkg.packageName}-${index}-no-tracker`}>
-                                <td className={styles.boxCell}>
-                                  {pkg.packageName || '--'}
-                                </td>
-                                <td className={styles.trackerCell}>
-                                  {pkg.transxId || '--'}
-                                </td>
-                                <td className={styles.tempDateCell}>--</td>
-                                <td className={styles.lastUpdateCell}>--</td>
-                                <td className={styles.statusActionsCell}>--</td>
-                              </tr>
-                            ];
-                          }
-
-                          // Render one row per tracker for this package
-                          return matchingTrackers.map((trackerInfo, trackerIndex) => {
-                            const hasTemperature =
-                              trackerInfo?.temperature !== undefined &&
-                              trackerInfo?.temperature !== null;
-                            const hasHumidity =
-                              trackerInfo?.humidity !== undefined &&
-                              trackerInfo?.humidity !== null;
-                            const hasLastUpdate = trackerInfo?.lastUpdatedAt;
-
-                            return (
-                              <tr key={`${pkg?.packageName || 'pkg'}-${trackerInfo?.trackerId || trackerInfo?.name || trackerIndex}-${index}-${trackerIndex}`}>
-                                <td className={styles.boxCell}>
-                                  {pkg.packageName || '--'}
-                                </td>
-                                <td className={styles.trackerCell}>
-                                  {trackerInfo?.trackerId || pkg.transxId || '--'}
-                                </td>
-                                <td className={styles.tempDateCell}>
-                                  {hasTemperature || hasHumidity ? (
-                                    <div className={styles.tempHumidityCell}>
-                                      {hasTemperature && (
-                                        <span className={styles.tempHumidityItem}>
-                                          <Thermometer
-                                            size={16}
-                                            className={styles.inlineIcon}
-                                          />
-                                          {typeof trackerInfo.temperature === 'string'
-                                            ? trackerInfo.temperature
-                                            : `${trackerInfo.temperature} °C`}
-                                        </span>
-                                      )}
-                                      {hasHumidity && trackerInfo && (
-                                        <span className={styles.tempHumidityItem}>
-                                          <Droplets
-                                            size={16}
-                                            className={styles.inlineIcon}
-                                          />
-                                          {(() => {
-                                            const h = trackerInfo.humidity;
-                                            const num =
-                                              typeof h === 'number'
-                                                ? h
-                                                : parseFloat(String(h ?? ''));
-                                            return !isNaN(num)
-                                              ? `${num.toFixed(2)}%`
-                                              : '--';
-                                          })()}
-                                        </span>
-                                      )}
-                                    </div>
-                                  ) : (
-                                    '--'
-                                  )}
-                                </td>
-                                <td className={styles.lastUpdateCell}>
-                                  {hasLastUpdate
-                                    ? formatLastUpdate(trackerInfo.lastUpdatedAt)
-                                    : '--'}
-                                </td>
-                                <td className={styles.statusActionsCell}>
-                                  {trackerInfo?.trackerId ? (
-                                    <div className={styles.statusActionsWrapper}>
-                                      <button className={styles.activeBadge}>
-                                        Active
-                                      </button>
-                                      <button className={styles.moreButtonSmall}>
-                                        <MoreVertical size={16} />
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    '--'
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          });
-                        }).flat()
-                      ) : (
+              <div className={styles.viewItemsSection}>
+                {/* Items Table */}
+                {showItems && (
+                  <div className={styles.itemsTableContainer}>
+                    <table className={styles.itemsTable}>
+                      <thead>
                         <tr>
-                          <td
-                            colSpan={5}
-                            style={{
-                              textAlign: 'center',
-                              padding: '20px',
-                              color: '#667085',
-                            }}
-                          >
-                            No package details available
-                          </td>
+                          <th>Box</th>
+                          <th>Tracker Info</th>
+                          <th>Temperate Date</th>
+                          <th>Last Update</th>
+                          <th></th>
                         </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                      </thead>
+                      <tbody>
+                        {packageDetails && packageDetails.length > 0 ? (
+                          packageDetails.map((pkg, index) => {
+                            // Find all matching trackers for this package
+                            // Ensure trackerList is an array before filtering
+                            const validTrackerList = Array.isArray(trackerList) ? trackerList : [];
+                            const matchingTrackers = validTrackerList.filter(
+                              (tracker) => tracker?.packageName === pkg?.packageName
+                            );
 
-              {
-                <button
-                  className={styles.viewItemsLink}
-                  onClick={() => setShowItems(!showItems)}
-                >
-                  {showItems ? 'Close Items' : 'View Items'}
-                </button>
-              }
-            </div>
-          )}
+                            const formatLastUpdate = (dateString?: string) => {
+                              if (!dateString) return '--';
+                              try {
+                                return moment(dateString).format(
+                                  'h:mm:ss A D MMM YYYY'
+                                );
+                              } catch {
+                                return '--';
+                              }
+                            };
+
+                            // If no trackers found, show one row with package info
+                            if (matchingTrackers.length === 0) {
+                              return [
+                                <tr key={`${pkg.packageName}-${index}-no-tracker`}>
+                                  <td className={styles.boxCell}>
+                                    {pkg.packageName || '--'}
+                                  </td>
+                                  <td className={styles.trackerCell}>
+                                    {pkg.transxId || '--'}
+                                  </td>
+                                  <td className={styles.tempDateCell}>--</td>
+                                  <td className={styles.lastUpdateCell}>--</td>
+                                  <td className={styles.statusActionsCell}>--</td>
+                                </tr>
+                              ];
+                            }
+
+                            // Render one row per tracker for this package
+                            return matchingTrackers.map((trackerInfo, trackerIndex) => {
+                              const hasTemperature =
+                                trackerInfo?.temperature !== undefined &&
+                                trackerInfo?.temperature !== null;
+                              const hasHumidity =
+                                trackerInfo?.humidity !== undefined &&
+                                trackerInfo?.humidity !== null;
+                              const hasLastUpdate = trackerInfo?.lastUpdatedAt;
+
+                              return (
+                                <tr key={`${pkg?.packageName || 'pkg'}-${trackerInfo?.trackerId || trackerInfo?.name || trackerIndex}-${index}-${trackerIndex}`}>
+                                  <td className={styles.boxCell}>
+                                    {pkg.packageName || '--'}
+                                  </td>
+                                  <td className={styles.trackerCell}>
+                                    {trackerInfo?.trackerId || pkg.transxId || '--'}
+                                  </td>
+                                  <td className={styles.tempDateCell}>
+                                    {hasTemperature || hasHumidity ? (
+                                      <div className={styles.tempHumidityCell}>
+                                        {hasTemperature && (
+                                          <span className={styles.tempHumidityItem}>
+                                            <Thermometer
+                                              size={16}
+                                              className={styles.inlineIcon}
+                                            />
+                                            {typeof trackerInfo.temperature === 'string'
+                                              ? trackerInfo.temperature
+                                              : `${trackerInfo.temperature} °C`}
+                                          </span>
+                                        )}
+                                        {hasHumidity && trackerInfo && (
+                                          <span className={styles.tempHumidityItem}>
+                                            <Droplets
+                                              size={16}
+                                              className={styles.inlineIcon}
+                                            />
+                                            {(() => {
+                                              const h = trackerInfo.humidity;
+                                              const num =
+                                                typeof h === 'number'
+                                                  ? h
+                                                  : parseFloat(String(h ?? ''));
+                                              return !isNaN(num)
+                                                ? `${num.toFixed(2)}%`
+                                                : '--';
+                                            })()}
+                                          </span>
+                                        )}
+                                      </div>
+                                    ) : (
+                                      '--'
+                                    )}
+                                  </td>
+                                  <td className={styles.lastUpdateCell}>
+                                    {hasLastUpdate
+                                      ? formatLastUpdate(trackerInfo.lastUpdatedAt)
+                                      : '--'}
+                                  </td>
+                                  <td className={styles.statusActionsCell}>
+                                    {trackerInfo?.trackerId ? (
+                                      <div className={styles.statusActionsWrapper}>
+                                        <button className={styles.activeBadge}>
+                                          Active
+                                        </button>
+                                        <button className={styles.moreButtonSmall}>
+                                          <MoreVertical size={16} />
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      '--'
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            });
+                          }).flat()
+                        ) : (
+                          <tr>
+                            <td
+                              colSpan={5}
+                              style={{
+                                textAlign: 'center',
+                                padding: '20px',
+                                color: '#667085',
+                              }}
+                            >
+                              No package details available
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {
+                  <button
+                    className={styles.viewItemsLink}
+                    onClick={() => setShowItems(!showItems)}
+                  >
+                    {showItems ? 'Close Items' : 'View Items'}
+                  </button>
+                }
+              </div>
+            )}
         </>
       )}
     </div>

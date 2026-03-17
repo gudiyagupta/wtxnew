@@ -3,10 +3,10 @@
 import { useState, forwardRef } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
-import { CONFIRM_PICKUP_DATE,GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
+import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
 import { DynamicThirdPartyLogisticsAccordion, PpdStepper } from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
-import { UPDATE_ORDER_STATUS ,UPDATE_PPD_PROCESSING} from 'apps/ppd/graphql/queries/new-rfq';
+import { UPDATE_ORDER_STATUS, UPDATE_PPD_PROCESSING } from 'apps/ppd/graphql/queries/new-rfq';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
@@ -123,6 +123,7 @@ interface ShipmentTrackingCardProps {
     poId?: string;
     quoteId?: string;
   };
+  showReviewSection?: boolean;
 }
 const ppdSteps = [
   'Accepted',
@@ -165,6 +166,7 @@ export default function ShipmentTrackingCard({
   onComm,
   transxPo,
   refetchConnectedOrders,
+  showReviewSection = true,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -196,7 +198,7 @@ export default function ShipmentTrackingCard({
 
   const formatAddress = (
     address?: ShipmentTrackingCardProps['pickupAddress'] | any
-  ) => {
+  ): string => {
     if (!address) return 'N/A';
     if (Array.isArray(address)) {
       return formatAddress(address[0]);
@@ -240,13 +242,13 @@ export default function ShipmentTrackingCard({
   const isInTransit = orderStatus === 'IN_TRANSIT';
   const resolvedGoxRevieweeId = Array.isArray(transxOrderDetails)
     ? transxOrderDetails.find((item: any) => item?.transxId)?.transxId ||
-      transxOrderDetails[0]?.transx?.id ||
-      orderDetailsData?.transx?.id ||
-      ''
+    transxOrderDetails[0]?.transx?.id ||
+    orderDetailsData?.transx?.id ||
+    ''
     : transxOrderDetails?.transxId ||
-      transxOrderDetails?.transx?.id ||
-      orderDetailsData?.transx?.id ||
-      '';
+    transxOrderDetails?.transx?.id ||
+    orderDetailsData?.transx?.id ||
+    '';
   const matchesOrderRecord = (item: any) => {
     const candidateIds = [
       item?.id,
@@ -295,13 +297,29 @@ export default function ShipmentTrackingCard({
   );
   const deliveryReviewAlreadySubmitted = Boolean(
     matchedTransxOrderDetail?.isTransxReviewAdded ||
-      connectedTransxOrder?.isTransxReviewAdded ||
-      connectedTransxOrder?.isReviewAdded
+    connectedTransxOrder?.isTransxReviewAdded ||
+    connectedTransxOrder?.isReviewAdded
   );
-  const isReviewAlreadySubmitted =
+  const pendingTransxReviewCount = Array.isArray(connectedOrdersData?.transxOrders)
+    ? connectedOrdersData.transxOrders.filter(
+      (item: any) => item?.isReviewAdded === false
+    ).length
+    : 0;
+  const pendingSellerReviewCount = Array.isArray(connectedOrdersData?.sellerOrders)
+    ? connectedOrdersData.sellerOrders.filter(
+      (item: any) => item?.isReviewAdded === false
+    ).length
+    : 0;
+  const hasConnectedReviewQueue =
+    Array.isArray(connectedOrdersData?.transxOrders) ||
+    Array.isArray(connectedOrdersData?.sellerOrders);
+  const legacyReviewAlreadySubmitted =
     buyerReviewAlreadySubmitted &&
     sellerReviewAlreadySubmitted &&
     deliveryReviewAlreadySubmitted;
+  const isReviewAlreadySubmitted = hasConnectedReviewQueue
+    ? pendingTransxReviewCount + pendingSellerReviewCount === 0
+    : legacyReviewAlreadySubmitted;
   const deliveryCompanyName =
     connectedTransxOrder?.transx?.businessName ||
     title ||
@@ -309,9 +327,15 @@ export default function ShipmentTrackingCard({
     'Transport Company';
   const deliveryCompanyAddress = formatAddress(
     connectedTransxOrder?.pickupAddress ||
-      connectedTransxOrder?.deliveryAddress ||
-      pickupAddress
+    connectedTransxOrder?.deliveryAddress ||
+    pickupAddress
   );
+  const shouldShowCarrierSection =
+    !!transxOrderDetails &&
+    (statusToUse !== 'DELIVERED' ||
+      isReviewAlreadySubmitted ||
+      !showReviewSection ||
+      !connectedOrdersData);
 
   return (
     <div className={styles.shipmentCard}>
@@ -368,21 +392,21 @@ export default function ShipmentTrackingCard({
                 try {
                   const { data } = await updateOrderStatusProcessing({
                     variables: {
-                    
-                        poId: orderId,
-                    
+
+                      poId: orderId,
+
                     },
                   });
 
                   if (!data?.updateOrderStatusProcessing?.success) {
                     toast.error(
                       data?.updateOrderStatusProcessing?.message ||
-                        'Failed to update order status'
+                      'Failed to update order status'
                     );
                   } else {
                     toast.success(
                       data?.updateOrderStatusProcessing?.message ||
-                        'Order status updated to Processing'
+                      'Order status updated to Processing'
                     );
                     // Refetch order status to update the tracker
                     await refetchOrderStatus();
@@ -444,12 +468,12 @@ export default function ShipmentTrackingCard({
                     if (!data?.updatePickupDate?.success) {
                       toast.error(
                         data?.updatePickupDate?.message ||
-                          'Failed to confirm pickup date'
+                        'Failed to confirm pickup date'
                       );
                     } else {
                       toast.success(
                         data?.updatePickupDate?.message ||
-                          'Pickup date confirmed successfully'
+                        'Pickup date confirmed successfully'
                       );
                       setIsDateConfirmed(true);
                       setShowDatePicker(false);
@@ -476,8 +500,8 @@ export default function ShipmentTrackingCard({
               <p className={styles.paymentVerifiedMessage}>
                 {selectedDate
                   ? `Pickup date confirmed: ${moment(selectedDate).format(
-                      'DD MMM YYYY'
-                    )}`
+                    'DD MMM YYYY'
+                  )}`
                   : 'Pickup date confirmed'}
               </p>
               <button
@@ -509,12 +533,12 @@ export default function ShipmentTrackingCard({
                     if (!data?.updateOrderStatus?.success) {
                       toast.error(
                         data?.updateOrderStatus?.message ||
-                          'Failed to update order status'
+                        'Failed to update order status'
                       );
                     } else {
                       toast.success(
                         data?.updateOrderStatus?.message ||
-                          'Order status updated to Ready for Pickup'
+                        'Order status updated to Ready for Pickup'
                       );
                       // Refetch order status to update the tracker
                       await refetchOrderStatus();
@@ -541,7 +565,7 @@ export default function ShipmentTrackingCard({
       )}
 
       {/* Carrier Information Section - Only show when transxOrderDetails has data */}
-      {transxOrderDetails && (statusToUse !== 'DELIVERED' || isReviewAlreadySubmitted) && (
+      {shouldShowCarrierSection && (
         <>
           <div className={styles.carrierSection}>
             <div className={styles.carrierInfo}>
@@ -688,7 +712,7 @@ export default function ShipmentTrackingCard({
           </div>
         </>
       )}
-      {statusToUse === 'DELIVERED' && (
+      {statusToUse === 'DELIVERED' && showReviewSection && (
         <>
           <SellerRatingSection
             orderId={orderDetailsData?.id || orderId}
@@ -843,13 +867,13 @@ export default function ShipmentTrackingCard({
           {(statusToUse == 'READY_FOR_PICKUP_PPD' ||
             statusToUse == 'IN_TRANSIT' ||
             statusToUse == 'DELIVERED_TO_PPD') && (
-            <button
-              className={styles.viewItemsLink}
-              onClick={() => setShowItems(!showItems)}
-            >
-              {showItems ? 'Close Items' : 'View Items'}
-            </button>
-          )}
+              <button
+                className={styles.viewItemsLink}
+                onClick={() => setShowItems(!showItems)}
+              >
+                {showItems ? 'Close Items' : 'View Items'}
+              </button>
+            )}
         </div>
       )}
     </div>

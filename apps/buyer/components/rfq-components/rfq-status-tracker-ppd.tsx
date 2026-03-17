@@ -454,6 +454,7 @@ export default function RFQStatusTrackerPpd({
                       }
                     }}
                     isBspgFlow={isBspgFlow}
+                    showReviewSection={index === 0}
                   />
                 );
               }

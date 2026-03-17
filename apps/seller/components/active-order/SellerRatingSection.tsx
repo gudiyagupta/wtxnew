@@ -20,6 +20,7 @@ interface RatingData {
 }
 
 type ReviewStep = 'buyer' | 'delivery' | 'ppdToPpd' | 'ppdToBuyer';
+type QueuedReviewStep = 'delivery';
 
 interface Question {
   id: string;
@@ -119,6 +120,39 @@ const formatAddressValue = (address?: any): string => {
   return parts.join(' ') || 'N/A';
 };
 
+const getReviewRecordId = (item: any, fallbackId = '') =>
+  [
+    item?.id,
+    item?.poId,
+    item?.orderId,
+    item?.transxId,
+    item?.mainOrderId,
+    item?.buyerId,
+  ]
+    .map((value) => String(value || '').trim())
+    .find(Boolean) || fallbackId;
+
+const buildPendingTransxReviewQueue = (
+  items: any[] = [],
+  isPending: (item: any) => boolean
+) => {
+  const seenIds = new Set<string>();
+
+  return items.filter((item: any, index: number) => {
+    if (!isPending(item)) {
+      return false;
+    }
+
+    const recordId = getReviewRecordId(item, `transx-review-${index}`);
+    if (seenIds.has(recordId)) {
+      return false;
+    }
+
+    seenIds.add(recordId);
+    return true;
+  });
+};
+
 export default function SellerRatingSection({
   buyerCompanyName,
   buyerCompanyAddress,
@@ -153,10 +187,13 @@ export default function SellerRatingSection({
   const orderFlow = isBspgFlow ? 'BSPG' : 'BSG';
 
   const steps = useMemo<ReviewStep[]>(
-    () => (isBspgFlow ? ['buyer', 'delivery', 'ppdToPpd', 'ppdToBuyer'] : ['buyer', 'delivery']),
+    () =>
+      isBspgFlow
+        ? ['delivery', 'buyer', 'ppdToPpd', 'ppdToBuyer']
+        : ['delivery', 'buyer'],
     [isBspgFlow]
   );
-  const [reviewStep, setReviewStep] = useState<ReviewStep>('buyer');
+  const [reviewStep, setReviewStep] = useState<ReviewStep>('delivery');
   const [ratingsByStep, setRatingsByStep] = useState<Record<ReviewStep, RatingData>>({
     buyer: { ...EMPTY_RATING },
     delivery: { ...EMPTY_RATING },
@@ -183,6 +220,9 @@ export default function SellerRatingSection({
     ppdToPpd: false,
     ppdToBuyer: false,
   });
+  const [completedQueuedReviewIds, setCompletedQueuedReviewIds] = useState<
+    string[]
+  >([]);
   const [isNewReviewApiSupported, setIsNewReviewApiSupported] = useState(
     process.env.NEXT_PUBLIC_ENABLE_NEW_REVIEW_API === 'true'
   );
@@ -198,6 +238,10 @@ export default function SellerRatingSection({
       .includes('already submitted a review');
 
   const currentStepIndex = steps.indexOf(reviewStep);
+  useEffect(() => {
+    setCompletedQueuedReviewIds([]);
+  }, [resolvedOrderId]);
+
   const matchesOrderRecord = (item: any) => {
     const candidateIds = [
       item?.id,
@@ -223,26 +267,56 @@ export default function SellerRatingSection({
   const matchedTransxOrderDetail =
     (Array.isArray(orderDetailsData?.transxOrderDetails)
       ? orderDetailsData.transxOrderDetails.find((item: any) =>
-          matchesOrderRecord(item)
-        )
+        matchesOrderRecord(item)
+      )
       : null) || null;
   const connectedTransxOrder =
     connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
     connectedOrdersData?.transxOrders?.[0] ||
     null;
-  const buyerReviewAlreadySubmitted = Boolean(
+  const hasConnectedTransxReviewQueue =
+    Array.isArray(connectedOrdersData?.transxOrders) &&
+    connectedOrdersData.transxOrders.length > 0;
+  const pendingDeliveryReviewSourceQueue = useMemo(
+    () =>
+      hasConnectedTransxReviewQueue
+        ? buildPendingTransxReviewQueue(
+          connectedOrdersData?.transxOrders,
+          (item: any) => item?.isReviewAdded === false
+        )
+        : [],
+    [connectedOrdersData?.transxOrders, hasConnectedTransxReviewQueue]
+  );
+  const pendingDeliveryReviewQueue = useMemo(() => {
+    if (!completedQueuedReviewIds.length) {
+      return pendingDeliveryReviewSourceQueue;
+    }
+
+    const completedIds = new Set(completedQueuedReviewIds);
+    return pendingDeliveryReviewSourceQueue.filter((item: any, index: number) => {
+      const recordId = getReviewRecordId(item, `delivery-review-${index}`);
+      return !completedIds.has(recordId);
+    });
+  }, [completedQueuedReviewIds, pendingDeliveryReviewSourceQueue]);
+  const currentDeliveryReviewOrder =
+    pendingDeliveryReviewQueue[0] || connectedTransxOrder || transxOrderDetails || orderDetailsData;
+  const legacyBuyerReviewAlreadySubmitted = Boolean(
     orderDetailsData?.isReviewAdded || connectedOrder?.isReviewAdded
   );
-  const deliveryReviewAlreadySubmitted = Boolean(
+  const legacyDeliveryReviewAlreadySubmitted = Boolean(
     transxOrderDetails?.isTransxReviewAdded ||
-      matchedTransxOrderDetail?.isTransxReviewAdded ||
-      connectedTransxOrder?.isTransxReviewAdded ||
-      connectedTransxOrder?.isReviewAdded
+    matchedTransxOrderDetail?.isTransxReviewAdded ||
+    connectedTransxOrder?.isTransxReviewAdded ||
+    connectedTransxOrder?.isReviewAdded
   );
+  const buyerReviewAlreadySubmitted = legacyBuyerReviewAlreadySubmitted;
+  const deliveryReviewAlreadySubmitted = hasConnectedTransxReviewQueue
+    ? pendingDeliveryReviewQueue.length === 0
+    : legacyDeliveryReviewAlreadySubmitted;
   const ppdReviewAlreadySubmitted = Boolean(
     orderDetailsData?.isPPDReviewAdded ||
-      connectedOrder?.isPPDReviewAdded ||
-      connectedOrder?.isReviewAdded
+    connectedOrder?.isPPDReviewAdded ||
+    connectedOrder?.isReviewAdded
   );
   const effectiveSubmittedSteps: Record<ReviewStep, boolean> = {
     buyer: submittedSteps.buyer || buyerReviewAlreadySubmitted,
@@ -256,6 +330,36 @@ export default function SellerRatingSection({
     if (step === 'buyer') return 'Buyer';
     if (step === 'delivery') return 'Transx';
     return 'Ppd';
+  };
+
+  const getStepOrder = (step: ReviewStep) => {
+    if (step === 'buyer') {
+      return connectedOrder || orderDetailsData || null;
+    }
+
+    if (step === 'delivery') {
+      return currentDeliveryReviewOrder || transxOrderDetails || orderDetailsData || null;
+    }
+
+    return orderDetailsData || connectedOrder || transxOrderDetails || null;
+  };
+
+  const getStepOrderId = (step: ReviewStep) => {
+    if (step === 'delivery') {
+      const stepOrder = getStepOrder(step);
+      return (
+        stepOrder?.id ||
+        stepOrder?.orderId ||
+        stepOrder?.poId ||
+        resolvedOrderId
+      );
+    }
+
+    return (
+      connectedOrder?.id ||
+      orderDetailsData?.id ||
+      resolvedOrderId
+    );
   };
 
   const getLegacyTargetCandidates = (role: string) => {
@@ -290,8 +394,12 @@ export default function SellerRatingSection({
   };
 
   const getRevieweeId = (step: ReviewStep): string => {
+    const stepOrder = getStepOrder(step);
+
     if (step === 'buyer') {
       return (
+        stepOrder?.buyer?.id ||
+        stepOrder?.buyerId ||
         orderDetailsData?.buyer?.id ||
         orderDetailsData?.buyerId ||
         transxOrderDetails?.buyerId ||
@@ -301,6 +409,8 @@ export default function SellerRatingSection({
 
     if (step === 'delivery') {
       return (
+        stepOrder?.transx?.id ||
+        stepOrder?.transxId ||
         transxOrderDetails?.transx?.id ||
         transxOrderDetails?.transxId ||
         orderDetailsData?.transx?.id ||
@@ -310,6 +420,8 @@ export default function SellerRatingSection({
     }
 
     return (
+      stepOrder?.ppd?.id ||
+      stepOrder?.ppdId ||
       orderDetailsData?.ppd?.id ||
       orderDetailsData?.ppdId ||
       transxOrderDetails?.ppd?.id ||
@@ -323,16 +435,34 @@ export default function SellerRatingSection({
     return 'Delivery';
   };
 
+  const resetStepDraft = (step: ReviewStep) => {
+    setRatingsByStep((prev) => ({
+      ...prev,
+      [step]: { ...EMPTY_RATING },
+    }));
+    setUploadedFilesByStep((prev) => ({
+      ...prev,
+      [step]: [],
+    }));
+  };
+
   const getCompanyMeta = (step: ReviewStep) => {
-    const buyerEntity = connectedOrder?.buyer || orderDetailsData?.buyer || {};
+    const buyerOrder = connectedOrder || orderDetailsData || {};
+    const deliveryOrder =
+      currentDeliveryReviewOrder || connectedTransxOrder || transxOrderDetails || {};
+    const buyerEntity = buyerOrder?.buyer || connectedOrder?.buyer || orderDetailsData?.buyer || {};
     const ppdEntity = connectedOrder?.ppd || orderDetailsData?.ppd || {};
     const parsedBuyerRating = Number(
-      connectedOrder?.averageRating ?? buyerEntity?.averageRating ?? NaN
+      buyerOrder?.averageRating ??
+      connectedOrder?.averageRating ??
+      buyerEntity?.averageRating ??
+      NaN
     );
     const parsedDeliveryRating = Number(
+      deliveryOrder?.averageRating ??
       connectedTransxOrder?.averageRating ??
-        transxOrderDetails?.averageRating ??
-        NaN
+      transxOrderDetails?.averageRating ??
+      NaN
     );
     const parsedPpdRating = Number(
       connectedOrder?.averageRating ?? ppdEntity?.averageRating ?? NaN
@@ -344,8 +474,8 @@ export default function SellerRatingSection({
     const ppdCompanyAddress =
       formatAddressValue(
         ppdEntity?.address ||
-          connectedOrder?.pickupAddress ||
-          orderDetailsData?.pickupAddress
+        connectedOrder?.pickupAddress ||
+        orderDetailsData?.pickupAddress
       ) || 'N/A';
 
     if (step === 'buyer') {
@@ -360,8 +490,9 @@ export default function SellerRatingSection({
           buyerCompanyAddress ||
           formatAddressValue(
             buyerEntity?.address ||
-              connectedOrder?.deliveryAddress ||
-              orderDetailsData?.deliveryAddress
+            buyerOrder?.deliveryAddress ||
+            connectedOrder?.deliveryAddress ||
+            orderDetailsData?.deliveryAddress
           ) ||
           'N/A',
         image: buyerCompanyImage || buyerEntity?.image,
@@ -371,22 +502,31 @@ export default function SellerRatingSection({
       };
     }
     if (step === 'delivery') {
+      const resolvedDeliveryAddress = formatAddressValue(
+        deliveryOrder?.pickupAddress ||
+        deliveryOrder?.deliveryAddress ||
+        connectedTransxOrder?.pickupAddress ||
+        connectedTransxOrder?.deliveryAddress ||
+        transxOrderDetails?.pickupAddress ||
+        orderDetailsData?.pickupAddress
+      );
+
       return {
         name:
-          deliveryCompanyName ||
+          deliveryOrder?.transx?.businessName ||
           connectedTransxOrder?.transx?.businessName ||
           transxOrderDetails?.transx?.businessName ||
+          deliveryCompanyName ||
           'Transport Company',
         address:
-          deliveryCompanyAddress ||
-          formatAddressValue(
-            connectedTransxOrder?.pickupAddress ||
-              connectedTransxOrder?.deliveryAddress ||
-              transxOrderDetails?.pickupAddress ||
-              orderDetailsData?.pickupAddress
-          ) ||
+          (resolvedDeliveryAddress !== 'N/A'
+            ? resolvedDeliveryAddress
+            : deliveryCompanyAddress) ||
           'N/A',
-        image: deliveryCompanyImage || connectedTransxOrder?.transx?.image,
+        image:
+          deliveryOrder?.transx?.image ||
+          connectedTransxOrder?.transx?.image ||
+          deliveryCompanyImage,
         averageRating: Number.isFinite(parsedDeliveryRating)
           ? Math.max(0, Math.min(5, parsedDeliveryRating))
           : null,
@@ -403,14 +543,18 @@ export default function SellerRatingSection({
   };
 
   const getSubmittedDetails = (step: ReviewStep) => {
-    const poIdValue = transxOrderDetails?.id || orderDetailsData?.id || 'N/A';
+    const buyerOrder = connectedOrder || orderDetailsData || {};
+    const deliveryOrder =
+      currentDeliveryReviewOrder || transxOrderDetails || orderDetailsData || {};
+    const poIdValue = deliveryOrder?.id || transxOrderDetails?.id || orderDetailsData?.id || 'N/A';
     const pickupDateValue = formatDateValue(
-      transxOrderDetails?.pickupDate || orderDetailsData?.pickupDate
+      deliveryOrder?.pickupDate || transxOrderDetails?.pickupDate || orderDetailsData?.pickupDate
     );
     const deliveryDateValue = formatDateValue(
+      deliveryOrder?.expectedDeliveryDate ||
       transxOrderDetails?.expectedDeliveryDate ||
-        orderDetailsData?.deliveryDate ||
-        orderDetailsData?.expectedDeliveryDate
+      orderDetailsData?.deliveryDate ||
+      orderDetailsData?.expectedDeliveryDate
     );
 
     if (step === 'buyer') {
@@ -426,7 +570,10 @@ export default function SellerRatingSection({
             label: 'Integrity Tracker Required',
             value: orderDetailsData?.integrityTracker ? 'Yes' : 'No',
           },
-          { label: 'Expected Price ($)', value: orderDetailsData?.expectedPrice || 'N/A' },
+          {
+            label: 'Expected Price ($)',
+            value: orderDetailsData?.expectedPrice || buyerOrder?.expectedPrice || 'N/A',
+          },
         ],
       };
     }
@@ -441,6 +588,7 @@ export default function SellerRatingSection({
         {
           label: 'Assigned Driver',
           value:
+            deliveryOrder?.assignedDriver ||
             transxOrderDetails?.assignedDriver ||
             orderDetailsData?.ppd?.registeredBusinessName ||
             orderDetailsData?.ppd?.businessName ||
@@ -449,13 +597,14 @@ export default function SellerRatingSection({
         {
           label: 'Contact Number',
           value:
+            deliveryOrder?.assignedDriverContactNumber ||
             transxOrderDetails?.assignedDriverContactNumber ||
             orderDetailsData?.ppd?.phone ||
             'N/A',
         },
         {
           label: 'Vehicle',
-          value: transxOrderDetails?.assignedVehicleNo || 'N/A',
+          value: deliveryOrder?.assignedVehicleNo || transxOrderDetails?.assignedVehicleNo || 'N/A',
         },
       ],
     };
@@ -568,7 +717,8 @@ export default function SellerRatingSection({
   };
 
   const submitReviewStep = async (step: ReviewStep) => {
-    if (!resolvedOrderId) {
+    const stepOrderId = getStepOrderId(step);
+    if (!stepOrderId) {
       toast.error('Order ID is missing.');
       return false;
     }
@@ -591,12 +741,12 @@ export default function SellerRatingSection({
         reviewMedia:
           uploadedFilesByStep[step] && uploadedFilesByStep[step].length > 0
             ? uploadedFilesByStep[step].map((file) => ({
-                fileType: file.type,
-                fileUrl: file.url,
-              }))
+              fileType: file.type,
+              fileUrl: file.url,
+            }))
             : null,
         comment: ratings.comments?.trim() ? ratings.comments.trim() : null,
-        orderId: resolvedOrderId,
+        orderId: stepOrderId,
         questionRatings,
         reviewType: getStepReviewType(step),
         revieweeId,
@@ -626,10 +776,33 @@ export default function SellerRatingSection({
     }
   };
 
+  const getPendingQueueLength = (step: ReviewStep) => {
+    if (step === 'delivery') {
+      return pendingDeliveryReviewQueue.length;
+    }
+
+    return 0;
+  };
+
+  const markQueuedStepComplete = (_step: QueuedReviewStep) => {
+    const currentOrder = currentDeliveryReviewOrder;
+    const currentRecordId = getReviewRecordId(currentOrder);
+
+    if (!currentRecordId) {
+      return;
+    }
+
+    setCompletedQueuedReviewIds((prev) => {
+      if (prev.includes(currentRecordId)) {
+        return prev;
+      }
+
+      return [...prev, currentRecordId];
+    });
+  };
+
   const handlePrimaryAction = async () => {
     if (isReviewSubmitted) return;
-
-    await refetchConnectedOrders?.();
 
     if (effectiveSubmittedSteps[reviewStep]) {
       const nextPendingStep = steps.find(
@@ -645,6 +818,14 @@ export default function SellerRatingSection({
     try {
       const saved = await submitReviewStep(reviewStep);
       if (!saved) return;
+
+      const pendingQueueLength = getPendingQueueLength(reviewStep);
+      if (reviewStep === 'delivery' && pendingQueueLength > 1) {
+        markQueuedStepComplete(reviewStep);
+        resetStepDraft(reviewStep);
+        await refetchConnectedOrders?.();
+        return;
+      }
 
       const nextSubmittedSteps = {
         ...submittedSteps,
@@ -777,9 +958,13 @@ export default function SellerRatingSection({
   const stepQuestions = questionsByStep[reviewStep] || [];
   const fallbackQuestions = DEFAULT_QUESTIONS[reviewStep];
   const currentStepFiles = uploadedFilesByStep[reviewStep] || [];
-  const hasPendingStepAfterCurrent = steps.some(
-    (step, index) => index > currentStepIndex && !effectiveSubmittedSteps[step]
-  );
+  const hasPendingItemsInCurrentStep =
+    reviewStep === 'delivery' && pendingDeliveryReviewQueue.length > 1;
+  const hasPendingStepAfterCurrent =
+    hasPendingItemsInCurrentStep ||
+    steps.some(
+      (step, index) => index > currentStepIndex && !effectiveSubmittedSteps[step]
+    );
   const submittedDisplaySteps = useMemo(() => {
     const hasTransxDetailsCard =
       !!transxOrderDetails ||
@@ -826,10 +1011,10 @@ export default function SellerRatingSection({
                             viewBox="0 0 24 24"
                             fill={
                               i <
-                              Math.max(
-                                0,
-                                Math.min(5, Math.floor(Number(company.averageRating || 0)))
-                              )
+                                Math.max(
+                                  0,
+                                  Math.min(5, Math.floor(Number(company.averageRating || 0)))
+                                )
                                 ? '#FFB800'
                                 : '#E5E7EB'
                             }
@@ -900,100 +1085,100 @@ export default function SellerRatingSection({
         </div>
       </div>
       <>
-          <div className={styles.ratingHeader}>
-            <h6 className={styles.ratingTitle}>Post your Feedback and Confirm order</h6>
-          </div>
+        <div className={styles.ratingHeader}>
+          <h6 className={styles.ratingTitle}>Post your Feedback and Confirm order</h6>
+        </div>
 
-          <div className={styles.ratingQuestions}>
-            <div className={styles.ratingColumn}>
-              {[0, 1].map((slotIndex) => {
-                const category = STEP_CATEGORY_ORDER[slotIndex];
-                const questionText = stepQuestions[slotIndex]?.question || fallbackQuestions[slotIndex];
-                return (
-                  <div className={styles.ratingQuestion} key={`${reviewStep}-left-${slotIndex}`}>
-                    <p className={styles.ratingQuestionText}>{questionText}</p>
-                    <StarRating category={category} value={currentRatings[category]} step={reviewStep} />
-                  </div>
-                );
-              })}
-            </div>
-            <div className={styles.ratingColumn}>
-              {[2, 3].map((slotIndex) => {
-                const category = STEP_CATEGORY_ORDER[slotIndex];
-                const questionText = stepQuestions[slotIndex]?.question || fallbackQuestions[slotIndex];
-                return (
-                  <div className={styles.ratingQuestion} key={`${reviewStep}-right-${slotIndex}`}>
-                    <p className={styles.ratingQuestionText}>{questionText}</p>
-                    <StarRating category={category} value={currentRatings[category]} step={reviewStep} />
-                  </div>
-                );
-              })}
-            </div>
+        <div className={styles.ratingQuestions}>
+          <div className={styles.ratingColumn}>
+            {[0, 1].map((slotIndex) => {
+              const category = STEP_CATEGORY_ORDER[slotIndex];
+              const questionText = stepQuestions[slotIndex]?.question || fallbackQuestions[slotIndex];
+              return (
+                <div className={styles.ratingQuestion} key={`${reviewStep}-left-${slotIndex}`}>
+                  <p className={styles.ratingQuestionText}>{questionText}</p>
+                  <StarRating category={category} value={currentRatings[category]} step={reviewStep} />
+                </div>
+              );
+            })}
           </div>
-          {isLoadingQuestions && (
-            <div className={styles.uploadNote} style={{ marginTop: '-8px', marginBottom: '8px' }}>
-              Loading questions...
-            </div>
-          )}
+          <div className={styles.ratingColumn}>
+            {[2, 3].map((slotIndex) => {
+              const category = STEP_CATEGORY_ORDER[slotIndex];
+              const questionText = stepQuestions[slotIndex]?.question || fallbackQuestions[slotIndex];
+              return (
+                <div className={styles.ratingQuestion} key={`${reviewStep}-right-${slotIndex}`}>
+                  <p className={styles.ratingQuestionText}>{questionText}</p>
+                  <StarRating category={category} value={currentRatings[category]} step={reviewStep} />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {isLoadingQuestions && (
+          <div className={styles.uploadNote} style={{ marginTop: '-8px', marginBottom: '8px' }}>
+            Loading questions...
+          </div>
+        )}
 
-          <div className={styles.ratingComments}>
-            <textarea
-              className={styles.commentsTextarea}
-              placeholder="Type your Comments (optional)"
-              value={currentRatings.comments}
-              onChange={(e) => handleCommentChange(e, reviewStep)}
-              rows={4}
-              readOnly={false}
-            />
-          </div>
+        <div className={styles.ratingComments}>
+          <textarea
+            className={styles.commentsTextarea}
+            placeholder="Type your Comments (optional)"
+            value={currentRatings.comments}
+            onChange={(e) => handleCommentChange(e, reviewStep)}
+            rows={4}
+            readOnly={false}
+          />
+        </div>
 
-          <div className={styles.uploadRow}>
-            <input
-              ref={fileInputRef}
-              type="file"
-              className={styles.hiddenInput}
-              onChange={handleFileUpload}
-              accept="image/jpeg,image/jpg,image/png,application/pdf,video/mp4"
-              disabled={currentStepFiles.length >= 5}
-            />
-            <button
-              type="button"
-              className={styles.uploadButton}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={currentStepFiles.length >= 5}
-            >
-              <i className="bi bi-cloud-upload" style={{ marginRight: '8px' }}></i>
-              Upload Media
-            </button>
-            <span className={styles.uploadNote}>
-              Attach any supporting document (optional) Note your can upload maximum 5 document
-            </span>
+        <div className={styles.uploadRow}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            className={styles.hiddenInput}
+            onChange={handleFileUpload}
+            accept="image/jpeg,image/jpg,image/png,application/pdf,video/mp4"
+            disabled={currentStepFiles.length >= 5}
+          />
+          <button
+            type="button"
+            className={styles.uploadButton}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={currentStepFiles.length >= 5}
+          >
+            <i className="bi bi-cloud-upload" style={{ marginRight: '8px' }}></i>
+            Upload Media
+          </button>
+          <span className={styles.uploadNote}>
+            Attach any supporting document (optional) Note your can upload maximum 5 document
+          </span>
+        </div>
+        {currentStepFiles.length > 0 && (
+          <div className={styles.uploadedFiles}>
+            {currentStepFiles.map((file, index) => (
+              <span key={`${file.name}-${index}`} className={styles.uploadedFileName}>
+                {file.name}
+                <button
+                  type="button"
+                  onClick={() => handleRemoveFile(reviewStep, file.id)}
+                  style={{
+                    marginLeft: '8px',
+                    border: 'none',
+                    background: 'transparent',
+                    color: '#6b7280',
+                    cursor: 'pointer',
+                    padding: 0,
+                    lineHeight: 1,
+                  }}
+                  aria-label={`Remove ${file.name}`}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
           </div>
-          {currentStepFiles.length > 0 && (
-            <div className={styles.uploadedFiles}>
-              {currentStepFiles.map((file, index) => (
-                <span key={`${file.name}-${index}`} className={styles.uploadedFileName}>
-                  {file.name}
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveFile(reviewStep, file.id)}
-                    style={{
-                      marginLeft: '8px',
-                      border: 'none',
-                      background: 'transparent',
-                      color: '#6b7280',
-                      cursor: 'pointer',
-                      padding: 0,
-                      lineHeight: 1,
-                    }}
-                    aria-label={`Remove ${file.name}`}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
+        )}
       </>
     </div>
   );
