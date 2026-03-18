@@ -1427,11 +1427,22 @@
   cursor: pointer !important;
 }
 
+.seller-app-content-section {
+  min-height: 100vh;
+  margin-top: 75px;
+  overflow-y: auto;
+}
+
 @media (max-width: 600px) {
 .mobile-redirection-popup{
   position: sticky !important;
   top: 0 !important;
   z-index: 1035 !important;
+}
+
+.seller-app-content-section {
+  margin-top: 0;
+  overflow-x: hidden;
 }
 }
 
