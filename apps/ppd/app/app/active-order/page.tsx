@@ -58,6 +58,14 @@ const RATING_OPTIONS: FilterOption[] = [
 interface OrderItem {
   id: string;
   title?: string;
+  buyerId?: string;
+  sellerId?: string;
+  transxId?: string;
+  buyerImage?: string;
+  buyer?: {
+    fullName?: string;
+    name?: string;
+  };
   productName?: string;
   item?: {
     name?: string;
@@ -434,6 +442,29 @@ const ActiveOrderPage = () => {
     window.location.href = `/app/active-order/${orderId}?PoType=${poType || ''}`;
   };
 
+  const handleMessageClick = (order: OrderItem) => {
+    const mDetails: Record<string, any> = {
+      name:
+        order.buyer?.fullName ||
+        order.buyer?.name ||
+        order.seller?.businessName ||
+        order.transx?.businessName ||
+        order.ppd?.businessName ||
+        'User',
+      image: order.buyerImage || null,
+    };
+
+    if (order.buyerId) mDetails.buyerId = order.buyerId;
+    if (order.sellerId) mDetails.sellerId = order.sellerId;
+    if (order.transxId) mDetails.transxId = order.transxId;
+
+    if (mDetails.buyerId || mDetails.sellerId || mDetails.transxId) {
+      localStorage.setItem('mDetails', JSON.stringify(mDetails));
+    }
+
+    window.location.href = '/app/message';
+  };
+
   const handlePostedOnChange = (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => {
     setDatePreset(preset);
     if (customRange) {
@@ -514,6 +545,7 @@ const ActiveOrderPage = () => {
                     hideBadges={true}
                     customMetricColumns={customMetricColumns}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
+                    onMessageClick={() => handleMessageClick(order)}
                     onMenuClick={() => {}}
                   />
                 );

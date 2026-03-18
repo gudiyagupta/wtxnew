@@ -1235,6 +1235,10 @@ const Message = () => {
 
   // Handle message user data from order details page
   useEffect(() => {
+    // Prefer mDetails flow when both keys exist to avoid duplicate temp chats.
+    const mDetails = localStorage.getItem('mDetails');
+    if (mDetails) return;
+
     const messageUserData = localStorage.getItem('messageUserData');
     if (messageUserData) {
       try {
