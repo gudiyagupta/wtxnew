@@ -10,9 +10,7 @@ const RFQ = () => {
   const [open, setOpen] = useState(false);
   return (
     <div className="table-tabs rounded poContainer">
-      <div className="mt-5">
-        <SellerReviews onOpenFilters={() => setOpen(true)} />
-      </div>
+      <SellerReviews onOpenFilters={() => setOpen(true)} />
       {open && <Filters onClose={() => setOpen(false)} />}
     </div>
   );

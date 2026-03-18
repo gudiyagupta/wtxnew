@@ -25,162 +25,21 @@
   color: #1f2937;
 }
 
-.headerSpacer {
-  flex: 1;
-}
-
-.languageChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  background: #f5f5f5;
-  color: #111827;
-  font-weight: 700;
-}
-
-.card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
-.cardHeader {
+.list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 8px 6px 14px;
-  border-bottom: 1px solid #f0f2f5;
+  gap: 16px;
 }
 
-.orderRow {
+.emptyState {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.orderLabel {
-  margin: 0 0 10px;
-  font-weight: 600;
-  color: #2b3542;
-}
-
-.orderId {
-  font-weight: 700;
-}
-
-.headerDivider {
-  border-bottom: 1px solid #e5e7eb;
-  margin: 6px 0 2px;
-}
-
-.metaGrid {
-  display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(140px, 1fr);
-  row-gap: 10px;
-  column-gap: 12px;
-  align-items: center;
-}
-
-.metaText {
-  font-weight: 500;
-  color: #6b7280;
-  font-size: 14px;
-}
-
-.metaValue {
-  font-weight: 600;
-  color: #111827;
-  font-size: 14px;
-}
-
-.buyer {
-  font-weight: 700;
-  color: #1f2937;
-}
-
-.date {
-  font-size: 14px;
-  color: #6b7280;
-}
-
-.ratingRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.section {
-  padding: 16px 6px 8px;
-  margin-top: 12px;
-}
-
-.sectionTitle {
-  margin: 0 0 12px;
-  font-weight: 700;
-  font-size: 15px;
-  color: #1f2937;
-}
-
-.reviewBody {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 12px;
-}
-
-.reviewImage {
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-}
-
-.reviewText {
-  display: grid;
-  gap: 6px;
-}
-
-.productName {
-  margin: 0;
-  font-weight: 700;
-  color: #2b3542;
-}
-
-.comment {
-  margin: 0;
-  color: #6b7280;
-  font-size: 14px;
+  justify-content: center;
+  min-height: 220px;
 }
 
 @media (max-width: 576px) {
   .page {
     padding: 12px 14px 24px;
-  }
-
-  .card {
-    padding: 14px;
-  }
-
-  .metaGrid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .orderRow {
-    align-items: flex-start;
-  }
-
-  .buyer {
-    text-align: right;
-    width: 100%;
   }
 }

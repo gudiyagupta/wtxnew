@@ -165,8 +165,6 @@ export default function SellerOrderSummary({
   const shouldContinueSecondReview =
     !summaryOnly && hasPendingFollowupReview && !sellerReviewSubmitted;
   const reviewOrderFlow = isBspgFlow ? 'BSPG' : 'BSG';
-  const finalReviewStep: 'seller' | 'ppd' = isBspgFlow ? 'ppd' : 'seller';
-  const getStepAfterDelivery = (): 'seller' => 'seller';
   const persistReviewProgress = (
     nextStep: 'delivery' | 'ppd' | 'seller',
     nextSubmitted: { delivery: boolean; seller: boolean }
@@ -184,46 +182,6 @@ export default function SellerOrderSummary({
       // No-op: storage access can fail in restricted environments.
     }
   };
-
-  useEffect(() => {
-    if (summaryOnly || !isDelivered || !reviewProgressStorageKey) return;
-    try {
-      const persisted = window.localStorage.getItem(reviewProgressStorageKey);
-      if (!persisted) return;
-
-      if (persisted === 'true') {
-        // Backward-compat for older persisted state.
-        setHasPendingFollowupReview(true);
-        setReviewStep(getStepAfterDelivery());
-        setSubmittedReviewSteps({ delivery: true, seller: false });
-        return;
-      }
-
-      const parsed = JSON.parse(persisted);
-      if (parsed?.hasPendingFollowupReview) {
-        const parsedDeliverySubmitted = !!parsed?.submittedReviewSteps?.delivery;
-        const parsedSellerSubmitted =
-          !!parsed?.submittedReviewSteps?.seller ||
-          !!parsed?.submittedReviewSteps?.ppd;
-        const parsedStep = parsed?.reviewStep as 'delivery' | 'seller' | 'ppd' | undefined;
-        const normalizedStep: 'delivery' | 'seller' | 'ppd' =
-          parsedStep === 'ppd' && !parsedSellerSubmitted
-            ? 'seller'
-            : parsedStep === 'seller' && isBspgFlow && parsedSellerSubmitted
-              ? 'ppd'
-              : parsedStep || getStepAfterDelivery();
-
-        setHasPendingFollowupReview(true);
-        setReviewStep(normalizedStep);
-        setSubmittedReviewSteps({
-          delivery: parsedDeliverySubmitted,
-          seller: parsedSellerSubmitted,
-        });
-      }
-    } catch {
-      // No-op: storage access can fail in restricted environments.
-    }
-  }, [isDelivered, reviewProgressStorageKey, isBspgFlow, summaryOnly]);
 
   useEffect(() => {
     setCompletedDeliveryReviewIds([]);
@@ -387,12 +345,6 @@ export default function SellerOrderSummary({
     connectedSellerOrder?.isReviewAdded ||
     connectedOrder?.isReviewAdded
   );
-  const ppdReviewAlreadySubmitted = Boolean(
-    mainOrderData?.isPPDReviewAdded ||
-    connectedOrder?.isPPDReviewAdded ||
-    connectedOrder?.isReviewAdded
-  );
-  const activeDisplayStep = displayReviewStep || reviewStep;
   const sellerRevieweeId =
     mainOrderData?.seller?.id ||
     mainOrderData?.seller?.sellerId ||
@@ -414,6 +366,41 @@ export default function SellerOrderSummary({
     orderData?.sellerPo?.sellerId ||
     orderData?.sellerOrderDetails?.find((item: any) => item?.sellerId)?.sellerId ||
     orderData?.transxOrderDetails?.find((item: any) => item?.sellerId)?.sellerId;
+  const ppdRevieweeId =
+    mainOrderData?.ppd?.id ||
+    mainOrderData?.ppdr?.id ||
+    mainOrderData?.ppdId ||
+    connectedOrder?.ppd?.id ||
+    connectedOrder?.ppdr?.id ||
+    connectedOrder?.ppdId ||
+    orderData?.ppd?.id ||
+    orderData?.ppdr?.id ||
+    orderData?.ppdId;
+  const hasDeliveryReviewTarget = Boolean(
+    currentDeliveryReviewOrder?.transx?.id ||
+    currentDeliveryReviewOrder?.transxId ||
+    connectedTransxOrder?.transx?.id ||
+    connectedTransxOrder?.transxId ||
+    orderData?.transx?.id ||
+    orderData?.transxId
+  );
+  const isTransxOnlyReviewFlow = Boolean(
+    hasDeliveryReviewTarget && !sellerRevieweeId && !ppdRevieweeId
+  );
+  const ppdReviewAlreadySubmitted = Boolean(
+    mainOrderData?.isPPDReviewAdded ||
+    connectedOrder?.isPPDReviewAdded ||
+    connectedOrder?.isReviewAdded
+  );
+  const finalReviewStep: 'delivery' | 'seller' | 'ppd' = isTransxOnlyReviewFlow
+    ? 'delivery'
+    : isBspgFlow
+      ? 'ppd'
+      : 'seller';
+  const stepAfterDelivery: 'delivery' | 'seller' = isTransxOnlyReviewFlow
+    ? 'delivery'
+    : 'seller';
+  const activeDisplayStep = displayReviewStep || reviewStep;
   const currentCarrierName =
     activeDisplayStep === 'ppd'
       ? ppdReviewMeta.businessName || ppdEntity?.businessName || 'PPD'
@@ -449,13 +436,17 @@ export default function SellerOrderSummary({
         : deliveryReviewAlreadySubmitted;
   const effectiveSubmittedSteps = {
     delivery: submittedReviewSteps.delivery || deliveryReviewAlreadySubmitted,
-    seller: submittedReviewSteps.seller || sellerReviewAlreadySubmitted,
+    seller:
+      submittedReviewSteps.seller ||
+      sellerReviewAlreadySubmitted ||
+      isTransxOnlyReviewFlow,
   };
   const hasExistingReview = effectiveSubmittedSteps.delivery;
   const allReviewStepsSubmitted =
     effectiveSubmittedSteps.delivery &&
-    effectiveSubmittedSteps.seller &&
-    (!isBspgFlow || ppdReviewAlreadySubmitted);
+    (isTransxOnlyReviewFlow ||
+      (effectiveSubmittedSteps.seller &&
+        (!isBspgFlow || ppdReviewAlreadySubmitted)));
   const pendingFollowupFromApi =
     effectiveSubmittedSteps.delivery &&
     ((!effectiveSubmittedSteps.seller && !!sellerRevieweeId) ||
@@ -467,6 +458,65 @@ export default function SellerOrderSummary({
     (!hasExistingReview || shouldContinueSecondReview || pendingFollowupFromApi) &&
     !sellerReviewSubmitted;
   const isReviewAlreadySubmitted = sellerReviewSubmitted || allReviewStepsSubmitted;
+
+  useEffect(() => {
+    if (summaryOnly || !isDelivered || !reviewProgressStorageKey) return;
+    if (isTransxOnlyReviewFlow) {
+      try {
+        window.localStorage.removeItem(reviewProgressStorageKey);
+      } catch {
+        // No-op: storage access can fail in restricted environments.
+      }
+      return;
+    }
+    try {
+      const persisted = window.localStorage.getItem(reviewProgressStorageKey);
+      if (!persisted) return;
+
+      if (persisted === 'true') {
+        // Backward-compat for older persisted state.
+        setHasPendingFollowupReview(true);
+        setReviewStep(stepAfterDelivery);
+        setSubmittedReviewSteps({ delivery: true, seller: false });
+        return;
+      }
+
+      const parsed = JSON.parse(persisted);
+      if (parsed?.hasPendingFollowupReview) {
+        const parsedDeliverySubmitted = !!parsed?.submittedReviewSteps?.delivery;
+        const parsedSellerSubmitted =
+          !!parsed?.submittedReviewSteps?.seller ||
+          !!parsed?.submittedReviewSteps?.ppd;
+        const parsedStep = parsed?.reviewStep as
+          | 'delivery'
+          | 'seller'
+          | 'ppd'
+          | undefined;
+        const normalizedStep: 'delivery' | 'seller' | 'ppd' =
+          parsedStep === 'ppd' && !parsedSellerSubmitted
+            ? 'seller'
+            : parsedStep === 'seller' && isBspgFlow && parsedSellerSubmitted
+              ? 'ppd'
+              : parsedStep || stepAfterDelivery;
+
+        setHasPendingFollowupReview(true);
+        setReviewStep(normalizedStep);
+        setSubmittedReviewSteps({
+          delivery: parsedDeliverySubmitted,
+          seller: parsedSellerSubmitted,
+        });
+      }
+    } catch {
+      // No-op: storage access can fail in restricted environments.
+    }
+  }, [
+    isBspgFlow,
+    isDelivered,
+    isTransxOnlyReviewFlow,
+    reviewProgressStorageKey,
+    stepAfterDelivery,
+    summaryOnly,
+  ]);
 
   useEffect(() => {
     if (summaryOnly || !showReviewSection) return;
@@ -505,6 +555,7 @@ export default function SellerOrderSummary({
     effectiveSubmittedSteps.delivery,
     effectiveSubmittedSteps.seller,
     isBspgFlow,
+    isTransxOnlyReviewFlow,
     pendingFollowupFromApi,
     ppdReviewAlreadySubmitted,
     sellerRevieweeId,
@@ -767,7 +818,7 @@ export default function SellerOrderSummary({
                       onClick={async () => {
                         if (reviewStep === 'delivery') {
                           if (submittedReviewSteps.delivery) {
-                            setReviewStep(getStepAfterDelivery());
+                            setReviewStep(stepAfterDelivery);
                             return;
                           }
                           const deliverySaved =
@@ -794,7 +845,21 @@ export default function SellerOrderSummary({
                               ...submittedReviewSteps,
                               delivery: true,
                             };
-                            const nextStep = getStepAfterDelivery();
+                            if (isTransxOnlyReviewFlow) {
+                              setSubmittedReviewSteps(nextSubmitted);
+                              setSellerReviewSubmitted(true);
+                              setHasPendingFollowupReview(false);
+                              try {
+                                window.localStorage.removeItem(reviewProgressStorageKey);
+                              } catch {
+                                // No-op: storage access can fail in restricted environments.
+                              }
+                              if (refetchOrderDetails) {
+                                refetchOrderDetails();
+                              }
+                              return;
+                            }
+                            const nextStep = stepAfterDelivery;
                             setSubmittedReviewSteps(nextSubmitted);
                             setHasPendingFollowupReview(true);
                             setReviewStep(nextStep);
