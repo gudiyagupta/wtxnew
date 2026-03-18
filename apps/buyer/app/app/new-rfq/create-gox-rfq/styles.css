@@ -343,8 +343,9 @@
 }
 
 .package-heading-row {
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .package-heading-title {
@@ -352,7 +353,9 @@
 }
 
 .package-order-dropdown-wrap {
-  margin-left: auto;
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
 }
 
 .package-dimensions-container {

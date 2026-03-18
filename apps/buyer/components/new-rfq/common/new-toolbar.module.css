@@ -40,9 +40,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   max-width: 100%;
   min-width: 0;
+}
+
+.actionButtonSlot {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .selectWrapper {
@@ -224,6 +231,24 @@ color:#393939;
   }
 }
 
+@media (min-width: 1200px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .selectGroup {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .selectWrapper {
+    flex: 0 0 190px;
+    min-width: 190px;
+  }
+}
+
 @media (max-width: 600px) {
   .container {
     padding: 24px 16px 48px;
@@ -279,6 +304,10 @@ color:#393939;
   }
 
   .actionButtonprimary {
+    width: 100%;
+  }
+
+  .actionButtonSlot {
     width: 100%;
   }
 
