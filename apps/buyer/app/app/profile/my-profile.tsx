@@ -505,6 +505,10 @@ const BuyerProfile = () => {
     window.location.href = '/app/profile/edit/company-info';
   };
 
+  const handleManageAddress = () => {
+    window.location.href = '/app/address';
+  };
+
   const personalFields = [
     { label: 'Full Name', value: buyerData?.fullName || 'N/A' },
     {
@@ -609,6 +613,13 @@ const BuyerProfile = () => {
                       }
                     >
                       Change Password
+                    </button>
+                    <button
+                      type="button"
+                      className={profileStyles.menuItem}
+                      onClick={() => handleMenuSelection(handleManageAddress)}
+                    >
+                      Manage Address
                     </button>
                   </div>
                 )}
