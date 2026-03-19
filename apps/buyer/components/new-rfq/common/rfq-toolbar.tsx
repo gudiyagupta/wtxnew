@@ -134,7 +134,7 @@ export const RfqToolbar = <
         )}
       </div>
       {actionButton && getKycStatus(buyerData?.kyc) === false && (
-        <div>
+        <div className={styles.actionButtonSlot}>
           <button
             className={styles.actionButtonprimary}
             onClick={() => {

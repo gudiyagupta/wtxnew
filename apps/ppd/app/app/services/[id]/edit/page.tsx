@@ -6,7 +6,11 @@ import { useQuery } from '@apollo/client';
 import ServiceForm from '../../create/service-form';
 import { GET_PPD_SERVICE_BY_ID } from '../../service-queries';
 import { useServiceDropdowns } from 'apps/ppd/hooks/useServiceDropdowns';
-import type { ApiService, ApiServiceUseCase, ServiceFormData } from 'apps/ppd/types/ppd-services';
+import type {
+  ApiService,
+  ApiServiceUseCase,
+  ServiceFormData,
+} from 'apps/ppd/types/ppd-services';
 
 const mapServiceToFormData = (service: ApiService): ServiceFormData => {
   return {
@@ -46,9 +50,10 @@ const normalizeUseCaseIds = (
   productTypes: Array<{ id: string; name: string }>,
   marketGeographies: Array<{ id: string; name: string }>
 ) => {
-  const orderSizeId = orderSizes.find((item) => item.id === useCase.orderSizeRange)?.id
-    ?? orderSizes.find((item) => item.name === useCase.orderSizeRange)?.id
-    ?? useCase.orderSizeRange;
+  const orderSizeId =
+    orderSizes.find((item) => item.id === useCase.orderSizeRange)?.id ??
+    orderSizes.find((item) => item.name === useCase.orderSizeRange)?.id ??
+    useCase.orderSizeRange;
 
   const normalizeList = (
     values: string[],
@@ -73,7 +78,12 @@ const normalizeUseCaseIds = (
 const EditServicePage = () => {
   const params = useParams();
   const serviceId = Array.isArray(params?.id) ? params.id[0] : params?.id;
-  const { orderSizes, productTypes, marketGeographies, loading: dropdownsLoading } = useServiceDropdowns();
+  const {
+    orderSizes,
+    productTypes,
+    marketGeographies,
+    loading: dropdownsLoading,
+  } = useServiceDropdowns();
 
   const { data, loading, error } = useQuery(GET_PPD_SERVICE_BY_ID, {
     variables: {
@@ -89,7 +99,12 @@ const EditServicePage = () => {
       const normalizedService: ApiService = {
         ...service,
         useCases: service.useCases.map((useCase) =>
-          normalizeUseCaseIds(useCase, orderSizes, productTypes, marketGeographies)
+          normalizeUseCaseIds(
+            useCase,
+            orderSizes,
+            productTypes,
+            marketGeographies
+          )
         ),
       };
       return mapServiceToFormData(normalizedService);
@@ -105,7 +120,9 @@ const EditServicePage = () => {
     return (
       <div className="error-message">
         <div style={{ padding: '20px', textAlign: 'center' }}>
-          <div style={{ fontSize: '16px', color: '#666' }}>Loading service details...</div>
+          <div style={{ fontSize: '16px', color: '#666' }}>
+            Loading service details...
+          </div>
         </div>
       </div>
     );
@@ -114,12 +131,16 @@ const EditServicePage = () => {
   if (error || !initialData) {
     return (
       <div className="error-message">
-        {error ? `Error loading service: ${error.message}` : 'Failed to load service'}
+        {error
+          ? `Error loading service: ${error.message}`
+          : 'Failed to load service'}
       </div>
     );
   }
 
-  return <ServiceForm mode="edit" serviceId={serviceId} initialData={initialData} />;
+  return (
+    <ServiceForm mode="edit" serviceId={serviceId} initialData={initialData} />
+  );
 };
 
 export default EditServicePage;

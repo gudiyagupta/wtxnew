@@ -19,6 +19,13 @@
   min-width: 0;
   box-sizing: border-box;
 }
+
+.gridWrap > * {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
 .sidebar-products-container{
   max-height: 800px;
   overflow-y: auto;
@@ -186,6 +193,7 @@
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
+  box-sizing: border-box;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -287,6 +295,7 @@
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
+  box-sizing: border-box;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -637,6 +646,7 @@
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
+  box-sizing: border-box;
   padding: 18px;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.04);
 }
