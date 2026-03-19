@@ -7,14 +7,20 @@ import {
   FilterOption,
   RfqToolbar,
 } from 'apps/seller/components/new-rfq/rfq-toolbar';
+import {
+  AmountRangeFilter,
+  OngoingRfqCard,
+  PostedTimeFilter,
+  PostedTimePreset,
+  PostedTimeRange,
+} from '@wtx/shared/ui';
 import { RfqItem, RfqStatus } from 'apps/seller/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
-import { OngoingRfqCard } from '@wtx/shared/ui';
 
-type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
+type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
 type StatusFilterType = 'all' | 'OpenRFQ' | 'InvitedRFQ';
 
@@ -25,7 +31,6 @@ const statusOptions: FilterOption<StatusFilterType>[] = [
 ];
 
 const sortOptions: FilterOption<SortKey>[] = [
-  { label: 'Sort By', value: 'Sort By' },
   { label: 'Latest To Oldest', value: 'NEW_TO_OLD' },
   { label: 'Oldest To Latest', value: 'OLD_TO_NEW' },
 ];
@@ -182,6 +187,14 @@ const OngoingRfqPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
+  const [postedTimePreset, setPostedTimePreset] =
+    useState<PostedTimePreset>('all');
+  const [postedTimeRange, setPostedTimeRange] = useState<PostedTimeRange>({
+    startDate: null,
+    endDate: null,
+  });
+  const [minAmount, setMinAmount] = useState('');
+  const [maxAmount, setMaxAmount] = useState('');
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
@@ -204,14 +217,10 @@ const OngoingRfqPage = () => {
     }
     const input: any = {
       status: 'Ongoing_Discussion', // keep ongoing discussion status
-      sort: sortBy === 'Sort By' ? 'NEW_TO_OLD' : sortBy,
+      sort: sortBy,
       size: pageSize,
       sellerId: currentSeller,
       from: from,
-      createdAt: {
-        lte: null,
-        gte: null,
-      },
     };
 
     // Filter by RFQ type the same way active RFQ does
@@ -224,8 +233,37 @@ const OngoingRfqPage = () => {
       input.search = searchTerm.trim();
     }
 
+    if (
+      postedTimePreset !== 'all' &&
+      postedTimeRange.startDate &&
+      postedTimeRange.endDate
+    ) {
+      input.postedTime = {
+        gte: postedTimeRange.startDate.toISOString(),
+        lte: postedTimeRange.endDate.toISOString(),
+      };
+    }
+
+    if (minAmount || maxAmount) {
+      input.overallEstimatedAmount = {
+        gte: minAmount ? Number(minAmount) : null,
+        lte: maxAmount ? Number(maxAmount) : null,
+      };
+    }
+
     return input;
-  }, [currentSeller, sortBy, searchTerm, pageSize, from, statusFilter]);
+  }, [
+    currentSeller,
+    sortBy,
+    searchTerm,
+    pageSize,
+    from,
+    statusFilter,
+    postedTimePreset,
+    postedTimeRange,
+    minAmount,
+    maxAmount,
+  ]);
 
   // Fetch RFQs from GraphQL
   const { data, loading, error } = useQuery(GET_COMBINED_RFQS, {
@@ -258,7 +296,15 @@ const OngoingRfqPage = () => {
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(0);
-  }, [statusFilter, sortBy, searchTerm]);
+  }, [
+    statusFilter,
+    sortBy,
+    searchTerm,
+    postedTimePreset,
+    postedTimeRange,
+    minAmount,
+    maxAmount,
+  ]);
 
   const hasRfqData = rfqs.length > 0;
   const hasError = Boolean(error);
@@ -284,6 +330,16 @@ const OngoingRfqPage = () => {
     setCurrentPage(selectedPage);
   };
 
+  const handlePostedTimeChange = (
+    preset: PostedTimePreset,
+    range?: PostedTimeRange
+  ) => {
+    setPostedTimePreset(preset);
+    if (range) {
+      setPostedTimeRange(range);
+    }
+  };
+
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
@@ -306,6 +362,23 @@ const OngoingRfqPage = () => {
           sortValue={sortBy}
           onSortChange={handleSortChange}
           sortOptions={sortOptions}
+          extraFilter={
+            <>
+              <PostedTimeFilter
+                label="Posted Time"
+                value={postedTimePreset}
+                customRange={postedTimeRange}
+                onChange={handlePostedTimeChange}
+              />
+              <AmountRangeFilter
+                label="Overall Estimated Amount"
+                minValue={minAmount}
+                maxValue={maxAmount}
+                onMinChange={setMinAmount}
+                onMaxChange={setMaxAmount}
+              />
+            </>
+          }
         />
 
         {showLoader ? (

@@ -244,11 +244,45 @@ const InvitedRfqSumbitQuote = (props: any) => {
     setPackages(updatedPackages);
   };
 
+  const getTotalTrackersRequiredFromPackages = (packageList: Package[]) =>
+    packageList.reduce(
+      (total, pkg) => total + (parseInt(pkg.numberOfBoxes || '0', 10) || 0),
+      0
+    );
+
   const handleNumberOfBoxesChange = (index: number, value: string) => {
     const updatedPackages = [...packages];
     updatedPackages[index].numberOfBoxes = value;
     setPackages(updatedPackages);
   };
+
+  useEffect(() => {
+    if (!rfqDetails?.integrityTracker) {
+      return;
+    }
+
+    const totalTrackersRequired =
+      getTotalTrackersRequiredFromPackages(packages);
+    const nextTrackersRequired =
+      totalTrackersRequired > 0 ? totalTrackersRequired.toString() : '';
+
+    setFormData((prev: any) => {
+      const nextTrackerCost = nextTrackersRequired ? prev.trackerCost : '';
+
+      if (
+        prev.TrackersRequired === nextTrackersRequired &&
+        prev.trackerCost === nextTrackerCost
+      ) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        TrackersRequired: nextTrackersRequired,
+        trackerCost: nextTrackerCost,
+      };
+    });
+  }, [packages, rfqDetails?.integrityTracker]);
 
   const handleFurtherNegotiationChange = (e: any) => {
     setFormData({
@@ -284,14 +318,17 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   // function to validate tracker requirements data (same as open-rfq-quote-form)
   const validateTrackerData = (values: any) => {
+    const trackerRequiredValue =
+      formData?.TrackersRequired || values?.TrackersRequired;
+
     if (rfqDetails?.integrityTracker === true) {
-      if (!values?.TrackersRequired || !formData?.trackerCost) {
+      if (!trackerRequiredValue || !formData?.trackerCost) {
         setTrackerDetailsError('Tracker Details are required');
         return false;
       }
     } else if (rfqDetails?.integrityTracker === false) {
-      const filledAny = values?.TrackersRequired || formData?.trackerCost;
-      const filledAll = values?.TrackersRequired && formData?.trackerCost;
+      const filledAny = trackerRequiredValue || formData?.trackerCost;
+      const filledAll = trackerRequiredValue && formData?.trackerCost;
       if (filledAny && !filledAll) {
         setTrackerDetailsError(
           'Tracker Details are optional for this quote but if any tracker detail is provided, all fields must be filled'
@@ -373,15 +410,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
     // check if integrityTracker is true or any tracker data is provided (same as open-rfq-quote-form)
     const filledAnyTrackerData =
-      values?.TrackersRequired || formData?.trackerCost;
+      formData?.TrackersRequired || formData?.trackerCost;
 
     if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
       const trackerOnLabel =
         requiredTrackersOn === 'per_box' ? 'Per Box' : 'Per Pallet';
       input.trackerData = {
-        trackerRequired: parseFloat(
-          values?.TrackersRequired || formData?.TrackersRequired || '0'
-        ),
+        trackerRequired: parseFloat(formData?.TrackersRequired || '0'),
         trackerOn: trackerOnLabel,
         trackerCost: parseFloat(formData?.trackerCost || '0'),
       };
@@ -1264,6 +1299,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 setRequiredTrackersOn(value)
                               }
                               totalTrackersRequired={formData.TrackersRequired}
+                              totalTrackersRequiredReadOnly={
+                                rfqDetails?.integrityTracker === true
+                              }
                               onTotalTrackersRequiredChange={(value) => {
                                 setFormData((prev: any) => ({
                                   ...prev,

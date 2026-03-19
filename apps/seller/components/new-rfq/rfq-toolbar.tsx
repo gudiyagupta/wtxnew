@@ -31,7 +31,7 @@ export interface RfqToolbarProps<
   sortOptions: FilterOption<SortValue>[];
   actionButton?: ToolbarAction;
   placeholder?: string;
-
+  extraFilter?: ReactNode;
 }
 
 export const RfqToolbar = <
@@ -49,6 +49,7 @@ export const RfqToolbar = <
   sortOptions,
   actionButton,
   placeholder,
+  extraFilter,
 }: RfqToolbarProps<StatusValue, SortValue>) => (
   <div className={styles.toolbar}>
     <div className={styles.searchField}>
@@ -64,7 +65,6 @@ export const RfqToolbar = <
 
     <div className={styles.selectGroup}>
       <label className={styles.selectWrapper}>
-      
         <select value={statusValue} onChange={onStatusChange} className={styles.select}>
           {statusOptions.map((option) => (
             <option key={option.value} value={option.value}>
@@ -75,7 +75,6 @@ export const RfqToolbar = <
       </label>
 
       <label className={styles.selectWrapper}>
-     
         <select value={sortValue} onChange={onSortChange} className={styles.select}>
           {sortOptions.map((option) => (
             <option key={option.value} value={option.value}>
@@ -84,6 +83,8 @@ export const RfqToolbar = <
           ))}
         </select>
       </label>
+
+      {extraFilter}
     </div>
 
     {actionButton && !actionButton.hidden && (
