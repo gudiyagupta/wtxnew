@@ -7,6 +7,7 @@ import { toast } from 'react-hot-toast';
 import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
+import { useRouter, useSearchParams } from 'next/navigation';
 // Static
 import {
   profileStyles,
@@ -56,6 +57,8 @@ import clsx from 'clsx';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 
 const BuyerProfile = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const [buyerId, setBuyerId] = useState('');
   const [buyerToken, setbuyerToken] = useState('');
@@ -69,8 +72,8 @@ const BuyerProfile = () => {
   const [payxloading, setpayxLoading] = useState(false);
   const [manageAccount, setManageAccount] = useState(false);
   const [deleteAccount, setdeleteAccount] = useState(false);
-  const [selectBankOption,setSelectBankOption]=useState(false)
-  const [openplaid,setopenplaid]=useState(false)
+  const [selectBankOption, setSelectBankOption] = useState(false)
+  const [openplaid, setopenplaid] = useState(false)
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
   const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -169,6 +172,13 @@ const BuyerProfile = () => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
+  useEffect(() => {
+    if (searchParams.get('openBankDetails') === 'true') {
+      setAddBankModal(true);
+      router.replace('/app/profile', { scroll: false });
+    }
+  }, [router, searchParams]);
+
   const handledeleteAction = async () => {
     setIsLoading(true)
     try {
@@ -188,7 +198,7 @@ const BuyerProfile = () => {
         sessionStorage.clear();
         clearAllCookies();
         MixpanelUserReset();
-        window.location.href="/login"
+        window.location.href = "/login"
         setIsLoading(false)
       } else {
         toast.error(data?.createGDPRDeleteRequest?.message);
@@ -475,8 +485,8 @@ const BuyerProfile = () => {
     verificationStatus === 'Verified'
       ? profileStyles.badgeVerified
       : verificationStatus.includes('Pending')
-      ? profileStyles.badgePending
-      : profileStyles.badgeAlert
+        ? profileStyles.badgePending
+        : profileStyles.badgeAlert
   );
 
   const categories =
@@ -689,7 +699,7 @@ const BuyerProfile = () => {
           </div>
         </ProfileCard>
 
-    
+
         <div className={profileStyles.sectionGrid}>
           <ProfileCard
             className={profileStyles.pairedCard}
@@ -719,7 +729,7 @@ const BuyerProfile = () => {
               />
             )
           }
-         
+
 
 
           <ProfileCard

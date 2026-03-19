@@ -42,20 +42,20 @@ export default function SecondaryMarket(props: any) {
     <>
       {loading ? (
         <div className="row">
-        {Array.from({ length: props?.limit || 4 }).map((_, i) => (
-          <div key={i} className="col-lg-3 col-md-6 col-12 mb-4">
-            <div className="new-arrivals-card-skeleton">
-              <div className="skeleton-image"></div>
-              <div className="skeleton-content">
-                <div className="skeleton-line skeleton-title"></div>
-                <div className="skeleton-line skeleton-category"></div>
-                <div className="skeleton-line skeleton-price"></div>
-                <div className="skeleton-line skeleton-min-order"></div>
+          {Array.from({ length: props?.limit || 4 }).map((_, i) => (
+            <div key={i} className="col-lg-3 col-md-6 col-12 mb-4">
+              <div className="new-arrivals-card-skeleton">
+                <div className="skeleton-image"></div>
+                <div className="skeleton-content">
+                  <div className="skeleton-line skeleton-title"></div>
+                  <div className="skeleton-line skeleton-category"></div>
+                  <div className="skeleton-line skeleton-price"></div>
+                  <div className="skeleton-line skeleton-min-order"></div>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
       ) : (
         SecondaryList?.length > 0 ? (
           <>
@@ -108,7 +108,7 @@ export default function SecondaryMarket(props: any) {
                     setOpenAuthModal(true);
                     return;
                   }
-                  window.location.href = '/list-order'
+                  window.location.href = '/app/orders?tab=ready'
                 }}
                 className="btn btn-light"
               >
