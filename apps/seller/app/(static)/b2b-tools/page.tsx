@@ -183,7 +183,7 @@ const Tools = () => {
     and your buyers.
   </p>
 
-  <div className="row g-4 w-100 mt-5 justify-content-center">
+  <div className="row g-4 w-100 mt-5 justify-content-center b2b-tools-order-row">
     <div className="col-12 col-md-4">
       <FeatureCard
         title="Protection"

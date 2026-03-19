@@ -1444,6 +1444,45 @@
   margin-top: 0;
   overflow-x: hidden;
 }
+
+.why-mobile-center {
+  display: flex;
+  justify-content: center;
+}
+
+.why-mobile-center > .row,
+.why-mobile-center > .py-16 {
+  width: 100%;
+}
+
+.why-mobile-center > .row,
+.why-mobile-center > .py-16 > .row {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.how-to-sell-mobile-center {
+  display: flex;
+  justify-content: center;
+}
+
+.how-to-sell-mobile-center > .row {
+  width: 100%;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.tools-card-mobile-center {
+  display: flex;
+  justify-content: center;
+}
+
+.tools-card-mobile-row,
+.b2b-tools-order-row {
+  width: 100%;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
 }
 
 .note-parse-html {
