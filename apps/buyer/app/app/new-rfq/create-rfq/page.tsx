@@ -1398,7 +1398,7 @@ const ViewRaisedDetails = () => {
                       </section>
                     </div>
 
-                    <section className={styles.sectionCard}>
+                    <section className={`${styles.sectionCard} ${styles.specifyNeedsSection}`}>
                       <h5 className={styles.sectionCardHeading}>Specify Needs</h5>
                       <div className={styles.sectionCardBody}>
                         <div className={styles.specifyNeedsGrid}>

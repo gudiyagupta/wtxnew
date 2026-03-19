@@ -195,6 +195,20 @@
     margin-bottom: 20px;
   }
 
+  .stageLabelsContainer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: auto;
+    min-height: 18px;
+    padding: 0 8px 6px;
+  }
+
+  .stageLabelWrapper {
+    position: static !important;
+    transform: none !important;
+  }
+
   .stageLabel {
     font-size: 11px;
   }
@@ -204,8 +218,10 @@
   }
 
   .stepLabel {
-    font-size: 9px;
-    max-width: 60px;
+    font-size: 10px;
+    max-width: 68px;
+    white-space: normal;
+    word-break: break-word;
     line-height: 1.3;
   }
 
@@ -227,12 +243,82 @@
   }
 
   .stepLabel {
-    font-size: 8px;
-    max-width: 50px;
+    font-size: 9px;
+    max-width: 58px;
   }
 
   .stepperStep {
     gap: 6px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sellerProgressTracker {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .sellerProgressTracker .stageLabelsContainer,
+  .sellerProgressTracker .stepperContainer {
+    min-width: 620px;
+  }
+
+  .sellerProgressTracker .stepperStep {
+    flex: 1 0 72px;
+  }
+
+  .sellerProgressTracker .stepLabel {
+    max-width: 72px;
+  }
+
+  .ppdProgressTracker {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .ppdProgressTracker .stageLabelsContainer,
+  .ppdProgressTracker .stepperContainer {
+    min-width: 740px;
+  }
+
+  .ppdProgressTracker .stepperStep {
+    flex: 1 0 72px;
+  }
+
+  .ppdProgressTracker .stepLabel {
+    max-width: 72px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sellerProgressTracker .stageLabelsContainer,
+  .sellerProgressTracker .stepperContainer {
+    min-width: 580px;
+  }
+
+  .sellerProgressTracker .stepperStep {
+    flex-basis: 66px;
+  }
+
+  .sellerProgressTracker .stepLabel {
+    max-width: 66px;
+  }
+
+  .ppdProgressTracker .stageLabelsContainer,
+  .ppdProgressTracker .stepperContainer {
+    min-width: 680px;
+  }
+
+  .ppdProgressTracker .stepperStep {
+    flex-basis: 66px;
+  }
+
+  .ppdProgressTracker .stepLabel {
+    max-width: 66px;
   }
 }
 

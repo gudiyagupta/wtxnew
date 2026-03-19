@@ -385,6 +385,42 @@
   }
 }
 
+@media (max-width: 1199.98px) {
+  #offcanvasExampleMobile {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  #offcanvasExampleMobile .navbar-vertical {
+    height: 100%;
+    min-height: 0;
+  }
+
+  #offcanvasExampleMobile .navbar-vertical-content {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #offcanvasExampleMobile .simplebar-wrapper,
+  #offcanvasExampleMobile .simplebar-mask,
+  #offcanvasExampleMobile .simplebar-offset,
+  #offcanvasExampleMobile .simplebar-content-wrapper {
+    height: 100% !important;
+    max-height: 100% !important;
+  }
+
+  #offcanvasExampleMobile .simplebar-content-wrapper {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  #offcanvasExampleMobile .sidebar-menu-content {
+    min-width: 100% !important;
+  }
+}
+
 /* Fix for nested ul in categories */
 .menu-category .navbar-nav .nav-item {
   list-style: none;

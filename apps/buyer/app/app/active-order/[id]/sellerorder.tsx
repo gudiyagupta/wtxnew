@@ -23,6 +23,7 @@ import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-ico
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 
 interface PaymentInfo {
   method: string;
@@ -139,17 +140,31 @@ export default function SellerOrder({
     const seller = orderData.seller || vendor;
     const userId = seller?.id || orderData.sellerId;
     const userName = seller?.businessName || seller?.name;
+    const userImage = seller?.image || null;
+    const buyerId = Cookies.get('userId') || null;
 
     if (userId && userName) {
+      // Primary key consumed by buyer message page for auto-opening exact chat
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          buyerId,
+          sellerId: userId,
+          image: userImage,
+          name: userName,
+        })
+      );
+
       // Store user data in localStorage for message page
       const messageUserData = {
         userType: 'seller',
         userId,
         userName,
+        userImage,
         userInfo: {
           sellerId: userId,
           name: userName,
-          image: seller?.image || null
+          image: userImage
         }
       };
 

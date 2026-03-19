@@ -6,11 +6,13 @@
   border-radius: 16px;
   padding: 5px;
   gap: 10px;
+  min-width: 0;
 }
 
 .searchField {
   position: relative;
   flex: 1 1 260px;
+  min-width: 0;
 }
 
 .searchIcon {
@@ -38,13 +40,26 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.actionButtonSlot {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .selectWrapper {
   display: flex;
   flex-direction: column;
+  flex: 0 1 220px;
   gap: 6px;
   min-width: 160px;
+  max-width: 100%;
+  position: relative;
 }
 
 .selectLabel {
@@ -55,6 +70,8 @@
 
 .select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 10px 14px;
   height: 45px;
   border: 1px solid #d7d7d7;
@@ -67,6 +84,109 @@
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 12px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectTrigger {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 36px 10px 14px;
+  height: 45px;
+  border: 1px solid #d7d7d7;
+  background-color: #ffffff;
+  color: #101828;
+  border-radius: 10px;
+  font-size: 14px;
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.selectTriggerLabel {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectTriggerArrow {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 12px;
+  height: 8px;
+  transform: translateY(-50%);
+  transition: transform 0.18s ease;
+}
+
+.selectTriggerArrow::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #667085;
+  border-bottom: 2px solid #667085;
+  transform: rotate(45deg);
+  margin: -2px auto 0;
+}
+
+.selectTriggerArrowOpen {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.selectMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  z-index: 1200;
+  background: #ffffff;
+  border: 1px solid #d7d7d7;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  max-height: 240px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.selectMenuItem {
+  width: 100%;
+  border: none;
+  background: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  text-align: left;
+  padding: 10px 14px;
+  line-height: 1.25;
+}
+
+.selectMenuItem:hover {
+  background: #f8fafc;
+}
+
+.selectMenuItemActive {
+  background: #edf4ff;
+  color: #0f274b;
+  font-weight: 600;
+}
+
+.selectMenu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.selectMenu::-webkit-scrollbar-thumb {
+  background: #cfd7e4;
+  border-radius: 999px;
 }
 .actionButtonprimary {
   font-family: DM Sans;
@@ -100,8 +220,32 @@ color:#393939;
     align-items: stretch;
   }
 
+  .selectGroup {
+    width: 100%;
+  }
+
   .selectWrapper {
-    min-width: 140px;
+    flex: 1 1 calc(50% - 3px);
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 1200px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .selectGroup {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .selectWrapper {
+    flex: 0 0 190px;
+    min-width: 190px;
   }
 }
 
@@ -125,14 +269,45 @@ color:#393939;
 
   .selectGroup {
     width: 100%;
+    min-width: 0;
     flex-direction: column;
   }
 
   .selectWrapper {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .selectTrigger {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .selectMenu {
+    left: 0;
+    right: 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .actionButton {
+    width: 100%;
+  }
+
+  .actionButtonprimary {
+    width: 100%;
+  }
+
+  .actionButtonSlot {
     width: 100%;
   }
 

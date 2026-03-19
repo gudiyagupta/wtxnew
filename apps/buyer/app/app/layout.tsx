@@ -173,8 +173,11 @@ export default function RootLayout({
                         role="region"
                         aria-label="scrollable content"
                         style={{ 
-                          height: '100%', 
-                          overflow: 'hidden scroll',
+                          height: '100%',
+                          maxHeight: '100%',
+                          overflowY: 'auto',
+                          overflowX: 'hidden',
+                          WebkitOverflowScrolling: 'touch',
                         }}
                       >
                         <AdminMenu />
@@ -214,9 +217,9 @@ export default function RootLayout({
           <main
             className={
               pathname.includes('/orders') || pathname.includes('/dashboard')
-                ? `w-100 overflow-x-scroll px-5 mt-12 mt-md-5 ${pathname.includes('/orders') ? '' : ''
+                ? `w-100 overflow-x-scroll px-5 mt-3 mt-md-5 ${pathname.includes('/orders') ? '' : ''
                 }`
-                : 'w-100 px-0 px-md-4 mt-12 mt-md-5'
+                : 'w-100 px-0 px-md-4 mt-3 mt-md-5'
             }
           >
             <section className="container-fluid">

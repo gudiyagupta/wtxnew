@@ -3370,9 +3370,16 @@ input:disabled {
     margin: 10px 0px;
   }
   .nots-menu {
-    width: 315px !important;
-    right: -80px !important;
-    /* height: auto !important; */
+    width: min(315px, calc(100vw - 16px)) !important;
+    max-width: calc(100vw - 16px) !important;
+    left: -16px !important;
+    right: auto !important;
+  }
+
+  .notification-menu .header-main-1-a {
+    width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .main-banner-title {
@@ -3392,9 +3399,11 @@ input:disabled {
 
 @media (min-width: 601px) and (max-width: 1000px) {
   .nots-menu {
-     width: 350px !important;
-    right: -80px !important;
-   }
+    width: min(380px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    right: 0 !important;
+    left: auto !important;
+  }
 }
 
 @media (max-width: 1150px) {
@@ -3704,4 +3713,28 @@ input:disabled {
 
 .top-ranking-card__footer:hover {
   color: #111827;
+}
+
+@media (max-width: 991px) {
+  .top-ranking-card__price-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px 8px;
+  }
+
+  .top-ranking-card__price-row > span {
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .top-ranking-card__meta {
+    flex-basis: 100%;
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 768px) {
+  .top-ranking-card {
+    max-width: 100%;
+  }
 }

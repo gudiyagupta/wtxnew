@@ -14,6 +14,7 @@ import { BUYER_LIST_YOUR_SECONDARY_ORDER } from 'apps/buyer/constants/mix_panel_
 import AuthModal from '../integrityTracker/authModal';
 import { FiArrowUpRight } from "react-icons/fi";
 import { LIST_ORDER_LEFT, LIST_ORDER_RIGHT } from '../../assets';
+import styles from '../home-sections-mobile.module.css';
 
 export default function SecondaryMarket(props: any) {
   const pathName = usePathname();
@@ -58,17 +59,11 @@ export default function SecondaryMarket(props: any) {
       ) : (
         SecondaryList?.length > 0 ? (
           <>
-            <div className="d-flex mx-3 justify-content-between">
-              <h2 className="p-0 mb-5">Secondary Marketplace</h2>
-              <a className="text-primary mb-4" href="/secondary-market">
-              <u className="fw-bold py-1 py-md-3 text-decoration-none">
-                  View All <FiArrowUpRight size={20} />
-                </u>
-                {/* <img
-                  src="/data/next.png"
-                  alt="Grocery Ecommerce Template"
-                  className="arrowRight1"
-                /> */}
+            <div className={`mx-3 ${styles.sectionHeader}`}>
+              <h2 className={`p-0 mb-5 ${styles.sectionTitle}`}>Secondary Marketplace</h2>
+              <a className={`text-primary mb-4 ${styles.viewAllLink}`} href="/secondary-market">
+                <span className="fw-bold py-1 py-md-3">View All</span>
+                <FiArrowUpRight size={20} className={styles.viewAllIcon} />
               </a>
             </div>
             <div className={`container-fluid ${!props?.limit && 'my-5'}`}>

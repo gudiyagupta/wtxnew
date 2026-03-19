@@ -1067,6 +1067,27 @@ useEffect(()=>{
     setShowAiUploadModal(true)
   }
 },[ModeType])
+
+  useEffect(() => {
+    if (showaiUploadModal) return;
+
+    if (document.body.style.overflow === 'hidden') {
+      document.body.style.removeProperty('overflow');
+    }
+    if (document.body.style.overflowY === 'hidden') {
+      document.body.style.removeProperty('overflow-y');
+    }
+    if (document.documentElement.style.overflow === 'hidden') {
+      document.documentElement.style.removeProperty('overflow');
+    }
+    if (document.documentElement.style.overflowY === 'hidden') {
+      document.documentElement.style.removeProperty('overflow-y');
+    }
+    if (document.body.style.paddingRight) {
+      document.body.style.removeProperty('padding-right');
+    }
+  }, [showaiUploadModal]);
+
   const getProductData = () => {
     showSpinner(true);
     try {
