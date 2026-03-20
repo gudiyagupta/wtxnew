@@ -276,7 +276,7 @@ query GetStoreFrontTheme($input: GetStoreFrontThemeInput!) {
 `
 
 export const GET_SELLER_PRODUCT_OF_STOREFRONT = gql`
-   query GetSellerProductOfStoreFront($input: GetStoreFrontThemeInput!) {
+   query GetSellerProductOfStoreFront($input: GetSellerProductOfStoreFrontInput!) {
   getSellerProductOfStoreFront(input: $input) {
     success
     message
