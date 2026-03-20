@@ -17,7 +17,7 @@ import ShipmentTrackingCard, { ShipmentTrackingCardGroupWrapper } from 'apps/ppd
 import AddItemsTransportModal from 'apps/ppd/components/modal/AddItemsTransportModal';
 import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionModal';
 import ConfirmationModal from 'apps/ppd/components/modal/ConfirmationModal';
-import ShowQRPickupModal from 'apps/ppd/components/modal/ShowQRPickupModal';
+import ShowQRPickupModal, { type PickupDetails } from 'apps/ppd/components/modal/ShowQRPickupModal';
 import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { formatDate } from 'apps/ppd/utils/utils';
@@ -52,6 +52,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [selectedPackages, setSelectedPackages] = useState<any[]>([]);
   const [confirmed, setConfirmed] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
+  const [qrModalDetails, setQrModalDetails] = useState<PickupDetails | null>(null);
   const [currentTransxRfqId, setCurrentTransxRfqId] = useState<string | null>(null);
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
   const [flipped, setFlipped] = useState(false);
@@ -218,14 +219,60 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     
   };
 
+  const getDeliveryAddressData = () => {
+    if (Array.isArray(orderData?.deliveryAddress)) {
+      return orderData.deliveryAddress[0];
+    }
+    return orderData?.deliveryAddress;
+  };
+
+  const buildQrPickupDetails = (detail?: any): PickupDetails => {
+    const deliveryAddressData = getDeliveryAddressData();
+    const fallbackDriverName = orderData?.driverData?.firstName
+      ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
+      : deliveryAddressData?.assignedDriverName || 'N/A';
+    const resolvedDriverName = detail?.assignedDriverName ?? fallbackDriverName;
+
+    return {
+      assignedDriver:
+        resolvedDriverName === 'N/A' ? 'Not Assigned' : resolvedDriverName || 'Not Assigned',
+      connectNumber:
+        detail?.assignedDriverPhone ||
+        orderData?.driverData?.phone ||
+        deliveryAddressData?.phone ||
+        'N/A',
+      vehicle:
+        detail?.assignedVehicleNumber ||
+        orderData?.vehicleData?.vehicleNumber ||
+        deliveryAddressData?.assignedVehicleId ||
+        'N/A',
+      poId:
+        detail?.id ||
+        detail?.transxPo?.ppdPOId ||
+        detail?.transxPo?.bstPOId ||
+        poId ||
+        'N/A',
+      expectedPickupDate: detail?.pickupDate || orderData?.pickupDate || undefined,
+      expectedDeliveryDate:
+        detail?.expectedDeliveryDate || orderData?.deliveryDate || undefined,
+    };
+  };
+
   // Handler for Generate QR button
-  const handleGenerateQR = async () => {
+  const handleGenerateQR = async (detail?: any) => {
+    const targetPoId =
+      detail?.id ||
+      detail?.transxPo?.ppdPOId ||
+      detail?.transxPo?.bstPOId ||
+      poId;
+
+    setQrModalDetails(buildQrPickupDetails(detail));
     setQrLoading(true);
     const toastId = toast.loading('Generating QR code...');
     try {
       const { data } = await GenerateQRDataPPD({
         variables: {
-          poId: poId,
+          poId: targetPoId,
         },
       });
       if (data?.generateQRDataPPD?.success) {
@@ -513,7 +560,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 onStatusUpdate={() => {}}
                 onShippingLabel={handleShippingLabel}
                 onAddItems={() => handleAddItems(transxOrderDetails[0]?.transxPo?.rfqId)}
-                onGenerateQR={handleGenerateQR}
+                onGenerateQR={() => handleGenerateQR(transxOrderDetails[0])}
                 onComm={() => {}}
                 transxPo={transxOrderDetails[0]?.transxPo}
               />
@@ -548,7 +595,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     onStatusUpdate={() => {}}
                     onShippingLabel={handleShippingLabel}
                     onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
-                    onGenerateQR={handleGenerateQR}
+                    onGenerateQR={() => handleGenerateQR(transxDetail)}
                     onComm={() => {}}
                     transxPo={transxDetail?.transxPo}
                   />
@@ -593,7 +640,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   onStatusUpdate={() => {}}
                   onShippingLabel={handleShippingLabel}
                   onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
-                  onGenerateQR={handleGenerateQR}
+                  onGenerateQR={() => handleGenerateQR(transxDetail)}
                   onComm={() => {}}
                   transxPo={transxDetail?.transxPo}
                 />
@@ -628,7 +675,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               }}
               onShippingLabel={ handleShippingLabel}
               onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
-              onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
+              onGenerateQR={showActionButtons ? () => handleGenerateQR(orderData) : undefined}
               onComm={() => {
                 // Handle communication
               }}
@@ -770,13 +817,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           isOpen={showQRModal}
           onClose={() => setShowQRModal(false)}
           details={{
-            assignedDriver: orderData?.driverData?.firstName 
-              ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
-              : orderData?.deliveryAddress?.assignedDriverName || 'N/A',
-            connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
-            vehicle: orderData?.vehicleData?.vehicleNumber || orderData?.deliveryAddress?.assignedVehicleId || 'N/A',
-            poId: poId || 'N/A',
-            expectedDeliveryDate: orderData?.deliveryDate || undefined,
+            ...(qrModalDetails || {}),
             generateData: qrData || undefined,
           }}
         />
