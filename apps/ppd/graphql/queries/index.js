@@ -2112,6 +2112,8 @@ query Ppds($input: PpdSearchInput!) {
         totalMatchedServices
       }
     }
+    success
+    message
   }
 }`
 
