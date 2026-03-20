@@ -91,7 +91,6 @@ const PackageDimensionsTable: React.FC<PackageDimensionsTableProps> = ({
                           <option value="meters">meters</option>
                           <option value="units">units</option>
                           <option value="liters">liters</option>
-                          <option value="litres">litres</option>
                           <option value="count">count</option>
                         </Field>
                       </td>
