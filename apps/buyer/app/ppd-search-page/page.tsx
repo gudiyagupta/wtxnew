@@ -97,8 +97,8 @@ const PpdSearchPage = () => {
         id: ppd.ppdId,
         name: ppd.businessName || ppd.fullName || ppdInfo.businessName || ppdInfo.fullName || 'PPD',
         image: ppd.image || ppdInfo.image || '',
-        rating: ppdInfo.averageRating || 0,
-        reviews: ppdInfo.totalRatingCount || 0,
+        rating: ppd.averageRating ?? ppdInfo.averageRating ?? 0,
+        reviews: ppd.totalRatingCount ?? ppdInfo.totalRatingCount ?? 0,
         country: ppd.country || ppdInfo.country || '',
         services,
       };
