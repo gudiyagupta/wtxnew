@@ -915,6 +915,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         preferredVendorLocation={
                           (rfqDetails as any)?.preferredLocation
                         }
+                        preferredVendorLocationDisplay="inline"
                         onViewProfile={() => {
                           const buyerId =
                             matchedItem?.buyerId ||

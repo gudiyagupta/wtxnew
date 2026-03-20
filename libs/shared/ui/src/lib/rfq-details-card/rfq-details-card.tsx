@@ -85,6 +85,7 @@ export interface RFQDetailsCardProps {
   integrityTracker?: string;
   expectedPrice?: string;
   preferredVendorLocation?: string;
+  preferredVendorLocationDisplay?: 'list' | 'inline';
   requirementTitle?: string;
   requirementDetails?: string;
 }
@@ -162,6 +163,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   integrityTracker: directIntegrityTracker,
   expectedPrice: directExpectedPrice,
   preferredVendorLocation: directPreferredVendorLocation,
+  preferredVendorLocationDisplay = 'list',
   requirementTitle: directRequirementTitle,
   requirementDetails: directRequirementDetails,
 }) => {
@@ -451,8 +453,9 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
           {preferredVendorLocations.length > 0 && (
             <div className={styles.expandedSectionItem}>
               <h6 className={styles.expandedSectionTitle}>Preferred Vendor Location</h6>
-              {preferredVendorLocations.length === 1 ? (
-                <p className={styles.expandedSectionContent}>{preferredVendorLocations[0]}</p>
+              {preferredVendorLocationDisplay === 'inline' ||
+              preferredVendorLocations.length === 1 ? (
+                <p className={styles.expandedSectionContent}>{preferredVendorLocation}</p>
               ) : (
                 <ul className={styles.preferredLocationList} style={{
                   margin: 0,
