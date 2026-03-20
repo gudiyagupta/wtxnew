@@ -13,7 +13,9 @@ import {
   PageHeader,
   Badge,
   DownloadDocumentsPopover,
+  OrderUpdatesCard,
 } from '@wtx/shared/ui';
+import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
@@ -79,6 +81,12 @@ interface SellerOrderProps {
   getVendorName: (rfq: any) => string;
   refetchOrderDetails: () => void;
   poType: 'Transx' | 'Ppd' | 'Seller';
+  orderUpdates: OrderUpdatesCardItem[];
+  orderUpdatesCountLabel: string;
+  orderUpdatesMarkAsSeenLabel: string;
+  orderUpdatesCollapsed: boolean;
+  onMarkOrderUpdatesAsSeen: () => void;
+  onViewFullActivityLog: () => void;
 }
 
 export default function SellerOrder({
@@ -106,6 +114,12 @@ export default function SellerOrder({
   getVendorName,
   refetchOrderDetails,
   poType,
+  orderUpdates,
+  orderUpdatesCountLabel,
+  orderUpdatesMarkAsSeenLabel,
+  orderUpdatesCollapsed,
+  onMarkOrderUpdatesAsSeen,
+  onViewFullActivityLog,
 }: SellerOrderProps) {
   // Seller-specific data
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -119,6 +133,7 @@ export default function SellerOrder({
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   if (!orderData) return null;
 
@@ -132,8 +147,6 @@ export default function SellerOrder({
   const handleViewDSR = () => {
     setShowNft(true);
   };
-
-  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   const handleChat = () => {
     // Extract seller data
@@ -254,6 +267,15 @@ export default function SellerOrder({
             />
           </div>
         }
+      />
+
+      <OrderUpdatesCard
+        items={orderUpdates}
+        countLabel={orderUpdatesCountLabel}
+        markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+        isCollapsed={orderUpdatesCollapsed}
+        onMarkAsSeen={onMarkOrderUpdatesAsSeen}
+        onViewFullActivityLog={onViewFullActivityLog}
       />
 
       {/* Choose Next Step Section */}

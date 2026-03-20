@@ -11,7 +11,9 @@ import {
   PageHeader,
   Badge,
   DownloadDocumentsPopover,
+  OrderUpdatesCard,
 } from '@wtx/shared/ui';
+import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
@@ -78,7 +80,13 @@ interface SellerOrderProps {
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
   refetchOrderDetails: () => void;
-  poType:'Transx'|'Ppd'|'Seller';
+  poType: 'Transx' | 'Ppd' | 'Seller';
+  orderUpdates: OrderUpdatesCardItem[];
+  orderUpdatesCountLabel: string;
+  orderUpdatesMarkAsSeenLabel: string;
+  orderUpdatesCollapsed: boolean;
+  onMarkOrderUpdatesAsSeen: () => void;
+  onViewFullActivityLog: () => void;
 }
 
 export default function PpdOrder({
@@ -102,6 +110,12 @@ export default function PpdOrder({
   refetchOrderDetails,
   router,
   poType,
+  orderUpdates,
+  orderUpdatesCountLabel,
+  orderUpdatesMarkAsSeenLabel,
+  orderUpdatesCollapsed,
+  onMarkOrderUpdatesAsSeen,
+  onViewFullActivityLog,
 }: SellerOrderProps) {
   const safeOrderData = orderData || {};
 
@@ -142,7 +156,7 @@ export default function PpdOrder({
     const userName = ppd?.businessName || ppd?.name;
     const userImage = ppd?.image || null;
     const buyerId = Cookies.get('userId') || null;
-    
+
     if (userId && userName) {
       // Primary key consumed by buyer message page for auto-opening exact chat
       localStorage.setItem(
@@ -167,9 +181,9 @@ export default function PpdOrder({
           image: userImage
         }
       };
-      
+
       localStorage.setItem('messageUserData', JSON.stringify(messageUserData));
-      
+
       // Redirect to message page
       window.location.href = '/app/message';
     } else {
@@ -248,6 +262,15 @@ export default function PpdOrder({
         }
       />
 
+      <OrderUpdatesCard
+        items={orderUpdates}
+        countLabel={orderUpdatesCountLabel}
+        markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+        isCollapsed={orderUpdatesCollapsed}
+        onMarkAsSeen={onMarkOrderUpdatesAsSeen}
+        onViewFullActivityLog={onViewFullActivityLog}
+      />
+
       {/* Choose Next Step Section */}
       <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
@@ -303,13 +326,13 @@ export default function PpdOrder({
       {(quoteData.packageDimensions?.length > 0 ||
         quoteData.pickUpAddress ||
         quoteData.trackerData) && (
-        <TransportDetailsCard
-          packages={quoteData.packageDimensions || []}
-          trackerData={quoteData.trackerData}
-          pickupAddress={quoteData.pickUpAddress}
-          farmName={orderData?.farmData?.farmName}
-        />
-      )}
+          <TransportDetailsCard
+            packages={quoteData.packageDimensions || []}
+            trackerData={quoteData.trackerData}
+            pickupAddress={quoteData.pickUpAddress}
+            farmName={orderData?.farmData?.farmName}
+          />
+        )}
 
       <AdditionalNotesSummaryCard
         notes={orderData.notes || orderData.additionalNotes || 'N/A'}
@@ -317,8 +340,8 @@ export default function PpdOrder({
           orderData.furtherNegotiationPossible === true
             ? 'Yes'
             : orderData.furtherNegotiationPossible === false
-            ? 'No'
-            : 'No'
+              ? 'No'
+              : 'No'
         }
       />
 

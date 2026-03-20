@@ -1,0 +1,251 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 28px 22px 30px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+.accent {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 999px 999px 0;
+  background: #f59e0b;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.iconWrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+  flex-shrink: 0;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.title {
+  margin: 0;
+  color: #1f2937;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.33;
+}
+
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff4de;
+  color: #b26800;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.markAsSeenButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #d97706;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.markAsSeenButton:hover {
+  color: #b45309;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.listItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.bullet {
+  width: 7px;
+  height: 7px;
+  margin-top: 9px;
+  border-radius: 50%;
+  background: #f4b000;
+  flex-shrink: 0;
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  color: #4b5563;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.message {
+  min-width: 0;
+}
+
+.message strong {
+  color: #374151;
+  font-weight: 700;
+}
+
+.timeRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  color: currentColor;
+}
+
+.timeLabel {
+  color: #98a2b3;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.footer {
+  padding-top: 18px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.viewLogButton {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #3b82f6;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.viewLogButton:hover {
+  color: #2563eb;
+}
+
+@media (max-width: 768px) {
+  .card {
+    gap: 16px;
+    padding: 18px 18px 18px 22px;
+    border-radius: 14px;
+  }
+
+  .accent {
+    top: 8px;
+    bottom: 8px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .countBadge {
+    font-size: 13px;
+  }
+
+  .markAsSeenButton {
+    font-size: 15px;
+  }
+
+  .list {
+    gap: 12px;
+  }
+
+  .itemBody {
+    font-size: 14px;
+    gap: 4px;
+  }
+
+  .timeLabel {
+    font-size: 13px;
+  }
+
+  .footer {
+    padding-top: 16px;
+  }
+
+  .viewLogButton {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 16px 16px 16px 20px;
+  }
+
+  .titleRow {
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 16px;
+  }
+
+  .countBadge {
+    min-height: 22px;
+    padding: 2px 9px;
+  }
+}

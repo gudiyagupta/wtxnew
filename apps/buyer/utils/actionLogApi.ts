@@ -1,0 +1,152 @@
+import Cookies from 'js-cookie';
+
+const normalizeActionLogBaseUrl = (value?: string) => {
+  const trimmedBaseUrl = (
+    value || 'https://dev-common-api.worldtradex.com/api'
+  )
+    .trim()
+    .replace(/\/+$/, '');
+
+  return trimmedBaseUrl.endsWith('/api')
+    ? trimmedBaseUrl
+    : `${trimmedBaseUrl}/api`;
+};
+
+const ACTION_LOG_API_BASE_URL = normalizeActionLogBaseUrl(
+  process.env.NEXT_PUBLIC_HELP_ROUTE_URL
+);
+
+export interface OrderActionLogEntry {
+  id?: string;
+  _id?: string;
+  logId?: string;
+  userId?: string;
+  isMarkedAsRead?: boolean;
+  message?: string;
+  description?: string;
+  actionText?: string;
+  text?: string;
+  title?: string;
+  activity?: string;
+  logMessage?: string;
+  eventDescription?: string;
+  action?: string;
+  event?: string;
+  activityType?: string;
+  orderStatus?: string;
+  status?: string;
+  actorName?: string;
+  userName?: string;
+  createdByName?: string;
+  performedBy?: string;
+  companyName?: string;
+  vendorName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  timestamp?: string;
+  time?: string;
+  date?: string;
+  [key: string]: unknown;
+}
+
+export interface OrderActionLogData {
+  orderId: string;
+  logs: OrderActionLogEntry[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface OrderActionLogApiResponse {
+  success?: boolean;
+  message?: string;
+  data?: {
+    orderId?: string;
+    logs?: OrderActionLogEntry[];
+    createdAt?: string;
+    updatedAt?: string;
+  };
+}
+
+interface MarkOrderActionLogReadResponse {
+  success?: boolean;
+  message?: string;
+  data?: unknown;
+}
+
+const getHeaders = (): HeadersInit => {
+  const token =
+    Cookies.get('accessToken') ||
+    (typeof window !== 'undefined' ? localStorage.getItem('authToken') || '' : '');
+
+  return token
+    ? {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    }
+    : {
+      'Content-Type': 'application/json',
+    };
+};
+
+export const fetchOrderActionLog = async (
+  orderId: string,
+  userId: string
+): Promise<OrderActionLogData | null> => {
+  if (!orderId || !userId) {
+    return null;
+  }
+
+  const requestUrl = `${ACTION_LOG_API_BASE_URL}/action-log/${encodeURIComponent(
+    orderId
+  )}?userId=${encodeURIComponent(userId)}`;
+
+  const response = await fetch(requestUrl, {
+    method: 'GET',
+    headers: getHeaders(),
+    cache: 'no-store',
+  });
+
+  const payload: OrderActionLogApiResponse | null = await response
+    .json()
+    .catch(() => null);
+
+  if (!response.ok || payload?.success === false) {
+    throw new Error(payload?.message || 'Failed to fetch order action log');
+  }
+
+  return {
+    orderId: payload?.data?.orderId || orderId,
+    logs: Array.isArray(payload?.data?.logs) ? payload.data.logs : [],
+    createdAt: payload?.data?.createdAt,
+    updatedAt: payload?.data?.updatedAt,
+  };
+};
+
+export const markOrderActionLogAsRead = async (
+  orderId: string,
+  userId: string
+): Promise<boolean> => {
+  if (!orderId || !userId) {
+    return false;
+  }
+
+  const requestUrl = `${ACTION_LOG_API_BASE_URL}/action-log/${encodeURIComponent(
+    orderId
+  )}/mark-read`;
+
+  const response = await fetch(requestUrl, {
+    method: 'PATCH',
+    headers: getHeaders(),
+    body: JSON.stringify({ userId }),
+  });
+
+  const payload: MarkOrderActionLogReadResponse | null = await response
+    .json()
+    .catch(() => null);
+
+  if (!response.ok || payload?.success === false) {
+    throw new Error(payload?.message || 'Failed to mark order action log as read');
+  }
+
+  return true;
+};
