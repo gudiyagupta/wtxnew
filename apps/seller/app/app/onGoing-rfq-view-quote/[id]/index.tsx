@@ -903,6 +903,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       businessAddress={businessAddress}
                       formatDate={formatDate}
                       preferredVendorLocation={rfqDetails?.preferredLocation}
+                      preferredVendorLocationDisplay="inline"
                       onViewProfile={() => {
                         const buyerId = productInfo?.getProductByQuoteID?.data?.buyerId ||
                           productInfo?.getProductByQuoteID?.data?.buyerData?.id;

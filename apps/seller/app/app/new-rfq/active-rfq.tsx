@@ -7,7 +7,15 @@ import {
   FilterOption,
   RfqToolbar,
 } from 'apps/seller/components/new-rfq/rfq-toolbar';
-import { RfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
+import {
+  AmountRangeFilter,
+  PostedTimeFilter,
+  PostedTimePreset,
+  PostedTimeRange,
+  RfqCard,
+  RfqItem,
+  RfqStatus,
+} from '@wtx/shared/ui';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import { Spinner } from '@wtx/shared/ui';
@@ -18,7 +26,7 @@ import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 
-type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
+type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
 // Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
 type GraphQLRfqItem = {
@@ -122,7 +130,6 @@ const statusOptions: FilterOption<StatusFilterType>[] = [
 ];
 
 const sortOptions: FilterOption<SortKey>[] = [
-  { label: 'Sort By', value: 'Sort By' },
   { label: 'Latest To Oldest', value: 'NEW_TO_OLD' },
   { label: 'Oldest To Latest', value: 'OLD_TO_NEW' },
 ];
@@ -135,6 +142,14 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
+  const [postedTimePreset, setPostedTimePreset] =
+    useState<PostedTimePreset>('all');
+  const [postedTimeRange, setPostedTimeRange] = useState<PostedTimeRange>({
+    startDate: null,
+    endDate: null,
+  });
+  const [minAmount, setMinAmount] = useState('');
+  const [maxAmount, setMaxAmount] = useState('');
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
@@ -170,7 +185,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     }
     const input: any = {
       status: 'Raised', // Mandatory status
-      sort: sortBy === 'Sort By' ? 'NEW_TO_OLD' : sortBy,
+      sort: sortBy,
       size: pageSize,
       sellerId: currentSeller,
       from: from,
@@ -186,8 +201,37 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       input.search = searchTerm.trim();
     }
 
+    if (
+      postedTimePreset !== 'all' &&
+      postedTimeRange.startDate &&
+      postedTimeRange.endDate
+    ) {
+      input.postedTime = {
+        gte: postedTimeRange.startDate.toISOString(),
+        lte: postedTimeRange.endDate.toISOString(),
+      };
+    }
+
+    if (minAmount || maxAmount) {
+      input.overallEstimatedAmount = {
+        gte: minAmount ? Number(minAmount) : null,
+        lte: maxAmount ? Number(maxAmount) : null,
+      };
+    }
+
     return input;
-  }, [currentSeller, sortBy, searchTerm, pageSize, from, statusFilter]);
+  }, [
+    currentSeller,
+    sortBy,
+    searchTerm,
+    pageSize,
+    from,
+    statusFilter,
+    postedTimePreset,
+    postedTimeRange,
+    minAmount,
+    maxAmount,
+  ]);
 
   // Fetch RFQs from GraphQL
   const { data, loading, error } = useQuery(GET_COMBINED_RFQS, {
@@ -260,7 +304,15 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(0);
-  }, [statusFilter, sortBy, searchTerm]);
+  }, [
+    statusFilter,
+    sortBy,
+    searchTerm,
+    postedTimePreset,
+    postedTimeRange,
+    minAmount,
+    maxAmount,
+  ]);
 
   const hasRfqData = rfqs.length > 0;
   // Show no results if: not loading, no data, or there's an error
@@ -280,6 +332,16 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
   const handlePageChange = (selectedPage: number) => {
     setCurrentPage(selectedPage);
+  };
+
+  const handlePostedTimeChange = (
+    preset: PostedTimePreset,
+    range?: PostedTimeRange
+  ) => {
+    setPostedTimePreset(preset);
+    if (range) {
+      setPostedTimeRange(range);
+    }
   };
 
   const handleSubmitQuotation = (rfqId: string, type: 'open' | 'invited') => {
@@ -318,6 +380,23 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           sortValue={sortBy}
           onSortChange={handleSortChange}
           sortOptions={sortOptions}
+          extraFilter={
+            <>
+              <PostedTimeFilter
+                label="Posted Time"
+                value={postedTimePreset}
+                customRange={postedTimeRange}
+                onChange={handlePostedTimeChange}
+              />
+              <AmountRangeFilter
+                label="Overall Expected Amount"
+                minValue={minAmount}
+                maxValue={maxAmount}
+                onMinChange={setMinAmount}
+                onMaxChange={setMaxAmount}
+              />
+            </>
+          }
         />
 
         {loading ? (

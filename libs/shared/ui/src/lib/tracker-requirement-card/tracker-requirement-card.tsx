@@ -9,6 +9,7 @@ export interface TrackerRequirementCardProps {
   onRequiredTrackersOnChange?: (value: 'per_box' | 'per_pallet') => void;
   totalTrackersRequired?: string;
   onTotalTrackersRequiredChange?: (value: string) => void;
+  totalTrackersRequiredReadOnly?: boolean;
   trackerCost?: string;
   integrityTrackerRequired?: boolean;
   integrityTrackerMessage?: string;
@@ -26,6 +27,7 @@ export const TrackerRequirementCard: React.FC<TrackerRequirementCardProps> = ({
   onRequiredTrackersOnChange,
   totalTrackersRequired = '',
   onTotalTrackersRequiredChange,
+  totalTrackersRequiredReadOnly = false,
   trackerCost = '0.00',
   integrityTrackerRequired = true,
   integrityTrackerMessage,
@@ -119,7 +121,7 @@ export const TrackerRequirementCard: React.FC<TrackerRequirementCardProps> = ({
                 placeholder=""
                 value={totalTrackersRequired}
                 onChange={(e) => {
-                  if (e.target.value.length <= 10) {
+                  if (!totalTrackersRequiredReadOnly && e.target.value.length <= 10) {
                     onTotalTrackersRequiredChange?.(e.target.value);
                   }
                 }}
@@ -129,7 +131,8 @@ export const TrackerRequirementCard: React.FC<TrackerRequirementCardProps> = ({
                   }
                 }}
                 onWheel={(e) => e.currentTarget.blur()}
-                disabled={disabled}
+                disabled={disabled || totalTrackersRequiredReadOnly}
+                readOnly={totalTrackersRequiredReadOnly}
                 min={1}
                 step={1}
               />
