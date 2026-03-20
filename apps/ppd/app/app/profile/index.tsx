@@ -591,6 +591,10 @@ const ProfileControl = () => {
     window.location.href = '/app/profile/edit';
   };
 
+  const handleManageAddress = () => {
+    window.location.href = '/app/address';
+  };
+
   const handleOpenPayXModal = () => {
     setPayxLinkPreFillEmail(null);
     setOpenPayXLoginModal(true);
@@ -752,6 +756,11 @@ const ProfileControl = () => {
       label: 'Change Password',
       visible: true,
       onClick: () => setForgotPasswordOpen(true),
+    },
+    {
+      label: 'Manage Address',
+      visible: true,
+      onClick: handleManageAddress,
     },
    
   ].filter((item) => item.visible);
