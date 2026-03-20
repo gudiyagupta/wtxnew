@@ -41,6 +41,10 @@ interface ChatBoxProps {
   replyToMessage?: any;
   onClearReply?: () => void;
   onTyping?: (type: 'typing' | 'stopTyping') => void;
+  isGroupChat?: boolean;
+  orderStatus?: string;
+  groupParticipants?: Array<{ businessName: string; role: string }>;
+  onMentionSelect?: (businessName: string) => void;
 }
 
 const ChatBox: React.FC<ChatBoxProps> = ({
@@ -58,6 +62,10 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   replyToMessage,
   onClearReply,
   onTyping,
+  isGroupChat = false,
+  orderStatus,
+  groupParticipants = [],
+  onMentionSelect,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -66,6 +74,81 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [viewerInitialIndex, setViewerInitialIndex] = useState(0);
   const typingTimeoutRef = useRef<any>(null);
   const isTypingRef = useRef(false); // Track if typing event was sent
+  const [mentionQuery, setMentionQuery] = useState('');
+  const [showMentionDropdown, setShowMentionDropdown] = useState(false);
+  const [mentionPosition, setMentionPosition] = useState({ top: 0, left: 0 });
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Check if order is in terminal state
+  const isTerminalState = orderStatus === 'Delivered' || orderStatus === 'Cancelled';
+  const isDisabled = isGroupChat && isTerminalState;
+
+  // Handle @ mention detection for group chats
+  useEffect(() => {
+    if (!isGroupChat || !value) {
+      setShowMentionDropdown(false);
+      return;
+    }
+
+    const cursorPosition = inputRef.current?.selectionStart || value.length;
+    const textBeforeCursor = value.substring(0, cursorPosition);
+    const lastAtIndex = textBeforeCursor.lastIndexOf('@');
+
+    if (lastAtIndex !== -1) {
+      const textAfterAt = textBeforeCursor.substring(lastAtIndex + 1);
+      // Check if there's a space or end of string after @
+      if (!textAfterAt.includes(' ') && !textAfterAt.includes('\n')) {
+        setMentionQuery(textAfterAt);
+        setShowMentionDropdown(true);
+        
+        // Position dropdown near cursor (simplified)
+        if (inputRef.current) {
+          const rect = inputRef.current.getBoundingClientRect();
+          setMentionPosition({
+            top: rect.top - 200,
+            left: rect.left,
+          });
+        }
+      } else {
+        setShowMentionDropdown(false);
+      }
+    } else {
+      setShowMentionDropdown(false);
+    }
+  }, [value, isGroupChat]);
+
+  // Filter participants for mention autocomplete
+  const filteredParticipants = groupParticipants.filter((p) =>
+    p.businessName.toLowerCase().includes(mentionQuery.toLowerCase())
+  );
+
+  // Handle mention selection
+  const handleMentionSelect = (businessName: string) => {
+    if (!inputRef.current) return;
+    
+    const cursorPosition = inputRef.current.selectionStart || value.length;
+    const textBeforeCursor = value.substring(0, cursorPosition);
+    const lastAtIndex = textBeforeCursor.lastIndexOf('@');
+    
+    if (lastAtIndex !== -1) {
+      const beforeAt = value.substring(0, lastAtIndex);
+      const afterCursor = value.substring(cursorPosition);
+      const newValue = `${beforeAt}@${businessName} ${afterCursor}`;
+      setValue(newValue);
+      setShowMentionDropdown(false);
+      
+      // Focus back on input
+      setTimeout(() => {
+        inputRef.current?.focus();
+        const newCursorPos = lastAtIndex + businessName.length + 2; // +2 for @ and space
+        inputRef.current?.setSelectionRange(newCursorPos, newCursorPos);
+      }, 0);
+    }
+    
+    if (onMentionSelect) {
+      onMentionSelect(businessName);
+    }
+  };
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -331,9 +414,11 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             }
           `}</style>
           <input
+            ref={inputRef}
             type="text"
             className="form-control mention_class padding-0"
             value={value}
+            disabled={isDisabled}
             onChange={(e) => {
               const newValue = e.target.value;
               setValue(newValue);
@@ -365,8 +450,18 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 onTyping('stopTyping');
               }
             }}
-            placeholder={replyToMessage ? "Reply message" : "Write a message..."}
-            onKeyUp={(event) => event.key === 'Enter' && sendMessageHandler()}
+            placeholder={
+              isDisabled
+                ? 'This chat is read-only'
+                : replyToMessage
+                ? 'Reply message'
+                : 'Write a message...'
+            }
+            onKeyUp={(event) => {
+              if (event.key === 'Enter' && !isDisabled) {
+                sendMessageHandler();
+              }
+            }}
             onFocus={(e) => {
               e.target.style.outline = 'none';
               e.target.style.border = 'none';
@@ -392,65 +487,129 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               boxShadow: 'none',
               flex: 1,
               fontSize: '1rem',
-              backgroundColor: 'transparent'
+              backgroundColor: 'transparent',
+              opacity: isDisabled ? 0.6 : 1,
+              cursor: isDisabled ? 'not-allowed' : 'text',
             }}
           />
           
-          {/* Icons on the right */}
-          <div className="d-flex align-items-center" style={{ gap: '10px' }}>
-            {/* Mention Button */}
-            <button
-              type="button"
-              onClick={() => setIsDropdownOpen((prev) => !prev)}
+          {/* Mention Autocomplete Dropdown for Group Chats */}
+          {isGroupChat && showMentionDropdown && filteredParticipants.length > 0 && (
+            <div
+              className="mention-dropdown"
               style={{
-                background: 'transparent',
-                border: 'none',
-                padding: '4px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
+                position: 'absolute',
+                bottom: '100%',
+                left: mentionPosition.left,
+                backgroundColor: 'white',
+                border: '1px solid #dee2e6',
+                borderRadius: '8px',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                maxHeight: '200px',
+                overflowY: 'auto',
+                zIndex: 1000,
+                minWidth: '250px',
+                marginBottom: '8px',
               }}
             >
-              <img 
-                src={mentionIcon.src} 
-                alt="mention" 
-                style={{ width: '20px', height: '20px' }}
-              />
-            </button>
-            {isDropdownOpen && (
-              <ul 
-                className="dropdown-menu show position-absolute"
-                style={{ 
-                  bottom: '100%',
-                  right: '0',
-                  marginBottom: '8px',
-                  zIndex: 1000
+              <div
+                style={{
+                  padding: '8px 12px',
+                  fontSize: '12px',
+                  color: '#6c757d',
+                  borderBottom: '1px solid #e0e0e0',
+                  fontWeight: 500,
                 }}
               >
-                <li>
-                  <button
-                    className="dropdown-item cursor-pointer"
-                    onClick={() => {
-                      setOpenMessageOrder(true);
-                      setIsDropdownOpen(false);
+                Mention someone...
+              </div>
+              {filteredParticipants.map((participant, index) => (
+                <div
+                  key={index}
+                  onClick={() => handleMentionSelect(participant.businessName)}
+                  style={{
+                    padding: '10px 12px',
+                    cursor: 'pointer',
+                    borderBottom: index < filteredParticipants.length - 1 ? '1px solid #f0f0f0' : 'none',
+                    transition: 'background-color 0.2s',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#f8f9fa';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'transparent';
+                  }}
+                >
+                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#183B59', marginBottom: '2px' }}>
+                    {participant.businessName}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#6c757d' }}>
+                    {participant.role}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {/* Icons on the right */}
+          <div className="d-flex align-items-center" style={{ gap: '10px' }}>
+            {/* Mention Button - Only show PO/RFQ mentions for non-group chats */}
+            {!isGroupChat && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsDropdownOpen((prev) => !prev)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    padding: '4px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <img 
+                    src={mentionIcon.src} 
+                    alt="mention" 
+                    style={{ width: '20px', height: '20px' }}
+                  />
+                </button>
+                {isDropdownOpen && (
+                  <ul 
+                    className="dropdown-menu show position-absolute"
+                    style={{ 
+                      bottom: '100%',
+                      right: '0',
+                      marginBottom: '8px',
+                      zIndex: 1000
                     }}
                   >
-                    Mention PO
-                  </button>
-                </li>
-                <li>
-                  <button
-                    className="dropdown-item cursor-pointer"
-                    onClick={() => {
-                      setOpenRFD(true);
-                      setIsDropdownOpen(false);
-                    }}
-                  >
-                    Mention RFQ
-                  </button>
-                </li>
-              </ul>
+                    <li>
+                      <button
+                        className="dropdown-item cursor-pointer"
+                        onClick={() => {
+                          setOpenMessageOrder(true);
+                          setIsDropdownOpen(false);
+                        }}
+                      >
+                        Mention PO
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        className="dropdown-item cursor-pointer"
+                        onClick={() => {
+                          setOpenRFD(true);
+                          setIsDropdownOpen(false);
+                        }}
+                      >
+                        Mention RFQ
+                      </button>
+                    </li>
+                  </ul>
+                )}
+              </>
             )}
 
             {/* Attachment Button */}
@@ -486,8 +645,9 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             {/* Send Button */}
             <button
               onClick={sendMessageHandler}
+              disabled={isDisabled}
               style={{
-                backgroundColor: '#183B59',
+                backgroundColor: isDisabled ? '#6c757d' : '#183B59',
                 border: 'none',
                 borderRadius: '6px',
                 width: '32px',
@@ -495,8 +655,9 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                cursor: 'pointer',
-                padding: 0
+                cursor: isDisabled ? 'not-allowed' : 'pointer',
+                padding: 0,
+                opacity: isDisabled ? 0.6 : 1,
               }}
             >
               <i className="bi bi-send-fill" style={{ color: 'white', fontSize: '16px' }}></i>

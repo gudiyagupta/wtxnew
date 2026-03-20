@@ -98,6 +98,14 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.tableContainerEmpty {
+  border: 1px solid #e7eaf0;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .table {
   width: 100%;
   border-collapse: separate;
@@ -401,6 +409,40 @@
 
   .paginationWrap {
     margin-top: 18px;
+  }
+
+  .tableContainerEmpty .table {
+    display: table;
+    width: 100%;
+    min-width: 560px;
+  }
+
+  .tableContainerEmpty .table thead {
+    display: table-header-group;
+  }
+
+  .tableContainerEmpty .table thead th {
+    white-space: nowrap;
+    font-size: 13px;
+    padding: 10px 8px;
+  }
+
+  .tableContainerEmpty .table tbody {
+    display: table-row-group;
+  }
+
+  .tableContainerEmpty .table tbody tr {
+    display: table-row;
+  }
+
+  .tableContainerEmpty .table tbody td {
+    display: table-cell;
+    text-align: center !important;
+    padding: 14px 10px;
+  }
+
+  .tableContainerEmpty .table tbody td::before {
+    content: none !important;
   }
 }
 

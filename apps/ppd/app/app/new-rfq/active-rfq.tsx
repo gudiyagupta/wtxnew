@@ -39,7 +39,10 @@ type GraphQLRfqItem = {
 // Mapping function to transform GraphQL response to RfqItem
 export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
   // Normalize status to match RfqStatus type based on typename
-  const normalizeStatus = (status: string | undefined, typename?: string): RfqStatus => {
+  const normalizeStatus = (
+    status: string | undefined,
+    typename?: string
+  ): RfqStatus => {
     // Use typename as primary source for determining status
     if (typename) {
       const normalizedTypeName = typename.toLowerCase();
@@ -50,27 +53,27 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
         return 'Open';
       }
     }
-    
+
     // Fallback to status field if typename is not available
     if (!status) {
       return 'Open';
     }
-    
+
     const normalized = status.toLowerCase();
-    
+
     // Map "Raised" status to "Open" (Raised RFQs are open for quotes)
     if (normalized === 'raised') {
       return 'Open';
     }
-    
+
     if (normalized === 'open' || normalized === 'invited') {
       return normalized === 'open' ? 'Open' : 'Invited';
     }
-    
+
     if (['draft', 'pending', 'awarded', 'expired'].includes(normalized)) {
       return normalized as RfqStatus;
     }
-    
+
     // Default to 'Open' if status doesn't match
     return 'Open';
   };
@@ -80,14 +83,20 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
     id: String(item?.id || ''),
     title: String(item?.productName || ''),
     buyer: String(item?.buyerName || ''),
-    description: String(item?.detailRequirements || item?.additionalNotes || ''),
+    description: String(
+      item?.detailRequirements || item?.additionalNotes || ''
+    ),
     status: normalizeStatus(item?.status, item?.typename),
     expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
     createdAt: String(item?.createdAt || ''),
     metrics: {
       views: Number(item?.currentBids) || 0,
-      replies: Array.isArray(item?.quoteSenderIds) ? item.quoteSenderIds.length : 0,
-      quotations: Array.isArray(item?.quoteSenderIds) ? item.quoteSenderIds.length : 0,
+      replies: Array.isArray(item?.quoteSenderIds)
+        ? item.quoteSenderIds.length
+        : 0,
+      quotations: Array.isArray(item?.quoteSenderIds)
+        ? item.quoteSenderIds.length
+        : 0,
     },
   };
 
@@ -123,16 +132,19 @@ const formatCountLabel = (count: number) => {
   if (count === 0) {
     return 'New Request for Quotation Found for You';
   }
-  return `${count} New Request${count === 1 ? '' : 's'} for Quotation Found for You`;
+  return `${count} New Request${
+    count === 1 ? '' : 's'
+  } for Quotation Found for You`;
 };
 
-const ActiveRfq = ({
-  rfqs: propRfqs,
-}: ActiveRfqProps) => {
+const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
   const [postedOn, setPostedOn] = useState<DatePresetKey>('all');
-  const [customPostedRange, setCustomPostedRange] = useState<{ startDate: Date | null; endDate: Date | null }>({
+  const [customPostedRange, setCustomPostedRange] = useState<{
+    startDate: Date | null;
+    endDate: Date | null;
+  }>({
     startDate: null,
     endDate: null,
   });
@@ -170,7 +182,11 @@ const ActiveRfq = ({
       input.search = searchTerm.trim();
     }
 
-    if (postedOn !== 'all' && customPostedRange.startDate && customPostedRange.endDate) {
+    if (
+      postedOn !== 'all' &&
+      customPostedRange.startDate &&
+      customPostedRange.endDate
+    ) {
       input.postedTime = {
         gte: moment(customPostedRange.startDate).startOf('day').toISOString(),
         lte: moment(customPostedRange.endDate).endOf('day').toISOString(),
@@ -178,8 +194,11 @@ const ActiveRfq = ({
     }
 
     if (amountFilter !== 'all') {
-      const amountRangeMap: Record<AmountFilterKey, { gte?: number; lte?: number }> = {
-        'all': {},
+      const amountRangeMap: Record<
+        AmountFilterKey,
+        { gte?: number; lte?: number }
+      > = {
+        all: {},
         '0-1000': { gte: 0, lte: 1000 },
         '1000-5000': { gte: 1000, lte: 5000 },
         '5000-10000': { gte: 5000, lte: 10000 },
@@ -193,7 +212,16 @@ const ActiveRfq = ({
     }
 
     return input;
-  }, [currentPPD, sortBy, searchTerm, pageSize, from, postedOn, customPostedRange, amountFilter]);
+  }, [
+    currentPPD,
+    sortBy,
+    searchTerm,
+    pageSize,
+    from,
+    postedOn,
+    customPostedRange,
+    amountFilter,
+  ]);
 
   // Fetch RFQs from GraphQL
   const { data, loading, error } = useQuery(GET_COMBINED_RFQS, {
@@ -220,16 +248,16 @@ const ActiveRfq = ({
     if (error) {
       return [];
     }
-    
+
     if (!data?.getCombinedRFQs?.items) {
       return [];
     }
-    
+
     const items = data.getCombinedRFQs.items;
     if (!Array.isArray(items)) {
       return [];
     }
-    
+
     return mapGraphQLRfqsToRfqItems(items);
   }, [data, error]);
 
@@ -242,7 +270,14 @@ const ActiveRfq = ({
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(0);
-  }, [sortBy, searchTerm, postedOn, amountFilter, customPostedRange.startDate, customPostedRange.endDate]);
+  }, [
+    sortBy,
+    searchTerm,
+    postedOn,
+    amountFilter,
+    customPostedRange.startDate,
+    customPostedRange.endDate,
+  ]);
 
   const hasRfqData = rfqs.length > 0;
   // Show no results if: not loading, no data, or there's an error
@@ -258,7 +293,7 @@ const ActiveRfq = ({
 
   const handlePostedOnChange = (
     preset: DatePresetKey,
-    range?: { startDate: Date | null; endDate: Date | null },
+    range?: { startDate: Date | null; endDate: Date | null }
   ) => {
     setPostedOn(preset);
     if (range) {
@@ -281,9 +316,7 @@ const ActiveRfq = ({
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
-            <h3 className={styles.pageTitle}>
-              {formatCountLabel(totalItems)}
-            </h3>
+            <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
           </div>
         </header>
 
@@ -320,8 +353,8 @@ const ActiveRfq = ({
           <>
             <div className={styles.rfqGrid}>
               {rfqs.map((rfq) => (
-                <RfqCard 
-                  key={rfq.id} 
+                <RfqCard
+                  key={rfq.id}
                   rfq={rfq}
                   verificationStatus={verificationStatus}
                   onSubmitQuotation={(rfqId) => {
@@ -344,7 +377,6 @@ const ActiveRfq = ({
             )}
           </>
         )}
-
       </div>
     </section>
   );

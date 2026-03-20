@@ -28,6 +28,7 @@ import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
+import Cookies from 'js-cookie';
 
 interface PaymentInfo {
   method: string;
@@ -129,17 +130,31 @@ export default function GoxOrder({
     const transx = orderData.transx;
     const userId = transx?.id || orderData.transxId;
     const userName = transx?.businessName || transx?.name;
+    const userImage = transx?.image || null;
+    const buyerId = Cookies.get('userId') || null;
 
     if (userId && userName) {
+      // Primary key consumed by buyer message page for auto-opening exact chat
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          buyerId,
+          transxId: userId,
+          image: userImage,
+          name: userName,
+        })
+      );
+
       // Store user data in localStorage for message page
       const messageUserData = {
         userType: 'transx',
         userId,
         userName,
+        userImage,
         userInfo: {
           transxId: userId,
           name: userName,
-          image: transx?.image || null
+          image: userImage
         }
       };
 

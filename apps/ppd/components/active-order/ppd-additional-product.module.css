@@ -103,10 +103,14 @@
 
 .productTableContainer {
   position: relative;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .productTable {
   width: 100%;
+  min-width: 720px;
   border-collapse: separate;
   border-spacing: 0;
   background: #ffffff;
@@ -130,6 +134,8 @@
   border-bottom: 1px solid #e5e7eb;
   border-right: 1px solid #e5e7eb;
   font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .productTable th:last-child {
@@ -144,6 +150,21 @@
   border-bottom: 1px solid #e5e7eb;
   border-right: 1px solid #e5e7eb;
   font-family: 'DM Sans', sans-serif;
+  vertical-align: middle;
+  min-width: 100px;
+}
+
+.productTable th:nth-child(2),
+.productTable td:nth-child(2) {
+  min-width: 220px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.productTable th:nth-child(4),
+.productTable td:nth-child(4) {
+  min-width: 120px;
+  white-space: nowrap;
 }
 
 .productTable td:last-child {
@@ -170,6 +191,7 @@
 
 .actionsCell {
   white-space: nowrap;
+  min-width: 220px;
 }
 
 .productActions {
@@ -391,4 +413,63 @@
   right: 0;
   left: auto;
   transform: translateX(0);
+}
+
+@media (max-width: 768px) {
+  .additionalProductsSection {
+    padding: 16px;
+    gap: 20px;
+  }
+
+  .poHeader {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .productTable {
+    min-width: 680px;
+  }
+
+  .productTable th {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .productTable td {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .productActions {
+    gap: 8px;
+  }
+
+  .trackOrderButton,
+  .acceptOrderButton,
+  .acceptOrderButtonActive {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .additionalProductsSection {
+    padding: 12px;
+  }
+
+  .productSimpleInfo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .productInfoLeft {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .underProcessingBadge {
+    align-self: flex-start;
+  }
 }

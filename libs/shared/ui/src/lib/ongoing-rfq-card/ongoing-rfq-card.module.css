@@ -70,6 +70,13 @@
   min-width: 0;
 }
 
+.rfqTitleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .rfqCardHeaderRight {
   display: flex;
   align-items: center;
@@ -332,19 +339,42 @@
 @media (max-width: 600px) {
   .rfqCardHeader {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: stretch;
+    gap: 8px;
   }
 
   .rfqCardHeaderRight {
-    width: 100%;
-    justify-content: space-between;
+    width: auto;
+    margin-left: 0;
+    margin-top: 0;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .rfqTitleRow {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .rfqTitle {
+    line-height: 1.25;
+  }
+
+  .rfqMenuButton {
+    width: 30px;
+    height: 30px;
+    padding: 0;
   }
 
   .rfqCardFooter {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
+  }
+
+  .rfqDetailsSection {
+    padding: 0px 14px;
   }
 
   .newBadge {
@@ -356,6 +386,25 @@
   .rfqDetailsGrid {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+
+  .rfqDetailRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(100px, auto);
+    align-items: start;
+    gap: 8px;
+  }
+
+  .rfqLabel {
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .rfqValue {
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: right;
   }
 
   .rfqDetailsGrid::before {

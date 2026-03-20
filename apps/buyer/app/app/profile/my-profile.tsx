@@ -482,6 +482,10 @@ const BuyerProfile = () => {
   const categories =
     buyerData?.categories?.filter((item: string) => item && item.trim()) ?? [];
 
+  const hasCountryMeta =
+    Boolean(buyerData?.country) && Boolean(countryName) && countryName !== 'N/A';
+  const hasJoinDateMeta = Boolean(joinDate) && joinDate !== 'N/A';
+
   // Map payxAccounts array to LinkedAccount format
   const mappedPayXAccounts = useMemo(() => {
     if (!buyerData?.payxAccounts || !Array.isArray(buyerData.payxAccounts)) {
@@ -668,21 +672,21 @@ const BuyerProfile = () => {
               <h2 className={profileStyles.summaryName}>
                 {buyerData?.fullName || 'N/A'}
               </h2>
-              <div className={profileStyles.summaryMeta}>
-                {buyerData?.country ? (
-                  <>
-                    <ReactCountryFlag
-                      countryCode={buyerData?.country}
-                      svg
-                      style={{ width: '1.4em', height: '1.4em' }}
-                    />
-                    <span>{countryName}</span>
-                  </>
-                ) : (
-                  <span>{countryName}</span>
-                )}
-                <span>{joinDate}</span>
-              </div>
+              {(hasCountryMeta || hasJoinDateMeta) && (
+                <div className={profileStyles.summaryMeta}>
+                  {hasCountryMeta && (
+                    <>
+                      <ReactCountryFlag
+                        countryCode={buyerData?.country}
+                        svg
+                        style={{ width: '1.4em', height: '1.4em' }}
+                      />
+                      <span>{countryName}</span>
+                    </>
+                  )}
+                  {hasJoinDateMeta && <span>{joinDate}</span>}
+                </div>
+              )}
               {categories.length > 0 && (
                 <div className={profileStyles.tagList}>
                   {categories.map((item: string) => (
