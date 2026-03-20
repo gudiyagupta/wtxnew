@@ -392,9 +392,46 @@ export const GER_ADDRESS = gql`
     }
   }
 `;
+export const GET_MY_ADDRESSES = gql`
+  query GetMyAddresses {
+    getMyAddresses {
+      success
+      message
+      items {
+        id
+        userId
+        createdAt
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        contactName
+        contactPhone
+      }
+    }
+  }
+`;
 export const SAVE_ADDRESS = gql`
   mutation AddMyAddress($input: UserAddressInput!) {
     addMyAddress(input: $input) {
+      success
+      message
+    }
+  }
+`;
+export const UPDATE_MY_ADDRESS = gql`
+  mutation UpdateAddress($input: UpdateAddressInput!) {
+    updateAddress(input: $input) {
+      success
+      message
+    }
+  }
+`;
+export const DELETE_ADDRESS = gql`
+  mutation DeleteAddress($addressId: String!) {
+    deleteAddress(addressId: $addressId) {
       success
       message
     }
