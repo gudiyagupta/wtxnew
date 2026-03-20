@@ -118,7 +118,7 @@ const AddressDetails = () => {
   const addressLoading = addLoading || updateLoading || deleteLoading;
 
   return (
-    <Spinner show={loading || addressLoading}>
+    <Spinner show={loading}>
       <div className="container py-5">
         <ManageAddress
           items={addresses}
