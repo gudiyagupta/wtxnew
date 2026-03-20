@@ -118,7 +118,9 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
   const [draft, setDraft] = React.useState<ManageAddressItem>(blankDraft());
   const [pendingDeleteItem, setPendingDeleteItem] =
     React.useState<ManageAddressItem | null>(null);
-  const [countryOptions, setCountryOptions] = React.useState<CountryOption[]>([]);
+  const [countryOptions, setCountryOptions] = React.useState<CountryOption[]>(
+    []
+  );
   const [stateOptions, setStateOptions] = React.useState<LocationOption[]>([]);
   const [cityOptions, setCityOptions] = React.useState<LocationOption[]>([]);
   const wrapperRef = React.useRef<HTMLElement | null>(null);
@@ -129,7 +131,10 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
 
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(event.target as Node)
+      ) {
         setActiveMenuId(null);
       }
     };
@@ -301,7 +306,8 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     const nextItem: ManageAddressItem = {
       ...draft,
       id: draft.id || `address-${Date.now()}`,
-      label: draft.label || `Address ${isCreating ? addressList.length + 1 : 1}`,
+      label:
+        draft.label || `Address ${isCreating ? addressList.length + 1 : 1}`,
     };
     const hasExternalSave = Boolean(onSaveAddress);
 
@@ -362,13 +368,17 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
           <input
             className={styles.input}
             value={draft.addressLine1 || ''}
-            onChange={(event) => handleFieldChange('addressLine1', event.target.value)}
+            onChange={(event) =>
+              handleFieldChange('addressLine1', event.target.value)
+            }
             placeholder="Address line 1"
           />
           <input
             className={styles.input}
             value={draft.addressLine2 || ''}
-            onChange={(event) => handleFieldChange('addressLine2', event.target.value)}
+            onChange={(event) =>
+              handleFieldChange('addressLine2', event.target.value)
+            }
             placeholder="Address line 2"
           />
           <select
@@ -377,11 +387,13 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
             onChange={(event) => handleCountryChange(event.target.value)}
           >
             <option value="">Select country</option>
-            {ensureSelectedOption(countryOptions, draft.country).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
+            {ensureSelectedOption(countryOptions, draft.country).map(
+              (option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              )
+            )}
           </select>
           <select
             className={styles.select}
@@ -409,11 +421,20 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
               </option>
             ))}
           </select>
-          <input className={styles.input} value={draft.zipCode || ''} onChange={(event) => handleFieldChange('zipCode', event.target.value)} placeholder="Zip code" />
+          <input
+            className={styles.input}
+            value={draft.zipCode || ''}
+            onChange={(event) =>
+              handleFieldChange('zipCode', event.target.value)
+            }
+            placeholder="Zip code"
+          />
           <input
             className={`${styles.input} ${styles.readonlyInput}`}
             value={draft.contactName || ''}
-            onChange={(event) => handleFieldChange('contactName', event.target.value)}
+            onChange={(event) =>
+              handleFieldChange('contactName', event.target.value)
+            }
             placeholder="Contact name"
             disabled
             readOnly
@@ -421,7 +442,9 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
           <input
             className={`${styles.input} ${styles.readonlyInput}`}
             value={draft.contactEmail || ''}
-            onChange={(event) => handleFieldChange('contactEmail', event.target.value)}
+            onChange={(event) =>
+              handleFieldChange('contactEmail', event.target.value)
+            }
             placeholder="Email"
             disabled
             readOnly
@@ -429,7 +452,9 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
           <input
             className={`${styles.input} ${styles.readonlyInput}`}
             value={draft.contactPhone || ''}
-            onChange={(event) => handleFieldChange('contactPhone', event.target.value)}
+            onChange={(event) =>
+              handleFieldChange('contactPhone', event.target.value)
+            }
             placeholder="Phone number"
             disabled
             readOnly
@@ -493,15 +518,25 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
           ) : (
             addressList.map((item) =>
               editingId === item.id ? (
-                <React.Fragment key={item.id}>{renderEditor(item.label || 'Address')}</React.Fragment>
+                <React.Fragment key={item.id}>
+                  {renderEditor(item.label || 'Address')}
+                </React.Fragment>
               ) : (
                 <article key={item.id} className={styles.row}>
                   <p className={styles.label}>{item.label}</p>
                   <div>
-                    <p className={styles.addressLine}>{toAddressString(item)}</p>
-                    {(item.contactName || item.contactEmail || item.contactPhone) && (
+                    <p className={styles.addressLine}>
+                      {toAddressString(item)}
+                    </p>
+                    {(item.contactName ||
+                      item.contactEmail ||
+                      item.contactPhone) && (
                       <p className={styles.metaLine}>
-                        {[item.contactName, item.contactEmail, item.contactPhone]
+                        {[
+                          item.contactName,
+                          item.contactEmail,
+                          item.contactPhone,
+                        ]
                           .filter(Boolean)
                           .join('  |  ')}
                       </p>
@@ -513,7 +548,9 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
                       className={styles.menuTrigger}
                       disabled={isLoading}
                       onClick={() =>
-                        setActiveMenuId((prev) => (prev === item.id ? null : item.id))
+                        setActiveMenuId((prev) =>
+                          prev === item.id ? null : item.id
+                        )
                       }
                       aria-label="More"
                     >
