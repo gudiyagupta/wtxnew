@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { NetworkStatus, useQuery } from '@apollo/client';
 import moment from 'moment';
 
@@ -85,11 +85,7 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
 
 const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   const pathName = usePathname();
-  const searchParams = useSearchParams();
-  const requestedTab = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState<'listed' | 'ready'>(
-    requestedTab === 'ready' ? 'ready' : 'listed'
-  );
+  const [activeTab, setActiveTab] = useState<'listed' | 'ready'>('listed');
   const [secondaryOrders, setSecondaryOrders] = useState<any[]>([]);
   const [readyToListRfqs, setReadyToListRfqs] = useState<RfqItem[]>([]);
   const [userId, setUserId] = useState('');
@@ -111,12 +107,6 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
 
   const [rfqLoading, setRfqLoading] = useState(false);
   const { fetchRFQs } = useGetAllRFQs();
-
-  useEffect(() => {
-    if (requestedTab === 'ready' || requestedTab === 'listed') {
-      setActiveTab(requestedTab);
-    }
-  }, [requestedTab]);
 
   // Debounced search for each tab
   const debouncedListedSearch = useDebounce(listedSearchValue, 600);
@@ -455,8 +445,6 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             unit={(order?.unit || order?.poDetails?.item?.unit) ?? ''}
                             productImage={order?.poDetails?.item?.image}
                             description={order?.description || 'No description available'}
-                            enableDescriptionToggle={true}
-                            descriptionPreviewLimit={200}
                             categoryName={undefined}
                             subcategoryName={undefined}
                             listedPrice={order?.listedPrice || getListedPrice(order)}

@@ -14,7 +14,6 @@ import { BUYER_LIST_YOUR_SECONDARY_ORDER } from 'apps/buyer/constants/mix_panel_
 import AuthModal from '../integrityTracker/authModal';
 import { FiArrowUpRight } from "react-icons/fi";
 import { LIST_ORDER_LEFT, LIST_ORDER_RIGHT } from '../../assets';
-// import styles from '../home-sections-mobile.module.css';
 
 export default function SecondaryMarket(props: any) {
   const pathName = usePathname();
@@ -42,28 +41,34 @@ export default function SecondaryMarket(props: any) {
     <>
       {loading ? (
         <div className="row">
-          {Array.from({ length: props?.limit || 4 }).map((_, i) => (
-            <div key={i} className="col-lg-3 col-md-6 col-12 mb-4">
-              <div className="new-arrivals-card-skeleton">
-                <div className="skeleton-image"></div>
-                <div className="skeleton-content">
-                  <div className="skeleton-line skeleton-title"></div>
-                  <div className="skeleton-line skeleton-category"></div>
-                  <div className="skeleton-line skeleton-price"></div>
-                  <div className="skeleton-line skeleton-min-order"></div>
-                </div>
+        {Array.from({ length: props?.limit || 4 }).map((_, i) => (
+          <div key={i} className="col-lg-3 col-md-6 col-12 mb-4">
+            <div className="new-arrivals-card-skeleton">
+              <div className="skeleton-image"></div>
+              <div className="skeleton-content">
+                <div className="skeleton-line skeleton-title"></div>
+                <div className="skeleton-line skeleton-category"></div>
+                <div className="skeleton-line skeleton-price"></div>
+                <div className="skeleton-line skeleton-min-order"></div>
               </div>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
+      </div>
       ) : (
         SecondaryList?.length > 0 ? (
           <>
-            <div className={`mx-3 ${styles.sectionHeader}`}>
-              <h2 className={`p-0 mb-5 ${styles.sectionTitle}`}>Secondary Marketplace</h2>
-              <a className={`text-primary mb-4 ${styles.viewAllLink}`} href="/secondary-market">
-                <span className="fw-bold py-1 py-md-3">View All</span>
-                <FiArrowUpRight size={20} className={styles.viewAllIcon} />
+            <div className="d-flex mx-3 justify-content-between">
+              <h2 className="p-0 mb-5">Secondary Marketplace</h2>
+              <a className="text-primary mb-4" href="/secondary-market">
+              <u className="fw-bold py-1 py-md-3 text-decoration-none">
+                  View All <FiArrowUpRight size={20} />
+                </u>
+                {/* <img
+                  src="/data/next.png"
+                  alt="Grocery Ecommerce Template"
+                  className="arrowRight1"
+                /> */}
               </a>
             </div>
             <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
@@ -108,7 +113,7 @@ export default function SecondaryMarket(props: any) {
                     setOpenAuthModal(true);
                     return;
                   }
-                  window.location.href = '/app/orders?tab=ready'
+                  window.location.href = '/list-order'
                 }}
                 className="btn btn-light"
               >

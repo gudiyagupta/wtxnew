@@ -106,12 +106,12 @@ export default function Id({ params }: Props) {
     loading,
     refetch: refetchOrderDetails,
   } = PoType === 'Secondary'
-      ? useQuery(SECONDARY_ORDER_DETAIL, {
+    ? useQuery(SECONDARY_ORDER_DETAIL, {
         variables: {
           secondaryOrderDetailsForBuyerId: orderId.toString(),
         },
       })
-      : useQuery(GET_ORDER_DETAILS, {
+    : useQuery(GET_ORDER_DETAILS, {
         variables: {
           getOrderId: orderId.toString(),
         },
@@ -337,109 +337,91 @@ export default function Id({ params }: Props) {
                   {(PoType === 'Seller' ||
                     PoType === 'Ppd' ||
                     PoType === 'Transx') && (
-                      <button
-                        className="btn-filled width-140px ms-1"
-                        onClick={() => {
-                          // Extract user data based on PoType
-                          let userId = null;
-                          let userName = null;
-                          let userType = null;
-                          let userImage = null;
-
-                          if (PoType === 'Seller' && order?.seller) {
-                            userId = order.seller.id || order.sellerId;
-                            userName = order.seller.businessName;
-                            userType = 'seller';
-                            userImage = order.seller.image || null;
-                          } else if (PoType === 'Ppd' && order?.ppd) {
-                            userId = order.ppd.id || order.ppdId;
-                            userName = order.ppd.businessName;
-                            userType = 'ppd';
-                            userImage = order.ppd.image || null;
-                          } else if (PoType === 'Transx' && order?.transx) {
-                            userId = order.transx?.id || order.transxId;
-                            userName = order.transx.businessName;
-                            userType = 'transx';
-                            userImage = order.transx.image || null;
-                          }
-
-                          if (userId && userName) {
-                            const buyerId = Cookies.get('userId') || null;
-
-                            // Primary key consumed by buyer message page for auto-opening exact chat
-                            const mDetails: Record<string, any> = {
-                              buyerId,
-                              image: userImage,
+                    <button
+                      className="btn-filled width-140px ms-1"
+                      onClick={() => {
+                        // Extract user data based on PoType
+                        let userId = null;
+                        let userName = null;
+                        let userType = null;
+                        
+                        if (PoType === 'Seller' && order?.seller) {
+                          userId = order.seller.id || order.sellerId;
+                          userName = order.seller.businessName;
+                          userType = 'seller';
+                        } else if (PoType === 'Ppd' && order?.ppd) {
+                          userId = order.ppd.id || order.ppdId;
+                          userName = order.ppd.businessName;
+                          userType = 'ppd';
+                        } else if (PoType === 'Transx' && order?.transx) {
+                          userId = order.transxId || order.transxId;
+                          userName = order.transx.businessName;
+                          userType = 'transx';
+                        }
+                        
+                        if (userId && userName) {
+                          // Store user data in localStorage for message page
+                          const messageUserData = {
+                            userType,
+                            userId,
+                            userName,
+                            userInfo: {
+                              [`${userType}Id`]: userId,
                               name: userName,
-                            };
-                            if (userType === 'seller') mDetails.sellerId = userId;
-                            if (userType === 'ppd') mDetails.ppdId = userId;
-                            if (userType === 'transx') mDetails.transxId = userId;
-                            localStorage.setItem('mDetails', JSON.stringify(mDetails));
-
-                            // Store user data in localStorage for message page
-                            const messageUserData = {
-                              userType,
-                              userId,
-                              userName,
-                              userImage,
-                              userInfo: {
-                                [`${userType}Id`]: userId,
-                                name: userName,
-                                image: userImage
-                              }
-                            };
-
-                            localStorage.setItem('messageUserData', JSON.stringify(messageUserData));
-
-                            // Redirect to message page
-                            window.location.href = '/app/message';
-                          } else {
-                            toast.error('User information not available');
-                          }
-                        }}
-                      >
-                        {PoType === 'Seller'
-                          ? 'Message Seller'
-                          : PoType === 'Ppd'
-                            ? 'Message PPD'
-                            : 'Message GoX'}
-                      </button>
-                    )}
-
+                              image: null
+                            }
+                          };
+                          
+                          localStorage.setItem('messageUserData', JSON.stringify(messageUserData));
+                          
+                          // Redirect to message page
+                          window.location.href = '/app/message';
+                        } else {
+                          toast.error('User information not available');
+                        }
+                      }}
+                    >
+                      {PoType === 'Seller'
+                        ? 'Message Seller'
+                        : PoType === 'Ppd'
+                        ? 'Message PPD'
+                        : 'Message GoX'}
+                    </button>
+                  )}
+                  
                   {(PoType === 'Seller' ||
                     PoType === 'Ppd' ||
                     PoType === 'Transx') && (
-                      <>
-                        {order?.orderStatus === 'DELIVERED' &&
-                          ((PoType === 'Seller' && !order?.isReviewAdded) ||
-                            (PoType === 'Ppd' && !order?.isPPDReviewAdded) ||
-                            (PoType === 'Transx' &&
-                              !order?.isTransxReviewAdded)) && (
-                            <div
-                              className="mt-4"
-                              onClick={() => {
-                                SetOpenModel(true);
-                                trackMixpanelEvent(
-                                  BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW,
-                                  {
-                                    orderType: PoType,
-                                  }
-                                );
-                              }}
-                            >
-                              <p className="view-link cursor-pointer">
-                                {' '}
-                                {PoType === 'Seller'
-                                  ? 'Review Product'
-                                  : PoType === 'Transx'
-                                    ? 'Review Delivery'
-                                    : 'Review Order'}
-                              </p>
-                            </div>
-                          )}
-                      </>
-                    )}
+                    <>
+                      {order?.orderStatus === 'DELIVERED' &&
+                        ((PoType === 'Seller' && !order?.isReviewAdded) ||
+                          (PoType === 'Ppd' && !order?.isPPDReviewAdded) ||
+                          (PoType === 'Transx' &&
+                            !order?.isTransxReviewAdded)) && (
+                          <div
+                            className="mt-4"
+                            onClick={() => {
+                              SetOpenModel(true);
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW,
+                                {
+                                  orderType: PoType,
+                                }
+                              );
+                            }}
+                          >
+                            <p className="view-link cursor-pointer">
+                              {' '}
+                              {PoType === 'Seller'
+                                ? 'Review Product'
+                                : PoType === 'Transx'
+                                ? 'Review Delivery'
+                                : 'Review Order'}
+                            </p>
+                          </div>
+                        )}
+                    </>
+                  )}
                   <div className="d-flex align-items-center">
                     <div>
                       {' '}
@@ -454,9 +436,9 @@ export default function Id({ params }: Props) {
                             onClick={() => {
                               order?.logisticsBy === 'ThirdParty'
                                 ? ThirdPartyTrackingURL(
-                                  order?.serviceType,
-                                  order?.masterTrackingNumber
-                                )
+                                    order?.serviceType,
+                                    order?.masterTrackingNumber
+                                  )
                                 : (window.location.href = `/app/orders/track-order/${orderId}`);
                               trackMixpanelEvent(
                                 BUYER_ORDER_HISTORY_VIEW_PRIMARY_TRACKORDER_DETAIL,
@@ -486,7 +468,7 @@ export default function Id({ params }: Props) {
                       {order?.isBuyerToBuyerDelivery &&
                         order?.subDeliveryOrders?.length > 0 &&
                         order?.subDeliveryOrders?.[0]?.orderStatus ===
-                        'OPEN' && (
+                          'OPEN' && (
                           <button
                             onClick={() => {
                               handleReadyForPickUpBuyer(
@@ -507,7 +489,7 @@ export default function Id({ params }: Props) {
                         )}
                       {/* Button for changing the status to open */}
                       {PoType === 'Seller' &&
-                        order?.orderStatus === 'ON_HOLD' ? (
+                      order?.orderStatus === 'ON_HOLD' ? (
                         <button
                           onClick={() => {
                             handleOnholdStatus(order?.id, 'OPEN');
@@ -564,10 +546,10 @@ export default function Id({ params }: Props) {
                           {PoType === 'Seller'
                             ? 'Seller Details'
                             : PoType === 'Ppd'
-                              ? 'Ppd Details'
-                              : PoType === 'Transx'
-                                ? 'GoX Details'
-                                : ''}
+                            ? 'Ppd Details'
+                            : PoType === 'Transx'
+                            ? 'GoX Details'
+                            : ''}
                         </h2>
                         {/* name */}
                         <div className="d-flex align-items-center info-item1">
@@ -577,10 +559,10 @@ export default function Id({ params }: Props) {
                                 {PoType === 'Seller'
                                   ? 'Seller Name'
                                   : PoType === 'Ppd'
-                                    ? 'Ppd Name'
-                                    : PoType === 'Transx'
-                                      ? 'GoX Name'
-                                      : ''}
+                                  ? 'Ppd Name'
+                                  : PoType === 'Transx'
+                                  ? 'GoX Name'
+                                  : ''}
                               </p>
                             </div>
                             <div className="col-8">
@@ -588,10 +570,10 @@ export default function Id({ params }: Props) {
                                 {PoType === 'Seller'
                                   ? order?.seller?.businessName || 'N/A'
                                   : PoType === 'Ppd'
-                                    ? order?.ppd?.businessName
-                                    : PoType === 'Transx'
-                                      ? order?.transx?.businessName
-                                      : ''}
+                                  ? order?.ppd?.businessName
+                                  : PoType === 'Transx'
+                                  ? order?.transx?.businessName
+                                  : ''}
                               </p>
                             </div>
                           </div>
@@ -608,10 +590,10 @@ export default function Id({ params }: Props) {
                                   {PoType === 'Seller'
                                     ? order?.seller?.email || 'N/A'
                                     : PoType === 'Ppd'
-                                      ? order?.ppd?.email
-                                      : PoType === 'Transx'
-                                        ? order?.transx?.email
-                                        : 'N/A'}
+                                    ? order?.ppd?.email
+                                    : PoType === 'Transx'
+                                    ? order?.transx?.email
+                                    : 'N/A'}
                                 </p>
                               </div>
                             </div>
@@ -629,10 +611,10 @@ export default function Id({ params }: Props) {
                                   {PoType === 'Seller'
                                     ? order?.seller?.phone || 'N/A'
                                     : PoType === 'Ppd'
-                                      ? order?.ppd?.phone
-                                      : PoType === 'Transx'
-                                        ? order?.transx?.phone
-                                        : 'N/A'}
+                                    ? order?.ppd?.phone
+                                    : PoType === 'Transx'
+                                    ? order?.transx?.phone
+                                    : 'N/A'}
                                 </p>
                               </div>
                             </div>
@@ -744,7 +726,7 @@ export default function Id({ params }: Props) {
                                 <p className="tit-7 mt-1">
                                   {order?.nftDetails?.nftHolder ===
                                     'TRANSX_DRIVER' ||
-                                    order?.nftDetails?.nftHolder ===
+                                  order?.nftDetails?.nftHolder ===
                                     'TRANSX_Driver'
                                     ? 'GOX Driver'
                                     : order?.nftDetails?.nftHolder || 'N/A'}
@@ -810,8 +792,8 @@ export default function Id({ params }: Props) {
                         {order?.isFutureHarvest && (
                           <td>
                             <span className="text-body">
-                              {order?.futureHarvestStatus === "harvested" ?
-                                "Harvested" : "Not Harvested"}
+                              {order?.futureHarvestStatus==="harvested"?
+                              "Harvested":"Not Harvested"}
                             </span>
                           </td>
                         )}
@@ -968,41 +950,41 @@ export default function Id({ params }: Props) {
                                           <td>
                                             {item?.isSellerOrderRequired ===
                                               false &&
-                                              item?.orderStatus === null
+                                            item?.orderStatus === null
                                               ? 'Skipped Po'
                                               : item?.orderStatus
-                                                ? item?.orderStatus
-                                                : 'N/A'}
+                                              ? item?.orderStatus
+                                              : 'N/A'}
                                           </td>
                                           {order?.logisticsBy ===
                                             'ThirdParty' && (
-                                              <>
-                                                {/* Service Type */}
-                                                <td>Third Party</td>
-                                                {/* Service Provider */}
-                                                <td>
-                                                  {item?.serviceType
-                                                    ? `${item?.serviceType} - ${item?.thirdPartyServiceType}`
-                                                    : 'N/A'}
-                                                </td>
-                                                {/* Logistic Label */}
-                                                <td>
-                                                  {item?.labelData?.[0]?.url ? (
-                                                    <a
-                                                      className="color-blue"
-                                                      href={
-                                                        item?.labelData?.[0]?.url
-                                                      }
-                                                      target="_blank"
-                                                    >
-                                                      View
-                                                    </a>
-                                                  ) : (
-                                                    'N/A'
-                                                  )}
-                                                </td>
-                                              </>
-                                            )}
+                                            <>
+                                              {/* Service Type */}
+                                              <td>Third Party</td>
+                                              {/* Service Provider */}
+                                              <td>
+                                                {item?.serviceType
+                                                  ? `${item?.serviceType} - ${item?.thirdPartyServiceType}`
+                                                  : 'N/A'}
+                                              </td>
+                                              {/* Logistic Label */}
+                                              <td>
+                                                {item?.labelData?.[0]?.url ? (
+                                                  <a
+                                                    className="color-blue"
+                                                    href={
+                                                      item?.labelData?.[0]?.url
+                                                    }
+                                                    target="_blank"
+                                                  >
+                                                    View
+                                                  </a>
+                                                ) : (
+                                                  'N/A'
+                                                )}
+                                              </td>
+                                            </>
+                                          )}
                                           {/* action */}
                                           <td>
                                             <div
@@ -1011,14 +993,15 @@ export default function Id({ params }: Props) {
                                                   window.location.href = `/app/orders/${item.sellerPoId}?PoType=Seller`;
                                                 }
                                               }}
-                                              className={`cursor-pointer ${!item?.sellerPoId ||
-                                                  !item?.orderStatus
+                                              className={`cursor-pointer ${
+                                                !item?.sellerPoId ||
+                                                !item?.orderStatus
                                                   ? 'pointer-events-none opacity-50'
                                                   : ''
-                                                }`}
+                                              }`}
                                               title={
                                                 !item?.sellerPoId ||
-                                                  !item?.orderStatus
+                                                !item?.orderStatus
                                                   ? 'This item was skipped from the PO'
                                                   : 'View Order'
                                               }
@@ -1122,7 +1105,7 @@ export default function Id({ params }: Props) {
                                       PoType === 'Transx' && (
                                         <td>
                                           {item?.orderStatus ===
-                                            'IN_TRANSIT' ? (
+                                          'IN_TRANSIT' ? (
                                             <div className="d-flex align-items-center gap-5">
                                               <button
                                                 className="btn-filled  ms-1"
@@ -1134,14 +1117,14 @@ export default function Id({ params }: Props) {
                                               </button>
                                             </div>
                                           ) : item?.orderStatus ===
-                                            'DELIVERED' ||
+                                              'DELIVERED' ||
                                             item?.orderStatus ===
-                                            'PROCESSING' ? (
+                                              'PROCESSING' ? (
                                             'N/A'
                                           ) : order?.isBST &&
                                             order?.isBuyerToBuyerDelivery &&
                                             item?.orderStatus ===
-                                            'READY_FOR_PICKUP_BUYER' ? (
+                                              'READY_FOR_PICKUP_BUYER' ? (
                                             <div className="d-flex align-items-center gap-5">
                                               <button
                                                 className="btn-filled  ms-1"
@@ -1172,20 +1155,20 @@ export default function Id({ params }: Props) {
                                     {/* tracker order */}
                                     <td>
                                       {item?.orderStatus === 'IN_TRANSIT' ||
-                                        item?.orderStatus === 'PROCESSING' ||
-                                        item?.orderStatus ===
+                                      item?.orderStatus === 'PROCESSING' ||
+                                      item?.orderStatus ===
                                         'READY_FOR_PICKUP_PPD' ||
-                                        item?.orderStatus === 'DELIVERED' ||
-                                        item?.orderStatus === 'IN_TRANSIT_PPD' ||
-                                        item?.logisticsBy === 'ThirdParty' ? (
+                                      item?.orderStatus === 'DELIVERED' ||
+                                      item?.orderStatus === 'IN_TRANSIT_PPD' ||
+                                      item?.logisticsBy === 'ThirdParty' ? (
                                         <button
                                           className="btn-filled width-160px ms-1 p-2"
                                           onClick={() => {
                                             item?.logisticsBy === 'ThirdParty'
                                               ? ThirdPartyTrackingURL(
-                                                item?.serviceType,
-                                                item?.masterTrackingNumber
-                                              )
+                                                  item?.serviceType,
+                                                  item?.masterTrackingNumber
+                                                )
                                               : (window.location.href = `/app/orders/track-order/${item.id}`);
                                             trackMixpanelEvent(
                                               BUYER_ORDER_HISTORY_VIEW_PRIMARY_TRACKORDER_DETAIL,
@@ -1275,7 +1258,7 @@ export default function Id({ params }: Props) {
                                     href={
                                       order?.shipmentDetails?.labelDownload?.pdf
                                         ? order?.shipmentDetails?.labelDownload
-                                          ?.pdf
+                                            ?.pdf
                                         : ''
                                     }
                                     className="fs-6 order-history-link"
@@ -1518,7 +1501,7 @@ export default function Id({ params }: Props) {
                         <div>
                           <button
                             onClick={() => {
-                              window.location.href = `/app/orders?tab=ready`;
+                              window.location.href = `/list-order`;
                               trackMixpanelEvent(
                                 BUYER_ORDER_HISTORY_SECONDARY_ORDER_RELIST
                               );
@@ -1542,18 +1525,18 @@ export default function Id({ params }: Props) {
                       : order?.orderType === 'AUCTION' &&
                         order?.status === 'onGoing' &&
                         order?.highestBidderId === userId
-                        ? 'Auction Ongoing'
-                        : order?.orderType === 'AUCTION' &&
-                          order?.status === 'onGoing' &&
-                          order?.highestBidderId !== userId &&
-                          order?.createdBy !== userId
-                          ? 'Outbid'
-                          : order?.createdBy === userId &&
-                            order?.status === 'onGoing'
-                            ? 'Ongoing'
-                            : order?.createdBy === userId && order?.status === 'sold'
-                              ? 'Sold'
-                              : order?.status}
+                      ? 'Auction Ongoing'
+                      : order?.orderType === 'AUCTION' &&
+                        order?.status === 'onGoing' &&
+                        order?.highestBidderId !== userId &&
+                        order?.createdBy !== userId
+                      ? 'Outbid'
+                      : order?.createdBy === userId &&
+                        order?.status === 'onGoing'
+                      ? 'Ongoing'
+                      : order?.createdBy === userId && order?.status === 'sold'
+                      ? 'Sold'
+                      : order?.status}
                   </span>
                 </div>
 
@@ -1736,11 +1719,11 @@ export default function Id({ params }: Props) {
                               <p className="tit-7 mt-1">
                                 {order?.poDetails?.nftDetails?.nftHolder ===
                                   'TRANSX_DRIVER' ||
-                                  order?.poDetails?.nftDetails?.nftHolder ===
+                                order?.poDetails?.nftDetails?.nftHolder ===
                                   'TRANSX_Driver'
                                   ? 'GOX Driver'
                                   : order?.poDetails?.nftDetails?.nftHolder ||
-                                  'N/A'}
+                                    'N/A'}
                               </p>
                             </div>
                           </div>
@@ -1821,15 +1804,15 @@ export default function Id({ params }: Props) {
                               <td>
                                 {order?.auctionDetails?.endTime
                                   ? moment(
-                                    order?.auctionDetails?.endTime
-                                  ).format('lll')
+                                      order?.auctionDetails?.endTime
+                                    ).format('lll')
                                   : 'N/A'}
                               </td>
                               <td>
                                 {order?.highestBid !== '0'
                                   ? formatDecimalPrice(
-                                    parseFloat(order?.highestBid)
-                                  )
+                                      parseFloat(order?.highestBid)
+                                    )
                                   : 'N/A'}
                               </td>
                             </>
@@ -1899,8 +1882,8 @@ export default function Id({ params }: Props) {
             initial={initial}
             setInitial={setInitial}
             handleClick={handleClick}
-            refetchData={() => {
-              refetchOrderDetails();
+            refetchData={()=>{
+               refetchOrderDetails();
             }}
             order={order}
             id={order?.id}
@@ -1908,10 +1891,10 @@ export default function Id({ params }: Props) {
               PoType === 'Seller'
                 ? order?.seller?.businessName
                 : PoType === 'Ppd'
-                  ? order?.ppd?.businessName
-                  : PoType === 'Transx'
-                    ? order?.transx?.businessName
-                    : ''
+                ? order?.ppd?.businessName
+                : PoType === 'Transx'
+                ? order?.transx?.businessName
+                : ''
             }
             setshowNftReceivedCard={setshowNftReceivedCard}
             isfly={isflyDown}

@@ -301,7 +301,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
         )}
 
         <h3 className="mb-4 fw-bold" style={{ fontSize: '24px', color: navyBlue }}>Filters</h3>
-
+        
         <section className="mb-4">
           <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Product Reviews</h5>
           {['All', '1.0 & up', '2.0 & up', '3.0 & up', '4.0 & up', '5.0'].map((label, idx) => {
@@ -388,7 +388,6 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
         <section className="mb-4">
           <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Supplier Feature</h5>
-          {/*
           <div className="form-check mb-1">
             <input
               className="form-check-input"
@@ -402,7 +401,6 @@ const SearchPage = ({ params }: SearchPageProps) => {
               Verified Seller
             </label>
           </div>
-          */}
           <div className="form-check mb-1">
             <input
               className="form-check-input"
@@ -425,12 +423,12 @@ const SearchPage = ({ params }: SearchPageProps) => {
           </div>
           {expand && (
             <div className="mt-2">
-              <input
-                type="search"
-                className="form-control mb-2"
-                placeholder="Search countries..."
-                value={countrySearch}
-                onChange={(e) => setCountrySearch(e.target.value)}
+              <input 
+                type="search" 
+                className="form-control mb-2" 
+                placeholder="Search countries..." 
+                value={countrySearch} 
+                onChange={(e) => setCountrySearch(e.target.value)} 
               />
               <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
                 {countryData.length > 0 ? countryData.map((c) => (
@@ -444,7 +442,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
                       onChange={handleCountryChange}
                     />
                     <label className="form-check-label d-flex align-items-center gap-2 fw-medium" htmlFor={`${c.name}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
-                      <ReactCountryFlag countryCode={c.countryCode} svg />
+                      <ReactCountryFlag countryCode={c.countryCode} svg /> 
                       <span className="text-truncate" style={{ maxWidth: '150px' }}>{c.name}</span>
                     </label>
                   </div>
@@ -455,16 +453,16 @@ const SearchPage = ({ params }: SearchPageProps) => {
         </section>
 
         <div className="d-flex gap-2 mt-4 mb-5 mb-md-0 flex-column flex-sm-row">
-          <button
-            className=" w-100 fw-bold"
-            style={{ backgroundColor: navyBlue, color: "white", borderRadius: "10px", height: "46px" }}
+          <button 
+            className=" w-100 fw-bold" 
+            style={{backgroundColor: navyBlue, color:"white", borderRadius:"10px", height:"46px"}} 
             onClick={applyAndClose}
           >
             Apply
           </button>
-          <button
-            className=" btn-outline-secondary w-100 fw-bold"
-            style={{ borderRadius: "10px", height: "46px", border: "none" }}
+          <button 
+            className=" btn-outline-secondary w-100 fw-bold" 
+            style={{ borderRadius:"10px", height:"46px",border:"none"}} 
             onClick={handleReset}
           >
             Reset
@@ -475,7 +473,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
   };
 
   return (
-    <div style={{ width: "100vw", height: "calc(100vh - 90px)", marginTop: "90px", overflowY: "auto", scrollbarWidth: "none" }} className="d-flex flex-column flex-md-row gap-4 pl-2 pr-5">
+    <div style={{width:"100vw", height:"calc(100vh - 90px)", marginTop:"90px", overflowY:"auto", scrollbarWidth:"none"}} className="d-flex flex-column flex-md-row gap-4 pl-2 pr-5">
       {/* Dynamic Styling for Radio and Checkboxes */}
       <style jsx global>{`
         .form-check-input:checked {
@@ -490,7 +488,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
       <Fragment>
         {/* --- Sidebar Filters (Desktop) --- */}
-        <div className="col-12 col-md-4 col-lg-3 col-xl-2 border-end d-none d-md-block" style={{ position: "sticky", top: "0", height: "100%", overflowY: "auto" }}>
+        <div className="col-12 col-md-4 col-lg-3 col-xl-2 border-end d-none d-md-block" style={{position:"sticky", top:"0", height:"100%", overflowY:"auto"}}>
           <FiltersSection />
         </div>
 
@@ -670,7 +668,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
               <div className="text-center py-5 my-5">
                 <Search size={64} className="text-muted mb-3" />
                 <h3 className="text-muted fw-bold">No Products Found</h3>
-                <button className="btn btn-primary mt-3" style={{ backgroundColor: navyBlue, border: 'none' }} onClick={handleReset}>Clear all filters</button>
+                <button className="btn btn-primary mt-3" style={{backgroundColor: navyBlue, border: 'none'}} onClick={handleReset}>Clear all filters</button>
               </div>
             )}
           </Spinner>
