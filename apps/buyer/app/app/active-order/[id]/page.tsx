@@ -349,9 +349,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     const loadActionLog = async () => {
       try {
         const response = await fetchOrderActionLog(orderId, actionLogUserId);
+        const responseLogs = response?.logs;
+        const logs = Array.isArray(responseLogs) ? responseLogs : [];
 
         if (!ignore) {
-          setActionLogEntries(Array.isArray(response?.logs) ? response.logs : []);
+          setActionLogEntries(logs);
         }
       } catch (error) {
         console.error('Error fetching order action log:', error);
@@ -377,7 +379,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
     try {
       const response = await fetchOrderActionLog(orderId, actionLogUserId);
-      setActionLogEntries(Array.isArray(response?.logs) ? response.logs : []);
+      const responseLogs = response?.logs;
+      const logs = Array.isArray(responseLogs) ? responseLogs : [];
+      setActionLogEntries(logs);
     } catch (error) {
       console.error('Error fetching full activity log:', error);
       setActionLogEntries([]);
