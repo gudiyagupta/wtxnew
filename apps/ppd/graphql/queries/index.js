@@ -2053,6 +2053,8 @@ query Ppds($input: PpdSearchInput!) {
         fullName
         image
         country
+        averageRating
+         totalRatingCount
         matchedServices {
           id
           ppdId
@@ -2104,8 +2106,6 @@ query Ppds($input: PpdSearchInput!) {
             businessName
             fullName
             image
-            averageRating
-            totalRatingCount
             country
           }
         }
