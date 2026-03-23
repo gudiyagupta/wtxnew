@@ -10,8 +10,6 @@ import { useDebounce } from 'apps/ppd/hooks/useDebounce';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
-import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/ppd/components/number-converter/utils';
-import { removeEmptyKeys } from 'apps/ppd/utils/functions';
 import styles from '../active-order/active-order.module.css';
 
 type StatusFilter = 'all' | string;
@@ -490,6 +488,8 @@ const completedOrders = orders?.filter((order) => order?.orderStatus === 'DELIVE
           onUpdateTimeChange={handleUpdateTimeChange}
           customPostedOnRange={customDateRange}
           customUpdateTimeRange={customUpdateDateRange}
+          showPostedOnFilter={false}
+          showUpdateTimeFilter={false}
         />
 
         {!loading && completedOrders?.length === 0 && (

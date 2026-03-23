@@ -135,10 +135,10 @@ const ShowQRPickupModal: React.FC<ShowQRPickupModalProps> = ({
                       </span>
                     </div>
                     {/* {displayDetails.expectedDeliveryDate && ( */}
-                    <div className={styles.detailRow}>
+                      <div className={styles.detailRow}>
                         <span className={styles.detailLabel}>Expected Pickup Date:</span>
                         <span className={styles.detailValue}>
-                          {formatDate(displayDetails.expectedDeliveryDate) || 'N/A'}
+                          {formatDate(displayDetails.expectedPickupDate) || 'N/A'}
                         </span>
                       </div>
                       <div className={styles.detailRow}>
