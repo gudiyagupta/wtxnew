@@ -114,11 +114,14 @@ export const fetchOrderActionLog = async (
     throw new Error(payload?.message || 'Failed to fetch order action log');
   }
 
+  const actionLogData = payload?.data;
+  const actionLogEntries = actionLogData?.logs;
+
   return {
-    orderId: payload?.data?.orderId || orderId,
-    logs: Array.isArray(payload?.data?.logs) ? payload.data.logs : [],
-    createdAt: payload?.data?.createdAt,
-    updatedAt: payload?.data?.updatedAt,
+    orderId: actionLogData?.orderId || orderId,
+    logs: Array.isArray(actionLogEntries) ? actionLogEntries : [],
+    createdAt: actionLogData?.createdAt,
+    updatedAt: actionLogData?.updatedAt,
   };
 };
 
