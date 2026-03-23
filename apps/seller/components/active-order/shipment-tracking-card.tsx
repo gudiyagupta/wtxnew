@@ -326,22 +326,6 @@ export default function ShipmentTrackingCard({
   // Check if there are multiple transxOrderDetails (array with length > 1)
   const hasMultipleTransxOrders = Array.isArray(orderDetailsData?.transxOrderDetails) &&
     orderDetailsData.transxOrderDetails.length > 1;
-  const flowSignal = [
-    orderDetailsData?.rfqType,
-    orderDetailsData?.sourcing,
-    orderDetailsData?.serviceType,
-    orderDetailsData?.title,
-    orderDetailsData?.description,
-    orderDetailsData?.transxOrderDetails?.[0]?.serviceType,
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toUpperCase();
-  const isBspgFlow =
-    flowSignal.includes('BSPG') ||
-    flowSignal.includes('BSGP') ||
-    flowSignal.includes('FINAL PICKUP FROM PPD') ||
-    flowSignal.includes('BUYER > GOX');
   const primaryTransxDetail = Array.isArray(orderDetailsData?.transxOrderDetails)
     ? orderDetailsData.transxOrderDetails[0]
     : null;
@@ -423,15 +407,9 @@ export default function ShipmentTrackingCard({
   const deliveryReviewAlreadySubmitted = hasConnectedTransxReviewQueue
     ? pendingDeliveryReviewCount === 0
     : legacyDeliveryReviewAlreadySubmitted;
-  const ppdReviewAlreadySubmitted = Boolean(
-    orderDetailsData?.isPPDReviewAdded ||
-    connectedOrder?.isPPDReviewAdded ||
-    connectedOrder?.isReviewAdded
-  );
   const allReviewStepsSubmitted =
     buyerReviewAlreadySubmitted &&
-    deliveryReviewAlreadySubmitted &&
-    (!isBspgFlow || ppdReviewAlreadySubmitted);
+    deliveryReviewAlreadySubmitted;
   const isReviewAlreadySubmitted =
     isReviewSubmittedLocal || allReviewStepsSubmitted;
   const deliveryCompanyName =

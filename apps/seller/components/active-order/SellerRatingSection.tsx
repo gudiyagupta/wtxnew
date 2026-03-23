@@ -19,7 +19,7 @@ interface RatingData {
   comments: string;
 }
 
-type ReviewStep = 'buyer' | 'delivery' | 'ppdToPpd' | 'ppdToBuyer';
+type ReviewStep = 'buyer' | 'delivery';
 type QueuedReviewStep = 'delivery';
 
 interface Question {
@@ -78,18 +78,6 @@ const DEFAULT_QUESTIONS: Record<ReviewStep, string[]> = {
     'Was the delivery on time?',
     'Was the packaging handled properly?',
     'Was the overall service worth the price?',
-  ],
-  ppdToPpd: [
-    'Was handover to PPD smooth?',
-    'Was PPD communication clear?',
-    'Were handling and process proper?',
-    'Was PPD service satisfactory?',
-  ],
-  ppdToBuyer: [
-    'Was final handover process smooth?',
-    'Was buyer delivery communication clear?',
-    'Were shipment conditions maintained?',
-    'Was end-to-end delivery satisfactory?',
   ],
 };
 
@@ -179,46 +167,33 @@ export default function SellerRatingSection({
     .filter(Boolean)
     .join(' ')
     .toUpperCase();
-  const isBspgFlow =
+  const orderFlow =
     flowSignal.includes('BSPG') ||
     flowSignal.includes('BSGP') ||
     flowSignal.includes('FINAL PICKUP FROM PPD') ||
-    flowSignal.includes('BUYER > GOX');
-  const orderFlow = isBspgFlow ? 'BSPG' : 'BSG';
+    flowSignal.includes('BUYER > GOX')
+      ? 'BSPG'
+      : 'BSG';
 
-  const steps = useMemo<ReviewStep[]>(
-    () =>
-      isBspgFlow
-        ? ['delivery', 'buyer', 'ppdToPpd', 'ppdToBuyer']
-        : ['delivery', 'buyer'],
-    [isBspgFlow]
-  );
+  const steps = useMemo<ReviewStep[]>(() => ['delivery', 'buyer'], []);
   const [reviewStep, setReviewStep] = useState<ReviewStep>('delivery');
   const [ratingsByStep, setRatingsByStep] = useState<Record<ReviewStep, RatingData>>({
     buyer: { ...EMPTY_RATING },
     delivery: { ...EMPTY_RATING },
-    ppdToPpd: { ...EMPTY_RATING },
-    ppdToBuyer: { ...EMPTY_RATING },
   });
   const [uploadedFilesByStep, setUploadedFilesByStep] = useState<Record<ReviewStep, MediaFile[]>>({
     buyer: [],
     delivery: [],
-    ppdToPpd: [],
-    ppdToBuyer: [],
   });
   const [questionsByStep, setQuestionsByStep] = useState<Record<ReviewStep, Question[]>>({
     buyer: [],
     delivery: [],
-    ppdToPpd: [],
-    ppdToBuyer: [],
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingQuestions, setIsLoadingQuestions] = useState(false);
   const [submittedSteps, setSubmittedSteps] = useState<Record<ReviewStep, boolean>>({
     buyer: false,
     delivery: false,
-    ppdToPpd: false,
-    ppdToBuyer: false,
   });
   const [completedQueuedReviewIds, setCompletedQueuedReviewIds] = useState<
     string[]
@@ -228,6 +203,7 @@ export default function SellerRatingSection({
   );
   const legacyTargetByRoleRef = useRef<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const questionCacheRef = useRef<Record<string, Question[]>>({});
 
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
@@ -240,6 +216,7 @@ export default function SellerRatingSection({
   const currentStepIndex = steps.indexOf(reviewStep);
   useEffect(() => {
     setCompletedQueuedReviewIds([]);
+    questionCacheRef.current = {};
   }, [resolvedOrderId]);
 
   const matchesOrderRecord = (item: any) => {
@@ -313,23 +290,15 @@ export default function SellerRatingSection({
   const deliveryReviewAlreadySubmitted = hasConnectedTransxReviewQueue
     ? pendingDeliveryReviewQueue.length === 0
     : legacyDeliveryReviewAlreadySubmitted;
-  const ppdReviewAlreadySubmitted = Boolean(
-    orderDetailsData?.isPPDReviewAdded ||
-    connectedOrder?.isPPDReviewAdded ||
-    connectedOrder?.isReviewAdded
-  );
   const effectiveSubmittedSteps: Record<ReviewStep, boolean> = {
     buyer: submittedSteps.buyer || buyerReviewAlreadySubmitted,
     delivery: submittedSteps.delivery || deliveryReviewAlreadySubmitted,
-    ppdToPpd: submittedSteps.ppdToPpd || ppdReviewAlreadySubmitted,
-    ppdToBuyer: submittedSteps.ppdToBuyer || ppdReviewAlreadySubmitted,
   };
   const isReviewSubmitted = steps.every((step) => effectiveSubmittedSteps[step]);
 
-  const getStepTarget = (step: ReviewStep): 'Buyer' | 'Transx' | 'Ppd' => {
+  const getStepTarget = (step: ReviewStep): 'Buyer' | 'Transx' => {
     if (step === 'buyer') return 'Buyer';
-    if (step === 'delivery') return 'Transx';
-    return 'Ppd';
+    return 'Transx';
   };
 
   const getStepOrder = (step: ReviewStep) => {
@@ -337,11 +306,7 @@ export default function SellerRatingSection({
       return connectedOrder || orderDetailsData || null;
     }
 
-    if (step === 'delivery') {
-      return currentDeliveryReviewOrder || transxOrderDetails || orderDetailsData || null;
-    }
-
-    return orderDetailsData || connectedOrder || transxOrderDetails || null;
+    return currentDeliveryReviewOrder || transxOrderDetails || orderDetailsData || null;
   };
 
   const getStepOrderId = (step: ReviewStep) => {
@@ -363,7 +328,6 @@ export default function SellerRatingSection({
   };
 
   const getLegacyTargetCandidates = (role: string) => {
-    if (role === 'Ppd') return ['PPD', 'Ppd'];
     if (role === 'Buyer') return ['Buyer', 'BUYER'];
     if (role === 'Transx') return ['Transx', 'TRANSX'];
     return [role];
@@ -407,25 +371,13 @@ export default function SellerRatingSection({
       );
     }
 
-    if (step === 'delivery') {
-      return (
-        stepOrder?.transx?.id ||
-        stepOrder?.transxId ||
-        transxOrderDetails?.transx?.id ||
-        transxOrderDetails?.transxId ||
-        orderDetailsData?.transx?.id ||
-        orderDetailsData?.transxId ||
-        ''
-      );
-    }
-
     return (
-      stepOrder?.ppd?.id ||
-      stepOrder?.ppdId ||
-      orderDetailsData?.ppd?.id ||
-      orderDetailsData?.ppdId ||
-      transxOrderDetails?.ppd?.id ||
-      transxOrderDetails?.ppdId ||
+      stepOrder?.transx?.id ||
+      stepOrder?.transxId ||
+      transxOrderDetails?.transx?.id ||
+      transxOrderDetails?.transxId ||
+      orderDetailsData?.transx?.id ||
+      orderDetailsData?.transxId ||
       ''
     );
   };
@@ -451,7 +403,6 @@ export default function SellerRatingSection({
     const deliveryOrder =
       currentDeliveryReviewOrder || connectedTransxOrder || transxOrderDetails || {};
     const buyerEntity = buyerOrder?.buyer || connectedOrder?.buyer || orderDetailsData?.buyer || {};
-    const ppdEntity = connectedOrder?.ppd || orderDetailsData?.ppd || {};
     const parsedBuyerRating = Number(
       buyerOrder?.averageRating ??
       connectedOrder?.averageRating ??
@@ -464,19 +415,6 @@ export default function SellerRatingSection({
       transxOrderDetails?.averageRating ??
       NaN
     );
-    const parsedPpdRating = Number(
-      connectedOrder?.averageRating ?? ppdEntity?.averageRating ?? NaN
-    );
-    const ppdCompanyName =
-      ppdEntity?.registeredBusinessName ||
-      ppdEntity?.businessName ||
-      'PPD';
-    const ppdCompanyAddress =
-      formatAddressValue(
-        ppdEntity?.address ||
-        connectedOrder?.pickupAddress ||
-        orderDetailsData?.pickupAddress
-      ) || 'N/A';
 
     if (step === 'buyer') {
       return {
@@ -501,43 +439,33 @@ export default function SellerRatingSection({
           : null,
       };
     }
-    if (step === 'delivery') {
-      const resolvedDeliveryAddress = formatAddressValue(
-        deliveryOrder?.pickupAddress ||
-        deliveryOrder?.deliveryAddress ||
-        connectedTransxOrder?.pickupAddress ||
-        connectedTransxOrder?.deliveryAddress ||
-        transxOrderDetails?.pickupAddress ||
-        orderDetailsData?.pickupAddress
-      );
+    const resolvedDeliveryAddress = formatAddressValue(
+      deliveryOrder?.pickupAddress ||
+      deliveryOrder?.deliveryAddress ||
+      connectedTransxOrder?.pickupAddress ||
+      connectedTransxOrder?.deliveryAddress ||
+      transxOrderDetails?.pickupAddress ||
+      orderDetailsData?.pickupAddress
+    );
 
-      return {
-        name:
-          deliveryOrder?.transx?.businessName ||
-          connectedTransxOrder?.transx?.businessName ||
-          transxOrderDetails?.transx?.businessName ||
-          deliveryCompanyName ||
-          'Transport Company',
-        address:
-          (resolvedDeliveryAddress !== 'N/A'
-            ? resolvedDeliveryAddress
-            : deliveryCompanyAddress) ||
-          'N/A',
-        image:
-          deliveryOrder?.transx?.image ||
-          connectedTransxOrder?.transx?.image ||
-          deliveryCompanyImage,
-        averageRating: Number.isFinite(parsedDeliveryRating)
-          ? Math.max(0, Math.min(5, parsedDeliveryRating))
-          : null,
-      };
-    }
     return {
-      name: ppdCompanyName,
-      address: ppdCompanyAddress,
-      image: deliveryCompanyImage,
-      averageRating: Number.isFinite(parsedPpdRating)
-        ? Math.max(0, Math.min(5, parsedPpdRating))
+      name:
+        deliveryOrder?.transx?.businessName ||
+        connectedTransxOrder?.transx?.businessName ||
+        transxOrderDetails?.transx?.businessName ||
+        deliveryCompanyName ||
+        'Transport Company',
+      address:
+        (resolvedDeliveryAddress !== 'N/A'
+          ? resolvedDeliveryAddress
+          : deliveryCompanyAddress) ||
+        'N/A',
+      image:
+        deliveryOrder?.transx?.image ||
+        connectedTransxOrder?.transx?.image ||
+        deliveryCompanyImage,
+      averageRating: Number.isFinite(parsedDeliveryRating)
+        ? Math.max(0, Math.min(5, parsedDeliveryRating))
         : null,
     };
   };
@@ -622,6 +550,12 @@ export default function SellerRatingSection({
     if (isReviewSubmitted) return;
     const loadQuestionsForStep = async () => {
       const target = getStepTarget(reviewStep);
+      const cacheKey = `${orderFlow}:${target}`;
+      const cachedQuestions = questionCacheRef.current[cacheKey];
+      if (cachedQuestions) {
+        setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: cachedQuestions }));
+        return;
+      }
       setIsLoadingQuestions(true);
       try {
         if (isNewReviewApiSupported) {
@@ -641,6 +575,7 @@ export default function SellerRatingSection({
               const items = (data?.listRatingQuestionsByRole?.items || [])
                 .filter((item: Question) => item?.isActive !== false)
                 .sort((a: Question, b: Question) => (a?.sequence || 0) - (b?.sequence || 0));
+              questionCacheRef.current[cacheKey] = items;
               setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: items }));
               return;
             }
@@ -665,6 +600,7 @@ export default function SellerRatingSection({
               const items = (data?.getFeedbackQuestions?.items || []).filter(
                 (item: Question) => item?.isActive !== false
               );
+              questionCacheRef.current[cacheKey] = items;
               setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: items }));
               return;
             }
@@ -823,7 +759,6 @@ export default function SellerRatingSection({
       if (reviewStep === 'delivery' && pendingQueueLength > 1) {
         markQueuedStepComplete(reviewStep);
         resetStepDraft(reviewStep);
-        await refetchConnectedOrders?.();
         return;
       }
 
@@ -844,7 +779,9 @@ export default function SellerRatingSection({
         return;
       }
 
-      await refetchConnectedOrders?.();
+      if (!onSuccess) {
+        await refetchConnectedOrders?.();
+      }
       toast.success('Review submitted successfully!');
       onSuccess?.();
     } finally {
