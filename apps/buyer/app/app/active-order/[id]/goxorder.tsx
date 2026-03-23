@@ -21,7 +21,9 @@ import {
   Badge,
   OrderOverview,
   DownloadDocumentsPopover,
+  OrderUpdatesCard,
 } from '@wtx/shared/ui';
+import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
@@ -84,6 +86,12 @@ interface GoxOrderProps {
   getVendorName: (rfq: any) => string;
   poType: 'Transx' | 'GOX'
   refetchOrderDetails?: () => void;
+  orderUpdates: OrderUpdatesCardItem[];
+  orderUpdatesCountLabel: string;
+  orderUpdatesMarkAsSeenLabel: string;
+  orderUpdatesCollapsed: boolean;
+  onMarkOrderUpdatesAsSeen: () => void;
+  onViewFullActivityLog: () => void;
 }
 
 export default function GoxOrder({
@@ -94,6 +102,12 @@ export default function GoxOrder({
   rfqData,
   router, poType,
   refetchOrderDetails,
+  orderUpdates,
+  orderUpdatesCountLabel,
+  orderUpdatesMarkAsSeenLabel,
+  orderUpdatesCollapsed,
+  onMarkOrderUpdatesAsSeen,
+  onViewFullActivityLog,
 }: GoxOrderProps) {
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
@@ -311,6 +325,15 @@ export default function GoxOrder({
             />
           </div>
         }
+      />
+
+      <OrderUpdatesCard
+        items={orderUpdates}
+        countLabel={orderUpdatesCountLabel}
+        markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+        isCollapsed={orderUpdatesCollapsed}
+        onMarkAsSeen={onMarkOrderUpdatesAsSeen}
+        onViewFullActivityLog={onViewFullActivityLog}
       />
 
       {/* Choose Next Step Section */}

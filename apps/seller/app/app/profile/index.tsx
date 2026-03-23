@@ -998,6 +998,10 @@ const UserProfile = () => {
     window.location.href = '/app/profile/edit/profile-info';
   };
 
+  const handleManageAddress = () => {
+    window.location.href = '/app/address';
+  };
+
   const handleViewStorefront = () => {
     if (!SellerDetail?.step1Data?.registeredBusinessName) return;
     window.location.href = `/seller-storefront/${slugify(
@@ -1026,6 +1030,11 @@ const UserProfile = () => {
       label: 'Change Password',
       visible: true,
       onClick: () => setOpenChangePassword(true),
+    },
+    {
+      label: 'Manage Address',
+      visible: true,
+      onClick: handleManageAddress,
     },
   ].filter((item) => item.visible);
 

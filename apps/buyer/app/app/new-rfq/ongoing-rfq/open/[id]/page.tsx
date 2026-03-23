@@ -248,6 +248,16 @@ export default function QuoteDetailPage({
     return UserId;
   };
 
+  const handleMissingBankAccount = () => {
+    const UserId = getUserId();
+    const returnPath = {
+      path: window.location.pathname,
+      userId: UserId,
+    };
+    sessionStorage.setItem('pendingBankQuote', JSON.stringify(returnPath));
+    setShoBankConfimation(true);
+  };
+
   const PaXUserId = () => {
     const PayxId = Cookies.get('PayxId') || '';
     return PayxId;
@@ -301,19 +311,19 @@ export default function QuoteDetailPage({
       : sourcing === 'PpdrRFQ'
         ? ppdrData?.getPPDRFQDetails?.data
         : data?.getRFQDetails?.data;
-  
+
   // Extract connectedPpdServices from root level of PPD response
   const connectedPpdServicesFromRoot = sourcing === 'PpdrRFQ'
     ? ppdrData?.getPPDRFQDetails?.connectedPpdServices
     : undefined;
-  
+
   // Merge connectedPpdServices into quoteData if available
-  const quoteData = rfqData?.quote 
+  const quoteData = rfqData?.quote
     ? {
-        ...rfqData.quote,
-        // Use services from root level if available, otherwise from quote
-        connectedPpdServices: connectedPpdServicesFromRoot || rfqData.quote?.connectedPpdServices,
-      }
+      ...rfqData.quote,
+      // Use services from root level if available, otherwise from quote
+      connectedPpdServices: connectedPpdServicesFromRoot || rfqData.quote?.connectedPpdServices,
+    }
     : undefined;
   const Rfq_Quote_Detail = rfqData;
   const QuoteDetail = quoteData;
@@ -933,13 +943,13 @@ export default function QuoteDetailPage({
         <div className={styles.inner}>
           <div className='d-flex justify-content-between align-items-center'>
 
-            <TopHeader 
+            <TopHeader
               title={
                 sourcing === 'PpdrRFQ' && quoteData?.connectedPpdServices?.[0]?.snapshot?.title
                   ? quoteData.connectedPpdServices[0].snapshot.title
                   : rfqData?.productName || rfqData?.title
-              } 
-              backoption={true} 
+              }
+              backoption={true}
             />
             <div>
 
@@ -1161,6 +1171,10 @@ export default function QuoteDetailPage({
                   currency="$"
                   showPayButton={showPayButton && !showPaymentSection}
                   onPayButtonClick={() => {
+                    if (!Rfq_Quote_Detail?.isBankAdded) {
+                      handleMissingBankAccount();
+                      return;
+                    }
                     // Hide Pay button and show payment section below
                     setShowPayButton(false);
                     setShowPaymentSection(true);
@@ -1188,9 +1202,19 @@ export default function QuoteDetailPage({
               <PaymentSection
                 onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
                 selectedPaymentMode={selectedPaymentMode}
-                setDirectOpen={setDirectOpen}
+                setDirectOpen={(open: boolean) => {
+                  if (open && !Rfq_Quote_Detail?.isBankAdded) {
+                    handleMissingBankAccount();
+                    return;
+                  }
+                  setDirectOpen(open);
+                }}
                 onPayClick={(paymentMode: 'bank' | 'payx') => {
                   if (paymentMode === 'bank') {
+                    if (!Rfq_Quote_Detail?.isBankAdded) {
+                      handleMissingBankAccount();
+                      return;
+                    }
                     setDirectOpen(true);
                   } else if (paymentMode === 'payx') {
                     const payxId = Cookies.get('PayxId');
