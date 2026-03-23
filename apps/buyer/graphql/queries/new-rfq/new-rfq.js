@@ -137,6 +137,157 @@ export const GET_ALL_RFQS_LIST = gql`
     }
   }
 `;
+export const GET_RFQ_QUOTE_DETAIL = gql`
+  query GetRFQDetails($input: GetRFQDetailsInput!) {
+    getRFQDetails(input: $input) {
+      message
+      success
+      data {
+        HSNCode
+        additionalNotes
+        farmName
+        detailRequirements
+        isSelectedForPayment
+        attachments {
+          url
+          name
+          desc
+          type
+        }
+        category {
+          name
+        }
+
+        categoryId
+        country
+        createdAt
+        detailRequirements
+        estimateTime
+        expiryDate
+        futureHarvestDateRange {
+          startDate
+          endDate
+        }
+        futureHarvestStatus
+        id
+        integrityTracker
+        isBankAdded
+        isFutureHarvest
+        isSampleOrder
+        minOrderQuantity
+        productId
+        productImage
+        productName
+        productUnitPrice
+        quantity
+
+        quoteId
+        sellerBankAccountAdded
+        sellerName
+        unit
+        subCategoryId
+        subCategory {
+          name
+        }
+        sellerPlaidAccountAdded
+        sampleAvailability
+        sampleDescription
+        samplePricePerPiece
+        sampleQuantityMax
+        quote {
+          HSNCode
+          additionalNotes
+          productImage
+          productExtraImage {
+            url
+            name
+            desc
+            type
+          }
+          connectedPpdServices {
+            id
+            serviceId
+            attachedAt
+            snapshot {
+              serviceId
+              title
+              slug
+              shortDescription
+              detailedDescription
+              snapshotCreatedAt
+              serviceMedia
+              complianceDocuments
+              useCases
+            }
+          }
+          averageRating
+          sellerVerified
+          sellerImage {
+            image
+          }
+          category {
+            name
+          }
+          subCategory {
+            name
+          }
+          deliveryScore
+          estimateTime
+          estimateTimeScore
+          furtherNegotiationPossible
+          id
+          isLogisticAssign
+          newQuote
+          notesScore
+          overallPrice
+          packageDimensions {
+            boxCount
+            height
+            length
+            weight
+            width
+            measurementUnit
+            unit
+            dimensionUnit
+          }
+          totalScore
+          subCategoryId
+          sellerName
+          sellerId
+          rank
+          quantityScore
+          productScore
+          productQuotePrice
+          productName
+          productId
+          priceScore
+          pickUpAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+          quoteUpdated
+          trackerData {
+            pallets
+            boxesPerPallet
+            trackerPerPallet
+            trackerRequired
+            trackerCost
+            isPayed
+            trackerOrderStatus
+            trackingLink
+          }
+        }
+      }
+    }
+  }
+`;
 export const GET_ALL_OPEN_QUOTE = gql`
   query Items($input: GetQuotesRFQInput!) {
     getQuotesRFQ(input: $input) {
@@ -217,141 +368,6 @@ export const GET_ALL_OPEN_QUOTE = gql`
       rfqDetails
       success
       totalCount
-    }
-  }
-`;
-export const GET_RFQ_QUOTE_DETAIL = gql`
-  query GetRFQDetails($input: GetRFQDetailsInput!) {
-    getRFQDetails(input: $input) {
-      message
-      success
-      data {
-        HSNCode
-        additionalNotes
-        farmName
-        detailRequirements
-        isSelectedForPayment
-        attachments {
-          url
-          name
-          desc
-          type
-        }
-        category {
-          name
-        }
-
-        categoryId
-        country
-        createdAt
-        detailRequirements
-        estimateTime
-        expiryDate
-        futureHarvestDateRange {
-          startDate
-          endDate
-        }
-        futureHarvestStatus
-        id
-        integrityTracker
-        isBankAdded
-        isFutureHarvest
-        isSampleOrder
-        minOrderQuantity
-        productId
-        productImage
-        productName
-        productUnitPrice
-        quantity
-
-        quoteId
-        sellerBankAccountAdded
-        sellerName
-        unit
-        subCategoryId
-        subCategory {
-          name
-        }
-        sellerPlaidAccountAdded
-        sampleAvailability
-        sampleDescription
-        samplePricePerPiece
-        sampleQuantityMax
-        quote {
-          HSNCode
-          additionalNotes
-          productImage
-          productExtraImage {
-            url
-            name
-            desc
-            type
-          }
-          averageRating
-          sellerVerified
-          sellerImage {
-            image
-          }
-          category {
-            name
-          }
-          subCategory {
-            name
-          }
-          deliveryScore
-          estimateTime
-          estimateTimeScore
-          furtherNegotiationPossible
-          id
-          isLogisticAssign
-          newQuote
-          notesScore
-          overallPrice
-          packageDimensions {
-            boxCount
-            height
-            length
-            weight
-            width
-            measurementUnit
-            unit
-            dimensionUnit
-          }
-          totalScore
-          subCategoryId
-          sellerName
-          sellerId
-          rank
-          quantityScore
-          productScore
-          productQuotePrice
-          productName
-          productId
-          priceScore
-          pickUpAddress {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-          quoteUpdated
-          trackerData {
-            pallets
-            boxesPerPallet
-            trackerPerPallet
-            trackerRequired
-            trackerCost
-            isPayed
-            trackerOrderStatus
-            trackingLink
-          }
-        }
-      }
     }
   }
 `;
@@ -443,6 +459,13 @@ export const GET_CURRENT_ORDER_STATUS = gql`
       data {
         orderStatus
         timeline
+      TotalInboundUnits
+      TransxReadyForPickUp
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
       }
       success
       message
@@ -455,6 +478,13 @@ export const GET_CURRENT_ORDER_STATUS_BY_ORDER_ID = gql`
       data {
         orderStatus
         timeline
+      TransxReadyForPickUp
+      TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
       }
       success
       message
@@ -1403,6 +1433,22 @@ export const GET_ORDER_DETAIL = gql`
           timestamp
           orderStatus
         }
+            connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            slug
+            shortDescription
+            detailedDescription
+            snapshotCreatedAt
+            serviceMedia
+            complianceDocuments
+            useCases
+          }
+        }
         transxRfqIds
         rfqType
         item {
@@ -2036,6 +2082,22 @@ export const GET_PPDRFQ_DETAILS = gql`
       }
       success
       message
+      connectedPpdServices {
+        id
+        serviceId
+        attachedAt
+        snapshot {
+          serviceId
+          title
+          shortDescription
+          detailedDescription
+          slug
+          useCases
+          serviceMedia
+          complianceDocuments
+          snapshotCreatedAt
+        }
+      }
     }
   }
 `;

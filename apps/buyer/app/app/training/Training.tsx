@@ -77,6 +77,9 @@ const Training = () => {
                               ? imageAtatchment?.url
                               : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
                           }
+                          onError={(e) => {
+                            e.currentTarget.src = 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png';
+                          }}
                         />
                       </div>
                       <div className="training-row-text">

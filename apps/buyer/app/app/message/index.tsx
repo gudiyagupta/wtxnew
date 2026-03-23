@@ -1,5 +1,5 @@
-'use client';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿'use client';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -20,11 +20,25 @@ import ChatSidebarSearch from 'apps/buyer/components/message/chat-sidebar-search
 import ChatBox from 'apps/buyer/components/message/chat-box';
 import ChatComponent from 'apps/buyer/components/message/chat-message';
 import ChatNotFound from 'apps/buyer/components/message/chat-not-found';
+import OrderStatusBanner from 'apps/buyer/components/message/order-status-banner';
+import GroupDetailsModal from 'apps/buyer/components/message/group-details-modal';
+import GroupsSidebar from 'apps/buyer/components/message/groups-sidebar';
 // Import new chat modals
 import { RFQOrdersSelectionModal, UserTypeSelectionModal } from 'apps/buyer/components/message/new-chat-modals';
 import Cookies from 'js-cookie';
 import { createMessageStatus } from 'apps/buyer/utils/messageStatus';
 import { socketEventHandler } from 'apps/buyer/utils/socketEvents';
+import {
+  getGroupsTab,
+  getGroupDetails,
+  getOrderStatus,
+  getGroupMessages,
+  sendGroupMessage,
+  setMuteStatus,
+  clearGroupChat,
+  transformGroupData,
+  transformMessageData,
+} from 'apps/buyer/utils/groupChatApi';
 
 const Message = () => {
   const router = useRouter();
@@ -39,9 +53,123 @@ const Message = () => {
   const [searchMessage, setSearchMessage] = useState<any>('');
   const [searchChatList, setSearchChatList] = useState<any>([]);
   const [searchChat, setSearchChat] = useState('');
+  const [groupSearch, setGroupSearch] = useState('');
   const [searchMessageList, setSearchMessageList] = useState<any>([]);
   const [hoveredUser, setHoveredUser] = useState<any>(null);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<'direct' | 'groups'>('groups');
+  const [isGroupDetailsOpen, setIsGroupDetailsOpen] = useState(false);
+  const [groupsTabData, setGroupsTabData] = useState<any[]>([]);
+  const [groupOrderStatus, setGroupOrderStatus] = useState<any>(null);
+  const [groupDetails, setGroupDetails] = useState<any>(null);
+  const [loadingGroups, setLoadingGroups] = useState<boolean>(false);
+  const [groupChatOnlineCount, setGroupChatOnlineCount] = useState<number>(0);
+  
+  // Dummy group chat data for UI demonstration (fallback only)
+  const dummyGroupChats = [
+    {
+      id: 'group-1',
+      mainPOId: 'PO-2847',
+      projectTitle: 'Organic Alphonso Mango Export',
+      executionDirection: 'Inbound',
+      primaryCounterparty: 'Jordan Farms',
+      goxPartner: 'GreenLane Logistics',
+      groupName: 'Inbound · Jordan Farms – GreenLane Logistics',
+      orderStatus: 'Pickup Scheduled',
+      onlineParticipantCount: 3,
+      isGroupChat: true,
+      buyerId: 'buyer-1',
+      sellerId: 'seller-1',
+      transxId: 'gox-1',
+      buyerBusinessName: 'Jordan Farms',
+      buyerIndividualName: 'Mical Jordan',
+      sellerBusinessName: 'GreenLane Logistics',
+      sellerIndividualName: 'Sarah Connor',
+      goxBusinessName: 'GreenLane Logistics',
+      goxIndividualName: 'T-800',
+      receiverUser: {
+        fullName: 'GreenLane Logistics',
+        image: null,
+      },
+      lastMessage: {
+        createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+        content: { text: 'Production deployment scheduled for tomorrow at 9 AM.' },
+        sender: 'seller',
+      },
+      unreadCount: { buyer: 3, seller: 0, ppd: 0, transx: 0 },
+      muted: { buyer: false, seller: false, ppd: false, transx: false },
+      participants: [
+        { businessName: 'Jordan Farms', avatar: null },
+        { businessName: 'GreenLane Logistics', avatar: null },
+      ],
+    },
+    {
+      id: 'group-2',
+      mainPOId: 'PO-2847',
+      projectTitle: 'Organic Alphonso Mango Export',
+      executionDirection: 'Inbound',
+      primaryCounterparty: 'Jordan Farms',
+      goxPartner: 'SwiftTrans',
+      groupName: 'Inbound · Jordan Farms – SwiftTrans',
+      orderStatus: 'Order Placed',
+      onlineParticipantCount: 2,
+      isGroupChat: true,
+      buyerId: 'buyer-1',
+      transxId: 'gox-2',
+      buyerBusinessName: 'Jordan Farms',
+      buyerIndividualName: 'Mical Jordan',
+      goxBusinessName: 'SwiftTrans',
+      goxIndividualName: 'T-800',
+      receiverUser: {
+        fullName: 'SwiftTrans',
+        image: null,
+      },
+      lastMessage: {
+        createdAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
+        content: { text: 'Vehicle assigned for pickup.' },
+        sender: 'transx',
+      },
+      unreadCount: { buyer: 1, seller: 0, ppd: 0, transx: 0 },
+      muted: { buyer: false, seller: false, ppd: false, transx: false },
+      participants: [
+        { businessName: 'Jordan Farms', avatar: null },
+        { businessName: 'SwiftTrans', avatar: null },
+      ],
+    },
+    {
+      id: 'group-3',
+      mainPOId: 'PO-2901',
+      projectTitle: 'Premium Cashew Nuts Shipment',
+      executionDirection: 'Outbound',
+      primaryCounterparty: 'Northshore Packaging',
+      goxPartner: 'SwiftTrans',
+      groupName: 'Outbound · Northshore Packaging – SwiftTrans',
+      orderStatus: 'In Transit',
+      onlineParticipantCount: 1,
+      isGroupChat: true,
+      buyerId: 'buyer-2',
+      transxId: 'gox-2',
+      buyerBusinessName: 'Northshore Packaging',
+      buyerIndividualName: 'John Doe',
+      goxBusinessName: 'SwiftTrans',
+      goxIndividualName: 'T-800',
+      receiverUser: {
+        fullName: 'SwiftTrans',
+        image: null,
+      },
+      lastMessage: {
+        createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+        content: { text: 'Driver is 10 mins away.' },
+        sender: 'transx',
+      },
+      unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+      muted: { buyer: true, seller: false, ppd: false, transx: false },
+      participants: [
+        { businessName: 'Northshore Packaging', avatar: null },
+        { businessName: 'SwiftTrans', avatar: null },
+      ],
+    },
+  ];
   const [openRFD, setOpenRFD] = useState<boolean>(false);
   const [openMessageOrder, setOpenMessageOrder] = useState<boolean>(false);
   const [value, setValue] = useState<string>('');
@@ -50,6 +178,227 @@ const Message = () => {
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const typingTimerRef = useRef<any>(null);
   const mainChatList = searchChat?.length > 0 ? searchChatList : chatList;
+  
+  // Separate direct chats and group chats
+  const directChats = mainChatList.filter((chat: any) => {
+    // Group chats have GoX partner (transxId) AND (sellerId OR ppdId)
+    const isGroup = chat.transxId && (chat.sellerId || chat.ppdId);
+    return !isGroup;
+  });
+  
+  // Get group chats from API data
+  const getGroupChatsFromAPI = () => {
+    const allGroups: any[] = [];
+    groupsTabData.forEach((po: any) => {
+      if (po.groups && Array.isArray(po.groups)) {
+        po.groups.forEach((group: any) => {
+          const transformedGroup = transformGroupData({
+            ...group,
+            mainPoId: po.mainPoId,
+            projectTitle: po.projectTitle,
+          });
+          allGroups.push(transformedGroup);
+        });
+      }
+    });
+    return allGroups;
+  };
+  
+  // Use API data if available, otherwise fallback to dummy data
+  const apiGroupChats = getGroupChatsFromAPI();
+  const groupChats = apiGroupChats.length > 0 ? apiGroupChats : dummyGroupChats;
+  
+  // Organize group chats by Main PO
+  const organizeGroupsByPO = (groups: any[]) => {
+    const poMap = new Map<string, any>();
+    
+    groups.forEach((group) => {
+      const poId = group.mainPOId || 'PO-2847';
+      const projectTitle = group.projectTitle || 'Organic Alphonso Mango Export';
+      
+      if (!poMap.has(poId)) {
+        poMap.set(poId, {
+          poId,
+          projectTitle,
+          groups: [],
+        });
+      }
+      
+      const po = poMap.get(poId);
+      po.groups.push({
+        ...group,
+        groupName: group.groupName || `${group.executionDirection || 'Inbound'} · ${group.primaryCounterparty || 'Jordan Farms'} – ${group.goxPartner || 'GreenLane Logistics'}`,
+        orderStatus: group.orderStatus || 'Pickup Scheduled',
+        participants: group.participants || [
+          { businessName: 'Jordan Farms', avatar: null },
+          { businessName: 'GreenLane Logistics', avatar: null },
+        ],
+      });
+    });
+    
+    return Array.from(poMap.values());
+  };
+  
+  const groupsByPO = organizeGroupsByPO(groupChats);
+  const filteredGroupsByPO = useMemo(() => {
+    const query = groupSearch.trim().toLowerCase();
+    if (!query) return groupsByPO;
+
+    return groupsByPO
+      .map((po: any) => {
+        const filteredGroups = (po.groups || []).filter((group: any) => {
+          const groupName = (group.groupName || '').toLowerCase();
+          const lastMessageText = (group.lastMessage?.content?.text || '').toLowerCase();
+          const poId = (po.poId || '').toLowerCase();
+          const projectTitle = (po.projectTitle || '').toLowerCase();
+
+          return (
+            groupName.includes(query) ||
+            lastMessageText.includes(query) ||
+            poId.includes(query) ||
+            projectTitle.includes(query)
+          );
+        });
+
+        return {
+          ...po,
+          groups: filteredGroups,
+        };
+      })
+      .filter((po: any) => po.groups?.length > 0);
+  }, [groupSearch, groupsByPO]);
+  
+  // Check if selected chat is a group chat
+  const isGroupChat = selectedUser && (
+    (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId)) ||
+    selectedUser.groupChatId ||
+    selectedUser.isGroupChat
+  );
+  
+  type GroupParticipant = { businessName: string; individualName?: string; avatar?: string; role: 'Buyer' | 'Seller' | 'PPD' | 'GoX' };
+  // Get group participants for Group Details modal
+  // API returns participants as Array<{ userId, role: 'buyer'|'seller'|'ppd'|'gox', businessName, avatarUrl? }>
+  const getGroupParticipants = (): GroupParticipant[] => {
+    if (!isGroupChat || !selectedUser) return [];
+    
+    // Use API group details if available (participants as array per GROUP_CHAT_API doc)
+    if (groupDetails?.participants && Array.isArray(groupDetails.participants)) {
+      const roleMap: Record<string, 'Buyer' | 'Seller' | 'PPD' | 'GoX'> = {
+        buyer: 'Buyer',
+        seller: 'Seller',
+        ppd: 'PPD',
+        gox: 'GoX',
+      };
+      return groupDetails.participants.map((p: any) => ({
+        businessName: p.businessName,
+        individualName: p.individualName,
+        avatar: p.avatarUrl || p.profilePicture || p.avatar,
+        role: roleMap[p.role] || 'Buyer',
+      }));
+    }
+    
+    // Support legacy object format (participants.buyer, .seller, etc.)
+    if (groupDetails?.participants && typeof groupDetails.participants === 'object' && !Array.isArray(groupDetails.participants)) {
+      const participants: GroupParticipant[] = [];
+      const apiParticipants = groupDetails.participants as Record<string, any>;
+      if (apiParticipants.buyer) {
+        participants.push({
+          businessName: apiParticipants.buyer.businessName,
+          individualName: apiParticipants.buyer.individualName,
+          avatar: apiParticipants.buyer.avatarUrl || apiParticipants.buyer.profilePicture || apiParticipants.buyer.avatar,
+          role: 'Buyer',
+        });
+      }
+      if (apiParticipants.seller) {
+        participants.push({
+          businessName: apiParticipants.seller.businessName,
+          individualName: apiParticipants.seller.individualName,
+          avatar: apiParticipants.seller.avatarUrl || apiParticipants.seller.profilePicture || apiParticipants.seller.avatar,
+          role: 'Seller',
+        });
+      }
+      if (apiParticipants.ppd) {
+        participants.push({
+          businessName: apiParticipants.ppd.businessName,
+          individualName: apiParticipants.ppd.individualName,
+          avatar: apiParticipants.ppd.avatarUrl || apiParticipants.ppd.profilePicture || apiParticipants.ppd.avatar,
+          role: 'PPD',
+        });
+      }
+      if (apiParticipants.gox) {
+        participants.push({
+          businessName: apiParticipants.gox.businessName,
+          individualName: apiParticipants.gox.individualName,
+          avatar: apiParticipants.gox.avatarUrl || apiParticipants.gox.profilePicture || apiParticipants.gox.avatar,
+          role: 'GoX',
+        });
+      }
+      return participants;
+    }
+    
+    // Fallback to selectedUser data
+    const participants: any[] = [];
+    
+    // Add Buyer
+    if (selectedUser.buyerId) {
+      participants.push({
+        businessName: selectedUser.buyerBusinessName || 'Jordan Farms',
+        individualName: selectedUser.buyerIndividualName || 'Mical Jordan',
+        avatar: selectedUser.buyerAvatar,
+        role: 'Buyer' as const,
+      });
+    }
+    
+    // Add Seller
+    if (selectedUser.sellerId) {
+      participants.push({
+        businessName: selectedUser.sellerBusinessName || selectedUser.receiverUser?.fullName || 'GreenLane Logistics',
+        individualName: selectedUser.sellerIndividualName || 'Sarah Connor',
+        avatar: selectedUser.sellerAvatar || selectedUser.receiverUser?.image,
+        role: 'Seller' as const,
+      });
+    }
+    
+    // Add PPD
+    if (selectedUser.ppdId) {
+      participants.push({
+        businessName: selectedUser.ppdBusinessName || 'PPD Business',
+        individualName: selectedUser.ppdIndividualName,
+        avatar: selectedUser.ppdAvatar,
+        role: 'PPD' as const,
+      });
+    }
+    
+    // Add GoX
+    if (selectedUser.transxId) {
+      participants.push({
+        businessName: selectedUser.goxBusinessName || 'SwiftTrans',
+        individualName: selectedUser.goxIndividualName || 'T-800',
+        avatar: selectedUser.goxAvatar,
+        role: 'GoX' as const,
+      });
+    }
+    
+    return participants as GroupParticipant[];
+  };
+  
+  // Get associated order info
+  const getAssociatedOrder = () => {
+    if (!isGroupChat || !selectedUser) return undefined;
+    
+    // Use API group details if available
+    if (groupDetails) {
+      return {
+        poId: groupDetails.mainPoId || selectedUser.mainPOId || 'PO-2847',
+        projectTitle: groupDetails.projectTitle || selectedUser.projectTitle || 'Organic Alphonso Mango Export',
+      };
+    }
+    
+    return {
+      poId: selectedUser.mainPOId || 'PO-2847',
+      projectTitle: selectedUser.projectTitle || 'Organic Alphonso Mango Export',
+    };
+  };
   const prefetchedSeller = useMemo(() => {
     try {
       const sellerId = searchParams?.get?.('sellerId');
@@ -66,6 +415,21 @@ const Message = () => {
   }, [searchParams]);
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
+  const prefetchedPpd = useMemo(() => {
+    try {
+      const ppdId = searchParams?.get?.('ppdId');
+      if (!ppdId) {
+        return null;
+      }
+      return {
+        ppdId,
+        name: searchParams?.get?.('name') || '',
+        image: searchParams?.get?.('image') || '',
+      };
+    } catch {
+      return null;
+    }
+  }, [searchParams]);
   const [taggedProduct, setTaggedProduct] = useState<any>(null);
   const [customSelected, setCustomSelected] = useState<any>(false);
   const [startDate, SetStartDate] = useState<any>('');
@@ -73,8 +437,9 @@ const Message = () => {
   const selectedUserIdRef = useRef<string | null>(null);
   const joinTimeoutRef = useRef<any>(null);
   const prefetchHandledRef = useRef(false);
+  const prefetchPpdHandledRef = useRef(false);
   const prefetchChatAttemptedRef = useRef(false);
-  
+
   // New Chat Modal States
   const [showRFQOrdersModal, setShowRFQOrdersModal] = useState(false);
   const [showUserTypeModal, setShowUserTypeModal] = useState(false);
@@ -98,6 +463,25 @@ const Message = () => {
     skip: !selectedUser?.id,
   });
 
+  const fetchGroupsTabData = useCallback(async () => {
+    setLoadingGroups(true);
+    try {
+      const data = await getGroupsTab();
+      setGroupsTabData(data || []);
+    } catch (error) {
+      console.error('Failed to fetch groups:', error);
+      setGroupsTabData([]);
+    } finally {
+      setLoadingGroups(false);
+    }
+  }, []);
+
+  const fetchDirectChats = useCallback(() => {
+    if (!Messagesocket) return;
+    setloading(true);
+    Messagesocket.emit(SOCKET_MESSAGE_EVENTS.SEARCH_CHAT);
+  }, []);
+
 
   // Message Socket Initilization
   useMessageSocketHook();
@@ -111,6 +495,167 @@ const Message = () => {
     );
     return cleanup;
   }, [Messagesocket]);
+
+  // Fetch groups tab data when groups tab is active
+  useEffect(() => {
+    if (activeTab === 'groups') {
+      fetchGroupsTabData();
+    }
+  }, [activeTab, fetchGroupsTabData]);
+
+  // Fetch group details and order status when group chat is selected
+  useEffect(() => {
+    if (isGroupChat && selectedUser?.groupChatId) {
+      const groupChatId = selectedUser.groupChatId || selectedUser.id;
+      
+      // Fetch group details
+      getGroupDetails(groupChatId)
+        .then((details) => {
+          if (details) {
+            setGroupDetails(details);
+            const {
+              id: _detailId,
+              groupChatId: _detailGroupChatId,
+              onlineParticipantCount: _onlineParticipantCount,
+              onlineCount: _onlineCount,
+              ...safeDetails
+            } = details;
+            // Update selectedUser with details
+            setSelectedUser((prev: any) => ({
+              ...prev,
+              ...safeDetails,
+              id: prev?.id || groupChatId,
+              groupChatId: prev?.groupChatId || groupChatId,
+              participants: details.participants || prev.participants,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error('Failed to fetch group details:', error);
+        });
+
+      // Fetch order status
+      getOrderStatus(groupChatId)
+        .then((status) => {
+          if (status) {
+            setGroupOrderStatus(status);
+            setSelectedUser((prev: any) => ({
+              ...prev,
+              orderStatus: status.orderStatus,
+              inputDisabled: status.inputDisabled,
+            }));
+          }
+        })
+        .catch((error) => {
+          console.error('Failed to fetch order status:', error);
+        });
+
+    }
+  }, [isGroupChat, selectedUser?.groupChatId, selectedUser?.id]);
+
+  // Listen for group presence updates from socket
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    const handleGroupPresence = (incoming: any) => {
+      const payload = Array.isArray(incoming) ? (incoming[1] ?? incoming[0]) : incoming;
+      const data = payload?.data ?? payload;
+      const onlineCount = Number(data?.onlineCount ?? data?.count ?? 0);
+
+      if (!Number.isFinite(onlineCount)) return;
+      
+      // Update dedicated online count state
+      setGroupChatOnlineCount(onlineCount);
+    };
+
+    Messagesocket.on('groupChat:presenceData', handleGroupPresence);
+
+    return () => {
+      try {
+        Messagesocket.off('groupChat:presenceData', handleGroupPresence);
+      } catch {}
+    };
+  }, [Messagesocket]);
+
+  // Listen for group messages via WebSocket
+  useEffect(() => {
+    if (!Messagesocket || !isGroupChat) return;
+
+    const handleGroupMessage = (payload: any) => {
+      const { data, groupId, unreadCount } = payload || {};
+      
+      if (!data || !groupId) return;
+
+      // If this is the current group chat, add message to list
+      const currentGroupId = selectedUser?.groupChatId || selectedUser?.id;
+      if (groupId === currentGroupId) {
+        const transformedMessage = transformMessageData(data);
+        setMessageList((prev: any[]) => {
+          // Check if message already exists
+          const exists = prev.some((msg) => msg.id === transformedMessage.id);
+          if (exists) return prev;
+          return [...prev, transformedMessage];
+        });
+      }
+
+      // Update unread count in groups tab
+      if (unreadCount !== undefined) {
+        setGroupsTabData((prev: any[]) =>
+          prev.map((po: any) => ({
+            ...po,
+            groups: po.groups?.map((group: any) =>
+              group.groupChatId === groupId
+                ? { ...group, unreadCount }
+                : group
+            ),
+          }))
+        );
+      }
+    };
+
+    Messagesocket.on('groupMessage', handleGroupMessage);
+
+    // Per GROUP_CHAT_API: message delivery/read status for group chats
+    const currentGroupId = selectedUser?.groupChatId || selectedUser?.id;
+    const handleDelivered = (payload: any) => {
+      const list = payload?.data;
+      if (!Array.isArray(list)) return;
+      const ids = new Set<string>();
+      list.forEach((m: any) => {
+        if (m.groupChatId === currentGroupId) ids.add(m.id || m._id);
+      });
+      if (ids.size === 0) return;
+      setMessageList((prev: any[]) =>
+        prev.map((m: any) =>
+          ids.has(m.id) ? { ...m, status: { ...(m.status || {}), status: 'delivered', timestamp: new Date().toISOString() } } : m
+        )
+      );
+    };
+    const handleRead = (payload: any) => {
+      const list = payload?.data;
+      if (!Array.isArray(list)) return;
+      const ids = new Set<string>();
+      list.forEach((m: any) => {
+        if (m.groupChatId === currentGroupId) ids.add(m.id || m._id);
+      });
+      if (ids.size === 0) return;
+      setMessageList((prev: any[]) =>
+        prev.map((m: any) =>
+          ids.has(m.id) ? { ...m, status: { ...(m.status || {}), status: 'read', timestamp: new Date().toISOString() } } : m
+        )
+      );
+    };
+    Messagesocket.on('GroupChat_Message_Delivered', handleDelivered);
+    Messagesocket.on('GroupChat_Message_Read', handleRead);
+
+    return () => {
+      try {
+        Messagesocket.off('groupMessage', handleGroupMessage);
+        Messagesocket.off('GroupChat_Message_Delivered', handleDelivered);
+        Messagesocket.off('GroupChat_Message_Read', handleRead);
+      } catch {}
+    };
+  }, [Messagesocket, isGroupChat, selectedUser?.groupChatId, selectedUser?.id]);
 
   useEffect(() => {
     if (!prefetchedSeller || prefetchHandledRef.current) {
@@ -129,49 +674,96 @@ const Message = () => {
     }
   }, [prefetchedSeller, router, searchParams]);
 
+  useEffect(() => {
+    if (!prefetchedPpd || prefetchPpdHandledRef.current) {
+      return;
+    }
+    prefetchPpdHandledRef.current = true;
+    const ppdId = prefetchedPpd.ppdId;
+    const name = prefetchedPpd.name || 'PPD';
+    const image = prefetchedPpd.image || '';
+    const existingIndex = chatList.findIndex((chat: any) => chat?.ppdId === ppdId);
+    if (existingIndex !== -1) {
+      setmesssageLoading(true);
+      setSelectedUser(chatList[existingIndex]);
+      setActiveChatIndex(existingIndex);
+      setIsChatOpen(true);
+    } else if (ppdId) {
+      const newUser = {
+        id: '',
+        buyerId: null,
+        sellerId: null,
+        ppdId: ppdId || null,
+        transxId: null,
+        updatedAt: '',
+        chatMessageId: '',
+        receiverUser: { image, fullName: name },
+        muted: { buyer: false, seller: false, ppd: false, transx: false },
+        lastMessage: {},
+        unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+      };
+      setChatList((prev: any[]) => {
+        const exists = prev.some((chat) => chat?.ppdId === ppdId);
+        return exists ? prev : [newUser, ...prev];
+      });
+      setSelectedUser(newUser);
+      setActiveChatIndex(0);
+      setIsChatOpen(true);
+      setmesssageLoading(false);
+    }
+    try {
+      const current = searchParams?.toString?.() ?? '';
+      const cleaned = new URLSearchParams(current);
+      cleaned.delete('ppdId');
+      cleaned.delete('name');
+      cleaned.delete('image');
+      const nextQuery = cleaned.toString();
+      router.replace(nextQuery ? `/app/message?${nextQuery}` : '/app/message');
+    } catch (error) {
+      console.warn('Unable to normalize message query params', error);
+    }
+  }, [prefetchedPpd, router, searchParams, chatList]);
+
   // Listen for typing events from the other user for current chat
+  // Listen for typing events (direct chat: 'typing'; group chat: 'groupChatTyping' per GROUP_CHAT_API)
   useEffect(() => {
     if (!Messagesocket) return;
     const handleTyping = (payload: any) => {
-     // Handle array format or direct payload
       const data = Array.isArray(payload) ? payload[1] : payload;
-      
-      console.log('Parsed data:', data);
-      
-      // The status field contains 'typing' or 'stopTyping'
       const status = data?.status;
-            
-      // If success is true and we have a status
       if (data?.success && status) {
         if (status === 'typing') {
           setIsOtherTyping(true);
-          
-          // Clear existing timer
-          if (typingTimerRef.current) {
-            clearTimeout(typingTimerRef.current);
-          }
-          
-          // Auto-hide after 3 seconds
-          typingTimerRef.current = setTimeout(() => {
-            console.log('Auto-hiding typing indicator after 3 seconds');
-            setIsOtherTyping(false);
-          }, 3000);
+          if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+          typingTimerRef.current = setTimeout(() => setIsOtherTyping(false), 3000);
         } else if (status === 'stopTyping') {
-          console.log('Setting isOtherTyping to FALSE');
           setIsOtherTyping(false);
-          if (typingTimerRef.current) {
-            clearTimeout(typingTimerRef.current);
-          }
+          if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
         }
       }
     };
+    const handleGroupChatTyping = (payload: any) => {
+      const { status, data: payloadData } = payload || {};
+      const currentGroupId = selectedUser?.groupChatId || selectedUser?.id;
+      if (payloadData?.groupId !== currentGroupId) return;
+      if (status === 'typing') {
+        setIsOtherTyping(true);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        typingTimerRef.current = setTimeout(() => setIsOtherTyping(false), 3000);
+      } else if (status === 'stopTyping') {
+        setIsOtherTyping(false);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+      }
+    };
     Messagesocket.on('typing', handleTyping);
+    Messagesocket.on('groupChatTyping', handleGroupChatTyping);
     return () => {
       try {
         Messagesocket.off('typing', handleTyping);
+        Messagesocket.off('groupChatTyping', handleGroupChatTyping);
       } catch {}
     };
-  }, [Messagesocket, selectedUser?.id]);
+  }, [Messagesocket, selectedUser?.id, selectedUser?.groupChatId]);
 
   // Initialize socket event handler for message status
   useEffect(() => {
@@ -347,11 +939,76 @@ const Message = () => {
     }
   }, [selectedUser, activeChatIndex]);
 
-  const selectChat = (user: any, index: number) => {
+  const selectChat = async (user: any, index: number) => {
+    // Check if this is a group chat
+    const isGroupmain = user.groupChatId || (user.transxId && (user.sellerId || user.ppdId));
+    
+    // Only reset online count for non-group chats
+    // For group chats, the socket will update the count after joining
+    if (!isGroupmain) {
+      setGroupChatOnlineCount(0);
+    }
     setSelectedUser(user);
     setActiveChatIndex(index);
     setIsChatOpen(true);
     setmesssageLoading(true);
+    
+    // Check if this is a group chat
+    const isGroup = user.groupChatId || (user.transxId && (user.sellerId || user.ppdId));
+    
+    if (isGroup) {
+      // Fetch real messages for group chat
+      const groupChatId = user.groupChatId || user.id;
+      try {
+        const messages = await getGroupMessages(groupChatId);
+        const transformedMessages = messages.map((msg: any) => transformMessageData(msg));
+        setMessageList(transformedMessages);
+        setmesssageLoading(false);
+      } catch (error) {
+        console.error('Failed to fetch group messages:', error);
+        setMessageList([]);
+        setmesssageLoading(false);
+      }
+    } else {
+      // For dummy group chats (fallback)
+      if (user.isGroupChat && dummyGroupChats.some((dummy) => dummy.id === user.id)) {
+        const dummyMessages = [
+          {
+            id: 'msg-1',
+            sender: 'seller',
+            senderName: 'GreenLane Logistics',
+            senderAvatar: null,
+            content: { text: 'Production deployment scheduled for tomorrow at 9 AM.' },
+            updatedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+            createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+            status: { status: 'read', timestamp: new Date().toISOString() },
+          },
+          {
+            id: 'msg-2',
+            sender: 'buyer',
+            content: { text: 'Yes! They look amazing. The new color scheme works perfectly.' },
+            updatedAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
+            createdAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
+            status: { status: 'read', timestamp: new Date().toISOString() },
+          },
+          {
+            id: 'msg-3',
+            sender: 'transx',
+            senderName: 'SwiftTrans',
+            senderAvatar: null,
+            content: { text: 'Sounds good! I\'ll be available to monitor the deployment.' },
+            updatedAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+            createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+            status: { status: 'read', timestamp: new Date().toISOString() },
+          },
+        ];
+        
+        setTimeout(() => {
+          setMessageList(dummyMessages);
+          setmesssageLoading(false);
+        }, 500);
+      }
+    }
   };
 
   // Listen Socket on Chat List event Data
@@ -392,6 +1049,10 @@ const Message = () => {
           unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
         };
         setChatList([newUser, ...chatList]);
+        setSelectedUser(newUser);
+        setActiveChatIndex(0);
+        setIsChatOpen(true);
+        setmesssageLoading(false);
       }
     }
     // Don't auto-select any chat - let user click to open
@@ -574,6 +1235,10 @@ const Message = () => {
 
   // Handle message user data from order details page
   useEffect(() => {
+    // Prefer mDetails flow when both keys exist to avoid duplicate temp chats.
+    const mDetails = localStorage.getItem('mDetails');
+    if (mDetails) return;
+
     const messageUserData = localStorage.getItem('messageUserData');
     if (messageUserData) {
       try {
@@ -640,6 +1305,15 @@ const Message = () => {
   // Update selectedUser when chatList changes and we have a matching chat
   useEffect(() => {
     if (selectedUser && chatList.length > 0) {
+      // Do not overwrite selected group chat from direct chat list sync.
+      const selectedIsGroup =
+        !!selectedUser.groupChatId ||
+        !!selectedUser.isGroupChat ||
+        (!!selectedUser.transxId && (!!selectedUser.sellerId || !!selectedUser.ppdId));
+      if (selectedIsGroup) {
+        return;
+      }
+
       // If it's a new chat with no id, ensure loader is not shown indefinitely
       if (selectedUser.id === '') {
         setmesssageLoading(false);
@@ -668,18 +1342,51 @@ const Message = () => {
     }
   }, [chatList, selectedUser]);
 
+  // Leave group room when navigating away (per GROUP_CHAT_API: groupChat:leave)
+  const leaveGroupRoomRef = useRef<string | null>(null);
+
   // Join group exactly once when selectedUser becomes a real chat with id
+  // Per GROUP_CHAT_API: use groupChat:join for group chats, JOIN_GROUP for direct
   useEffect(() => {
-    if (selectedUser?.id) {
-      if (selectedUserIdRef.current !== selectedUser.id) {
-        selectedUserIdRef.current = selectedUser.id;
-        joinGroupHandler(selectedUser.id);
-      }
+    if (!selectedUser?.id || !Messagesocket) return;
+    if (selectedUserIdRef.current === selectedUser.id) return;
+    selectedUserIdRef.current = selectedUser.id;
+
+    const isGroup = selectedUser.groupChatId || selectedUser.isGroupChat || (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId));
+    const groupId = selectedUser.groupChatId || selectedUser.id;
+
+    if (isGroup) {
+      leaveGroupRoomRef.current = groupId;
+      Messagesocket.emit('groupChat:join', { groupId });
+      // Ask server to send current presence for this group
+      try {
+        Messagesocket.emit('groupChat:presence', { groupId });
+      } catch {}
+      joinTimeoutRef.current = setTimeout(() => {
+        setmesssageLoading(false);
+        joinTimeoutRef.current = null;
+      }, 2000);
+    } else {
+      leaveGroupRoomRef.current = null;
+      joinGroupHandler(selectedUser.id);
     }
-  }, [selectedUser?.id]);
+  }, [selectedUser?.id, Messagesocket]);
+
+  useEffect(() => {
+    return () => {
+      if (Messagesocket && leaveGroupRoomRef.current) {
+        Messagesocket.emit('groupChat:leave', { groupId: leaveGroupRoomRef.current });
+        leaveGroupRoomRef.current = null;
+      }
+    };
+  }, [Messagesocket]);
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
+    // Reset for next group chat
+    if (selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat)) {
+      selectedUserIdRef.current = null;
+    }
     setmesssageLoading(true);
     setUserName({ name: user?.receiverUser?.fullName, index });
     selectChat(user, index);
@@ -690,9 +1397,30 @@ const Message = () => {
 
   // Handle back button click - return to chat list
   const handleBackToList = () => {
+    const isGroupSelection = !!selectedUser && (
+      selectedUser.groupChatId ||
+      selectedUser.isGroupChat ||
+      (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId))
+    );
+    // Per GROUP_CHAT_API: emit groupChat:leave when leaving group chat
+    if (Messagesocket && isGroupSelection) {
+      const groupId = selectedUser.groupChatId || selectedUser.id;
+      Messagesocket.emit('groupChat:leave', { groupId });
+      leaveGroupRoomRef.current = null;
+    }
+    const shouldRefreshGroups = activeTab === 'groups' && isGroupSelection;
+    const shouldRefreshDirectChats = activeTab === 'direct' && !!selectedUser && !isGroupSelection;
+    // Reset selectedUserIdRef to allow fresh join when selecting new group
+    selectedUserIdRef.current = null;
     setSelectedUser(null);
     setIsChatOpen(false);
     setActiveChatIndex(0);
+    if (shouldRefreshGroups) {
+      fetchGroupsTabData();
+    }
+    if (shouldRefreshDirectChats) {
+      fetchDirectChats();
+    }
   };
 
   // Handle Message Response
@@ -774,6 +1502,20 @@ const Message = () => {
   // Clear Chat Socket emit
   const clearChatHandler = async () => {
     try {
+      // Use group chat API for group chats
+      if (isGroupChat && selectedUser?.groupChatId) {
+        const groupChatId = selectedUser.groupChatId || selectedUser.id;
+        const success = await clearGroupChat(groupChatId);
+        
+        if (success) {
+          setMessageList([]);
+          setReplyToMessage(null);
+          toast.success('Chat cleared successfully');
+        }
+        return;
+      }
+
+      // Use socket for direct chats
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CLEAR_CHAT, {
         chatId: selectedUser?.id,
       });
@@ -824,8 +1566,6 @@ const Message = () => {
   };
 
   const handleRFQOrdersSelect = (item: any) => {
-    console.log('Selected RFQ/Order:', item);
-    
     if (item.type === 'rfq' && item.data.userType) {
       // For RFQ with known user type, create/select chat directly
       handleRFQWithUserType(item.data);
@@ -1014,9 +1754,6 @@ const Message = () => {
   };
 
   const handleUserTypeSelect = (userType: any) => {
-    console.log('Selected RFQ/PO:', selectedRFQPO);
-    console.log('Selected User Type:', userType);
-    
     // TODO: Implement logic to create new chat with selected RFQ/PO and user type
     // This will involve calling your backend API to create a new conversation
     toast.success(`Starting new chat with ${userType.type} about ${selectedRFQPO.id}`);
@@ -1042,6 +1779,41 @@ const Message = () => {
   // Mute Unmute chat socket emit
   const muteUnMuteChatHandler = async (mute: boolean) => {
     try {
+      // Use group chat API for group chats
+      if (isGroupChat && selectedUser?.groupChatId) {
+        const groupChatId = selectedUser.groupChatId || selectedUser.id;
+        const newMuteStatus = await setMuteStatus(groupChatId, mute);
+        
+        // Update local state
+        setSelectedUser((prev: any) =>
+          prev
+            ? {
+                ...prev,
+                muted: {
+                  ...prev.muted,
+                  buyer: newMuteStatus,
+                },
+              }
+            : prev
+        );
+        
+        // Update groups tab data
+        setGroupsTabData((prev: any[]) =>
+          prev.map((po: any) => ({
+            ...po,
+            groups: po.groups?.map((group: any) =>
+              group.groupChatId === groupChatId
+                ? { ...group, muted: newMuteStatus }
+                : group
+            ),
+          }))
+        );
+        
+        toast.success(newMuteStatus ? 'Group muted' : 'Group unmuted');
+        return;
+      }
+
+      // Use socket for direct chats
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.MUTE_CHAT, {
         chatId: selectedUser?.id,
         muteSeller: selectedUser?.sellerId ? mute : false,
@@ -1211,6 +1983,51 @@ const Message = () => {
   // Create Message & Create Chat socket emit function call based on chat Id Existence
   const sendMessageHandler = async () => {
     try {
+      // Use group chat API for group chats
+      if (isGroupChat && selectedUser?.groupChatId) {
+        const groupChatId = selectedUser.groupChatId || selectedUser.id;
+        
+        if (!value.trim() && media.length === 0) {
+          return; // Don't send empty messages
+        }
+
+        // Stop typing when sending (per GROUP_CHAT_API: groupChat:typing)
+        try {
+          Messagesocket.emit('groupChat:typing', { groupId: groupChatId, type: 'stopTyping' });
+        } catch {}
+
+        const message = await sendGroupMessage(
+          groupChatId,
+          value,
+          media.length > 0 ? media : undefined,
+          replyToMessage?._id || replyToMessage?.id,
+          mentionedRfqList?.length ? mentionedRfqList.map((r: any) => ({ id: r.id || r, type: r.type || 'RFQ' })) : undefined,
+          mentionedPoList?.length ? mentionedPoList.map((p: any) => ({ id: p.id || p, type: p.type || 'PO' })) : undefined
+        );
+
+        if (message) {
+          // Add message to list optimistically
+          const transformedMessage = transformMessageData(message);
+          setMessageList((prevMessages: any) => {
+            // Check if message already exists
+            const exists = prevMessages.some((msg: any) => msg.id === transformedMessage.id);
+            if (exists) return prevMessages;
+            return [...prevMessages, transformedMessage];
+          });
+        }
+
+        // Clear input fields
+        setValue('');
+        setMedia([]);
+        setMentionedPoList([]);
+        setMentionedRfqList([]);
+        setReplyToMessage(null);
+        setTaggedProduct(null);
+        localStorage.removeItem('productDetails');
+        return;
+      }
+
+      // Use socket for direct chats
       let chatId = selectedUser?.id;
       if (!chatId) {
         chatId = await createChatHandler();
@@ -1239,14 +2056,20 @@ const Message = () => {
     }
   };
 
-  // Emit typing events
+  // Emit typing events (per GROUP_CHAT_API: groupChat:typing for groups, 'typing' for direct)
   const emitTyping = (type: 'typing' | 'stopTyping') => {
-    const chatId = selectedUser?.id;
-    if (!chatId) return;
+    if (!Messagesocket || !selectedUser?.id) return;
     try {
-      Messagesocket.emit('typing', { chatId, type });
+      if (isGroupChat) {
+        const groupId = selectedUser.groupChatId || selectedUser.id;
+        Messagesocket.emit('groupChat:typing', { groupId, type });
+      } else {
+        Messagesocket.emit('typing', { chatId: selectedUser.id, type });
+      }
     } catch {}
   };
+
+  const selectedUserForHeader = selectedUser;
 
   return (
     <Spinner show={loading}>
@@ -1266,17 +2089,33 @@ const Message = () => {
                             chatList={chatList}
                             setSearchChatList={setSearchChatList}
                             setSearchChat={setSearchChat}
+                            groupSearch={groupSearch}
+                            setGroupSearch={setGroupSearch}
                             onNewChat={handleNewChat}
+                            activeTab={activeTab}
+                            onTabChange={setActiveTab}
                           />
                           {/* Chat side bar */}
-                          <ChatSidebar
-                            mainChatList={mainChatList}
-                            selectedUser={selectedUser}
-                            hoveredUser={hoveredUser}
-                            setHoveredUser={setHoveredUser}
-                            handleUserClick={handleUserClick}
-                            formatDate={formatDate}
-                          />
+                          {activeTab === 'direct' ? (
+                            <ChatSidebar
+                              mainChatList={directChats}
+                              selectedUser={selectedUser}
+                              hoveredUser={hoveredUser}
+                              setHoveredUser={setHoveredUser}
+                              handleUserClick={handleUserClick}
+                              formatDate={formatDate}
+                            />
+                          ) : (
+                            <GroupsSidebar
+                              groupsByPO={filteredGroupsByPO}
+                              selectedUser={selectedUser}
+                              hoveredUser={hoveredUser}
+                              setHoveredUser={setHoveredUser}
+                              handleUserClick={handleUserClick}
+                              formatDate={formatDate}
+                              loading={loadingGroups}
+                            />
+                          )}
                         </div>
                       )}
 
@@ -1285,7 +2124,7 @@ const Message = () => {
                         <div className="col-12 chat chat-fixed-height">
                           {/* Main Chat Header*/}
                           <ChatHeader
-                            selectedUser={selectedUser}
+                            selectedUser={selectedUserForHeader}
                             userName={userName}
                             searchMessage={searchMessage}
                             setSearchMessage={setSearchMessage}
@@ -1297,7 +2136,16 @@ const Message = () => {
                             clearChatHandler={clearChatHandler}
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
                             setIsChatOpen={handleBackToList}
+                            onGroupDetailsOpen={() => setIsGroupDetailsOpen(true)}
+                            groupChatOnlineCount={groupChatOnlineCount}
                           />
+                          {/* Sticky Order Status Banner for Group Chats */}
+                          {isGroupChat && (
+                            <OrderStatusBanner
+                              orderStatus={groupOrderStatus?.orderStatus || selectedUser?.orderStatus || 'Pickup Scheduled'}
+                              isGroupChat={isGroupChat}
+                            />
+                          )}
                           {/* Main Chat Component */}
                           <ChatComponent
                             media={media}
@@ -1319,6 +2167,8 @@ const Message = () => {
                             onReply={handleReply}
                             replyToMessage={replyToMessage}
                             taggedProduct={taggedProduct}
+                            isGroupChat={isGroupChat}
+                            selectedUser={selectedUser}
                           />
 
                           <div>
@@ -1338,6 +2188,12 @@ const Message = () => {
                               replyToMessage={replyToMessage}
                               onClearReply={handleClearReply}
                               onTyping={emitTyping}
+                              isGroupChat={isGroupChat}
+                              orderStatus={selectedUser?.orderStatus}
+                              groupParticipants={getGroupParticipants().map((p: GroupParticipant) => ({
+                                businessName: p.businessName,
+                                role: p.role,
+                              }))}
                             />
                           </div>
                         </div>
@@ -1386,8 +2242,19 @@ const Message = () => {
         onBack={handleBackToRFQOrders}
         preSelectedUserType={preSelectedUserType}
       />
+
+      {/* Group Details Modal */}
+      <GroupDetailsModal
+        isOpen={isGroupDetailsOpen}
+        onClose={() => setIsGroupDetailsOpen(false)}
+        participants={getGroupParticipants()}
+        associatedOrder={getAssociatedOrder()}
+      />
     </Spinner>
   );
 };
 
 export default Message;
+
+
+

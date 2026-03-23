@@ -21,13 +21,16 @@ import {
   Badge,
   OrderOverview,
   DownloadDocumentsPopover,
+  OrderUpdatesCard,
 } from '@wtx/shared/ui';
+import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
+import Cookies from 'js-cookie';
 
 interface PaymentInfo {
   method: string;
@@ -83,6 +86,12 @@ interface GoxOrderProps {
   getVendorName: (rfq: any) => string;
   poType: 'Transx' | 'GOX'
   refetchOrderDetails?: () => void;
+  orderUpdates: OrderUpdatesCardItem[];
+  orderUpdatesCountLabel: string;
+  orderUpdatesMarkAsSeenLabel: string;
+  orderUpdatesCollapsed: boolean;
+  onMarkOrderUpdatesAsSeen: () => void;
+  onViewFullActivityLog: () => void;
 }
 
 export default function GoxOrder({
@@ -93,6 +102,12 @@ export default function GoxOrder({
   rfqData,
   router, poType,
   refetchOrderDetails,
+  orderUpdates,
+  orderUpdatesCountLabel,
+  orderUpdatesMarkAsSeenLabel,
+  orderUpdatesCollapsed,
+  onMarkOrderUpdatesAsSeen,
+  onViewFullActivityLog,
 }: GoxOrderProps) {
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
@@ -129,17 +144,31 @@ export default function GoxOrder({
     const transx = orderData.transx;
     const userId = transx?.id || orderData.transxId;
     const userName = transx?.businessName || transx?.name;
+    const userImage = transx?.image || null;
+    const buyerId = Cookies.get('userId') || null;
 
     if (userId && userName) {
+      // Primary key consumed by buyer message page for auto-opening exact chat
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          buyerId,
+          transxId: userId,
+          image: userImage,
+          name: userName,
+        })
+      );
+
       // Store user data in localStorage for message page
       const messageUserData = {
         userType: 'transx',
         userId,
         userName,
+        userImage,
         userInfo: {
           transxId: userId,
           name: userName,
-          image: transx?.image || null
+          image: userImage
         }
       };
 
@@ -296,6 +325,15 @@ export default function GoxOrder({
             />
           </div>
         }
+      />
+
+      <OrderUpdatesCard
+        items={orderUpdates}
+        countLabel={orderUpdatesCountLabel}
+        markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+        isCollapsed={orderUpdatesCollapsed}
+        onMarkAsSeen={onMarkOrderUpdatesAsSeen}
+        onViewFullActivityLog={onViewFullActivityLog}
       />
 
       {/* Choose Next Step Section */}

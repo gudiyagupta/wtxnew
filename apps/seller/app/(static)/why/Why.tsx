@@ -15,7 +15,7 @@ const Why = () => {
     <section>
       {/* Header */}
       <div className="why-header text-white">
-        <div className="pt-18 w-100 w-md-50 ps-3 ps-md-18 text-center text-md-start">
+        <div className="pt-18 w-100 w-md-50 ps-2 ps-md-18 text-center text-md-start">
           <h2 className="text-white"> Why sell on World TradeX</h2>
           <p className="fw fs">
             World TradeX makes ecommerce possible for sellers around the world,
@@ -27,7 +27,7 @@ const Why = () => {
 
       {/* About Section */}
       <div style={{ background: '#F8F8F8' }}>
-        <div className="container py-16">
+        <div className="container py-16 why-mobile-center">
           <div className="row align-items-center">
             <div className="col-12 col-md-6 pe-md-18 mb-4 mb-md-0 text-center text-md-start">
               <h1 className="text-dark pb-2 display-6 display-md-5">About World TradeX</h1>
@@ -58,7 +58,7 @@ const Why = () => {
 
       {/* Grow Section */}
       <div style={{ background: '#F2F4F8' }}>
-        <div className="container">
+        <div className="container why-mobile-center">
           <div className="py-16">
             <div className="text-center d-flex flex-column gap-2 pb-10">
               <h1 style={{ fontWeight: '500' }}>Grow with World TradeX</h1>

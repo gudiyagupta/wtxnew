@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import attachmentIcon from '../../../../libs/shared/ui/src/assets/attachment-icon.png';
 import mentionIcon from '../../assets/Mention.png';
 import toast from 'react-hot-toast';
@@ -26,6 +26,9 @@ interface ChatBoxProps {
   setReplyToMessage?: (message: any) => void;
   selectedUser?: any;
   emitTyping?: (type: 'typing' | 'stopTyping') => void;
+  isGroupChat?: boolean;
+  orderStatus?: string;
+  groupParticipants?: Array<{ businessName: string; role: string }>;
 }
 
 const ChatBox: React.FC<ChatBoxProps> = ({
@@ -42,9 +45,50 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   setReplyToMessage,
   selectedUser,
   emitTyping,
+  isGroupChat = false,
+  orderStatus,
+  groupParticipants = [],
 }) => {
   const typingTimeoutRef = useRef<any>(null);
   const isTypingRef = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [showMentionDropdown, setShowMentionDropdown] = useState(false);
+  const [mentionQuery, setMentionQuery] = useState('');
+  const [mentionPosition, setMentionPosition] = useState({ top: 0, left: 0 });
+
+  const isTerminalState = orderStatus === 'Delivered' || orderStatus === 'Cancelled';
+  const isDisabled = isGroupChat && isTerminalState;
+
+  useEffect(() => {
+    if (!isGroupChat || !value) { setShowMentionDropdown(false); return; }
+    const cursorPosition = inputRef.current?.selectionStart ?? value.length;
+    const textBeforeCursor = value.substring(0, cursorPosition);
+    const lastAtIndex = textBeforeCursor.lastIndexOf('@');
+    if (lastAtIndex !== -1) {
+      const textAfterAt = textBeforeCursor.substring(lastAtIndex + 1);
+      if (!textAfterAt.includes(' ') && !textAfterAt.includes('\n')) {
+        setMentionQuery(textAfterAt);
+        setShowMentionDropdown(true);
+        if (inputRef.current) setMentionPosition({ top: inputRef.current.getBoundingClientRect().top - 200, left: inputRef.current.getBoundingClientRect().left });
+      } else setShowMentionDropdown(false);
+    } else setShowMentionDropdown(false);
+  }, [value, isGroupChat]);
+
+  const filteredParticipants = groupParticipants.filter((p) => p.businessName.toLowerCase().includes(mentionQuery.toLowerCase()));
+
+  const handleMentionSelect = (businessName: string) => {
+    if (!inputRef.current) return;
+    const cursorPosition = inputRef.current.selectionStart ?? value.length;
+    const textBeforeCursor = value.substring(0, cursorPosition);
+    const lastAtIndex = textBeforeCursor.lastIndexOf('@');
+    if (lastAtIndex !== -1) {
+      const beforeAt = value.substring(0, lastAtIndex);
+      const afterCursor = value.substring(cursorPosition);
+      setValue(`${beforeAt}@${businessName} ${afterCursor}`);
+      setShowMentionDropdown(false);
+      setTimeout(() => { inputRef.current?.focus(); inputRef.current?.setSelectionRange(lastAtIndex + businessName.length + 2, lastAtIndex + businessName.length + 2); }, 0);
+    }
+  };
 
   // Handle input change with typing indicator
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -355,10 +399,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             }
           `}</style>
           <input
+            ref={inputRef}
             type="text"
             className="form-control mention_class padding-0"
             value={value}
             onChange={handleInputChange}
+            readOnly={isDisabled}
             onFocus={(e) => {
               e.target.style.outline = 'none';
               e.target.style.border = 'none';
@@ -371,108 +417,55 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               e.target.style.boxShadow = 'none';
               handleInputBlur();
             }}
-            placeholder={replyToMessage ? "Reply message" : "Write a message..."}
-            onKeyUp={(event) => event.key === 'Enter' && handleSend()}
+            placeholder={isDisabled ? 'This chat is read-only' : replyToMessage ? 'Reply message' : 'Write a message...'}
+            onKeyUp={(event) => event.key === 'Enter' && !isDisabled && handleSend()}
             style={{
               border: 'none',
               outline: 'none',
               boxShadow: 'none',
               flex: 1,
               fontSize: '1rem',
-              backgroundColor: 'transparent'
+              backgroundColor: 'transparent',
+              opacity: isDisabled ? 0.6 : 1,
+              cursor: isDisabled ? 'not-allowed' : 'text',
             }}
           />
-          
-          {/* Icons on the right */}
+          {isGroupChat && showMentionDropdown && filteredParticipants.length > 0 && (
+            <div style={{ position: 'absolute', bottom: '100%', left: mentionPosition.left, backgroundColor: 'white', border: '1px solid #dee2e6', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)', maxHeight: '200px', overflowY: 'auto', zIndex: 1000, minWidth: '250px', marginBottom: '8px' }}>
+              <div style={{ padding: '8px 12px', fontSize: '12px', color: '#6c757d', borderBottom: '1px solid #e0e0e0', fontWeight: 500 }}>Mention someone...</div>
+              {filteredParticipants.map((participant, index) => (
+                <div key={index} onClick={() => handleMentionSelect(participant.businessName)} style={{ padding: '10px 12px', cursor: 'pointer', borderBottom: index < filteredParticipants.length - 1 ? '1px solid #f0f0f0' : 'none' }} onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f8f9fa'; }} onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}>
+                  <div style={{ fontWeight: 600, fontSize: '14px', color: '#183B59' }}>{participant.businessName}</div>
+                  <div style={{ fontSize: '12px', color: '#6c757d' }}>{participant.role}</div>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="d-flex align-items-center" style={{ gap: '10px' }}>
-            {/* Mention Button */}
-            <button
-              type="button"
-              onClick={() => setIsDropdownOpen((prev) => !prev)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                padding: '4px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            >
-              <img 
-                src={mentionIcon.src} 
-                alt="mention" 
-                style={{ width: '20px', height: '20px' }}
-              />
+            {!isGroupChat && (
+              <>
+            <button type="button" onClick={() => setIsDropdownOpen((prev) => !prev)} style={{ background: 'transparent', border: 'none', padding: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <img src={mentionIcon.src} alt="mention" style={{ width: '20px', height: '20px' }} />
             </button>
             {isDropdownOpen && (
-              <ul 
-                className="dropdown-menu show position-absolute"
-                style={{ 
-                  bottom: '100%',
-                  right: '0',
-                  marginBottom: '8px',
-                  zIndex: 1000
-                }}
-              >
-                <li>
-                  <a
-                    className="dropdown-item cursor-pointer"
-                    onClick={() => {
-                      setOpenMessageOrder(true);
-                      setIsDropdownOpen(false);
-                    }}
-                  >
-                    Mention PO
-                  </a>
-                </li>
-                <li>
-                  <a
-                    className="dropdown-item cursor-pointer"
-                    onClick={() => {
-                      setOpenRFD(true);
-                      setIsDropdownOpen(false);
-                    }}
-                  >
-                    Mention RFQ
-                  </a>
-                </li>
+              <ul className="dropdown-menu show position-absolute" style={{ bottom: '100%', right: '0', marginBottom: '8px', zIndex: 1000 }}>
+                <li><a className="dropdown-item cursor-pointer" onClick={() => { setOpenMessageOrder(true); setIsDropdownOpen(false); }}>Mention PO</a></li>
+                <li><a className="dropdown-item cursor-pointer" onClick={() => { setOpenRFD(true); setIsDropdownOpen(false); }}>Mention RFQ</a></li>
               </ul>
             )}
+              </>
+            )}
 
-            {/* Attachment Button */}
-            <button
-              type="button"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                padding: '4px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            >
-              <input
-                id="fileUpload"
-                type="file"
-                style={{ display: 'none' }}
-                multiple
-                accept="image/*, .pdf, .doc, .docx, .mp4"
-                onChange={handleUploadImg}
-              />
-              <label htmlFor="fileUpload" style={{ margin: 0, cursor: 'pointer' }}>
-                <img
-                  src={attachmentIcon.src}
-                  alt="attachment"
-                  style={{ width: '20px', height: '10px' }}
-                />
+            <button type="button" disabled={isDisabled} style={{ background: 'transparent', border: 'none', padding: '4px', cursor: isDisabled ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: isDisabled ? 0.5 : 1 }}>
+              <input id="fileUpload" type="file" style={{ display: 'none' }} multiple accept="image/*, .pdf, .doc, .docx, .mp4" onChange={handleUploadImg} disabled={isDisabled} />
+              <label htmlFor="fileUpload" style={{ margin: 0, cursor: isDisabled ? 'not-allowed' : 'pointer' }}>
+                <img src={attachmentIcon.src} alt="attachment" style={{ width: '20px', height: '10px' }} />
               </label>
             </button>
 
-            {/* Send Button */}
             <button
-              onClick={handleSend}
+              onClick={() => !isDisabled && handleSend()}
+              disabled={isDisabled}
               style={{
                 backgroundColor: '#183B59',
                 border: 'none',
@@ -482,8 +475,9 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                cursor: 'pointer',
-                padding: 0
+                cursor: isDisabled ? 'not-allowed' : 'pointer',
+                padding: 0,
+                opacity: isDisabled ? 0.5 : 1
               }}
             >
               <i className="bi bi-send-fill" style={{ color: 'white', fontSize: '16px' }}></i>

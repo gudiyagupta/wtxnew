@@ -304,25 +304,22 @@ export default function Id(props: Props) {
                   )}
                 </div>
 
-                <div className="product-media-grid">
-                  {galleryImages?.slice(0, 4).map((item: any, index: number) => (
-                    <div className="product-media-thumb" key={item?.url || index}>
-                      <img
-                        src={item?.url || NO_IMAGE_AVAILABLE_ICON}
-                        alt="product_media"
-                        onError={(e: any) => {
-                          e.target.src = NO_IMAGE_AVAILABLE_ICON;
-                          e.target.onerror = null;
-                        }}
-                      />
-                    </div>
-                  ))}
-                  {!galleryImages?.length && (
-                    <div className="product-media-empty small">
-                      No additional media
-                    </div>
-                  )}
-                </div>
+                {!!galleryImages?.length && (
+                  <div className="product-media-grid">
+                    {galleryImages.slice(0, 4).map((item: any, index: number) => (
+                      <div className="product-media-thumb" key={item?.url || index}>
+                        <img
+                          src={item?.url || NO_IMAGE_AVAILABLE_ICON}
+                          alt="product_media"
+                          onError={(e: any) => {
+                            e.target.src = NO_IMAGE_AVAILABLE_ICON;
+                            e.target.onerror = null;
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
 

@@ -30,6 +30,7 @@
 .headerLeft {
   flex: 1;
   padding-right: 16px;
+  min-width: 0;
 }
 
 .dateTime {
@@ -47,6 +48,7 @@
   font-weight: 700;
   color: #404040;
   line-height: 1.4;
+  word-break: break-word;
 }
 
 .forLabel {
@@ -83,12 +85,12 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid #D7D7D7;
-  background: #ffffff;
+  border: none;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #404040;
+  color: #9CA3AF;
   cursor: pointer;
   transition: background 0.2s ease;
   flex-shrink: 0;
@@ -96,7 +98,8 @@
 }
 
 .menuButton:hover {
-  background: #f9fafb;
+  background: #f3f4f6;
+  color: #6B7280;
 }
 
 .description {
@@ -122,6 +125,7 @@
   flex-direction: column;
   justify-content: space-between;
   border-right: 1px solid #E6E6E8;
+  min-width: 0;
 }
 
 /* Product Section - Inside Left Column */
@@ -131,6 +135,7 @@
   gap: 16px;
   padding: 28px 20px;
   margin-bottom: 0;
+  min-width: 0;
 }
 
 .productImageWrapper {
@@ -432,43 +437,199 @@
 /* Responsive */
 @media (max-width: 768px) {
   .card {
-    padding: 16px;
+    padding: 0;
+  }
+
+  .header {
+    padding: 14px 14px 12px;
   }
 
   .headerTop {
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  .headerLeft {
+    padding-right: 88px;
+  }
+
+  .dateTime {
+    font-size: 13px;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+
+  .orderTitle {
+    font-size: 16px;
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+
+  .forLabel {
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+
+  .description {
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   .headerRight {
-    align-self: flex-end;
-  }
-
-  .productSection {
-    flex-wrap: wrap;
+    position: absolute;
+    top: 0;
+    right: 0;
+    align-self: auto;
+    width: auto;
+    justify-content: flex-start;
+    gap: 10px;
   }
 
   .detailsSection {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 0;
+  }
+
+  .leftColumn {
+    border-right: none;
+    border-bottom: 1px solid #E6E6E8;
+  }
+
+  .productSection {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .productImageWrapper {
+    width: 56px;
+    height: 56px;
+  }
+
+  .productName {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .productId {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .ratingBadge {
+    margin-left: auto;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .vendorSection {
+    padding: 10px 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .vendorLabel {
+    font-size: 13px;
+  }
+
+  .vendorName {
+    font-size: 14px;
+  }
+
+  .transactionDetails {
+    padding: 12px 14px;
+    gap: 10px;
   }
 
   .detailRow {
     flex-direction: column;
-    gap: 4px;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .detailLabel,
+  .detailValue {
+    font-size: 13px;
+    line-height: 1.35;
   }
 
   .detailValue {
     text-align: left;
   }
 
+  .subOrdersLink {
+    padding: 10px 14px;
+  }
+
+  .subOrdersCount {
+    font-size: 14px;
+  }
+
+  .subOrdersExpanded {
+    margin-top: 0;
+    padding-top: 12px;
+  }
+
+  .subOrdersHeader {
+    padding: 0 8px;
+  }
+
+  .subOrdersTable {
+    padding: 0 4px;
+  }
+
   .table {
-    font-size: 12px;
+    min-width: 560px;
+    font-size: 11px;
+    table-layout: auto;
   }
 
   .table th,
   .table td {
-    padding: 8px 12px;
+    padding: 7px 8px;
+    font-size: 11px;
+    line-height: 1.35;
+    word-break: normal;
+    white-space: normal;
+    vertical-align: top;
+  }
+
+  .table th:nth-child(1),
+  .table td:nth-child(1) {
+    min-width: 74px;
+    white-space: nowrap;
+  }
+
+  .table th:nth-child(2),
+  .table td:nth-child(2) {
+    min-width: 180px;
+  }
+
+  .table th:nth-child(3),
+  .table td:nth-child(3) {
+    min-width: 100px;
+  }
+
+  .table th:nth-child(4),
+  .table td:nth-child(4) {
+    min-width: 120px;
+  }
+
+  .table th:nth-child(5),
+  .table td:nth-child(5) {
+    min-width: 110px;
+    white-space: nowrap;
+  }
+
+  .trackButton,
+  .pendingButton {
+    padding: 5px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+    min-width: 96px;
   }
 }
 

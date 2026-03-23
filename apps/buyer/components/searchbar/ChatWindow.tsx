@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
 import { usePathname, useRouter } from 'next/navigation';
 // custom
-import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
 import BusinessCard from '../buisnessCard/BusinessCard';
 import PackageDetailCard from '../buisnessCard/PackageDetailCard';
 import SupplierMatchingCard from '../cards/supplier-matching-card';
@@ -130,6 +130,23 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   }, [AiData]);
 
+  useEffect(() => {
+    if (!token) {
+      const data = sessionStorage.getItem('LocalAiData');
+      const LocalAiData = data ? JSON.parse(data) : [];
+      if (LocalAiData?.length > 0) {
+        setBusinessData(LocalAiData);
+      }
+    }
+  }, [token]);
+
+  // Ensure logged-in user chat history API is hit when chat window opens
+  useEffect(() => {
+    if (token) {
+      GetAiHistory(dispatch);
+    }
+  }, [token, dispatch]);
+
   // This effect runs when the component mounts or when the initialMessage prop changes
   // It sets the initial message in the chat and triggers a query to fetch data
   useEffect(() => {
@@ -139,7 +156,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         text: initialMessage,
         sender: 'user',
       };
-      setMessages([initialUserMessage]);
+      setMessages((prevMessages) => [...prevMessages, initialUserMessage]);
       handleQuery(initialMessage);
       setsearchQuery('');
     }
@@ -251,8 +268,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       return prevMessages;
     });
 
-    // Show all previous businessData for loggedIn user (only on initial load)
-    if (token && messages.length === 0) {
+    // Show all previous businessData for loggedIn user
+    if (token) {
       setMessages((prevMessages) => {
         const existingTexts = new Set(
           prevMessages?.map((msg) => msg?.text?.trim().toLowerCase())

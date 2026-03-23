@@ -4,15 +4,9 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
-import Image from 'next/image';
 import toast from 'react-hot-toast';
-import { IoInformationCircleSharp } from "react-icons/io5";
-import { BsArrowRepeat } from "react-icons/bs";
-import { PiNavigationArrowFill } from "react-icons/pi";
-import { FaSearch } from "react-icons/fa";
 import { 
   VoiceNavigationHandler,
-  getNavigationActionDescription,
   validateNavigationRequest,
   type NavigationResult
 } from '../../utils/voiceNavigationHandler';
@@ -20,7 +14,7 @@ import './VoiceNavigation.css';
 import Cookies from 'js-cookie';
 import { TOP_MICROPHONE_URL } from 'apps/buyer/constants/env';
 import { VOICE_ICON } from 'libs/shared/new-rfq/assets';
-import microphoneIcon from 'libs/shared/ui/src/assets/microphone-icon.png';
+import VoiceNavigationModalContent from './VoiceNavigationModalContent';
 
 interface VoiceNavigationProps {
   onClose?: () => void;
@@ -441,28 +435,54 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       }
 
       const data: VoiceResponse = await response.json();
+        console.log(data,"data")
+      const hasInstructions = !!data?.instructions;
+      const hasRedirectPath = !!data?.instructions?.redirect_path;
 
-      if (data.success && data.instructions) {
+      if ((data.success && hasInstructions) || hasRedirectPath) {
         const { instructions } = data;
 
         // Validate navigation request
         const isAuthenticated = !!Cookies.get('accessToken');
         let routeKey = '';
         let searchTerm = '';
+        let redirectPath = '';
 
         if (instructions.execute && instructions.execution === 'search') {
           // Handle search execution
           routeKey = 'search_product';
           searchTerm = instructions.execution_helper;
           setIdentifiedAction(`Searching for "${searchTerm}"`);
-        } else if (instructions.redirect) {
+        } else if (instructions.redirect || hasRedirectPath) {
           // Handle redirect navigation
-          routeKey = instructions.redirect_path;
-          setIdentifiedAction(getNavigationActionDescription(routeKey));
+          const trimmedPath = instructions.redirect_path.trim();
+          const normalizedPath = trimmedPath.startsWith('/')
+            ? trimmedPath
+            : `/${trimmedPath}`;
+          const requiresAuth = normalizedPath === '/app' || normalizedPath.startsWith('/app/');
+
+          if (requiresAuth && !isAuthenticated) {
+            setTimeout(() => {
+              setModalState('error');
+              setErrorMessage('Authentication required');
+              toast.error('Please log in to access this feature');
+            }, 0);
+            return;
+          }
+
+          redirectPath = normalizedPath;
+          const cleanedLabel = trimmedPath
+            .trim()
+            .replace(/^\/+/, '')
+            .replace(/[\/_-]+/g, ' ')
+            .trim();
+          setIdentifiedAction(cleanedLabel ? `Opening ${cleanedLabel}` : 'Opening requested page');
         }
 
         // Validate the navigation request
-        const validation = validateNavigationRequest(routeKey, isAuthenticated);
+        const validation = redirectPath
+          ? { valid: true }
+          : validateNavigationRequest(routeKey, isAuthenticated);
 
         if (!validation.valid) {
           setTimeout(() => {
@@ -478,7 +498,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         }
 
         // Store navigation data for execution
-        (window as any).__voiceNavData = { routeKey, searchTerm };
+        (window as any).__voiceNavData = { routeKey, searchTerm, redirectPath };
 
         // Show confirmation state with setTimeout to avoid render conflicts
         setTimeout(() => {
@@ -500,21 +520,21 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           countdownRef.current = countdownInterval;
         }, 0);
 
-      } else {
+        } else {
+          setTimeout(() => {
+            setModalState('error');
+            setErrorMessage('Command not recognized. Please try again.');
+            toast.error('Command not recognized. Please try again.');
+          }, 0);
+        }
+      } catch (error) {
+        console.error('Error processing voice command:', error);
         setTimeout(() => {
           setModalState('error');
           setErrorMessage('Command not recognized. Please try again.');
-          // toast.error(data.message || 'Failed to process voice command');
+          toast.error('Command not recognized. Please try again.');
         }, 0);
       }
-    } catch (error) {
-      console.error('Error processing voice command:', error);
-      setTimeout(() => {
-        setModalState('error');
-        setErrorMessage('Command not recognized. Please try again.');
-        // toast.error('Network error. Please check your connection.');
-      }, 0);
-    }
   };
 
   const executeNavigation = useCallback(async () => {
@@ -528,7 +548,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       return;
     }
 
-    const { routeKey, searchTerm } = navData;
+    const { routeKey, searchTerm, redirectPath } = navData;
 
     try {
       let result: NavigationResult;
@@ -536,6 +556,14 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       if (searchTerm) {
         // Handle search navigation
         result = await navigationHandlerRef.current.navigateToSearch(searchTerm);
+      } else if (redirectPath) {
+        // Handle dynamic path navigation
+        window.location.href = redirectPath;
+        result = {
+          success: true,
+          message: `Successfully navigated to ${redirectPath}`,
+          route: redirectPath
+        };
       } else {
         // Handle regular route navigation
         result = await navigationHandlerRef.current.navigateToRoute(routeKey);
@@ -652,208 +680,6 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
     setModalState('permission');
   }, []);
 
-  const renderModalContent = () => {
-    switch (modalState) {
-      case 'permission':
-        return (
-          <div className="voice-nav-permission">
-            <span className="permission-icon">
-              <img src={microphoneIcon.src} alt="Microphone" width={28} height={35} />
-            </span>
-            <h3>Microphone Access Required</h3>
-            <p>Please allow microphone access to use voice navigation. Click "Allow" when your browser asks for permission.</p>
-            <div className="permission-note">
-              <div className="info-icon"><IoInformationCircleSharp size={20}/>
-              </div>
-              <span>Your voice data is processed locally and never stored or transmitted.</span>
-            </div>
-            <div className="permission-actions">
-              <button className="voice-nav-cancel" onClick={handleClose}>
-                Cancel
-              </button>
-              <button className="voice-nav-request-permission text-nowrap" onClick={requestMicrophonePermission}>
-                  <Image
-                    src={microphoneIcon}
-                    alt="Microphone"
-                    width={20}
-                    height={20}
-                    style={{ objectFit: 'contain', display: 'inline-block', verticalAlign: 'middle', marginRight: '8px' }}
-                  /> Request Permission
-              </button>
-            </div>
-          </div>
-        );
-
-      case 'permission-denied':
-        return (
-          <div className="voice-nav-permission-denied">
-            <div className="error-icon">
-              <div className="warning-triangle">⚠</div>
-            </div>
-            <h3>Microphone Access Denied</h3>
-            <p>Please enable microphone permissions to use voice commands.</p>
-            <div className="permission-actions">
-              <button className="voice-nav-try-again" onClick={requestMicrophonePermission}>
-              <BsArrowRepeat /> Retry
-              </button>
-              <button className="voice-nav-cancel" onClick={clearPermissionState}>
-                Reset Permissions
-              </button>
-              <button className="voice-nav-cancel" onClick={handleClose}>
-                Cancel
-              </button>
-            </div>
-          </div>
-        );
-
-      case 'listening':
-        return (
-          <div className="voice-nav-listening">
-            <div className="voice-nav-mic-container">
-              <button className="voice-nav-mic-button active">
-                <Image
-                  src={microphoneIcon}
-                  alt="Microphone"
-                  width={32}
-                  height={32}
-                  style={{ objectFit: 'contain', filter: 'brightness(0) invert(1)' }}
-                />
-              </button>
-              {/* <div className="voice-nav-pulse-rings">
-                <div className="pulse-ring"></div>
-                <div className="pulse-ring"></div>
-                <div className="pulse-ring"></div>
-              </div> */}
-            </div>
-
-            <div className="listening-status">
-              <span className="listening-icon">
-                <Image
-                  src={microphoneIcon}
-                  alt="Microphone"
-                  width={20}
-                  height={20}
-                  style={{ objectFit: 'contain' }}
-                />
-              </span>
-              <span>Listening for voice commands...</span>
-            </div>
-            <p className="voice-nav-subtitle">Speak clearly and naturally</p>
-
-            {/* Voice Pattern Indicator */}
-            <div className="voice-nav-pattern">
-              <div className="voice-bar"></div>
-              <div className="voice-bar"></div>
-              <div className="voice-bar"></div>
-              <div className="voice-bar"></div>
-              <div className="voice-bar"></div>
-              <div className="voice-bar"></div>
-            </div>
-
-            {/* Live Transcription */}
-            <div className="voice-nav-transcript">
-              <h4>Live transcription:</h4>
-              <p>
-                {transcript || interimTranscript || 'Speak now...'}
-                {interimTranscript && <span className="interim"> {interimTranscript}</span>}
-              </p>
-            </div>
-
-            {/* Command Categories */}
-            <div className="voice-nav-categories">
-              <div className="category-section">
-                <div className="category-header blue">
-                  <span className="category-icon-voice"><PiNavigationArrowFill size={20}/>
-                  </span>
-                  <span>Navigation</span>
-                </div>
-                <div className="category-examples ">
-                  <span className='blue'>"Go to Dashboard"</span>
-                  <span className='blue'>"Open RFQ"</span>
-                  <span className='blue'>"Open disputes"</span>
-                </div>
-              </div>
-              <div className="category-section-2">
-                <div className="category-header green">
-                  <span className="category-icon-voice"><FaSearch size={20} />
-                  </span>
-                  <span>Search</span>
-                </div>
-                <div className="category-examples green">
-                  <span className='green'>"Search products"</span>
-                  {/* <span className='green'>"Find suppliers"</span> */}
-                  <span className='green'>"Search for mango"</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        );
-
-      case 'processing':
-        return (
-          <div className="voice-nav-processing">
-            <div className="processing-spinner">
-              <div className="spinner"></div>
-            </div>
-            <h3>Processing your command...</h3>
-            <p>Please wait while we understand your request</p>
-          </div>
-        );
-
-      case 'confirmation':
-        return (
-          <div className="voice-nav-confirmation">
-            <div className="confirmation-icon">
-              <div className="checkmark">✓</div>
-            </div>
-            <h3>Command Recognized!</h3>
-            <div className="command-display">
-              <p>You said:</p>
-              <div className="command-text">"{transcript}"</div>
-              <p>Action:</p>
-              <div className="action-text">{identifiedAction}</div>
-            </div>
-
-            <div className="countdown-section">
-              <div className="countdown-circle">
-                <span className="countdown-number">{countdown}</span>
-              </div>
-              <p>Redirecting in {countdown} seconds...</p>
-            </div>
-
-            <div className="confirmation-actions">
-              <button className="voice-nav-stop-redirect" onClick={handleStopRedirect}>
-                Stop
-              </button>
-            </div>
-          </div>
-        );
-
-      case 'error':
-        return (
-          <div className="voice-nav-error">
-            <div className="error-icon">
-              <div className="warning-triangle">⚠</div>
-            </div>
-            <h3>Speech Not Recognized</h3>
-            <p>{errorMessage}</p>
-            <div className="error-actions">
-              <button className="voice-nav-cancel" onClick={handleClose}>
-                Cancel
-              </button>
-              <button className="voice-nav-try-again" onClick={handleRetry}>
-                Try Again
-              </button>
-            </div>
-          </div>
-        );
-
-      default:
-        return null;
-    }
-  };
-
   return (
     <>
       {/* Microphone Button */}
@@ -875,7 +701,6 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       title="Voice Navigation"
       />
 
-      {/* Modal using Portal */}
       {modalState !== 'closed' && portalContainer && createPortal(
         <div className="voice-nav-overlay">
           <div className="voice-nav-modal">
@@ -886,7 +711,19 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
               </button>
             </div>
             <div className="voice-nav-content">
-              {renderModalContent()}
+        <VoiceNavigationModalContent
+          modalState={modalState}
+          transcript={transcript}
+          interimTranscript={interimTranscript}
+          identifiedAction={identifiedAction}
+          countdown={countdown}
+          errorMessage={errorMessage}
+          onClose={handleClose}
+          onRequestPermission={requestMicrophonePermission}
+          onClearPermissionState={clearPermissionState}
+          onRetry={handleRetry}
+          onStopRedirect={handleStopRedirect}
+        />
             </div>
           </div>
         </div>,

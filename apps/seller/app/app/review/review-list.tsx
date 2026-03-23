@@ -155,7 +155,13 @@ const ReviewList = () => {
                 </div>
               ) : (
                 <div className="card-body">
-                  <div className={`${styles.tableContainer}`}>
+                  <div
+                    className={`${styles.tableContainer} ${
+                      !currentItems || currentItems.length === 0
+                        ? styles.tableContainerEmpty
+                        : ''
+                    }`}
+                  >
                     <table className={`table mb-0 ${styles.table}`}>
                       <thead>
                         <tr>
@@ -254,7 +260,7 @@ const ReviewList = () => {
                           ))
                         ) : (
                           <tr className="text-center py-3">
-                            <td colSpan={7}>
+                            <td colSpan={5}>
                               <h3 className="m-0 text-muted">No Reviews found</h3>
                             </td>
                           </tr>

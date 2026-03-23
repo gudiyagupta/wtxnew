@@ -298,9 +298,11 @@
 .tableContainer {
   border: 1px solid #e7eaf0;
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   background: #ffffff;
   box-shadow: 0 6px 16px rgba(17, 24, 39, 0.04);
+  -webkit-overflow-scrolling: touch;
 }
 
 .table {
@@ -479,9 +481,51 @@
 }
 
 @media (max-width: 768px) {
-  .primaryButton {
+  .table {
+    min-width: 620px;
+  }
+
+  .recordsRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .recordsText {
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .recordsActions {
     width: 100%;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  .primaryButton {
+    width: auto;
+    flex: 1;
+    min-width: 0;
     text-align: center;
+  }
+
+  .filterButton {
+    min-width: 104px;
+    height: 38px;
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .filterButtonIcon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .summaryGrid {
+    min-width: 0;
   }
 
   .summaryRow {
@@ -490,5 +534,22 @@
 
   .actionCell {
     text-align: left;
+  }
+
+  .tableContainer::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .tableContainer::-webkit-scrollbar-thumb {
+    background: #cfd7e4;
+    border-radius: 999px;
+  }
+}
+
+@media (max-width: 480px) {
+  .recordsActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
   }
 }

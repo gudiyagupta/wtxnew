@@ -368,3 +368,29 @@
     justify-content: space-between;
   }
 }
+
+@media (max-width: 576px) {
+  .seller-dashboard {
+    padding: 1rem 0.75rem 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .seller-dashboard__title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .chart-card {
+    border-radius: 16px;
+    min-height: 280px;
+  }
+
+  .chart-card__header {
+    padding: 1rem;
+  }
+
+  .chart-card__body {
+    padding: 1rem;
+    margin-top: 0.25rem;
+  }
+}
