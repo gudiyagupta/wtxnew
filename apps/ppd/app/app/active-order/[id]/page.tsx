@@ -956,7 +956,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
               return (
                 <ShipmentTrackingCard
-                  key={transxDetail?.id || index}
+                  key={transxDetail?.id || detailPoId || orderData.id}
                   variant="contentOnly"
                   poId={detailPoId || orderData.id}
                   orderDetailsData={orderData}
