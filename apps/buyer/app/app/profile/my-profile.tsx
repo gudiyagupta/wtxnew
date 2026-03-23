@@ -7,7 +7,7 @@ import { toast } from 'react-hot-toast';
 import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 // Static
 import {
   profileStyles,
@@ -57,7 +57,6 @@ import clsx from 'clsx';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 
 const BuyerProfile = () => {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const [buyerId, setBuyerId] = useState('');
@@ -175,9 +174,9 @@ const BuyerProfile = () => {
   useEffect(() => {
     if (searchParams.get('openBankDetails') === 'true') {
       setAddBankModal(true);
-      router.replace('/app/profile', { scroll: false });
+      window.history.replaceState(null, '', '/app/profile');
     }
-  }, [router, searchParams]);
+  }, [searchParams]);
 
   const handledeleteAction = async () => {
     setIsLoading(true)
