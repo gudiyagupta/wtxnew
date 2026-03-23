@@ -83,7 +83,7 @@ const ReviewDetailsPage = ({ params }: PageProps) => {
                   src: mediaItem?.url,
                   alt: item?.productName || 'review image',
                 }));
-              const rightRows = [
+              const rightRowsSource: Array<ReviewSideRow | null> = [
                 item?.title ? { label: 'Review title', value: item.title } : null,
                 { label: 'Order ID', value: item?.orderId || '-' },
                 {
@@ -91,7 +91,10 @@ const ReviewDetailsPage = ({ params }: PageProps) => {
                   value: item?.createdAt ? formatDate(item?.createdAt) : '-',
                 },
                 { label: 'Verified review', value: item?.isVerified ? 'Yes' : 'No' },
-              ].filter((row): row is ReviewSideRow => Boolean(row));
+              ];
+              const rightRows = rightRowsSource.filter(
+                (row): row is ReviewSideRow => Boolean(row)
+              );
 
               return (
                 <ReviewFeedCard

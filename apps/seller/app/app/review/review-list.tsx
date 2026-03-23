@@ -126,13 +126,16 @@ const getFallbackRows = (
   createdAt?: string | null,
   updatedAt?: string | null,
   title?: string | null
-): ReviewSideRow[] =>
-  [
+): ReviewSideRow[] => {
+  const rows: Array<ReviewSideRow | null> = [
     { label: 'Status', value: buildStatusBadge(status) },
     title ? { label: 'Review title', value: title } : null,
     { label: 'Posted on', value: createdAt ? formatDate(createdAt) : '-' },
     { label: 'Updated on', value: updatedAt ? formatDate(updatedAt) : '-' },
-  ].filter((row): row is ReviewSideRow => Boolean(row));
+  ];
+
+  return rows.filter((row): row is ReviewSideRow => Boolean(row));
+};
 
 const getSearchableText = (review: SellerReviewCardItem) =>
   [review.companyName, review.secondaryText, review.title, review.description]

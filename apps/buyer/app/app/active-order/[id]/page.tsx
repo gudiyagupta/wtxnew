@@ -164,7 +164,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     skip:
       !orderData?.id ||
       !['Seller', 'Ppd'].includes(
-        resolvePoTypeValue(orderData, searchParams?.get('PoType'))
+        resolvePoTypeValue(orderData, searchParams?.get('PoType')) || ''
       ),
     fetchPolicy: 'network-only',
     context: {

@@ -428,9 +428,9 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         comment: values.comments?.trim() ? values.comments.trim() : null,
         orderId,
         questionRatings: questionRatingsArray,
-        reviewType,
+        reviewType: reviewType === 'Order' ? 'Product' : reviewType,
         revieweeId: resolvedRevieweeId,
-        target,
+        target: target === 'Ppd' ? 'PPD' : target,
       };
       let submitSuccess = false;
       let submitMessage = '';
