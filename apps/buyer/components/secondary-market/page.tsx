@@ -14,7 +14,7 @@ import { BUYER_LIST_YOUR_SECONDARY_ORDER } from 'apps/buyer/constants/mix_panel_
 import AuthModal from '../integrityTracker/authModal';
 import { FiArrowUpRight } from "react-icons/fi";
 import { LIST_ORDER_LEFT, LIST_ORDER_RIGHT } from '../../assets';
-import styles from '../home-sections-mobile.module.css';
+// import styles from '../home-sections-mobile.module.css';
 
 export default function SecondaryMarket(props: any) {
   const pathName = usePathname();
