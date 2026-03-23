@@ -6,6 +6,24 @@
   margin-bottom: 24px;
 }
 
+.shipmentCardHeaderOnly {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin-bottom: 0;
+}
+
+.shipmentCardContentOnly {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin-bottom: 0;
+}
+
+.shipmentCardTopDivider {
+  border-top: 1px solid #d7d7d7;
+}
+
 /* Header Section */
 .cardHeader {
   display: flex;

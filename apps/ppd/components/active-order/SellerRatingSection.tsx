@@ -20,7 +20,7 @@ interface RatingData {
 }
 
 type ReviewFlowKey = string;
-type ReviewPoType = 'Transx' | 'Seller';
+type ReviewPoType = 'Transx' | 'Seller' | 'Buyer';
 type TransxReviewVariant = 'inbound' | 'outbound';
 
 interface SellerRatingSectionProps {
@@ -51,7 +51,7 @@ interface ReviewFlowConfig {
   target: ReviewPoType;
   legacyTarget: string;
   questions: [string, string, string, string];
-  reviewType: 'Delivery';
+  reviewType: 'Delivery' | 'Product';
   variant?: TransxReviewVariant;
 }
 
@@ -90,6 +90,13 @@ const GOX_OUTBOUND_QUESTIONS: [string, string, string, string] = [
   'Was the overall logistics service reliable and efficient?',
 ];
 
+const BUYER_QUESTIONS: [string, string, string, string] = [
+  'Preparedness of buyer during pickup?',
+  'Buyer communication quality?',
+  'Was the loading process smooth?',
+  'Buyer provided accurate shipment details?',
+];
+
 const createInitialRating = (): RatingData => ({
   responsive: 0,
   productAsDescribed: 0,
@@ -121,11 +128,32 @@ const formatAddressValue = (address?: any): string => {
   return parts.join(' ') || 'N/A';
 };
 
+const parseReviewValue = (value: any) => {
+  if (!value) return null;
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return value;
+    }
+  }
+  return value;
+};
+
+const ensureReviewArray = (value: any) => {
+  const parsed = parseReviewValue(value);
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed) return [parsed];
+  return [];
+};
+
 const getQueueItemId = (item: any, fallbackId: string) =>
   [
     item?.id,
     item?.orderId,
     item?.poId,
+    item?.sellerPoId,
+    item?.buyerId,
     item?.transxOrderId,
     item?.mainOrderId,
     item?.sellerId,
@@ -133,6 +161,43 @@ const getQueueItemId = (item: any, fallbackId: string) =>
   ]
     .map((value) => String(value || '').trim())
     .find(Boolean) || fallbackId;
+
+const getQueueCandidateIds = (item: any) =>
+  [
+    item?.id,
+    item?.orderId,
+    item?.poId,
+    item?.sellerPoId,
+    item?.buyerId,
+    item?.transxOrderId,
+    item?.mainOrderId,
+    item?.sellerId,
+    item?.transxId,
+  ]
+    .map((value) => String(value || '').trim())
+    .filter(Boolean);
+
+const findMatchedOrderDetail = (item: any, orderDetails: any[] = []) => {
+  const candidateIds = getQueueCandidateIds(item);
+  return (
+    orderDetails.find((detail: any) =>
+      getQueueCandidateIds(detail).some((detailId) => candidateIds.includes(detailId))
+    ) ||
+    (orderDetails.length === 1 ? orderDetails[0] : null)
+  );
+};
+
+const getBuyerOrders = (connectedOrdersData?: any) => {
+  const directOrders = ensureReviewArray(connectedOrdersData?.orders);
+  if (directOrders.length) {
+    return directOrders;
+  }
+  const nestedOrders = ensureReviewArray(connectedOrdersData?.order?.orders);
+  if (nestedOrders.length) {
+    return nestedOrders;
+  }
+  return ensureReviewArray(connectedOrdersData?.order);
+};
 
 const getTransxReviewVariant = (item: any): TransxReviewVariant => {
   const signal = [
@@ -173,9 +238,15 @@ const createQueueFlow = (
     },
     toRole: poType,
     target: poType,
-    legacyTarget: poType === 'Seller' ? 'Seller' : 'Transx',
-    questions: poType === 'Seller' ? SELLER_QUESTIONS : GOX_INBOUND_QUESTIONS,
-    reviewType: 'Delivery',
+    legacyTarget:
+      poType === 'Seller' ? 'Seller' : poType === 'Buyer' ? 'Buyer' : 'Transx',
+    questions:
+      poType === 'Seller'
+        ? SELLER_QUESTIONS
+        : poType === 'Buyer'
+          ? BUYER_QUESTIONS
+          : GOX_INBOUND_QUESTIONS,
+    reviewType: poType === 'Buyer' ? 'Product' : 'Delivery',
   };
 
   if (poType === 'Transx') {
@@ -191,6 +262,14 @@ const createQueueFlow = (
     };
   }
 
+  if (poType === 'Buyer') {
+    return {
+      ...baseFlow,
+      toRole: 'Buyer',
+      questions: BUYER_QUESTIONS,
+    };
+  }
+
   return {
     ...baseFlow,
     toRole: 'Seller',
@@ -198,7 +277,12 @@ const createQueueFlow = (
   };
 };
 
-const buildReviewQueue = (connectedOrdersData?: any): ReviewFlowConfig[] => {
+const buildReviewQueue = (
+  connectedOrdersData?: any,
+  sellerOrderDetailsValue?: any,
+  includeBuyer = false
+): ReviewFlowConfig[] => {
+  const sellerOrderDetails = ensureReviewArray(sellerOrderDetailsValue);
   const pendingTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
     ? connectedOrdersData.transxOrders.filter(
       (item: any) => item?.isReviewAdded === false
@@ -209,13 +293,28 @@ const buildReviewQueue = (connectedOrdersData?: any): ReviewFlowConfig[] => {
       (item: any) => item?.isReviewAdded === false
     )
     : [];
+  const pendingBuyerOrders = includeBuyer
+    ? getBuyerOrders(connectedOrdersData).filter(
+      (item: any) => item?.isReviewAdded === false
+    )
+    : [];
 
   return [
     ...pendingTransxOrders.map((item: any, index: number) =>
       createQueueFlow(item, 'Transx', index)
     ),
     ...pendingSellerOrders.map((item: any, index: number) =>
-      createQueueFlow(item, 'Seller', index)
+      createQueueFlow(
+        {
+          ...item,
+          ...(findMatchedOrderDetail(item, sellerOrderDetails) || {}),
+        },
+        'Seller',
+        index
+      )
+    ),
+    ...pendingBuyerOrders.map((item: any, index: number) =>
+      createQueueFlow(item, 'Buyer', index)
     ),
   ];
 };
@@ -240,8 +339,25 @@ export default function SellerRatingSection({
   refetchConnectedOrders,
 }: SellerRatingSectionProps) {
   const resolvedOrderId = orderId || orderDetailsData?.id || '';
+  const flowSignal = [
+    orderFlow,
+    orderDetailsData?.rfqType,
+    orderDetailsData?.sourcing,
+    orderDetailsData?.serviceType,
+    orderDetailsData?.title,
+    orderDetailsData?.description,
+    orderDetailsData?.transxOrderDetails?.[0]?.serviceType,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+  const isBspgFlow =
+    flowSignal.includes('BSPG') ||
+    flowSignal.includes('BSGP') ||
+    flowSignal.includes('FINAL PICKUP FROM PPD') ||
+    flowSignal.includes('BUYER > GOX');
   const [reviewQueue, setReviewQueue] = useState<ReviewFlowConfig[]>(() =>
-    buildReviewQueue(connectedOrdersData)
+    buildReviewQueue(connectedOrdersData, orderDetailsData?.sellerOrderDetails, isBspgFlow)
   );
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [ratingsByFlow, setRatingsByFlow] = useState<
@@ -265,22 +381,9 @@ export default function SellerRatingSection({
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
-  const flowSignal = [
-    orderFlow,
-    orderDetailsData?.rfqType,
-    orderDetailsData?.sourcing,
-    orderDetailsData?.serviceType,
-    orderDetailsData?.title,
-    orderDetailsData?.description,
-    orderDetailsData?.transxOrderDetails?.[0]?.serviceType,
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toUpperCase();
-  const isBspgFlow = flowSignal.includes('BSPG') || flowSignal.includes('BSGP');
   const sourceReviewQueue = useMemo(
-    () => buildReviewQueue(connectedOrdersData),
-    [connectedOrdersData]
+    () => buildReviewQueue(connectedOrdersData, orderDetailsData?.sellerOrderDetails, isBspgFlow),
+    [connectedOrdersData, orderDetailsData?.sellerOrderDetails, isBspgFlow]
   );
   const sourceQueueSignature = useMemo(
     () => sourceReviewQueue.map((flow) => flow.key).join('|'),
@@ -318,9 +421,10 @@ export default function SellerRatingSection({
           questionsByFlow[currentFlowKey]?.[index]?.question ||
           currentFlow.questions[index]
       )
-      : currentFlow?.questions || SELLER_QUESTIONS;
+      : currentFlow?.questions || GOX_INBOUND_QUESTIONS;
 
   const getLegacyTargetCandidates = (role: string) => {
+    if (role === 'Buyer') return ['Buyer', 'BUYER'];
     if (role === 'Seller') return ['Seller', 'SELLER'];
     if (role === 'Transx') return ['Transx', 'TRANSX'];
     return [role];
@@ -471,6 +575,15 @@ export default function SellerRatingSection({
   };
 
   const getRevieweeId = (flow: ReviewFlowConfig) => {
+    if (flow.poType === 'Buyer') {
+      return (
+        flow.order?.buyer?.id ||
+        flow.order?.buyerId ||
+        buyerRevieweeId ||
+        ''
+      );
+    }
+
     if (flow.poType === 'Seller') {
       return (
         flow.order?.seller?.id ||
@@ -496,6 +609,7 @@ export default function SellerRatingSection({
       flow.order?.id,
       flow.order?.orderId,
       flow.order?.poId,
+      flow.order?.sellerPoId,
       flow.order?.transxOrderId,
       flow.order?.mainOrderId,
       resolvedOrderId,
@@ -719,6 +833,39 @@ export default function SellerRatingSection({
       };
     }
 
+    if (flow.poType === 'Buyer') {
+      const buyerEntity = flow.order?.buyer || {};
+      return {
+        name:
+          buyerEntity?.businessName ||
+          buyerEntity?.fullName ||
+          buyerEntity?.name ||
+          flow.order?.businessName ||
+          buyerCompanyName ||
+          orderDetailsData?.buyer?.businessName ||
+          orderDetailsData?.buyer?.fullName ||
+          orderDetailsData?.buyer?.name ||
+          'Buyer Company Pvt. LTD',
+        address:
+          buyerEntity?.address
+            ? formatAddressValue(buyerEntity.address)
+            : formatAddressValue(
+              flow.order?.deliveryAddress || flow.order?.pickupAddress
+            ) ||
+            buyerCompanyAddress ||
+            'N/A',
+        image:
+          buyerEntity?.profileImage ||
+          buyerEntity?.image ||
+          flow.order?.buyerImage ||
+          buyerCompanyImage,
+        averageRating:
+          flow.order?.averageRating ??
+          buyerEntity?.averageRating ??
+          0,
+      };
+    }
+
     const transxEntity = flow.order?.transx || {};
     return {
       name:
@@ -785,6 +932,7 @@ export default function SellerRatingSection({
 
   const company = getCompanyDetails(currentFlow);
   const hasPendingStepAfterCurrent = currentStepIndex < reviewQueue.length - 1;
+  const connectedBuyerOrders = getBuyerOrders(connectedOrdersData);
   const submittedFlow =
     lastCompletedFlow ||
     (Array.isArray(connectedOrdersData?.transxOrders) &&
@@ -793,6 +941,8 @@ export default function SellerRatingSection({
       : Array.isArray(connectedOrdersData?.sellerOrders) &&
         connectedOrdersData.sellerOrders.length > 0
         ? createQueueFlow(connectedOrdersData.sellerOrders[0], 'Seller', 0)
+        : isBspgFlow && connectedBuyerOrders.length > 0
+          ? createQueueFlow(connectedBuyerOrders[0], 'Buyer', 0)
         : null);
 
   if (isReviewSubmitted) {

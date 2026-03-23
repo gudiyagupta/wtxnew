@@ -84,6 +84,11 @@ interface VehicleData {
   vehicleType?: string;
 }
 
+type ShipmentTrackingRenderMode =
+  | 'full'
+  | 'headerAndStepperOnly'
+  | 'contentOnly';
+
 interface ShipmentTrackingCardProps {
   poId: string;
   orderStatus: string;
@@ -124,6 +129,7 @@ interface ShipmentTrackingCardProps {
     quoteId?: string;
   };
   showReviewSection?: boolean;
+  renderMode?: ShipmentTrackingRenderMode;
 }
 const ppdSteps = [
   'Accepted',
@@ -167,6 +173,7 @@ export default function ShipmentTrackingCard({
   transxPo,
   refetchConnectedOrders,
   showReviewSection = true,
+  renderMode = 'full',
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -213,6 +220,11 @@ export default function ShipmentTrackingCard({
     ].filter(Boolean);
     return parts.join(' ') || 'N/A';
   };
+  const toArray = (value: any) => {
+    if (Array.isArray(value)) return value;
+    if (value) return [value];
+    return [];
+  };
 
   const formatDriverName = () => {
     if (!driverData) return 'N/A';
@@ -240,6 +252,25 @@ export default function ShipmentTrackingCard({
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
   const isInTransit = orderStatus === 'IN_TRANSIT';
+  const flowSignal = [
+    rfqType,
+    orderDetailsData?.rfqType,
+    orderDetailsData?.sourcing,
+    orderDetailsData?.serviceType,
+    orderDetailsData?.title,
+    orderDetailsData?.description,
+    Array.isArray(orderDetailsData?.transxOrderDetails)
+      ? orderDetailsData.transxOrderDetails[0]?.serviceType
+      : orderDetailsData?.transxOrderDetails?.serviceType,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+  const isBspgFlow =
+    flowSignal.includes('BSPG') ||
+    flowSignal.includes('BSGP') ||
+    flowSignal.includes('FINAL PICKUP FROM PPD') ||
+    flowSignal.includes('BUYER > GOX');
   const resolvedGoxRevieweeId = Array.isArray(transxOrderDetails)
     ? transxOrderDetails.find((item: any) => item?.transxId)?.transxId ||
     transxOrderDetails[0]?.transx?.id ||
@@ -271,6 +302,21 @@ export default function ShipmentTrackingCard({
     return candidateIds.some((candidateId) => currentIds.includes(candidateId));
   };
   const connectedOrder = connectedOrdersData?.order || null;
+  const directBuyerOrders = Array.isArray(connectedOrdersData?.orders)
+    ? connectedOrdersData.orders
+    : toArray(connectedOrdersData?.orders);
+  const connectedBuyerOrders = directBuyerOrders.length
+    ? directBuyerOrders
+    : Array.isArray(connectedOrder?.orders)
+      ? connectedOrder.orders
+      : connectedOrder?.orders
+        ? toArray(connectedOrder.orders)
+        : toArray(connectedOrder);
+  const connectedBuyerOrder =
+    connectedBuyerOrders.find((item: any) => matchesOrderRecord(item)) ||
+    connectedBuyerOrders[0] ||
+    connectedOrder ||
+    null;
   const connectedSellerOrder =
     connectedOrdersData?.sellerOrders?.find((item: any) => matchesOrderRecord(item)) ||
     connectedOrdersData?.sellerOrders?.[0] ||
@@ -290,7 +336,9 @@ export default function ShipmentTrackingCard({
     ? Math.max(0, Math.min(5, Math.floor(parsedDeliveryRating)))
     : 0;
   const buyerReviewAlreadySubmitted = Boolean(
-    orderDetailsData?.isReviewAdded || connectedOrder?.isReviewAdded
+    orderDetailsData?.isReviewAdded ||
+    connectedBuyerOrder?.isReviewAdded ||
+    connectedOrder?.isReviewAdded
   );
   const sellerReviewAlreadySubmitted = Boolean(
     connectedSellerOrder?.isReviewAdded || connectedOrder?.isReviewAdded
@@ -310,15 +358,19 @@ export default function ShipmentTrackingCard({
       (item: any) => item?.isReviewAdded === false
     ).length
     : 0;
+  const pendingBuyerReviewCount = isBspgFlow
+    ? connectedBuyerOrders.filter((item: any) => item?.isReviewAdded === false).length
+    : 0;
   const hasConnectedReviewQueue =
     Array.isArray(connectedOrdersData?.transxOrders) ||
-    Array.isArray(connectedOrdersData?.sellerOrders);
+    Array.isArray(connectedOrdersData?.sellerOrders) ||
+    (isBspgFlow && connectedBuyerOrders.length > 0);
   const legacyReviewAlreadySubmitted =
     buyerReviewAlreadySubmitted &&
     sellerReviewAlreadySubmitted &&
     deliveryReviewAlreadySubmitted;
   const isReviewAlreadySubmitted = hasConnectedReviewQueue
-    ? pendingTransxReviewCount + pendingSellerReviewCount === 0
+    ? pendingTransxReviewCount + pendingSellerReviewCount + pendingBuyerReviewCount === 0
     : legacyReviewAlreadySubmitted;
   const deliveryCompanyName =
     connectedTransxOrder?.transx?.businessName ||
@@ -336,32 +388,47 @@ export default function ShipmentTrackingCard({
       isReviewAlreadySubmitted ||
       !showReviewSection ||
       !connectedOrdersData);
+  const showHeader =
+    renderMode === 'full' || renderMode === 'headerAndStepperOnly';
+  const showContent = renderMode === 'full' || renderMode === 'contentOnly';
+  const isContentOnly = renderMode === 'contentOnly';
+  const isHeaderOnly = renderMode === 'headerAndStepperOnly';
+  const cardClassName = isContentOnly
+    ? styles.shipmentCardContentOnly
+    : isHeaderOnly
+      ? styles.shipmentCardHeaderOnly
+      : styles.shipmentCard;
 
   return (
-    <div className={styles.shipmentCard}>
-      {/* Header */}
-      <div className={styles.cardHeader}>
-        <h2 className={styles.poId}>{poId}</h2>
-        <div className={styles.currentOwner}>
-          Current Owner - {nftHolder || 'N/A'}
-        </div>
-      </div>
+    <div className={cardClassName}>
+      {showHeader && (
+        <>
+          <div className={styles.cardHeader}>
+            <h2 className={styles.poId}>{poId}</h2>
+            <div className={styles.currentOwner}>
+              Current Owner - {nftHolder || 'N/A'}
+            </div>
+          </div>
 
-      {/* Progress Timeline */}
-      <div className={styles.progressSection}>
-        <PpdStepper
-          currentStatus={statusToUse}
-          timeline={timeline}
-          steps={ppdSteps}
-          communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
-        />
-      </div>
-      {
-        orderDetailsData?.logisticsBy === 'ThirdParty' && (
-          <DynamicThirdPartyLogisticsAccordion orderData={orderDetailsData} currentStatus={statusToUse}
-          />
-        )
-      }
+          <div className={styles.progressSection}>
+            <PpdStepper
+              currentStatus={statusToUse}
+              timeline={timeline}
+              steps={ppdSteps}
+              communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
+            />
+          </div>
+          {orderDetailsData?.logisticsBy === 'ThirdParty' && (
+            <DynamicThirdPartyLogisticsAccordion
+              orderData={orderDetailsData}
+              currentStatus={statusToUse}
+            />
+          )}
+        </>
+      )}
+      {showContent && (
+        <>
+          {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
 
       {/* Additional Required Products Section - Show when status is PROCESS */}
       {statusToUse === 'PROCESS' && (
@@ -720,18 +787,30 @@ export default function ShipmentTrackingCard({
             orderDetailsData={orderDetailsData}
             connectedOrdersData={connectedOrdersData}
             refetchConnectedOrders={refetchConnectedOrders}
-            buyerRevieweeId={orderDetailsData?.buyer?.id || orderDetailsData?.buyerId}
+            buyerRevieweeId={
+              connectedBuyerOrder?.buyer?.id ||
+              connectedBuyerOrder?.buyerId ||
+              orderDetailsData?.buyer?.id ||
+              orderDetailsData?.buyerId
+            }
             sellerRevieweeId={orderDetailsData?.seller?.id || orderDetailsData?.sellerId}
             goxRevieweeId={resolvedGoxRevieweeId}
             buyerCompanyName={
+              connectedBuyerOrder?.buyer?.businessName ||
+              connectedBuyerOrder?.buyer?.fullName ||
+              connectedBuyerOrder?.buyer?.name ||
               orderDetailsData?.buyer?.businessName ||
+              orderDetailsData?.buyer?.fullName ||
               orderDetailsData?.buyer?.name ||
               'Buyer Company Pvt. LTD'
             }
             buyerCompanyAddress={formatAddress(
-              orderDetailsData?.pickupAddress || pickupAddress
+              connectedBuyerOrder?.deliveryAddress ||
+              connectedBuyerOrder?.pickupAddress ||
+              orderDetailsData?.pickupAddress ||
+              pickupAddress
             )}
-            buyerCompanyImage={orderDetailsData?.buyer?.image}
+            buyerCompanyImage={connectedBuyerOrder?.buyer?.image || orderDetailsData?.buyer?.image}
             sellerCompanyName={
               orderDetailsData?.seller?.businessName ||
               orderDetailsData?.seller?.name ||
@@ -875,6 +954,8 @@ export default function ShipmentTrackingCard({
               </button>
             )}
         </div>
+      )}
+        </>
       )}
     </div>
   );
