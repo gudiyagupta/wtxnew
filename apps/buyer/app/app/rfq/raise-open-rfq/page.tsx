@@ -338,11 +338,11 @@ const ViewRaisedDetails = () => {
                               <option value="" disabled>
                                 Select Type
                               </option>
-                              <option value="tons">tons</option>
-                              <option value="kilograms">kilograms</option>
-                              <option value="meters">meters</option>
-                              <option value="units">units</option>
-                              <option value="liters">litres</option>
+                              <option value="tons">Tons</option>
+                              <option value="kilograms">Kilograms</option>
+                              <option value="meters">Meters</option>
+                              <option value="units">Units</option>
+                              <option value="liters">Litres</option>
                             </select>
                           </div>
                         </div>
