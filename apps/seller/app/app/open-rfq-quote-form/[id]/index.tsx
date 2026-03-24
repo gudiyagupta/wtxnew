@@ -1101,6 +1101,7 @@ const RfqOpenSendQuote = (props: any) => {
                         businessAddress={businessAddress}
                         formatDate={formatDate}
                         preferredVendorLocation={rfqDetails?.preferredLocation}
+                        preferredVendorLocationDisplay="inline"
                         onViewProfile={() => {
                           const buyerId = matchedItem?.buyerId || matchedItem?.buyerData?.id;
                           if (!buyerId) {

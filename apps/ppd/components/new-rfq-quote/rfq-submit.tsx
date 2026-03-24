@@ -896,6 +896,7 @@ const RfqSubmit = () => {
             formatDate={formatDate}
             onViewProfile={handleViewProfile}
             preferredVendorLocation={rfqData?.preferredLocation}
+            preferredVendorLocationDisplay="inline"
           />
         )}
         <Formik

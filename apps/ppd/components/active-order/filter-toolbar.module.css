@@ -182,7 +182,7 @@
   }
 }
  */
- .toolbar {
+.toolbar {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -191,9 +191,19 @@
   /* padding: 16px; */
 }
 
+.toolbarSingleRow {
+  flex-direction: row;
+  align-items: stretch;
+}
+
 .searchField {
   position: relative;
   width: 100%;
+}
+
+.searchFieldSingleRow {
+  flex: 1.1 1 0;
+  min-width: 280px;
 }
 
 .searchIcon {
@@ -232,11 +242,20 @@
   width: 100%;
 }
 
+.selectGroupSingleRow {
+  flex: 1 1 0;
+  width: auto;
+}
+
 .selectWrapper {
   position: relative;
   width:100%;
   /* min-width: 140px; */
   flex: 0 1 auto;
+}
+
+.selectWrapperSingleRow {
+  min-width: 0;
 }
 
 .select {
@@ -345,6 +364,10 @@
 }
 
 @media (max-width: 900px) {
+  .toolbarSingleRow {
+    flex-direction: column;
+  }
+
   .selectGroup {
     gap: 10px;
   }
@@ -356,6 +379,10 @@
 }
 
 @media (max-width: 600px) {
+  .toolbarSingleRow {
+    flex-direction: column;
+  }
+
   .selectGroup {
     width: 100%;
     flex-direction: column;
