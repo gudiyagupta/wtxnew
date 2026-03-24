@@ -168,6 +168,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   const pickupContactName = pickupContact.name;
   const pickupPhone = pickupContact.phone;
 
+  const cleanValue = (value?: string | null) => {
+    const text = (value || '').trim();
+    return text && text.toLowerCase() !== 'n/a' ? text : '';
+  };
+
   const fullDeliveryAddress = deliveryAddress
     ? [
       deliveryAddress.addressLine1,
@@ -180,6 +185,30 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       .filter(Boolean)
       .join(' ')
     : '';
+
+  const mappedAddress = pickupAddress || deliveryAddress;
+  const mappedFirmName = cleanValue(mappedAddress?.firmName);
+  const mappedAddressLine1 = cleanValue(
+    [mappedAddress?.addressLine1, mappedAddress?.addressLine2].filter(Boolean).join(' ')
+  );
+  const mappedAddressLine2 = cleanValue(
+    [mappedAddress?.country, mappedAddress?.city, mappedAddress?.state, mappedAddress?.zipCode]
+      .filter(Boolean)
+      .join(' ')
+  );
+  const mappedContactName = cleanValue(
+    pickupContactName ||
+      buyer?.fullName ||
+      deliveryAddress?.contactPerson ||
+      deliveryAddress?.contactName ||
+      deliveryAddress?.name
+  );
+  const mappedPhone = cleanValue(
+    pickupPhone || buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
+  );
+  const hasMappedAddressData = Boolean(
+    mappedFirmName || mappedAddressLine1 || mappedAddressLine2 || mappedContactName || mappedPhone
+  );
 
   return (
     <div className={styles.card}>
@@ -274,50 +303,27 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         </div>
 
         <div className={styles.rightColumn}>
-          {hasAddress && (
-            <div className={styles.section}>
-              <div className={styles.sectionTitle}>Pickup Address</div>
-
-              <div className={styles.addressBlock}>
-                <span className={styles.label}>Address</span>
-                <div className={styles.addressLine}>{fullAddress || 'N/A'}</div>
+          {hasMappedAddressData && (
+            <>
+              <div className={styles.addressSection}>
+                <div className={styles.addressSectionTitle}>
+                  Materials Delivery Address for Preparation
+                </div>
+                {mappedFirmName && <div className={styles.addressMeta}>{mappedFirmName}</div>}
+                {mappedAddressLine1 && <div className={styles.addressLine}>{mappedAddressLine1}</div>}
+                {mappedAddressLine2 && <div className={styles.addressLine}>{mappedAddressLine2}</div>}
+                {mappedContactName && <div className={styles.contactName}>{mappedContactName}</div>}
+                {mappedPhone && <div className={styles.contactPhone}>{mappedPhone}</div>}
               </div>
-
-              <div className={styles.rowItem}>
-                <span className={styles.label}>Contact Name</span>
-                <span className={styles.value}>{pickupContactName || 'N/A'}</span>
+              <div className={styles.addressSection}>
+                <div className={styles.addressSectionTitle}>Pickup Address for final delivery</div>
+                {mappedFirmName && <div className={styles.addressMeta}>{mappedFirmName}</div>}
+                {mappedAddressLine1 && <div className={styles.addressLine}>{mappedAddressLine1}</div>}
+                {mappedAddressLine2 && <div className={styles.addressLine}>{mappedAddressLine2}</div>}
+                {mappedContactName && <div className={styles.contactName}>{mappedContactName}</div>}
+                {mappedPhone && <div className={styles.contactPhone}>{mappedPhone}</div>}
               </div>
-
-              <div className={styles.rowItem}>
-                <span className={styles.label}>Phone</span>
-                <span className={styles.value}>{pickupPhone || 'N/A'}</span>
-              </div>
-            </div>
-          )}
-
-          {hasDeliveryAddress && (
-            <div className={styles.section} style={{ marginTop: hasAddress ? '24px' : '0' }}>
-              <div className={styles.sectionTitle}>Delivery Address</div>
-
-              <div className={styles.addressBlock}>
-                <span className={styles.label}>Address</span>
-                <div className={styles.addressLine}>{fullDeliveryAddress || 'N/A'}</div>
-              </div>
-
-              <div className={styles.rowItem}>
-                <span className={styles.label}>Contact Name</span>
-                <span className={styles.value}>
-                  {buyer?.fullName || deliveryAddress?.contactPerson || deliveryAddress?.contactName || deliveryAddress?.name || 'N/A'}
-                </span>
-              </div>
-
-              <div className={styles.rowItem}>
-                <span className={styles.label}>Phone</span>
-                <span className={styles.value}>
-                  {buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone || 'N/A'}
-                </span>
-              </div>
-            </div>
+            </>
           )}
         </div>
       </div>

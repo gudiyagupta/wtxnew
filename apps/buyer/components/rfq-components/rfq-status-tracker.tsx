@@ -252,8 +252,18 @@ export default function RFQStatusTracker({
   const [disconnectOrderFromRFQ] = useMutation(DISCONNECT_ORDER_FROM_RFQ);
 
   // Get status and timeline from API or use prop
-  const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
-  const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
+  const statusPayload = orderStatusData?.getCurrentOrderStatus?.data;
+  const apiStatus = statusPayload?.orderStatus;
+  const timeline = {
+    ...statusPayload?.timeline,
+    TotalInboundUnits: statusPayload?.TotalInboundUnits,
+    InboundDelivered: statusPayload?.InboundDelivered,
+    InboundInTransit: statusPayload?.InboundInTransit,
+    TotalTransxUnits: statusPayload?.TotalTransxUnits,
+    TransxDelivered: statusPayload?.TransxDelivered,
+    TransxInTransit: statusPayload?.TransxInTransit,
+    TransxReadyForPickUp: statusPayload?.TransxReadyForPickUp,
+  };
   const statusToUse = apiStatus || currentStatus;
 
   // Determine if this is PPD RFQ - check both sourcing and poType
@@ -354,60 +364,70 @@ export default function RFQStatusTracker({
         />
       )}
 
-      {/* Payment Verified Action Section - Show when On Hold based on timeline or status */}
-      {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus === 'ON_HOLD' && (
+      {/* Payment verification / verified section:
+          - Seller flow: show pending message at PAYMENT_INITIATED
+          - Existing behavior: show processing actions at ON_HOLD */}
+      {(statusToUse === 'ON_HOLD' ||
+        (poType === 'Seller' && statusToUse === 'PAYMENT_INITIATED')) && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
-            Payment Verified. You can now start processing this order.
+            {statusToUse === 'PAYMENT_INITIATED'
+              ? 'Payment is in Verification process please wait it might take 1-2 days'
+              : 'Payment Verified. You can now start processing this order.'}
           </p>
           <div className={styles.paymentVerifiedActions}>
-            <button
-              className={styles.postSecondaryButton}
-              onClick={onPostSecondaryMarket}
-              disabled={isProcessing}
-            >
-              Post on Secondary Market
-            </button>
-            <button
-              className={styles.startProcessingButton}
-              onClick={async () => {
-                if (!poId) {
-                  toast.error('Order ID is required');
-                  return;
-                }
+            {statusToUse === 'PAYMENT_INITIATED' ? (
+              'Pending'
+            ) : (
+              <>
+                <button
+                  className={styles.postSecondaryButton}
+                  onClick={onPostSecondaryMarket}
+                  disabled={isProcessing}
+                >
+                  Post on Secondary Market
+                </button>
+                <button
+                  className={styles.startProcessingButton}
+                  onClick={async () => {
+                    if (!poId) {
+                      toast.error('Order ID is required');
+                      return;
+                    }
 
-                setIsProcessing(true);
-                try {
-                  const { data } = await updateOnholdStatusAction({
-                    variables: {
-                      input: {
-                        id: poId,
-                        orderStatus: 'OPEN',
-                      },
-                    },
-                  });
+                    setIsProcessing(true);
+                    try {
+                      const { data } = await updateOnholdStatusAction({
+                        variables: {
+                          input: {
+                            id: poId,
+                            orderStatus: 'OPEN',
+                          },
+                        },
+                      });
 
-                  if (!data?.updateOrder?.success) {
-                    toast.error(data?.updateOrder?.message || 'Failed to update order status');
-                  } else {
-                    // toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
-                    // Refetch order status to update the tracker
-                    await refetchOrderStatus();
-                    // Call custom handler if provided
-                    onStartProcessing?.();
-                    onStatusUpdate?.();
-                  }
-                } catch (err: any) {
-                  console.error('Error updating order status:', err);
-                  toast.error(err?.message || 'Failed to update order status');
-                } finally {
-                  setIsProcessing(false);
-                }
-              }}
-              disabled={isProcessing || !poId}
-            >
-              {isProcessing ? 'Processing...' : 'Start Processing'}
-            </button>
+                      if (!data?.updateOrder?.success) {
+                        toast.error(data?.updateOrder?.message || 'Failed to update order status');
+                      } else {
+                        // Refetch order status to update the tracker
+                        await refetchOrderStatus();
+                        // Call custom handler if provided
+                        onStartProcessing?.();
+                        onStatusUpdate?.();
+                      }
+                    } catch (err: any) {
+                      console.error('Error updating order status:', err);
+                      toast.error(err?.message || 'Failed to update order status');
+                    } finally {
+                      setIsProcessing(false);
+                    }
+                  }}
+                  disabled={isProcessing || !poId}
+                >
+                  {isProcessing ? 'Processing...' : 'Start Processing'}
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

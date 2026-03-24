@@ -1,8 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import {
   Area,
   AreaChart,
@@ -61,6 +60,7 @@ const vehicleIconUrl =
 
 export default function TrackOrderPage() {
   const params = useParams()
+  const router = useRouter()
   const id = params?.id as string || typeof window !== 'undefined' ? window.location.pathname.split('/').pop() || '' : ''
   const token = Cookies.get('accessToken')
   
@@ -590,9 +590,9 @@ export default function TrackOrderPage() {
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
-        <Link href='/app/active-order' className={styles.backLink}>
+        <button type="button" onClick={() => router.back()} className={styles.backLink}>
           Back to Order Page
-        </Link>
+        </button>
       </div>
 
       <div className={styles.topGrid}>

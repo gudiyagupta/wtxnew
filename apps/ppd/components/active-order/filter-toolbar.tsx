@@ -38,6 +38,8 @@ export interface FilterToolbarProps {
   onUpdateTimeChange: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
   customPostedOnRange?: { startDate: Date | null; endDate: Date | null };
   customUpdateTimeRange?: { startDate: Date | null; endDate: Date | null };
+  showPostedOnFilter?: boolean;
+  showUpdateTimeFilter?: boolean;
 }
 
 const datePresets = [
@@ -70,6 +72,8 @@ export const FilterToolbar = ({
   onUpdateTimeChange,
   customPostedOnRange = { startDate: null, endDate: null },
   customUpdateTimeRange = { startDate: null, endDate: null },
+  showPostedOnFilter = true,
+  showUpdateTimeFilter = true,
 }: FilterToolbarProps) => {
   const [isPostedDropdownOpen, setIsPostedDropdownOpen] = useState(false);
   const [isUpdateDropdownOpen, setIsUpdateDropdownOpen] = useState(false);
@@ -256,9 +260,27 @@ export const FilterToolbar = ({
     }
   }, [localUpdateRange.endDate, localUpdateRange.startDate, updateTimeValue]);
 
+  const visibleFilterCount =
+    2 + Number(showPostedOnFilter) + Number(showUpdateTimeFilter);
+  const useSingleRowLayout = visibleFilterCount <= 2;
+
   return (
-    <div className={styles.toolbar}>
-      <div className={styles.searchField}>
+    <div
+      className={[
+        styles.toolbar,
+        useSingleRowLayout ? styles.toolbarSingleRow : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <div
+        className={[
+          styles.searchField,
+          useSingleRowLayout ? styles.searchFieldSingleRow : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
         <SearchIcon className={styles.searchIcon} />
         <input
           type="search"
@@ -269,8 +291,22 @@ export const FilterToolbar = ({
         />
       </div>
 
-      <div className={styles.selectGroup}>
-        <label className={styles.selectWrapper}>
+      <div
+        className={[
+          styles.selectGroup,
+          useSingleRowLayout ? styles.selectGroupSingleRow : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <label
+          className={[
+            styles.selectWrapper,
+            useSingleRowLayout ? styles.selectWrapperSingleRow : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <select
             value={sortValue}
             onChange={(e) => onSortChange(e.target.value as SortKey)}
@@ -284,183 +320,201 @@ export const FilterToolbar = ({
           </select>
         </label>
 
-        <div ref={postedDropdownRef} className={styles.selectWrapper}>
-          <button
-            type="button"
-            className={`${styles.select} ${styles.selectButton}`}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setIsPostedDropdownOpen(!isPostedDropdownOpen);
-            }}
+        {showPostedOnFilter && (
+          <div
+            ref={postedDropdownRef}
+            className={[
+              styles.selectWrapper,
+              useSingleRowLayout ? styles.selectWrapperSingleRow : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
-            <span>{dateLabel}</span>
-          </button>
-          {isPostedDropdownOpen && (
-            <div className={styles.dateDropdown} onClick={(e) => e.stopPropagation()}>
-              {datePresets.map((preset) => (
-                <label 
-                  key={preset.value} 
-                  className={styles.radioOption}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    // Directly trigger selection when label is clicked
-                    if (postedOnValue !== preset.value) {
-                      handleDatePresetSelect(preset.value, false);
-                    }
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="posted-on-filter"
-                    checked={postedOnValue === preset.value}
-                    onChange={(e) => {
+            <button
+              type="button"
+              className={`${styles.select} ${styles.selectButton}`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsPostedDropdownOpen(!isPostedDropdownOpen);
+              }}
+            >
+              <span>{dateLabel}</span>
+            </button>
+            {isPostedDropdownOpen && (
+              <div className={styles.dateDropdown} onClick={(e) => e.stopPropagation()}>
+                {datePresets.map((preset) => (
+                  <label 
+                    key={preset.value} 
+                    className={styles.radioOption}
+                    onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
                       if (postedOnValue !== preset.value) {
                         handleDatePresetSelect(preset.value, false);
                       }
                     }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                    }}
-                  />
-                  <span onClick={(e) => e.stopPropagation()}>{preset.label}</span>
-                </label>
-              ))}
-              {postedOnValue === 'custom' && (
-                <div 
-                  className={styles.customDateRange}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <DatePicker
-                    selected={localPostedRange.startDate}
-                    onChange={(date) => {
-                      handleCustomDateChange('startDate', date, false);
-                    }}
-                    onClickOutside={(e) => e.stopPropagation()}
-                    placeholderText="From"
-                    maxDate={localPostedRange.endDate ?? new Date()}
-                    className={styles.dateInput}
-                  />
-                  <DatePicker
-                    selected={localPostedRange.endDate}
-                    onChange={(date) => {
-                      handleCustomDateChange('endDate', date, false);
-                    }}
-                    onClickOutside={(e) => e.stopPropagation()}
-                    placeholderText="To"
-                    minDate={localPostedRange.startDate ?? undefined}
-                    maxDate={new Date()}
-                    className={styles.dateInput}
-                  />
-                  <div className={styles.dateActions}>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
+                  >
+                    <input
+                      type="radio"
+                      name="posted-on-filter"
+                      checked={postedOnValue === preset.value}
+                      onChange={(e) => {
                         e.stopPropagation();
-                        handleApplyCustomDates(false);
+                        if (postedOnValue !== preset.value) {
+                          handleDatePresetSelect(preset.value, false);
+                        }
                       }}
-                      className={styles.applyButton}
-                    >
-                      Apply
-                    </button>
+                      onClick={(e) => {
+                        e.stopPropagation();
+                      }}
+                    />
+                    <span onClick={(e) => e.stopPropagation()}>{preset.label}</span>
+                  </label>
+                ))}
+                {postedOnValue === 'custom' && (
+                  <div 
+                    className={styles.customDateRange}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <DatePicker
+                      selected={localPostedRange.startDate}
+                      onChange={(date) => {
+                        handleCustomDateChange('startDate', date, false);
+                      }}
+                      onClickOutside={(e) => e.stopPropagation()}
+                      placeholderText="From"
+                      maxDate={localPostedRange.endDate ?? new Date()}
+                      className={styles.dateInput}
+                    />
+                    <DatePicker
+                      selected={localPostedRange.endDate}
+                      onChange={(date) => {
+                        handleCustomDateChange('endDate', date, false);
+                      }}
+                      onClickOutside={(e) => e.stopPropagation()}
+                      placeholderText="To"
+                      minDate={localPostedRange.startDate ?? undefined}
+                      maxDate={new Date()}
+                      className={styles.dateInput}
+                    />
+                    <div className={styles.dateActions}>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleApplyCustomDates(false);
+                        }}
+                        className={styles.applyButton}
+                      >
+                        Apply
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
-        <div ref={updateDropdownRef} className={styles.selectWrapper}>
-          <button
-            type="button"
-            className={`${styles.select} ${styles.selectButton}`}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setIsUpdateDropdownOpen(!isUpdateDropdownOpen);
-            }}
+        {showUpdateTimeFilter && (
+          <div
+            ref={updateDropdownRef}
+            className={[
+              styles.selectWrapper,
+              useSingleRowLayout ? styles.selectWrapperSingleRow : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
-            <span>{updateDateLabel}</span>
-          </button>
-          {isUpdateDropdownOpen && (
-            <div className={styles.dateDropdown} onClick={(e) => e.stopPropagation()}>
-              {datePresets.map((preset) => (
-                <label 
-                  key={preset.value} 
-                  className={styles.radioOption}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    // Directly trigger selection when label is clicked
-                    if (updateTimeValue !== preset.value) {
-                      handleDatePresetSelect(preset.value, true);
-                    }
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="update-time-filter"
-                    checked={updateTimeValue === preset.value}
-                    onChange={(e) => {
+            <button
+              type="button"
+              className={`${styles.select} ${styles.selectButton}`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsUpdateDropdownOpen(!isUpdateDropdownOpen);
+              }}
+            >
+              <span>{updateDateLabel}</span>
+            </button>
+            {isUpdateDropdownOpen && (
+              <div className={styles.dateDropdown} onClick={(e) => e.stopPropagation()}>
+                {datePresets.map((preset) => (
+                  <label 
+                    key={preset.value} 
+                    className={styles.radioOption}
+                    onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
                       if (updateTimeValue !== preset.value) {
                         handleDatePresetSelect(preset.value, true);
                       }
                     }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                    }}
-                  />
-                  <span onClick={(e) => e.stopPropagation()}>{preset.label}</span>
-                </label>
-              ))}
-              {updateTimeValue === 'custom' && (
-                <div 
-                  className={styles.customDateRange}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <DatePicker
-                    selected={localUpdateRange.startDate}
-                    onChange={(date) => {
-                      handleCustomDateChange('startDate', date, true);
-                    }}
-                    onClickOutside={(e) => e.stopPropagation()}
-                    placeholderText="From"
-                    maxDate={localUpdateRange.endDate ?? new Date()}
-                    className={styles.dateInput}
-                  />
-                  <DatePicker
-                    selected={localUpdateRange.endDate}
-                    onChange={(date) => {
-                      handleCustomDateChange('endDate', date, true);
-                    }}
-                    onClickOutside={(e) => e.stopPropagation()}
-                    placeholderText="To"
-                    minDate={localUpdateRange.startDate ?? undefined}
-                    maxDate={new Date()}
-                    className={styles.dateInput}
-                  />
-                  <div className={styles.dateActions}>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
+                  >
+                    <input
+                      type="radio"
+                      name="update-time-filter"
+                      checked={updateTimeValue === preset.value}
+                      onChange={(e) => {
                         e.stopPropagation();
-                        handleApplyCustomDates(true);
+                        if (updateTimeValue !== preset.value) {
+                          handleDatePresetSelect(preset.value, true);
+                        }
                       }}
-                      className={styles.applyButton}
-                    >
-                      Apply
-                    </button>
+                      onClick={(e) => {
+                        e.stopPropagation();
+                      }}
+                    />
+                    <span onClick={(e) => e.stopPropagation()}>{preset.label}</span>
+                  </label>
+                ))}
+                {updateTimeValue === 'custom' && (
+                  <div 
+                    className={styles.customDateRange}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <DatePicker
+                      selected={localUpdateRange.startDate}
+                      onChange={(date) => {
+                        handleCustomDateChange('startDate', date, true);
+                      }}
+                      onClickOutside={(e) => e.stopPropagation()}
+                      placeholderText="From"
+                      maxDate={localUpdateRange.endDate ?? new Date()}
+                      className={styles.dateInput}
+                    />
+                    <DatePicker
+                      selected={localUpdateRange.endDate}
+                      onChange={(date) => {
+                        handleCustomDateChange('endDate', date, true);
+                      }}
+                      onClickOutside={(e) => e.stopPropagation()}
+                      placeholderText="To"
+                      minDate={localUpdateRange.startDate ?? undefined}
+                      maxDate={new Date()}
+                      className={styles.dateInput}
+                    />
+                    <div className={styles.dateActions}>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleApplyCustomDates(true);
+                        }}
+                        className={styles.applyButton}
+                      >
+                        Apply
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 {/* 
         <label className={styles.selectWrapper}>
           <select
@@ -490,7 +544,14 @@ export const FilterToolbar = ({
           </select>
         </label> */}
 
-        <label className={styles.selectWrapper}>
+        <label
+          className={[
+            styles.selectWrapper,
+            useSingleRowLayout ? styles.selectWrapperSingleRow : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <select
             value={statusValue}
             onChange={(e) => onStatusChange(e.target.value)}

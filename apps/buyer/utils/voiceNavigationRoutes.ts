@@ -24,17 +24,18 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     category: 'common'
   },
   
-  rfq_dashboard: {
-    path: '/app/rfq',
-    requiresAuth: true,
-    description: 'RFQ Dashboard - Main RFQ overview',
-    category: 'common'
-  },
+
   
   messages_view: {
     path: '/app/message',
     requiresAuth: true,
     description: 'Messages overview',
+    category: 'common'
+  },
+    rfq_dashboard: {
+    path: '/app/new-rfq',
+    requiresAuth: true,
+    description: 'RFQ Dashboard - Main RFQ overview',
     category: 'common'
   },
   
@@ -45,7 +46,14 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     category: 'common'
   },
   
-  dashboard: {
+
+  message: {
+    path: '/app/message',
+    requiresAuth: true,
+    description: 'Messages',
+    category: 'common'
+  },
+    dashboard: {
     path: '/app/dashboard',
     requiresAuth: true,
     description: 'Main dashboard',
@@ -56,13 +64,6 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     path: '/app/profile',
     requiresAuth: true,
     description: 'User profile settings',
-    category: 'common'
-  },
-  
-  message: {
-    path: '/app/message',
-    requiresAuth: true,
-    description: 'Messages',
     category: 'common'
   },
   
@@ -81,7 +82,7 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
   },
   
   orders: {
-    path: '/app/orders',
+    path: '/app/active-order',
     requiresAuth: true,
     description: 'Orders management',
     category: 'common'
@@ -94,6 +95,13 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     category: 'common'
   },
   
+  
+  new_arrivals: {
+    path: '/new-arrivals',
+    requiresAuth: false,
+    description: 'New product arrivals',
+    category: 'buyer'
+  },
   training_resource: {
     path: '/app/training',
     requiresAuth: true,
@@ -113,13 +121,6 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     path: '/browsing-history',
     requiresAuth: true,
     description: 'Product browsing history',
-    category: 'buyer'
-  },
-  
-  new_arrivals: {
-    path: '/new-arrivals',
-    requiresAuth: false,
-    description: 'New product arrivals',
     category: 'buyer'
   },
   
@@ -151,133 +152,134 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
   // All RFQ routes redirect to /app/rfq with tab indices managed by rfqTabMapping
   
   rfq_seller: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Seller RFQs overview',
     category: 'rfq'
   },
 
   rfq_open:{
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Open RFQs overview',
     category: 'rfq'
   },
   
-  rfq_seller_raised: {
-    path: '/app/rfq',
+ 
+  
+  rfq_ppd_ongoing: {
+    path: '/app/new-rfq',
+    requiresAuth: true,
+    description: 'Ongoing PPD RFQs',
+    category: 'rfq'
+  },
+   rfq_seller_raised: {
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Raised seller RFQs',
     category: 'rfq'
   },
   
   rfq_seller_ongoing: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Ongoing seller RFQs',
     category: 'rfq'
   },
   
   rfq_seller_accepted: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Accepted seller RFQs',
     category: 'rfq'
   },
   
   rfq_seller_cancelled: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Cancelled seller RFQs',
     category: 'rfq'
   },
   
   rfq_ppd: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'PPD RFQs overview',
     category: 'rfq'
   },
   
   rfq_ppd_raised: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Raised PPD RFQs',
     category: 'rfq'
   },
   
-  rfq_ppd_ongoing: {
-    path: '/app/rfq',
-    requiresAuth: true,
-    description: 'Ongoing PPD RFQs',
-    category: 'rfq'
-  },
-  
   rfq_ppd_accepted: {
-    path: '/app/rfq',
+  path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Accepted PPD RFQs',
     category: 'rfq'
   },
   
   rfq_ppd_cancelled: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Cancelled PPD RFQs',
     category: 'rfq'
   },
   
   rfq_gox: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'GOX RFQs overview',
     category: 'rfq'
   },
   
   rfq_gox_raised: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Raised GOX RFQs',
     category: 'rfq'
   },
   
   rfq_gox_ongoing: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Ongoing GOX RFQs',
     category: 'rfq'
   },
   
   rfq_gox_accepted: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Accepted GOX RFQs',
     category: 'rfq'
   },
   
   rfq_gox_cancelled: {
-    path: '/app/rfq',
+    path: '/app/new-rfq',
     requiresAuth: true,
     description: 'Cancelled GOX RFQs',
     category: 'rfq'
   },
   
   raise_rfq_seller: {
-    path: '/app/rfq/raise-open-rfq',
+    path: '/app/new-rfq/create-rfq?sourcing=sellers',
     requiresAuth: true,
     description: 'Create seller RFQ',
     category: 'rfq'
   },
   
   raise_rfq_ppd: {
-    path: '/app/rfq/raise-rfq-ppd',
+    path: '/app/new-rfq/create-rfq?sourcing=ppd',
     requiresAuth: true,
     description: 'Create PPD RFQ',
     category: 'rfq'
   },
   
   raise_rfq_transx: {
-    path: '/app/rfq/raise-rfq-transx',
+    path: '/app/new-rfq/create-gox-rfq',
     requiresAuth: true,
     description: 'Create TransX RFQ',
     category: 'rfq'

@@ -52,6 +52,14 @@ interface AdditionalProduct {
   description?: string | null;
 }
 
+interface SellerOrderLike {
+  id?: string;
+  orderStatus?: string | null;
+  item?: {
+    name?: string;
+  };
+}
+
 interface PpdAdditionalProductProps {
   additionalRequiredProduct?: AdditionalProduct[];
   driverData?: DriverData;
@@ -73,7 +81,7 @@ const formatVehicle = (vehicleData?: VehicleData) => {
 };
 
 // Tooltip component for RFQ description
-const RfqTooltip = ({ description }: { description: string }) => {
+export const RfqTooltip = ({ description }: { description: string }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState<'left' | 'right'>(
     'right'
@@ -238,7 +246,37 @@ export default function PpdAdditionalProduct({
             });
 
             if (!hasTransxOrderDetails) {
-              return null;
+              const sellerOrder: SellerOrderLike =
+                (connectedOrder as SellerOrderLike) || {};
+
+              return (
+                <div key={index} className={styles.sellerOnlyWrapper}>
+                  <div className={styles.sellerOnlyHeader}>
+                    {product.sellerPoId || sellerOrder.id || 'N/A'} -{' '}
+                    {product.name || sellerOrder.item?.name || 'N/A'}
+                  </div>
+                  <div className={styles.sellerOnlyBody}>
+                    <div className={styles.sellerOnlyRow}>
+                      <span className={styles.sellerOnlyLabel}>ID</span>
+                      <span className={styles.sellerOnlyValue}>
+                        {sellerOrder.id || product.sellerPoId || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.sellerOnlyRow}>
+                      <span className={styles.sellerOnlyLabel}>Product Name</span>
+                      <span className={styles.sellerOnlyValue}>
+                        {sellerOrder.item?.name || product.name || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.sellerOnlyRow}>
+                      <span className={styles.sellerOnlyLabel}>Order Status</span>
+                      <span className={styles.sellerOnlyValue}>
+                        {sellerOrder.orderStatus || 'N/A'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
             }
 
             return (

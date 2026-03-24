@@ -6,15 +6,26 @@ import { Printer, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
-import { AdditionalNotesSummaryCard, OrderOverview, TransportDetailsCard, PageHeader, Badge } from '@wtx/shared/ui';
+import {
+  AdditionalNotesSummaryCard,
+  OrderOverview,
+  TransportDetailsCard,
+  PageHeader,
+  Badge,
+  DownloadDocumentsPopover,
+  OrderUpdatesCard,
+} from '@wtx/shared/ui';
+import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
+import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 
 interface PaymentInfo {
   method: string;
@@ -72,6 +83,12 @@ interface SellerOrderProps {
   refetchOrderDetails: () => void;
   refetchConnectedOrders?: () => Promise<any>;
   poType: 'Transx' | 'Ppd' | 'Seller';
+  orderUpdates: OrderUpdatesCardItem[];
+  orderUpdatesCountLabel: string;
+  orderUpdatesMarkAsSeenLabel: string;
+  orderUpdatesCollapsed: boolean;
+  onMarkOrderUpdatesAsSeen: () => void;
+  onViewFullActivityLog: () => void;
 }
 
 export default function SellerOrder({
@@ -101,6 +118,12 @@ export default function SellerOrder({
   refetchOrderDetails,
   refetchConnectedOrders,
   poType,
+  orderUpdates,
+  orderUpdatesCountLabel,
+  orderUpdatesMarkAsSeenLabel,
+  orderUpdatesCollapsed,
+  onMarkOrderUpdatesAsSeen,
+  onViewFullActivityLog,
 }: SellerOrderProps) {
   // Seller-specific data
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -112,7 +135,9 @@ export default function SellerOrder({
   // State for action buttons
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   if (!orderData) return null;
 
@@ -132,17 +157,31 @@ export default function SellerOrder({
     const seller = orderData.seller || vendor;
     const userId = seller?.id || orderData.sellerId;
     const userName = seller?.businessName || seller?.name;
+    const userImage = seller?.image || null;
+    const buyerId = Cookies.get('userId') || null;
 
     if (userId && userName) {
+      // Primary key consumed by buyer message page for auto-opening exact chat
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          buyerId,
+          sellerId: userId,
+          image: userImage,
+          name: userName,
+        })
+      );
+
       // Store user data in localStorage for message page
       const messageUserData = {
         userType: 'seller',
         userId,
         userName,
+        userImage,
         userInfo: {
           sellerId: userId,
           name: userName,
-          image: seller?.image || null
+          image: userImage
         }
       };
 
@@ -204,13 +243,21 @@ export default function SellerOrder({
             >
               <Printer size={20} />
             </button>
-            <button
-              className={styles.downloadButton}
-              aria-label="Download"
-            >
-              <span>Download</span>
-              <ChevronDown size={16} />
-            </button>
+            <DownloadDocumentsPopover
+              open={showDownloadModal}
+              setIsOpen={setShowDownloadModal}
+              sections={downloadSections}
+              searchPlaceholder="Search by name or ID Number"
+              trigger={
+                <button
+                  className={styles.downloadButton}
+                  aria-label="Download"
+                >
+                  <span>Download</span>
+                  <ChevronDown size={16} />
+                </button>
+              }
+            />
             <button
               className={styles.viewDsrButton}
               onClick={handleViewDSR}
@@ -224,6 +271,15 @@ export default function SellerOrder({
             />
           </div>
         }
+      />
+
+      <OrderUpdatesCard
+        items={orderUpdates}
+        countLabel={orderUpdatesCountLabel}
+        markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+        isCollapsed={orderUpdatesCollapsed}
+        onMarkAsSeen={onMarkOrderUpdatesAsSeen}
+        onViewFullActivityLog={onViewFullActivityLog}
       />
 
       {/* Choose Next Step Section */}
@@ -320,6 +376,7 @@ export default function SellerOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
     </>
   );
 }

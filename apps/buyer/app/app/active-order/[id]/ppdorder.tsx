@@ -10,17 +10,22 @@ import {
   TransportDetailsCard,
   PageHeader,
   Badge,
+  DownloadDocumentsPopover,
+  OrderUpdatesCard,
 } from '@wtx/shared/ui';
+import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
+import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import RFQStatusTrackerPpd from 'apps/buyer/components/rfq-components/rfq-status-tracker-ppd';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 
 interface PaymentInfo {
   method: string;
@@ -76,8 +81,13 @@ interface SellerOrderProps {
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
   refetchOrderDetails: () => void;
-  refetchConnectedOrders?: () => Promise<any>;
-  poType:'Transx'|'Ppd'|'Seller';
+  poType: 'Transx' | 'Ppd' | 'Seller';
+  orderUpdates: OrderUpdatesCardItem[];
+  orderUpdatesCountLabel: string;
+  orderUpdatesMarkAsSeenLabel: string;
+  orderUpdatesCollapsed: boolean;
+  onMarkOrderUpdatesAsSeen: () => void;
+  onViewFullActivityLog: () => void;
 }
 
 export default function PpdOrder({
@@ -103,11 +113,21 @@ export default function PpdOrder({
   refetchConnectedOrders,
   router,
   poType,
+  orderUpdates,
+  orderUpdatesCountLabel,
+  orderUpdatesMarkAsSeenLabel,
+  orderUpdatesCollapsed,
+  onMarkOrderUpdatesAsSeen,
+  onViewFullActivityLog,
 }: SellerOrderProps) {
   const safeOrderData = orderData || {};
 
   // Ppd-specific data
   const ppd = safeOrderData.ppd || vendor;
+  const currentOwnerLabel =
+    safeOrderData?.nftDetails?.nftHolder ||
+    safeOrderData?.currentLocationStatus ||
+    '--';
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -118,6 +138,7 @@ export default function PpdOrder({
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
 
   // Handlers
@@ -129,27 +150,43 @@ export default function PpdOrder({
     setShowNft(true);
   };
 
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
+
   const handleChat = () => {
     // Extract PPD data
     const ppd = safeOrderData.ppd || vendor;
     const userId = ppd?.id || safeOrderData.ppdId;
     const userName = ppd?.businessName || ppd?.name;
-    
+    const userImage = ppd?.image || null;
+    const buyerId = Cookies.get('userId') || null;
+
     if (userId && userName) {
+      // Primary key consumed by buyer message page for auto-opening exact chat
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          buyerId,
+          ppdId: userId,
+          image: userImage,
+          name: userName,
+        })
+      );
+
       // Store user data in localStorage for message page
       const messageUserData = {
         userType: 'ppd',
         userId,
         userName,
+        userImage,
         userInfo: {
           ppdId: userId,
           name: userName,
-          image: ppd?.image || null
+          image: userImage
         }
       };
-      
+
       localStorage.setItem('messageUserData', JSON.stringify(messageUserData));
-      
+
       // Redirect to message page
       window.location.href = '/app/message';
     } else {
@@ -198,13 +235,21 @@ export default function PpdOrder({
             >
               <Printer size={20} />
             </button>
-            <button
-              className={styles.downloadButton}
-              aria-label="Download"
-            >
-              <span>Download</span>
-              <ChevronDown size={16} />
-            </button>
+            <DownloadDocumentsPopover
+              open={showDownloadModal}
+              setIsOpen={setShowDownloadModal}
+              sections={downloadSections}
+              searchPlaceholder="Search by name or ID Number"
+              trigger={
+                <button
+                  className={styles.downloadButton}
+                  aria-label="Download"
+                >
+                  <span>Download</span>
+                  <ChevronDown size={16} />
+                </button>
+              }
+            />
             <button
               className={styles.viewDsrButton}
               onClick={handleViewDSR}
@@ -220,13 +265,22 @@ export default function PpdOrder({
         }
       />
 
+      <OrderUpdatesCard
+        items={orderUpdates}
+        countLabel={orderUpdatesCountLabel}
+        markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+        isCollapsed={orderUpdatesCollapsed}
+        onMarkAsSeen={onMarkOrderUpdatesAsSeen}
+        onViewFullActivityLog={onViewFullActivityLog}
+      />
+
       {/* Choose Next Step Section */}
       <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
           <div className={styles.currentOwner}>
-            <span>Current Owner - {orderData.nftDetails?.nftHolder}</span>
+            <span>Current Owner - {currentOwnerLabel}</span>
           </div>
         </div>
 
@@ -265,7 +319,11 @@ export default function PpdOrder({
       </div>
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem , poType: 'Ppd' }} poType={poType} />
+      <OrderOverview
+        orderData={{ ...orderData, platformFeeItem, poType: 'Ppd' }}
+        poType={poType}
+        useConnectedPpdServices
+      />
       <AdditionalProductTable
         additionalRequiredProduct={orderData.additionalRequiredProduct}
       />
@@ -273,13 +331,13 @@ export default function PpdOrder({
       {(quoteData.packageDimensions?.length > 0 ||
         quoteData.pickUpAddress ||
         quoteData.trackerData) && (
-        <TransportDetailsCard
-          packages={quoteData.packageDimensions || []}
-          trackerData={quoteData.trackerData}
-          pickupAddress={quoteData.pickUpAddress}
-          farmName={orderData?.farmData?.farmName}
-        />
-      )}
+          <TransportDetailsCard
+            packages={quoteData.packageDimensions || []}
+            trackerData={quoteData.trackerData}
+            pickupAddress={quoteData.pickUpAddress}
+            farmName={orderData?.farmData?.farmName}
+          />
+        )}
 
       <AdditionalNotesSummaryCard
         notes={orderData.notes || orderData.additionalNotes || 'N/A'}
@@ -287,8 +345,8 @@ export default function PpdOrder({
           orderData.furtherNegotiationPossible === true
             ? 'Yes'
             : orderData.furtherNegotiationPossible === false
-            ? 'No'
-            : 'No'
+              ? 'No'
+              : 'No'
         }
       />
 
@@ -312,6 +370,7 @@ export default function PpdOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
     </>
   );
 }

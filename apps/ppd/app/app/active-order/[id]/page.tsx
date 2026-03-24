@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
@@ -8,17 +8,24 @@ import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
-import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL } from 'apps/ppd/graphql/queries/new-rfq';
+import Cookies from 'js-cookie';
+import { GET_ORDER_DETAIL, } from 'apps/ppd/graphql/queries/new-rfq';
 import { GENERATE_LABEL, GENERATE_QR_PPD, CHECK_ORDER_STATUS } from 'apps/ppd/graphql/queries/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
-import { OrderOverview } from '@wtx/shared/ui';
+import {
+  ActivityLogDrawer,
+  DownloadDocumentsPopover,
+  OrderOverview,
+  OrderUpdatesCard,
+  type OrderUpdatesCardItem,
+} from '@wtx/shared/ui';
 import TrackerInformation from 'apps/ppd/components/active-order/tracker-information';
-import ShipmentTrackingCard from 'apps/ppd/components/active-order/shipment-tracking-card';
+import ShipmentTrackingCard, { ShipmentTrackingCardGroupWrapper } from 'apps/ppd/components/active-order/shipment-tracking-card';
 import AddItemsTransportModal from 'apps/ppd/components/modal/AddItemsTransportModal';
 import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionModal';
 import ConfirmationModal from 'apps/ppd/components/modal/ConfirmationModal';
-import ShowQRPickupModal from 'apps/ppd/components/modal/ShowQRPickupModal';
+import ShowQRPickupModal, { type PickupDetails } from 'apps/ppd/components/modal/ShowQRPickupModal';
 import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { formatDate } from 'apps/ppd/utils/utils';
@@ -33,6 +40,12 @@ import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-ico
 import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.png';
 import NftCardPreview from 'apps/ppd/components/nft-card-preview';
 import OrderDetailModal from '../../order-history/OrderDetailModal';
+import { useOrderDocumentsSections } from 'apps/ppd/components/order-documents/useOrderDocumentsSections';
+import {
+  fetchOrderActionLog,
+  markOrderActionLogAsRead,
+  type OrderActionLogEntry,
+} from 'apps/ppd/utils/actionLogApi';
 
 
 
@@ -40,39 +53,203 @@ interface OrderDetailsPageProps {
   params: { id: string };
 }
 
-const parseConnectedOrdersValue = (value: any) => {
-  if (!value) return null;
-  if (typeof value === 'string') {
-    try {
-      return JSON.parse(value);
-    } catch {
-      return null;
-    }
-  }
-  return value;
-};
-
-const ensureArray = (value: any) => {
-  const parsed = parseConnectedOrdersValue(value);
-  if (Array.isArray(parsed)) return parsed;
-  if (parsed) return [parsed];
-  return [];
-};
-
-const resolvePoTypeValue = (order: any): string | null => {
-  if (order?.poType) {
-    const poType = String(order.poType).toLowerCase();
-    if (poType === 'seller') return 'Seller';
-    if (poType === 'ppd') return 'Ppd';
-    if (poType === 'transx' || poType === 'gox') return 'Transx';
-    return order.poType;
+const getTimestampValue = (timestamp?: string) => {
+  if (!timestamp) {
+    return 0;
   }
 
-  if (order?.sellerId || order?.sellerPo) return 'Seller';
-  if (order?.ppdId || order?.ppdPo) return 'Ppd';
-  if (order?.transxId || order?.transxPo) return 'Transx';
+  const parsed = moment(timestamp);
+  return parsed.isValid() ? parsed.valueOf() : 0;
+};
 
-  return null;
+const formatCompactRelativeTime = (timestamp?: string) => {
+  if (!timestamp) {
+    return '';
+  }
+
+  const parsed = moment(timestamp);
+  if (!parsed.isValid()) {
+    return '';
+  }
+
+  const now = moment();
+  const minutes = Math.max(now.diff(parsed, 'minutes'), 0);
+
+  if (minutes < 60) {
+    return `${Math.max(minutes, 1)}m ago`;
+  }
+
+  const hours = Math.max(now.diff(parsed, 'hours'), 0);
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
+
+  const days = Math.max(now.diff(parsed, 'days'), 0);
+  if (days < 30) {
+    return `${days}d ago`;
+  }
+
+  const months = Math.max(now.diff(parsed, 'months'), 0);
+  if (months < 12) {
+    return `${months}mo ago`;
+  }
+
+  const years = Math.max(now.diff(parsed, 'years'), 0);
+  return `${years}y ago`;
+};
+
+const formatOrderStatusLabel = (status?: string) => {
+  if (!status) {
+    return 'Order updated';
+  }
+
+  return status
+    .toLowerCase()
+    .split('_')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+};
+
+const normalizeActionLogText = (value?: string) => {
+  if (!value) {
+    return '';
+  }
+
+  const trimmed = value.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!trimmed) {
+    return '';
+  }
+
+  if (/^[A-Z0-9 ]+$/.test(trimmed)) {
+    return trimmed.toLowerCase();
+  }
+
+  return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
+};
+
+const renderOrderUpdateMessage = (message: string): ReactNode => {
+  const trimmedMessage = message.trim();
+
+  if (!trimmedMessage) {
+    return 'Order updated';
+  }
+
+  const pickupDateChangedMatch = trimmedMessage.match(
+    /^(.+?)\s+(Pickup date changed:\s*)(.+)$/i
+  );
+
+  if (pickupDateChangedMatch) {
+    return (
+      <>
+        <strong>{pickupDateChangedMatch[1]}</strong>{' '}
+        {pickupDateChangedMatch[2]}
+        <strong>{pickupDateChangedMatch[3]}</strong>
+      </>
+    );
+  }
+
+  if (/^Status changed to /i.test(trimmedMessage)) {
+    return trimmedMessage;
+  }
+
+  const actorMatch = trimmedMessage.match(
+    /^(.+?)(\s+(?:moved|pickup|delivery|marked|approved|payment|po|connected|assigned|created|verified|completed)\b.*)$/i
+  );
+
+  if (actorMatch) {
+    return (
+      <>
+        <strong>{actorMatch[1]}</strong>
+        {actorMatch[2]}
+      </>
+    );
+  }
+
+  return trimmedMessage;
+};
+
+const getActionLogTimestamp = (entry: OrderActionLogEntry) => {
+  return (
+    entry.createdAt ||
+    entry.updatedAt ||
+    entry.timestamp ||
+    entry.time ||
+    entry.date ||
+    ''
+  );
+};
+
+const getActionLogMessageText = (entry: OrderActionLogEntry) => {
+  const directMessage = [
+    entry.message,
+    entry.description,
+    entry.actionText,
+    entry.text,
+    entry.title,
+    entry.activity,
+    entry.logMessage,
+    entry.eventDescription,
+  ].find((value) => typeof value === 'string' && value.trim().length > 0);
+
+  if (directMessage) {
+    return directMessage.trim();
+  }
+
+  const actorName = [
+    entry.actorName,
+    entry.userName,
+    entry.createdByName,
+    entry.performedBy,
+    entry.companyName,
+    entry.vendorName,
+  ].find((value) => typeof value === 'string' && value.trim().length > 0);
+
+  const actionName = [
+    entry.action,
+    entry.event,
+    entry.activityType,
+    entry.orderStatus,
+    entry.status,
+  ].find((value) => typeof value === 'string' && value.trim().length > 0);
+
+  if (actorName && actionName) {
+    return `${actorName.trim()} ${normalizeActionLogText(actionName)}`;
+  }
+
+  if (actionName) {
+    return `Status changed to ${formatOrderStatusLabel(actionName)}`;
+  }
+
+  return 'Order updated';
+};
+
+const buildActionLogUpdates = (
+  logs: OrderActionLogEntry[],
+  limit?: number
+): OrderUpdatesCardItem[] => {
+  const normalizedLogs = [...logs]
+    .filter(Boolean)
+    .sort(
+      (left, right) =>
+        getTimestampValue(getActionLogTimestamp(right)) -
+        getTimestampValue(getActionLogTimestamp(left))
+    )
+    .map((entry, index) => ({
+      id:
+        entry.id ||
+        entry._id ||
+        entry.logId ||
+        `${getActionLogTimestamp(entry) || 'action-log'}-${index}`,
+      content: renderOrderUpdateMessage(getActionLogMessageText(entry)),
+      timeLabel: formatCompactRelativeTime(getActionLogTimestamp(entry)),
+    }));
+
+  if (typeof limit === 'number') {
+    return normalizedLogs.slice(0, limit);
+  }
+
+  return normalizedLogs;
 };
 
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
@@ -88,6 +265,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [selectedPackages, setSelectedPackages] = useState<any[]>([]);
   const [confirmed, setConfirmed] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
+  const [qrModalDetails, setQrModalDetails] = useState<PickupDetails | null>(null);
   const [currentTransxRfqId, setCurrentTransxRfqId] = useState<string | null>(null);
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
   const [flipped, setFlipped] = useState(false);
@@ -97,9 +275,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [isflyUp, setFlyUp] = useState(true);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState('');
+  const [hasSeenOrderUpdates, setHasSeenOrderUpdates] = useState(false);
+  const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
+  const [actionLogEntries, setActionLogEntries] = useState<OrderActionLogEntry[] | null>(
+    null
+  );
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const orderId = params.id;
 
@@ -135,33 +320,104 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const platformFeeItem = feedetail?.find(
     (fee: any) => fee.feeType === 'Platform Fee'
   );
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   useEffect(() => {
     if (data?.viewOrderHistory?.data) {
       setOrderData(data.viewOrderHistory.data);
     }
   }, [data]);
+
   useEffect(() => {
-    if (
-      connectedOrdersResponse &&
-      !connectedOrdersResponse?.getConnectedOrders?.success
-    ) {
-      setConnectedOrdersData(null);
+    const userId = Cookies.get('userId') || '';
+    setCurrentUserId(userId);
+  }, []);
+
+  useEffect(() => {
+    setHasSeenOrderUpdates(false);
+    setIsActivityLogOpen(false);
+    setActionLogEntries(null);
+  }, [orderId]);
+
+  const actionLogUserId =
+    currentUserId || orderData?.ppd?.id || orderData?.ppdId || '';
+
+  useEffect(() => {
+    let ignore = false;
+
+    if (!orderId || !actionLogUserId) {
+      return () => {
+        ignore = true;
+      };
+    }
+
+    const loadActionLog = async () => {
+      try {
+        const response = await fetchOrderActionLog(orderId, actionLogUserId);
+        const responseLogs = response?.logs;
+        const logs = Array.isArray(responseLogs) ? responseLogs : [];
+
+        if (!ignore) {
+          setActionLogEntries(logs);
+        }
+      } catch (error) {
+        console.error('Error fetching order action log:', error);
+        if (!ignore) {
+          setActionLogEntries([]);
+        }
+      }
+    };
+
+    loadActionLog();
+
+    return () => {
+      ignore = true;
+    };
+  }, [orderId, actionLogUserId]);
+
+  const handleViewFullActivityLog = async () => {
+    setIsActivityLogOpen(true);
+
+    if (!orderId || !actionLogUserId) {
       return;
     }
 
-    const payload = connectedOrdersResponse?.getConnectedOrders?.data;
-    if (!payload) {
-      setConnectedOrdersData(null);
+    try {
+      const response = await fetchOrderActionLog(orderId, actionLogUserId);
+      const responseLogs = response?.logs;
+      const logs = Array.isArray(responseLogs) ? responseLogs : [];
+      setActionLogEntries(logs);
+    } catch (error) {
+      console.error('Error fetching full activity log:', error);
+      setActionLogEntries([]);
+    }
+  };
+
+  const handleMarkOrderUpdatesAsSeen = async () => {
+    if (hasSeenOrderUpdates) {
       return;
     }
 
-    setConnectedOrdersData({
-      order: parseConnectedOrdersValue(payload.order),
-      sellerOrders: ensureArray(payload.sellerOrders),
-      transxOrders: ensureArray(payload.transxOrders),
-    });
-  }, [connectedOrdersResponse]);
+    setHasSeenOrderUpdates(true);
+
+    if (!orderId || !actionLogUserId) {
+      return;
+    }
+
+    try {
+      await markOrderActionLogAsRead(orderId, actionLogUserId);
+      setActionLogEntries((previousEntries) =>
+        Array.isArray(previousEntries)
+          ? previousEntries.map((entry) => ({
+            ...entry,
+            isMarkedAsRead: true,
+          }))
+          : previousEntries
+      );
+    } catch (error) {
+      console.error('Error marking order action log as read:', error);
+    }
+  };
   const { data: checkOrderData } = useQuery(CHECK_ORDER_STATUS, {
     pollInterval:
       qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_PPD'
@@ -237,6 +493,34 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         sub.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
         sub.orderStatus === 'READY_FOR_PICKUP_PPD'
     ).length || totalItems;
+  const resolvedActionLogEntries = useMemo(() => {
+    return Array.isArray(actionLogEntries) ? actionLogEntries : [];
+  }, [actionLogEntries]);
+  const previewOrderUpdates = useMemo(() => {
+    return buildActionLogUpdates(resolvedActionLogEntries, 3);
+  }, [resolvedActionLogEntries]);
+  const fullActivityLogItems = useMemo(() => {
+    return buildActionLogUpdates(resolvedActionLogEntries);
+  }, [resolvedActionLogEntries]);
+  const shouldShowOrderUpdatesCard = useMemo(() => {
+    return resolvedActionLogEntries.some(
+      (entry) => entry.isMarkedAsRead === true
+    );
+  }, [resolvedActionLogEntries]);
+  const orderUpdatesCountLabel = useMemo(() => {
+    const hasMarkedReadFlag = resolvedActionLogEntries.some(
+      (entry) => typeof entry.isMarkedAsRead === 'boolean'
+    );
+    const markedAsReadCount = resolvedActionLogEntries.filter(
+      (entry) => entry.isMarkedAsRead === true
+    ).length;
+    const resolvedCount = hasMarkedReadFlag
+      ? markedAsReadCount
+      : resolvedActionLogEntries.length;
+
+    return `${resolvedCount} Update${resolvedCount === 1 ? '' : 's'}`;
+  }, [resolvedActionLogEntries]);
+  const orderUpdatesMarkAsSeenLabel = 'Mark as Seen';
 
   // Now safe to do conditional returns after all hooks
   if (loading && !orderData) {
@@ -288,14 +572,60 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   };
 
+  const getDeliveryAddressData = () => {
+    if (Array.isArray(orderData?.deliveryAddress)) {
+      return orderData.deliveryAddress[0];
+    }
+    return orderData?.deliveryAddress;
+  };
+
+  const buildQrPickupDetails = (detail?: any): PickupDetails => {
+    const deliveryAddressData = getDeliveryAddressData();
+    const fallbackDriverName = orderData?.driverData?.firstName
+      ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
+      : deliveryAddressData?.assignedDriverName || 'N/A';
+    const resolvedDriverName = detail?.assignedDriverName ?? fallbackDriverName;
+
+    return {
+      assignedDriver:
+        resolvedDriverName === 'N/A' ? 'Not Assigned' : resolvedDriverName || 'Not Assigned',
+      connectNumber:
+        detail?.assignedDriverPhone ||
+        orderData?.driverData?.phone ||
+        deliveryAddressData?.phone ||
+        'N/A',
+      vehicle:
+        detail?.assignedVehicleNumber ||
+        orderData?.vehicleData?.vehicleNumber ||
+        deliveryAddressData?.assignedVehicleId ||
+        'N/A',
+      poId:
+        detail?.id ||
+        detail?.transxPo?.ppdPOId ||
+        detail?.transxPo?.bstPOId ||
+        poId ||
+        'N/A',
+      expectedPickupDate: detail?.pickupDate || orderData?.pickupDate || undefined,
+      expectedDeliveryDate:
+        detail?.expectedDeliveryDate || orderData?.deliveryDate || undefined,
+    };
+  };
+
   // Handler for Generate QR button
-  const handleGenerateQR = async () => {
+  const handleGenerateQR = async (detail?: any) => {
+    const targetPoId =
+      detail?.id ||
+      detail?.transxPo?.ppdPOId ||
+      detail?.transxPo?.bstPOId ||
+      poId;
+
+    setQrModalDetails(buildQrPickupDetails(detail));
     setQrLoading(true);
     const toastId = toast.loading('Generating QR code...');
     try {
       const { data } = await GenerateQRDataPPD({
         variables: {
-          poId: poId,
+          poId: targetPoId,
         },
       });
       if (data?.generateQRDataPPD?.success) {
@@ -402,7 +732,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const handleChat = () => {
     setShowMessageDropdown(!showMessageDropdown);
   };
-
 
   // Parse packageDetails from API (it might be a JSON string or already an array)
   const parsePackageDetails = (packageDetails: any): any[] => {
@@ -520,13 +849,21 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   height={20}
                 />
               </button>
-              <button
-                className={styles.downloadButton}
-                aria-label="Download"
-              >
-                <span>Download</span>
-                <ChevronDown size={16} />
-              </button>
+              <DownloadDocumentsPopover
+                open={showDownloadModal}
+                setIsOpen={setShowDownloadModal}
+                sections={downloadSections}
+                searchPlaceholder="Search by name or ID Number"
+                trigger={
+                  <button
+                    className={styles.downloadButton}
+                    aria-label="Download"
+                  >
+                    <span>Download</span>
+                    <ChevronDown size={16} />
+                  </button>
+                }
+              />
               <button
                 className={styles.viewDsrButton}
                 onClick={handleViewDSR}
@@ -542,6 +879,17 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           }
         />
 
+        {shouldShowOrderUpdatesCard ? (
+          <OrderUpdatesCard
+            items={previewOrderUpdates}
+            countLabel={orderUpdatesCountLabel}
+            markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+            isCollapsed={hasSeenOrderUpdates}
+            onMarkAsSeen={handleMarkOrderUpdatesAsSeen}
+            onViewFullActivityLog={handleViewFullActivityLog}
+          />
+        ) : null}
+
         {/* Status Tabs */}
         {/* <div className={styles.statusTabs}>
           <button className={`${styles.tab} ${styles.tabActive}`}>
@@ -551,39 +899,44 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           <button className={styles.tab}>For Seller</button>
         </div> */}
 
-        {/* Shipment Tracking Cards */}
-        {transxOrderDetails.length > 0 ? (
-          transxOrderDetails.length > 1 ? (
-            <div className={styles.consolidatedShipmentCard}>
+          {/* Shipment Tracking Cards - Single box with one stepper when multiple transx; one card per transx when single */}
+          {transxOrderDetails.length > 1 ? (
+            <ShipmentTrackingCardGroupWrapper>
               <ShipmentTrackingCard
-                poId={poId || orderData.id}
+                variant="headerAndStepperOnly"
+                poId={orderData.id}
                 orderDetailsData={orderData}
-                connectedOrdersData={connectedOrdersData}
-                refetchConnectedOrders={refetchConnectedOrders}
                 nftHolder={orderData.nftDetails?.nftHolder}
-                transxOrderDetails={transxOrderDetails[0]}
-                orderStatus={orderData.orderStatus}
+                orderStatus={transxOrderDetails[0]?.orderStatus || orderData.orderStatus}
                 orderId={orderData.id}
                 rfqType={rfqType}
-                renderMode="headerAndStepperOnly"
+                title={transxOrderDetails[0]?.title || orderData.title}
+                transx={transxOrderDetails[0]?.transx || orderData.transx}
+                pickupAddress={transxOrderDetails[0]?.pickupAddress || orderData.pickupAddress}
+                driverData={orderData.driverData}
+                vehicleData={orderData.vehicleData}
+                additionalRequiredProduct={orderData?.additionalRequiredProduct}
+                transxOrderDetails={transxOrderDetails}
+                trackerList={orderData.trackerList}
+                pickupDate={transxOrderDetails[0]?.pickupDate || orderData.pickupDate}
+                deliveryDate={transxOrderDetails[0]?.expectedDeliveryDate}
+                onPostSecondaryMarket={() => { window.location.href = '/app/secondary-market'; }}
+                onStatusUpdate={() => {}}
+                onShippingLabel={handleShippingLabel}
+                onAddItems={() => handleAddItems(transxOrderDetails[0]?.transxPo?.rfqId)}
+                onGenerateQR={() => handleGenerateQR(transxOrderDetails[0])}
+                onComm={() => {}}
+                transxPo={transxOrderDetails[0]?.transxPo}
               />
               {transxOrderDetails.map((transxDetail: any, index: number) => {
-                const detailPoId =
-                  transxDetail?.id ||
-                  transxDetail?.transxPo?.ppdPOId ||
-                  transxDetail?.transxPo?.bstPOId ||
-                  poId;
-                const detailPackageData = parsePackageDetails(
-                  transxDetail?.packageDetails
-                );
-
+                const detailPoId = transxDetail?.id || transxDetail?.transxPo?.ppdPOId || transxDetail?.transxPo?.bstPOId || poId;
+                const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
                 return (
                   <ShipmentTrackingCard
                     key={transxDetail?.id || index}
+                    variant="contentOnly"
                     poId={detailPoId || orderData.id}
                     orderDetailsData={orderData}
-                    connectedOrdersData={connectedOrdersData}
-                    refetchConnectedOrders={refetchConnectedOrders}
                     nftHolder={orderData.nftDetails?.nftHolder}
                     orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                     orderId={orderData.id}
@@ -595,45 +948,33 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     driverData={orderData.driverData}
                     vehicleData={orderData.vehicleData}
                     packageDetails={detailPackageData}
-                    additionalRequiredProduct={orderData?.additionalRequiredProduct}
-                    transxOrderDetails={transxDetail}
+                    transxOrderDetails={transxOrderDetails}
                     trackerList={orderData.trackerList}
                     pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
-                    deliveryDate={transxDetail.expectedDeliveryDate}
-                    showReviewSection={index === 0}
-                    renderMode="contentOnly"
-                    onPostSecondaryMarket={() => {
-                      window.location.href = '/app/secondary-market';
-                    }}
-                    onStatusUpdate={() => {
-                      // Refetch order details if needed
-                    }}
+                    deliveryDate={transxDetail?.expectedDeliveryDate}
+                    assignedDriverName={transxDetail?.assignedDriverName}
+                    assignedDriverPhone={transxDetail?.assignedDriverPhone}
+                    assignedVehicleNumber={transxDetail?.assignedVehicleNumber}
+                    onPostSecondaryMarket={() => { window.location.href = '/app/secondary-market'; }}
+                    onStatusUpdate={() => {}}
                     onShippingLabel={handleShippingLabel}
                     onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
-                    onGenerateQR={handleGenerateQR}
-                    onComm={() => {
-                      // Handle communication
-                    }}
+                    onGenerateQR={() => handleGenerateQR(transxDetail)}
+                    onComm={() => {}}
                     transxPo={transxDetail?.transxPo}
                   />
                 );
               })}
-            </div>
-          ) : (
+            </ShipmentTrackingCardGroupWrapper>
+          ) : transxOrderDetails.length === 1 ? (
             (() => {
               const transxDetail = transxOrderDetails[0];
-              const detailPoId =
-                transxDetail?.id ||
-                transxDetail?.transxPo?.ppdPOId ||
-                transxDetail?.transxPo?.bstPOId ||
-                poId;
-              const detailPackageData = parsePackageDetails(
-                transxDetail?.packageDetails
-              );
-
+              const detailPoId = transxDetail?.id || transxDetail?.transxPo?.ppdPOId || transxDetail?.transxPo?.bstPOId || poId;
+              const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
               return (
                 <ShipmentTrackingCard
-                  key={transxDetail?.id}
+                  key={transxDetail?.id || detailPoId || orderData.id}
+                  variant="contentOnly"
                   poId={detailPoId || orderData.id}
                   orderDetailsData={orderData}
                   connectedOrdersData={connectedOrdersData}
@@ -653,64 +994,56 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   transxOrderDetails={transxDetail}
                   trackerList={orderData.trackerList}
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
-                  deliveryDate={transxDetail.expectedDeliveryDate}
-                  onPostSecondaryMarket={() => {
-                    window.location.href = '/app/secondary-market';
-                  }}
-                  onStatusUpdate={() => {
-                    // Refetch order details if needed
-                  }}
+                  deliveryDate={transxDetail?.expectedDeliveryDate}
+                  assignedDriverName={transxDetail?.assignedDriverName}
+                  assignedDriverPhone={transxDetail?.assignedDriverPhone}
+                  assignedVehicleNumber={transxDetail?.assignedVehicleNumber}
+                  onPostSecondaryMarket={() => { window.location.href = '/app/secondary-market'; }}
+                  onStatusUpdate={() => { }}
                   onShippingLabel={handleShippingLabel}
                   onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
-                  onGenerateQR={handleGenerateQR}
-                  onComm={() => {
-                    // Handle communication
-                  }}
+                  onGenerateQR={() => handleGenerateQR(transxDetail)}
+                  onComm={() => {}}
                   transxPo={transxDetail?.transxPo}
                 />
               );
             })()
-          )
-        ) : (
-          // Fallback: Show main order data if no transxOrderDetails
-          <ShipmentTrackingCard
-            poId={poId || orderData.id}
-            orderStatus={orderData.orderStatus}
-            orderDetailsData={orderData}
-            connectedOrdersData={connectedOrdersData}
-            refetchConnectedOrders={refetchConnectedOrders}
-            orderId={orderData.id}
-            nftHolder={orderData.nftDetails?.nftHolder}
-            rfqType={rfqType}
-            title={orderData.title}
-            additionalRequiredProduct={orderData?.additionalRequiredProduct}
-            // transxOrderDetails={transxOrderDetails}
-            transx={orderData.transx}
-            pickupAddress={orderData.pickupAddress}
-            driverData={orderData.driverData}
-            vehicleData={orderData.vehicleData}
-            packageDetails={packageData}
-
-            trackerList={orderData.trackerList}
-            pickupDate={orderData.pickupDate}
-            deliveryDate={orderData.deliveryDate}
-            onPostSecondaryMarket={() => {
-              window.location.href = '/app/secondary-market';
-            }}
-            onStatusUpdate={() => {
-              // Refetch order details if needed
-            }}
-            onShippingLabel={handleShippingLabel}
-            onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
-            onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
-            onComm={() => {
-              // Handle communication
-            }}
-            transxPo={orderData?.transxPo}
-          />
-        )}
-
-        {/* Track Order button - Show when status is IN_TRANSIT */}
+          ) : (
+            // Fallback: Show main order data if no transxOrderDetails
+            <ShipmentTrackingCard
+              poId={poId || orderData.id}
+              orderStatus={orderData.orderStatus}
+              orderDetailsData={orderData}
+              orderId={orderData.id}
+              nftHolder={orderData.nftDetails?.nftHolder}
+              rfqType={rfqType}
+              title={orderData.title}
+              additionalRequiredProduct={orderData?.additionalRequiredProduct}
+              // transxOrderDetails={transxOrderDetails}
+              transx={orderData.transx}
+              pickupAddress={orderData.pickupAddress}
+              driverData={orderData.driverData}
+              vehicleData={orderData.vehicleData}
+              packageDetails={packageData}
+              
+              trackerList={orderData.trackerList}
+              pickupDate={orderData.pickupDate}
+              deliveryDate={orderData.deliveryDate}
+              onPostSecondaryMarket={() => {
+                window.location.href = '/app/secondary-market';
+              }}
+              onStatusUpdate={() => {
+                // Refetch order details if needed
+              }}
+              onShippingLabel={ handleShippingLabel}
+              onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
+              onGenerateQR={showActionButtons ? () => handleGenerateQR(orderData) : undefined}
+              onComm={() => {
+                // Handle communication
+              }}
+              transxPo={orderData?.transxPo}
+            />
+          )}
 
 
         {/* Show Tracker Information when trackerList exists or selected packages exist */}
@@ -745,7 +1078,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onViewProfile={handleViewProfile}
         />
         {/* Order Overview Section */}
-        <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
+        <OrderOverview
+          orderData={{ ...orderData, platformFeeItem }}
+          useConnectedPpdServices
+        />
         <AdditionalProductTable
           additionalRequiredProduct={orderData.additionalRequiredProduct}
         />
@@ -772,6 +1108,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 ? 'No'
                 : 'No'
           }
+        />
+
+        <ActivityLogDrawer
+          open={isActivityLogOpen}
+          onClose={() => setIsActivityLogOpen(false)}
+          items={fullActivityLogItems}
         />
       </div>
 
@@ -844,13 +1186,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           isOpen={showQRModal}
           onClose={() => setShowQRModal(false)}
           details={{
-            assignedDriver: orderData?.driverData?.firstName
-              ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
-              : orderData?.deliveryAddress?.assignedDriverName || 'N/A',
-            connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
-            vehicle: orderData?.vehicleData?.vehicleNumber || orderData?.deliveryAddress?.assignedVehicleId || 'N/A',
-            poId: poId || 'N/A',
-            expectedDeliveryDate: orderData?.deliveryDate || undefined,
+            ...(qrModalDetails || {}),
             generateData: qrData || undefined,
           }}
         />

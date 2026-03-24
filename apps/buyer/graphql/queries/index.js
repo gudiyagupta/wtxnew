@@ -2773,6 +2773,7 @@ export const GET_ORDER_DETAILS = gql`
         ppdId
         sellerId
         transxId
+        mainOrderId
       }
     }
   }

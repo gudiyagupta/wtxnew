@@ -170,7 +170,12 @@ const Dashboard = () => {
 
   const scrollRecent = (direction: 'left' | 'right') => {
     if (!recentRef.current) return;
-    const offset = direction === 'left' ? -320 : 320;
+    const firstCard = recentRef.current.querySelector<HTMLElement>('.recent-card');
+    const recentListStyles = window.getComputedStyle(recentRef.current);
+    const gapValue = recentListStyles.columnGap || recentListStyles.gap || '0';
+    const gap = Number.parseFloat(gapValue) || 0;
+    const cardWidth = firstCard?.getBoundingClientRect().width ?? 320;
+    const offset = direction === 'left' ? -(cardWidth + gap) : cardWidth + gap;
     recentRef.current.scrollBy({ left: offset, behavior: 'smooth' });
   };
 

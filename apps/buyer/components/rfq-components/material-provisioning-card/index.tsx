@@ -2,7 +2,10 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useMutation } from '@apollo/client';
-import { DISCONNECTED_PPD_ORDERS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import {
+  DISCONNECTED_PPD_ORDERS,
+  DISCONNECT_RFQ_FROM_PPD_ORDER,
+} from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import toast from 'react-hot-toast';
 import {
   MaterialProvisioningCardProps,
@@ -18,11 +21,16 @@ export default function MaterialProvisioningCard({
 }: MaterialProvisioningCardProps) {
   const additionalRequiredProducts = useMemo(() => {
     const products = orderData?.additionalRequiredProduct || [];
-    // Filter to show only products where provider is 'Buyer' or 'buyer'
-    return products.filter(
-      (product: AdditionalRequiredProduct) =>
-        product?.provider === 'Buyer' || product?.provider === 'buyer'
-    );
+    // Keep original array index so connect/disconnect always target correct backend slot.
+    return products
+      .map((product: AdditionalRequiredProduct, index: number) => ({
+        ...product,
+        sourceIndex: index,
+      }))
+      .filter(
+        (product: AdditionalRequiredProduct) =>
+          product?.provider === 'Buyer' || product?.provider === 'buyer'
+      );
   }, [orderData]);
 
   const ppdPoId = useMemo(() => {
@@ -49,49 +57,83 @@ export default function MaterialProvisioningCard({
 
   // Handle change order from pending action table - disconnect order
   const [disconnectFromPPDOrder] = useMutation(DISCONNECTED_PPD_ORDERS);
+  const [disconnectRFQFromPPDOrder] = useMutation(
+    DISCONNECT_RFQ_FROM_PPD_ORDER
+  );
 
-  const handleChangeOrderFromTable = useCallback(async (item: AdditionalRequiredProduct, productIndex: number) => {
-    // First check if rfqId exists in additionalRequiredProduct
-    let rfqId = item.rfqId;
+  const handleChangeOrderFromTable = useCallback(
+    async (item: AdditionalRequiredProduct, productIndex: number) => {
+      // First check if rfqId exists in additionalRequiredProduct
+      let rfqId = item.rfqId;
 
-    // If rfqId is not present, check in sellerOrderDetails
-    if (!rfqId && item.sellerPoId && orderData?.sellerOrderDetails) {
-      const matchingSellerOrder = orderData.sellerOrderDetails.find(
-        (sellerOrder) => sellerOrder.sellerPo?.poId === item.sellerPoId
-      );
-      if (matchingSellerOrder?.sellerPo?.rfqId) {
-        rfqId = matchingSellerOrder.sellerPo.rfqId;
-      }
-    }
-
-    // Fall back to sellerPoId if rfqId is still not found
-    const rfqOrPoId = rfqId || item.sellerPoId;
-
-    if (!rfqOrPoId) {
-      toast.error('RFQ ID or Seller PO ID is missing');
-      return;
-    }
-
-    if (!ppdPoId) {
-      toast.error('PPD PO ID is missing');
-      return;
-    }
-
-    try {
-      const { data } = await disconnectFromPPDOrder({
-        variables: {
-          input: {
-            ppdPoId: ppdPoId,
-            productIdIndex: productIndex.toString(),
-            rfqId: rfqOrPoId,
-          },
-        },
-      });
-
-      if (data?.disconnectFromPPDOrder?.success) {
-        toast.success(
-          data.disconnectFromPPDOrder.message || 'Order disconnected successfully'
+      // If rfqId is not present, check in sellerOrderDetails
+      if (!rfqId && item.sellerPoId && orderData?.sellerOrderDetails) {
+        const matchingSellerOrder = orderData.sellerOrderDetails.find(
+          (sellerOrder) => sellerOrder.sellerPo?.poId === item.sellerPoId
         );
+        if (matchingSellerOrder?.sellerPo?.rfqId) {
+          rfqId = matchingSellerOrder.sellerPo.rfqId;
+        }
+      }
+
+      try {
+        // Use strict null/undefined check for connectedOrder.
+        if (item.connectedOrder == null) {
+          if (!rfqId) {
+            toast.error('RFQ ID is missing');
+            return;
+          }
+          const { data } = await disconnectRFQFromPPDOrder({
+            variables: {
+              input: {
+                rfqId,
+              },
+            },
+          });
+
+          if (data?.disconnectRFQFromPPDOrder?.success) {
+            toast.success(
+              data.disconnectRFQFromPPDOrder.message ||
+                'Order disconnected successfully'
+            );
+          } else {
+            toast.error(
+              data?.disconnectRFQFromPPDOrder?.message ||
+                'Failed to disconnect order'
+            );
+          }
+        } else {
+          if (!ppdPoId) {
+            toast.error('PPD PO ID is missing');
+            return;
+          }
+          if (!rfqId) {
+            toast.error('RFQ ID is missing');
+            return;
+          }
+          const { data } = await disconnectFromPPDOrder({
+            variables: {
+              input: {
+                ppdPoId: ppdPoId,
+                productIdIndex: productIndex.toString(),
+                rfqId,
+              },
+            },
+          });
+
+          if (data?.disconnectFromPPDOrder?.success) {
+            toast.success(
+              data.disconnectFromPPDOrder.message ||
+                'Order disconnected successfully'
+            );
+          } else {
+            toast.error(
+              data?.disconnectFromPPDOrder?.message ||
+                'Failed to disconnect order'
+            );
+          }
+        }
+
         // Refetch order details instead of reloading
         if (refetchOrderDetails) {
           await refetchOrderDetails();
@@ -100,18 +142,21 @@ export default function MaterialProvisioningCard({
             window.location.reload();
           }, 1000);
         }
-      } else {
-        toast.error(
-          data?.disconnectFromPPDOrder?.message || 'Failed to disconnect order'
-        );
+      } catch (error: unknown) {
+        const errorMessage =
+          error instanceof Error ? error.message : 'Failed to disconnect order';
+        console.error('Error disconnecting order:', error);
+        toast.error(errorMessage);
       }
-    } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'Failed to disconnect order';
-      console.error('Error disconnecting order:', error);
-      toast.error(errorMessage);
-    }
-  }, [disconnectFromPPDOrder, ppdPoId, orderData, refetchOrderDetails]);
+    },
+    [
+      disconnectFromPPDOrder,
+      disconnectRFQFromPPDOrder,
+      ppdPoId,
+      orderData,
+      refetchOrderDetails,
+    ]
+  );
 
   return (
     <>
@@ -133,11 +178,11 @@ export default function MaterialProvisioningCard({
           }
 
           const materialName = material?.name || 'Material';
-          const productIdIndex = materialIndex;
+          const productIdIndex = material?.sourceIndex ?? materialIndex;
 
           return (
             <MaterialProvisioningCardContent
-              key={material?.productId || materialIndex}
+              key={material?.productId || productIdIndex}
               materialName={materialName}
               productIdIndex={productIdIndex}
               ppdPoId={ppdPoId}

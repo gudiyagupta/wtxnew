@@ -7,7 +7,7 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
-import { GET_RFQ_VIEW_DETAIL, GET_USER_DATA } from '../../graphql/queries/index';
+import { GET_PPD_SERVICES, GET_RFQ_VIEW_DETAIL, GET_USER_DATA } from '../../graphql/queries/index';
 import { SEND_QUOTE_BY_PPD, UPDATE_QUOTE_BY_PPD, ADD_STEP1_ADDRESS, GET_TOTAL_COST } from '../../graphql/mutation/query/index';
 import Cookies from 'js-cookie';
 import { 
@@ -27,6 +27,8 @@ import {
 import RequiredMaterialsTable from './components/RequiredMaterialsTable';
 import ConfirmationModal from './components/ConfirmationModal';
 import BuyerProfileModal from './components/BuyerProfileModal';
+import ServiceMultiSelect from './components/ServiceMultiSelect';
+import SelectedServicesList from './components/SelectedServicesList';
 
 // Styles
 import styles from './rfq-quote.module.css';
@@ -36,6 +38,7 @@ const rfqValidationSchema = yup.object({
   productQuotePrice: yup.number().required('Product Quote Price is required').positive('Must be positive'),
   estimatedPreparationTime: yup.number().required('Estimated Preparation Time is required').positive('Must be positive'),
   totalEstimatedValue: yup.number().required('Total Estimated Value is required').positive('Must be positive'),
+  selectedServices: yup.array().of(yup.string()).max(1, 'You can select only 1 service'),
   requiredMaterials: yup.array().of(
     yup.object({
       materialName: yup.string().required('Material name is required'),
@@ -101,7 +104,7 @@ interface FormValues {
   productQuotePrice: string;
   estimatedPreparationTime: string;
   totalEstimatedValue: string;
-  selectedService: string;
+  selectedServices: string[];
   requiredMaterials: Material[];
   pickupDeliveryAddress: string;
   packageDimensions: PackageDimension[];
@@ -110,6 +113,12 @@ interface FormValues {
   furtherNegotiation: boolean;
   supportingDocs: { id: string; name: string; file?: File }[];
 }
+
+const getTotalBoxesFromPackages = (packages: PackageDimension[] = []): number =>
+  packages.reduce(
+    (sum, pkg) => sum + (parseInt(String(pkg.noOfBoxes), 10) || 0),
+    0
+  );
 
 const RfqSubmit = () => {
   const router = useRouter();
@@ -167,6 +176,16 @@ const RfqSubmit = () => {
   const rfqData = data?.getRfqViewDetail?.data;
   const userId = Cookies.get('userId');
 
+  const { data: servicesData } = useQuery(GET_PPD_SERVICES, {
+    variables: { page: 1, limit: 100 },
+    fetchPolicy: 'network-only',
+  });
+
+  const activeServices = useMemo(() => {
+    const items = servicesData?.getPpdServices?.items ?? [];
+    return items.filter((item: any) => (item.status || '').toLowerCase() === 'active');
+  }, [servicesData]);
+
   // Fetch user data to get addresses
   const { data: userData, refetch: refetchUserData } = useQuery(GET_USER_DATA, {
     variables: {
@@ -188,11 +207,39 @@ const RfqSubmit = () => {
   // Get initial values - populate from API if in update mode
   const initialValues: FormValues = useMemo(() => {
     if (isUpdateMode && rfqData) {
+      const mappedPackageDimensions: PackageDimension[] = rfqData.packageDimensions?.length > 0
+        ? rfqData.packageDimensions.map((pkg: any) => ({
+            length: pkg.length?.toString() || '',
+            width: pkg.width?.toString() || '',
+            height: pkg.height?.toString() || '',
+            unit: (() => {
+              const unit = pkg.measurementUnit || pkg.unit || 'cm';
+              // Convert 'meters' to 'cm' if needed
+              return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
+            })(),
+            weight: pkg.weight?.toString() || '',
+            noOfBoxes: pkg.boxCount?.toString() || '',
+          }))
+        : [{
+            length: '',
+            width: '',
+            height: '',
+            unit: 'cm',
+            weight: '',
+            noOfBoxes: '',
+          }];
+
+      const totalTrackersFromPackages = getTotalBoxesFromPackages(
+        mappedPackageDimensions
+      );
+
       return {
         productQuotePrice: rfqData.productQuotePrice?.toString() || '',
         estimatedPreparationTime: rfqData.estimatedDeliveryTime?.[0]?.toString() || rfqData.estimateTime?.toString() || '',
         totalEstimatedValue: rfqData.totalEstimatedValue?.toString() || rfqData.overallPrice?.toString() || '',
-        selectedService: '',
+        selectedServices: Array.isArray(rfqData.connectedPPDServiceIds)
+          ? rfqData.connectedPPDServiceIds
+          : [],
         requiredMaterials: rfqData.additionalRequiredProduct?.length > 0
           ? rfqData.additionalRequiredProduct.map((material: any) => ({
               materialName: material.name || '',
@@ -207,31 +254,11 @@ const RfqSubmit = () => {
               provider: 'Select'
             }],
         pickupDeliveryAddress: rfqData?.pickUpAddress ? 'rfq-pickup-addr' : '',
-        packageDimensions: rfqData.packageDimensions?.length > 0
-          ? rfqData.packageDimensions.map((pkg: any) => ({
-              length: pkg.length?.toString() || '',
-              width: pkg.width?.toString() || '',
-              height: pkg.height?.toString() || '',
-              unit: (() => {
-                const unit = pkg.measurementUnit || pkg.unit || 'cm';
-                // Convert 'meters' to 'cm' if needed
-                return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
-              })(),
-              weight: pkg.weight?.toString() || '',
-              noOfBoxes: pkg.boxCount?.toString() || '',
-            }))
-          : [{ 
-              length: '', 
-              width: '', 
-              height: '', 
-              unit: 'cm', 
-              weight: '', 
-              noOfBoxes: '' 
-            }],
+        packageDimensions: mappedPackageDimensions,
         trackerRequirement: {
           requiredTrackers: 0,
           perBox: 'Per Box',
-          totalTrackers: 0,
+          totalTrackers: totalTrackersFromPackages,
           cost: 0,
         },
         additionalNotes: rfqData.quoteAdditionalNotes || rfqData.additionalNotes || '',
@@ -248,7 +275,7 @@ const RfqSubmit = () => {
     productQuotePrice: '',
     estimatedPreparationTime: '',
     totalEstimatedValue: '',
-    selectedService: '',
+    selectedServices: [],
     requiredMaterials: [{ 
       materialName: '', 
       unitType: 'Select', 
@@ -305,6 +332,7 @@ const RfqSubmit = () => {
         estimatedDeliveryTime: values.estimatedPreparationTime ? [parseInt(values.estimatedPreparationTime)] : null,
         furtherNegotiationPossible: values.furtherNegotiation,
         additionalNotes: values.additionalNotes || null,
+        connectedPPDServiceIds: values.selectedServices,
         
         // Map required materials
         additionalRequiredProduct: values.requiredMaterials
@@ -386,6 +414,7 @@ const RfqSubmit = () => {
           estimatedDeliveryTime: values.estimatedPreparationTime ? [parseInt(values.estimatedPreparationTime)] : null,
           additionalNotes: values.additionalNotes || null,
           furtherNegotiationPossible: values.furtherNegotiation,
+          connectedPPDServiceIds: values.selectedServices,
           additionalRequiredProduct: values.requiredMaterials
             .filter((material) => material.materialName && material.unitType !== 'Select')
             .map((material) => ({
@@ -867,6 +896,7 @@ const RfqSubmit = () => {
             formatDate={formatDate}
             onViewProfile={handleViewProfile}
             preferredVendorLocation={rfqData?.preferredLocation}
+            preferredVendorLocationDisplay="inline"
           />
         )}
         <Formik
@@ -896,7 +926,40 @@ const RfqSubmit = () => {
                 estimatedPreparationTimeTouched={!!touched.estimatedPreparationTime}
                 totalEstimatedValueError={touched.totalEstimatedValue ? errors.totalEstimatedValue as string : undefined}
                 totalEstimatedValueTouched={!!touched.totalEstimatedValue}
-                productSelectComponent={<></>}
+                productSelectComponent={
+                  <div className={styles.serviceSelect}>
+                    <ServiceMultiSelect
+                      options={activeServices.map((service: any) => ({
+                        id: service.id,
+                        title: service.title,
+                      }))}
+                      selectedIds={values.selectedServices}
+                      maxSelected={1}
+                      onSelect={(id) => {
+                        if (values.selectedServices.includes(id)) return;
+                        if (values.selectedServices.length >= 1) {
+                          toast.error('You can select only 1 service');
+                          return;
+                        }
+                        setFieldValue('selectedServices', [...values.selectedServices, id]);
+                      }}
+                      errorMessage={
+                        touched.selectedServices && errors.selectedServices
+                          ? (errors.selectedServices as string)
+                          : undefined
+                      }
+                    />
+                    <SelectedServicesList
+                      services={activeServices.filter((service: any) => values.selectedServices.includes(service.id))}
+                      onRemove={(id) => {
+                        setFieldValue(
+                          'selectedServices',
+                          values.selectedServices.filter((serviceId) => serviceId !== id)
+                        );
+                      }}
+                    />
+                  </div>
+                }
               />
 
               <RequiredMaterialsTable 
@@ -1045,6 +1108,12 @@ const RfqSubmit = () => {
                     noOfBoxes: value,
                   };
                   setFieldValue('packageDimensions', updated);
+                  const totalBoxes = getTotalBoxesFromPackages(updated);
+                  setFieldValue('trackerRequirement', {
+                    ...values.trackerRequirement,
+                    totalTrackers: totalBoxes,
+                    cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
+                  });
                 }}
                 onAddPackage={() => {
                   setFieldValue('packageDimensions', [
@@ -1078,6 +1147,12 @@ const RfqSubmit = () => {
                   handleDeleteConfirmation(() => {
                     const updated = values.packageDimensions.filter((_, i) => i !== index);
                     setFieldValue('packageDimensions', updated);
+                    const totalBoxes = getTotalBoxesFromPackages(updated);
+                    setFieldValue('trackerRequirement', {
+                      ...values.trackerRequirement,
+                      totalTrackers: totalBoxes,
+                      cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
+                    });
                   });
                 }}
                 packageError={touched.packageDimensions && errors.packageDimensions ? (typeof errors.packageDimensions === 'string' ? errors.packageDimensions : 'Package dimensions are required') : undefined}

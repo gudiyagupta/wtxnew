@@ -14,12 +14,27 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { slugify } from '../../utils/functions';
 import styles from './page.module.css';
 
+// Helper to build address string from location object
+const formatLocationAddress = (loc: { addressLine1?: string; addressLine2?: string; city?: string; state?: string; country?: string; zipCode?: string } | null | undefined): string => {
+  if (!loc) return '';
+  const parts = [
+    loc.addressLine1,
+    loc.addressLine2,
+    loc.city,
+    loc.state,
+    loc.country,
+    loc.zipCode,
+  ].filter(Boolean);
+  return parts.join(', ');
+};
+
 // Helper function to map API response to Vendor interface
-const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor => {
+const mapApiResponseToVendor = (item: { seller: any; products: any[]; farms?: any[] }): Vendor => {
   const seller = item.seller;
   const products = item.products || [];
+  const farms = item.farms || [];
 
-  // Get address string
+  // Get seller address string
   const addressParts = [];
   if (seller.address) {
     if (seller.address.addressLine1) addressParts.push(seller.address.addressLine1);
@@ -28,9 +43,9 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor 
     if (seller.address.country) addressParts.push(seller.address.country);
     if (seller.address.postalCode) addressParts.push(seller.address.postalCode);
   }
-  const address = addressParts.length > 0
-    ? addressParts.join(', ')
-    : seller.registrationInformation?.street || '';
+  const sellerAddress = addressParts.length > 0 ? addressParts.join(', ') : '';
+  const farmAddress = farms.length > 0 ? formatLocationAddress(farms[0]?.location) : '';
+  const address = sellerAddress || farmAddress || seller.registrationInformation?.street || '';
 
   // Get brand text from company logo or business name
   const brandText = seller.step3Data?.companyLogo?.name
@@ -90,7 +105,7 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[] }): Vendor 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
   const registeredBusinessName = seller.step1Data?.registeredBusinessName ?? seller.businessName;
   const storefrontUrl = registeredBusinessName
-    ? `${baseUrl}/seller-storefront/${slugify(registeredBusinessName)}?userType=SELLER`
+    ? `${baseUrl}/seller-storefront/${slugify(registeredBusinessName)}`
     : '';
 
   return {

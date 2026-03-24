@@ -4,22 +4,27 @@ import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
 import styles from './active-rfq.module.css';
 import {
-  DatePresetKey,
   FilterOption,
   RfqToolbar,
 } from 'apps/ppd/components/new-rfq/rfq-toolbar';
-import { RfqCard } from '@wtx/shared/ui';
+import {
+  AmountRangeFilter,
+  PostedTimeFilter,
+  PostedTimePreset,
+  PostedTimeRange,
+  RfqCard,
+  Spinner,
+} from '@wtx/shared/ui';
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries/index';
 import Cookies from 'js-cookie';
-import { Spinner } from '@wtx/shared/ui';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { KycStatus } from 'apps/ppd/utils';
 import moment from 'moment';
 
-type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
-type AmountFilterKey = 'all' | '0-1000' | '1000-5000' | '5000-10000' | '10000+';
+type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
+type HiddenAmountFilterKey = 'all';
 
 // Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
 type GraphQLRfqItem = {
@@ -39,7 +44,10 @@ type GraphQLRfqItem = {
 // Mapping function to transform GraphQL response to RfqItem
 export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
   // Normalize status to match RfqStatus type based on typename
-  const normalizeStatus = (status: string | undefined, typename?: string): RfqStatus => {
+  const normalizeStatus = (
+    status: string | undefined,
+    typename?: string
+  ): RfqStatus => {
     // Use typename as primary source for determining status
     if (typename) {
       const normalizedTypeName = typename.toLowerCase();
@@ -50,27 +58,27 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
         return 'Open';
       }
     }
-    
+
     // Fallback to status field if typename is not available
     if (!status) {
       return 'Open';
     }
-    
+
     const normalized = status.toLowerCase();
-    
+
     // Map "Raised" status to "Open" (Raised RFQs are open for quotes)
     if (normalized === 'raised') {
       return 'Open';
     }
-    
+
     if (normalized === 'open' || normalized === 'invited') {
       return normalized === 'open' ? 'Open' : 'Invited';
     }
-    
+
     if (['draft', 'pending', 'awarded', 'expired'].includes(normalized)) {
       return normalized as RfqStatus;
     }
-    
+
     // Default to 'Open' if status doesn't match
     return 'Open';
   };
@@ -80,14 +88,20 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
     id: String(item?.id || ''),
     title: String(item?.productName || ''),
     buyer: String(item?.buyerName || ''),
-    description: String(item?.detailRequirements || item?.additionalNotes || ''),
+    description: String(
+      item?.detailRequirements || item?.additionalNotes || ''
+    ),
     status: normalizeStatus(item?.status, item?.typename),
     expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
     createdAt: String(item?.createdAt || ''),
     metrics: {
       views: Number(item?.currentBids) || 0,
-      replies: Array.isArray(item?.quoteSenderIds) ? item.quoteSenderIds.length : 0,
-      quotations: Array.isArray(item?.quoteSenderIds) ? item.quoteSenderIds.length : 0,
+      replies: Array.isArray(item?.quoteSenderIds)
+        ? item.quoteSenderIds.length
+        : 0,
+      quotations: Array.isArray(item?.quoteSenderIds)
+        ? item.quoteSenderIds.length
+        : 0,
     },
   };
 
@@ -106,37 +120,34 @@ interface ActiveRfqProps {
 }
 
 const sortOptions: FilterOption<SortKey>[] = [
-  { label: 'Sort By', value: 'Sort By' },
   { label: 'Latest To Oldest', value: 'NEW_TO_OLD' },
   { label: 'Oldest To Latest', value: 'OLD_TO_NEW' },
 ];
 
-const amountOptions: FilterOption<AmountFilterKey>[] = [
-  { label: 'Overall Expected Amount', value: 'all' },
-  { label: '$0 - $1,000', value: '0-1000' },
-  { label: '$1,000 - $5,000', value: '1000-5000' },
-  { label: '$5,000 - $10,000', value: '5000-10000' },
-  { label: '$10,000+', value: '10000+' },
+const hiddenAmountOptions: FilterOption<HiddenAmountFilterKey>[] = [
+  { label: 'Overall Estimated Amount', value: 'all' },
 ];
 
 const formatCountLabel = (count: number) => {
   if (count === 0) {
     return 'New Request for Quotation Found for You';
   }
-  return `${count} New Request${count === 1 ? '' : 's'} for Quotation Found for You`;
+  return `${count} New Request${
+    count === 1 ? '' : 's'
+  } for Quotation Found for You`;
 };
 
-const ActiveRfq = ({
-  rfqs: propRfqs,
-}: ActiveRfqProps) => {
+const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
-  const [postedOn, setPostedOn] = useState<DatePresetKey>('all');
-  const [customPostedRange, setCustomPostedRange] = useState<{ startDate: Date | null; endDate: Date | null }>({
+  const [postedTimePreset, setPostedTimePreset] =
+    useState<PostedTimePreset>('all');
+  const [postedTimeRange, setPostedTimeRange] = useState<PostedTimeRange>({
     startDate: null,
     endDate: null,
   });
-  const [amountFilter, setAmountFilter] = useState<AmountFilterKey>('all');
+  const [minAmount, setMinAmount] = useState('');
+  const [maxAmount, setMaxAmount] = useState('');
   const [currentPPD, setCurrentPPD] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
@@ -159,7 +170,7 @@ const ActiveRfq = ({
     }
     const input: any = {
       status: 'Raised', // Mandatory status
-      sort: sortBy === 'Sort By' ? 'NEW_TO_OLD' : sortBy,
+      sort: sortBy,
       size: pageSize,
       ppdId: currentPPD,
       from: from,
@@ -170,30 +181,36 @@ const ActiveRfq = ({
       input.search = searchTerm.trim();
     }
 
-    if (postedOn !== 'all' && customPostedRange.startDate && customPostedRange.endDate) {
+    if (
+      postedTimePreset !== 'all' &&
+      postedTimeRange.startDate &&
+      postedTimeRange.endDate
+    ) {
       input.postedTime = {
-        gte: moment(customPostedRange.startDate).startOf('day').toISOString(),
-        lte: moment(customPostedRange.endDate).endOf('day').toISOString(),
+        gte: moment(postedTimeRange.startDate).startOf('day').toISOString(),
+        lte: moment(postedTimeRange.endDate).endOf('day').toISOString(),
       };
     }
 
-    if (amountFilter !== 'all') {
-      const amountRangeMap: Record<AmountFilterKey, { gte?: number; lte?: number }> = {
-        'all': {},
-        '0-1000': { gte: 0, lte: 1000 },
-        '1000-5000': { gte: 1000, lte: 5000 },
-        '5000-10000': { gte: 5000, lte: 10000 },
-        '10000+': { gte: 10000 },
-      };
-      const amountRange = amountRangeMap[amountFilter];
+    if (minAmount || maxAmount) {
       input.overallEstimatedAmount = {
-        gte: amountRange.gte ?? null,
-        lte: amountRange.lte ?? null,
+        gte: minAmount ? Number(minAmount) : null,
+        lte: maxAmount ? Number(maxAmount) : null,
       };
     }
 
     return input;
-  }, [currentPPD, sortBy, searchTerm, pageSize, from, postedOn, customPostedRange, amountFilter]);
+  }, [
+    currentPPD,
+    sortBy,
+    searchTerm,
+    pageSize,
+    from,
+    postedTimePreset,
+    postedTimeRange,
+    minAmount,
+    maxAmount,
+  ]);
 
   // Fetch RFQs from GraphQL
   const { data, loading, error } = useQuery(GET_COMBINED_RFQS, {
@@ -220,16 +237,16 @@ const ActiveRfq = ({
     if (error) {
       return [];
     }
-    
+
     if (!data?.getCombinedRFQs?.items) {
       return [];
     }
-    
+
     const items = data.getCombinedRFQs.items;
     if (!Array.isArray(items)) {
       return [];
     }
-    
+
     return mapGraphQLRfqsToRfqItems(items);
   }, [data, error]);
 
@@ -242,7 +259,15 @@ const ActiveRfq = ({
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(0);
-  }, [sortBy, searchTerm, postedOn, amountFilter, customPostedRange.startDate, customPostedRange.endDate]);
+  }, [
+    sortBy,
+    searchTerm,
+    postedTimePreset,
+    postedTimeRange.startDate,
+    postedTimeRange.endDate,
+    minAmount,
+    maxAmount,
+  ]);
 
   const hasRfqData = rfqs.length > 0;
   // Show no results if: not loading, no data, or there's an error
@@ -256,20 +281,16 @@ const ActiveRfq = ({
     setSortBy(event.target.value as SortKey);
   };
 
-  const handlePostedOnChange = (
-    preset: DatePresetKey,
-    range?: { startDate: Date | null; endDate: Date | null },
+  const handlePostedTimeChange = (
+    preset: PostedTimePreset,
+    range?: PostedTimeRange,
   ) => {
-    setPostedOn(preset);
+    setPostedTimePreset(preset);
     if (range) {
-      setCustomPostedRange(range);
-    } else if (preset === 'all') {
-      setCustomPostedRange({ startDate: null, endDate: null });
+      setPostedTimeRange(range);
+    } else {
+      setPostedTimeRange({ startDate: null, endDate: null });
     }
-  };
-
-  const handleAmountChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setAmountFilter(event.target.value as AmountFilterKey);
   };
 
   const handlePageChange = (selectedPage: number) => {
@@ -281,9 +302,7 @@ const ActiveRfq = ({
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
-            <h3 className={styles.pageTitle}>
-              {formatCountLabel(totalItems)}
-            </h3>
+            <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
           </div>
         </header>
 
@@ -294,12 +313,29 @@ const ActiveRfq = ({
           sortValue={sortBy}
           onSortChange={handleSortChange}
           sortOptions={sortOptions}
-          postedOnValue={postedOn}
-          onPostedOnChange={handlePostedOnChange}
-          customPostedOnRange={customPostedRange}
-          amountValue={amountFilter}
-          onAmountChange={handleAmountChange}
-          amountOptions={amountOptions}
+          postedOnValue={postedTimePreset}
+          onPostedOnChange={handlePostedTimeChange}
+          customPostedOnRange={postedTimeRange}
+          amountValue="all"
+          onAmountChange={() => undefined}
+          amountOptions={hiddenAmountOptions}
+          extraFilter={
+            <>
+              <PostedTimeFilter
+                label="Posted Time"
+                value={postedTimePreset}
+                customRange={postedTimeRange}
+                onChange={handlePostedTimeChange}
+              />
+              <AmountRangeFilter
+                label="Overall Estimated Amount"
+                minValue={minAmount}
+                maxValue={maxAmount}
+                onMinChange={setMinAmount}
+                onMaxChange={setMaxAmount}
+              />
+            </>
+          }
         />
 
         {loading && !propRfqs && (
@@ -320,8 +356,8 @@ const ActiveRfq = ({
           <>
             <div className={styles.rfqGrid}>
               {rfqs.map((rfq) => (
-                <RfqCard 
-                  key={rfq.id} 
+                <RfqCard
+                  key={rfq.id}
                   rfq={rfq}
                   verificationStatus={verificationStatus}
                   onSubmitQuotation={(rfqId) => {
@@ -344,7 +380,6 @@ const ActiveRfq = ({
             )}
           </>
         )}
-
       </div>
     </section>
   );

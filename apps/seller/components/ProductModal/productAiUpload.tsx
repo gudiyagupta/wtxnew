@@ -91,6 +91,13 @@ export default function ProductAIUploadModal({
     onHide();
   };
 
+  const handleCloseButtonClick = () => {
+    closeModal();
+    if (typeof window !== "undefined") {
+      window.location.href = "/app/product";
+    }
+  };
+
   const onPickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
     if (!selected || !validateFileSize(selected)) return;
@@ -298,7 +305,7 @@ export default function ProductAIUploadModal({
       placement="end"
       show={show}
       onHide={closeModal}
-      backdrop={!disableSlideOver}
+      backdrop={disableSlideOver ? false : "static"}
       scroll={disableSlideOver}
     >
       <Offcanvas.Body className="aiu-shell">
@@ -307,7 +314,7 @@ export default function ProductAIUploadModal({
           <button
             type="button"
             className="aiu-close-btn"
-            onClick={closeModal}
+            onClick={handleCloseButtonClick}
             aria-label="Close"
           >
             <X size={20} />

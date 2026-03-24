@@ -29,7 +29,6 @@ const openRfqFormValidation = yup.object().shape({
   zipCode: yup.string().required('Zip Code is required'),
   additionalNotes: yup
     .string()
-    .required('Additional Notes are required')
     .max(2000, 'Must not exceed 2000 characters')
 });
 

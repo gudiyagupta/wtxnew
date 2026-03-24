@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, forwardRef } from 'react';
+import { useState, forwardRef, type ReactNode, useEffect } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
@@ -13,7 +13,7 @@ import moment from 'moment';
 import DATEPICKER_ICON from 'apps/ppd/assets/datepicker.png';
 import toast from 'react-hot-toast';
 import SellerRatingSection from './SellerRatingSection';
-import PpdAdditionalProduct from './ppd-additional-product';
+import PpdAdditionalProduct, { RfqTooltip } from './ppd-additional-product';
 const CustomDateInput = forwardRef<HTMLInputElement, any>(
   ({ value, onClick, placeholder }, ref) => (
     <div className={styles.customDateInputWrapper} onClick={onClick}>
@@ -42,6 +42,7 @@ CustomDateInput.displayName = 'CustomDateInput';
 interface PackageDetail {
   packageName: string;
   transxId?: string;
+  assignedAt?: string;
   unit?: string;
   length?: number;
   width?: number;
@@ -130,6 +131,12 @@ interface ShipmentTrackingCardProps {
   };
   showReviewSection?: boolean;
   renderMode?: ShipmentTrackingRenderMode;
+  /** 'full' = entire card; 'headerAndStepperOnly' = header + stepper + status sections only; 'contentOnly' = carrier + shipment details only (for multi-transx single box) */
+  variant?: 'full' | 'headerAndStepperOnly' | 'contentOnly';
+  /** From transxOrderDetails: driver/vehicle fields (take precedence over driverData/vehicleData) */
+  assignedDriverName?: string | null;
+  assignedDriverPhone?: string | null;
+  assignedVehicleNumber?: string | null;
 }
 const ppdSteps = [
   'Accepted',
@@ -174,6 +181,10 @@ export default function ShipmentTrackingCard({
   refetchConnectedOrders,
   showReviewSection = true,
   renderMode = 'full',
+  variant = 'full',
+  assignedDriverName,
+  assignedDriverPhone,
+  assignedVehicleNumber,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -199,8 +210,18 @@ export default function ShipmentTrackingCard({
   );
 
   // Get status and timeline from API or use prop
-  const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
-  const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
+  const statusPayload = orderStatusData?.getCurrentOrderStatus?.data;
+  const apiStatus = statusPayload?.orderStatus;
+  const timeline = {
+    ...statusPayload?.timeline,
+    TotalInboundUnits: statusPayload?.TotalInboundUnits,
+    InboundDelivered: statusPayload?.InboundDelivered,
+    InboundInTransit: statusPayload?.InboundInTransit,
+    TotalTransxUnits: statusPayload?.TotalTransxUnits,
+    TransxDelivered: statusPayload?.TransxDelivered,
+    TransxInTransit: statusPayload?.TransxInTransit,
+    TransxReadyForPickUp: statusPayload?.TransxReadyForPickUp,
+  };
   const statusToUse = apiStatus || orderStatus;
 
   const formatAddress = (
@@ -248,6 +269,10 @@ export default function ShipmentTrackingCard({
       return 'N/A';
     }
   };
+
+  const displayDriverName = (assignedDriverName ?? formatDriverName()) === 'N/A' ? 'Not Assigned' : (assignedDriverName ?? formatDriverName()) || 'Not Assigned';
+  const displayDriverPhone = assignedDriverPhone ?? driverData?.phone ?? 'N/A';
+  const displayVehicleNumber = (assignedVehicleNumber ?? formatVehicle()) || 'N/A';
 
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
@@ -444,7 +469,7 @@ export default function ShipmentTrackingCard({
         <div className={styles.paymentVerifiedSection}>
           <>
             <p className={styles.paymentVerifiedMessage}>
-              Order Delivered to PPD. You can now start processing this order.'
+              Order Delivered to PPD. You can now start processing this order.
             </p>
 
             <button
@@ -489,6 +514,13 @@ export default function ShipmentTrackingCard({
             >
               {isProcessing ? 'Processing..' : 'Start Processing'}
             </button>
+      {(orderStatus === 'READY_FOR_PICKUP_PPD') && (
+        <div className={styles.paymentVerifiedSection}>
+          <p className={styles.paymentVerifiedMessage}>
+            Please wait. The buyer will arrange transport for this order.
+          </p>
+        </div>
+      )}
           </>
         </div>
       )}
@@ -631,8 +663,8 @@ export default function ShipmentTrackingCard({
         </div>
       )}
 
-      {/* Carrier Information Section - Only show when transxOrderDetails has data */}
-      {shouldShowCarrierSection && (
+      {/* Carrier Information Section - Only show when transxOrderDetails has data (full card only) */}
+      {variant === 'full' && transxOrderDetails && statusToUse !== 'DELIVERED' && (
         <>
           <div className={styles.carrierSection}>
             <div className={styles.carrierInfo}>
@@ -730,6 +762,15 @@ export default function ShipmentTrackingCard({
                 </button>
               )}
 
+              {transxOrderDetails && (orderStatus === 'PAYMENT_INITIATED' || orderStatus === 'OPEN') && (
+                <div className={styles.underProcessingBadge}>
+                  <span className={styles.badgeText}>Under Processing</span>
+                  <RfqTooltip
+                    description="Waiting for buyer to initiate processing. Order will become active once buyer starts processing."
+                  />
+                </div>
+              )}
+
               <button className={styles.moreButton}>
                 <MoreVertical size={16} />
               </button>
@@ -760,20 +801,20 @@ export default function ShipmentTrackingCard({
             </div>
             <div className={styles.detailsColumn}>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Assigned Drive</span>
+                <span className={styles.detailLabel}>Assigned Driver</span>
                 <span className={styles.detailValueLink}>
-                  {formatDriverName()}
+                  {displayDriverName}
                 </span>
               </div>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Connect Number</span>
+                <span className={styles.detailLabel}>Contact Number</span>
                 <span className={styles.detailValue}>
-                  {driverData?.phone || 'N/A'}
+                  {displayDriverPhone}
                 </span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Vehicle</span>
-                <span className={styles.detailValue}>{formatVehicle()}</span>
+                <span className={styles.detailValue}>{displayVehicleNumber}</span>
               </div>
             </div>
           </div>
@@ -826,7 +867,7 @@ export default function ShipmentTrackingCard({
           />
         </>
       )}
-      {packageDetails?.length > 0 && (
+      {variant === 'full' && packageDetails?.length > 0 && (
         <div className={styles.viewItemsSection}>
           {/* Items Table */}
           {showItems && (
@@ -836,9 +877,8 @@ export default function ShipmentTrackingCard({
                   <tr>
                     <th>Box</th>
                     <th>Tracker Info</th>
-                    <th>Temperate Date</th>
+                    <th>Temperature</th>
                     <th>Last Update</th>
-                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -852,9 +892,7 @@ export default function ShipmentTrackingCard({
                       const formatLastUpdate = (dateString?: string) => {
                         if (!dateString) return '--';
                         try {
-                          return moment(dateString).format(
-                            'h:mm:ss A D MMM YYYY'
-                          );
+                          return moment(dateString).format('h:mm A D MMM YYYY ').replace(/,/g, '');
                         } catch {
                           return '--';
                         }
@@ -867,7 +905,8 @@ export default function ShipmentTrackingCard({
                       const hasHumidity =
                         trackerInfo?.humidity !== undefined &&
                         trackerInfo?.humidity !== null;
-                      const hasLastUpdate = trackerInfo?.lastUpdatedAt;
+                      const lastUpdateValue =
+                        trackerInfo?.lastUpdatedAt || pkg.assignedAt;
 
                       return (
                         <tr key={index}>
@@ -904,23 +943,9 @@ export default function ShipmentTrackingCard({
                             )}
                           </td>
                           <td className={styles.lastUpdateCell}>
-                            {hasLastUpdate
-                              ? formatLastUpdate(trackerInfo.lastUpdatedAt)
+                            {lastUpdateValue
+                              ? formatLastUpdate(lastUpdateValue)
                               : '--'}
-                          </td>
-                          <td className={styles.statusActionsCell}>
-                            {trackerInfo?.trackerId ? (
-                              <div className={styles.statusActionsWrapper}>
-                                <button className={styles.activeBadge}>
-                                  Active
-                                </button>
-                                <button className={styles.moreButtonSmall}>
-                                  <MoreVertical size={16} />
-                                </button>
-                              </div>
-                            ) : (
-                              '--'
-                            )}
                           </td>
                         </tr>
                       );
@@ -928,7 +953,7 @@ export default function ShipmentTrackingCard({
                   ) : (
                     <tr>
                       <td
-                        colSpan={5}
+                        colSpan={4}
                         style={{
                           textAlign: 'center',
                           padding: '20px',
@@ -959,4 +984,12 @@ export default function ShipmentTrackingCard({
       )}
     </div>
   );
+
+  if (variant === 'headerAndStepperOnly') return inner;
+  return <div className={styles.shipmentCard}>{inner}</div>;
+}
+
+/** Wrapper to show multiple transx details in one card (one stepper, repeated content blocks) */
+export function ShipmentTrackingCardGroupWrapper({ children }: { children: ReactNode }) {
+  return <div className={styles.shipmentCard}>{children}</div>;
 }

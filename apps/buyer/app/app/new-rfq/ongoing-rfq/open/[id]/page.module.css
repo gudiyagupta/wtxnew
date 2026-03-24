@@ -67,6 +67,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  overflow: visible;
 }
 .moreButton {
   display: flex;
@@ -96,18 +97,20 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  margin-left: auto;
+  z-index: 40;
 }
 
 .moreMenu {
   position: absolute;
-  top: 46px;
+  top: calc(100% + 6px);
   right: 0;
   min-width: 180px;
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
   box-shadow: 0 12px 24px rgba(16, 24, 40, 0.12);
-  z-index: 20;
+  z-index: 1200;
   padding: 6px;
 }
 
@@ -140,6 +143,8 @@
   gap: 16px;
   flex-wrap: wrap;
   padding: 12px 0;
+  position: relative;
+  overflow: visible;
 }
 
 .statusButtons {
@@ -173,6 +178,8 @@
   display: flex;
   gap: 12px;
   flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .actionButton {
@@ -262,6 +269,10 @@
     flex-direction: column;
   }
 
+  .moreMenuWrapper {
+    align-self: flex-end;
+  }
+
   .actionButton {
     width: 100%;
     max-width: none;
@@ -322,7 +333,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  height:86px;
+  min-height: 86px;
   padding: 20px;
   background: #ffffff!important;
   border: 1px solid #00B555;
@@ -541,6 +552,7 @@ confirmaion */
     align-items: flex-start;
     gap: 16px;
     padding: 16px;
+    min-height: unset;
   }
 
   .companyInfoSection {
@@ -573,6 +585,11 @@ confirmaion */
   .profileCard {
     padding: 12px;
     gap: 12px;
+  }
+
+  .moreMenu {
+    min-width: 160px;
+    max-width: calc(100vw - 24px);
   }
 
   .companyLogo,

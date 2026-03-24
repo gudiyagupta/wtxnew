@@ -118,11 +118,11 @@ const SellerController = () => {
       case 'CHAT':
         return router.push('app/message');
       case 'RFQ':
-        return router.push('app/rfq');
+        return router.push('app/new-rfq');
       case 'PAYMENT':
         return router.push('app/transactions');
       case 'ORDER':
-        return router.push(`/app/order-history/${data?.typeId}`);
+        return router.push(`/app/active-order/${data?.typeId}`);
 
       default:
         break;

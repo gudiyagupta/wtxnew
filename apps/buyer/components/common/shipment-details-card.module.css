@@ -1,0 +1,315 @@
+.carrierSection {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 22px 19px;
+  gap: 24px;
+  border-top: 1px solid #d7d7d7;
+  border-bottom: 1px solid #d7d7d7;
+  flex-wrap: wrap;
+}
+
+.carrierInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1;
+  min-width: 300px;
+}
+
+.carrierLogo {
+  width: 48px;
+  height: 48px;
+  background: #dc2626;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.flameIcon {
+  width: 32px;
+  height: 32px;
+}
+
+.carrierDetails {
+  flex: 1;
+}
+
+.carrierHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.carrierName {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+}
+
+.ratingStars {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.starIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.carrierAddress {
+  margin: 0;
+  font-size: 16px;
+  color: #393939;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.carrierActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shipmentDetails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-right: 1px solid #d7d7d7;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.detailsColumn {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #d7d7d7;
+  padding: 16px 28px;
+  gap: 8px;
+}
+
+.detailsColumn:last-child {
+  border-right: none;
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.detailLabel {
+  font-size: 16px;
+  color: #393939;
+  font-weight: 400;
+}
+
+.detailValue {
+  font-size: 14px;
+  color: #101828;
+  font-weight: 400;
+}
+
+.driverLink {
+  color: #3b82f6;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.driverLink:hover {
+  text-decoration: underline;
+}
+
+.primaryButton,
+.secondaryButton {
+  padding: 6px 15px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: Inter;
+  font-weight: 400;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.primaryButton {
+  background: #404040;
+  color: #ffffff;
+  border-color: #404040;
+}
+
+.primaryButton:hover {
+  background: #0b1220;
+}
+
+.successButton {
+  background: #ecf9f2;
+  color: #00b555;
+  padding: 6px 15px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: Inter;
+  font-weight: 400;
+  font-size: 16px;
+}
+
+.secondaryButton {
+  background: #ffffff;
+  color: #111827;
+  border-color: #d1d5db;
+}
+
+.secondaryButton:hover {
+  background: #f3f4f6;
+}
+
+.startProcessingButton {
+  padding: 6px 15px;
+  border-radius: 8px;
+  border: none;
+  background: #404040;
+  color: #ffffff;
+  font-family: Inter;
+  font-weight: 400;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 0;
+}
+
+.startProcessingButton:hover {
+  background: #344054;
+}
+
+.startProcessingButton:active {
+  background: #111827;
+}
+
+@media (max-width: 768px) {
+  .carrierSection {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+
+  .carrierInfo {
+    min-width: 0;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .carrierDetails {
+    min-width: 0;
+  }
+
+  .carrierName {
+    font-size: 15px;
+  }
+
+  .carrierAddress {
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .carrierActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .shipmentDetails {
+    grid-template-columns: 1fr;
+    border-right: none;
+  }
+
+  .detailsColumn {
+    border-right: none;
+    border-top: 1px solid #d7d7d7;
+    padding: 12px 14px;
+    gap: 6px;
+  }
+
+  .detailsColumn:first-child {
+    border-top: none;
+  }
+
+  .detailRow {
+    display: grid;
+    grid-template-columns: minmax(120px, 44%) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+  }
+
+  .detailLabel {
+    font-size: 14px;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .detailValue {
+    font-size: 14px;
+    line-height: 1.35;
+    text-align: left;
+    word-break: break-word;
+  }
+
+  .primaryButton,
+  .secondaryButton,
+  .startProcessingButton,
+  .successButton {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .carrierSection {
+    padding: 12px 10px;
+  }
+
+  .carrierLogo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .flameIcon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .carrierName {
+    font-size: 14px;
+  }
+
+  .carrierAddress {
+    font-size: 13px;
+  }
+
+  .detailsColumn {
+    padding: 10px 12px;
+  }
+
+  .detailRow {
+    grid-template-columns: minmax(104px, 42%) minmax(0, 1fr);
+  }
+
+  .detailLabel {
+    font-size: 13px;
+  }
+
+  .detailValue {
+    font-size: 13px;
+  }
+
+  .primaryButton,
+  .secondaryButton,
+  .startProcessingButton,
+  .successButton {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+}

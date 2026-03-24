@@ -196,42 +196,44 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
           {dateTime && (
             <p className={styles.rfqTimeAgo}>{dateTime}</p>
           )}
-          <h2 className={styles.rfqTitle}>
-            {prefix} {orderId} - {rfq.title}
-          </h2>
+          <div className={styles.rfqTitleRow}>
+            <h2 className={styles.rfqTitle}>
+              {prefix} {orderId} - {rfq.title}
+            </h2>
+            <div className={styles.rfqCardHeaderRight}>
+              <button
+                type="button"
+                className={styles.rfqMenuButton}
+                onClick={handleMessageClick}
+                aria-label="View messages"
+              >
+                <Image src={messageIcon} alt="Messages" width={26} height={26} />
+              </button>
+              {rfq.hasChangeRequest && (
+                <button
+                  type="button"
+                  className={styles.changeRequestButton}
+                  onClick={handleChangeRequestClick}
+                >
+                  Change Request
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.rfqMenuButton}
+                onClick={handleMenuClick}
+                aria-label="More options"
+              >
+                <i className="bi bi-three-dots-vertical" />
+              </button>
+            </div>
+          </div>
           <p className={styles.rfqSubtitle}>
             Posted by {rfq.buyer}
             {/* <span style={{ marginLeft: '8px', display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
               <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
             </span> */}
           </p>
-        </div>
-        <div className={styles.rfqCardHeaderRight}>
-          <button
-            type="button"
-            className={styles.rfqMenuButton}
-            onClick={handleMessageClick}
-            aria-label="View messages"
-          >
-            <Image src={messageIcon} alt="Messages" width={26} height={26} />
-          </button>
-          {rfq.hasChangeRequest && (
-            <button
-              type="button"
-              className={styles.changeRequestButton}
-              onClick={handleChangeRequestClick}
-            >
-              Change Request
-            </button>
-          )}
-          <button
-            type="button"
-            className={styles.rfqMenuButton}
-            onClick={handleMenuClick}
-            aria-label="More options"
-          >
-            <i className="bi bi-three-dots-vertical" />
-          </button>
         </div>
       </header>
 

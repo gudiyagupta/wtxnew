@@ -57,6 +57,11 @@ const RATING_OPTIONS: FilterOption[] = [
 
 interface OrderItem {
   id: string;
+  title?: string;
+  buyerId?: string;
+  sellerId?: string;
+  transxId?: string;
+  buyerImage?: string;
   productName?: string;
   item?: {
     name?: string;
@@ -131,7 +136,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     'CANCELLED': 'expired',
   };
 
-  const productName = order.productName || order.item?.name || 'N/A';
+  const productName = order.title || order.productName || order.item?.name || 'N/A';
   const buyerName = order.buyer?.fullName || order.buyer?.name || 'N/A';
   
   // Calculate total number of boxes from packageDimensions
@@ -210,7 +215,9 @@ const ActiveOrderPage = () => {
       order: sortBy === 'asc' ? 'ASCENDING' : sortBy === 'desc' ? 'DESCENDING' : 'DESCENDING',
     };
 
-    if (statusFilter !== 'all') {
+    if (statusFilter === 'DELIVERED') {
+      filter.status = ['DELIVERED', 'COMPLETED'];
+    } else if (statusFilter !== 'all') {
       filter.status = statusFilter;
     }
 
@@ -288,7 +295,16 @@ const ActiveOrderPage = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter, sortBy, searchTerm, datePreset, amountSort, ratingFilter]);
-  const completedOrders = orders?.filter((order) => order.orderStatus === 'DELIVERED');
+  const filteredOrders = orders?.filter((order) => {
+    const currentStatus = (order?.orderStatus || '').toUpperCase();
+    const selectedStatus = (statusFilter || 'all').toUpperCase();
+
+    if (selectedStatus === 'ALL') return true;
+    if (selectedStatus === 'DELIVERED') {
+      return currentStatus === 'DELIVERED' || currentStatus === 'COMPLETED';
+    }
+    return currentStatus === selectedStatus;
+  });
 
   const handlePageChange = (selectedPage: number) => {
     // Convert from 0-based to 1-based page number
@@ -347,6 +363,29 @@ const ActiveOrderPage = () => {
     window.location.href = `/app/active-order/${orderId}?PoType=${poType || ''}`;
   };
 
+  const handleMessageClick = (order: OrderItem) => {
+    const mDetails: Record<string, any> = {
+      name:
+        order.buyer?.fullName ||
+        order.buyer?.name ||
+        order.seller?.businessName ||
+        order.transx?.businessName ||
+        order.ppd?.businessName ||
+        'User',
+      image: order.buyerImage || null,
+    };
+
+    if (order.buyerId) mDetails.buyerId = order.buyerId;
+    if (order.sellerId) mDetails.sellerId = order.sellerId;
+    if (order.transxId) mDetails.transxId = order.transxId;
+
+    if (mDetails.buyerId || mDetails.sellerId || mDetails.transxId) {
+      localStorage.setItem('mDetails', JSON.stringify(mDetails));
+    }
+
+    window.location.href = '/app/message';
+  };
+
   const handlePostedOnChange = (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => {
     setDatePreset(preset);
     if (customRange) {
@@ -377,7 +416,7 @@ const ActiveOrderPage = () => {
         <header className={styles.header}>
           <div>
             <h3 className={styles.pageTitle}>
-              {formatCountLabel(completedOrders?.length)}
+              {formatCountLabel(totalCount)}
             </h3>
           </div>
         </header>
@@ -406,16 +445,16 @@ const ActiveOrderPage = () => {
           customUpdateTimeRange={customUpdateDateRange}
         />
 
-        {!loading && completedOrders?.length === 0 && (
+        {!loading && filteredOrders?.length === 0 && (
           <div className={styles.emptyResult}>
             <h2 className={styles.emptyResultTitle}>No Completed Orders Found</h2>
           </div>
         )}
 
-        {completedOrders?.length > 0 && (
+        {filteredOrders?.length > 0 && (
           <>
             <div className={styles.orderList + ' cursor-pointer'}>
-              {completedOrders?.map((order) => {
+              {filteredOrders?.map((order) => {
                 const rfqItem = mapOrderToRfqItem(order);
 
                 return (
@@ -425,6 +464,7 @@ const ActiveOrderPage = () => {
                     prefix="PO"
                     hideBadges={true}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
+                    onMessageClick={() => handleMessageClick(order)}
                     onMenuClick={() => {}}
                   />
                 );

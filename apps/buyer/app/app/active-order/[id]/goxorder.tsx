@@ -12,15 +12,26 @@ import styles from './page.module.css';
 import ShowQRPickupModal from 'apps/buyer/components/modal/ShowQRPickupModal';
 import toast from 'react-hot-toast';
 import { GENERATE_BUYER_QR } from 'apps/buyer/graphql/queries/order';
+import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { AdditionalNotesSummaryCard, TransportDetailsCard, PageHeader, Badge, OrderOverview } from '@wtx/shared/ui';
+import {
+  AdditionalNotesSummaryCard,
+  TransportDetailsCard,
+  PageHeader,
+  Badge,
+  OrderOverview,
+  DownloadDocumentsPopover,
+  OrderUpdatesCard,
+} from '@wtx/shared/ui';
+import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
+import Cookies from 'js-cookie';
 
 interface PaymentInfo {
   method: string;
@@ -76,6 +87,12 @@ interface GoxOrderProps {
   getVendorName: (rfq: any) => string;
   poType: 'Transx' | 'GOX'
   refetchOrderDetails?: () => void;
+  orderUpdates: OrderUpdatesCardItem[];
+  orderUpdatesCountLabel: string;
+  orderUpdatesMarkAsSeenLabel: string;
+  orderUpdatesCollapsed: boolean;
+  onMarkOrderUpdatesAsSeen: () => void;
+  onViewFullActivityLog: () => void;
 }
 
 export default function GoxOrder({
@@ -86,6 +103,12 @@ export default function GoxOrder({
   rfqData,
   router, poType,
   refetchOrderDetails,
+  orderUpdates,
+  orderUpdatesCountLabel,
+  orderUpdatesMarkAsSeenLabel,
+  orderUpdatesCollapsed,
+  onMarkOrderUpdatesAsSeen,
+  onViewFullActivityLog,
 }: GoxOrderProps) {
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
@@ -103,6 +126,7 @@ export default function GoxOrder({
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
 
   // Handlers for action buttons
@@ -114,22 +138,38 @@ export default function GoxOrder({
     setShowNft(true);
   };
 
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
+
   const handleChat = () => {
     // Extract Transx/GoX data
     const transx = orderData.transx;
     const userId = transx?.id || orderData.transxId;
     const userName = transx?.businessName || transx?.name;
+    const userImage = transx?.image || null;
+    const buyerId = Cookies.get('userId') || null;
 
     if (userId && userName) {
+      // Primary key consumed by buyer message page for auto-opening exact chat
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          buyerId,
+          transxId: userId,
+          image: userImage,
+          name: userName,
+        })
+      );
+
       // Store user data in localStorage for message page
       const messageUserData = {
         userType: 'transx',
         userId,
         userName,
+        userImage,
         userInfo: {
           transxId: userId,
           name: userName,
-          image: transx?.image || null
+          image: userImage
         }
       };
 
@@ -209,6 +249,18 @@ export default function GoxOrder({
     }
   };
   if (!orderData) return null;
+
+  const normalizedOrderStatus = String(orderData?.orderStatus || '')
+    .toUpperCase()
+    .replace(/[^A-Z]/g, '');
+  const isInTransitStatus = normalizedOrderStatus === 'INTRANSIT';
+  const hasMainOrderId = Boolean(orderData?.mainOrderId);
+
+  const handleMainOrderRedirect = () => {
+    if (!orderData?.mainOrderId) return;
+    window.location.href = `/app/active-order/${orderData.mainOrderId}?PoType=Seller`;
+  };
+
   return (
     <>
       {/* Header Section */}
@@ -246,13 +298,21 @@ export default function GoxOrder({
             >
               <Printer size={20} />
             </button>
-            <button
-              className={styles.downloadButton}
-              aria-label="Download"
-            >
-              <span>Download</span>
-              <ChevronDown size={16} />
-            </button>
+            <DownloadDocumentsPopover
+              open={showDownloadModal}
+              setIsOpen={setShowDownloadModal}
+              sections={downloadSections}
+              searchPlaceholder="Search by name or ID Number"
+              trigger={
+                <button
+                  className={styles.downloadButton}
+                  aria-label="Download"
+                >
+                  <span>Download</span>
+                  <ChevronDown size={16} />
+                </button>
+              }
+            />
             <button
               className={styles.viewDsrButton}
               onClick={handleViewDSR}
@@ -266,6 +326,15 @@ export default function GoxOrder({
             />
           </div>
         }
+      />
+
+      <OrderUpdatesCard
+        items={orderUpdates}
+        countLabel={orderUpdatesCountLabel}
+        markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+        isCollapsed={orderUpdatesCollapsed}
+        onMarkAsSeen={onMarkOrderUpdatesAsSeen}
+        onViewFullActivityLog={onViewFullActivityLog}
       />
 
       {/* Choose Next Step Section */}
@@ -285,6 +354,19 @@ export default function GoxOrder({
             </span>
           </div>
         </div>
+
+        {isInTransitStatus && hasMainOrderId && (
+          <div className={styles.mainPoNotice}>
+            <span>This PO has been assigned to PO ID: </span>
+            <button
+              type="button"
+              className={styles.mainPoLink}
+              onClick={handleMainOrderRedirect}
+            >
+              {orderData.mainOrderId}
+            </button>
+          </div>
+        )}
 
         {/* RFQ Status Tracker */}
         <RFQStatusTrackerGox
@@ -387,6 +469,7 @@ export default function GoxOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
     </>
   );
 }

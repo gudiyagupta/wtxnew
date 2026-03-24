@@ -7,6 +7,7 @@ export interface ImageGalleryProps {
   maxImages?: number;
   onImageClick?: (imageUrl: string, index: number) => void;
   className?: string;
+  hideEmptySlots?: boolean;
 }
 
 export const ImageGallery: React.FC<ImageGalleryProps> = ({
@@ -14,6 +15,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   maxImages = 5,
   onImageClick,
   className = '',
+  hideEmptySlots = false,
 }) => {
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [initialImageIndex, setInitialImageIndex] = useState(0);
@@ -26,14 +28,17 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   const totalImages = validImages.length;
   const remainingCount = totalImages > maxImages ? totalImages - maxImages : 0;
 
-  // Prepare images array (fill with placeholders if needed)
+  // Prepare images array for display
   const displayImages = React.useMemo(() => {
     const imageList = validImages.slice(0, maxImages);
+    if (hideEmptySlots) {
+      return imageList;
+    }
     while (imageList.length < maxImages) {
       imageList.push('');
     }
     return imageList;
-  }, [validImages, maxImages]);
+  }, [validImages, maxImages, hideEmptySlots]);
 
   // Prepare attachments for AttachmentViewer
   const attachments = React.useMemo(() => {
@@ -65,18 +70,30 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
     e.currentTarget.style.display = 'none';
   };
 
-  // Ensure we always have exactly 5 items (images or placeholders)
+  // Ensure default mode always has exactly 5 items (images or placeholders)
   const itemsToRender = React.useMemo(() => {
+    if (hideEmptySlots) {
+      return displayImages;
+    }
     const items = [...displayImages];
     while (items.length < 5) {
       items.push('');
     }
     return items.slice(0, 5);
-  }, [displayImages]);
+  }, [displayImages, hideEmptySlots]);
+
+  const renderedCount = itemsToRender.length;
+
+  if (hideEmptySlots && renderedCount === 0) {
+    return null;
+  }
 
   return (
     <>
-      <div className={`${styles.imageGallery} ${className}`}>
+      <div
+        className={`${styles.imageGallery} ${hideEmptySlots ? styles.imageGalleryCompact : ''} ${className}`}
+        data-count={renderedCount}
+      >
         {itemsToRender.map((imageUrl, index) => {
           // Layout: 2x2 grid on left (images 0-3), 5th image on rightmost (full height)
           // Top row: Image 0 (left), Image 1 (right) - equal width (reduced)
@@ -101,7 +118,9 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           }
 
           let containerClassName = `${styles.imageContainer}`;
-          if (isBottomLeft) {
+          if (hideEmptySlots) {
+            containerClassName += ` ${styles.compactItem}`;
+          } else if (isBottomLeft) {
             containerClassName += ` ${styles.imageContainerWide}`;
           } else if (isRightmost) {
             containerClassName += ` ${styles.imageContainerRight}`;
@@ -111,7 +130,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
 
           return (
             <div
-              key={index}
+              key={`${imageUrl}-${index}`}
               className={containerClassName}
               data-index={index}
             >

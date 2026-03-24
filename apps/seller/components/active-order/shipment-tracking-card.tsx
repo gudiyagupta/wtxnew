@@ -267,7 +267,16 @@ export default function ShipmentTrackingCard({
   // Get status and timeline from API or use prop
   const statusPayload = orderStatusData?.getCurrentOrderStatus?.data;
   const apiStatus = statusPayload?.orderStatus;
-  const timeline = statusPayload?.timeline;
+  const timeline = {
+    ...statusPayload?.timeline,
+    TotalInboundUnits: statusPayload?.TotalInboundUnits,
+    InboundDelivered: statusPayload?.InboundDelivered,
+    InboundInTransit: statusPayload?.InboundInTransit,
+    TotalTransxUnits: statusPayload?.TotalTransxUnits,
+    TransxDelivered: statusPayload?.TransxDelivered,
+    TransxInTransit: statusPayload?.TransxInTransit,
+    TransxReadyForPickUp: statusPayload?.TransxReadyForPickUp,
+  };
   const statusToUse = apiStatus || orderStatus;
   const refetchOrderStatus = () =>
     isTransxOrder
@@ -458,7 +467,7 @@ export default function ShipmentTrackingCard({
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO&nbsp;{poId}</h2>
             <div className={styles.currentOwner}>
-              Current Owner - {nftHolder || 'N/A'}
+              Current Owner - {(orderDetailsData?.currentLocationStatus || 'N/A')?.toUpperCase()}
             </div>
           </div>
 

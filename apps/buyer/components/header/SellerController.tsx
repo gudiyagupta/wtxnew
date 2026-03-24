@@ -138,13 +138,13 @@ const SellerController = () => {
       type === 'CHAT'
         ? router.push('app/message')
         : type === 'RFQ'
-          ? router.push('app/rfq')
+          ? router.push('app/new-rfq')
           : type === 'PAYMENT'
             ? router.push('app/transactions')
             : type === 'ORDER'
-              ? router.push(`app/orders/track-order/${typeId}`)
+              ? router.push(`app/active-order/track-order/${typeId}`)
               : type === 'QUOTE'
-                ? router.push('app/rfq')
+                ? router.push('app/new-rfq')
                 : '';
       return; // Exit the function to avoid making the API call
     }
@@ -159,13 +159,13 @@ const SellerController = () => {
         type === 'CHAT'
           ? router.push('app/message')
           : type === 'RFQ'
-            ? router.push('app/rfq')
+            ? router.push('app/new-rfq')
             : type === 'PAYMENT'
               ? router.push('app/transactions')
               : type === 'ORDER'
-                ? router.push(`app/orders/track-order/${typeId}`)
+                ? router.push(`app/active-order/track-order/${typeId}`)
                 : type === 'QUOTE'
-                  ? router.push('app/rfq')
+                  ? router.push('app/new-rfq')
                   : '';
         listapi()
       } else {

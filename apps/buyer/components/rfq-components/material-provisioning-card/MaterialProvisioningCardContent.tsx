@@ -3,7 +3,10 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import { CONNECTED_PPD_ORDERS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import {
+  CONNECTED_PPD_ORDERS,
+  CONNECT_RFQ_TO_PPD_ORDER,
+} from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { useGetAllRFQs, GetAllRFQsInput } from 'apps/buyer/services/rfqService';
 import Cookies from 'js-cookie';
 import toast from 'react-hot-toast';
@@ -56,12 +59,21 @@ export function MaterialProvisioningCardContent({
   const router = useRouter();
   
   const [connectToPPDOrder] = useMutation(CONNECTED_PPD_ORDERS);
+  const [connectRFQToPPDOrder] = useMutation(CONNECT_RFQ_TO_PPD_ORDER);
 
   const { fetchRFQs, loading: rfqsLoading } = useGetAllRFQs();
 
   const buyerId = useMemo(() => Cookies.get('userId') || '', []);
 
   const [rfqs, setRfqs] = useState<RFQData[]>([]);
+  const connectedRfqIds = useMemo(() => {
+    const items = orderData?.additionalRequiredProduct || [];
+    return new Set(
+      items
+        .map((item: any) => item?.rfqId)
+        .filter((id: string | null | undefined): id is string => Boolean(id))
+    );
+  }, [orderData]);
 
   // Format RFQ for display
   const formatRFQForDisplay = useCallback(
@@ -169,8 +181,18 @@ export function MaterialProvisioningCardContent({
           const filteredRFQs = response.items.filter(
             (rfq: RFQData) => rfq.canBeConnected === true
           );
-          setAllFilteredRFQs(filteredRFQs);
-          setTotalCount(filteredRFQs.length);
+          const transportFilteredRFQs =
+            activeTab === 'Arrange Transport'
+              ? filteredRFQs.filter((rfq: RFQData) => {
+                const rfqId = rfq?.id;
+                const poId = rfq?.poId;
+                // Hide RFQs already connected to any material in this order.
+                return !connectedRfqIds.has(rfqId) && !connectedRfqIds.has(poId || '');
+              })
+              : filteredRFQs;
+
+          setAllFilteredRFQs(transportFilteredRFQs);
+          setTotalCount(transportFilteredRFQs.length);
         } else {
           setAllFilteredRFQs([]);
           setTotalCount(0);
@@ -184,7 +206,7 @@ export function MaterialProvisioningCardContent({
     };
 
     loadRFQs();
-  }, [activeTab, searchQuery, statusFilter, datePreset, buyerId, fetchRFQs]);
+  }, [activeTab, searchQuery, statusFilter, datePreset, buyerId, fetchRFQs, connectedRfqIds]);
 
   // Client-side pagination of filtered RFQs
   useEffect(() => {
@@ -231,30 +253,63 @@ export function MaterialProvisioningCardContent({
     try {
       const selectedOrder = selectedOrders[0];
 
-      const { data } = await connectToPPDOrder({
-        variables: {
-          input: {
-            ppdPoId: ppdPoId,
-            productIdIndex: productIdIndex.toString(),
-            rfqId: selectedOrder.rfqData.id,
-          },
-        },
-      });
+      const selectedStatus = selectedOrder?.rfqData?.status;
+      const isAcceptedRFQ =
+        typeof selectedStatus === 'string' &&
+        selectedStatus.toLowerCase() === 'accepted';
+      const shouldUseConnectToPPDOrder =
+        isAcceptedRFQ || Boolean(material?.connectedOrder);
 
-      if (data?.connectToPPDOrder?.success) {
-        toast.success(
-          data.connectToPPDOrder.message || 'Order connected successfully'
-        );
-        // Clear selected orders after successful assignment
-        setSelectedOrders([]);
-        // Refetch order details instead of reloading
-        if (refetchOrderDetails) {
-          await refetchOrderDetails();
+      if (!shouldUseConnectToPPDOrder) {
+        // For non-accepted RFQ without connected order, use ConnectRFQToPPDOrder
+        const { data } = await connectRFQToPPDOrder({
+          variables: {
+            input: {
+              rfqId: selectedOrder.rfqData.id,
+              productIdIndex: productIdIndex.toString(),
+              ppdPoId: ppdPoId,
+            },
+          },
+        });
+
+        if (data?.connectRFQToPPDOrder?.success) {
+          toast.success(
+            data.connectRFQToPPDOrder.message || 'Order connected successfully'
+          );
+          setSelectedOrders([]);
+          if (refetchOrderDetails) {
+            await refetchOrderDetails();
+          }
+        } else {
+          toast.error(
+            data?.connectRFQToPPDOrder?.message || 'Failed to connect order'
+          );
         }
       } else {
-        toast.error(
-          data?.connectToPPDOrder?.message || 'Failed to connect order'
-        );
+        // Accepted RFQ (or existing connected order) must use ConnectToPPDOrder
+        const { data } = await connectToPPDOrder({
+          variables: {
+            input: {
+              ppdPoId: ppdPoId,
+              productIdIndex: productIdIndex.toString(),
+              rfqId: selectedOrder.rfqData.id,
+            },
+          },
+        });
+
+        if (data?.connectToPPDOrder?.success) {
+          toast.success(
+            data.connectToPPDOrder.message || 'Order connected successfully'
+          );
+          setSelectedOrders([]);
+          if (refetchOrderDetails) {
+            await refetchOrderDetails();
+          }
+        } else {
+          toast.error(
+            data?.connectToPPDOrder?.message || 'Failed to connect order'
+          );
+        }
       }
     } catch (error: unknown) {
       const errorMessage =
@@ -264,7 +319,15 @@ export function MaterialProvisioningCardContent({
     } finally {
       setConnecting(false);
     }
-  }, [selectedOrders, ppdPoId, productIdIndex, connectToPPDOrder, refetchOrderDetails]);
+  }, [
+    selectedOrders,
+    ppdPoId,
+    productIdIndex,
+    connectToPPDOrder,
+    connectRFQToPPDOrder,
+    material?.connectedOrder,
+    refetchOrderDetails,
+  ]);
 
   // Handle search for Find Product tab
   const handleProductSearch = useCallback(() => {
@@ -389,10 +452,12 @@ export function MaterialProvisioningCardContent({
                         </button>
                       )}
                       {isTransportTab && (
-                        <button className={materialStyles.materialActionButton}
-                        onClick={()=>{
-                          window.location.href = `/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}`;
-                        }}>
+                        <button
+                          className={materialStyles.materialActionButton}
+                          onClick={() => {
+                            window.location.href = `/app/new-rfq/create-gox-rfq?ppdPOIDForRawMaterial=${ppdPoId}&productIdIndex=${productIdIndex}`;
+                          }}
+                        >
                           Post New Requirement
                         </button>
                       )}
