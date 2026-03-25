@@ -21,7 +21,6 @@ import {
   DASHBOARD_ICON,
   DISPUTE_ICON,
   MESSAGE_ICON,
-  MYSTORE_ICON,
   NEW_RFQ_ICON,
   ONGOING_ICON,
   PRODUCT_ICON,
@@ -81,7 +80,7 @@ export function AdminMenu() {
 
     return [
       { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: DASHBOARD_ICON },
-      { name: 'My Catalog', href: '/app/dashboard', icon: MYSTORE_ICON },
+      // { name: 'My Catalog', href: '/app/dashboard', icon: MYSTORE_ICON },
       { name: 'Services', href: '/app/services', icon: PRODUCT_ICON },
       { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadCount > 0 ? unreadCount : null },
     ];

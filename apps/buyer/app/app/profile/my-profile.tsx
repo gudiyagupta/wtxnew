@@ -56,6 +56,13 @@ import BankPayoutModal from 'apps/buyer/components/modal/selectbankmodal';
 import clsx from 'clsx';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 
+const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
+const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+]);
+const PROFILE_UPLOAD_ALLOWED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg']);
+
 const BuyerProfile = () => {
   const searchParams = useSearchParams();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
@@ -310,12 +317,25 @@ const BuyerProfile = () => {
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+    const isAllowedType =
+      PROFILE_UPLOAD_ALLOWED_MIME_TYPES.has(file.type) ||
+      PROFILE_UPLOAD_ALLOWED_EXTENSIONS.has(extension);
+    const isAllowedSize = file.size <= PROFILE_UPLOAD_MAX_SIZE_BYTES;
+
+    if (!isAllowedType || !isAllowedSize) {
+      toast.error('Please upload PNG or JPG files smaller than 5MB.');
+      e.target.value = '';
+      return;
+    }
+
     const toastId = toast.loading('Uploading...');
-    if (e.target.files) {
-      const file = e.target.files[0];
+    try {
       const stored = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
-        }`,
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${extension || 'png'}`,
         file,
         { contentType: file.type }
       );
@@ -335,7 +355,11 @@ const BuyerProfile = () => {
         toast.success('Profile picture updated successfully!');
         setImgUrl(ImageUrl);
       }
+    } catch (error: any) {
+      toast.error(error?.message || 'Something went wrong during upload');
+    } finally {
       toast.dismiss(toastId);
+      e.target.value = '';
     }
   };
 
@@ -661,7 +685,7 @@ const BuyerProfile = () => {
                 <input
                   type="file"
                   id="profile"
-                  accept="image/*"
+                  accept=".png,.jpg,.jpeg,image/png,image/jpeg"
                   onChange={handleImageChange}
                 />
                 <span className={profileStyles.editBadge}>

@@ -183,7 +183,7 @@ const SellerController = () => {
     // clear timeout on unmount
     return () => clearTimeout(hideTranslateWidget);
   }, []);
-  const NotificationCount = notificationData?.listNotifications?.unreadCount;
+  const notificationCount = Number(notificationData?.listNotifications?.unreadCount ?? 0);
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0 px-2 px-md-0">
@@ -212,7 +212,9 @@ const SellerController = () => {
               height={24}
               width={24}
             />
-            <div className="msg-count">{NotificationCount || 0}</div>
+            {notificationCount > 0 && (
+              <div className="msg-count">{notificationCount}</div>
+            )}
           </a>
           <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
@@ -226,7 +228,7 @@ const SellerController = () => {
             <div className="border-top px-1 py-1 notification-wrapper-scroll">
               <div className="p-2 d-flex align-items-center justify-content-between">
                 <h2 className="header-main-2">Notifications</h2>
-                {NotificationCount >0 && (
+                {notificationCount > 0 && (
                   <div>
                     <span>
                       <img

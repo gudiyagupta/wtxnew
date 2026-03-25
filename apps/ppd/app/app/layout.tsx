@@ -76,7 +76,7 @@ export default function RootLayout({
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">
                 <a
-                  className="text-inherit d-block d-xl-none me-4"
+                  className="text-inherit d-block d-xl-none me-2"
                   data-bs-toggle="offcanvas"
                   href="#offcanvasExample"
                   role="button"
@@ -93,6 +93,13 @@ export default function RootLayout({
                     <path d="M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm10.646 2.146a.5.5 0 0 1 .708.708L11.707 8l1.647 1.646a.5.5 0 0 1-.708.708l-2-2a.5.5 0 0 1 0-.708l2-2zM2 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"></path>
                   </svg>
                 </a>
+                <Link href="/" className="d-block d-xl-none">
+                  <img
+                    src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
+                    width={180}
+                    alt="World TradeX"
+                  />
+                </Link>
               </div>
               <SellerController />
             </div>
@@ -166,9 +173,13 @@ export default function RootLayout({
             id="offcanvasExample"
           >
             <div className="navbar-vertical">
-              <div className="px-4 py-5 d-flex justify-content-between align-items-center">
+              <div className="px-4 py-3 d-flex justify-content-between align-items-center">
                 <Link href="/" className="navbar-brand">
-                  <img src="../assets/images/logo/freshcart-logo.svg" alt="" />
+                  <img
+                    src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
+                    width={180}
+                    alt="World TradeX"
+                  />
                 </Link>
                 <button
                   type="button"

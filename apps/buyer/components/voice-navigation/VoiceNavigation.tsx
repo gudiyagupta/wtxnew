@@ -696,7 +696,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           style={{ objectFit: 'contain' }}
         />
       </button> */}
-      <img src={VOICE_ICON.src} alt="Voice Navigation" width={26} height={26}
+      <img src={typeof VOICE_ICON === 'string' ? VOICE_ICON : VOICE_ICON.src} alt="Voice Navigation" width={26} height={26}
       onClick={handleMicClick}
       title="Voice Navigation"
       />

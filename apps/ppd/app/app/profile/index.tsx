@@ -58,6 +58,13 @@ import {
 import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from 'apps/ppd/graphql/queries/new-rfq';
 import LinkedAccounts from 'apps/ppd/components/profile/LinkedAccounts';
 
+const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
+const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+]);
+const PROFILE_UPLOAD_ALLOWED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg']);
+
 const ProfileControl = () => {
   // states
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
@@ -154,6 +161,20 @@ const ProfileControl = () => {
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+    const isAllowedType =
+      PROFILE_UPLOAD_ALLOWED_MIME_TYPES.has(file.type) ||
+      PROFILE_UPLOAD_ALLOWED_EXTENSIONS.has(extension);
+    const isAllowedSize = file.size <= PROFILE_UPLOAD_MAX_SIZE_BYTES;
+
+    if (!isAllowedType || !isAllowedSize) {
+      toast.error('Please upload PNG or JPG files smaller than 5MB.');
+      if (event.target) {
+        event.target.value = '';
+      }
+      return;
+    }
 
     const toastId = toast.loading('Uploading...');
     try {
@@ -868,7 +889,7 @@ const ProfileControl = () => {
                                   <input
                                     type="file"
                                     id="ppd-profile-avatar"
-                                    accept="image/*"
+                                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
                                     onChange={handleAvatarChange}
                                     disabled={isAvatarUploading}
                                   />
