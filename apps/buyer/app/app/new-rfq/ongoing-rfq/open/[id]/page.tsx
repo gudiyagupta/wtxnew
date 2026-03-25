@@ -231,6 +231,17 @@ export default function QuoteDetailPage({
     return UserId;
   };
 
+  const openBankConfirmationModal = () => {
+    const UserId = getUserId();
+    const returnPath = {
+      path: window.location.pathname,
+      userId: UserId,
+    };
+
+    sessionStorage.setItem('pendingBankQuote', JSON.stringify(returnPath));
+    setShoBankConfimation(true);
+  };
+
   const PaXUserId = () => {
     const PayxId = Cookies.get('PayxId') || '';
     return PayxId;
@@ -1124,6 +1135,10 @@ export default function QuoteDetailPage({
                   currency="$"
                   showPayButton={showPayButton && !showPaymentSection}
                   onPayButtonClick={() => {
+                    if (!Rfq_Quote_Detail?.isBankAdded) {
+                      openBankConfirmationModal();
+                      return;
+                    }
                     // Hide Pay button and show payment section below
                     setShowPayButton(false);
                     setShowPaymentSection(true);
@@ -1151,9 +1166,20 @@ export default function QuoteDetailPage({
               <PaymentSection
                 onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
                 selectedPaymentMode={selectedPaymentMode}
-                setDirectOpen={setDirectOpen}
+                setDirectOpen={(open: boolean) => {
+                  if (open && !Rfq_Quote_Detail?.isBankAdded) {
+                    openBankConfirmationModal();
+                    return;
+                  }
+
+                  setDirectOpen(open);
+                }}
                 onPayClick={(paymentMode: 'bank' | 'payx') => {
                   if (paymentMode === 'bank') {
+                    if (!Rfq_Quote_Detail?.isBankAdded) {
+                      openBankConfirmationModal();
+                      return;
+                    }
                     setDirectOpen(true);
                   } else if (paymentMode === 'payx') {
                     const payxId = Cookies.get('PayxId');
