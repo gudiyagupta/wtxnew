@@ -454,6 +454,12 @@ export default function SellerOrderSummary({
   const hasPpdReviewTarget = ppdReviewCandidates.length > 0;
   const activeDisplayStep =
     displayReviewStep || currentReviewQueueItem?.step || reviewStep;
+  const ratingSectionRef =
+    activeDisplayStep === 'ppd'
+      ? ppdRatingSectionRef
+      : activeDisplayStep === 'seller'
+        ? sellerRatingSectionRef
+        : deliveryRatingSectionRef;
   const currentCarrierName =
     activeDisplayStep === 'ppd'
       ? ppdReviewMeta.businessName || ppdEntity?.businessName || 'PPD'

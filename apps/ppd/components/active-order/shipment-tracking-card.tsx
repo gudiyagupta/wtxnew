@@ -413,11 +413,16 @@ export default function ShipmentTrackingCard({
       isReviewAlreadySubmitted ||
       !showReviewSection ||
       !connectedOrdersData);
+  const resolvedRenderMode: ShipmentTrackingRenderMode =
+    renderMode !== 'full' ? renderMode : variant;
   const showHeader =
-    renderMode === 'full' || renderMode === 'headerAndStepperOnly';
-  const showContent = renderMode === 'full' || renderMode === 'contentOnly';
-  const isContentOnly = renderMode === 'contentOnly';
-  const isHeaderOnly = renderMode === 'headerAndStepperOnly';
+    resolvedRenderMode === 'full' ||
+    resolvedRenderMode === 'headerAndStepperOnly';
+  const showContent =
+    resolvedRenderMode === 'full' ||
+    resolvedRenderMode === 'contentOnly';
+  const isContentOnly = resolvedRenderMode === 'contentOnly';
+  const isHeaderOnly = resolvedRenderMode === 'headerAndStepperOnly';
   const cardClassName = isContentOnly
     ? styles.shipmentCardContentOnly
     : isHeaderOnly
@@ -985,8 +990,6 @@ export default function ShipmentTrackingCard({
     </div>
   );
 
-  if (variant === 'headerAndStepperOnly') return inner;
-  return <div className={styles.shipmentCard}>{inner}</div>;
 }
 
 /** Wrapper to show multiple transx details in one card (one stepper, repeated content blocks) */

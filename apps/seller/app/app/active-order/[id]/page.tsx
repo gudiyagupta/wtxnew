@@ -133,6 +133,17 @@ const normalizeActionLogText = (value?: string) => {
   return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
 };
 
+const resolvePoTypeValue = (order?: any, fallbackPoType?: string | null) => {
+  return (
+    order?.poType ||
+    order?.transxPo?.poType ||
+    fallbackPoType ||
+    (order?.sellerPo ? 'Seller' : '') ||
+    (order?.ppdPo ? 'Ppd' : '') ||
+    ''
+  );
+};
+
 const renderOrderUpdateMessage = (message: string): ReactNode => {
   const trimmedMessage = message.trim();
 
@@ -539,23 +550,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     return buildActionLogUpdates(resolvedActionLogEntries);
   }, [resolvedActionLogEntries]);
   const shouldShowOrderUpdatesCard = useMemo(() => {
-    return resolvedActionLogEntries.some(
-      (entry) => entry.isMarkedAsRead === true
-    );
-  }, [resolvedActionLogEntries]);
+    return previewOrderUpdates.length > 0;
+  }, [previewOrderUpdates]);
   const orderUpdatesCountLabel = useMemo(() => {
-    const hasMarkedReadFlag = resolvedActionLogEntries.some(
-      (entry) => typeof entry.isMarkedAsRead === 'boolean'
-    );
-    const markedAsReadCount = resolvedActionLogEntries.filter(
-      (entry) => entry.isMarkedAsRead === true
-    ).length;
-    const resolvedCount = hasMarkedReadFlag
-      ? markedAsReadCount
-      : resolvedActionLogEntries.length;
+    const resolvedCount = fullActivityLogItems.length;
 
     return `${resolvedCount} Update${resolvedCount === 1 ? '' : 's'}`;
-  }, [resolvedActionLogEntries]);
+  }, [fullActivityLogItems]);
   const orderUpdatesMarkAsSeenLabel = 'Mark as Seen';
 
   // Now safe to do conditional returns after all hooks

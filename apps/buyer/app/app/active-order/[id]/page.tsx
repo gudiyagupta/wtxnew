@@ -110,6 +110,40 @@ const normalizeActionLogText = (value?: string) => {
   return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
 };
 
+const normalizePoType = (value?: string | null) => {
+  const normalizedValue = value?.trim().toLowerCase() || '';
+
+  if (normalizedValue === 'seller') {
+    return 'Seller';
+  }
+
+  if (normalizedValue === 'ppd') {
+    return 'Ppd';
+  }
+
+  if (normalizedValue === 'transx') {
+    return 'Transx';
+  }
+
+  if (normalizedValue === 'gox') {
+    return 'GOX';
+  }
+
+  return value?.trim() || '';
+};
+
+const resolvePoTypeValue = (order?: any, fallbackPoType?: string | null) => {
+  return (
+    normalizePoType(fallbackPoType) ||
+    normalizePoType(order?.poType) ||
+    normalizePoType(order?.transxPo?.poType) ||
+    (order?.sellerPo ? 'Seller' : '') ||
+    (order?.ppdPo ? 'Ppd' : '') ||
+    (order?.transxPo ? 'Transx' : '') ||
+    ''
+  );
+};
+
 const renderOrderUpdateMessage = (message: string): ReactNode => {
   const trimmedMessage = message.trim();
 
@@ -232,6 +266,36 @@ const buildActionLogUpdates = (
   }
 
   return normalizedLogs;
+};
+
+const parseConnectedOrdersValue = (value: any) => {
+  if (!value) {
+    return null;
+  }
+
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+
+  return value;
+};
+
+const ensureArray = (value: any) => {
+  const parsedValue = parseConnectedOrdersValue(value);
+
+  if (Array.isArray(parsedValue)) {
+    return parsedValue;
+  }
+
+  if (parsedValue) {
+    return [parsedValue];
+  }
+
+  return [];
 };
 
 // Map order data to QuoteCardData format - moved outside component

@@ -5,7 +5,7 @@ import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import {
   CONNECTED_PPD_ORDERS,
-  CONNECT_RFQ_TO_PPD_ORDER,
+  CONNECT_GOX_RFQ_ORDER,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { useGetAllRFQs, GetAllRFQsInput } from 'apps/buyer/services/rfqService';
 import Cookies from 'js-cookie';
@@ -59,7 +59,7 @@ export function MaterialProvisioningCardContent({
   const router = useRouter();
   
   const [connectToPPDOrder] = useMutation(CONNECTED_PPD_ORDERS);
-  const [connectRFQToPPDOrder] = useMutation(CONNECT_RFQ_TO_PPD_ORDER);
+  const [connectRFQToPPDOrder] = useMutation(CONNECT_GOX_RFQ_ORDER);
 
   const { fetchRFQs, loading: rfqsLoading } = useGetAllRFQs();
 
@@ -272,9 +272,9 @@ export function MaterialProvisioningCardContent({
           },
         });
 
-        if (data?.connectRFQToPPDOrder?.success) {
+        if (data?.connectOrderToRFQ?.success) {
           toast.success(
-            data.connectRFQToPPDOrder.message || 'Order connected successfully'
+            data.connectOrderToRFQ.message || 'Order connected successfully'
           );
           setSelectedOrders([]);
           if (refetchOrderDetails) {
@@ -282,7 +282,7 @@ export function MaterialProvisioningCardContent({
           }
         } else {
           toast.error(
-            data?.connectRFQToPPDOrder?.message || 'Failed to connect order'
+            data?.connectOrderToRFQ?.message || 'Failed to connect order'
           );
         }
       } else {

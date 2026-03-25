@@ -81,6 +81,7 @@ interface SellerOrderProps {
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
   refetchOrderDetails: () => void;
+  refetchConnectedOrders?: () => Promise<any>;
   poType: 'Transx' | 'Ppd' | 'Seller';
   orderUpdates: OrderUpdatesCardItem[];
   orderUpdatesCountLabel: string;
