@@ -113,7 +113,7 @@ export default function SecondaryMarket(props: any) {
                     setOpenAuthModal(true);
                     return;
                   }
-                  window.location.href = '/list-order'
+                  window.location.href = '/app/orders?tab=ready'
                 }}
                 className="btn btn-light"
               >
