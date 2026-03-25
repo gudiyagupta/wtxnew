@@ -438,13 +438,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setActionLogEntries(null);
   }, [orderId]);
 
-  const actionLogUserId =
-    buyerId || orderData?.buyer?.id || orderData?.buyerId || '';
-
   useEffect(() => {
     let ignore = false;
 
-    if (!orderId || !actionLogUserId) {
+    if (!orderId) {
       return () => {
         ignore = true;
       };
@@ -452,7 +449,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
     const loadActionLog = async () => {
       try {
-        const response = await fetchOrderActionLog(orderId, actionLogUserId);
+        const response = await fetchOrderActionLog(orderId);
         const responseLogs = response?.logs;
         const logs = Array.isArray(responseLogs) ? responseLogs : [];
 
@@ -472,17 +469,17 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     return () => {
       ignore = true;
     };
-  }, [orderId, actionLogUserId]);
+  }, [orderId]);
 
   const handleViewFullActivityLog = async () => {
     setIsActivityLogOpen(true);
 
-    if (!orderId || !actionLogUserId) {
+    if (!orderId) {
       return;
     }
 
     try {
-      const response = await fetchOrderActionLog(orderId, actionLogUserId);
+      const response = await fetchOrderActionLog(orderId);
       const responseLogs = response?.logs;
       const logs = Array.isArray(responseLogs) ? responseLogs : [];
       setActionLogEntries(logs);
@@ -499,12 +496,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
     setHasSeenOrderUpdates(true);
 
-    if (!orderId || !actionLogUserId) {
+    if (!orderId) {
       return;
     }
 
     try {
-      await markOrderActionLogAsRead(orderId, actionLogUserId);
+      await markOrderActionLogAsRead(orderId);
       setActionLogEntries((previousEntries) =>
         Array.isArray(previousEntries)
           ? previousEntries.map((entry) => ({
