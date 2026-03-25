@@ -248,6 +248,7 @@ export const ServicePublicView = ({
                                         <button
                                           type="button"
                                           className={styles.tagMuted}
+                                          translate="no"
                                           onClick={() =>
                                             setOpenMore(
                                               openMore?.id === useCase.id && openMore?.type === 'tags'
@@ -256,7 +257,7 @@ export const ServicePublicView = ({
                                             )
                                           }
                                         >
-                                          +{remaining} more
+                                          {`+${remaining} more`}
                                         </button>
                                         {openMore?.id === useCase.id && openMore?.type === 'tags' && (
                                             <div className={styles.morePopup} data-more-root>
@@ -293,10 +294,11 @@ export const ServicePublicView = ({
                                         {visibleMarkets.join(', ')}
                                         {remainingMarkets > 0 && (
                                           <span className={styles.marketMore}>
-                                            <div className={styles.moreWrap} data-more-root>
+                                            <span className={styles.moreWrap} data-more-root>
                                               <button
                                                 type="button"
                                                 className={styles.tagMuted}
+                                                translate="no"
                                                 onClick={() =>
                                                   setOpenMore(
                                                     openMore?.id === useCase.id && openMore?.type === 'market'
@@ -305,7 +307,7 @@ export const ServicePublicView = ({
                                                   )
                                                 }
                                               >
-                                                +{remainingMarkets} more
+                                                {`+${remainingMarkets} more`}
                                               </button>
                                               {openMore?.id === useCase.id && openMore?.type === 'market' && (
                                                 <div className={styles.morePopup} data-more-root>
@@ -316,7 +318,7 @@ export const ServicePublicView = ({
                                                   ))}
                                                 </div>
                                               )}
-                                            </div>
+                                            </span>
                                           </span>
                                         )}
                                       </span>

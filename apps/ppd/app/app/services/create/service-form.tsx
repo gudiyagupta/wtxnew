@@ -18,9 +18,10 @@ type ServiceFormProps = {
   mode?: 'create' | 'edit';
   serviceId?: string;
   initialData?: ServiceFormData;
+  backHref?: string;
 };
 
-const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormProps) => {
+const ServiceForm = ({ mode = 'create', serviceId, initialData, backHref }: ServiceFormProps) => {
   // Mutations
   const [createPpdService, { loading: createLoading }] = useMutation(CREATE_PPD_SERVICE);
   const [updatePpdService, { loading: updateLoading }] = useMutation(UPDATE_PPD_SERVICE);
@@ -31,6 +32,7 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
   const [shortDesc, setShortDesc] = useState(initialData?.shortDescription ?? '');
   const [detailDesc, setDetailDesc] = useState(initialData?.detailDescription ?? '');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const resolvedBackHref = backHref?.startsWith('/app/') ? backHref : '/app/services';
 
   // Custom hooks
   const media = useDocumentManager(initialData?.serviceMedia ?? [], 'media');
@@ -81,7 +83,7 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
           const res = await updatePpdService({ variables: { input: updateInput } });
           if (res?.data?.updatePpdService?.success) {
             toast.success(res.data.updatePpdService.message || 'Service updated successfully.');
-            window.location.href = '/app/services';
+            window.location.href = resolvedBackHref;
           } else {
             toast.error(res?.data?.updatePpdService?.message || 'Failed to update service.');
           }
@@ -110,7 +112,7 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
       <div className={styles.inner}>
         <PageHeader
           title={mode === 'edit' ? 'Edit Service' : 'Add New Service'}
-          onBack={() => (window.location.href = '/app/services')}
+          onBack={() => (window.location.href = resolvedBackHref)}
         />
 
         <ContentCard title="Basic Information">
@@ -132,6 +134,7 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
           <UseCasesSection
             useCases={useCases.useCases}
             draft={useCases.draft}
+            editingUseCaseId={useCases.editingUseCaseId}
             error={useCases.error}
             orderSizes={orderSizes}
             marketGeographies={marketGeographies}
@@ -139,6 +142,8 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
             dropdownsLoading={dropdownsLoading}
             onDraftChange={useCases.handleChange}
             onToggleArray={useCases.toggleArray}
+            onEditUseCase={useCases.editUseCase}
+            onCancelEditUseCase={useCases.cancelEditUseCase}
             onAddUseCase={useCases.addUseCase}
             onRemoveUseCase={useCases.removeUseCase}
             getNameById={getNameById}
@@ -197,7 +202,7 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData }: ServiceFormPro
           <button
             type="button"
             className={styles.cancelButton}
-            onClick={() => (window.location.href = '/app/services')}
+            onClick={() => (window.location.href = resolvedBackHref)}
           >
             Cancel
           </button>

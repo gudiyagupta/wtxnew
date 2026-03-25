@@ -15,6 +15,7 @@ const emptyDraft = (): UseCaseItem => ({
 export const useUseCaseManager = (initialUseCases: UseCaseItem[] = []) => {
   const [useCases, setUseCases] = useState<UseCaseItem[]>(initialUseCases);
   const [draft, setDraft] = useState<UseCaseItem>(emptyDraft());
+  const [editingUseCaseId, setEditingUseCaseId] = useState<string | null>(null);
   const [error, setError] = useState('');
 
   const getDraftError = (value: UseCaseItem) => {
@@ -50,27 +51,61 @@ export const useUseCaseManager = (initialUseCases: UseCaseItem[] = []) => {
       setError(message);
       return;
     }
-    setUseCases((prev) => [
-      ...prev,
-      {
-        ...draft,
-        id: makeId('usecase'),
-      },
-    ]);
+    setUseCases((prev) => {
+      if (editingUseCaseId) {
+        return prev.map((item) =>
+          item.id === editingUseCaseId
+            ? {
+                ...draft,
+                id: editingUseCaseId,
+              }
+            : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          ...draft,
+          id: makeId('usecase'),
+        },
+      ];
+    });
     setDraft(emptyDraft());
+    setEditingUseCaseId(null);
     setError('');
+  };
+
+  const editUseCase = (id: string) => {
+    const selectedUseCase = useCases.find((item) => item.id === id);
+    if (!selectedUseCase) return;
+    if (error) setError('');
+    setDraft({ ...selectedUseCase });
+    setEditingUseCaseId(id);
+  };
+
+  const cancelEditUseCase = () => {
+    if (error) setError('');
+    setDraft(emptyDraft());
+    setEditingUseCaseId(null);
   };
 
   const removeUseCase = (id: string) => {
     setUseCases((prev) => prev.filter((item) => item.id !== id));
+    if (editingUseCaseId === id) {
+      setDraft(emptyDraft());
+      setEditingUseCaseId(null);
+    }
   };
 
   return {
     useCases,
     draft,
+    editingUseCaseId,
     error,
     handleChange,
     toggleArray,
+    editUseCase,
+    cancelEditUseCase,
     addUseCase,
     removeUseCase,
   };

@@ -39,6 +39,7 @@ export type UseCaseItem = {
 export type UseCasesSectionProps = {
   useCases: UseCaseItem[];
   draft: UseCaseItem;
+  editingUseCaseId: string | null;
   error: string;
   orderSizes: DropdownOption[];
   marketGeographies: DropdownOption[];
@@ -46,6 +47,8 @@ export type UseCasesSectionProps = {
   dropdownsLoading: boolean;
   onDraftChange: (field: keyof UseCaseItem, value: string | string[]) => void;
   onToggleArray: (field: 'productTypes' | 'markets', value: string) => void;
+  onEditUseCase: (id: string) => void;
+  onCancelEditUseCase: () => void;
   onAddUseCase: () => void;
   onRemoveUseCase: (id: string) => void;
   getNameById: (id: string, type: 'product' | 'market' | 'orderSize') => string;

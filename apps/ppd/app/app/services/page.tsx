@@ -13,14 +13,16 @@ import { DELETE_PPD_SERVICE, GET_PPD_SERVICES, TOGGLE_PPD_SERVICE_STATUS } from 
 
 const ServicesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'' | 'active' | 'inactive'>('');
   const router = useRouter();
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const [togglingServiceId, setTogglingServiceId] = useState<string | null>(null);
+  const statusVariable = statusFilter || undefined;
   const { data, loading, refetch } = useQuery(GET_PPD_SERVICES, {
-    variables: { page: 1, limit: 10 },
+    variables: { page: 1, limit: 10, status: statusVariable },
     fetchPolicy: 'network-only',
   });
   const [deleteService] = useMutation(DELETE_PPD_SERVICE);
@@ -136,6 +138,17 @@ const ServicesPage = () => {
               onChange={(event) => setSearchTerm(event.target.value)}
             />
           </div>
+          <div className={styles.filterControl}>
+            <select
+              className={styles.filterSelect}
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value as '' | 'active' | 'inactive')}
+            >
+              <option value="">Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
           <button
             type="button"
             className={styles.createButton}
@@ -191,7 +204,11 @@ const ServicesPage = () => {
                   },
                   {
                     label: isServiceActive(service.status) ? 'Disable' : 'Enable',
-                    icon: <i className="bi bi-slash-circle" />,
+                    icon: isServiceActive(service.status) ? (
+                      <i className="bi bi-slash-circle" />
+                    ) : (
+                      <i className="bi bi-check-circle" />
+                    ),
                     onClick: () => handleToggleStatus(service),
                     disabled: togglingServiceId === service.id,
                   },

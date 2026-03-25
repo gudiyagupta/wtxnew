@@ -72,21 +72,32 @@
 }
 
 .checkboxGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
 }
 
 .checkboxItem {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 120px;
   font-size: 13px;
   color: #344054;
+  line-height: 1.2;
+  margin: 0;
+  white-space: nowrap;
 }
 
 .checkboxInput {
   margin: 0;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  float: none;
+  position: static;
+  vertical-align: middle;
 }
 
 .useCaseCard {
@@ -113,6 +124,11 @@
   justify-content: space-between;
   gap: 16px;
   background: #ffffff;
+}
+
+.useCaseSummaryItemEditing {
+  border-color: #1fc16b;
+  box-shadow: 0 0 0 3px rgba(31, 193, 107, 0.12);
 }
 
 .useCaseSummaryTitle {
@@ -154,6 +170,38 @@
   padding: 4px;
 }
 
+.useCaseActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.useCaseActionButton {
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.useCaseActionButton:hover {
+  background: #f9fafb;
+}
+
+.useCaseActionButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.useCaseActionDanger {
+  color: #b42318;
+  border-color: #fecdca;
+}
+
 .formActions {
   display: flex;
   justify-content: flex-end;
@@ -181,6 +229,24 @@
   font-size: 14px;
   font-weight: 600;
   margin-top: 12px;
+}
+
+.useCaseCtaRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.useCaseCancelEdit {
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 12px;
+  cursor: pointer;
 }
 
 .saveButton {

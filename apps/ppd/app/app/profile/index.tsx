@@ -739,13 +739,6 @@ const ProfileControl = () => {
       onClick: () => setManageAccount(true),
     },
     {
-      label: 'View Storefront',
-      visible:
-        onboardingComplete &&
-        Boolean(userDetail?.step1Data?.registeredBusinessName),
-      onClick: handleViewStorefront,
-    },
-    {
       label: payxAccountId ? 'Update PayX' : 'Link PayX',
       visible:
         onboardingComplete &&
