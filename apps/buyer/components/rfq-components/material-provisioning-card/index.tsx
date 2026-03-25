@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useMutation } from '@apollo/client';
 import {
   DISCONNECTED_PPD_ORDERS,
-  DISCONNECT_RFQ_FROM_PPD_ORDER,
+  DISCONNECT_ORDER_FROM_RFQ,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import toast from 'react-hot-toast';
 import {
@@ -58,7 +58,7 @@ export default function MaterialProvisioningCard({
   // Handle change order from pending action table - disconnect order
   const [disconnectFromPPDOrder] = useMutation(DISCONNECTED_PPD_ORDERS);
   const [disconnectRFQFromPPDOrder] = useMutation(
-    DISCONNECT_RFQ_FROM_PPD_ORDER
+    DISCONNECT_ORDER_FROM_RFQ
   );
 
   const handleChangeOrderFromTable = useCallback(
@@ -91,14 +91,14 @@ export default function MaterialProvisioningCard({
             },
           });
 
-          if (data?.disconnectRFQFromPPDOrder?.success) {
+          if (data?.disconnectOrderFromRFQ?.success) {
             toast.success(
-              data.disconnectRFQFromPPDOrder.message ||
+              data.disconnectOrderFromRFQ.message ||
                 'Order disconnected successfully'
             );
           } else {
             toast.error(
-              data?.disconnectRFQFromPPDOrder?.message ||
+              data?.disconnectOrderFromRFQ?.message ||
                 'Failed to disconnect order'
             );
           }

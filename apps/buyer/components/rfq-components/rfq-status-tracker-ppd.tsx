@@ -51,6 +51,8 @@ interface RFQStatusTrackerProps {
   refetchOrderDetails?: () => void;
   // Props for SellerOrderSummary
   orderData?: any;
+  connectedOrdersData?: any;
+  refetchConnectedOrders?: () => Promise<any>;
   vendor?: any;
   quoteData?: {
     id?: string;
@@ -107,6 +109,8 @@ export default function RFQStatusTrackerPpd({
   currentStatus = 'Accepted',
   className = '',
   orderId,
+  rfqType,
+  sourcing,
   poId,
   poType,
   onPostSecondaryMarket,
@@ -114,6 +118,8 @@ export default function RFQStatusTrackerPpd({
   onStatusUpdate,
   ppdrData,
   orderData,
+  connectedOrdersData,
+  refetchConnectedOrders,
   vendor,
   quoteData,
   refetchOrderDetails,
@@ -131,6 +137,38 @@ export default function RFQStatusTrackerPpd({
   rfqloading,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);// Track multiple selected orders for each material
+  const transxOrdersToRender = useMemo(() => {
+    const orderTransxOrders = Array.isArray(orderData?.transxOrderDetails)
+      ? orderData.transxOrderDetails
+      : [];
+
+    if (orderTransxOrders.length > 0) {
+      return orderTransxOrders;
+    }
+
+    if (poType !== 'Ppd') {
+      return [];
+    }
+
+    const connectedTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
+      ? connectedOrdersData.transxOrders
+      : [];
+
+    const seenIds = new Set<string>();
+    return connectedTransxOrders.filter((item: any) => {
+      const recordId = String(item?.id || item?.transxId || '').trim();
+      if (!recordId || seenIds.has(recordId)) {
+        return false;
+      }
+      seenIds.add(recordId);
+      return true;
+    });
+  }, [connectedOrdersData?.transxOrders, orderData?.transxOrderDetails, poType]);
+  const ppdSummaryOrder = connectedOrdersData?.order || orderData;
+  const shouldShowPpdSummaryCard =
+    poType === 'Ppd' &&
+    orderData?.remainingBoxes === 0 &&
+    !!ppdSummaryOrder;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const {
@@ -174,6 +212,22 @@ export default function RFQStatusTrackerPpd({
     TransxReadyForPickUp: statusPayload?.TransxReadyForPickUp,
   };
   const statusToUse = apiStatus || currentStatus;
+  const bspgSignal = [
+    rfqType,
+    sourcing,
+    orderData?.sourcing,
+    orderData?.serviceType,
+    orderData?.title,
+    orderData?.description,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+  const isBspgFlow =
+    bspgSignal.includes('BSPG') ||
+    bspgSignal.includes('BSGP') ||
+    bspgSignal.includes('FINAL PICKUP FROM PPD') ||
+    bspgSignal.includes('BUYER > GOX');
 
   // Determine if this is PPD RFQ - check both sourcing and poType
   const isPpdrRFQ = poType === 'Ppd';
@@ -328,11 +382,9 @@ export default function RFQStatusTrackerPpd({
             <MaterialProvisioningCard orderData={orderData} refetchOrderDetails={refetchOrderDetails} />
           </div>
         )}
-      {/* Seller Order Summary - Map transxOrderDetails array to show multiple cards */}
+      {/* Seller Order Summary - Map available transx orders to show multiple cards */}
       {poType === 'Ppd' &&
-        orderData?.transxOrderDetails &&
-        Array.isArray(orderData.transxOrderDetails) &&
-        orderData.transxOrderDetails.length > 0 &&
+        (transxOrdersToRender.length > 0 || shouldShowPpdSummaryCard) &&
         orderData?.remainingBoxes === 0 && (
           <div
             style={{
@@ -342,7 +394,7 @@ export default function RFQStatusTrackerPpd({
               marginTop: '24px',
             }}
           >
-            {orderData.transxOrderDetails.map(
+            {transxOrdersToRender.map(
               (transxOrder: any, index: number) => {
                 // Determine if this order is in transit
                 const orderIsInTransit =
@@ -356,14 +408,17 @@ export default function RFQStatusTrackerPpd({
                   <SellerOrderSummary
                     key={transxOrder.id || transxOrder.transxId || index}
                     orderData={transxOrder}
+                    connectedOrdersData={connectedOrdersData}
                     vendor={transxOrder.transx || vendor}
                     isInTransit={orderIsInTransit}
                     isProcessing={isProcessing}
                     quoteData={quoteData}
                     rfqData={rfqData}
                     refetchOrderDetails={refetchOrderDetails}
+                    refetchConnectedOrders={refetchConnectedOrders}
                     poId={transxOrder.id}
                     packageDetails={filteredPackageDetails}
+                    mainOrderData={orderData}
                     onStartProcessing={async () => {
                       const currentPoId = transxOrder.id;
                       if (!currentPoId) {
@@ -408,9 +463,28 @@ export default function RFQStatusTrackerPpd({
                         setIsProcessing(false);
                       }
                     }}
+                    isBspgFlow={isBspgFlow}
+                    showReviewSection={index === 0}
                   />
                 );
               }
+            )}
+            {shouldShowPpdSummaryCard && (
+              <SellerOrderSummary
+                orderData={ppdSummaryOrder}
+                connectedOrdersData={connectedOrdersData}
+                vendor={ppdSummaryOrder?.ppd || vendor}
+                isProcessing={isProcessing}
+                quoteData={quoteData}
+                rfqData={rfqData}
+                refetchOrderDetails={refetchOrderDetails}
+                refetchConnectedOrders={refetchConnectedOrders}
+                poId={ppdSummaryOrder?.id || poId}
+                packageDetails={orderData?.packageDetails}
+                mainOrderData={ppdSummaryOrder}
+                displayReviewStep="ppd"
+                summaryOnly
+              />
             )}
           </div>
         )}

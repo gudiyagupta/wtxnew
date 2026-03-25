@@ -1868,6 +1868,15 @@ export default function Id({ params }: Props) {
             SetOpenModel={SetOpenModel}
             OrderID={order?.id}
             PoType={PoType}
+            revieweeId={
+              PoType === 'Seller'
+                ? order?.seller?.id || order?.sellerId
+                : PoType === 'Ppd'
+                ? order?.ppd?.id || order?.ppdId
+                : PoType === 'Transx'
+                ? order?.transx?.id || order?.transxId
+                : ''
+            }
           />
         )}
         {openQRModal && (

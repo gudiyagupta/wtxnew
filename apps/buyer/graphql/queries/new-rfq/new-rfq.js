@@ -2129,35 +2129,30 @@ export const DISCONNECTED_PPD_ORDERS = gql`
     }
   }
 `;
-export const CONNECT_RFQ_TO_PPD_ORDER = gql`
-  mutation ConnectRFQToPPDOrder($input: ConnectRFQToPPDOrderInput!) {
-    connectRFQToPPDOrder(input: $input) {
+export const LIST_RATING_QUESTIONS_BY_ROLE = gql`
+  query ListRatingQuestionsByRole($input: ListRatingQuestionsByRoleInput!) {
+    listRatingQuestionsByRole(input: $input) {
       success
       message
-      data {
-        poId
-        pendingConnection
-        ppdPoId
-        productIdIndex
+      items {
+        id
+        ratingTypeId
+        ratingType
+        fromRole
+        toRole
+        orderFlow
+        question
+        weight
+        sequence
+        isActive
+        createdAt
+        updatedAt
       }
+      total
     }
   }
 `;
-export const DISCONNECT_RFQ_FROM_PPD_ORDER = gql`
-  mutation DisconnectRFQFromPPDOrder($input: DisconnectRFQFromPPDOrderInput!) {
-    disconnectRFQFromPPDOrder(input: $input) {
-      success
-      message
-      data {
-        poId
-        pendingConnection
-        ppdPoId
-        productIdIndex
-      }
-    }
-  }
-`;
-export const GET_REVIEW_QUESTION = gql`
+export const LEGACY_GET_FEEDBACK_QUESTIONS = gql`
   query GetFeedbackQuestions($target: FeedbackQuestionTarget!) {
     getFeedbackQuestions(target: $target) {
       success
@@ -2173,21 +2168,69 @@ export const GET_REVIEW_QUESTION = gql`
     }
   }
 `;
-export const ADD_FEEDBACK_REVIEW = gql`
-  mutation AddOrderReview($input: OrderReviewInput!) {
-    addOrderReview(input: $input) {
+export const ADD_REVIEW = gql`
+  mutation AddReview($input: AddReviewInput!) {
+    addReview(input: $input) {
       success
       message
-      isBankAdded
-      data
-      statusCounts {
-        new
-        pending
-        open
-        solved
-        closed
+      reviewId
+    }
+  }
+`;
+export const GET_REVIEW = gql`
+  query GetReview($input: GetReviewInput!) {
+    getReview(input: $input) {
+      success
+      message
+      data {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          name
+          desc
+          type
+        }
+        questionRatings {
+          questionId
+          rating
+          question {
+            id
+            question
+            target
+            isActive
+            createdAt
+            updatedAt
+          }
+        }
+        createdAt
+        updatedAt
       }
-      totalCount
+    }
+  }
+`;
+export const GET_CONNECTED_ORDERS = gql`
+  query GetConnectedOrders($orderId: String!) {
+    getConnectedOrders(orderId: $orderId) {
+      success
+      message
+      data {
+        order
+        sellerOrders
+        transxOrders
+      }
     }
   }
 `;

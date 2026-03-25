@@ -71,6 +71,8 @@ interface RFQStatusTrackerProps {
   refetchOrderDetails?: () => void;
   // Props for SellerOrderSummary
   orderData?: any;
+  connectedOrdersData?: any;
+  refetchConnectedOrders?: () => Promise<any>;
   vendor?: any;
   quoteData?: {
     id?: string;
@@ -85,23 +87,23 @@ interface RFQStatusTrackerProps {
   handleassign?: any;
   selectedRFQ?: any;
   isassigning?: any;
-  searchTerm?:any;
+  searchTerm?: any;
   setSearchTerm?: any;
   readyItems?: any;
   rfqs?: any;
-  handleAssign?:any;
-  getVendorName?:any;
-  getBoxCount?:any;
-  rfqloading?:any;
-  handleToggleSelect?:any;
+  handleAssign?: any;
+  getVendorName?: any;
+  getBoxCount?: any;
+  rfqloading?: any;
+  handleToggleSelect?: any;
 }
 
 // Map API status values to display steps
 const mapApiStatusToStep = (apiStatus: string): string => {
   if (!apiStatus) return 'Accepted';
-  
+
   const statusUpper = apiStatus.toUpperCase();
-  
+
   // Map API statuses to tracker steps
   const statusMap: Record<string, string> = {
     'ACCEPTED': 'Accepted',
@@ -122,11 +124,11 @@ const mapApiStatusToStep = (apiStatus: string): string => {
     'OPEN': 'Accepted',
     'PAYMENT_FAILED': 'Payment Initiated',
   };
-  
+
   return statusMap[statusUpper] || 'Accepted';
 };
 
-export default function RFQStatusTracker({ 
+export default function RFQStatusTracker({
   handleToggleSelect,
   currentStatus = 'Accepted',
   className = '',
@@ -146,6 +148,8 @@ export default function RFQStatusTracker({
   sourcing,
   ppdrData,
   orderData,
+  connectedOrdersData,
+  refetchConnectedOrders,
   vendor,
   quoteData,
   refetchOrderDetails,
@@ -169,6 +173,38 @@ export default function RFQStatusTracker({
   const [showDisconnectModal, setShowDisconnectModal] = useState(false);
   const [rfqToDisconnect, setRfqToDisconnect] = useState<{ id?: string; title?: string } | null>(null);
   const [disconnectLoading, setDisconnectLoading] = useState(false);
+  const transxOrdersToRender = useMemo(() => {
+    const orderTransxOrders = Array.isArray(orderData?.transxOrderDetails)
+      ? orderData.transxOrderDetails
+      : [];
+
+    if (orderTransxOrders.length > 0) {
+      return orderTransxOrders;
+    }
+
+    if (poType !== 'Seller') {
+      return [];
+    }
+
+    const connectedTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
+      ? connectedOrdersData.transxOrders
+      : [];
+
+    const seenIds = new Set<string>();
+    return connectedTransxOrders.filter((item: any) => {
+      const recordId = String(item?.id || item?.transxId || '').trim();
+      if (!recordId || seenIds.has(recordId)) {
+        return false;
+      }
+      seenIds.add(recordId);
+      return true;
+    });
+  }, [connectedOrdersData?.transxOrders, orderData?.transxOrderDetails, poType]);
+  const sellerSummaryOrder = connectedOrdersData?.order || orderData;
+  const shouldShowSellerSummaryCard =
+    poType === 'Seller' &&
+    orderData?.remainingBoxes === 0 &&
+    !!sellerSummaryOrder;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
@@ -209,7 +245,7 @@ export default function RFQStatusTracker({
 
   // API: Update OnHold Status
   const [updateOnholdStatusAction] = useMutation(UPDATE_ONHOLD_STATUS);
-  
+
   // Mutation for connecting RFQ to transx order
   const [connectOrderToRFQ] = useMutation(CONNECT_GOX_RFQ_ORDER);
   // Mutation for disconnecting order from RFQ (when Change is clicked)
@@ -229,26 +265,26 @@ export default function RFQStatusTracker({
     TransxReadyForPickUp: statusPayload?.TransxReadyForPickUp,
   };
   const statusToUse = apiStatus || currentStatus;
-  
+
   // Determine if this is PPD RFQ - check both sourcing and poType
   const isPpdrRFQ = poType === 'Ppd';
   const stepsToUse = isPpdrRFQ ? ppdSteps : allSteps;
- 
- 
+
+
   // Determine if we have a valid status to highlight
   const hasValidStatus = !!statusToUse;
-  
+
   // Map API status to display step (only if we have a valid status)
   const mappedStatus = hasValidStatus ? mapApiStatusToStep(statusToUse) : null;
-  
+
   // Normalize status - map "Commissioning Stage" to "Accepted" for display
-  const normalizedStatus = mappedStatus === 'Commissioning Stage' 
-    ? 'Accepted' 
+  const normalizedStatus = mappedStatus === 'Commissioning Stage'
+    ? 'Accepted'
     : mappedStatus;
 
   // Calculate current step index based on timeline or status
   let currentStepIndex = -1;
-  
+
   if (timeline) {
     // Determine active step from timeline
     if (timeline.DELIVERED === true) currentStepIndex = isPpdrRFQ ? 8 : 7;
@@ -261,72 +297,72 @@ export default function RFQStatusTracker({
     else if (timeline.ACCEPTED === true) currentStepIndex = 0;
   } else {
     // Fallback to status-based calculation
-    currentStepIndex = normalizedStatus 
-      ? stepsToUse.findIndex(step => 
-          step.toLowerCase() === normalizedStatus.toLowerCase()
-        )
+    currentStepIndex = normalizedStatus
+      ? stepsToUse.findIndex(step =>
+        step.toLowerCase() === normalizedStatus.toLowerCase()
+      )
       : -1;
   }
-  
 
-  
+
+
 
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
-     
+
       <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
 
       {/* Pay Button Section - Show based on timeline and status */}
       {
-       showPayButton && 
-       totalAmount !== undefined && (
-        <div className={styles.paymentActionSection}>
-          <p className={styles.paymentActionMessage}>
-            {statusToUse === 'PAYMENT_INITIATED' 
-              ? 'Payment has been initiated. Please complete the payment to proceed.'
-              : "Let's process your payment to move to the next step."}
-          </p>
-          <button
-            className={styles.payButton}
-            onClick={() => {
-              onPayButtonClick?.();
-            }}
-          >
-            Pay {currency} {totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </button>
-        </div>
-      )}
+        showPayButton &&
+        totalAmount !== undefined && (
+          <div className={styles.paymentActionSection}>
+            <p className={styles.paymentActionMessage}>
+              {statusToUse === 'PAYMENT_INITIATED'
+                ? 'Payment has been initiated. Please complete the payment to proceed.'
+                : "Let's process your payment to move to the next step."}
+            </p>
+            <button
+              className={styles.payButton}
+              onClick={() => {
+                onPayButtonClick?.();
+              }}
+            >
+              Pay {currency} {totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </button>
+          </div>
+        )}
       {
         orderData?.logisticsBy === 'ThirdParty' && (
-          <ThirdPartyLogisticsAccordion orderData={orderData} 
-          currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus 
-            
-          }
-         
+          <ThirdPartyLogisticsAccordion orderData={orderData}
+            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
+
+            }
+
           />
         )
       }
 
-     {/* Box selection UI - show when remainingBoxes !== 0 (user can assign boxes to transport) */}
-     {isProcessingStatus && orderData?.remainingBoxes != null && orderData.remainingBoxes > 0 && (
-    <ThirdPartySection
-    readyItems={readyItems}
-    rfqs={rfqs}
-    getVendorName={getVendorName}
-    getBoxCount={getBoxCount}
-    pickupDate={orderData?.pickupDate}
-    rfqloading={rfqloading}
-    handleToggleSelect={handleToggleSelect}
-    handleAssign={handleassign || handleAssign}
-    selectedRFQ={selectedRFQ}
-    isassigning={isassigning}
-    searchTerm={searchTerm}
-    setSearchTerm={setSearchTerm}
-    orderData={orderData}
+      {/* Box selection UI - show when remainingBoxes !== 0 (user can assign boxes to transport) */}
+      {isProcessingStatus && orderData?.remainingBoxes != null && orderData.remainingBoxes > 0 && (
+        <ThirdPartySection
+          readyItems={readyItems}
+          rfqs={rfqs}
+          getVendorName={getVendorName}
+          getBoxCount={getBoxCount}
+          pickupDate={orderData?.pickupDate}
+          rfqloading={rfqloading}
+          handleToggleSelect={handleToggleSelect}
+          handleAssign={handleassign || handleAssign}
+          selectedRFQ={selectedRFQ}
+          isassigning={isassigning}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          orderData={orderData}
 
-    />
-    )}
+        />
+      )}
 
       {/* Payment verification / verified section:
           - Seller flow: show pending message at PAYMENT_INITIATED
@@ -396,7 +432,7 @@ export default function RFQStatusTracker({
         </div>
       )}
 
- 
+
       {/* Unconverted RFQ IDs: transxRfqDetails rfqIds that are NOT yet in any transxOrderDetails[].transxPo.rfqId */}
       {(() => {
         const convertedRfqIds = new Set(
@@ -405,194 +441,215 @@ export default function RFQStatusTracker({
         const unconvertedRfqDetails = (orderData?.transxRfqDetails || []).filter(
           (rfq: { id?: string }) => rfq?.id && !convertedRfqIds.has(rfq.id)
         );
-        const hasTransxOrdersWithPendingAction = (orderData?.transxOrderDetails || []).some(
+        const hasTransxOrdersWithPendingAction = transxOrdersToRender.some(
           (t: { pendingAction?: boolean }) => t?.pendingAction === true
         );
         const showTransxCards =
-          poType === 'Seller' &&
-          ((orderData?.transxOrderDetails?.length > 0 &&
-            (orderData?.remainingBoxes === 0 || hasTransxOrdersWithPendingAction)) ||
-            unconvertedRfqDetails.length > 0);
+          (poType === 'Seller' &&
+            ((transxOrdersToRender.length > 0 &&
+              (orderData?.remainingBoxes === 0 || hasTransxOrdersWithPendingAction)) ||
+              unconvertedRfqDetails.length > 0)) ||
+          shouldShowSellerSummaryCard;
 
         return showTransxCards ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '24px' }}>
-          {/* Pending Action cards for unconverted RFQs (rfqId not yet in transxPo) */}
-          {unconvertedRfqDetails.map((rfq: { id?: string; title?: string }, idx: number) => (
-            <div key={rfq?.id || `rfq-${idx}`} className={sellerOrderSummaryStyles.pendingActionSection}>
-              <div className={sellerOrderSummaryStyles.pendingActionHeader}>
-                <div className={sellerOrderSummaryStyles.pendingActionInfo}>
-                  <div className={sellerOrderSummaryStyles.pendingActionOrderId}>
-                    RFQ/PO{rfq?.id || ''}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '24px' }}>
+            {/* Pending Action cards for unconverted RFQs (rfqId not yet in transxPo) */}
+            {unconvertedRfqDetails.map((rfq: { id?: string; title?: string }, idx: number) => (
+              <div key={rfq?.id || `rfq-${idx}`} className={sellerOrderSummaryStyles.pendingActionSection}>
+                <div className={sellerOrderSummaryStyles.pendingActionHeader}>
+                  <div className={sellerOrderSummaryStyles.pendingActionInfo}>
+                    <div className={sellerOrderSummaryStyles.pendingActionOrderId}>
+                      RFQ/PO{rfq?.id || ''}
+                    </div>
+                    <div className={sellerOrderSummaryStyles.pendingActionTitle}>
+                      {rfq?.title || 'RFQ'}
+                    </div>
                   </div>
-                  <div className={sellerOrderSummaryStyles.pendingActionTitle}>
-                    {rfq?.title || 'RFQ'}
+                  <div className={sellerOrderSummaryStyles.pendingActionButtons}>
+                    <button
+                      type="button"
+                      className={sellerOrderSummaryStyles.changeButton}
+                      onClick={() => {
+                        setRfqToDisconnect(rfq ?? null);
+                        setShowDisconnectModal(true);
+                      }}
+                    >
+                      Change
+                    </button>
+                    <button
+                      type="button"
+                      className={sellerOrderSummaryStyles.pendingActionButton}
+                      onClick={() => {
+                        const typeParam = (rfqType || orderData?.rfqType)?.toLowerCase() === 'invited' ? 'Invited' : 'open';
+                        window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${rfq?.id}&sourcing=TransxRFQ&type=${typeParam}`;
+                      }}
+                    >
+                      Pending Action
+                    </button>
                   </div>
-                </div>
-                <div className={sellerOrderSummaryStyles.pendingActionButtons}>
-                  <button
-                    type="button"
-                    className={sellerOrderSummaryStyles.changeButton}
-                    onClick={() => {
-                      setRfqToDisconnect(rfq ?? null);
-                      setShowDisconnectModal(true);
-                    }}
-                  >
-                    Change
-                  </button>
-                  <button
-                    type="button"
-                    className={sellerOrderSummaryStyles.pendingActionButton}
-                    onClick={() => {
-                      const typeParam = (rfqType || orderData?.rfqType)?.toLowerCase() === 'invited' ? 'Invited' : 'open';
-                      window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${rfq?.id}&sourcing=TransxRFQ&type=${typeParam}`;
-                    }}
-                  >
-                    Pending Action
-                  </button>
                 </div>
               </div>
-            </div>
-          ))}
-          {/* Transx order cards (from transxOrderDetails) */}
-          {(orderData?.transxOrderDetails || []).map((transxOrder: any, index: number) => {
-            // Determine if this order is in transit
-            const orderIsInTransit = 
-              transxOrder.orderStatus === 'IN_TRANSIT' 
-             
-            // Filter packageDetails by transxId if available
-            const transxId = transxOrder.transxId || transxOrder.id;
-            const filteredPackageDetails = orderData?.packageDetails 
+            ))}
+            {/* Transx order cards */}
+            {transxOrdersToRender.map((transxOrder: any, index: number) => {
+              // Determine if this order is in transit
+              const orderIsInTransit =
+                transxOrder.orderStatus === 'IN_TRANSIT'
 
-            const transxOrderId = transxOrder.id || transxOrder.transxId;
-            const isInChangeMode = orderInChangeMode === transxOrderId;
+              // Filter packageDetails by transxId if available
+              const transxId = transxOrder.transxId || transxOrder.id;
+              const filteredPackageDetails = orderData?.packageDetails
 
-            // Custom handleAssign for change mode - uses transxOrder ID as ppdPoId
-            const handleChangeModeAssign = async () => {
-              if (!changeModeSelectedRFQ) {
-                toast.error('Please select a transport request to assign');
-                return;
-              }
+              const transxOrderId = transxOrder.id || transxOrder.transxId;
+              const isInChangeMode = orderInChangeMode === transxOrderId;
 
-              if (!transxOrderId) {
-                toast.error('Order ID is missing');
-                return;
-              }
-
-              try {
-                const { data: mutationData } = await connectOrderToRFQ({
-                  variables: {
-                    input: {
-                      ppdPoId: transxOrderId,
-                      rfqId: changeModeSelectedRFQ,
-                    },
-                  },
-                });
-
-                if (mutationData?.connectOrderToRFQ?.success) {
-                  toast.success(
-                    mutationData.connectOrderToRFQ.message || 'RFQ connected successfully'
-                  );
-                  // Exit change mode
-                  setOrderInChangeMode(null);
-                  setChangeModeSelectedRFQ(null);
-                  // Refetch order details
-                  refetchOrderDetails?.();
-                } else {
-                  toast.error(
-                    mutationData?.connectOrderToRFQ?.message || 'Failed to connect RFQ'
-                  );
+              // Custom handleAssign for change mode - uses transxOrder ID as ppdPoId
+              const handleChangeModeAssign = async () => {
+                if (!changeModeSelectedRFQ) {
+                  toast.error('Please select a transport request to assign');
+                  return;
                 }
-              } catch (error: any) {
-                console.error('Error connecting RFQ:', error);
-                toast.error(error.message || 'Failed to connect RFQ');
-              }
-            };
 
-            return (
-              <div key={transxOrder.id || transxOrder.transxId || index}>
-                <SellerOrderSummary
-                  orderData={transxOrder}
-                  vendor={transxOrder.transx || vendor}
-                  isInTransit={orderIsInTransit}
-                  isProcessing={isProcessing}
-                  quoteData={quoteData}
-                  rfqData={rfqData}
-                  refetchOrderDetails={refetchOrderDetails}
-                  poId={transxOrder.id}
-                  packageDetails={filteredPackageDetails}
-                  onDisconnect={async (rfqId) => {
-                    const { data } = await disconnectOrderFromRFQ({
-                      variables: { input: { rfqId } },
-                    });
-                    if (data?.disconnectOrderFromRFQ?.success) {
-                      toast.success(data.disconnectOrderFromRFQ.message || 'Disconnected successfully');
-                      refetchOrderDetails?.();
-                    } else {
-                      toast.error(data?.disconnectOrderFromRFQ?.message || 'Failed to disconnect order from RFQ');
-                      throw new Error(data?.disconnectOrderFromRFQ?.message || 'Failed to disconnect');
-                    }
-                  }}
-                  onChangeRFQ={(orderData) => {
-                    setOrderInChangeMode(transxOrderId);
+                if (!transxOrderId) {
+                  toast.error('Order ID is missing');
+                  return;
+                }
+
+                try {
+                  const { data: mutationData } = await connectOrderToRFQ({
+                    variables: {
+                      input: {
+                        ppdPoId: transxOrderId,
+                        rfqId: changeModeSelectedRFQ,
+                      },
+                    },
+                  });
+
+                  if (mutationData?.connectOrderToRFQ?.success) {
+                    toast.success(
+                      mutationData.connectOrderToRFQ.message || 'RFQ connected successfully'
+                    );
+                    // Exit change mode
+                    setOrderInChangeMode(null);
                     setChangeModeSelectedRFQ(null);
-                  }}
-                  onStartProcessing={async () => {
-                    const currentPoId = transxOrder.id;
-                    if (!currentPoId) {
-                      toast.error('Order ID is required');
-                      return;
-                    }
-                    
-                    setIsProcessing(true);
-                    try {
-                      const { data } = await updateOnholdStatusAction({
-                        variables: {
-                          input: {
-                            id: currentPoId,
-                            orderStatus: 'PROCESSING',
-                          },
-                        },
-                      });
+                    // Refetch order details
+                    refetchOrderDetails?.();
+                  } else {
+                    toast.error(
+                      mutationData?.connectOrderToRFQ?.message || 'Failed to connect RFQ'
+                    );
+                  }
+                } catch (error: any) {
+                  console.error('Error connecting RFQ:', error);
+                  toast.error(error.message || 'Failed to connect RFQ');
+                }
+              };
 
-                      if (!data?.updateOrder?.success) {
-                        toast.error(data?.updateOrder?.message || 'Failed to update order status');
-                      } else {
-                        // toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
+              return (
+                <div key={transxOrder.id || transxOrder.transxId || index}>
+                  <SellerOrderSummary
+                    orderData={transxOrder}
+                    connectedOrdersData={connectedOrdersData}
+                    vendor={transxOrder.transx || vendor}
+                    isInTransit={orderIsInTransit}
+                    isProcessing={isProcessing}
+                    quoteData={quoteData}
+                    rfqData={rfqData}
+                    refetchOrderDetails={refetchOrderDetails}
+                    refetchConnectedOrders={refetchConnectedOrders}
+                    poId={transxOrder.id}
+                    packageDetails={filteredPackageDetails}
+                    onDisconnect={async (rfqId) => {
+                      const { data } = await disconnectOrderFromRFQ({
+                        variables: { input: { rfqId } },
+                      });
+                      if (data?.disconnectOrderFromRFQ?.success) {
+                        toast.success(data.disconnectOrderFromRFQ.message || 'Disconnected successfully');
                         refetchOrderDetails?.();
-                        // Refetch order status to update the tracker
-                        await refetchOrderStatus();
-                        // Call custom handler if provided
-                        onStartProcessing?.();
-                        onStatusUpdate?.();
+                      } else {
+                        toast.error(data?.disconnectOrderFromRFQ?.message || 'Failed to disconnect order from RFQ');
+                        throw new Error(data?.disconnectOrderFromRFQ?.message || 'Failed to disconnect');
                       }
-                    } catch (err: any) {
-                      console.error('Error updating order status:', err);
-                      toast.error(err?.message || 'Failed to update order status');
-                    } finally {
-                      setIsProcessing(false);
-                    }
-                  }}
-                  // Props for ThirdPartySection when in change mode
-                  showChangeSection={isInChangeMode}
-                  rfqs={isInChangeMode ? rfqs : undefined}
-                  searchTerm={isInChangeMode ? searchTerm : undefined}
-                  setSearchTerm={isInChangeMode ? setSearchTerm : undefined}
-                  selectedRFQ={isInChangeMode ? changeModeSelectedRFQ : undefined}
-                  handleToggleSelect={isInChangeMode ? (rfqId: string) => {
-                    setChangeModeSelectedRFQ((prev) => (prev === rfqId ? null : rfqId));
-                  } : undefined}
-                  handleAssign={isInChangeMode ? handleChangeModeAssign : undefined}
-                  isassigning={isInChangeMode ? false : undefined}
-                  getVendorName={isInChangeMode ? getVendorName : undefined}
-                  getBoxCount={isInChangeMode ? getBoxCount : undefined}
-                  rfqloading={isInChangeMode ? rfqloading : undefined}
-                  readyItems={isInChangeMode ? readyItems : undefined}
-                  mainOrderData={orderData}
-                />
-              </div>
-            );
-          })}
-        </div>
+                    }}
+                    onChangeRFQ={(orderData) => {
+                      setOrderInChangeMode(transxOrderId);
+                      setChangeModeSelectedRFQ(null);
+                    }}
+                    onStartProcessing={async () => {
+                      const currentPoId = transxOrder.id;
+                      if (!currentPoId) {
+                        toast.error('Order ID is required');
+                        return;
+                      }
+
+                      setIsProcessing(true);
+                      try {
+                        const { data } = await updateOnholdStatusAction({
+                          variables: {
+                            input: {
+                              id: currentPoId,
+                              orderStatus: 'PROCESSING',
+                            },
+                          },
+                        });
+
+                        if (!data?.updateOrder?.success) {
+                          toast.error(data?.updateOrder?.message || 'Failed to update order status');
+                        } else {
+                          // toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
+                          refetchOrderDetails?.();
+                          // Refetch order status to update the tracker
+                          await refetchOrderStatus();
+                          // Call custom handler if provided
+                          onStartProcessing?.();
+                          onStatusUpdate?.();
+                        }
+                      } catch (err: any) {
+                        console.error('Error updating order status:', err);
+                        toast.error(err?.message || 'Failed to update order status');
+                      } finally {
+                        setIsProcessing(false);
+                      }
+                    }}
+                    // Props for ThirdPartySection when in change mode
+                    showChangeSection={isInChangeMode}
+                    rfqs={isInChangeMode ? rfqs : undefined}
+                    searchTerm={isInChangeMode ? searchTerm : undefined}
+                    setSearchTerm={isInChangeMode ? setSearchTerm : undefined}
+                    selectedRFQ={isInChangeMode ? changeModeSelectedRFQ : undefined}
+                    handleToggleSelect={isInChangeMode ? (rfqId: string) => {
+                      setChangeModeSelectedRFQ((prev) => (prev === rfqId ? null : rfqId));
+                    } : undefined}
+                    handleAssign={isInChangeMode ? handleChangeModeAssign : undefined}
+                    isassigning={isInChangeMode ? false : undefined}
+                    getVendorName={isInChangeMode ? getVendorName : undefined}
+                    getBoxCount={isInChangeMode ? getBoxCount : undefined}
+                    rfqloading={isInChangeMode ? rfqloading : undefined}
+                    readyItems={isInChangeMode ? readyItems : undefined}
+                    mainOrderData={orderData}
+                    showReviewSection={index === 0}
+                  />
+                </div>
+              );
+            })}
+            {shouldShowSellerSummaryCard && (
+              <SellerOrderSummary
+                orderData={sellerSummaryOrder}
+                connectedOrdersData={connectedOrdersData}
+                vendor={sellerSummaryOrder?.seller || vendor}
+                isProcessing={isProcessing}
+                quoteData={quoteData}
+                rfqData={rfqData}
+                refetchOrderDetails={refetchOrderDetails}
+                refetchConnectedOrders={refetchConnectedOrders}
+                poId={sellerSummaryOrder?.id || poId}
+                packageDetails={orderData?.packageDetails}
+                mainOrderData={sellerSummaryOrder}
+                displayReviewStep="seller"
+                summaryOnly
+              />
+            )}
+          </div>
         ) : null;
       })()}
 

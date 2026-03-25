@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import moment from 'moment';
 import { Star } from 'apps/buyer/components/star/star';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
@@ -17,6 +17,7 @@ import ShipmentDetailsCard from 'apps/buyer/components/common/shipment-details-c
 
 interface SellerOrderSummaryProps {
   orderData: any;
+  connectedOrdersData?: any;
   vendor?: any;
   isInTransit?: boolean;
   isProcessing?: boolean;
@@ -34,6 +35,7 @@ interface SellerOrderSummaryProps {
   packageDetails?: any[];
   onStartProcessing?: () => void;
   refetchOrderDetails?: any;
+  refetchConnectedOrders?: any;
   onChangeRFQ?: (orderData: any) => void; // Callback for Change button
   onDisconnect?: (rfqId: string) => Promise<void>; // Called on confirm disconnect (before change mode)
   // Props for ThirdPartySection when in change mode
@@ -50,10 +52,59 @@ interface SellerOrderSummaryProps {
   rfqloading?: boolean;
   readyItems?: number;
   mainOrderData?: any;
+  isBspgFlow?: boolean;
+  displayReviewStep?: 'delivery' | 'ppd' | 'seller';
+  summaryOnly?: boolean;
+  showReviewSection?: boolean;
 }
+
+type ReviewStep = 'delivery' | 'ppd' | 'seller';
+
+const buildReviewRecordKey = (
+  step: ReviewStep,
+  item: any,
+  fallbackId = ''
+) => `${step}:${getReviewRecordId(item, fallbackId)}`;
+
+const getReviewRecordId = (item: any, fallbackId = '') =>
+  [
+    item?.id,
+    item?.poId,
+    item?.orderId,
+    item?.transxId,
+    item?.sellerId,
+    item?.mainOrderId,
+  ]
+    .map((value) => String(value || '').trim())
+    .find(Boolean) || fallbackId;
+
+const isReviewPendingForStep = (item: any, step: ReviewStep) => {
+  if (!item) {
+    return false;
+  }
+
+  if (step === 'delivery') {
+    if (item?.isReviewAdded === false || item?.isTransxReviewAdded === false) {
+      return true;
+    }
+
+    return false;
+  }
+
+  if (step === 'ppd') {
+    if (item?.isReviewAdded === false || item?.isPPDReviewAdded === false) {
+      return true;
+    }
+
+    return false;
+  }
+
+  return item?.isReviewAdded === false;
+};
 
 export default function SellerOrderSummary({
   orderData,
+  connectedOrdersData,
   vendor,
   isInTransit = false,
   isProcessing = false,
@@ -63,6 +114,7 @@ export default function SellerOrderSummary({
   packageDetails,
   onStartProcessing,
   refetchOrderDetails,
+  refetchConnectedOrders,
   onChangeRFQ,
   onDisconnect,
   showChangeSection = false,
@@ -78,6 +130,10 @@ export default function SellerOrderSummary({
   rfqloading,
   readyItems,
   mainOrderData,
+  isBspgFlow = false,
+  displayReviewStep,
+  summaryOnly = false,
+  showReviewSection = true,
 }: SellerOrderSummaryProps) {
   if (!orderData) return null;
 
@@ -91,7 +147,14 @@ export default function SellerOrderSummary({
   const [showDisconnectModal, setShowDisconnectModal] = useState(false);
   const [disconnectLoading, setDisconnectLoading] = useState(false);
   const [pendingOrderDataForChange, setPendingOrderDataForChange] = useState<any>(null);
-  const ratingSectionRef = useRef<SellerRatingSectionRef>(null);
+  const deliveryRatingSectionRef = useRef<SellerRatingSectionRef>(null);
+  const ppdRatingSectionRef = useRef<SellerRatingSectionRef>(null);
+  const sellerRatingSectionRef = useRef<SellerRatingSectionRef>(null);
+  const [reviewStep, setReviewStep] = useState<ReviewStep>('delivery');
+  const [sellerReviewSubmitted, setSellerReviewSubmitted] = useState(false);
+  const [completedReviewRecordIds, setCompletedReviewRecordIds] = useState<
+    string[]
+  >([]);
   console.log(orderData);
 
   // Determine order status for button logic
@@ -102,6 +165,31 @@ export default function SellerOrderSummary({
     orderStatus === 'OPEN';
   const isInTransitStatus =
     orderStatus === 'IN_TRANSIT' || orderStatus === 'INTRANSIT' || isInTransit;
+  const isDelivered = orderData?.orderStatus === 'DELIVERED';
+  const reviewProgressStorageKey = summaryOnly
+    ? ''
+    : `buyer:seller-review:pending:${orderData?.id || poId || ''}:${isBspgFlow ? 'bspg' : 'default'}`;
+  const reviewOrderFlow = isBspgFlow ? 'BSPG' : 'BSG';
+  const persistReviewProgress = (
+    nextCompletedIds: string[],
+    nextStep?: ReviewStep
+  ) => {
+    if (!reviewProgressStorageKey) {
+      return;
+    }
+
+    try {
+      window.localStorage.setItem(
+        reviewProgressStorageKey,
+        JSON.stringify({
+          completedReviewRecordIds: nextCompletedIds,
+          reviewStep: nextStep || reviewStep,
+        })
+      );
+    } catch {
+      // No-op: storage access can fail in restricted environments.
+    }
+  };
 
   // Get vendor information - handle both seller and transx structures
   const seller = orderData.seller || orderData.transx || vendor;
@@ -112,6 +200,9 @@ export default function SellerOrderSummary({
   // Format address
   const formatAddress = (address: any): string => {
     if (!address) return 'N/A';
+    if (Array.isArray(address)) {
+      return formatAddress(address[0]);
+    }
     const parts = [
       address.addressLine1,
       address.addressLine2,
@@ -138,6 +229,358 @@ export default function SellerOrderSummary({
   const vendorAddress = formatAddress(
     seller?.address || getDeliveryAddress() || orderData.pickupAddress
   );
+  const ppdEntity = mainOrderData?.ppd || mainOrderData?.ppdr || {};
+  const sellerEntity = mainOrderData?.seller || {};
+  const getTransxRevieweeId = (record: any) =>
+    record?.transx?.id ||
+    record?.transxId ||
+    record?.transxID ||
+    null;
+  const getSellerRevieweeId = (record: any) =>
+    record?.seller?.id ||
+    record?.seller?.sellerId ||
+    record?.seller?.userId ||
+    (typeof record?.seller === 'string' ? record?.seller : null) ||
+    record?.sellerId ||
+    record?.sellerID ||
+    record?.quoteData?.sellerId ||
+    record?.sellerPo?.sellerId ||
+    record?.sellerOrderDetails?.find((item: any) => item?.sellerId)?.sellerId ||
+    record?.transxOrderDetails?.find((item: any) => item?.sellerId)?.sellerId ||
+    null;
+  const getPpdRevieweeId = (record: any) =>
+    record?.ppd?.id ||
+    record?.ppdr?.id ||
+    record?.ppdId ||
+    record?.ppdID ||
+    null;
+  const matchesOrderRecord = (item: any) => {
+    const candidateIds = [
+      item?.id,
+      item?.poId,
+      item?.orderId,
+      item?.transxId,
+      item?.sellerId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+    const currentIds = [
+      orderData?.id,
+      orderData?.poId,
+      orderData?.orderId,
+      orderData?.transxId,
+      mainOrderData?.id,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+
+    return candidateIds.some((candidateId) => currentIds.includes(candidateId));
+  };
+  const connectedOrder = connectedOrdersData?.order || null;
+  const connectedSellerOrders = Array.isArray(connectedOrdersData?.sellerOrders)
+    ? connectedOrdersData.sellerOrders
+    : [];
+  const connectedTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
+    ? connectedOrdersData.transxOrders
+    : [];
+  const connectedSellerOrder =
+    connectedSellerOrders.find((item: any) => matchesOrderRecord(item)) ||
+    connectedSellerOrders[0] ||
+    null;
+  const connectedTransxOrder =
+    connectedTransxOrders.find((item: any) => matchesOrderRecord(item)) ||
+    connectedTransxOrders[0] ||
+    null;
+  const primaryDeliveryReviewOrder = connectedTransxOrder || orderData || null;
+  const primarySellerReviewOrder =
+    connectedSellerOrder || connectedOrder || mainOrderData || orderData || null;
+  const primaryPpdReviewOrder =
+    connectedOrder || mainOrderData || orderData || null;
+  const sellerRevieweeId = getSellerRevieweeId(primarySellerReviewOrder);
+  const ppdRevieweeId = getPpdRevieweeId(primaryPpdReviewOrder);
+  const deliveryReviewCandidates =
+    connectedTransxOrders.length > 0
+      ? connectedTransxOrders
+      : getTransxRevieweeId(primaryDeliveryReviewOrder)
+        ? [primaryDeliveryReviewOrder]
+        : [];
+  const sellerReviewCandidates =
+    connectedSellerOrders.length > 0
+      ? connectedSellerOrders
+      : sellerRevieweeId
+        ? [primarySellerReviewOrder]
+        : [];
+  const ppdReviewCandidates = ppdRevieweeId ? [primaryPpdReviewOrder] : [];
+  const completedReviewIdSet = new Set(completedReviewRecordIds);
+  const buildPendingReviewItems = (items: any[] = [], step: ReviewStep) => {
+    const seenIds = new Set<string>();
+
+    return items.reduce(
+      (acc: Array<{ key: string; record: any }>, item: any, index: number) => {
+        if (!isReviewPendingForStep(item, step)) {
+          return acc;
+        }
+
+        const recordKey = buildReviewRecordKey(
+          step,
+          item,
+          `pending-${step}-${index}`
+        );
+        if (seenIds.has(recordKey) || completedReviewIdSet.has(recordKey)) {
+          return acc;
+        }
+
+        seenIds.add(recordKey);
+        acc.push({
+          key: recordKey,
+          record: item,
+        });
+        return acc;
+      },
+      []
+    );
+  };
+  const pendingDeliveryReviewQueue = buildPendingReviewItems(
+    deliveryReviewCandidates,
+    'delivery'
+  );
+  const pendingSellerReviewQueue = buildPendingReviewItems(
+    sellerReviewCandidates,
+    'seller'
+  );
+  const pendingPpdReviewQueue = buildPendingReviewItems(
+    ppdReviewCandidates,
+    'ppd'
+  );
+  const pendingReviewSequence = [
+    ...pendingDeliveryReviewQueue.map((item) => ({
+      ...item,
+      step: 'delivery' as ReviewStep,
+      target: 'Transx' as const,
+      reviewType: 'Delivery' as const,
+      revieweeId: getTransxRevieweeId(item.record),
+      productId: null,
+      fetchReviewAfterSubmit: false,
+    })),
+    ...pendingSellerReviewQueue.map((item) => ({
+      ...item,
+      step: 'seller' as ReviewStep,
+      target: 'Seller' as const,
+      reviewType: 'Product' as const,
+      revieweeId: getSellerRevieweeId(item.record),
+      productId:
+        item.record?.item?.id ||
+        mainOrderData?.item?.id ||
+        orderData?.item?.id ||
+        null,
+      fetchReviewAfterSubmit: !isBspgFlow,
+    })),
+    ...pendingPpdReviewQueue.map((item) => ({
+      ...item,
+      step: 'ppd' as ReviewStep,
+      target: 'Ppd' as const,
+      reviewType: 'Order' as const,
+      revieweeId: getPpdRevieweeId(item.record),
+      productId: null,
+      fetchReviewAfterSubmit: isBspgFlow,
+    })),
+  ];
+  const currentReviewQueueItem =
+    showReviewSection && pendingReviewSequence.length > 0
+      ? pendingReviewSequence[0]
+      : null;
+  const resolveReviewMeta = (
+    record: any,
+    role: 'seller' | 'ppd' | 'transx',
+    fallbackName: string
+  ) => {
+    const entity =
+      role === 'ppd'
+        ? record?.ppd || record?.ppdr
+        : role === 'seller'
+          ? record?.seller
+          : record?.transx;
+    const source = record || {};
+    const parsedRating = Number(
+      source?.averageRating ?? entity?.averageRating ?? NaN
+    );
+    return {
+      businessName:
+        entity?.businessName ||
+        source?.businessName ||
+        source?.title ||
+        fallbackName,
+      address: formatAddress(
+        entity?.address ||
+        source?.deliveryAddress ||
+        source?.pickupAddress ||
+        source?.address ||
+        null
+      ),
+      averageRating: Number.isFinite(parsedRating)
+        ? Math.max(0, Math.min(5, parsedRating))
+        : null,
+    };
+  };
+  const deliveryDisplayOrder =
+    currentReviewQueueItem?.step === 'delivery'
+      ? currentReviewQueueItem.record
+      : pendingDeliveryReviewQueue[0]?.record || primaryDeliveryReviewOrder || orderData;
+  const sellerDisplayOrder =
+    currentReviewQueueItem?.step === 'seller'
+      ? currentReviewQueueItem.record
+      : pendingSellerReviewQueue[0]?.record || primarySellerReviewOrder || mainOrderData || orderData;
+  const ppdDisplayOrder =
+    currentReviewQueueItem?.step === 'ppd'
+      ? currentReviewQueueItem.record
+      : pendingPpdReviewQueue[0]?.record || primaryPpdReviewOrder || mainOrderData || orderData;
+  const deliveryReviewMeta = resolveReviewMeta(
+    deliveryDisplayOrder || orderData,
+    'transx',
+    orderData?.title || 'Transport Company'
+  );
+  const sellerReviewMeta = resolveReviewMeta(
+    sellerDisplayOrder || mainOrderData || orderData,
+    'seller',
+    orderData?.title || 'Seller'
+  );
+  const ppdReviewMeta = resolveReviewMeta(
+    ppdDisplayOrder || mainOrderData || orderData,
+    'ppd',
+    'PPD'
+  );
+  const hasDeliveryReviewTarget = deliveryReviewCandidates.length > 0;
+  const hasSellerReviewTarget = sellerReviewCandidates.length > 0;
+  const hasPpdReviewTarget = ppdReviewCandidates.length > 0;
+  const activeDisplayStep =
+    displayReviewStep || currentReviewQueueItem?.step || reviewStep;
+  const ratingSectionRef =
+    activeDisplayStep === 'ppd'
+      ? ppdRatingSectionRef
+      : activeDisplayStep === 'seller'
+        ? sellerRatingSectionRef
+        : deliveryRatingSectionRef;
+  const currentCarrierName =
+    activeDisplayStep === 'ppd'
+      ? ppdReviewMeta.businessName || ppdEntity?.businessName || 'PPD'
+      : activeDisplayStep === 'seller'
+        ? sellerReviewMeta.businessName || sellerEntity?.businessName || orderData?.title || 'Seller'
+        : deliveryReviewMeta.businessName || orderData?.title || 'Transport Company';
+  const currentCarrierAddress =
+    activeDisplayStep === 'ppd'
+      ? ppdReviewMeta.address ||
+      formatAddress(ppdEntity?.address || mainOrderData?.pickupAddress || orderData?.pickupAddress)
+      : activeDisplayStep === 'seller'
+        ? sellerReviewMeta.address ||
+        formatAddress(
+          sellerEntity?.address ||
+          mainOrderData?.deliveryAddress ||
+          mainOrderData?.pickupAddress ||
+          orderData?.pickupAddress
+        )
+        : deliveryReviewMeta.address || formatAddress(orderData.pickupAddress);
+  const currentCarrierRating =
+    activeDisplayStep === 'ppd'
+      ? ppdReviewMeta.averageRating
+      : activeDisplayStep === 'seller'
+        ? sellerReviewMeta.averageRating
+        : deliveryReviewMeta.averageRating;
+  const filledStars =
+    currentCarrierRating != null ? Math.floor(currentCarrierRating) : 0;
+  const deliveryReviewAlreadySubmitted =
+    hasDeliveryReviewTarget && pendingDeliveryReviewQueue.length === 0;
+  const sellerReviewAlreadySubmitted =
+    hasSellerReviewTarget && pendingSellerReviewQueue.length === 0;
+  const ppdReviewAlreadySubmitted =
+    hasPpdReviewTarget && pendingPpdReviewQueue.length === 0;
+  const currentCardReviewSubmitted =
+    activeDisplayStep === 'ppd'
+      ? ppdReviewAlreadySubmitted
+      : activeDisplayStep === 'seller'
+        ? sellerReviewAlreadySubmitted
+        : deliveryReviewAlreadySubmitted;
+  const hasAnyReviewTarget =
+    hasDeliveryReviewTarget || hasSellerReviewTarget || hasPpdReviewTarget;
+  const hasPendingReviews = pendingReviewSequence.length > 0;
+  const isReviewFlowActive =
+    !summaryOnly &&
+    showReviewSection &&
+    isDelivered &&
+    hasPendingReviews &&
+    !sellerReviewSubmitted;
+  const isReviewAlreadySubmitted =
+    sellerReviewSubmitted || (hasAnyReviewTarget && !hasPendingReviews);
+  const isLastPendingReview = pendingReviewSequence.length <= 1;
+
+  useEffect(() => {
+    setSellerReviewSubmitted(false);
+    setCompletedReviewRecordIds([]);
+    if (summaryOnly || !reviewProgressStorageKey) return;
+
+    try {
+      const persisted = window.localStorage.getItem(reviewProgressStorageKey);
+      if (!persisted) return;
+
+      const parsed = JSON.parse(persisted);
+      if (Array.isArray(parsed?.completedReviewRecordIds)) {
+        setCompletedReviewRecordIds(
+          parsed.completedReviewRecordIds.filter((value: unknown) =>
+            typeof value === 'string' && value.trim()
+          )
+        );
+      }
+      if (
+        parsed?.reviewStep === 'delivery' ||
+        parsed?.reviewStep === 'seller' ||
+        parsed?.reviewStep === 'ppd'
+      ) {
+        setReviewStep(parsed.reviewStep);
+      }
+    } catch {
+      // No-op: storage access can fail in restricted environments.
+    }
+  }, [reviewProgressStorageKey, summaryOnly]);
+
+  useEffect(() => {
+    if (summaryOnly || !showReviewSection || !currentReviewQueueItem?.step) return;
+    if (reviewStep !== currentReviewQueueItem.step) {
+      setReviewStep(currentReviewQueueItem.step);
+    }
+  }, [
+    currentReviewQueueItem?.step,
+    reviewStep,
+    showReviewSection,
+    summaryOnly,
+  ]);
+
+  useEffect(() => {
+    if (summaryOnly || !showReviewSection) return;
+
+    if (hasPendingReviews) {
+      if (sellerReviewSubmitted) {
+        setSellerReviewSubmitted(false);
+      }
+      return;
+    }
+
+    if (hasAnyReviewTarget) {
+      setSellerReviewSubmitted(true);
+      if (reviewProgressStorageKey) {
+        try {
+          window.localStorage.removeItem(reviewProgressStorageKey);
+        } catch {
+          // No-op: storage access can fail in restricted environments.
+        }
+      }
+    }
+  }, [
+    hasAnyReviewTarget,
+    hasPendingReviews,
+    reviewProgressStorageKey,
+    sellerReviewSubmitted,
+    showReviewSection,
+    summaryOnly,
+  ]);
 
   // Prefer transport partner identity/address for the shipment header card.
   const carrierBusinessName =
@@ -159,21 +602,36 @@ export default function SellerOrderSummary({
   // Format IDs
   const formatRfqId = (id: string | undefined): string => {
     if (!id) return 'N/A';
-    const idStr = String(id);
-    return idStr.startsWith('RFQ') ? idStr : `RFQ${idStr.slice(-6)}`;
+    return String(id).replace(/^RFQ/i, '');
   };
 
   const formatQuoteId = (id: string | undefined): string => {
     if (!id) return 'N/A';
-    const idStr = String(id);
-    return idStr.startsWith('QT') ? idStr : `QT${idStr.slice(-8)}`;
+    return String(id).replace(/^QT/i, '').slice(-8);
   };
 
   const formatPoId = (id: string | undefined): string => {
     if (!id) return 'N/A';
-    const idStr = String(id);
-    return idStr.startsWith('PO') ? idStr : `PO${idStr.slice(-7)}`;
+    return String(id).replace(/^PO/i, '');
   };
+
+  const currentOrderIds = [
+    orderData?.transxPo?.rfqId,
+    orderData?.transxId,
+    orderData?.transxOrderId,
+    orderData?.transxPo?.transxOrderId,
+    orderData?.id,
+  ]
+    .map((value) => String(value || '').trim())
+    .filter(Boolean);
+  const matchedPackageDetail = Array.isArray(packageDetails)
+    ? packageDetails.find((pkg: any) =>
+      [pkg?.transxId, pkg?.transxOrderId]
+        .map((value) => String(value || '').trim())
+        .filter(Boolean)
+        .some((value) => currentOrderIds.includes(value))
+    )
+    : null;
 
   // Get IDs - handle both sellerPo and transxPo structures
   const rfqId = formatRfqId(
@@ -183,11 +641,14 @@ export default function SellerOrderSummary({
     orderData.sellerPo?.quoteId || orderData.transxPo?.quoteId || quoteData?.id
   );
   const poIdFormatted = formatPoId(
+    matchedPackageDetail?.transxOrderId ||
+    orderData?.transxOrderId ||
+    orderData?.transxPo?.transxOrderId ||
     orderData.sellerPo?.poId ||
-      orderData.transxPo?.bstPOId ||
-      orderData.transxPo?.ppdPOId ||
-      orderData.mainOrderId ||
-      poId
+    orderData.transxPo?.bstPOId ||
+    orderData.transxPo?.ppdPOId ||
+    orderData.mainOrderId ||
+    poId
   );
 
   // Format dates
@@ -205,10 +666,10 @@ export default function SellerOrderSummary({
   const estimatedDelivery = orderData.pickupDate
     ? moment(orderData.pickupDate).format('DD MMM YYYY')
     : quoteData?.estimateTime
-    ? moment(orderData.createdAt)
+      ? moment(orderData.createdAt)
         .add(quoteData.estimateTime, 'days')
         .format('DD MMM YYYY')
-    : 'N/A';
+      : 'N/A';
 
   // Pricing - handle transxOrderDetails structure
   const currency = orderData.currency || '$';
@@ -221,8 +682,8 @@ export default function SellerOrderSummary({
     quoteData?.overallPrice ||
     orderData.total ||
     (orderData.subTotal || 0) +
-      (orderData.taxTotal || 0) +
-      (orderData.paymentFees || 0);
+    (orderData.taxTotal || 0) +
+    (orderData.paymentFees || 0);
 
   // Driver and Vehicle information
   const assignedDriver =
@@ -236,11 +697,11 @@ export default function SellerOrderSummary({
   const boxes =
     packageDetails && Array.isArray(packageDetails) && packageDetails.length > 0
       ? packageDetails
-          .map(
-            (pkg: any) =>
-              pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`
-          )
-          .filter(Boolean)
+        .map(
+          (pkg: any) =>
+            pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`
+        )
+        .filter(Boolean)
       : [];
 
   const handleTrackOrder = () => {
@@ -308,12 +769,12 @@ export default function SellerOrderSummary({
             getBoxCount={getBoxCount || (() => 0)}
             pickupDate={mainOrderData?.pickupDate || orderData?.pickupDate}
             rfqloading={rfqloading || false}
-            handleToggleSelect={handleToggleSelect || (() => {})}
-            handleAssign={handleAssign || (() => {})}
+            handleToggleSelect={handleToggleSelect || (() => { })}
+            handleAssign={handleAssign || (() => { })}
             selectedRFQ={selectedRFQ || ''}
             isassigning={isassigning || false}
             searchTerm={searchTerm || ''}
-            setSearchTerm={setSearchTerm || (() => {})}
+            setSearchTerm={setSearchTerm || (() => { })}
             orderData={orderData}
           />
         </div>
@@ -467,10 +928,10 @@ export default function SellerOrderSummary({
             orderData?.PoType === 'Seller'
               ? orderData?.seller?.businessName
               : orderData?.PoType === 'Ppd'
-              ? orderData?.ppd?.businessName
-              : orderData?.PoType === 'Transx'
-              ? orderData?.transx?.businessName
-              : ''
+                ? orderData?.ppd?.businessName
+                : orderData?.PoType === 'Transx'
+                  ? orderData?.transx?.businessName
+                  : ''
           }
           setshowNftReceivedCard={setshowNftReceivedCard}
           isfly={isflyDown}

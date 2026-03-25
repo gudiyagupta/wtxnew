@@ -5,10 +5,10 @@ import { useQuery, useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
-import Cookies from 'js-cookie';
-import { GET_ORDER_DETAIL, } from 'apps/ppd/graphql/queries/new-rfq';
+import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL } from 'apps/ppd/graphql/queries/new-rfq';
 import { GENERATE_LABEL, GENERATE_QR_PPD, CHECK_ORDER_STATUS } from 'apps/ppd/graphql/queries/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
@@ -125,6 +125,17 @@ const normalizeActionLogText = (value?: string) => {
   }
 
   return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
+};
+
+const resolvePoTypeValue = (order?: any, fallbackPoType?: string | null) => {
+  return (
+    order?.poType ||
+    order?.transxPo?.poType ||
+    fallbackPoType ||
+    (order?.sellerPo ? 'Seller' : '') ||
+    (order?.ppdPo ? 'Ppd' : '') ||
+    ''
+  );
 };
 
 const renderOrderUpdateMessage = (message: string): ReactNode => {
@@ -254,6 +265,7 @@ const buildActionLogUpdates = (
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
   const [orderData, setOrderData] = useState<any>(null);
+  const [connectedOrdersData, setConnectedOrdersData] = useState<any>(null);
   const [showAddItemsModal, setShowAddItemsModal] = useState(false);
   const [showPackageSelectionModal, setShowPackageSelectionModal] = useState(false);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
@@ -296,6 +308,21 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     skip: !orderId,
     fetchPolicy: 'network-only',
   });
+  const { data: connectedOrdersResponse, refetch: refetchConnectedOrders } =
+    useQuery(GET_CONNECTED_ORDERS, {
+      variables: {
+        orderId: orderData?.id || '',
+      },
+      skip:
+        !orderData?.id ||
+        !['Seller', 'Ppd'].includes(resolvePoTypeValue(orderData) || ''),
+      fetchPolicy: 'network-only',
+      context: {
+        headers: {
+          Authorization: Cookies.get('accessToken') || '',
+        },
+      },
+    });
 
   // Get Platform Fee from API
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -486,23 +513,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     return buildActionLogUpdates(resolvedActionLogEntries);
   }, [resolvedActionLogEntries]);
   const shouldShowOrderUpdatesCard = useMemo(() => {
-    return resolvedActionLogEntries.some(
-      (entry) => entry.isMarkedAsRead === true
-    );
-  }, [resolvedActionLogEntries]);
+    return previewOrderUpdates.length > 0;
+  }, [previewOrderUpdates]);
   const orderUpdatesCountLabel = useMemo(() => {
-    const hasMarkedReadFlag = resolvedActionLogEntries.some(
-      (entry) => typeof entry.isMarkedAsRead === 'boolean'
-    );
-    const markedAsReadCount = resolvedActionLogEntries.filter(
-      (entry) => entry.isMarkedAsRead === true
-    ).length;
-    const resolvedCount = hasMarkedReadFlag
-      ? markedAsReadCount
-      : resolvedActionLogEntries.length;
+    const resolvedCount = fullActivityLogItems.length;
 
     return `${resolvedCount} Update${resolvedCount === 1 ? '' : 's'}`;
-  }, [resolvedActionLogEntries]);
+  }, [fullActivityLogItems]);
   const orderUpdatesMarkAsSeenLabel = 'Mark as Seen';
 
   // Now safe to do conditional returns after all hooks
@@ -960,6 +977,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   variant="contentOnly"
                   poId={detailPoId || orderData.id}
                   orderDetailsData={orderData}
+                  connectedOrdersData={connectedOrdersData}
+                  refetchConnectedOrders={refetchConnectedOrders}
                   nftHolder={orderData.nftDetails?.nftHolder}
                   orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                   orderId={orderData.id}
@@ -971,7 +990,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   driverData={orderData.driverData}
                   vehicleData={orderData.vehicleData}
                   packageDetails={detailPackageData}
-                  transxOrderDetails={transxOrderDetails}
+                  additionalRequiredProduct={orderData?.additionalRequiredProduct}
+                  transxOrderDetails={transxDetail}
                   trackerList={orderData.trackerList}
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
                   deliveryDate={transxDetail?.expectedDeliveryDate}

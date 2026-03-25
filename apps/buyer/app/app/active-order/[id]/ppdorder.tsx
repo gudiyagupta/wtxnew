@@ -58,6 +58,7 @@ interface RFQData {
 
 interface SellerOrderProps {
   orderData: any;
+  connectedOrdersData?: any;
   poId?: string;
   rfqType: string;
   vendor?: any;
@@ -80,6 +81,7 @@ interface SellerOrderProps {
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
   refetchOrderDetails: () => void;
+  refetchConnectedOrders?: () => Promise<any>;
   poType: 'Transx' | 'Ppd' | 'Seller';
   orderUpdates: OrderUpdatesCardItem[];
   orderUpdatesCountLabel: string;
@@ -91,6 +93,7 @@ interface SellerOrderProps {
 
 export default function PpdOrder({
   orderData,
+  connectedOrdersData,
   poId,
   rfqType,
   vendor,
@@ -108,6 +111,7 @@ export default function PpdOrder({
   getBoxCount,
   getVendorName,
   refetchOrderDetails,
+  refetchConnectedOrders,
   router,
   poType,
   orderUpdates,
@@ -303,7 +307,9 @@ export default function PpdOrder({
           vendor={ppd}
           quoteData={quoteData}
           rfqData={rfqData}
+          connectedOrdersData={connectedOrdersData}
           refetchOrderDetails={refetchOrderDetails}
+          refetchConnectedOrders={refetchConnectedOrders}
           onPostSecondaryMarket={() => {
             window.location.href = '/app/secondary-market';
           }}

@@ -40,6 +40,7 @@ export * from './lib/group-participants-avatar/group-participants-avatar';
 export * from './lib/transport-details-card';
 export * from './lib/order-overview';
 export * from './lib/order-status-stepper';
+export * from './lib/reviews-dashboard';
 export * from './lib/download-documents-popover';
 export * from './lib/manage-address';
 export * from './lib/confirmation-dialog';

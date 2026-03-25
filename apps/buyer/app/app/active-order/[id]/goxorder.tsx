@@ -5,6 +5,7 @@ import { ArrowLeft, Printer, ChevronDown } from 'lucide-react';
 import { useState, useRef } from 'react';
 import Image from 'next/image';
 import RFQStatusTrackerGox from 'apps/buyer/components/rfq-components/rfq-status-tracker-gox';
+import SellerOrderSummary from 'apps/buyer/components/rfq-components/seller-order-summary';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
 import styles from './page.module.css';
@@ -375,6 +376,19 @@ export default function GoxOrder({
           qrLoading={qrLoading}
           onShippingLabel={handleShippingLabel}
         />
+
+        {orderData?.orderStatus === 'DELIVERED' && (
+          <SellerOrderSummary
+            orderData={orderData}
+            vendor={orderData?.transx}
+            quoteData={quoteData}
+            rfqData={rfqData}
+            poId={poId}
+            packageDetails={orderData?.packageDetails}
+            refetchOrderDetails={refetchOrderDetails}
+            mainOrderData={orderData}
+          />
+        )}
 
       </div>
 
