@@ -779,7 +779,7 @@ const RfqSubmit = () => {
       price: rfqData.price,
       buyerData: {
         image: rfqData.buyerImage,
-        buyerName: rfqData.buyerName || rfqData.businessName,
+        buyerName: rfqData.businessName || rfqData.buyerName,
         buyerRating: rfqData.buyerRating,
         address: rfqData.buyerAddress ? [rfqData.buyerAddress] : [],
       },
@@ -798,17 +798,47 @@ const RfqSubmit = () => {
   const businessDetailsForCard = useMemo(() => {
     if (!rfqData) return undefined;
     return {
-      businessName: rfqData.buyerName || rfqData.businessName,
-      companyName: rfqData.buyerName || rfqData.businessName,
+      businessName: rfqData.businessName || rfqData.buyerName,
+      companyName: rfqData.businessName || rfqData.buyerName,
       rating: rfqData.buyerRating,
       ratingValue: rfqData.buyerRating,
       address: rfqData.buyerAddress ? [rfqData.buyerAddress] : [],
     };
   }, [rfqData]);
 
-  const businessAddressForCard = useMemo(() => {
-    if (!rfqData?.buyerAddress) return undefined;
-    return rfqData.buyerAddress;
+  const preferredVendorLocationForCard = useMemo(() => {
+    const preferredLocation = rfqData?.preferredLocation;
+
+    if (!preferredLocation) return undefined;
+
+    if (typeof preferredLocation === 'string') {
+      return preferredLocation;
+    }
+
+    if (Array.isArray(preferredLocation)) {
+      return preferredLocation
+        .map((location: any) => {
+          if (typeof location === 'string') {
+            return location;
+          }
+
+          return [location?.city, location?.state, location?.country].filter(Boolean).join(', ');
+        })
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    if (typeof preferredLocation === 'object') {
+      return [
+        preferredLocation.city,
+        preferredLocation.state,
+        preferredLocation.country,
+      ]
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    return undefined;
   }, [rfqData]);
 
   if (loading) {
@@ -863,10 +893,9 @@ const RfqSubmit = () => {
             rfqDetails={rfqDetailsForCard}
             attachments={attachmentsForCard}
             businessDetails={businessDetailsForCard}
-            businessAddress={businessAddressForCard}
             formatDate={formatDate}
             onViewProfile={handleViewProfile}
-            preferredVendorLocation={rfqData?.preferredLocation}
+            preferredVendorLocation={preferredVendorLocationForCard}
             preferredVendorLocationDisplay="inline"
           />
         )}

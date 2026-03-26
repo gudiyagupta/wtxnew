@@ -87,6 +87,7 @@ interface VehicleData {
 
 interface ShipmentTrackingCardProps {
   poId: string;
+  transxOrderDetailsPoId?: string;
   orderStatus: string;
   orderId: string;
   rfqType: string;
@@ -147,6 +148,7 @@ export default function ShipmentTrackingCard({
   transxOrderDetails,
   orderDetailsData,
   poId,
+  transxOrderDetailsPoId,
   nftHolder,
   orderStatus,
   orderId,
@@ -173,6 +175,7 @@ export default function ShipmentTrackingCard({
   assignedDriverPhone,
   assignedVehicleNumber,
 }: ShipmentTrackingCardProps) {
+  console.log("🚀 ~ ShipmentTrackingCard ~ additionalRequiredProduct:", additionalRequiredProduct)
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmPickupDate] = useMutation(CONFIRM_PICKUP_DATE);
@@ -678,7 +681,7 @@ export default function ShipmentTrackingCard({
             <div className={styles.detailsColumn}>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>PO ID</span>
-                <span className={styles.detailValue}>{poId}</span>
+                <span className={styles.detailValue}>{transxOrderDetailsPoId ? transxOrderDetailsPoId :poId}</span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Expected Pickup Date</span>

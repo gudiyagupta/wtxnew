@@ -26,6 +26,7 @@ export * from './lib/additional-notes-summary-card';
 export * from './lib/active-order-card';
 export * from './lib/package-dimensions-card';
 export * from './lib/tracker-requirement-card';
+export * from './lib/tracker-requirement-summary-card';
 export * from './lib/quotation-form-card';
 export * from './lib/quote-details-card';
 export * from './lib/transport-details-card';

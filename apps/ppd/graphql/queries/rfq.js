@@ -815,6 +815,25 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       id
       typename
       buyerName
+      businessName
+      integrityTracker
+      buyerAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
+        assignedDriverId
+        assignedDriverName
+        assignedDriverPhone
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleType
+      }
       unit
       createdFor
       status
