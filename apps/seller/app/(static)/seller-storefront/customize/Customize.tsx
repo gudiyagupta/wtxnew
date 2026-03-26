@@ -599,7 +599,7 @@ export default function StorefrontCustomizer() {
             <div className="left-panel-content" >
               <section className="section-block">
                 <div className="section-header-row">
-                  <span>General</span>
+                  <span>About Us</span>
                   <button
                     type="button"
                     className="icon-circle muted"
@@ -620,7 +620,7 @@ export default function StorefrontCustomizer() {
                   <div className="general-stack" id="section-general">
                     <textarea
                       className="about-textarea general-card"
-                      placeholder="Apart from counting words and characters, our online editor can help you to improve word choice and writing style, and, optionally, help you to detect..."
+                      placeholder="Describe your company, products, and what makes you a reliable supplier. Include your experience, certifications, export markets, and key strengths."
                       value={aboutText}
                       onChange={handleAboutTextChange}
                       maxLength={aboutUsLimit}

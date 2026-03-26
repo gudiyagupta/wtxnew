@@ -169,7 +169,7 @@ const FarmDetailsSection = ({
 
                     <div className="farm-key">Farm Number</div>
                     <div className="farm-value">
-                      {farm?.farmNumber || 'N/A'}
+                      {farm?.farmNumber || '-'}
                     </div>
 
                     <div className="farm-key">Location</div>
