@@ -514,7 +514,7 @@ const ActiveOrderPage = () => {
                     hideBadges={true}
                     customMetricColumns={customMetricColumns}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
-                    onMenuClick={() => {}}
+                    showMoreOptions={false}
                   />
                 );
               })}

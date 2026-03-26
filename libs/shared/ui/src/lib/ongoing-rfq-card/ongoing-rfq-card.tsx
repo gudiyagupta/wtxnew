@@ -80,6 +80,7 @@ export interface OngoingRfqCardProps {
   hideBadges?: boolean;
   prefix?: string;
   customMetricColumns?: Array<Array<{ label: string; value: string }>>;
+  showMoreOptions?: boolean;
 }
 
 export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
@@ -92,6 +93,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   hideBadges = false,
   prefix = 'RFQ',
   customMetricColumns,
+  showMoreOptions = true,
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
   const orderId = rfq.id; // Order ID for title
@@ -224,14 +226,16 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
               Change Request
             </button>
           )}
-          <button
-            type="button"
-            className={styles.rfqMenuButton}
-            onClick={handleMenuClick}
-            aria-label="More options"
-          >
-            <i className="bi bi-three-dots-vertical" />
-          </button>
+          {showMoreOptions && (
+            <button
+              type="button"
+              className={styles.rfqMenuButton}
+              onClick={handleMenuClick}
+              aria-label="More options"
+            >
+              <i className="bi bi-three-dots-vertical" />
+            </button>
+          )}
         </div>
       </header>
 

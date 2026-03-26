@@ -102,13 +102,13 @@ export const OrderCard = ({
               <span className={styles.orderDate}>
                 {moment(order.createdAt).format('MMM D, YYYY h:mm A')}
               </span>
-              <button
+              {/* <button
                 className={styles.menuButton}
                 onClick={onMenuClick}
                 aria-label="More options"
               >
                 <MoreIcon />
-              </button>
+              </button> */}
             </div>
           </div>
           {
