@@ -53,6 +53,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   onClose,
   setsearchQuery,
 }) => {
+  const CHAT_HISTORY_FLAG = 'ppd_ai_has_conversation';
   const pathname = usePathname();
   const router = useRouter();
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -121,6 +122,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     if (authToken) {
       GetAiHistory().then((history) => {
         setMessages(history);
+        if (history?.length && typeof window !== 'undefined') {
+          localStorage.setItem(CHAT_HISTORY_FLAG, '1');
+        }
         setHistoryLoaded(true);
       });
     } else {
@@ -265,6 +269,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const handleSendMessage = async (msg?: string) => {
     const messageText = (msg ?? newMessage).trim();
     if (!messageText) return;
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(CHAT_HISTORY_FLAG, '1');
+    }
 
     const message: Message = {
       id: Date.now().toString(),

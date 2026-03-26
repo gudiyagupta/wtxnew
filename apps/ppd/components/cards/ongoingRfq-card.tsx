@@ -205,7 +205,7 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
           >
             <i className="bi bi-chat-dots" />
           </button>
-          <button
+          {/* <button
             type="button"
             className={styles.rfqMenuButton}
             onClick={(e) => {
@@ -214,7 +214,7 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
             aria-label="More options"
           >
             <i className="bi bi-three-dots-vertical" />
-          </button>
+          </button> */}
         </div>
       </header>
 

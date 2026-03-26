@@ -69,6 +69,38 @@ const RfqDetailsView: React.FC = () => {
     }
   };
 
+  const formatQuotationDate = (dateValue: any): string => {
+    if (!dateValue) return 'N/A';
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) return 'N/A';
+    return date.toLocaleString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).replace(' at ', ', ');
+  };
+
+  const isValidDateValue = (value: any): boolean => {
+    if (!value) return false;
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      if (
+        normalized === 'false' ||
+        normalized === 'true' ||
+        normalized === 'null' ||
+        normalized === 'undefined' ||
+        normalized === 'n/a'
+      ) {
+        return false;
+      }
+    }
+    const date = new Date(value);
+    return !Number.isNaN(date.getTime());
+  };
+
   const formatRelativeTime = (date: string): string => {
     if (!date) return 'Recently';
     const dateObj = new Date(date);
@@ -137,9 +169,9 @@ const RfqDetailsView: React.FC = () => {
     setShowCancelQuoteModal(false);
   };
 
-  // const handleChat = () => {
-  //   setShowMessageDropdown(!showMessageDropdown);
-  // };
+  const handleChat = () => {
+    setShowMessageDropdown((prev) => !prev);
+  };
 
   // Map data for shared components
   const rfqDetailsForCard = useMemo(() => {
@@ -244,7 +276,14 @@ const RfqDetailsView: React.FC = () => {
 
   const packages = rfqData.packageDimensions || [];
   const requiredMaterials = rfqData.additionalRequiredProduct || [];
-  const quotationDate = formatDate(rfqData.quoteUpdated || rfqData.createdAt);
+  const quotationDateSource = [
+    rfqData.quoteUpdated,
+    rfqData.quotationDate,
+    rfqData.createdAt,
+  ].find(isValidDateValue);
+  const quotationDate = quotationDateSource
+    ? formatQuotationDate(quotationDateSource)
+    : 'N/A';
   const estimatedTime = rfqData.estimatedDeliveryTime?.[0] || rfqData.estimateTime || 'N/A';
   const expiryDate = rfqData.expiryDate ? formatRelativeTime(rfqData.expiryDate) : 'N/A';
   const connectedServices = Array.isArray(rfqData?.connectedPpdServices)
@@ -294,7 +333,7 @@ const RfqDetailsView: React.FC = () => {
               <div style={{ position: 'relative' }}>
                 <button
                   ref={messageButtonRef}
-                  // onClick={handleChat}
+                  onClick={handleChat}
                   style={{
                     background: '#fff',
                     border: '1px solid #D7D7D7',
