@@ -205,6 +205,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         overallRating={vendor.rating}
         totalReviews={vendor.reviewCount}
         sellerId={vendor.id}
+        reviewType="seller"
       />
     </div>
   );

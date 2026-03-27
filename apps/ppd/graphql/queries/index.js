@@ -2044,72 +2044,78 @@ export const LIST_PPD_SERVICE_PRODUCT_TYPES = gql`
 `;
 
 export const PPD_SEARCH = gql`
-  query PpdSearch($input: PpdSearchInput!) {
-    ppdSearch(input: $input) {
-      success
-      message
-      data {
-        totalActivePpdsWithServices
-        matchedPpdCount
-        totalResults
-        hasMore
-        isExactMatch
-        ppds {
+query Ppds($input: PpdSearchInput!) {
+  ppdSearch(input: $input) {
+    data {
+      ppds {
+        ppdId
+        businessName
+        fullName
+        image
+        country
+        averageRating
+         totalRatingCount
+        matchedServices {
+          id
           ppdId
-          businessName
-          fullName
-          image
-          country
-          totalMatchedServices
-          matchedServices {
+          title
+          slug
+          shortDescription
+          detailedDescription
+          status
+          serviceMedia {
             id
-            ppdId
-            title
-            slug
-            shortDescription
-            detailedDescription
-            status
+            url
+            name
+            mediaType
+            size
+            mimeType
             thumbnailUrl
-            serviceMedia {
-              id
-              url
-              name
-              mediaType
-              size
-              mimeType
-              thumbnailUrl
-              durationSeconds
-              displayOrder
-              uploadedAt
-            }
-            useCases {
-              title
-              description
-              productTypeIds
-              productTypes
-              orderSizeRangeId
-              orderSizeRange
-              marketGeographyIds
-              marketGeographies
-              displayOrder
-            }
-            createdAt
-            updatedAt
-            ppd {
-              id
-              businessName
-              fullName
-              image
-              averageRating
-              totalRatingCount
-              country
-            }
+            durationSeconds
+            displayOrder
+            uploadedAt
+          }
+          complianceDocuments {
+            id
+            url
+            name
+            mediaType
+            size
+            mimeType
+            thumbnailUrl
+            durationSeconds
+            displayOrder
+            uploadedAt
+          }
+          useCases {
+            title
+            description
+            productTypeIds
+            productTypes
+            orderSizeRangeId
+            orderSizeRange
+            marketGeographyIds
+            marketGeographies
+            displayOrder
+          }
+          thumbnailUrl
+          createdAt
+          updatedAt
+          ppd {
+            id
+            businessName
+            fullName
+            image
+            country
           }
         }
+        totalMatchedServices
       }
     }
+    success
+    message
   }
-`;
+}`
 
 export const PPD_SEARCH_SUGGESTION = gql`
   query PpdSearchSuggestion($prefix: String!) {
