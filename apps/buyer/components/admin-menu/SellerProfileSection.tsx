@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { NO_IMAGE_AVAILABLE_ICON } from '../../assets';
 import styles from './SellerProfileSection.module.css';
-import SidebarSearchBar from './SidebarSearchBar';
+// import SidebarSearchBar from './SidebarSearchBar';
 import maskGroupIcon from 'libs/shared/ui/src/assets/Mask group.svg';
 import starIcon from 'libs/shared/ui/src/assets/Star 28.svg';
 
@@ -142,10 +142,9 @@ export default function SellerProfileSection({
           </div>
         )}
       </div>
-      <div className='mt-5'>
-
-      <SidebarSearchBar/>
-      </div>
+      {/* <div className='mt-5'>
+        <SidebarSearchBar />
+      </div> */}
       {isPPD && (
         <div className={styles.ppdTag}>
           <span>PPD</span>
