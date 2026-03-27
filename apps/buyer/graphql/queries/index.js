@@ -5088,7 +5088,6 @@ export const GET_NOTIFICATIONS = gql`
         content
         createdAt
         title
-        type
         typeId
         read
         index

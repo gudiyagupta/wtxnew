@@ -89,7 +89,10 @@ export default function NotificationDropdown({
                         item?.index,
                         item?.read,
                         item?.typeId,
-                        item?.type
+                        item?.type,
+                        item?.title,
+                        item?.content,
+                        item?.app
                       )
                     }
                   >

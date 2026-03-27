@@ -21,6 +21,7 @@ import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
 import { NotificationListener } from 'apps/buyer/utils/notificationSocket';
 import { useNotificationSocketHook } from 'apps/buyer/utils/useNotificationSocketHook';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
+import { resolveBuyerNotificationType } from 'apps/buyer/utils/notificationType';
 import Cookies from 'js-cookie';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
@@ -120,18 +121,28 @@ const SellerController = () => {
     indexId?: any,
     read?: boolean,
     typeId?: any,
-    type?: any
+    type?: any,
+    title?: any,
+    content?: any,
+    app?: any
   ) => {
+    const notificationType = resolveBuyerNotificationType({
+      type,
+      title,
+      content,
+      app,
+    });
+
     if (read) {
-      type === 'CHAT'
+      notificationType === 'CHAT'
         ? router.push('app/message')
-        : type === 'RFQ'
+        : notificationType === 'RFQ'
         ? router.push('app/rfq')
-        : type === 'PAYMENT'
+        : notificationType === 'PAYMENT'
         ? router.push('app/transactions')
-        : type === 'ORDER'
+        : notificationType === 'ORDER'
         ? router.push(`app/orders/track-order/${typeId}`)
-        : type === 'QUOTE'
+        : notificationType === 'QUOTE'
         ? router.push('app/rfq')
         : '';
       return; // Exit the function to avoid making the API call
@@ -143,15 +154,15 @@ const SellerController = () => {
         },
       });
       if (data?.markNotificationAsRead?.success) {
-        type === 'CHAT'
+        notificationType === 'CHAT'
           ? router.push('app/message')
-          : type === 'RFQ'
+          : notificationType === 'RFQ'
           ? router.push('app/rfq')
-          : type === 'PAYMENT'
+          : notificationType === 'PAYMENT'
           ? router.push('app/transactions')
-          : type === 'ORDER'
+          : notificationType === 'ORDER'
           ? router.push(`app/orders/track-order/${typeId}`)
-          : type === 'QUOTE'
+          : notificationType === 'QUOTE'
           ? router.push('app/rfq')
           : '';
         listapi();
@@ -235,14 +246,17 @@ const SellerController = () => {
                       className="d-flex w-100"
                       onClick={() =>
                         MarkNotificationRead(
-                          'read',
-                          item?.index,
-                          item?.read,
-                          item?.typeId,
-                          item?.type
-                        )
-                      }
-                    >
+                        'read',
+                        item?.index,
+                        item?.read,
+                        item?.typeId,
+                        item?.type,
+                        item?.title,
+                        item?.content,
+                        item?.app
+                      )
+                    }
+                  >
                       {item?.read ? (
                         <span className="read-dot"></span>
                       ) : (

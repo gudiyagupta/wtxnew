@@ -22,6 +22,7 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
 import ProfileDropdown from '../profileMenu/profileMenu';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
+import { resolveBuyerNotificationType } from 'apps/buyer/utils/notificationType';
 import NotificationDropdown from '../profileMenu/notificationMenu';
 import VoiceNavigation from '../voice-navigation/VoiceNavigation';
 import LanguageDropdown from '../currency/language-currency';
@@ -146,18 +147,28 @@ const SellerController = () => {
     indexId?: any,
     read?: boolean,
     typeId?: any,
-    type?: any
+    type?: any,
+    title?: any,
+    content?: any,
+    app?: any
   ) => {
+    const notificationType = resolveBuyerNotificationType({
+      type,
+      title,
+      content,
+      app,
+    });
+
     if (read) {
-      type === 'CHAT'
+      notificationType === 'CHAT'
         ? router.push('app/message')
-        : type === 'RFQ'
+        : notificationType === 'RFQ'
           ? router.push('app/new-rfq')
-          : type === 'PAYMENT'
+          : notificationType === 'PAYMENT'
             ? router.push('app/transactions')
-            : type === 'ORDER'
+            : notificationType === 'ORDER'
               ? router.push(`app/active-order/track-order/${typeId}`)
-              : type === 'QUOTE'
+              : notificationType === 'QUOTE'
                 ? router.push('app/new-rfq')
                 : '';
       return; // Exit the function to avoid making the API call
@@ -170,15 +181,15 @@ const SellerController = () => {
       });
       if (data?.markNotificationAsRead?.success) {
         toast.success(data?.markNotificationAsRead?.message);
-        type === 'CHAT'
+        notificationType === 'CHAT'
           ? router.push('app/message')
-          : type === 'RFQ'
+          : notificationType === 'RFQ'
             ? router.push('app/new-rfq')
-            : type === 'PAYMENT'
+            : notificationType === 'PAYMENT'
               ? router.push('app/transactions')
-              : type === 'ORDER'
+              : notificationType === 'ORDER'
                 ? router.push(`app/active-order/track-order/${typeId}`)
-                : type === 'QUOTE'
+                : notificationType === 'QUOTE'
                   ? router.push('app/new-rfq')
                   : '';
         listapi()

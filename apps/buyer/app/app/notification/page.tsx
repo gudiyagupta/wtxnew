@@ -6,6 +6,7 @@ import moment from 'moment';
 import { GET_NOTIFICATIONS, READ_NOTIFICATION } from '../../../graphql/queries';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
+import { resolveBuyerNotificationType } from 'apps/buyer/utils/notificationType';
 
 const Notification = () => {
   const router = useRouter();
@@ -18,18 +19,28 @@ const Notification = () => {
     indexId?: any,
     read?: boolean,
     typeId?: any,
-    type?: any
+    type?: any,
+    title?: any,
+    content?: any,
+    app?: any
   ) => {
+    const notificationType = resolveBuyerNotificationType({
+      type,
+      title,
+      content,
+      app,
+    });
+
     if (read) {
-      type === 'CHAT'
+      notificationType === 'CHAT'
         ? router.push('app/message')
-        : type === 'RFQ'
+        : notificationType === 'RFQ'
         ? router.push('app/new-rfq')
-        : type === 'PAYMENT'
+        : notificationType === 'PAYMENT'
         ? router.push('app/transactions')
-        : type === 'ORDER'
+        : notificationType === 'ORDER'
         ? router.push(`app/active-order/track-order/${typeId}`)
-        : type === 'QUOTE'
+        : notificationType === 'QUOTE'
         ? router.push('app/new-rfq')
         : '';
       return; // Exit the function to avoid making the API call
@@ -43,15 +54,15 @@ const Notification = () => {
       if (data?.markNotificationAsRead?.success) {
         toast.success(data?.markNotificationAsRead?.message);
         
-        type === 'CHAT'
+        notificationType === 'CHAT'
           ? router.push('app/message')
-          : type === 'RFQ'
+          : notificationType === 'RFQ'
           ? router.push('app/new-rfq')
-          : type === 'PAYMENT'
+          : notificationType === 'PAYMENT'
           ? router.push('app/transactions')
-          : type === 'ORDER'
+          : notificationType === 'ORDER'
           ? router.push(`app/active-order/track-order/${typeId}`)
-          :  type === 'QUOTE'
+          :  notificationType === 'QUOTE'
         ? router.push('app/new-rfq'):'';
         listapi()
       } else {
@@ -99,7 +110,10 @@ const Notification = () => {
                         item?.index,
                         item?.read,
                         item?.typeId,
-                        item?.type
+                        item?.type,
+                        item?.title,
+                        item?.content,
+                        item?.app
                       )
                     }
                   >
