@@ -301,7 +301,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [isMessageDropdownOpen, setIsMessageDropdownOpen] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState('');
   const [hasSeenOrderUpdates, setHasSeenOrderUpdates] = useState(false);
   const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
   const [actionLogEntries, setActionLogEntries] = useState<OrderActionLogEntry[] | null>(
@@ -353,23 +352,15 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   }, [data]);
 
   useEffect(() => {
-    const userId = Cookies.get('userId') || '';
-    setCurrentUserId(userId);
-  }, []);
-
-  useEffect(() => {
     setHasSeenOrderUpdates(false);
     setIsActivityLogOpen(false);
     setActionLogEntries(null);
   }, [orderId]);
 
-  const actionLogUserId =
-    currentUserId || orderData?.seller?.id || orderData?.sellerId || '';
-
   useEffect(() => {
     let ignore = false;
 
-    if (!orderId || !actionLogUserId) {
+    if (!orderId) {
       return () => {
         ignore = true;
       };
@@ -377,7 +368,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
     const loadActionLog = async () => {
       try {
-        const response = await fetchOrderActionLog(orderId, actionLogUserId);
+        const response = await fetchOrderActionLog(orderId);
         const responseLogs = response?.logs;
         const logs = Array.isArray(responseLogs) ? responseLogs : [];
 
@@ -397,17 +388,17 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     return () => {
       ignore = true;
     };
-  }, [orderId, actionLogUserId]);
+  }, [orderId]);
 
   const handleViewFullActivityLog = async () => {
     setIsActivityLogOpen(true);
 
-    if (!orderId || !actionLogUserId) {
+    if (!orderId) {
       return;
     }
 
     try {
-      const response = await fetchOrderActionLog(orderId, actionLogUserId);
+      const response = await fetchOrderActionLog(orderId);
       const responseLogs = response?.logs;
       const logs = Array.isArray(responseLogs) ? responseLogs : [];
       setActionLogEntries(logs);
@@ -424,12 +415,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
     setHasSeenOrderUpdates(true);
 
-    if (!orderId || !actionLogUserId) {
+    if (!orderId) {
       return;
     }
 
     try {
-      await markOrderActionLogAsRead(orderId, actionLogUserId);
+      await markOrderActionLogAsRead(orderId);
       setActionLogEntries((previousEntries) =>
         Array.isArray(previousEntries)
           ? previousEntries.map((entry) => ({

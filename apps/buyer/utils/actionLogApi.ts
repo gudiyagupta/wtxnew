@@ -89,16 +89,15 @@ const getHeaders = (): HeadersInit => {
 };
 
 export const fetchOrderActionLog = async (
-  orderId: string,
-  userId: string
+  orderId: string
 ): Promise<OrderActionLogData | null> => {
-  if (!orderId || !userId) {
+  if (!orderId) {
     return null;
   }
 
   const requestUrl = `${ACTION_LOG_API_BASE_URL}/action-log/${encodeURIComponent(
     orderId
-  )}?userId=${encodeURIComponent(userId)}`;
+  )}`;
 
   const response = await fetch(requestUrl, {
     method: 'GET',
@@ -126,10 +125,9 @@ export const fetchOrderActionLog = async (
 };
 
 export const markOrderActionLogAsRead = async (
-  orderId: string,
-  userId: string
+  orderId: string
 ): Promise<boolean> => {
-  if (!orderId || !userId) {
+  if (!orderId) {
     return false;
   }
 
@@ -140,7 +138,6 @@ export const markOrderActionLogAsRead = async (
   const response = await fetch(requestUrl, {
     method: 'PATCH',
     headers: getHeaders(),
-    body: JSON.stringify({ userId }),
   });
 
   const payload: MarkOrderActionLogReadResponse | null = await response
