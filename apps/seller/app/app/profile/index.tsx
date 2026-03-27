@@ -59,6 +59,13 @@ import LinkedAccounts from '../../../components/profile/LinkedAccounts';
 import { VERIFIED_SELLER_BADGE, VERIFIED_FARM_BADGE } from '../../../assets';
 import Image from 'next/image';
 
+const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
+const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+]);
+const PROFILE_UPLOAD_ALLOWED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg']);
+
 // Verification Status Types
 enum VerificationStatus {
   PENDING = 'PENDING',
@@ -319,6 +326,18 @@ const UserProfile = () => {
   ) => {
     const file = event.target.files?.[0];
     if (!file) return;
+
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+    const isAllowedType =
+      PROFILE_UPLOAD_ALLOWED_MIME_TYPES.has(file.type) ||
+      PROFILE_UPLOAD_ALLOWED_EXTENSIONS.has(extension);
+    const isAllowedSize = file.size <= PROFILE_UPLOAD_MAX_SIZE_BYTES;
+
+    if (!isAllowedType || !isAllowedSize) {
+      toast.error('Please upload PNG or JPG files smaller than 5MB.');
+      event.target.value = '';
+      return;
+    }
 
     const toastId = toast.loading('Uploading...');
     try {
@@ -1180,7 +1199,7 @@ const UserProfile = () => {
                 <input
                   type="file"
                   id="seller-profile-avatar"
-                  accept="image/*"
+                  accept=".png,.jpg,.jpeg,image/png,image/jpeg"
                   onChange={handleAvatarChange}
                   disabled={isAvatarUploading}
                 />

@@ -18,6 +18,7 @@ import toast from 'react-hot-toast';
 import './dashboard-control.css';
 import messageIcon from "../../../assets/messageIcon_lee.png"
 import orderIcon from "../../../assets/orderIcon_lee.png"
+import FormattedStatusText from 'apps/seller/components/common/FormattedStatusText';
 
 const DashboardControl = () => {
   // storing sellerId
@@ -148,31 +149,6 @@ const DashboardControl = () => {
   const PieDataResult: any = {
     dataSet,
     labels,
-  };
-
-  const getFriendlyStatusLabel = (status?: string) => {
-    switch (status) {
-      case 'OPEN':
-        return 'Open';
-      case 'PROCESSING':
-        return 'Processing';
-      case 'READY_FOR_PICKUP_SELLER':
-        return 'Ready for pickup';
-      case 'DELIVERED':
-        return 'Delivered';
-      case 'CANCELLED':
-        return 'Cancelled';
-      case 'RETURN_REQUESTED':
-        return 'Return requested';
-      case 'RETURN_ACCEPTED':
-        return 'Return accepted';
-      case 'RETURNED':
-        return 'Returned';
-      case 'CLOSED':
-        return 'Closed';
-      default:
-        return 'Recent';
-    }
   };
 
   const getAcceptedLabel = (createdAt?: string) => {
@@ -346,12 +322,22 @@ const DashboardControl = () => {
                 const sellerLocation = SellerDetail?.address?.state || SellerDetail?.address?.country
                   ? `${SellerDetail?.address?.state ? `${SellerDetail.address.state}, ` : ''}${SellerDetail?.address?.country ?? ''}`.trim().replace(/, $/, '')
                   : SellerDetail?.country || 'Location pending';
+                const rawOrderId =
+                  order?.orderNumber ||
+                  order?.poId ||
+                  order?.sellerPo?.poId ||
+                  order?.ppdPo?.poId ||
+                  order?.rfqId ||
+                  '';
+                const cleanOrderId = String(rawOrderId)
+                  .replace(/^RFQ\s*ID\s*:\s*/i, '')
+                  .trim();
                 const acceptedLabel = getAcceptedLabel(order?.createdAt);
                 const chips = [
                   { label: `${order?.rfqType} RFQ`},
                   { label: sellerLocation },
                   {label: order?.buyerName},
-                  {label: order?.orderStatus},
+                  {label: order?.orderStatus, isStatus: true},
                   {label: order?.buyerCountry}
                 ];
                 const heroTitle = order?.buyerName ? `${order.buyerName}` : 'Required items request';
@@ -359,7 +345,7 @@ const DashboardControl = () => {
                   <article className="recent-order-card" key={order?.orderNumber ?? index}>
                     <div className="recent-order-card__header">
                       <div>
-                        <p className="recent-order-card__id">RFQ ID: {order?.orderNumber || '—'}</p>
+                        <p className="recent-order-card__id">PO ID: {cleanOrderId || '—'}</p>
                         <p className="recent-order-card__title">{heroTitle}</p>
                       </div>
                       <div className="recent-order-card__actions">
@@ -389,7 +375,7 @@ const DashboardControl = () => {
                             className={`recent-order-card__chip`}
                             key={`${chip.label}-${index}`}
                           >
-                            {chip.label}
+                            {chip.isStatus ? <FormattedStatusText value={chip.label} /> : chip.label}
                           </span>
                         ))}
                       </div>
@@ -547,3 +533,4 @@ const searchOrders = /* GraphQL */ `
     }
   }
 `;
+

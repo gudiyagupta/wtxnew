@@ -87,7 +87,6 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   onCardClick,
   onChangeRequestClick,
   onMessageClick,
-  onMenuClick,
   className = '',
   hideBadges = false,
   prefix = 'RFQ',
@@ -127,13 +126,6 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
       onMessageClick(rfq.id);
     } else {
       window.location.href = '/app/message';
-    }
-  };
-
-  const handleMenuClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onMenuClick) {
-      onMenuClick(rfq.id, e);
     }
   };
 
@@ -218,14 +210,6 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
                   Change Request
                 </button>
               )}
-              <button
-                type="button"
-                className={styles.rfqMenuButton}
-                onClick={handleMenuClick}
-                aria-label="More options"
-              >
-                <i className="bi bi-three-dots-vertical" />
-              </button>
             </div>
           </div>
           <p className={styles.rfqSubtitle}>

@@ -177,7 +177,7 @@ const RfqSubmit = () => {
   const userId = Cookies.get('userId');
 
   const { data: servicesData } = useQuery(GET_PPD_SERVICES, {
-    variables: { page: 1, limit: 100 },
+    variables: { page: 1, limit: 100, status: 'active' },
     fetchPolicy: 'network-only',
   });
 

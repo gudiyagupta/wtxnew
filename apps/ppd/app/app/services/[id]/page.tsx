@@ -118,14 +118,19 @@ const ServiceDetailPage = () => {
         {
           label: 'Edit Service',
           onClick: () => {
-            window.location.href = `/app/services/${service.id}/edit`;
+            const backTo = encodeURIComponent(`/app/services/${service.id}`);
+            window.location.href = `/app/services/${service.id}/edit?backTo=${backTo}`;
           },
           icon: <i className="bi bi-pencil-square" />,
         },
         {
           label: isServiceActive(service.status) ? 'Disable' : 'Enable',
           onClick: handleToggleStatus,
-          icon: <i className="bi bi-slash-circle" />,
+          icon: isServiceActive(service.status) ? (
+            <i className="bi bi-slash-circle" />
+          ) : (
+            <i className="bi bi-check-circle" />
+          ),
         },
         { label: 'Delete', onClick: () => setIsDeleteOpen(true), icon: <i className="bi bi-trash" />, danger: true },
       ],

@@ -110,7 +110,6 @@
   align-items: center;
   gap: 10px;
   padding: 12px 20px;
-  margin-left: auto;
   border-radius: 12px;
   background: #1fc16b;
   color: #ffffff;
@@ -120,6 +119,41 @@
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(31, 193, 107, 0.35);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filterControl {
+  display: inline-flex;
+  align-items: center;
+  min-width: 160px;
+}
+
+.filterSelect {
+  width: 100%;
+  padding: 10px 40px 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #d0d5dd;
+  background-color: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M2 2L6 6L10 2' stroke='%23667085' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: calc(100% - 16px) 50%;
+  background-size: 12px 8px;
+  background-repeat: no-repeat;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.filterSelect:focus {
+  border-color: #0fac6a;
+  box-shadow: 0 0 0 4px rgba(15, 172, 106, 0.1);
+  outline: none;
 }
 
 @media (max-width: 600px) {
@@ -134,6 +168,11 @@
   .createButton {
     width: 100%;
     justify-content: center;
+  }
+
+  .filterControl {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .toolbar {

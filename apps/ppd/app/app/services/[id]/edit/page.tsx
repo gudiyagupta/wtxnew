@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import ServiceForm from '../../create/service-form';
 import { GET_PPD_SERVICE_BY_ID } from '../../service-queries';
@@ -77,7 +77,13 @@ const normalizeUseCaseIds = (
 
 const EditServicePage = () => {
   const params = useParams();
+  const searchParams = useSearchParams();
   const serviceId = Array.isArray(params?.id) ? params.id[0] : params?.id;
+  const backToParam = searchParams.get('backTo');
+  const backHref = useMemo(() => {
+    if (!backToParam) return '/app/services';
+    return backToParam.startsWith('/app/') ? backToParam : '/app/services';
+  }, [backToParam]);
   const {
     orderSizes,
     productTypes,
@@ -139,7 +145,12 @@ const EditServicePage = () => {
   }
 
   return (
-    <ServiceForm mode="edit" serviceId={serviceId} initialData={initialData} />
+    <ServiceForm
+      mode="edit"
+      serviceId={serviceId}
+      initialData={initialData}
+      backHref={backHref}
+    />
   );
 };
 

@@ -5,7 +5,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, X } from 'lucide-react';
-import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { BsArrowRepeat } from "react-icons/bs";
 import { PiNavigationArrowFill } from "react-icons/pi";
@@ -20,7 +19,6 @@ import {
 import './VoiceNavigation.css';
 import Cookies from 'js-cookie';
 import { TOP_MICROPHONE_URL } from 'apps/ppd/constants/env';
-import microphoneIcon from 'libs/shared/ui/src/assets/microphone-icon.png';
 
 interface VoiceNavigationProps {
   onClose?: () => void;
@@ -42,6 +40,7 @@ type ModalState = 'closed' | 'permission' | 'listening' | 'processing' | 'confir
 
 const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
   const router = useRouter();
+  const voiceIconSrc = typeof VOICE_ICON === 'string' ? VOICE_ICON : VOICE_ICON.src;
   const [modalState, setModalState] = useState<ModalState>('closed');
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -692,8 +691,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         return (
           <div className="voice-nav-permission">
             <div className="permission-icon">
-              <Image
-                src={microphoneIcon}
+              <img
+                src={voiceIconSrc}
                 alt="Microphone"
                 width={64}
                 height={64}
@@ -745,8 +744,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           <div className="voice-nav-listening" style={{paddingTop:"0px", padding:"15px"}}>
             <div className="voice-nav-mic-container">
               <button className="voice-nav-mic-button active" style={{padding:"10px", width:"80px", height:"80px"}}>
-                <Image
-                  src={microphoneIcon}
+                <img
+                  src={voiceIconSrc}
                   alt="Microphone"
                   width={32}
                   height={32}
@@ -763,8 +762,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
 
             <div className="listening-status">
               <span className="listening-icon">
-                <Image
-                  src={microphoneIcon}
+                <img
+                  src={voiceIconSrc}
                   alt="Microphone"
                   width={20}
                   height={20}
@@ -901,7 +900,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         onClick={handleMicClick}
         title="Voice Navigation"
       >
-        <img src={VOICE_ICON.src} alt="Voice Navigation" width={26} height={26} />
+        <img src={voiceIconSrc} alt="Voice Navigation" width={26} height={26} />
       </button>
 
       {/* Modal using Portal */}

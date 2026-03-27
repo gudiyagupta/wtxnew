@@ -1829,8 +1829,8 @@ export const GET_THEME_BY_PPDID = gql`
 `;
 
 export const GET_PPD_SERVICES = gql`
-  query GetPpdServices($page: Int!, $limit: Int!) {
-    getPpdServices(page: $page, limit: $limit) {
+  query GetPpdServices($page: Int!, $limit: Int!, $status: PpdServiceStatus) {
+    getPpdServices(page: $page, limit: $limit, filter: { status: $status }) {
       success
       message
       items {
