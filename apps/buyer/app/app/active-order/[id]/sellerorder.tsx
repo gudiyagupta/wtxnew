@@ -14,7 +14,6 @@ import {
   Badge,
   DownloadDocumentsPopover,
 } from '@wtx/shared/ui';
-import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
@@ -233,10 +232,10 @@ export default function SellerOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
-            <DropdownMenu
+            {/* <DropdownMenu
               items={[]}
               align="right"
-            />
+            /> */}
           </div>
         }
       />

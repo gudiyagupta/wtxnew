@@ -428,7 +428,7 @@ const ActiveOrderPage = () => {
                     isLoadingSubs={isLoadingSubs}
                     onToggleSubOrders={() => toggleSubOrders(order)}
                     onViewOrder={handleViewOrder}
-                    onMenuClick={() => {}}
+                    showMoreOptions={false}
                   />
                 );
               })}

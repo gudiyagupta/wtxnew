@@ -22,7 +22,6 @@ import {
   OrderOverview,
   DownloadDocumentsPopover,
 } from '@wtx/shared/ui';
-import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
@@ -290,10 +289,10 @@ export default function GoxOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
-            <DropdownMenu
+            {/* <DropdownMenu
               items={[]}
               align="right"
-            />
+            /> */}
           </div>
         }
       />
