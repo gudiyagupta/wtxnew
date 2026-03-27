@@ -25,12 +25,25 @@ export interface PostedTimeFilterProps {
   onChange: (preset: PostedTimePreset, range?: PostedTimeRange) => void;
 }
 
-const getTodayRange = (): PostedTimeRange => {
-  const startDate = new Date();
-  startDate.setHours(0, 0, 0, 0);
+const toDateOnly = (date: Date | null): Date | null => {
+  if (!date) {
+    return null;
+  }
 
-  const endDate = new Date();
-  endDate.setHours(23, 59, 59, 999);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+};
+
+const normalizeRange = (
+  range: PostedTimeRange = { startDate: null, endDate: null }
+): PostedTimeRange => ({
+  startDate: toDateOnly(range.startDate),
+  endDate: toDateOnly(range.endDate),
+});
+
+const getTodayRange = (): PostedTimeRange => {
+  const today = new Date();
+  const startDate = toDateOnly(today);
+  const endDate = toDateOnly(today);
 
   return { startDate, endDate };
 };
@@ -40,27 +53,22 @@ const getThisWeekRange = (): PostedTimeRange => {
   const day = today.getDay();
   const diffToMonday = day === 0 ? -6 : 1 - day;
 
-  const startDate = new Date(today);
+  const startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   startDate.setDate(today.getDate() + diffToMonday);
-  startDate.setHours(0, 0, 0, 0);
 
   const endDate = new Date(startDate);
   endDate.setDate(startDate.getDate() + 6);
-  endDate.setHours(23, 59, 59, 999);
 
-  return { startDate, endDate };
+  return normalizeRange({ startDate, endDate });
 };
 
 const getThisMonthRange = (): PostedTimeRange => {
   const now = new Date();
 
   const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-  startDate.setHours(0, 0, 0, 0);
-
   const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  endDate.setHours(23, 59, 59, 999);
 
-  return { startDate, endDate };
+  return normalizeRange({ startDate, endDate });
 };
 
 const formatRangeLabel = (date: Date) =>
@@ -77,12 +85,14 @@ export const PostedTimeFilter = ({
   onChange,
 }: PostedTimeFilterProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [localRange, setLocalRange] = useState<PostedTimeRange>(customRange);
+  const [localRange, setLocalRange] = useState<PostedTimeRange>(
+    normalizeRange(customRange)
+  );
   const [openPicker, setOpenPicker] = useState<'start' | 'end' | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setLocalRange(customRange);
+    setLocalRange(normalizeRange(customRange));
   }, [customRange]);
 
   useEffect(() => {
@@ -149,7 +159,7 @@ export const PostedTimeFilter = ({
     }
 
     setOpenPicker('start');
-    onChange('custom', localRange);
+    onChange('custom', normalizeRange(localRange));
   };
 
   const isApplyDisabled =
@@ -261,15 +271,18 @@ export const PostedTimeFilter = ({
                 <DatePicker
                   selected={localRange.startDate}
                   onChange={(date) => {
+                    const nextStartDate = toDateOnly(date);
                     const nextRange = {
-                      startDate: date,
+                      startDate: nextStartDate,
                       endDate:
-                        localRange.endDate && date && localRange.endDate < date
+                        localRange.endDate &&
+                        nextStartDate &&
+                        localRange.endDate < nextStartDate
                           ? null
                           : localRange.endDate,
                     };
                     setLocalRange(nextRange);
-                    setOpenPicker(date ? 'end' : null);
+                    setOpenPicker(nextStartDate ? 'end' : null);
                   }}
                   onInputClick={() => setOpenPicker('start')}
                   onClickOutside={() => setOpenPicker(null)}
@@ -286,7 +299,7 @@ export const PostedTimeFilter = ({
                   onChange={(date) => {
                     setLocalRange((prevRange) => ({
                       ...prevRange,
-                      endDate: date,
+                      endDate: toDateOnly(date),
                     }));
                     setOpenPicker(null);
                   }}
@@ -310,7 +323,7 @@ export const PostedTimeFilter = ({
                       return;
                     }
 
-                    onChange('custom', localRange);
+                    onChange('custom', normalizeRange(localRange));
                     setIsOpen(false);
                     setOpenPicker(null);
                   }}

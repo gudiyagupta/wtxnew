@@ -44,8 +44,8 @@ const RfqDetailsView: React.FC = () => {
     skip: !rfqId,
     errorPolicy: 'all',
   });
-
   const rfqData = data?.getRfqViewDetail?.data;
+
   const changeRequest = Array.isArray(rfqData?.changeRequest) ? rfqData.changeRequest : [];
   const firstChangeRequest = changeRequest?.[0];
   const hasChangeRequest = !!firstChangeRequest?.message;
@@ -161,9 +161,9 @@ const RfqDetailsView: React.FC = () => {
         image: rfqData.buyerImage,
         address: rfqData.buyerAddress ? [rfqData.buyerAddress] : [],
         buyerRating: rfqData.buyerRating,
-        buyerName: rfqData.buyerName,
+        buyerName: rfqData.businessName || rfqData.buyerName,
       },
-      buyerName: rfqData.buyerName,
+      buyerName: rfqData.businessName || rfqData.buyerName,
       address: rfqData.buyerAddress,
     };
   }, [rfqData]);
@@ -181,28 +181,47 @@ const RfqDetailsView: React.FC = () => {
   const businessDetailsForCard = useMemo(() => {
     if (!rfqData) return undefined;
     return {
-      businessName: rfqData.buyerName || rfqData.businessName,
-      companyName: rfqData.businessName,
+      businessName: rfqData.businessName || rfqData.buyerName,
+      companyName: rfqData.businessName || rfqData.buyerName,
       rating: rfqData.buyerRating,
       ratingValue: rfqData.buyerRating,
       address: rfqData.buyerAddress ? [rfqData.buyerAddress] : [],
     };
   }, [rfqData]);
 
-  const businessAddressForCard = useMemo(() => {
-    if (!rfqData?.buyerAddress) return undefined;
-    return {
-      address_line1: rfqData.buyerAddress.addressLine1,
-      addressLine1: rfqData.buyerAddress.addressLine1,
-      address_line2: rfqData.buyerAddress.addressLine2,
-      addressLine2: rfqData.buyerAddress.addressLine2,
-      city: rfqData.buyerAddress.city,
-      state: rfqData.buyerAddress.state,
-      country: rfqData.buyerAddress.country,
-      postal_code: rfqData.buyerAddress.pincode,
-      postalCode: rfqData.buyerAddress.pincode,
-      zipCode: rfqData.buyerAddress.pincode,
-    };
+  const preferredVendorLocationForCard = useMemo(() => {
+    const preferredLocation = rfqData?.preferredLocation;
+
+    if (!preferredLocation) return undefined;
+
+    if (typeof preferredLocation === 'string') {
+      return preferredLocation;
+    }
+
+    if (Array.isArray(preferredLocation)) {
+      return preferredLocation
+        .map((location: any) => {
+          if (typeof location === 'string') {
+            return location;
+          }
+
+          return [location?.city, location?.state, location?.country].filter(Boolean).join(', ');
+        })
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    if (typeof preferredLocation === 'object') {
+      return [
+        preferredLocation.city,
+        preferredLocation.state,
+        preferredLocation.country,
+      ]
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    return undefined;
   }, [rfqData]);
 
   // Calculate expiry days
@@ -244,7 +263,7 @@ const RfqDetailsView: React.FC = () => {
 
   const packages = rfqData.packageDimensions || [];
   const requiredMaterials = rfqData.additionalRequiredProduct || [];
-  const quotationDate = formatDate(rfqData.quoteUpdated || rfqData.createdAt);
+  const quotationDate = formatDate(rfqData.createdAt);
   const estimatedTime = rfqData.estimatedDeliveryTime?.[0] || rfqData.estimateTime || 'N/A';
   const expiryDate = rfqData.expiryDate ? formatRelativeTime(rfqData.expiryDate) : 'N/A';
 
@@ -323,7 +342,7 @@ const RfqDetailsView: React.FC = () => {
         {hasChangeRequest && (
           <div style={{ marginTop: 16 }}>
             <ChangeRequestCard
-              buyerBusinessName={rfqData.buyerName || rfqData.businessName}
+              buyerBusinessName={rfqData.businessName || rfqData.buyerName}
               changeRequest={changeRequest}
               updatedAt={firstChangeRequest?.updatedAt || rfqData.updatedAt}
               onUpdateQuotation={handleUpdateQuotation}
@@ -339,7 +358,8 @@ const RfqDetailsView: React.FC = () => {
             rfqDetails={rfqDetailsForCard}
             attachments={attachmentsForCard}
             businessDetails={businessDetailsForCard}
-            businessAddress={businessAddressForCard}
+            preferredVendorLocation={preferredVendorLocationForCard}
+            preferredVendorLocationDisplay="inline"
             onViewProfile={handleViewProfile}
             formatDate={formatDate}
           />
@@ -429,7 +449,7 @@ const RfqDetailsView: React.FC = () => {
               pickupAddress={
                 rfqData.pickUpAddress || rfqData.pickupAddress
                   ? {
-                      firmName: rfqData.buyerName || rfqData.businessName,
+                      firmName: rfqData.businessName || rfqData.buyerName,
                       addressLine1:
                         (rfqData.pickUpAddress || rfqData.pickupAddress)?.addressLine1 ||
                         (typeof (rfqData.pickUpAddress || rfqData.pickupAddress) === 'string'
@@ -444,7 +464,7 @@ const RfqDetailsView: React.FC = () => {
                         (rfqData.pickUpAddress || rfqData.pickupAddress)?.zipCode ||
                         (rfqData.pickUpAddress || rfqData.pickupAddress)?.pincode ||
                         '',
-                      contactPerson: rfqData.buyerName || '',
+                      contactPerson: rfqData.businessName || rfqData.buyerName || '',
                       phoneNumber: rfqData.phoneNo || '',
                     }
                   : null
@@ -452,7 +472,7 @@ const RfqDetailsView: React.FC = () => {
               deliveryAddress={
                 rfqData.materialsDeliveryAddress || rfqData.deliveryAddress
                   ? {
-                      firmName: rfqData.buyerName || rfqData.businessName,
+                      firmName: rfqData.businessName || rfqData.buyerName,
                       addressLine1:
                         (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.addressLine1 ||
                         (typeof (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress) === 'string'
@@ -467,13 +487,13 @@ const RfqDetailsView: React.FC = () => {
                         (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.zipCode ||
                         (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.pincode ||
                         '',
-                      contactPerson: rfqData.buyerName || '',
+                      contactPerson: rfqData.businessName || rfqData.buyerName || '',
                       phoneNumber: rfqData.phoneNo || '',
                     }
                   : null
               }
               integrityTracker={rfqData.integrityTracker}
-              farmName={rfqData.buyerName || rfqData.businessName}
+              farmName={rfqData.businessName || rfqData.buyerName}
             />
           </div>
         )}

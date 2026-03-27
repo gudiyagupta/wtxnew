@@ -74,6 +74,8 @@ export const GET_ORDER_LIST = gql`
           id
           name
         }
+        buyerImage
+        buyerBusinessName
         buyerId
         cancelledBy
         changeLog {
@@ -512,6 +514,10 @@ export const GET_ORDER_DETAIL = gql`
           id
           name
         }
+        buyerImage
+        buyerBusinessName
+        productQuotePrice
+        integrityTracker
         buyerId
         cancelledBy
         changeLog {
@@ -995,6 +1001,9 @@ export const GET_ORDER_DETAIL = gql`
         rfqRaisedDate
         expectedDeliveryDate
         preferredLocation
+        trackerRequired
+        trackerCost
+        trackerList
         orderId
         date
         totalAmount
