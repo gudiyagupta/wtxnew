@@ -425,7 +425,7 @@ const ActiveOrderPage = () => {
                     prefix="PO"
                     hideBadges={true}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
-                    onMenuClick={() => {}}
+                    showMoreOptions={false}
                   />
                 );
               })}

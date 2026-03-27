@@ -391,7 +391,7 @@ const OngoingRfqPage = () => {
               <>
                 <div className={styles.rfqGrid}>
                   {rfqs.map((rfq) => (
-                    <OngoingRfqCard key={rfq.id} rfq={rfq} />
+                    <OngoingRfqCard key={rfq.id} rfq={rfq} showMoreOptions={false} />
                   ))}
                 </div>
                 {totalItems > pageSize && (
