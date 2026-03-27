@@ -20,12 +20,8 @@ const Detail = () => {
   });
 
   const tutorialData = data?.getTutorialById?.data;
-  const platforms = tutorialData?.platforms
-    ? Array.isArray(tutorialData.platforms)
-      ? tutorialData.platforms.join(', ')
-      : tutorialData.platforms
-    : 'N/A';
   const attachments = tutorialData?.attachments ?? [];
+  const visibleAttachments = attachments.filter((item: any) => !!item?.url);
 
   const renderMedia = (item: any) => {
     if (!item?.url) {
@@ -128,16 +124,6 @@ const Detail = () => {
                 {tutorialData?.title || 'N/A'}
               </div>
               <div className="training-detail-divider" />
-              <div className="training-detail-info-row">
-                <span className="training-detail-info-label">Platforms</span>
-                <span className="training-detail-info-value">{platforms}</span>
-              </div>
-              <div className="training-detail-info-row">
-                <span className="training-detail-info-label">Excerpt</span>
-                <span className="training-detail-info-value">
-                  {tutorialData?.excerpt || 'N/A'}
-                </span>
-              </div>
               <div
                 className={`training-detail-info-row ${
                   tutorialData?.description?.length > 20
@@ -157,22 +143,20 @@ const Detail = () => {
             </div>
           </div>
 
-          <div className="training-detail-card">
-            <div className="training-detail-card-header training-detail-card-header--compact">
-              <h3 className="training-detail-section-title">Attachments</h3>
-            </div>
-            {attachments.length > 0 ? (
+          {visibleAttachments.length > 0 && (
+            <div className="training-detail-card">
+              <div className="training-detail-card-header training-detail-card-header--compact">
+                <h3 className="training-detail-section-title">Attachments</h3>
+              </div>
               <div className="training-attachments-list">
-                {attachments.map((item: any) => (
+                {visibleAttachments.map((item: any) => (
                   <React.Fragment key={item?.id || item?.url}>
                     {renderMedia(item)}
                   </React.Fragment>
                 ))}
               </div>
-            ) : (
-              <p className="training-detail-empty">No attachment found!</p>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </Spinner>
