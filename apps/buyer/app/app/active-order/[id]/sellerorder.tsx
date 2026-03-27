@@ -91,6 +91,27 @@ interface SellerOrderProps {
   onViewFullActivityLog: () => void;
 }
 
+const resolveCurrentOwnerLabel = (value?: string | null) => {
+  const resolvedValue = String(value || '').trim();
+  const normalizedValue = resolvedValue.replace(/[\s-]+/g, '_').toUpperCase();
+
+  switch (normalizedValue) {
+    case 'SELLER':
+      return 'Seller';
+    case 'PPD':
+      return 'PPD';
+    case 'BUYER':
+      return 'Buyer';
+    case 'TRANSX':
+    case 'GOX':
+      return 'GOX';
+    case 'TRANSX_DRIVER':
+      return 'GOX Driver';
+    default:
+      return resolvedValue || '--';
+  }
+};
+
 export default function SellerOrder({
   orderData,
   connectedOrdersData,
@@ -142,6 +163,9 @@ export default function SellerOrder({
   if (!orderData) return null;
 
   const seller = orderData.seller || vendor;
+  const currentOwnerLabel = resolveCurrentOwnerLabel(
+    orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
+  );
 
   // Handlers
   const handlePrint = () => {
@@ -288,7 +312,7 @@ export default function SellerOrder({
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
           <div className={styles.currentOwner}>
-            <span>Current Owner - {orderData.nftDetails?.nftHolder}</span>
+            <span>Current Owner - {currentOwnerLabel}</span>
           </div>
         </div>
 

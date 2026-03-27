@@ -91,6 +91,27 @@ interface SellerOrderProps {
   onViewFullActivityLog: () => void;
 }
 
+const resolveCurrentOwnerLabel = (value?: string | null) => {
+  const resolvedValue = String(value || '').trim();
+  const normalizedValue = resolvedValue.replace(/[\s-]+/g, '_').toUpperCase();
+
+  switch (normalizedValue) {
+    case 'SELLER':
+      return 'Seller';
+    case 'PPD':
+      return 'PPD';
+    case 'BUYER':
+      return 'Buyer';
+    case 'TRANSX':
+    case 'GOX':
+      return 'GOX';
+    case 'TRANSX_DRIVER':
+      return 'GOX Driver';
+    default:
+      return resolvedValue || '--';
+  }
+};
+
 export default function PpdOrder({
   orderData,
   connectedOrdersData,
@@ -125,10 +146,9 @@ export default function PpdOrder({
 
   // Ppd-specific data
   const ppd = safeOrderData.ppd || vendor;
-  const currentOwnerLabel =
-    safeOrderData?.nftDetails?.nftHolder ||
-    safeOrderData?.currentLocationStatus ||
-    '--';
+  const currentOwnerLabel = resolveCurrentOwnerLabel(
+    safeOrderData?.nftDetails?.nftHolder || safeOrderData?.currentLocationStatus
+  );
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
