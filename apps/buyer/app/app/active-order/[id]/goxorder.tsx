@@ -95,6 +95,27 @@ interface GoxOrderProps {
   onViewFullActivityLog: () => void;
 }
 
+const resolveCurrentOwnerLabel = (value?: string | null) => {
+  const resolvedValue = String(value || '').trim();
+  const normalizedValue = resolvedValue.replace(/[\s-]+/g, '_').toUpperCase();
+
+  switch (normalizedValue) {
+    case 'SELLER':
+      return 'Seller';
+    case 'PPD':
+      return 'PPD';
+    case 'BUYER':
+      return 'Buyer';
+    case 'TRANSX':
+    case 'GOX':
+      return 'GOX';
+    case 'TRANSX_DRIVER':
+      return 'GOX Driver';
+    default:
+      return resolvedValue || '--';
+  }
+};
+
 export default function GoxOrder({
   orderData,
   poId,
@@ -128,6 +149,9 @@ export default function GoxOrder({
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
+  const currentOwnerLabel = resolveCurrentOwnerLabel(
+    orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
+  );
 
   // Handlers for action buttons
   const handlePrint = () => {
@@ -343,15 +367,7 @@ export default function GoxOrder({
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
           <div className={styles.currentOwner}>
-            <span>Current Owner -    {orderData?.nftDetails?.nftHolder ===
-              'TRANSX_DRIVER' ||
-              orderData?.nftDetails?.nftHolder ===
-              'TRANSX_Driver'
-              ? 'GOX Driver'
-              : orderData?.nftDetails?.nftHolder || 'N/A'}
-
-
-            </span>
+            <span>Current Owner - {currentOwnerLabel}</span>
           </div>
         </div>
 

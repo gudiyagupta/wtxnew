@@ -12,7 +12,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding-right: 0;
+  padding-right: 28px;
 }
 
 .quotation-tabs {
@@ -23,13 +23,38 @@
   min-width: 0;
 }
 
+.quotation-chat-slot {
+  display: flex;
+  justify-content: center;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
 .quotation-chat-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
   border-radius: 20px;
-  padding: 6px 16px;
+  padding: 4px 8px;
   font-weight: 500;
   white-space: nowrap;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #28a745;
+  background: transparent;
+  border: 1px solid #28a745;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.quotation-chat-btn:hover {
+  background: #28a745;
+  color: #fff;
+}
+
+.quotation-chat-icon {
+  line-height: 1;
 }
 
 .tab-btn {
@@ -119,6 +144,19 @@
 
 .ask-btn:disabled {
   opacity: 0.6;
+}
+
+.quotation-action-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.quotation-note {
+  margin: 5px 0 0;
+  text-align: center;
 }
 
 .pdp-cta-row {
@@ -218,9 +256,17 @@
   .ask-btn {
     width: 100%;
   }
+
+  .quotation-action-slot {
+    width: 100%;
+  }
 }
 
 @media (max-width: 991px) {
+  .quotation-tabs-row {
+    padding-right: 0;
+  }
+
   .product-media-main {
     min-height: 220px;
   }

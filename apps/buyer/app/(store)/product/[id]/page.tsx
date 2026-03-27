@@ -115,6 +115,7 @@ export default function Id(props: Props) {
       request_type: mode,
     });
 
+    localStorage.setItem('itemUnit', String(count));
     router.push(`/product//${id}/request-for-quotation`);
   };
 
