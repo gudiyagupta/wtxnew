@@ -10,17 +10,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
-  padding-right: 12px;
+  padding-right: 0;
 }
 
 .quotation-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  padding-left: 20px;
+  padding-left: 0;
+  min-width: 0;
 }
 
 .quotation-chat-btn {
+  display: inline-flex;
+  align-items: center;
   border-radius: 20px;
   padding: 6px 16px;
   font-weight: 500;
@@ -50,9 +55,14 @@
 
 .quotation-body-inner {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
+  flex-wrap: wrap;
   gap: 24px;
   width: 100%;
+}
+
+.quantity-block {
+  min-width: 0;
 }
 
 /* Quantity */
@@ -62,12 +72,17 @@
   margin-bottom: 4px;
 }
 
+.quotation-body .counter-container {
+  width: min(100%, 234px);
+}
+
 /* Prices */
 .price-block {
   display: flex;
   align-items: center;
   gap: 24px;
   margin-left: auto;
+  min-width: 0;
 }
 
 .price-block .small {
@@ -184,6 +199,27 @@
   flex: 1 1 100%;
 }
 
+@media (max-width: 1199px) {
+  .quotation-tabs {
+    width: 100%;
+  }
+
+  .quotation-body-inner {
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .quantity-block,
+  .price-block {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .ask-btn {
+    width: 100%;
+  }
+}
+
 @media (max-width: 991px) {
   .product-media-main {
     min-height: 220px;
@@ -191,5 +227,50 @@
 
   .product-media-thumb {
     min-height: 110px;
+  }
+
+  .tab-btn {
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+
+  .quotation-chat-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .quotation-body {
+    padding: 12px;
+  }
+
+  .price-block {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .price-block > div {
+    min-width: 0;
+  }
+
+  .price-block .value {
+    word-break: break-word;
+  }
+
+  .divider {
+    height: auto;
+    min-height: 32px;
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 575px) {
+  .quotation-body .counter-container {
+    width: 100%;
+    grid-template-columns: 48px 1fr 48px;
+  }
+
+  .quotation-body .counter-input,
+  .quotation-body .unit-label {
+    font-size: 16px;
   }
 }

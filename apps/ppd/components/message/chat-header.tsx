@@ -7,6 +7,7 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import ProfileModal from './profile-modal';
 import { getUserData } from 'apps/ppd/utils';
+import { GroupParticipantsAvatar } from '@wtx/shared/ui';
 
 type ChatHeaderProps = {
   selectedUser: any;
@@ -21,6 +22,8 @@ type ChatHeaderProps = {
   clearChatHandler: () => void;
   setIsChatOpen: any;
   muteUnMuteChatHandler: (status: boolean) => void;
+  onGroupDetailsOpen?: () => void;
+  groupChatOnlineCount?: number;
 };
 
 const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -36,6 +39,8 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   setIsChatOpen,
   clearChatHandler,
   muteUnMuteChatHandler,
+  onGroupDetailsOpen,
+  groupChatOnlineCount = 0,
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -176,11 +181,24 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     }
   };
 
-  // Check if chat is muted
-  const isMuted = 
+  const isGroupChat = !!selectedUser?.groupChatId || !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
+  const groupTitle = isGroupChat
+    ? (selectedUser?.groupName || selectedUser?.groupDetails?.groupName || 'Group')
+    : (userName?.name || selectedUser?.receiverUser?.fullName);
+  const groupSubtitle = isGroupChat ? (groupChatOnlineCount === 0 ? 'No one Online' : `${groupChatOnlineCount} online`) : null;
+
+  const groupMuted = !!(
+    selectedUser?.muted?.buyer ||
+    selectedUser?.muted?.seller ||
+    selectedUser?.muted?.ppd ||
+    selectedUser?.muted?.transx
+  );
+  const directMuted = !!(
     (selectedUser?.buyerId && selectedUser?.muted?.buyer) ||
     (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
-    (selectedUser?.transxId && selectedUser?.muted?.transx);
+    (selectedUser?.transxId && selectedUser?.muted?.transx)
+  );
+  const isMuted = isGroupChat ? groupMuted : directMuted;
 
   return (
     <>
@@ -192,30 +210,41 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         >
           <img src={backIcon.src} alt="Back" width={28} height={28} />
         </button>
-        <img
-          className="avatar rounded-circle me-2"
-          src={
-            selectedUser?.receiverUser?.image ||
-            'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-          }
-          alt="User"
-        />
+        {isGroupChat ? (
+          <GroupParticipantsAvatar
+            participants={selectedUser?.participants}
+            fallbackName={groupTitle}
+            size={48}
+            className="me-2"
+          />
+        ) : (
+          <img
+            className="avatar rounded-circle me-2"
+            src={
+              selectedUser?.receiverUser?.image ||
+              'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
+            }
+            alt="User"
+          />
+        )}
         <div>
           <h3 className="fs-5 mb-0">
-            {userName?.name || selectedUser?.receiverUser?.fullName}
+            {groupTitle}
           </h3>
           <small className="text-muted">
-            {selectedUser?.receiverUser?.isOnline 
-              ? 'Online' 
-              : selectedUser?.receiverUser?.lastSeen 
-                ? `Last seen ${formatLastSeen(selectedUser.receiverUser.lastSeen)}`
-                : 'Offline'
-            }
+            {groupSubtitle != null ? groupSubtitle : (selectedUser?.receiverUser?.isOnline ? 'Online' : selectedUser?.receiverUser?.lastSeen ? `Last seen ${formatLastSeen(selectedUser.receiverUser.lastSeen)}` : 'Offline')}
           </small>
         </div>
       </div>
       <div className="chat-usersection d-flex justify-content-end justify-lg-content-between align-items-center flex-grow-1 mt-2 mt-md-0">
         <div className="d-flex align-items-center">
+        {isGroupChat ? (
+          onGroupDetailsOpen && (
+            <button className="input-group-buttons me-2" type="button" onClick={onGroupDetailsOpen} title="Group Details" disabled={!selectedUser}>
+              <i className="bi bi-people-fill fs-3"></i>
+            </button>
+          )
+        ) : (
         <button
             className="input-group-buttons me-2"
             type="button"
@@ -231,6 +260,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
               <i className="bi bi-person-circle fs-3"></i>
             )}
           </button>
+        )}
           <div className="search-container" ref={searchRef}>
             {!isSearchOpen ? (
               <button
@@ -288,20 +318,12 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                   className="dropdown-item"
                   onClick={() =>
                     muteUnMuteChatHandler(
-                      selectedUser?.buyerId
-                        ? !selectedUser?.muted?.buyer
-                        : selectedUser?.sellerId
-                        ? !selectedUser?.muted?.seller
-                        : !selectedUser?.muted?.transx
+                      isGroupChat ? !groupMuted : (selectedUser?.buyerId ? !selectedUser?.muted?.buyer : selectedUser?.sellerId ? !selectedUser?.muted?.seller : !selectedUser?.muted?.transx)
                     )
                   }
                 >
                   <p className="user-option-text">
-                    {(selectedUser?.buyerId && selectedUser?.muted?.buyer) ||
-                    (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
-                    (selectedUser?.transxId && selectedUser?.muted?.transx)
-                      ? 'Unmute User'
-                      : 'Mute User'}
+                    {isGroupChat ? (isMuted ? 'Unmute Group' : 'Mute Group') : ((selectedUser?.buyerId && selectedUser?.muted?.buyer) || (selectedUser?.sellerId && selectedUser?.muted?.seller) || (selectedUser?.transxId && selectedUser?.muted?.transx) ? 'Unmute User' : 'Mute User')}
                   </p>
                 </a>
               </li>

@@ -8,7 +8,8 @@
   overflow: hidden;
   transition: all 0.2s ease;
   cursor: pointer;
-  height: 260px;
+  min-height: 260px;
+  height: auto;
   width: 100%;
 }
 
@@ -69,7 +70,8 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  height: 260px;
+  min-height: 260px;
+  height: auto;
   overflow: hidden;
 }
 
@@ -207,7 +209,7 @@
 .descriptionBlock {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 2px;
   flex: 0 0 auto;
 }
 
@@ -239,12 +241,13 @@
   background: transparent;
   color: #0d6efd;
   padding: 0;
+  margin: 0;
+  align-self: flex-start;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
-  display: inline;
-  vertical-align: baseline;
+  display: inline-block;
   white-space: nowrap;
 }
 
@@ -375,7 +378,8 @@
 /* Responsive Design - Tablet */
 @media (max-width: 1024px) {
   .cardWrapper {
-    height: 260px;
+    min-height: 260px;
+    height: auto;
   }
 
   .nftCardContainer {
@@ -397,7 +401,8 @@
 @media (max-width: 768px) {
   .cardWrapper {
     flex-direction: row;
-    height: 260px;
+    min-height: 260px;
+    height: auto;
   }
 
   .nftCardContainer {
@@ -408,7 +413,8 @@
   .detailsSection {
     padding: 14px 16px;
     gap: 8px;
-    height: 260px;
+    min-height: 260px;
+    height: auto;
   }
 
   .title {
@@ -417,7 +423,10 @@
 
   .description {
     font-size: 12px;
-    -webkit-line-clamp: 2;
+  }
+
+  .readMoreInlineButton {
+    font-size: 12px;
   }
 
   .metrics {
@@ -450,12 +459,20 @@
   .nftSection {
     width: 100%;
     display: block;
+    padding: 0;
   }
 
   .nftCardContainer {
     width: 100%;
-    height: 200px;
-    aspect-ratio: auto;
+    height: auto;
+    min-height: 200px;
+    aspect-ratio: 165 / 222;
+  }
+
+  .nftCardContainer :global(.nft-card-2.secondary-market) {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
   }
 
   .detailsSection {
@@ -487,8 +504,11 @@
   .description {
     font-size: 12px;
     line-height: 1.4;
-    -webkit-line-clamp: 2;
     margin: 0;
+  }
+
+  .readMoreInlineButton {
+    font-size: 12px;
   }
 
   .metrics {
@@ -522,7 +542,8 @@
   }
 
   .nftCardContainer {
-    height: 180px;
+    height: auto;
+    min-height: 180px;
   }
 
   .detailsSection {
@@ -555,7 +576,10 @@
 
   .description {
     font-size: 11px;
-    -webkit-line-clamp: 2;
+  }
+
+  .readMoreInlineButton {
+    font-size: 11px;
   }
 
   .metrics {
@@ -580,7 +604,8 @@
 /* Responsive Design - Extra Small Mobile */
 @media (max-width: 360px) {
   .nftCardContainer {
-    height: 160px;
+    height: auto;
+    min-height: 160px;
   }
 
   .detailsSection {

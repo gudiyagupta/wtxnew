@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NFTCard } from '../nft-card/NftCard';
 import { MoreVertical } from 'lucide-react';
 import moment from 'moment';
@@ -91,21 +91,6 @@ const formatQuantity = (qty: number, unit: string): string => {
   return `${qty} ${unit}`;
 };
 
-const truncateDescriptionAtWordBoundary = (text: string, maxChars: number): string => {
-  if (!text || maxChars <= 0 || text.length <= maxChars) {
-    return text;
-  }
-
-  const clipped = text.slice(0, maxChars);
-  const lastSpaceIndex = clipped.lastIndexOf(' ');
-  const safeText =
-    lastSpaceIndex > Math.floor(maxChars * 0.6)
-      ? clipped.slice(0, lastSpaceIndex).trimEnd()
-      : clipped.trimEnd();
-
-  return `${safeText}...`;
-};
-
 export const ProductListingCard: React.FC<ProductListingCardProps> = ({
   id,
   productName,
@@ -135,19 +120,18 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
   className = '',
 }) => {
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isDescriptionOverflowing, setIsDescriptionOverflowing] = useState(false);
+  const descriptionRef = useRef<HTMLParagraphElement | null>(null);
   const { convertPrice } = useConvertedPrice();
   const daysUntilExpiry = calculateDaysUntilExpiry(expiresIn);
   const isActive = status === 'active';
+  const normalizedDescriptionLength = (description || '').trim().length;
+  const effectiveToggleLimit =
+    descriptionPreviewLimit > 0 ? Math.min(descriptionPreviewLimit, 120) : 120;
+  const hasLongDescriptionByLimit =
+    normalizedDescriptionLength > effectiveToggleLimit;
   const hasLongDescription =
-    enableDescriptionToggle &&
-    descriptionPreviewLimit > 0 &&
-    description.length > descriptionPreviewLimit;
-  const previewLimitWithReadMoreSpace = Math.max(40, descriptionPreviewLimit - 24);
-  const previewDescription = hasLongDescription
-    ? truncateDescriptionAtWordBoundary(description, previewLimitWithReadMoreSpace)
-    : description;
-  const visibleDescription =
-    enableDescriptionToggle && !isDescriptionExpanded ? previewDescription : description;
+    enableDescriptionToggle && (hasLongDescriptionByLimit || isDescriptionOverflowing);
   const descriptionStateClass = enableDescriptionToggle
     ? isDescriptionExpanded
       ? styles.descriptionExpanded
@@ -196,6 +180,43 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
     e.stopPropagation();
     setIsDescriptionExpanded((previous) => !previous);
   };
+
+  useEffect(() => {
+    if (!enableDescriptionToggle || isDescriptionExpanded) {
+      return;
+    }
+
+    const element = descriptionRef.current;
+    if (!element) return;
+
+    const measureOverflow = () => {
+      const hasOverflow =
+        element.scrollHeight > element.clientHeight + 1 ||
+        element.scrollWidth > element.clientWidth + 1;
+      setIsDescriptionOverflowing(hasOverflow);
+    };
+
+    measureOverflow();
+
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => measureOverflow())
+        : null;
+
+    if (observer) {
+      observer.observe(element);
+    } else {
+      window.addEventListener('resize', measureOverflow);
+    }
+
+    return () => {
+      if (observer) {
+        observer.disconnect();
+      } else {
+        window.removeEventListener('resize', measureOverflow);
+      }
+    };
+  }, [description, enableDescriptionToggle, isDescriptionExpanded]);
 
   return (
     <div
@@ -256,18 +277,21 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
 
         {/* Description */}
         <div className={styles.descriptionBlock}>
-          <p className={`${styles.description} ${descriptionStateClass}`}>
-            {visibleDescription}
-            {hasLongDescription && (
-              <button
-                type="button"
-                className={styles.readMoreInlineButton}
-                onClick={handleDescriptionToggle}
-              >
-                {isDescriptionExpanded ? ' Read less' : ' Read more'}
-              </button>
-            )}
+          <p
+            ref={descriptionRef}
+            className={`${styles.description} ${descriptionStateClass}`}
+          >
+            {description}
           </p>
+          {hasLongDescription && (
+            <button
+              type="button"
+              className={styles.readMoreInlineButton}
+              onClick={handleDescriptionToggle}
+            >
+              {isDescriptionExpanded ? 'Read less' : 'Read more'}
+            </button>
+          )}
         </div>
 
         {/* Key Metrics */}

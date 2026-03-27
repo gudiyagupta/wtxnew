@@ -383,6 +383,16 @@ export const TOGGLE_STOREFRONT = gql`
   }
 `;
 
+export const CREATE_PPD_SERVICE = gql`
+  mutation CreatePpdService($input: CreatePpdServiceInput!) {
+    createPpdService(input: $input) {
+      success
+      message
+      errors
+    }
+  }
+`;
+
 export const ADD_STEP1_ADDRESS = gql`
   mutation AddStep1Address($input: AddStep1AddressInput!) {
     addStep1Address(input: $input) {

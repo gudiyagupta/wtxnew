@@ -23,7 +23,7 @@ const HowToSell = () => {
   return (
     <section>
       <div style={{ background: '#F8F8F8' }} className="py-13 pb-16">
-  <div className="container">
+  <div className="container how-to-sell-mobile-center">
     <div className="row align-items-center">
       {/* Text Section */}
       <div className="col-12 col-md-6 text-center text-md-start mb-4 mb-md-0">

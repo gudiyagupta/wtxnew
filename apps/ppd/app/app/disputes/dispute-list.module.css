@@ -415,9 +415,71 @@
 }
 
 @media (max-width: 768px) {
-  .primaryButton {
+  .table {
+    min-width: 620px;
+  }
+
+  .tableContainer {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .actionRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .recordsText {
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .headerActions {
     width: 100%;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  .headerActions :global(.table-header) {
+    width: auto;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .headerActions :global(.btn-filter) {
+    min-width: 104px;
+    width: auto !important;
+    height: 38px;
+    margin: 0 !important;
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 4px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .headerActions :global(.btn-filter img) {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+  }
+
+  .primaryButton {
+    width: auto;
+    flex: 1;
+    min-width: 0;
     text-align: center;
+  }
+
+  .summaryGrid {
+    min-width: 0;
   }
 
   .summaryRow {
@@ -426,5 +488,22 @@
 
   .actionCell {
     text-align: left;
+  }
+
+  .tableContainer::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .tableContainer::-webkit-scrollbar-thumb {
+    background: #cfd7e4;
+    border-radius: 999px;
+  }
+}
+
+@media (max-width: 480px) {
+  .headerActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
   }
 }

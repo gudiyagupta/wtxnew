@@ -13,7 +13,10 @@ import {
   PageHeader,
   Badge,
   DownloadDocumentsPopover,
+  OrderUpdatesCard,
 } from '@wtx/shared/ui';
+import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
+import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
@@ -22,6 +25,7 @@ import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-ico
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 
 interface PaymentInfo {
   method: string;
@@ -54,6 +58,7 @@ interface RFQData {
 
 interface SellerOrderProps {
   orderData: any;
+  connectedOrdersData?: any;
   poId?: string;
   rfqType: string;
   vendor?: any;
@@ -76,11 +81,19 @@ interface SellerOrderProps {
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
   refetchOrderDetails: () => void;
+  refetchConnectedOrders?: () => Promise<any>;
   poType: 'Transx' | 'Ppd' | 'Seller';
+  orderUpdates: OrderUpdatesCardItem[];
+  orderUpdatesCountLabel: string;
+  orderUpdatesMarkAsSeenLabel: string;
+  orderUpdatesCollapsed: boolean;
+  onMarkOrderUpdatesAsSeen: () => void;
+  onViewFullActivityLog: () => void;
 }
 
 export default function SellerOrder({
   orderData,
+  connectedOrdersData,
   poId,
   rfqType,
   vendor,
@@ -103,7 +116,14 @@ export default function SellerOrder({
   getBoxCount,
   getVendorName,
   refetchOrderDetails,
+  refetchConnectedOrders,
   poType,
+  orderUpdates,
+  orderUpdatesCountLabel,
+  orderUpdatesMarkAsSeenLabel,
+  orderUpdatesCollapsed,
+  onMarkOrderUpdatesAsSeen,
+  onViewFullActivityLog,
 }: SellerOrderProps) {
   // Seller-specific data
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -117,6 +137,7 @@ export default function SellerOrder({
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
+  const downloadSections = useOrderDocumentsSections(orderData?.id);
 
   if (!orderData) return null;
 
@@ -131,24 +152,36 @@ export default function SellerOrder({
     setShowNft(true);
   };
 
-  const downloadSections = useOrderDocumentsSections(orderData?.id);
-
   const handleChat = () => {
     // Extract seller data
     const seller = orderData.seller || vendor;
     const userId = seller?.id || orderData.sellerId;
     const userName = seller?.businessName || seller?.name;
+    const userImage = seller?.image || null;
+    const buyerId = Cookies.get('userId') || null;
 
     if (userId && userName) {
+      // Primary key consumed by buyer message page for auto-opening exact chat
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          buyerId,
+          sellerId: userId,
+          image: userImage,
+          name: userName,
+        })
+      );
+
       // Store user data in localStorage for message page
       const messageUserData = {
         userType: 'seller',
         userId,
         userName,
+        userImage,
         userInfo: {
           sellerId: userId,
           name: userName,
-          image: seller?.image || null
+          image: userImage
         }
       };
 
@@ -240,6 +273,15 @@ export default function SellerOrder({
         }
       />
 
+      <OrderUpdatesCard
+        items={orderUpdates}
+        countLabel={orderUpdatesCountLabel}
+        markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+        isCollapsed={orderUpdatesCollapsed}
+        onMarkAsSeen={onMarkOrderUpdatesAsSeen}
+        onViewFullActivityLog={onViewFullActivityLog}
+      />
+
       {/* Choose Next Step Section */}
       <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
@@ -273,7 +315,9 @@ export default function SellerOrder({
           vendor={seller}
           quoteData={quoteData}
           rfqData={rfqData}
+          connectedOrdersData={connectedOrdersData}
           refetchOrderDetails={refetchOrderDetails}
+          refetchConnectedOrders={refetchConnectedOrders}
           onPostSecondaryMarket={() => {
             window.location.href = `/app/list-secondary/${orderData.id}`;
           }}

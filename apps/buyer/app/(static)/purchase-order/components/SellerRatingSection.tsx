@@ -1,18 +1,28 @@
 'use client';
 
 import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useMutation, useLazyQuery } from '@apollo/client';
 import { Storage } from 'aws-amplify';
 import toast from 'react-hot-toast';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
-import { GET_REVIEW_QUESTION, ADD_FEEDBACK_REVIEW } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import {
+  LIST_RATING_QUESTIONS_BY_ROLE,
+  LEGACY_GET_FEEDBACK_QUESTIONS,
+  ADD_REVIEW,
+} from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from '../page.module.css';
 
 interface Question {
   id: string;
+  ratingTypeId?: string;
+  ratingType?: string;
+  fromRole?: string;
+  toRole?: string;
+  orderFlow?: string;
   question: string;
-  target: string;
+  weight?: number;
+  sequence?: number;
   isActive: boolean;
 }
 
@@ -29,37 +39,125 @@ interface MediaFile {
 }
 
 export interface SellerRatingSectionRef {
-  submitFeedback: () => Promise<void>;
+  submitFeedback: () => Promise<boolean>;
 }
 
 interface SellerRatingSectionProps {
   orderData: any;
   onSuccess?: () => void;
+  target?: 'Transx' | 'Seller' | 'Ppd';
+  reviewType?: 'Delivery' | 'Product' | 'Order';
+  revieweeId?: string;
+  productId?: string | null;
+  commentsRequired?: boolean;
+  mediaRequired?: boolean;
+  commentsPlaceholder?: string;
+  uploadNoteText?: string;
+  resetOnSuccess?: boolean;
+  fetchReviewAfterSubmit?: boolean;
+  orderFlow?: 'BSG' | 'BSPG' | string;
 }
 
 const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSectionProps>(
-  ({ orderData, onSuccess }, ref) => {
+  (
+    {
+      orderData,
+      onSuccess,
+      target = 'Transx',
+      reviewType = 'Delivery',
+      revieweeId,
+      commentsRequired = true,
+      mediaRequired = true,
+      commentsPlaceholder = 'Type your Comments (required)',
+      uploadNoteText = 'Attach any supporting document (required) Note you can upload maximum 5 document',
+      resetOnSuccess = true,
+      fetchReviewAfterSubmit = true,
+      orderFlow = 'BSG',
+    },
+    ref
+  ) => {
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [questionsLoading, setQuestionsLoading] = useState(false);
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isNewReviewApiSupported, setIsNewReviewApiSupported] = useState(
+    process.env.NEXT_PUBLIC_ENABLE_NEW_REVIEW_API === 'true'
+  );
+  const legacyTargetByRoleRef = useRef<Record<string, string>>({});
+  const submitLockRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Get order details
   const orderId = orderData?.id || '';
-  const transxId = orderData?.transxId || '';
-  const productId = orderData?.item?.id || null;
+  const resolvedRevieweeId =
+    (revieweeId && String(revieweeId).trim()) ||
+    (target === 'Transx'
+      ? orderData?.transx?.id ||
+        orderData?.transxId ||
+        orderData?.transxID
+      : target === 'Seller'
+      ? orderData?.seller?.id ||
+        orderData?.seller?.sellerId ||
+        orderData?.seller?.userId ||
+        (typeof orderData?.seller === 'string' ? orderData?.seller : null) ||
+        orderData?.sellerId ||
+        orderData?.sellerID ||
+        orderData?.quoteData?.sellerId ||
+        orderData?.sellerPo?.sellerId ||
+        orderData?.sellerOrderDetails?.find((item: any) => item?.sellerId)?.sellerId ||
+        orderData?.transxOrderDetails?.find((item: any) => item?.sellerId)?.sellerId
+      : target === 'Ppd'
+      ? orderData?.ppd?.id ||
+        orderData?.ppdr?.id ||
+        orderData?.ppdId ||
+        orderData?.ppdID
+      : '') ||
+    '';
+  const getLegacyTargetCandidates = (role: string) => {
+    if (role === 'Ppd') return ['PPD', 'Ppd'];
+    if (role === 'Seller') return ['Seller', 'SELLER'];
+    if (role === 'Transx') return ['Transx', 'TRANSX'];
+    return [role];
+  };
 
-  // Fetch review questions
-  const { loading: questionsLoading, data: questionsData } = useQuery(GET_REVIEW_QUESTION, {
-    variables: {
-      target: 'Transx', // Based on user requirement
-    },
-    skip: !orderId,
-  });
+  // Review APIs
+  const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
+  const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
+  const [addReview] = useMutation(ADD_REVIEW);
 
-  // Add feedback mutation
-  const [addFeedback] = useMutation(ADD_FEEDBACK_REVIEW);
+  const isSchemaMismatchError = (error: any) => {
+    const gqlErrors = [
+      ...(error?.graphQLErrors || []),
+      ...(error?.networkError?.result?.errors || []),
+    ];
+    if (
+      gqlErrors.some((e: any) =>
+        String(e?.message || '').includes('Unknown type') ||
+        String(e?.message || '').includes('Cannot query field')
+      )
+    ) {
+      return true;
+    }
+
+    const fallbackMsg = String(error?.message || '');
+    return (
+      fallbackMsg.includes('Unknown type') ||
+      fallbackMsg.includes('Cannot query field') ||
+      (fallbackMsg.includes('status code 400') &&
+        (fallbackMsg.includes('AddReviewInput') ||
+          fallbackMsg.includes('listRatingQuestionsByRole') ||
+          fallbackMsg.includes('addReview')))
+    );
+  };
+
+  const isAlreadySubmittedMessage = (message: string) => {
+    const normalized = String(message || '').toLowerCase();
+    return (
+      normalized.includes('already review submitted') ||
+      normalized.includes('review already submitted')
+    );
+  };
 
   // Validation schema
   const validationSchema = yup.object().shape({
@@ -69,15 +167,19 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         if (!value) return false;
         return Object.values(value).some((rating: any) => Number(rating) > 0);
       }),
-    mediaFiles: yup
-      .array()
-      .min(1, 'At least one attachment is required')
-      .required('Attachments are required'),
-    comments: yup
-      .string()
-      .trim()
-      .required('Comments are required')
-      .min(1, 'Comments cannot be empty'),
+    mediaFiles: mediaRequired
+      ? yup
+          .array()
+          .min(1, 'At least one attachment is required')
+          .required('Attachments are required')
+      : yup.array(),
+    comments: commentsRequired
+      ? yup
+          .string()
+          .trim()
+          .required('Comments are required')
+          .min(1, 'Comments cannot be empty')
+      : yup.string().trim(),
   });
 
   // Formik form
@@ -93,20 +195,96 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
     },
   });
 
+  const normalizeAndSetQuestions = (items: any[] = []) => {
+    const activeQuestions = items
+      .filter(
+        (q: Question) =>
+          q?.isActive &&
+          (!q?.toRole || q.toRole.toLowerCase() === String(target).toLowerCase())
+      )
+      .sort((a: Question, b: Question) => (a?.sequence || 0) - (b?.sequence || 0));
+
+    setQuestions(activeQuestions);
+    const initialRatings: Record<string, number> = {};
+    activeQuestions.forEach((q: Question) => {
+      initialRatings[q.id] = 0;
+    });
+    formik.setFieldValue('questionRatings', initialRatings);
+  };
+
   useEffect(() => {
-    if (questionsData?.getFeedbackQuestions?.success && questionsData?.getFeedbackQuestions?.items) {
-      const activeQuestions = questionsData.getFeedbackQuestions.items.filter(
-        (q: Question) => q.isActive
-      );
-      setQuestions(activeQuestions);
-      // Initialize ratings for all questions
-      const initialRatings: Record<string, number> = {};
-      activeQuestions.forEach((q: Question) => {
-        initialRatings[q.id] = 0;
-      });
-      formik.setFieldValue('questionRatings', initialRatings);
-    }
-  }, [questionsData]);
+    const loadQuestions = async () => {
+      if (!target) return;
+      setQuestionsLoading(true);
+      try {
+        if (isNewReviewApiSupported) {
+          try {
+            const { data } = await listRatingQuestionsByRole({
+              variables: {
+                input: {
+                  fromRole: 'Buyer',
+                  toRole: target,
+                  orderFlow,
+                },
+              },
+              fetchPolicy: 'network-only',
+            });
+
+            if (data?.listRatingQuestionsByRole?.success) {
+              normalizeAndSetQuestions(data?.listRatingQuestionsByRole?.items || []);
+              return;
+            }
+          } catch (error: any) {
+            if (isSchemaMismatchError(error)) {
+              setIsNewReviewApiSupported(false);
+            } else {
+              console.error('Error fetching rating questions:', error);
+            }
+          }
+        }
+
+        try {
+          const candidates = legacyTargetByRoleRef.current[target] ? [legacyTargetByRoleRef.current[target]] : getLegacyTargetCandidates(target);
+          let loaded = false;
+          let lastError: any = null;
+
+          for (const candidate of candidates) {
+            try {
+              const { data: fallbackData } = await getFeedbackQuestions({
+                variables: { target: candidate },
+                fetchPolicy: 'network-only',
+              });
+
+              if (fallbackData?.getFeedbackQuestions?.success) {
+                legacyTargetByRoleRef.current[target] = candidate;
+                normalizeAndSetQuestions(fallbackData?.getFeedbackQuestions?.items || []);
+                loaded = true;
+                break;
+              }
+            } catch (candidateError: any) {
+              lastError = candidateError;
+            }
+          }
+
+          if (!loaded) {
+            if (lastError) {
+              console.error('Fallback questions API error:', lastError);
+            }
+            setQuestions([]);
+            formik.setFieldValue('questionRatings', {});
+          }
+        } catch (fallbackError: any) {
+          console.error('Fallback questions API error:', fallbackError);
+          setQuestions([]);
+          formik.setFieldValue('questionRatings', {});
+        }
+      } finally {
+        setQuestionsLoading(false);
+      }
+    };
+
+    loadQuestions();
+  }, [target, orderFlow, listRatingQuestionsByRole, getFeedbackQuestions, isNewReviewApiSupported]);
 
   const handleStarClick = (questionId: string, value: number) => {
     const updatedRatings = {
@@ -212,18 +390,23 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
     formik.setFieldValue('mediaFiles', updatedFiles);
   };
 
-  const handleSubmitFeedback = async (values: typeof formik.values) => {
+  const handleSubmitFeedback = async (values: typeof formik.values): Promise<boolean> => {
     if (!orderId) {
       toast.error('Order ID is missing.');
-      return;
+      return false;
     }
 
-    if (!transxId) {
-      toast.error('Transx ID is missing.');
-      return;
+    if (!resolvedRevieweeId) {
+      toast.error(`${target} ID is missing.`);
+      return false;
+    }
+
+    if (submitLockRef.current || isSubmitting) {
+      return false;
     }
 
     try {
+      submitLockRef.current = true;
       setIsSubmitting(true);
 
       // Map question ratings to the required format
@@ -235,56 +418,79 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         }));
 
       // Map media files to the required format
-      const mediaArray = values.mediaFiles.map((file) => ({
-        id: file.id,
-        name: file.name,
-        type: file.type,
-        url: file.url,
+      const reviewMedia = values.mediaFiles.map((file) => ({
+        fileType: file.type,
+        fileUrl: file.url,
       }));
 
       const input = {
-        target: 'Transx',
-        revieweeId: transxId,
-        reviewType: 'Delivery',
+        reviewMedia: reviewMedia.length > 0 ? reviewMedia : null,
+        comment: values.comments?.trim() ? values.comments.trim() : null,
+        orderId,
         questionRatings: questionRatingsArray,
-        orderId: orderId,
-        comment: values.comments || null,
-        media: mediaArray.length > 0 ? mediaArray : null,
+        reviewType: reviewType === 'Order' ? 'Product' : reviewType,
+        revieweeId: resolvedRevieweeId,
+        target: target === 'Ppd' ? 'PPD' : target,
       };
+      let submitSuccess = false;
+      let submitMessage = '';
 
-      const { data } = await addFeedback({
+      const { data } = await addReview({
         variables: {
           input,
         },
       });
 
-      if (data?.addOrderReview?.success) {
-        toast.success(data.addOrderReview.message || 'Feedback submitted successfully!');
-        // Reset form
-        const initialRatings: Record<string, number> = {};
-        questions.forEach((q) => {
-          initialRatings[q.id] = 0;
-        });
-        formik.resetForm({
-          values: {
-            questionRatings: initialRatings,
-            comments: '',
-            mediaFiles: [],
-          },
-        });
-        setMediaFiles([]);
+      submitSuccess = !!data?.addReview?.success;
+      submitMessage = data?.addReview?.message || '';
+
+      if (submitSuccess) {
+        toast.success(submitMessage || 'Feedback submitted successfully!');
+        if (resetOnSuccess) {
+          // Keep existing default behavior for current usages.
+          const initialRatings: Record<string, number> = {};
+          questions.forEach((q) => {
+            initialRatings[q.id] = 0;
+          });
+          formik.resetForm({
+            values: {
+              questionRatings: initialRatings,
+              comments: '',
+              mediaFiles: [],
+            },
+          });
+          setMediaFiles([]);
+        }
         // Call onSuccess callback if provided
         if (onSuccess) {
           onSuccess();
         }
+        return true;
       } else {
-        toast.error(data?.addOrderReview?.message || 'Failed to submit feedback.');
+        if (isAlreadySubmittedMessage(submitMessage)) {
+          toast.success(submitMessage || 'Review already submitted.');
+          if (onSuccess) {
+            onSuccess();
+          }
+          return true;
+        }
+        toast.error(submitMessage || 'Failed to submit feedback.');
+        return false;
       }
     } catch (error: any) {
       console.error('Error submitting feedback:', error);
+      if (isAlreadySubmittedMessage(error?.message || '')) {
+        toast.success(error?.message || 'Review already submitted.');
+        if (onSuccess) {
+          onSuccess();
+        }
+        return true;
+      }
       toast.error(error.message || 'Failed to submit feedback. Please try again.');
+      return false;
     } finally {
       setIsSubmitting(false);
+      submitLockRef.current = false;
     }
   };
 
@@ -299,9 +505,9 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
           mediaFiles: true as any,
           comments: true,
         });
-        return;
+        return false;
       }
-      await formik.submitForm();
+      return handleSubmitFeedback(formik.values);
     },
   }));
 
@@ -388,7 +594,7 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       <div className={styles.ratingComments}>
         <textarea
           className={styles.commentsTextarea}
-          placeholder="Type your Comments (required)"
+          placeholder={commentsPlaceholder}
           value={formik.values.comments}
           onChange={handleCommentChange}
           rows={4}
@@ -420,7 +626,7 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
             Upload Media
           </button>
           <span className={styles.uploadNote}>
-            Attach any supporting document (required) Note you can upload maximum 5 document
+            {uploadNoteText}
           </span>
         </div>
         {formik.touched.mediaFiles && formik.errors.mediaFiles && (

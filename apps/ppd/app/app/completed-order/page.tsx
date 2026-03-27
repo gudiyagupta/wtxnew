@@ -55,6 +55,15 @@ const RATING_OPTIONS: FilterOption[] = [
 
 interface OrderItem {
   id: string;
+  title?: string;
+  buyerId?: string;
+  sellerId?: string;
+  transxId?: string;
+  buyerImage?: string;
+  buyer?: {
+    fullName?: string;
+    name?: string;
+  };
   productName?: string;
   item?: {
     name?: string;
@@ -62,6 +71,7 @@ interface OrderItem {
     unit?: string;
   };
   orderStatus: string;
+  currentLocationStatus?: string;
   createdAt: string;
   updatedAt?: string;
   total: number;
@@ -118,6 +128,26 @@ const formatDateTime = (dateString?: string) => {
   });
 };
 
+const normalizeStatusValue = (value?: string | null) =>
+  String(value || '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .toUpperCase();
+
+const isCompletedOrder = (order?: OrderItem) => {
+  if (!order) return false;
+
+  const statusCandidates = [
+    order.orderStatus,
+    order.currentLocationStatus,
+    ...(Array.isArray((order as any)?.changeLog)
+      ? (order as any).changeLog.map((item: any) => item?.orderStatus)
+      : []),
+  ].map(normalizeStatusValue);
+
+  return statusCandidates.includes('DELIVERED') || statusCandidates.includes('COMPLETED');
+};
+
 const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
   // Map order status to RfqStatus
   const statusMap: Record<string, RfqStatus> = {
@@ -137,7 +167,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     'CANCELLED': 'expired',
   };
 
-  const productName = order.productName || order.item?.name || 'N/A';
+  const productName = order.title || order.productName || order.item?.name || 'N/A';
   const buyerName = order.seller?.businessName || order.ppd?.businessName || order.transx?.businessName || 'N/A';
   
   // Calculate total number of boxes from packageDimensions
@@ -278,7 +308,7 @@ const ActiveOrderPage = () => {
   // Build filter object for API - matching exact API structure
   const filterValues = useMemo(() => {
     const filter: any = {
-      orderStatus: null,
+      orderStatus: ['DELIVERED'],
       postedOn: null,
       customPostedOn: {
         from: null,
@@ -287,7 +317,9 @@ const ActiveOrderPage = () => {
     };
 
     // Map status filter
-    if (statusFilter !== 'all') {
+    if (statusFilter === 'DELIVERED') {
+      filter.orderStatus = ['DELIVERED', 'COMPLETED'];
+    } else if (statusFilter !== 'all') {
       filter.orderStatus = [statusFilter];
     }
 
@@ -431,6 +463,29 @@ const ActiveOrderPage = () => {
     window.location.href = `/app/active-order/${orderId}?PoType=${poType || ''}`;
   };
 
+  const handleMessageClick = (order: OrderItem) => {
+    const mDetails: Record<string, any> = {
+      name:
+        order.buyer?.fullName ||
+        order.buyer?.name ||
+        order.seller?.businessName ||
+        order.transx?.businessName ||
+        order.ppd?.businessName ||
+        'User',
+      image: order.buyerImage || null,
+    };
+
+    if (order.buyerId) mDetails.buyerId = order.buyerId;
+    if (order.sellerId) mDetails.sellerId = order.sellerId;
+    if (order.transxId) mDetails.transxId = order.transxId;
+
+    if (mDetails.buyerId || mDetails.sellerId || mDetails.transxId) {
+      localStorage.setItem('mDetails', JSON.stringify(mDetails));
+    }
+
+    window.location.href = '/app/message';
+  };
+
   const handlePostedOnChange = (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => {
     setDatePreset(preset);
     if (customRange) {
@@ -445,6 +500,11 @@ const ActiveOrderPage = () => {
     }
   };
 
+  const completedOrders = useMemo(
+    () => orders?.filter((order) => isCompletedOrder(order)) || [],
+    [orders]
+  );
+
   if (loading && orders.length === 0) {
     return (
       <section className={styles.container}>
@@ -454,14 +514,23 @@ const ActiveOrderPage = () => {
       </section>
     );
   }
-const completedOrders = orders?.filter((order) => order?.orderStatus === 'DELIVERED');
+  const filteredOrders = orders?.filter((order) => {
+    const currentStatus = (order?.orderStatus || '').toUpperCase();
+    const selectedStatus = (statusFilter || 'all').toUpperCase();
+
+    if (selectedStatus === 'ALL') return true;
+    if (selectedStatus === 'DELIVERED') {
+      return currentStatus === 'DELIVERED' || currentStatus === 'COMPLETED';
+    }
+    return currentStatus === selectedStatus;
+  });
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
             <h3 className={styles.pageTitle}>
-              {formatCountLabel(completedOrders?.length)}
+              {formatCountLabel(totalCount)}
             </h3>
           </div>
         </header>
@@ -492,16 +561,16 @@ const completedOrders = orders?.filter((order) => order?.orderStatus === 'DELIVE
           showUpdateTimeFilter={false}
         />
 
-        {!loading && completedOrders?.length === 0 && (
+        {!loading && filteredOrders?.length === 0 && (
           <div className={styles.emptyResult}>
             <h2 className={styles.emptyResultTitle}>No Completed Orders Found</h2>
           </div>
         )}
 
-        {completedOrders?.length > 0 && (
+        {filteredOrders?.length > 0 && (
           <>
             <div className={styles.orderList + ' cursor-pointer'}>
-              {completedOrders?.map((order) => {
+              {filteredOrders?.map((order) => {
                 const rfqItem = mapOrderToRfqItem(order);
                 const customMetricColumns = buildCustomMetricColumns(rfqItem);
 
@@ -513,6 +582,7 @@ const completedOrders = orders?.filter((order) => order?.orderStatus === 'DELIVE
                     hideBadges={true}
                     customMetricColumns={customMetricColumns}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
+                    onMessageClick={() => handleMessageClick(order)}
                     onMenuClick={() => {}}
                   />
                 );
@@ -522,7 +592,7 @@ const completedOrders = orders?.filter((order) => order?.orderStatus === 'DELIVE
             {totalCount > pageSize && (
               <div className={styles.paginationWrapper}>
                 <CustomPaginationPPD
-                  totalItems={completedOrders?.length}
+                  totalItems={totalCount}
                   currentPage={currentPage - 1}
                   pageSize={pageSize}
                   onPageChange={handlePageChange}

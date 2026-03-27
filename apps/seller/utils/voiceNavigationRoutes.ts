@@ -45,7 +45,15 @@ export interface RouteConfig {
       description: 'Chat interface',
       category: 'common'
     },
+
   
+    message: {
+      path: '/app/message',
+      requiresAuth: true,
+      description: 'Messages',
+      category: 'common'
+    },
+      
     dashboard: {
       path: '/app/dashboard',
       requiresAuth: true,
@@ -57,13 +65,6 @@ export interface RouteConfig {
       path: '/app/profile',
       requiresAuth: true,
       description: 'User profile settings',
-      category: 'common'
-    },
-  
-    message: {
-      path: '/app/message',
-      requiresAuth: true,
-      description: 'Messages',
       category: 'common'
     },
   
@@ -101,17 +102,18 @@ export interface RouteConfig {
       category: 'common'
     },
   
-    training_resource: {
-      path: '/app/training',
-      requiresAuth: true,
-      description: 'Training resources',
-      category: 'common'
-    },
+
   
     transaction: {
       path: '/app/transactions',
       requiresAuth: true,
       description: 'Transaction history',
+      category: 'common'
+    },
+        training_resource: {
+      path: '/app/training',
+      requiresAuth: true,
+      description: 'Training resources',
       category: 'common'
     },
   
@@ -137,6 +139,12 @@ export interface RouteConfig {
     category: 'rfq'
   },
   
+  rfq_rejected: {
+    path: '/app/new-rfq',
+    requiresAuth: true,
+    description: 'Rejected RFQs',
+    category: 'rfq'
+  },
   rfq_invited: {
     path: '/app/new-rfq',
     requiresAuth: true,
@@ -157,14 +165,6 @@ export interface RouteConfig {
     description: 'Accepted RFQs',
     category: 'rfq'
   },
-  
-
-  rfq_rejected: {
-    path: '/app/new-rfq',
-    requiresAuth: true,
-    description: 'Rejected RFQs',
-    category: 'rfq'
-  }
   
   };
   

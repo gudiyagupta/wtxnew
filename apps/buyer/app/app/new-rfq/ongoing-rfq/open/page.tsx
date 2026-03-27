@@ -141,6 +141,10 @@ const mapQuoteToCardData = (
     vehicleType: undefined,
     transxName: transxName,
     ppdName: quote?.ppdName || 'N/A',
+    // PPD Services
+    connectedPpdServices: Array.isArray(quote?.connectedPpdServices)
+      ? quote.connectedPpdServices
+      : undefined,
   };
 };
 

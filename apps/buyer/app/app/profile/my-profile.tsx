@@ -7,7 +7,7 @@ import { toast } from 'react-hot-toast';
 import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 // Static
 import {
   profileStyles,
@@ -57,7 +57,6 @@ import clsx from 'clsx';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 
 const BuyerProfile = () => {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const [buyerId, setBuyerId] = useState('');
@@ -175,9 +174,9 @@ const BuyerProfile = () => {
   useEffect(() => {
     if (searchParams.get('openBankDetails') === 'true') {
       setAddBankModal(true);
-      router.replace('/app/profile', { scroll: false });
+      window.history.replaceState(null, '', '/app/profile');
     }
-  }, [router, searchParams]);
+  }, [searchParams]);
 
   const handledeleteAction = async () => {
     setIsLoading(true)
@@ -492,6 +491,10 @@ const BuyerProfile = () => {
   const categories =
     buyerData?.categories?.filter((item: string) => item && item.trim()) ?? [];
 
+  const hasCountryMeta =
+    Boolean(buyerData?.country) && Boolean(countryName) && countryName !== 'N/A';
+  const hasJoinDateMeta = Boolean(joinDate) && joinDate !== 'N/A';
+
   // Map payxAccounts array to LinkedAccount format
   const mappedPayXAccounts = useMemo(() => {
     if (!buyerData?.payxAccounts || !Array.isArray(buyerData.payxAccounts)) {
@@ -678,21 +681,21 @@ const BuyerProfile = () => {
               <h2 className={profileStyles.summaryName}>
                 {buyerData?.fullName || 'N/A'}
               </h2>
-              <div className={profileStyles.summaryMeta}>
-                {buyerData?.country ? (
-                  <>
-                    <ReactCountryFlag
-                      countryCode={buyerData?.country}
-                      svg
-                      style={{ width: '1.4em', height: '1.4em' }}
-                    />
-                    <span>{countryName}</span>
-                  </>
-                ) : (
-                  <span>{countryName}</span>
-                )}
-                <span>{joinDate}</span>
-              </div>
+              {(hasCountryMeta || hasJoinDateMeta) && (
+                <div className={profileStyles.summaryMeta}>
+                  {hasCountryMeta && (
+                    <>
+                      <ReactCountryFlag
+                        countryCode={buyerData?.country}
+                        svg
+                        style={{ width: '1.4em', height: '1.4em' }}
+                      />
+                      <span>{countryName}</span>
+                    </>
+                  )}
+                  {hasJoinDateMeta && <span>{joinDate}</span>}
+                </div>
+              )}
               {categories.length > 0 && (
                 <div className={profileStyles.tagList}>
                   {categories.map((item: string) => (

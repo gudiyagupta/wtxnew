@@ -85,12 +85,19 @@ interface VehicleData {
   vehicleType?: string;
 }
 
+type ShipmentTrackingRenderMode =
+  | 'full'
+  | 'headerAndStepperOnly'
+  | 'contentOnly';
+
 interface ShipmentTrackingCardProps {
   poId: string;
   orderStatus: string;
   orderId: string;
   rfqType: string;
   orderDetailsData?: any;
+  connectedOrdersData?: any;
+  refetchConnectedOrders?: () => Promise<any>;
   title?: string; // Transport company name
   transx?: TransxData;
   pickupAddress?: {
@@ -122,6 +129,8 @@ interface ShipmentTrackingCardProps {
     poId?: string;
     quoteId?: string;
   };
+  showReviewSection?: boolean;
+  renderMode?: ShipmentTrackingRenderMode;
   /** 'full' = entire card; 'headerAndStepperOnly' = header + stepper + status sections only; 'contentOnly' = carrier + shipment details only (for multi-transx single box) */
   variant?: 'full' | 'headerAndStepperOnly' | 'contentOnly';
   /** From transxOrderDetails: driver/vehicle fields (take precedence over driverData/vehicleData) */
@@ -146,6 +155,7 @@ export default function ShipmentTrackingCard({
   additionalRequiredProduct,
   transxOrderDetails,
   orderDetailsData,
+  connectedOrdersData,
   poId,
   nftHolder,
   orderStatus,
@@ -168,6 +178,9 @@ export default function ShipmentTrackingCard({
   onGenerateQR,
   onComm,
   transxPo,
+  refetchConnectedOrders,
+  showReviewSection = true,
+  renderMode = 'full',
   variant = 'full',
   assignedDriverName,
   assignedDriverPhone,
@@ -197,23 +210,41 @@ export default function ShipmentTrackingCard({
   );
 
   // Get status and timeline from API or use prop
-  const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
-  const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
+  const statusPayload = orderStatusData?.getCurrentOrderStatus?.data;
+  const apiStatus = statusPayload?.orderStatus;
+  const timeline = {
+    ...statusPayload?.timeline,
+    TotalInboundUnits: statusPayload?.TotalInboundUnits,
+    InboundDelivered: statusPayload?.InboundDelivered,
+    InboundInTransit: statusPayload?.InboundInTransit,
+    TotalTransxUnits: statusPayload?.TotalTransxUnits,
+    TransxDelivered: statusPayload?.TransxDelivered,
+    TransxInTransit: statusPayload?.TransxInTransit,
+    TransxReadyForPickUp: statusPayload?.TransxReadyForPickUp,
+  };
   const statusToUse = apiStatus || orderStatus;
 
   const formatAddress = (
-    address?: ShipmentTrackingCardProps['pickupAddress']
-  ) => {
+    address?: ShipmentTrackingCardProps['pickupAddress'] | any
+  ): string => {
     if (!address) return 'N/A';
+    if (Array.isArray(address)) {
+      return formatAddress(address[0]);
+    }
     const parts = [
       address.addressLine1,
       address.addressLine2,
       address.city,
       address.state,
       address.country,
-      address.zipCode,
+      address.zipCode || address.pincode || address.postalCode,
     ].filter(Boolean);
     return parts.join(' ') || 'N/A';
+  };
+  const toArray = (value: any) => {
+    if (Array.isArray(value)) return value;
+    if (value) return [value];
+    return [];
   };
 
   const formatDriverName = () => {
@@ -246,115 +277,188 @@ export default function ShipmentTrackingCard({
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
   const isInTransit = orderStatus === 'IN_TRANSIT';
+  const flowSignal = [
+    rfqType,
+    orderDetailsData?.rfqType,
+    orderDetailsData?.sourcing,
+    orderDetailsData?.serviceType,
+    orderDetailsData?.title,
+    orderDetailsData?.description,
+    Array.isArray(orderDetailsData?.transxOrderDetails)
+      ? orderDetailsData.transxOrderDetails[0]?.serviceType
+      : orderDetailsData?.transxOrderDetails?.serviceType,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+  const isBspgFlow =
+    flowSignal.includes('BSPG') ||
+    flowSignal.includes('BSGP') ||
+    flowSignal.includes('FINAL PICKUP FROM PPD') ||
+    flowSignal.includes('BUYER > GOX');
+  const resolvedGoxRevieweeId = Array.isArray(transxOrderDetails)
+    ? transxOrderDetails.find((item: any) => item?.transxId)?.transxId ||
+    transxOrderDetails[0]?.transx?.id ||
+    orderDetailsData?.transx?.id ||
+    ''
+    : transxOrderDetails?.transxId ||
+    transxOrderDetails?.transx?.id ||
+    orderDetailsData?.transx?.id ||
+    '';
+  const matchesOrderRecord = (item: any) => {
+    const candidateIds = [
+      item?.id,
+      item?.poId,
+      item?.orderId,
+      item?.transxId,
+      item?.mainOrderId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+    const currentIds = [
+      orderId,
+      poId,
+      orderDetailsData?.id,
+      resolvedGoxRevieweeId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
 
-  // contentOnly: only carrier + shipment details (used when multiple transx in one box)
-  if (variant === 'contentOnly') {
-    return (
-      <div className={styles.transxDetailBlock}>
-        <div className={styles.carrierSection}>
-          <div className={styles.carrierInfo}>
-            <div className={styles.carrierLogo}>
-              <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
-                <path d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z" fill="url(#flameGradient)" />
-                <defs>
-                  <linearGradient id="flameGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#FF8C00" />
-                    <stop offset="100%" stopColor="#FFD700" />
-                  </linearGradient>
-                </defs>
-              </svg>
+    return candidateIds.some((candidateId) => currentIds.includes(candidateId));
+  };
+  const connectedOrder = connectedOrdersData?.order || null;
+  const directBuyerOrders = Array.isArray(connectedOrdersData?.orders)
+    ? connectedOrdersData.orders
+    : toArray(connectedOrdersData?.orders);
+  const connectedBuyerOrders = directBuyerOrders.length
+    ? directBuyerOrders
+    : Array.isArray(connectedOrder?.orders)
+      ? connectedOrder.orders
+      : connectedOrder?.orders
+        ? toArray(connectedOrder.orders)
+        : toArray(connectedOrder);
+  const connectedBuyerOrder =
+    connectedBuyerOrders.find((item: any) => matchesOrderRecord(item)) ||
+    connectedBuyerOrders[0] ||
+    connectedOrder ||
+    null;
+  const connectedSellerOrder =
+    connectedOrdersData?.sellerOrders?.find((item: any) => matchesOrderRecord(item)) ||
+    connectedOrdersData?.sellerOrders?.[0] ||
+    null;
+  const connectedTransxOrder =
+    connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
+    connectedOrdersData?.transxOrders?.[0] ||
+    null;
+  const matchedTransxOrderDetail =
+    Array.isArray(transxOrderDetails)
+      ? transxOrderDetails.find((item: any) => matchesOrderRecord(item)) || transxOrderDetails[0]
+      : transxOrderDetails || null;
+  const parsedDeliveryRating = Number(
+    connectedTransxOrder?.averageRating ?? matchedTransxOrderDetail?.averageRating ?? NaN
+  );
+  const filledStars = Number.isFinite(parsedDeliveryRating)
+    ? Math.max(0, Math.min(5, Math.floor(parsedDeliveryRating)))
+    : 0;
+  const buyerReviewAlreadySubmitted = Boolean(
+    orderDetailsData?.isReviewAdded ||
+    connectedBuyerOrder?.isReviewAdded ||
+    connectedOrder?.isReviewAdded
+  );
+  const sellerReviewAlreadySubmitted = Boolean(
+    connectedSellerOrder?.isReviewAdded || connectedOrder?.isReviewAdded
+  );
+  const deliveryReviewAlreadySubmitted = Boolean(
+    matchedTransxOrderDetail?.isTransxReviewAdded ||
+    connectedTransxOrder?.isTransxReviewAdded ||
+    connectedTransxOrder?.isReviewAdded
+  );
+  const pendingTransxReviewCount = Array.isArray(connectedOrdersData?.transxOrders)
+    ? connectedOrdersData.transxOrders.filter(
+      (item: any) => item?.isReviewAdded === false
+    ).length
+    : 0;
+  const pendingSellerReviewCount = Array.isArray(connectedOrdersData?.sellerOrders)
+    ? connectedOrdersData.sellerOrders.filter(
+      (item: any) => item?.isReviewAdded === false
+    ).length
+    : 0;
+  const pendingBuyerReviewCount = isBspgFlow
+    ? connectedBuyerOrders.filter((item: any) => item?.isReviewAdded === false).length
+    : 0;
+  const hasConnectedReviewQueue =
+    Array.isArray(connectedOrdersData?.transxOrders) ||
+    Array.isArray(connectedOrdersData?.sellerOrders) ||
+    (isBspgFlow && connectedBuyerOrders.length > 0);
+  const legacyReviewAlreadySubmitted =
+    buyerReviewAlreadySubmitted &&
+    sellerReviewAlreadySubmitted &&
+    deliveryReviewAlreadySubmitted;
+  const isReviewAlreadySubmitted = hasConnectedReviewQueue
+    ? pendingTransxReviewCount + pendingSellerReviewCount + pendingBuyerReviewCount === 0
+    : legacyReviewAlreadySubmitted;
+  const deliveryCompanyName =
+    connectedTransxOrder?.transx?.businessName ||
+    title ||
+    transx?.businessName ||
+    'Transport Company';
+  const deliveryCompanyAddress = formatAddress(
+    connectedTransxOrder?.pickupAddress ||
+    connectedTransxOrder?.deliveryAddress ||
+    pickupAddress
+  );
+  const shouldShowCarrierSection =
+    !!transxOrderDetails &&
+    (statusToUse !== 'DELIVERED' ||
+      isReviewAlreadySubmitted ||
+      !showReviewSection ||
+      !connectedOrdersData);
+  const resolvedRenderMode: ShipmentTrackingRenderMode =
+    renderMode !== 'full' ? renderMode : variant;
+  const showHeader =
+    resolvedRenderMode === 'full' ||
+    resolvedRenderMode === 'headerAndStepperOnly';
+  const showContent =
+    resolvedRenderMode === 'full' ||
+    resolvedRenderMode === 'contentOnly';
+  const isContentOnly = resolvedRenderMode === 'contentOnly';
+  const isHeaderOnly = resolvedRenderMode === 'headerAndStepperOnly';
+  const cardClassName = isContentOnly
+    ? styles.shipmentCardContentOnly
+    : isHeaderOnly
+      ? styles.shipmentCardHeaderOnly
+      : styles.shipmentCard;
+
+  return (
+    <div className={cardClassName}>
+      {showHeader && (
+        <>
+          <div className={styles.cardHeader}>
+            <h2 className={styles.poId}>{poId}</h2>
+            <div className={styles.currentOwner}>
+              Current Owner - {nftHolder || 'N/A'}
             </div>
-            <div className={styles.carrierDetails}>
-              <div className={styles.carrierHeader}>
-                <h3 className={styles.carrierName}>{title || transx?.businessName || 'Transport Company'}</h3>
-                <div className={styles.ratingStars}>
-                  {[...Array(5)].map((_, i) => (
-                    <svg key={`star-${i}`} width="16" height="16" viewBox="0 0 24 24" fill={i < 4 ? '#FFB800' : '#E5E7EB'} className={styles.starIcon}>
-                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                    </svg>
-                  ))}
-                </div>
-              </div>
-              <p className={styles.carrierAddress}>{formatAddress(pickupAddress)}</p>
-            </div>
           </div>
-          <div className={styles.carrierActions}>
-            {isReadyForPickupSeller && !isAllItemsAdded && onAddItems && (
-              <button className={styles.actionButton} onClick={() => onAddItems(transxPo?.rfqId)}>Add Items</button>
-            )}
-            {isReadyForPickupSeller && isAllItemsAdded && onShippingLabel && (
-              <button className={styles.actionButton} onClick={onShippingLabel}>Shipping Label</button>
-            )}
-            {isReadyForPickupSeller && isAllItemsAdded && onGenerateQR && (
-              <button className={styles.generateQRButton} onClick={onGenerateQR}>Generate QR</button>
-            )}
-            {isInTransit && (
-              <button className={styles.actionButton} onClick={() => { window.location.href = `/app/active-order/track-order?id=${orderId}`; }}>Track Order</button>
-            )}
-            {(orderStatus === 'PAYMENT_INITIATED' || orderStatus === 'OPEN') && (
-              <div className={styles.underProcessingBadge}>
-                <span className={styles.badgeText}>Under Processing</span>
-                <RfqTooltip description="Waiting for buyer to initiate processing. Order will become active once buyer starts processing." />
-              </div>
-            )}
-            {/* <button className={styles.moreButton}><MoreVertical size={16} /></button> */}
+
+          <div className={styles.progressSection}>
+            <PpdStepper
+              currentStatus={statusToUse}
+              timeline={timeline}
+              steps={ppdSteps}
+              communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
+            />
           </div>
-        </div>
-        <div className={styles.shipmentDetails}>
-          <div className={styles.detailsColumn}>
-            <div className={styles.detailRow}><span className={styles.detailLabel}>PO ID</span><span className={styles.detailValue}>{poId}</span></div>
-            <div className={styles.detailRow}><span className={styles.detailLabel}>Expected Pickup Date</span><span className={styles.detailValue}>{formatDate(pickupDate)}</span></div>
-            <div className={styles.detailRow}><span className={styles.detailLabel}>Expected Delivery Date</span><span className={styles.detailValue}>{formatDate(deliveryDate)}</span></div>
-          </div>
-          <div className={styles.detailsColumn}>
-            <div className={styles.detailRow}><span className={styles.detailLabel}>Assigned Driver</span><span className={styles.detailValue}>{displayDriverName}</span></div>
-            <div className={styles.detailRow}><span className={styles.detailLabel}>Contact Number</span><span className={styles.detailValue}>{displayDriverPhone}</span></div>
-            <div className={styles.detailRow}><span className={styles.detailLabel}>Vehicle</span><span className={styles.detailValue}>{displayVehicleNumber}</span></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const canShowPackageSection =
-    statusToUse === 'READY_FOR_PICKUP_PPD' ||
-    statusToUse === 'IN_TRANSIT' ||
-    statusToUse === 'DELIVERED_TO_PPD' ||
-    orderStatus === 'READY_FOR_PICKUP_PPD' ||
-    orderStatus === 'IN_TRANSIT' ||
-    orderStatus === 'DELIVERED_TO_PPD';
-
-  useEffect(() => {
-    if (packageDetails?.length > 0 && canShowPackageSection) {
-      setShowItems(true);
-    }
-  }, [packageDetails, canShowPackageSection]);
-
-  const inner = (
-    <>
-      {/* Header */}
-      <div className={styles.cardHeader}>
-        <h2 className={styles.poId}>PO{' '}{poId}</h2>
-        <div className={styles.currentOwner}>
-          Current Owner - {(orderDetailsData?.currentLocationStatus || orderStatusData?.getCurrentOrderStatus?.data?.currentLocationStatus || 'N/A')?.toUpperCase()}
-        </div>
-      </div>
-
-      {/* Progress Timeline */}
-      <div className={styles.progressSection}>
-        <PpdStepper
-          currentStatus={statusToUse}
-          timeline={timeline}
-          steps={ppdSteps}
-          communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
-        />
-      </div>
-      {
-        orderDetailsData?.logisticsBy === 'ThirdParty' && (
-          <DynamicThirdPartyLogisticsAccordion orderData={orderDetailsData} currentStatus={statusToUse}
-          />
-        )
-      }
+          {orderDetailsData?.logisticsBy === 'ThirdParty' && (
+            <DynamicThirdPartyLogisticsAccordion
+              orderData={orderDetailsData}
+              currentStatus={statusToUse}
+            />
+          )}
+        </>
+      )}
+      {showContent && (
+        <>
+          {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
 
       {/* Additional Required Products Section - Show when status is PROCESS */}
       {statusToUse === 'PROCESS' && (
@@ -596,7 +700,7 @@ export default function ShipmentTrackingCard({
               <div className={styles.carrierDetails}>
                 <div className={styles.carrierHeader}>
                   <h3 className={styles.carrierName}>
-                    {title || transx?.businessName || 'Transport Company'}
+                    {deliveryCompanyName}
                   </h3>
                   <div className={styles.ratingStars}>
                     {[...Array(5)].map((_, i) => (
@@ -605,7 +709,7 @@ export default function ShipmentTrackingCard({
                         width="16"
                         height="16"
                         viewBox="0 0 24 24"
-                        fill={i < 4 ? '#FFB800' : '#E5E7EB'}
+                        fill={i < filledStars ? '#FFB800' : '#E5E7EB'}
                         className={styles.starIcon}
                       >
                         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -614,7 +718,7 @@ export default function ShipmentTrackingCard({
                   </div>
                 </div>
                 <p className={styles.carrierAddress}>
-                  {formatAddress(pickupAddress)}
+                  {deliveryCompanyAddress}
                 </p>
               </div>
             </div>
@@ -655,6 +759,11 @@ export default function ShipmentTrackingCard({
                   }}
                 >
                   Track Order
+                </button>
+              )}
+              {statusToUse === 'DELIVERED' && isReviewAlreadySubmitted && (
+                <button className={styles.actionButton} disabled>
+                  Feedback Submitted
                 </button>
               )}
 
@@ -716,9 +825,51 @@ export default function ShipmentTrackingCard({
           </div>
         </>
       )}
-      {variant === 'full' && statusToUse === 'DELIVERED' && (
+      {statusToUse === 'DELIVERED' && showReviewSection && (
         <>
-          <SellerRatingSection />
+          <SellerRatingSection
+            orderId={orderDetailsData?.id || orderId}
+            orderFlow={rfqType}
+            orderDetailsData={orderDetailsData}
+            connectedOrdersData={connectedOrdersData}
+            refetchConnectedOrders={refetchConnectedOrders}
+            buyerRevieweeId={
+              connectedBuyerOrder?.buyer?.id ||
+              connectedBuyerOrder?.buyerId ||
+              orderDetailsData?.buyer?.id ||
+              orderDetailsData?.buyerId
+            }
+            sellerRevieweeId={orderDetailsData?.seller?.id || orderDetailsData?.sellerId}
+            goxRevieweeId={resolvedGoxRevieweeId}
+            buyerCompanyName={
+              connectedBuyerOrder?.buyer?.businessName ||
+              connectedBuyerOrder?.buyer?.fullName ||
+              connectedBuyerOrder?.buyer?.name ||
+              orderDetailsData?.buyer?.businessName ||
+              orderDetailsData?.buyer?.fullName ||
+              orderDetailsData?.buyer?.name ||
+              'Buyer Company Pvt. LTD'
+            }
+            buyerCompanyAddress={formatAddress(
+              connectedBuyerOrder?.deliveryAddress ||
+              connectedBuyerOrder?.pickupAddress ||
+              orderDetailsData?.pickupAddress ||
+              pickupAddress
+            )}
+            buyerCompanyImage={connectedBuyerOrder?.buyer?.image || orderDetailsData?.buyer?.image}
+            sellerCompanyName={
+              orderDetailsData?.seller?.businessName ||
+              orderDetailsData?.seller?.name ||
+              'Quanta Farm Pvt. LTD'
+            }
+            sellerCompanyAddress={formatAddress(
+              orderDetailsData?.deliveryAddress || orderDetailsData?.pickupAddress
+            )}
+            sellerCompanyImage={orderDetailsData?.seller?.image}
+            goxCompanyName={deliveryCompanyName || 'CITY Transport Pvt. LTD'}
+            goxCompanyAddress={deliveryCompanyAddress}
+            goxCompanyImage={transxOrderDetails?.transxImage}
+          />
         </>
       )}
       {variant === 'full' && packageDetails?.length > 0 && (
@@ -822,7 +973,9 @@ export default function ShipmentTrackingCard({
               </table>
             </div>
           )}
-          {canShowPackageSection && (
+          {(statusToUse == 'READY_FOR_PICKUP_PPD' ||
+            statusToUse == 'IN_TRANSIT' ||
+            statusToUse == 'DELIVERED_TO_PPD') && (
               <button
                 className={styles.viewItemsLink}
                 onClick={() => setShowItems(!showItems)}
@@ -832,11 +985,11 @@ export default function ShipmentTrackingCard({
             )}
         </div>
       )}
-    </>
+        </>
+      )}
+    </div>
   );
 
-  if (variant === 'headerAndStepperOnly') return inner;
-  return <div className={styles.shipmentCard}>{inner}</div>;
 }
 
 /** Wrapper to show multiple transx details in one card (one stepper, repeated content blocks) */

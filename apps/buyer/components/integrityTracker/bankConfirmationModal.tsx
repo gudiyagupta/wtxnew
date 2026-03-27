@@ -48,11 +48,7 @@ const BankConfirmationModal = (props: any) => {
           className="d-flex align-items-center gap-3 ms-md-3"
           style={{ width: 'min(100%, 212px)', flex: '0 0 auto' }}
         >
-          <button
-            className="btn-internal-4"
-            style={{ width: 'calc(50% - 6px)' }}
-            onClick={onClose}
-          >
+          <button className="btn-internal-4" style={{ width: 'calc(50% - 6px)' }} onClick={onClose}>
             No
           </button>
           <button

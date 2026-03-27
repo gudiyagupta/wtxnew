@@ -221,6 +221,17 @@ const TransactionList = () => {
         .transaction-filter-toolbar .filter-toolbar__dropdown {
           margin-left: auto !important;
         }
+        @media (max-width: 767.98px) {
+          .transaction-search-form {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 1 1 100% !important;
+          }
+          .transaction-filter-toolbar .filter-toolbar__dropdown {
+            margin-left: 0 !important;
+            width: 100% !important;
+          }
+        }
       `}</style>
       <div className="row mb-5 mt-10 mt-md-5 align-items-center">
         <div className="col-12 col-md-12 mb-3 mb-md-0">

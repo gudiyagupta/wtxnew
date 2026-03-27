@@ -1,0 +1,422 @@
+'use client';
+
+import { useQuery } from '@apollo/client';
+import {
+  ReviewsDashboard,
+  type ReviewBreakdownItem,
+  type ReviewCardItem,
+  type ReviewSideRow,
+} from '@wtx/shared/ui';
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+import Star from '../../../components/star/star';
+import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { GET_SELLER_REVIEW } from '../../../graphql/queries';
+import { GET_REVIEW_LIST } from '../../../graphql/queries/review';
+import Cookies from 'js-cookie';
+import { formatDate } from 'apps/buyer/utils/functions';
+import styles from './review-list.module.css';
+
+type ReviewStatusFilter = 'All' | 'ACTIVE' | 'INACTIVE';
+
+interface ProductReviewItem {
+  productId?: string | null;
+  productImage?: string | null;
+  productName?: string | null;
+  rating?: number | null;
+  title?: string | null;
+  updatedAt?: string | null;
+  status?: string | null;
+  comment?: string | null;
+  createdAt?: string | null;
+}
+
+interface SellerReviewMediaItem {
+  id?: string | null;
+  type?: string | null;
+  url?: string | null;
+}
+
+interface SellerReviewQuestionItem {
+  question?: string | null;
+}
+
+interface SellerReviewQuestionRating {
+  question?: SellerReviewQuestionItem | null;
+  rating?: number | null;
+}
+
+interface SellerReviewItem {
+  id?: string | null;
+  orderId?: string | null;
+  productId?: string | null;
+  productName?: string | null;
+  reviewerName?: string | null;
+  reviewerBusinessName?: string | null;
+  reviewerAddress?: string | null;
+  revieweeName?: string | null;
+  overallRating?: number | null;
+  comment?: string | null;
+  media?: SellerReviewMediaItem[] | null;
+  questionRatings?: SellerReviewQuestionRating[] | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+interface BuyerReviewCardItem extends ReviewCardItem {
+  reviewStatusValue: 'ACTIVE' | 'INACTIVE';
+  createdAtValue?: string | null;
+}
+
+const FILTER_OPTIONS = [
+  { label: 'All', value: 'All' },
+  { label: 'Active', value: 'ACTIVE' },
+  { label: 'Inactive', value: 'INACTIVE' },
+];
+
+const pad2 = (value: number) => String(value).padStart(2, '0');
+
+const normalizeStatus = (status?: string | null): 'ACTIVE' | 'INACTIVE' =>
+  status?.toUpperCase() === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE';
+
+const getStatusLabel = (status?: string | null) =>
+  normalizeStatus(status) === 'INACTIVE' ? 'Inactive' : 'Active';
+
+const getSafeTime = (dateValue?: string | null) => {
+  if (!dateValue) return null;
+  const timestamp = new Date(dateValue).getTime();
+  return Number.isFinite(timestamp) ? timestamp : null;
+};
+
+const getRoundedRating = (rating?: number | null) => {
+  const numericRating = typeof rating === 'number' && Number.isFinite(rating) ? rating : 0;
+  return Math.max(0, Math.min(Math.round(numericRating), 5));
+};
+
+const getAverageRating = (reviews: BuyerReviewCardItem[]) => {
+  if (!reviews.length) return 0;
+
+  const total = reviews.reduce((sum, review) => sum + (review.overallRating ?? 0), 0);
+  return total / reviews.length;
+};
+
+const buildStatusBadge = (status: 'ACTIVE' | 'INACTIVE') => (
+  <span
+    className={`${styles.statusBadge} ${status === 'INACTIVE' ? styles.statusInactive : styles.statusActive
+      }`}
+  >
+    {status === 'INACTIVE' ? 'Inactive' : 'Active'}
+  </span>
+);
+
+const getFallbackRows = (
+  status: 'ACTIVE' | 'INACTIVE',
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  title?: string | null
+): ReviewSideRow[] => {
+  const rows: Array<ReviewSideRow | null> = [
+    { label: 'Status', value: buildStatusBadge(status) },
+    title ? { label: 'Review title', value: title } : null,
+    { label: 'Posted on', value: createdAt ? formatDate(createdAt) : '-' },
+    { label: 'Updated on', value: updatedAt ? formatDate(updatedAt) : '-' },
+  ];
+
+  return rows.filter((row): row is ReviewSideRow => Boolean(row));
+};
+
+const getSearchableText = (review: BuyerReviewCardItem) =>
+  [
+    review.companyName,
+    review.secondaryText,
+    review.title,
+    review.description,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+const ReviewList = () => {
+  const router = useRouter();
+  const [currentSeller, setCurrentSeller] = useState<string | null>(null);
+  const [reviewStatus, setReviewStatus] = useState<ReviewStatusFilter>('All');
+
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(10);
+  const [searchValue, setSearchValue] = useState('');
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState('');
+  const [updatedReviewList, setUpdatedReviewList] = useState<BuyerReviewCardItem[]>([]);
+  const [currentItems, setCurrentItems] = useState<BuyerReviewCardItem[]>([]);
+
+  useEffect(() => {
+    const getToken = Cookies.get('userId');
+    if (getToken) {
+      setCurrentSeller(getToken);
+    }
+  }, []);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchValue(searchValue);
+    }, 1000);
+
+    setItemOffset(0);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchValue]);
+
+  useEffect(() => {
+    setItemOffset(0);
+  }, [reviewStatus]);
+
+  const { loading: reviewMetaLoading, data: reviewMetaData } = useQuery(GET_REVIEW_LIST, {
+    variables: {
+      sellerId: currentSeller,
+    },
+    skip: !currentSeller,
+  });
+
+  const { loading: sellerReviewsLoading, data: sellerReviewsData } = useQuery(GET_SELLER_REVIEW, {
+    variables: {
+      revieweeId: currentSeller,
+      skip: 0,
+      limit: 1000,
+    },
+    skip: !currentSeller,
+    fetchPolicy: 'network-only',
+  });
+
+  const productReviewData = useMemo<ProductReviewItem[]>(
+    () => reviewMetaData?.getProductWiseReviewBySellerId?.data ?? [],
+    [reviewMetaData]
+  );
+
+  const sellerReviewItems = useMemo<SellerReviewItem[]>(
+    () => sellerReviewsData?.getsellerReview?.items ?? [],
+    [sellerReviewsData]
+  );
+
+  const metaByProductId = useMemo(() => {
+    const productMap = new Map<string, ProductReviewItem>();
+
+    productReviewData.forEach((item) => {
+      if (item?.productId && !productMap.has(item.productId)) {
+        productMap.set(item.productId, item);
+      }
+    });
+
+    return productMap;
+  }, [productReviewData]);
+
+  const reviewCardSource = useMemo<BuyerReviewCardItem[]>(() => {
+    if (sellerReviewItems.length > 0) {
+      return sellerReviewItems.map((review, index) => {
+        const productMeta = review.productId ? metaByProductId.get(review.productId) : undefined;
+        const statusValue = normalizeStatus(productMeta?.status);
+        const imageItems = (review.media ?? [])
+          .filter((media) => media?.type === 'image' && media?.url)
+          .slice(0, 2)
+          .map((media, mediaIndex) => ({
+            id: media?.id ?? `${review.id ?? review.productId ?? index}-${mediaIndex}`,
+            src: media?.url ?? undefined,
+            alt: review.productName ?? productMeta?.productName ?? 'Review image',
+          }));
+
+        if (!imageItems.length && productMeta?.productImage) {
+          imageItems.push({
+            id: `${review.id ?? review.productId ?? index}-fallback-image`,
+            src: productMeta.productImage,
+            alt: review.productName ?? productMeta.productName ?? 'Product image',
+          });
+        }
+
+        const questionRows =
+          review.questionRatings?.length
+            ? review.questionRatings.slice(0, 4).map((questionRating, questionIndex) => ({
+              id: `${review.id ?? review.productId ?? index}-question-${questionIndex}`,
+              label: questionRating?.question?.question ?? 'N/A',
+              rating: typeof questionRating?.rating === 'number' ? questionRating.rating : 0,
+            }))
+            : getFallbackRows(
+              statusValue,
+              review.createdAt ?? productMeta?.createdAt,
+              review.updatedAt ?? productMeta?.updatedAt,
+              productMeta?.title
+            );
+
+        return {
+          id: review.id ?? `${review.productId ?? 'review'}-${index}`,
+          companyName:
+            review.reviewerBusinessName ??
+            review.reviewerName ??
+            review.revieweeName ??
+            'Customer Review',
+          secondaryText:
+            review.reviewerAddress ??
+            (productMeta?.status ? `${getStatusLabel(productMeta.status)} review` : null),
+          title: [
+            review.productName ?? productMeta?.productName,
+            review.orderId ? `PO ID: ${review.orderId}` : null,
+          ]
+            .filter(Boolean)
+            .join(' | '),
+          description: review.comment ?? productMeta?.comment ?? null,
+          overallRating: review.overallRating ?? productMeta?.rating ?? 0,
+          media: imageItems,
+          rightRows: questionRows,
+          reviewStatusValue: statusValue,
+          createdAtValue: review.createdAt ?? productMeta?.createdAt,
+          onMenuClick:
+            review.productId || productMeta?.productId
+              ? () => router.push(`/app/review/${review.productId ?? productMeta?.productId}`)
+              : undefined,
+          menuAriaLabel: 'View review details',
+          hideMenu: !(review.productId || productMeta?.productId),
+        };
+      });
+    }
+
+    return productReviewData.map((item, index) => {
+      const statusValue = normalizeStatus(item?.status);
+
+      return {
+        id: item?.productId ?? `review-${index}`,
+        companyName: item?.title || 'Customer Review',
+        secondaryText: item?.createdAt ? `Posted on ${formatDate(item.createdAt)}` : null,
+        title: item?.productName ?? 'N/A',
+        description: item?.comment ?? null,
+        overallRating: item?.rating ?? 0,
+        media: item?.productImage
+          ? [
+            {
+              id: `${item?.productId ?? index}-product-image`,
+              src: item.productImage,
+              alt: item?.productName ?? 'Product image',
+            },
+          ]
+          : [],
+        rightRows: getFallbackRows(statusValue, item?.createdAt, item?.updatedAt, item?.title),
+        reviewStatusValue: statusValue,
+        createdAtValue: item?.createdAt,
+        onMenuClick: item?.productId ? () => router.push(`/app/review/${item.productId}`) : undefined,
+        menuAriaLabel: 'View review details',
+        hideMenu: !item?.productId,
+      };
+    });
+  }, [metaByProductId, productReviewData, router, sellerReviewItems]);
+
+  const filteredReviewList = useMemo(() => {
+    const query = debouncedSearchValue.trim().toLowerCase();
+
+    return reviewCardSource.filter((review) => {
+      const matchesSearch = !query || getSearchableText(review).includes(query);
+      const matchesStatus =
+        reviewStatus === 'All' || review.reviewStatusValue === reviewStatus;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [debouncedSearchValue, reviewCardSource, reviewStatus]);
+
+  useEffect(() => {
+    setUpdatedReviewList(filteredReviewList);
+  }, [filteredReviewList]);
+
+  useEffect(() => {
+    if (updatedReviewList) {
+      const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+      const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+      setCurrentItems(updatedReviewList.slice(indexOfFirstItem, indexOfLastItem));
+    }
+  }, [updatedReviewList, itemOffset, itemsPerPage]);
+
+  const stats = useMemo(() => {
+    const nowMs = Date.now();
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+    const breakdownCounts = [0, 0, 0, 0, 0];
+    let last30DaysCount = 0;
+    let hasAnyCreatedAt = false;
+
+    updatedReviewList.forEach((review) => {
+      const roundedRating = getRoundedRating(review.overallRating);
+      if (roundedRating > 0) {
+        breakdownCounts[roundedRating - 1] += 1;
+      }
+
+      const createdAtMs = getSafeTime(review.createdAtValue);
+      if (createdAtMs !== null) {
+        hasAnyCreatedAt = true;
+        if (nowMs - createdAtMs <= thirtyDaysMs) {
+          last30DaysCount += 1;
+        }
+      }
+    });
+
+    return {
+      totalCount: updatedReviewList.length,
+      averageRating: getAverageRating(updatedReviewList),
+      totalReviewsValue: hasAnyCreatedAt ? last30DaysCount : updatedReviewList.length,
+      totalReviewsSubtitle: hasAnyCreatedAt ? 'Last 30 days' : 'All time',
+      breakdownCounts,
+    };
+  }, [updatedReviewList]);
+
+  const breakdownRows = useMemo<ReviewBreakdownItem[]>(
+    () =>
+      [1, 2, 3, 4, 5].map((star) => ({
+        label: pad2(star),
+        count: stats.breakdownCounts[star - 1],
+        countLabel: pad2(stats.breakdownCounts[star - 1]),
+        progress:
+          stats.totalCount > 0
+            ? (stats.breakdownCounts[star - 1] / stats.totalCount) * 100
+            : 0,
+      })),
+    [stats.breakdownCounts, stats.totalCount]
+  );
+
+  const isLoading = reviewMetaLoading || sellerReviewsLoading;
+
+  return (
+    <section className={styles.page}>
+      <div className="container p-0 mt-3">
+        {isLoading ? (
+          <div className={styles.loadingState}>
+            <div className="spinner-border primary" role="status"></div>
+          </div>
+        ) : (
+          <>
+            <ReviewsDashboard
+              totalReviewsValue={stats.totalReviewsValue}
+              totalReviewsSubtitle={stats.totalReviewsSubtitle}
+              averageRating={stats.averageRating}
+              breakdownRows={breakdownRows}
+              searchValue={searchValue}
+              onSearchChange={setSearchValue}
+              filterValue={reviewStatus}
+              onFilterChange={(value) => setReviewStatus(value as ReviewStatusFilter)}
+              filterOptions={FILTER_OPTIONS}
+              reviews={currentItems}
+              renderStars={(rating) => <Star rating={rating} maxRating={5} />}
+              searchPlaceholder="Search based on business name, description"
+              emptyStateText="No reviews found."
+            />
+
+            {updatedReviewList.length > itemsPerPage && (
+              <div className={styles.paginationWrap}>
+                <PaginatedItems
+                  itemsPerPage={itemsPerPage}
+                  items={updatedReviewList}
+                  setItemOffset={setItemOffset}
+                />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default ReviewList;

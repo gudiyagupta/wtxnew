@@ -1,0 +1,119 @@
+.modalBody {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.modalSubtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #667085;
+}
+
+.modalClose {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  color: #98a2b3;
+  cursor: pointer;
+}
+
+.qrCard {
+  border: 1px solid #e4e7ec;
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  justify-content: center;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.modalActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.primaryButton {
+  background: #2f3c4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.secondaryButton {
+  background: #f3f6fb;
+  color: #1f2937;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.deleteBody {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.deleteText {
+  margin: 0;
+  font-size: 14px;
+  color: #667085;
+}
+
+.deleteActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.deleteCancel {
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #1d2939;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 600;
+}
+
+.deleteConfirm {
+  border: none;
+  background: #ef4444;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 600;
+}

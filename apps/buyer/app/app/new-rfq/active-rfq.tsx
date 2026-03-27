@@ -334,6 +334,7 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
                 <div key={rfq.id}>
                   <RfqCard rfq={rfq} handleCardClick={handleCardClick}
                     handlerfqclick={handlerfqclick}
+                    responsiveMode="new-rfq"
                   />
                 </div>
               ))}

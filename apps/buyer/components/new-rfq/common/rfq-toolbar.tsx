@@ -1,4 +1,11 @@
-import { ChangeEvent, ReactNode } from 'react';
+import {
+  ChangeEvent,
+  ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ActionButton, ButtonVariant } from '../ui component/rfq-ui';
 import styles from './new-toolbar.module.css';
 import { getKycStatus } from 'apps/buyer/utils/functions';
@@ -46,7 +53,6 @@ export interface RfqToolbarProps<
   showAiFilter?: boolean;
   dateFilterContent?: ReactNode;
   buyerData?: any;
-
 }
 
 export const RfqToolbar = <
@@ -74,7 +80,7 @@ export const RfqToolbar = <
   showDateFilter,
   showAiFilter,
   dateFilterContent,
-  buyerData
+  buyerData,
 }: RfqToolbarProps<StatusValue, SortValue>) => (
   <>
     <div className={styles.toolbar}>
@@ -108,43 +114,27 @@ export const RfqToolbar = <
         )}
 
         {showStatusFilter && (
-          <label className={styles.selectWrapper}>
-            <select
-              value={statusValue}
-              onChange={onStatusChange}
-              className={styles.select}
-            >
-              {statusOptions?.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <ToolbarSelect
+            value={statusValue}
+            onChange={onStatusChange}
+            options={statusOptions}
+          />
         )}
 
         {showSortFilter && (
-          <label className={styles.selectWrapper}>
-            <select
-              value={sortValue}
-              onChange={onSortChange}
-              className={styles.select}
-            >
-              {sortOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <ToolbarSelect
+            value={sortValue}
+            onChange={onSortChange}
+            options={sortOptions}
+          />
         )}
 
         {showDateFilter && (
           <div className={styles.selectWrapper}>{dateFilterContent}</div>
         )}
       </div>
-      {actionButton &&   getKycStatus(buyerData?.kyc) === false && (
-        <div>
+      {actionButton && getKycStatus(buyerData?.kyc) === false && (
+        <div className={styles.actionButtonSlot}>
           <button
             className={styles.actionButtonprimary}
             onClick={() => {
@@ -171,6 +161,104 @@ export const RfqToolbar = <
     </div>
   </>
 );
+
+interface ToolbarSelectProps<T extends string> {
+  value?: T | number | null;
+  onChange?: (event: ChangeEvent<HTMLSelectElement>) => void;
+  options?: FilterOption<T>[];
+}
+
+const ToolbarSelect = <T extends string>({
+  value,
+  onChange,
+  options = [],
+}: ToolbarSelectProps<T>) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const selectRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        selectRef.current &&
+        !selectRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const selectedLabel = useMemo(() => {
+    const selectedOption = options.find(
+      (option) => String(option.value) === String(value ?? '')
+    );
+    return selectedOption?.label || options[0]?.label || 'Select';
+  }, [options, value]);
+
+  const handleSelect = (selectedValue: T) => {
+    if (onChange) {
+      onChange({
+        target: { value: selectedValue },
+      } as unknown as ChangeEvent<HTMLSelectElement>);
+    }
+    setIsOpen(false);
+  };
+
+  return (
+    <div className={styles.selectWrapper} ref={selectRef}>
+      <button
+        type="button"
+        className={styles.selectTrigger}
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+      >
+        <span className={styles.selectTriggerLabel}>{selectedLabel}</span>
+        <span
+          className={`${styles.selectTriggerArrow} ${
+            isOpen ? styles.selectTriggerArrowOpen : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {isOpen && (
+        <div className={styles.selectMenu} role="listbox">
+          {options.map((option) => {
+            const active = String(option.value) === String(value ?? '');
+            return (
+              <button
+                key={String(option.value)}
+                type="button"
+                className={`${styles.selectMenuItem} ${
+                  active ? styles.selectMenuItemActive : ''
+                }`}
+                onClick={() => handleSelect(option.value)}
+                role="option"
+                aria-selected={active}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const SearchIcon = ({ className }: { className?: string }) => (
   <svg

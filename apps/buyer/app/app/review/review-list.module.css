@@ -1,0 +1,85 @@
+.page {
+  width: 100%;
+}
+
+.loadingState {
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.statusActive {
+  background: #e6f6eb;
+  color: #2d8a46;
+}
+
+.statusInactive {
+  background: #fdecee;
+  color: #b42318;
+}
+
+.paginationWrap {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.paginationWrap :global(.custom-pagination) {
+  display: flex;
+  gap: 8px;
+}
+
+.paginationWrap :global(.custom-pagination > li) {
+  margin: 0;
+}
+
+.paginationWrap :global(.custom-pagination > li > a) {
+  min-width: 36px;
+  padding: 8px 12px;
+  display: inline-flex;
+  justify-content: center;
+  text-decoration: none;
+  color: #1f2937 !important;
+  background: #ffffff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.paginationWrap :global(.custom-pagination > li > a:hover) {
+  background: #0d6efd;
+  color: #ffffff !important;
+  border-color: #0d6efd;
+}
+
+.paginationWrap :global(.custom-pagination > li.selected > a) {
+  font-weight: 700;
+  background: #0f274b;
+  color: #ffffff !important;
+  border-color: #0f274b;
+}
+
+.paginationWrap :global(.custom-pagination > li.disabled > a) {
+  color: #94a3b8 !important;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .paginationWrap {
+    margin-top: 18px;
+  }
+}
