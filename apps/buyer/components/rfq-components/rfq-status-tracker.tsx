@@ -648,6 +648,7 @@ export default function RFQStatusTracker({
                 mainOrderData={sellerSummaryOrder}
                 displayReviewStep="seller"
                 summaryOnly
+                showReviewSection={transxOrdersToRender.length === 0}
               />
             )}
           </div>
