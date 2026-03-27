@@ -15,6 +15,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { handleDeleteFCM, handleGlobalLogout } from 'apps/ppd/utils/functions';
 import { useMessageSocketHook } from 'apps/ppd/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
+import { NotificationListener } from 'apps/ppd/utils/notificationSocket';
+import { useNotificationSocketHook } from 'apps/ppd/utils/useNotificationSocketHook';
 // api
 import {
   GET_MSG_UNREAD_COUNT,
@@ -81,6 +83,7 @@ const SellerController = () => {
 
 
   const Messagesocket = useMessageSocketHook(); // Always call the hook
+  const notificationSocket = useNotificationSocketHook();
 
   useEffect(() => {
     if (
@@ -102,6 +105,16 @@ const SellerController = () => {
     const cleanup = UnReadCountListener(Messagesocket, handleUnreadCount);
     return cleanup;
   }, [Messagesocket, pathname]);
+
+  useEffect(() => {
+    if (!notificationSocket) return;
+
+    const cleanup = NotificationListener(notificationSocket, () => {
+      listApi();
+    });
+
+    return cleanup;
+  }, [notificationSocket, listApi]);
 
   
 
@@ -202,9 +215,6 @@ const SellerController = () => {
             data-bs-toggle="dropdown"
             aria-expanded="false"
             className="position-relative"
-            onClick={() => {
-              listApi();
-            }}
           >
             <img
               src={BELL_ICON.src}

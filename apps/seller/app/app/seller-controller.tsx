@@ -13,9 +13,11 @@ import {
   formatDate,
   handleDeleteFCM,
   handleGlobalLogout,
+  NotificationListener,
   trackMixpanelEvent,
   UnReadCountListener,
   useMessageSocketHook,
+  useNotificationSocketHook,
 } from 'apps/seller/utils';
 import { TRACK_PREFERRED_LANGUAGE } from 'apps/seller/constants';
 // api
@@ -48,6 +50,7 @@ const SellerController = () => {
   }, []);
 
   const Messagesocket = useMessageSocketHook(); // Always call the hook
+  const notificationSocket = useNotificationSocketHook();
 
   useEffect(() => {
     if (pathname === '/app/message' || !Messagesocket) return;
@@ -88,7 +91,7 @@ const SellerController = () => {
     loading: notificationListLoading,
     refetch: refetchNotification,
   } = useQuery(GET_NOTIFICATION_LIST, {
-    fetchPolicy: 'network-only',
+    fetchPolicy: 'cache-first',
   });
 
   const notificationList =
@@ -96,6 +99,17 @@ const SellerController = () => {
 
   // api - mark as read
   const [markAsReadAction] = useMutation(MARK_AS_READ_NOTIFICATION);
+
+  useEffect(() => {
+    if (!notificationSocket) return;
+
+    const cleanup = NotificationListener(notificationSocket, () => {
+      refetchNotification();
+      refetchCount();
+    });
+
+    return cleanup;
+  }, [notificationSocket, refetchNotification, refetchCount]);
 
   // function to call api - mark as read all notification
   const handleMarkAsRead = async (index?: string) => {
@@ -278,7 +292,6 @@ const SellerController = () => {
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
-            onClick={() => refetchNotification()}
           >
             <img
             src={BELL_ICON.src}

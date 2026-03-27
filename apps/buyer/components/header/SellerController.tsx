@@ -16,6 +16,8 @@ import toast from 'react-hot-toast';
 import SearchProduct from '../search-producet/search-product-variant';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { NotificationListener } from 'apps/buyer/utils/notificationSocket';
+import { useNotificationSocketHook } from 'apps/buyer/utils/useNotificationSocketHook';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
 import ProfileDropdown from '../profileMenu/profileMenu';
@@ -32,7 +34,7 @@ const SellerController = () => {
   const [socketUnreadActive, setSocketUnreadActive] = useState(false);
   const { data: notificationData, refetch: listapi } = useQuery(
     GET_NOTIFICATIONS,
-    { fetchPolicy: 'network-only' }
+    { fetchPolicy: 'cache-first' }
   );
   const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
@@ -42,6 +44,7 @@ const SellerController = () => {
   });
   // Call useMessageSocketHook only when pathname is NOT "/message"
   const Messagesocket = useMessageSocketHook(); // Always call the hook
+  const notificationSocket = useNotificationSocketHook();
 
   useEffect(() => {
     if (
@@ -69,6 +72,17 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
+
+  useEffect(() => {
+    if (!notificationSocket) return;
+
+    const cleanup = NotificationListener(notificationSocket, () => {
+      listapi();
+    });
+
+    return cleanup;
+  }, [notificationSocket, listapi]);
+
   const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
   // const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
@@ -284,7 +298,6 @@ const SellerController = () => {
                 <NotificationDropdown
                   list={list}
                   CountNumber={CountNumber}
-                  listapi={listapi}
                   MarkNotificationRead={MarkNotificationRead}
                   pathname={pathname}
                 />

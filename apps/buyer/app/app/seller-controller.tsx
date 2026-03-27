@@ -18,6 +18,8 @@ import toast from 'react-hot-toast';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { NotificationListener } from 'apps/buyer/utils/notificationSocket';
+import { useNotificationSocketHook } from 'apps/buyer/utils/useNotificationSocketHook';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
 import Cookies from 'js-cookie';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
@@ -29,16 +31,17 @@ const SellerController = () => {
   const [list, setList] = useState<any>([]);
   const { data: notificationData, refetch: listapi } = useQuery(
     GET_NOTIFICATIONS,
-    { fetchPolicy: 'network-only' }
+    { fetchPolicy: 'cache-first' }
   );
   const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
 
   const [unreadCount, setUnreadCount] = useState(0);
-  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
+  const { data, refetch: refetchUnreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
   const Messagesocket = useMessageSocketHook(); // Always call the hook
+  const notificationSocket = useNotificationSocketHook();
 
   useEffect(() => {
     if (pathname === '/app/message' || !Messagesocket) return;
@@ -52,6 +55,18 @@ const SellerController = () => {
       setUnreadCount(data.unreadCount.total);
     }
   }, [data]);
+
+  useEffect(() => {
+    if (!notificationSocket) return;
+
+    const cleanup = NotificationListener(notificationSocket, () => {
+      listapi();
+      refetchUnreadCount();
+    });
+
+    return cleanup;
+  }, [notificationSocket, listapi, refetchUnreadCount]);
+
   useEffect(() => {
     if (notificationData && notificationData?.listNotifications) {
       setList(notificationData?.listNotifications?.notificationList);
@@ -139,6 +154,8 @@ const SellerController = () => {
           : type === 'QUOTE'
           ? router.push('app/rfq')
           : '';
+        listapi();
+        refetchUnreadCount();
       } else {
         toast.error(data?.markQuoteUnread?.message);
       }
@@ -167,9 +184,6 @@ const SellerController = () => {
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
-            onClick={() => {
-              listapi();
-            }}
           >
             <div className="notification-icon">
               <img src={notification.src} alt="bell" />

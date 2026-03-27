@@ -8,9 +8,7 @@ import { GET_NOTIFICATIONS } from 'apps/ppd/graphql/queries';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
 
 const Notification = () => {
-  const { data, loading, refetch } = useQuery(GET_NOTIFICATIONS, {
-    pollInterval: 10000,
-  });
+  const { data, loading, refetch } = useQuery(GET_NOTIFICATIONS);
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
   const router = useRouter();
 

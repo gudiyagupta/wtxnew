@@ -1,0 +1,61 @@
+import Cookies from 'js-cookie';
+import io, { Socket } from 'socket.io-client';
+
+const NOTIFICATION_NAMESPACE = 'wtx-notification';
+
+let NotificationSocket: Socket | undefined = undefined;
+
+const getBaseURL = (): string => {
+  return process?.env?.NEXT_PUBLIC_SOCKET_URL || '';
+};
+
+const notificationInitiateSocket = (callback?: (socket: Socket) => void) => {
+  const baseURL = getBaseURL();
+  const token = Cookies.get('accessToken');
+
+  if (!baseURL || !token) return NotificationSocket;
+
+  if (NotificationSocket) {
+    if (!NotificationSocket.connected) {
+      NotificationSocket.connect();
+    }
+    callback?.(NotificationSocket);
+    return NotificationSocket;
+  }
+
+  NotificationSocket = io(`${baseURL}/${NOTIFICATION_NAMESPACE}`, {
+    transports: ['websocket'],
+    path: `/${NOTIFICATION_NAMESPACE}`,
+    auth: {
+      token,
+    },
+    rejectUnauthorized: false,
+  });
+
+  NotificationSocket.on('connect', () => {
+    callback?.(NotificationSocket as Socket);
+  });
+
+  return NotificationSocket;
+};
+
+const NotificationListener = (
+  socket: Socket | undefined,
+  onNotification: () => void
+) => {
+  if (!socket) return;
+
+  const handleNotification = (payload: { hasNewNotification?: boolean }) => {
+    if (payload?.hasNewNotification === true) {
+      onNotification();
+    }
+  };
+
+  socket.on('notification', handleNotification);
+
+  return () => {
+    socket.off('notification', handleNotification);
+  };
+};
+
+export { NotificationListener, NotificationSocket, notificationInitiateSocket };

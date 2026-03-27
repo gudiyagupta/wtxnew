@@ -8,7 +8,6 @@ import { BELL_ICON } from 'libs/shared/new-rfq/assets';
 export default function NotificationDropdown({
   list,
   CountNumber,
-  listapi,
   MarkNotificationRead,
   pathname,
 }: any) {
@@ -29,7 +28,6 @@ export default function NotificationDropdown({
 
   const toggleDropdown = () => {
     setIsDropdownOpen((prev) => !prev);
-    if (!isDropdownOpen) listapi();
   };
 
   return (
