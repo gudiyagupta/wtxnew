@@ -484,6 +484,7 @@ export default function RFQStatusTrackerPpd({
                 mainOrderData={ppdSummaryOrder}
                 displayReviewStep="ppd"
                 summaryOnly
+                showReviewSection={transxOrdersToRender.length === 0}
               />
             )}
           </div>

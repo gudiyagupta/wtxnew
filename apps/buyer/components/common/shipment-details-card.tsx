@@ -30,6 +30,7 @@ interface ShipmentDetailsCardProps {
   showShipmentDetails?: boolean;
   useCompletionActionButtons?: boolean;
   hideActions?: boolean;
+  submitFeedbackLabel?: string;
 }
 
 export default function ShipmentDetailsCard({
@@ -59,6 +60,7 @@ export default function ShipmentDetailsCard({
   showShipmentDetails = true,
   useCompletionActionButtons = false,
   hideActions = false,
+  submitFeedbackLabel = 'Submit',
 }: ShipmentDetailsCardProps) {
   const renderActions = () => {
     // Opt-in mode used by SellerOrderSummary: completed => Track Order, otherwise => Start Processing.
@@ -107,7 +109,7 @@ export default function ShipmentDetailsCard({
     if (isDelivered) {
       return !isReviewAdded ? (
         <button className={styles.primaryButton} onClick={onSubmitFeedback}>
-          Submit
+          {submitFeedbackLabel}
         </button>
       ) : (
         <button className={styles.successButton}>Feedback Submited</button>
