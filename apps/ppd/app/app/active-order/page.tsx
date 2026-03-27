@@ -139,21 +139,21 @@ const buildCustomMetricColumns = (rfq: RfqItem): Array<Array<{ label: string; va
     rfq.integrityTracker === true
       ? 'Yes'
       : rfq.integrityTracker === false
-      ? 'No'
-      : 'N/A';
+        ? 'No'
+        : 'N/A';
 
   const quotePriceLabel =
     typeof rfq.productQuotePrice === 'number'
       ? `$${rfq.productQuotePrice.toLocaleString('en-US', {
-          maximumFractionDigits: 2,
-        })}`
+        maximumFractionDigits: 2,
+      })}`
       : 'N/A';
 
   const totalValueLabel =
     typeof rfq.totalEstimatedValue === 'number'
       ? `$${rfq.totalEstimatedValue.toLocaleString('en-US', {
-          maximumFractionDigits: 2,
-        })}`
+        maximumFractionDigits: 2,
+      })}`
       : 'N/A';
 
   const estimateDaysLabel =
@@ -216,13 +216,13 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
 
   const productName = order.title || order.productName || order.item?.name || 'N/A';
   const buyerName = order.seller?.businessName || order.ppd?.businessName || order.transx?.businessName || 'N/A';
-  
+
   // Calculate total number of boxes from packageDimensions
   const numberOfBoxes = order.packageDimensions?.reduce((sum, pkg) => sum + (pkg.boxCount || 0), 0) || 0;
-  
+
   // Get required materials count from additionalRequiredProduct array length
   const requiredMaterials = order.additionalRequiredProduct?.length || 0;
-  
+
   // Use ppdPo.date for quotation date if available, otherwise createdAt
   const quotationDate = order.ppdPo?.date || order.createdAt;
 
@@ -258,16 +258,16 @@ const ActiveOrderPage = () => {
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
   const [loadingSubOrders, setLoadingSubOrders] = useState<Record<string, boolean>>({});
-  
+
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
-  
+
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortKey>('Sort By');
   const [amountSort, setAmountSort] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
-  
+
   const [datePreset, setDatePreset] = useState<DatePresetKey>('all');
   const [updateDatePreset, setUpdateDatePreset] = useState<DatePresetKey>('all');
   const [customDateRange, setCustomDateRange] = useState<{ startDate: Date | null; endDate: Date | null }>({
@@ -413,8 +413,8 @@ const ActiveOrderPage = () => {
       if (orderData?.viewOrderHistory?.data?.childOrderData) {
         setSubOrdersData((prev) => ({
           ...prev,
-          [orderId]: Array.isArray(orderData.viewOrderHistory.data.childOrderData) 
-            ? orderData.viewOrderHistory.data.childOrderData 
+          [orderId]: Array.isArray(orderData.viewOrderHistory.data.childOrderData)
+            ? orderData.viewOrderHistory.data.childOrderData
             : [orderData.viewOrderHistory.data.childOrderData],
         }));
       } else {

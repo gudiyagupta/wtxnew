@@ -43,7 +43,7 @@ import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../order/OrderDetailModal';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import MessageDropdown from '../../../../components/message/message-dropdown';
-import { ChevronDown, MoreVertical } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.png';
@@ -1002,7 +1002,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   </span>
                 </Badge>
               </button>
-              <button
+              {/* <button
                 onClick={() => console.log('More options clicked')}
                 style={{
                   border: 'none',
@@ -1018,7 +1018,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <Badge>
                   <MoreVertical size={18} color="#666666" />
                 </Badge>
-              </button>
+              </button> */}
             </>
           }
         />

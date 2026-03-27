@@ -26,7 +26,6 @@ import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionMod
 import ConfirmationModal from 'apps/ppd/components/modal/ConfirmationModal';
 import ShowQRPickupModal, { type PickupDetails } from 'apps/ppd/components/modal/ShowQRPickupModal';
 import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
-import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { formatDate } from 'apps/ppd/utils/utils';
 import styles from './page.module.css';
 import NftSentCard from 'apps/ppd/app/nft-card/nft-sent/page';
@@ -871,10 +870,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <span>View DSR</span>
                 <div className={styles.dsrBadge}>DSR</div>
               </button>
-              <DropdownMenu
+              {/* <DropdownMenu
                 items={[]}
                 align="right"
-              />
+              /> */}
             </div>
           }
         />

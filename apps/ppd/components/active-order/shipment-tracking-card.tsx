@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, forwardRef, type ReactNode, useEffect } from 'react';
-import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
+import { Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
 import { DynamicThirdPartyLogisticsAccordion, PpdStepper } from '@wtx/shared/ui';
@@ -776,9 +776,9 @@ export default function ShipmentTrackingCard({
                 </div>
               )}
 
-              <button className={styles.moreButton}>
+              {/* <button className={styles.moreButton}>
                 <MoreVertical size={16} />
-              </button>
+              </button> */}
             </div>
           </div>
 
@@ -807,7 +807,7 @@ export default function ShipmentTrackingCard({
             <div className={styles.detailsColumn}>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Assigned Driver</span>
-                <span className={styles.detailValueLink}>
+                <span className={styles.detailValue}>
                   {displayDriverName}
                 </span>
               </div>

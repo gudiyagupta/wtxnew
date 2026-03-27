@@ -76,12 +76,11 @@ const formatCurrency = (value: number, currency = 'USD'): string => {
   }).format(value);
 };
 
-// Format currency with decimals
-const formatCurrencyWithDecimals = (value: number, currency = 'USD'): string => {
+const formatCurrencyWithoutDecimals = (value: number, currency = 'USD'): string => {
   return new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(Math.trunc(value));
 };
 
 export const OrderOverview: React.FC<OrderOverviewProps> = ({
@@ -365,7 +364,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
               <div className={`${styles.paymentSummaryItem} ${styles.paymentSummarySubtotal}`}>
                 <span className={styles.paymentSummaryLabel}>SubTotal:</span>
                 <span className={styles.paymentSummaryAmount}>
-                  {currency} {formatCurrencyWithDecimals(paymentBreakdown.subTotal, currency)}
+                  {currency} {formatCurrencyWithoutDecimals(paymentBreakdown.subTotal, currency)}
                 </span>
               </div>
               <div className={styles.paymentSummaryTotal}>

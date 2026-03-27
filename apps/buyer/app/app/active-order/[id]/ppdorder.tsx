@@ -258,10 +258,10 @@ export default function PpdOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
-            <DropdownMenu
+            {/* <DropdownMenu
               items={[]}
               align="right"
-            />
+            /> */}
           </div>
         }
       />
