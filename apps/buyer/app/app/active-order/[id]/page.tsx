@@ -11,16 +11,11 @@ import {
   GET_CONNECTED_ORDERS,
 } from '../../../../graphql/queries/new-rfq/new-rfq';
 import { CenteredLoader } from 'apps/buyer/components';
-import {
-  QuoteCardData,
-} from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
+import { QuoteCardData } from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import toast from 'react-hot-toast';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
-import {
-  ActivityLogDrawer,
-  type OrderUpdatesCardItem,
-} from '@wtx/shared/ui';
+import { ActivityLogDrawer, type OrderUpdatesCardItem } from '@wtx/shared/ui';
 import {
   fetchOrderActionLog,
   markOrderActionLogAsRead,
@@ -33,7 +28,7 @@ import GoxOrder from './goxorder';
 
 interface OrderDetailsPageProps {
   params: { id: string };
-};
+}
 
 const getTimestampValue = (timestamp?: string) => {
   if (!timestamp) {
@@ -158,8 +153,7 @@ const renderOrderUpdateMessage = (message: string): ReactNode => {
   if (pickupDateChangedMatch) {
     return (
       <>
-        <strong>{pickupDateChangedMatch[1]}</strong>{' '}
-        {pickupDateChangedMatch[2]}
+        <strong>{pickupDateChangedMatch[1]}</strong> {pickupDateChangedMatch[2]}
         <strong>{pickupDateChangedMatch[3]}</strong>
       </>
     );
@@ -366,16 +360,18 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [buyerId, setBuyerId] = useState<string>('');
   const [rfqs, setRfqs] = useState<any[]>([]);
   const [rfqsLoading, setRfqsLoading] = useState(false);
-  const [connectLoading, setConnectLoading] = useState<Record<string, boolean>>({});
+  const [connectLoading, setConnectLoading] = useState<Record<string, boolean>>(
+    {}
+  );
   const [connectedOrdersData, setConnectedOrdersData] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRFQ, setSelectedRFQ] = useState<string | null>(null);
   const [isAssigning, setIsAssigning] = useState(false);
   const [hasSeenOrderUpdates, setHasSeenOrderUpdates] = useState(false);
   const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
-  const [actionLogEntries, setActionLogEntries] = useState<OrderActionLogEntry[] | null>(
-    null
-  );
+  const [actionLogEntries, setActionLogEntries] = useState<
+    OrderActionLogEntry[] | null
+  >(null);
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const { fetchRFQs } = useGetAllRFQs();
   const [connectOrderToRFQ] = useMutation(CONNECT_GOX_RFQ_ORDER);
@@ -383,29 +379,34 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Get ppdPoId from URL params or use orderId as fallback
   const ppdPoId = searchParams?.get('ppdPoId') || orderId;
 
-  const { data, loading, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
+  const {
+    data,
+    loading,
+    refetch: refetchOrderDetails,
+  } = useQuery(GET_ORDER_DETAIL, {
     variables: {
       getOrderId: orderId,
     },
     skip: !orderId,
     fetchPolicy: 'network-only',
   });
-  const { data: connectedOrdersResponse, refetch: refetchConnectedOrders } = useQuery(GET_CONNECTED_ORDERS, {
-    variables: {
-      orderId: orderData?.id || '',
-    },
-    skip:
-      !orderData?.id ||
-      !['Seller', 'Ppd'].includes(
-        resolvePoTypeValue(orderData, searchParams?.get('PoType')) || ''
-      ),
-    fetchPolicy: 'network-only',
-    context: {
-      headers: {
-        Authorization: Cookies.get('accessToken') || '',
+  const { data: connectedOrdersResponse, refetch: refetchConnectedOrders } =
+    useQuery(GET_CONNECTED_ORDERS, {
+      variables: {
+        orderId: orderData?.id || '',
       },
-    },
-  });
+      skip:
+        !orderData?.id ||
+        !['Seller', 'Ppd'].includes(
+          resolvePoTypeValue(orderData, searchParams?.get('PoType')) || ''
+        ),
+      fetchPolicy: 'network-only',
+      context: {
+        headers: {
+          Authorization: Cookies.get('accessToken') || '',
+        },
+      },
+    });
   useEffect(() => {
     if (data?.getOrder?.data) {
       setOrderData(data.getOrder.data);
@@ -505,9 +506,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       setActionLogEntries((previousEntries) =>
         Array.isArray(previousEntries)
           ? previousEntries.map((entry) => ({
-            ...entry,
-            isMarkedAsRead: true,
-          }))
+              ...entry,
+              isMarkedAsRead: true,
+            }))
           : previousEntries
       );
     } catch (error) {
@@ -559,7 +560,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         const response = await fetchRFQs(input);
         console.log('RFQs response:', response);
 
-        if (response && response.success && response.items && Array.isArray(response.items)) {
+        if (
+          response &&
+          response.success &&
+          response.items &&
+          Array.isArray(response.items)
+        ) {
           setRfqs(response.items);
         } else {
           setRfqs([]);
@@ -763,7 +769,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     unit: orderData.item?.unit,
     integrityTracker: orderData.integrityTracker || false,
     additionalNotes: orderData.notes,
-
   };
 
   const quoteData = {
@@ -794,7 +799,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   const paymentStatus =
     orderData.orderStatus === 'PAYMENT_INITIATED' ||
-      orderData.orderStatus === 'PAYMENT_VERIFIED'
+    orderData.orderStatus === 'PAYMENT_VERIFIED'
       ? 'Paid'
       : 'Pending';
 
@@ -806,7 +811,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   return (
     <div className={styles.container}>
       <div className={styles.inner}>
-
         {/* Order Type Specific Components - Render all UI */}
         {poType === 'Seller' && (
           <SellerOrder
@@ -932,9 +936,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setIsActivityLogOpen(false)}
           items={fullActivityLogItems}
         />
-
       </div>
     </div>
   );
 }
-
