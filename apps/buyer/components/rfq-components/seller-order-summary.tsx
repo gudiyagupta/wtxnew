@@ -14,6 +14,10 @@ import { MoreVertical } from 'lucide-react';
 import { ThirdPartySection } from './third-party-section';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
 import ShipmentDetailsCard from 'apps/buyer/components/common/shipment-details-card';
+import {
+  areAllConnectedOrderReviewsSubmitted,
+  parseReviewFlagValue,
+} from './connected-order-utils';
 
 interface SellerOrderSummaryProps {
   orderData: any;
@@ -93,24 +97,6 @@ const getReviewCandidateIds = (item: any) =>
     .map((value) => String(value || '').trim())
     .filter(Boolean);
 
-const parseReviewFlagValue = (value: any): boolean | null => {
-  if (typeof value === 'boolean') {
-    return value;
-  }
-
-  if (typeof value === 'string') {
-    const normalizedValue = value.trim().toLowerCase();
-    if (normalizedValue === 'true') {
-      return true;
-    }
-    if (normalizedValue === 'false') {
-      return false;
-    }
-  }
-
-  return null;
-};
-
 const getReviewPendingState = (item: any, step: ReviewStep) => {
   const reviewAddedFlag = parseReviewFlagValue(item?.isReviewAdded);
   if (reviewAddedFlag !== null) {
@@ -118,14 +104,20 @@ const getReviewPendingState = (item: any, step: ReviewStep) => {
   }
 
   if (step === 'delivery') {
-    return parseReviewFlagValue(item?.isTransxReviewAdded) === false;
+    const transxReviewFlag = parseReviewFlagValue(item?.isTransxReviewAdded);
+    if (transxReviewFlag !== null) {
+      return transxReviewFlag === false;
+    }
   }
 
   if (step === 'ppd') {
-    return parseReviewFlagValue(item?.isPPDReviewAdded) === false;
+    const ppdReviewFlag = parseReviewFlagValue(item?.isPPDReviewAdded);
+    if (ppdReviewFlag !== null) {
+      return ppdReviewFlag === false;
+    }
   }
 
-  return false;
+  return true;
 };
 
 const isReviewPendingForStep = (
@@ -172,6 +164,31 @@ export default function SellerOrderSummary({
   showReviewSection = true,
 }: SellerOrderSummaryProps) {
   if (!orderData) return null;
+
+  const getTrimmedText = (value: any): string =>
+    typeof value === 'string' ? value.trim() : '';
+
+  const hasAddressContent = (address: any): boolean => {
+    if (!address) return false;
+
+    if (Array.isArray(address)) {
+      return address.some((item) => hasAddressContent(item));
+    }
+
+    if (typeof address === 'string') {
+      return address.trim().length > 0;
+    }
+
+    return [
+      address.addressLine1,
+      address.addressLine2,
+      address.city,
+      address.state,
+      address.country,
+      address.zipCode,
+      address.postalCode,
+    ].some((value) => getTrimmedText(value).length > 0);
+  };
 
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
@@ -260,10 +277,17 @@ export default function SellerOrderSummary({
   const rating = 5; // Default to 5 stars as shown in image
 
   // Format address
-  const formatAddress = (address: any): string => {
-    if (!address) return 'N/A';
+  const formatAddress = (address: any, emptyValue = 'N/A'): string => {
+    if (!address) return emptyValue;
     if (Array.isArray(address)) {
-      return formatAddress(address[0]);
+      const firstAddressWithContent = address.find((item) =>
+        hasAddressContent(item)
+      );
+      return formatAddress(firstAddressWithContent, emptyValue);
+    }
+    if (typeof address === 'string') {
+      const trimmedAddress = address.trim();
+      return trimmedAddress || emptyValue;
     }
     const parts = [
       address.addressLine1,
@@ -272,8 +296,10 @@ export default function SellerOrderSummary({
       address.state,
       address.country,
       address.zipCode || address.postalCode,
-    ].filter(Boolean);
-    return parts.join(' ') || 'N/A';
+    ]
+      .map((value) => getTrimmedText(value))
+      .filter(Boolean);
+    return parts.join(' ') || emptyValue;
   };
 
   // Handle deliveryAddress array (from transxOrderDetails)
@@ -316,6 +342,17 @@ export default function SellerOrderSummary({
     record?.ppdId ||
     record?.ppdID ||
     null;
+  const hasReviewTargetForStep = (record: any, step: ReviewStep) => {
+    if (step === 'delivery') {
+      return Boolean(getTransxRevieweeId(record));
+    }
+
+    if (step === 'seller') {
+      return Boolean(getSellerRevieweeId(record));
+    }
+
+    return Boolean(getPpdRevieweeId(record));
+  };
   const findMatchedTransxOrderDetail = (item: any) => {
     const candidateIds = getReviewCandidateIds(item);
     const transxOrderDetails = Array.isArray(mainOrderData?.transxOrderDetails)
@@ -403,6 +440,10 @@ export default function SellerOrderSummary({
       (acc: Array<{ key: string; record: any }>, item: any, index: number) => {
         const normalizedItem =
           step === 'delivery' ? normalizeDeliveryReviewItem(item) : item;
+
+        if (!hasReviewTargetForStep(normalizedItem, step)) {
+          return acc;
+        }
 
         if (
           !isReviewPendingForStep(
@@ -573,6 +614,88 @@ export default function SellerOrderSummary({
           orderData?.pickupAddress
         )
         : deliveryReviewMeta.address || formatAddress(orderData.pickupAddress);
+  const resolveFirstText = (values: any[] = []) =>
+    values.map((value) => getTrimmedText(value)).find(Boolean) || '';
+  const resolveFirstAddress = (values: any[] = []) =>
+    values.map((value) => formatAddress(value, '')).find(Boolean) || '';
+  const sellerCardHeaderMeta = {
+    businessName: resolveFirstText([
+      connectedSellerOrder?.seller?.businessName,
+      connectedOrder?.seller?.businessName,
+      mainOrderData?.seller?.businessName,
+      orderData?.seller?.businessName,
+      vendor?.businessName,
+    ]),
+    address: resolveFirstAddress([
+      connectedSellerOrder?.seller?.address,
+      connectedOrder?.seller?.address,
+      mainOrderData?.seller?.address,
+      orderData?.seller?.address,
+      vendor?.address,
+    ]),
+  };
+  const ppdCardHeaderMeta = {
+    businessName: resolveFirstText([
+      connectedOrder?.ppd?.businessName,
+      connectedOrder?.ppdr?.businessName,
+      mainOrderData?.ppd?.businessName,
+      mainOrderData?.ppdr?.businessName,
+      orderData?.ppd?.businessName,
+      orderData?.ppdr?.businessName,
+      vendor?.businessName,
+    ]),
+    address: resolveFirstAddress([
+      connectedOrder?.ppd?.address,
+      connectedOrder?.ppdr?.address,
+      mainOrderData?.ppd?.address,
+      mainOrderData?.ppdr?.address,
+      orderData?.ppd?.address,
+      orderData?.ppdr?.address,
+      vendor?.address,
+    ]),
+  };
+  const deliveryCardHeaderMeta = {
+    businessName: resolveFirstText([
+      orderData?.transx?.businessName,
+      connectedTransxOrder?.transx?.businessName,
+      mainOrderData?.transx?.businessName,
+      vendor?.businessName,
+      orderData?.title,
+    ]),
+    address: resolveFirstAddress([
+      orderData?.transx?.address,
+      connectedTransxOrder?.transx?.address,
+      mainOrderData?.transx?.address,
+      vendor?.address,
+      getDeliveryAddress(),
+      orderData?.pickupAddress,
+    ]),
+  };
+  const defaultCardRole: ReviewStep =
+    displayReviewStep ||
+    (String(orderData?.poType || orderData?.PoType || '')
+      .trim()
+      .toLowerCase()
+      .includes('seller')
+      ? 'seller'
+      : String(orderData?.poType || orderData?.PoType || '')
+          .trim()
+          .toLowerCase()
+          .includes('ppd')
+        ? 'ppd'
+        : 'delivery');
+  const activeCardHeaderMeta =
+    activeDisplayStep === 'ppd'
+      ? ppdCardHeaderMeta
+      : activeDisplayStep === 'seller'
+        ? sellerCardHeaderMeta
+        : deliveryCardHeaderMeta;
+  const settledCardHeaderMeta =
+    defaultCardRole === 'ppd'
+      ? ppdCardHeaderMeta
+      : defaultCardRole === 'seller'
+        ? sellerCardHeaderMeta
+        : deliveryCardHeaderMeta;
   const deliveryReviewAlreadySubmitted =
     hasDeliveryReviewTarget && pendingDeliveryReviewQueue.length === 0;
   const sellerReviewAlreadySubmitted =
@@ -587,8 +710,12 @@ export default function SellerOrderSummary({
     isDelivered &&
     hasPendingReviews &&
     !sellerReviewSubmitted;
+  const allRelatedReviewsSubmitted = areAllConnectedOrderReviewsSubmitted(
+    connectedOrdersData,
+    mainOrderData || orderData
+  );
   const isReviewAlreadySubmitted =
-    sellerReviewSubmitted || (hasAnyReviewTarget && !hasPendingReviews);
+    sellerReviewSubmitted || allRelatedReviewsSubmitted;
   const isLastPendingReview = pendingReviewSequence.length <= 1;
   const shouldHideDeliveredReviewActions =
     isDelivered && hasPendingReviews && !showReviewSection;
@@ -887,8 +1014,8 @@ export default function SellerOrderSummary({
       currentReviewQueueItem ? (
           <>
             <ShipmentDetailsCard
-              businessName={currentCarrierName}
-              address={currentCarrierAddress}
+              businessName={activeCardHeaderMeta.businessName}
+              address={activeCardHeaderMeta.address}
               isInTransitStatus={isInTransitStatus}
               isOnHold={isOnHold}
               isDelivered={orderData?.orderStatus === 'DELIVERED'}
@@ -931,12 +1058,12 @@ export default function SellerOrderSummary({
             />
             <div style={{ marginTop: '12px' }}>
               <ShipmentDetailsCard
-                businessName={carrierBusinessName}
-                address={carrierDisplayAddress}
+                businessName={settledCardHeaderMeta.businessName}
+                address={settledCardHeaderMeta.address}
                 isInTransitStatus={isInTransitStatus}
                 isOnHold={isOnHold}
                 isDelivered={orderData?.orderStatus === 'DELIVERED'}
-                isReviewAdded={Boolean(orderData?.isReviewAdded)}
+                isReviewAdded={isReviewAlreadySubmitted}
                 isProcessing={isProcessing}
                 rfqId={rfqId}
                 quotationId={quotationId}
@@ -966,12 +1093,12 @@ export default function SellerOrderSummary({
           !hasPendingAction &&
           !showChangeSection && (
             <ShipmentDetailsCard
-              businessName={carrierBusinessName}
-              address={carrierDisplayAddress}
+              businessName={settledCardHeaderMeta.businessName}
+              address={settledCardHeaderMeta.address}
               isInTransitStatus={isInTransitStatus}
               isOnHold={isOnHold}
               isDelivered={orderData?.orderStatus === 'DELIVERED'}
-              isReviewAdded={Boolean(orderData?.isReviewAdded || isReviewAlreadySubmitted)}
+              isReviewAdded={isReviewAlreadySubmitted}
               isProcessing={isProcessing}
               rfqId={rfqId}
               quotationId={quotationId}

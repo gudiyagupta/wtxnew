@@ -62,6 +62,10 @@ export default function ShipmentDetailsCard({
   hideActions = false,
   submitFeedbackLabel = 'Submit',
 }: ShipmentDetailsCardProps) {
+  const displayBusinessName =
+    typeof businessName === 'string' ? businessName.trim() : '';
+  const displayAddress = typeof address === 'string' ? address.trim() : '';
+
   const renderActions = () => {
     // Opt-in mode used by SellerOrderSummary: completed => Track Order, otherwise => Start Processing.
     if (useCompletionActionButtons) {
@@ -112,7 +116,7 @@ export default function ShipmentDetailsCard({
           {submitFeedbackLabel}
         </button>
       ) : (
-        <button className={styles.successButton}>Feedback Submited</button>
+        <button className={styles.successButton}>Feedback Submitted</button>
       );
     }
     return null;
@@ -145,9 +149,9 @@ export default function ShipmentDetailsCard({
             </div>
             <div className={styles.carrierDetails}>
               <div className={styles.carrierHeader}>
-                <h3 className={styles.carrierName}>
-                  {businessName || 'Transport Company'}
-                </h3>
+                {displayBusinessName ? (
+                  <h3 className={styles.carrierName}>{displayBusinessName}</h3>
+                ) : null}
                 <div className={styles.ratingStars}>
                   {[...Array(5)].map((_, i) => (
                     <svg
@@ -163,7 +167,9 @@ export default function ShipmentDetailsCard({
                   ))}
                 </div>
               </div>
-              <p className={styles.carrierAddress}>{address}</p>
+              {displayAddress ? (
+                <p className={styles.carrierAddress}>{displayAddress}</p>
+              ) : null}
             </div>
           </div>
           {!hideActions && <div className={styles.carrierActions}>{renderActions()}</div>}
