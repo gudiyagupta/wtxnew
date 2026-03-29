@@ -820,16 +820,15 @@ export default function ShipmentTrackingCard({
                       </button>
                     )}
                   {statusToUse === 'DELIVERED' &&
-                    isPrimaryTransxReviewCard &&
                     isReviewAlreadySubmitted && (
-                      <button className={styles.actionButton} disabled>
+                      <button
+                        className={styles.feedbackSubmittedButton}
+                        disabled
+                      >
                         Feedback Submitted
                       </button>
                     )}
 
-                  <button className={styles.moreButton}>
-                    <MoreVertical size={16} />
-                  </button>
                 </div>
               </div>
 
@@ -860,7 +859,7 @@ export default function ShipmentTrackingCard({
                 <div className={styles.detailsColumn}>
                   <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Assigned Driver</span>
-                    <span className={styles.detailValueLink}>
+                    <span className={styles.detailValue}>
                       {transxOrderDetails?.assignedDriver || 'Not Assigned'}
                     </span>
                   </div>
