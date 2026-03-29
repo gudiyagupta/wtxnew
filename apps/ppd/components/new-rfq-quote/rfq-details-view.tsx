@@ -21,8 +21,6 @@ import BuyerProfileModal from './components/BuyerProfileModal';
 import CancelQuoteModal from '../modal/cancel-quote-modal';
 import messageIcon from '../../../../libs/shared/ui/src/assets/message-icon.png';
 import MessageDropdown from '../message/message-dropdown';
-// @ts-ignore - TypeScript path resolution issue
-import { DropdownMenu } from '../../../../libs/shared/ui/src/lib/dropdown-menu/dropdown-menu';
 
 const RfqDetailsView: React.FC = () => {
   const router = useRouter();
@@ -368,16 +366,6 @@ const RfqDetailsView: React.FC = () => {
                   />
                 )}
               </div>
-              <DropdownMenu
-                items={[
-                  {
-                    label: 'Cancel Quote',
-                    onClick: handleCancelQuote,
-                    // danger: true,
-                  },
-                ]}
-                align="right"
-              />
             </div>
           }
         />
