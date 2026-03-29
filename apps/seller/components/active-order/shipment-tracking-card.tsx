@@ -345,10 +345,6 @@ export default function ShipmentTrackingCard({
   };
   const connectedOrder = connectedOrdersData?.order || null;
   const primaryBuyerReviewOrder = orderDetailsData || connectedOrder || null;
-  const primaryPpdReviewOrder =
-    (hasReviewTargetForStep(connectedOrder, 'ppd') && connectedOrder) ||
-    (hasReviewTargetForStep(orderDetailsData, 'ppd') && orderDetailsData) ||
-    null;
   const connectedTransxOrders = getUniqueOrderRecords(
     Array.isArray(connectedOrdersData?.transxOrders)
       ? connectedOrdersData.transxOrders
@@ -399,10 +395,6 @@ export default function ShipmentTrackingCard({
     primaryBuyerReviewOrder,
     'buyer'
   );
-  const hasPpdReviewTarget = hasReviewTargetForStep(
-    primaryPpdReviewOrder,
-    'ppd'
-  );
   const parsedDeliveryRating = Number(
     connectedTransxOrder?.averageRating ?? transxOrderDetails?.averageRating ?? NaN
   );
@@ -414,13 +406,9 @@ export default function ShipmentTrackingCard({
     isReviewSubmittedForStep(primaryBuyerReviewOrder, 'buyer');
   const deliveryReviewAlreadySubmitted =
     !hasDeliveryReviewTarget || pendingDeliveryReviewCount === 0;
-  const ppdReviewAlreadySubmitted =
-    !hasPpdReviewTarget ||
-    isReviewSubmittedForStep(primaryPpdReviewOrder, 'ppd');
   const allReviewStepsSubmitted =
     buyerReviewAlreadySubmitted &&
-    deliveryReviewAlreadySubmitted &&
-    ppdReviewAlreadySubmitted;
+    deliveryReviewAlreadySubmitted;
   const isReviewAlreadySubmitted =
     isReviewSubmittedLocal || allReviewStepsSubmitted;
   const deliveryCompanyName =
