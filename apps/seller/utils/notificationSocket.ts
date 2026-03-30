@@ -23,7 +23,7 @@ const notificationInitiateSocket = (callback?: (socket: Socket) => void) => {
     return NotificationSocket;
   }
 
-  NotificationSocket = io(`${baseURL}/${NOTIFICATION_NAMESPACE}`, {
+  NotificationSocket = io(`${baseURL}`, {
     transports: ['websocket'],
     path: `/${NOTIFICATION_NAMESPACE}`,
     auth: {

@@ -19,6 +19,7 @@ import {
   useMessageSocketHook,
   useNotificationSocketHook,
 } from 'apps/seller/utils';
+import { resolveSellerNotificationType } from 'apps/seller/utils/notificationType';
 import { TRACK_PREFERRED_LANGUAGE } from 'apps/seller/constants';
 // api
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
@@ -71,7 +72,7 @@ const SellerController = () => {
       fetchPolicy: 'network-only',
     }
   );
-  
+
   useEffect(() => {
     if (
       pathname !== '/app/message' &&
@@ -192,8 +193,8 @@ const SellerController = () => {
   };
   const googleTranslateElementInit = () => {
     const isLangCookie = Cookies.get('googtrans');
-    if(!isLangCookie){
-    Cookies.set('googtrans', '/en/en');
+    if (!isLangCookie) {
+      Cookies.set('googtrans', '/en/en');
     }
     trackMixpanelEvent(TRACK_PREFERRED_LANGUAGE);
     // @ts-ignore
@@ -276,13 +277,13 @@ const SellerController = () => {
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-1 ms-5 ms-lg-0 gap-4 ">
         {/* google translate */}
-      
+
         {/* <li>
           <div id="google_translate_element"></div>{' '}
         </li> */}
         {/* notification */}
-        <li className='cursor-pointer ' 
-        style={{ marginBottom:"2px" }}
+        <li className='cursor-pointer '
+          style={{ marginBottom: "2px" }}
         >
           <VoiceNavigation />
         </li>
@@ -294,11 +295,11 @@ const SellerController = () => {
             aria-expanded="false"
           >
             <img
-            src={BELL_ICON.src}
-            width={26}
-            height={26}
+              src={BELL_ICON.src}
+              width={26}
+              height={26}
 
- 
+
               alt="bell"
             />
             {/* unread count */}
@@ -345,12 +346,13 @@ const SellerController = () => {
                       <div>
                         <div
                           key={item?.typeId}
-                          className={`${
-                            !item?.read ? 'bg-light-info' : ''
-                          } p-2 d-flex justify-content-between cursor-pointer`}
+                          className={`${!item?.read ? 'bg-light-info' : ''
+                            } p-2 d-flex justify-content-between cursor-pointer`}
                           onClick={() => {
-                            if (item?.type)
-                              handleMessageRedirection(item?.type);
+                            const notificationType =
+                              resolveSellerNotificationType(item);
+                            if (notificationType)
+                              handleMessageRedirection(notificationType);
                             if (!item?.read) handleMarkAsRead(item?.index);
                           }}
                         >
@@ -370,12 +372,12 @@ const SellerController = () => {
                     </>
                   ))
                 ) : (
-                    <div className='d-flex justify-content-center align-items-center' style={{
-                height:"100px"
-              }} >
-                <div className=" mt-4 mb-4">No Notification Found</div>
-                </div>
-               
+                  <div className='d-flex justify-content-center align-items-center' style={{
+                    height: "100px"
+                  }} >
+                    <div className=" mt-4 mb-4">No Notification Found</div>
+                  </div>
+
                 )}
               </div>
               {/* see all */}
@@ -393,12 +395,12 @@ const SellerController = () => {
         </li>
         <li>
 
-        <div className="d-flex align-items-center gap-2 cursor-pointer">
-          {/* <img src={GLOBE_ICON.src} alt="English" width={24} height={24} /> */}
-          <Globe size={22} className="text-dark " />
-          {/* <div className="text-dark no-translate mt-1">ENG</div> */}
-          <div id="google_translate_element"></div>{' '}
-        </div>
+          <div className="d-flex align-items-center gap-2 cursor-pointer">
+            {/* <img src={GLOBE_ICON.src} alt="English" width={24} height={24} /> */}
+            <Globe size={22} className="text-dark " />
+            {/* <div className="text-dark no-translate mt-1">ENG</div> */}
+            <div id="google_translate_element"></div>{' '}
+          </div>
         </li>
 
         {/* profile */}
