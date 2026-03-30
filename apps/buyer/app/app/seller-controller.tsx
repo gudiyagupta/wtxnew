@@ -21,7 +21,7 @@ import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
 import { NotificationListener } from 'apps/buyer/utils/notificationSocket';
 import { useNotificationSocketHook } from 'apps/buyer/utils/useNotificationSocketHook';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
-import { resolveBuyerNotificationType } from 'apps/buyer/utils/notificationType';
+import { getBuyerNotificationRedirectPath } from 'apps/buyer/utils/notificationType';
 import Cookies from 'js-cookie';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
@@ -126,25 +126,22 @@ const SellerController = () => {
     content?: any,
     app?: any
   ) => {
-    const notificationType = resolveBuyerNotificationType({
-      type,
-      title,
-      content,
-      app,
-    });
+    const redirectPath = getBuyerNotificationRedirectPath(
+      {
+        type,
+        title,
+        content,
+        app,
+        typeId,
+      },
+      {
+        rfqPath: '/app/rfq',
+        orderMode: 'orders-track',
+      }
+    );
 
     if (read) {
-      notificationType === 'CHAT'
-        ? router.push('app/message')
-        : notificationType === 'RFQ'
-        ? router.push('app/rfq')
-        : notificationType === 'PAYMENT'
-        ? router.push('app/transactions')
-        : notificationType === 'ORDER'
-        ? router.push(`app/orders/track-order/${typeId}`)
-        : notificationType === 'QUOTE'
-        ? router.push('app/rfq')
-        : '';
+      redirectPath ? router.push(redirectPath) : '';
       return; // Exit the function to avoid making the API call
     }
     try {
@@ -154,17 +151,7 @@ const SellerController = () => {
         },
       });
       if (data?.markNotificationAsRead?.success) {
-        notificationType === 'CHAT'
-          ? router.push('app/message')
-          : notificationType === 'RFQ'
-          ? router.push('app/rfq')
-          : notificationType === 'PAYMENT'
-          ? router.push('app/transactions')
-          : notificationType === 'ORDER'
-          ? router.push(`app/orders/track-order/${typeId}`)
-          : notificationType === 'QUOTE'
-          ? router.push('app/rfq')
-          : '';
+        redirectPath ? router.push(redirectPath) : '';
         listapi();
         refetchUnreadCount();
       } else {

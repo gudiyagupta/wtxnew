@@ -5,6 +5,11 @@ type BuyerNotificationInput = {
   app?: string | null;
 };
 
+type BuyerNotificationRouteOptions = {
+  rfqPath: string;
+  orderMode: 'active-track' | 'orders-track';
+};
+
 const ORDER_KEYWORDS = [
   'ORDER',
   'DELIVERY COMPLETED',
@@ -62,4 +67,33 @@ export const resolveBuyerNotificationType = ({
   }
 
   return '';
+};
+
+export const getBuyerNotificationRedirectPath = (
+  notification: BuyerNotificationInput & { typeId?: string | null },
+  options: BuyerNotificationRouteOptions
+): string => {
+  const notificationType = resolveBuyerNotificationType(notification);
+
+  switch (notificationType) {
+    case 'CHAT':
+      return '/app/message';
+    case 'RFQ':
+    case 'QUOTE':
+      return options.rfqPath;
+    case 'PAYMENT':
+      return '/app/transactions';
+    case 'ORDER':
+      if (options.orderMode === 'orders-track') {
+        return notification.typeId
+          ? `/app/orders/track-order/${notification.typeId}`
+          : '/app/orders';
+      }
+
+      return notification.typeId
+        ? `/app/active-order/track-order?id=${notification.typeId}`
+        : '/app/active-order';
+    default:
+      return '';
+  }
 };

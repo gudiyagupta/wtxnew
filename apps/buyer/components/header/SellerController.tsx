@@ -22,7 +22,7 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
 import ProfileDropdown from '../profileMenu/profileMenu';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
-import { resolveBuyerNotificationType } from 'apps/buyer/utils/notificationType';
+import { getBuyerNotificationRedirectPath } from 'apps/buyer/utils/notificationType';
 import NotificationDropdown from '../profileMenu/notificationMenu';
 import VoiceNavigation from '../voice-navigation/VoiceNavigation';
 import LanguageDropdown from '../currency/language-currency';
@@ -152,25 +152,22 @@ const SellerController = () => {
     content?: any,
     app?: any
   ) => {
-    const notificationType = resolveBuyerNotificationType({
-      type,
-      title,
-      content,
-      app,
-    });
+    const redirectPath = getBuyerNotificationRedirectPath(
+      {
+        type,
+        title,
+        content,
+        app,
+        typeId,
+      },
+      {
+        rfqPath: '/app/new-rfq',
+        orderMode: 'active-track',
+      }
+    );
 
     if (read) {
-      notificationType === 'CHAT'
-        ? router.push('app/message')
-        : notificationType === 'RFQ'
-          ? router.push('app/new-rfq')
-          : notificationType === 'PAYMENT'
-            ? router.push('app/transactions')
-            : notificationType === 'ORDER'
-              ? router.push(`app/active-order/track-order/${typeId}`)
-              : notificationType === 'QUOTE'
-                ? router.push('app/new-rfq')
-                : '';
+      redirectPath ? router.push(redirectPath) : '';
       return; // Exit the function to avoid making the API call
     }
     try {
@@ -181,17 +178,7 @@ const SellerController = () => {
       });
       if (data?.markNotificationAsRead?.success) {
         toast.success(data?.markNotificationAsRead?.message);
-        notificationType === 'CHAT'
-          ? router.push('app/message')
-          : notificationType === 'RFQ'
-            ? router.push('app/new-rfq')
-            : notificationType === 'PAYMENT'
-              ? router.push('app/transactions')
-              : notificationType === 'ORDER'
-                ? router.push(`app/active-order/track-order/${typeId}`)
-                : notificationType === 'QUOTE'
-                  ? router.push('app/new-rfq')
-                  : '';
+        redirectPath ? router.push(redirectPath) : '';
         listapi()
       } else {
         toast.error(data?.markNotificationAsRead?.message);

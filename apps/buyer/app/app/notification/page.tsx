@@ -6,7 +6,7 @@ import moment from 'moment';
 import { GET_NOTIFICATIONS, READ_NOTIFICATION } from '../../../graphql/queries';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
-import { resolveBuyerNotificationType } from 'apps/buyer/utils/notificationType';
+import { getBuyerNotificationRedirectPath } from 'apps/buyer/utils/notificationType';
 
 const Notification = () => {
   const router = useRouter();
@@ -24,27 +24,25 @@ const Notification = () => {
     content?: any,
     app?: any
   ) => {
-    const notificationType = resolveBuyerNotificationType({
-      type,
-      title,
-      content,
-      app,
-    });
+    const redirectPath = getBuyerNotificationRedirectPath(
+      {
+        type,
+        title,
+        content,
+        app,
+        typeId,
+      },
+      {
+        rfqPath: '/app/new-rfq',
+        orderMode: 'active-track',
+      }
+    );
 
     if (read) {
-      notificationType === 'CHAT'
-        ? router.push('app/message')
-        : notificationType === 'RFQ'
-        ? router.push('app/new-rfq')
-        : notificationType === 'PAYMENT'
-        ? router.push('app/transactions')
-        : notificationType === 'ORDER'
-        ? router.push(`app/active-order/track-order/${typeId}`)
-        : notificationType === 'QUOTE'
-        ? router.push('app/new-rfq')
-        : '';
+      redirectPath ? router.push(redirectPath) : '';
       return; // Exit the function to avoid making the API call
     }
+
     try {
       const { data } = await markNotificationAsRead({
         variables: {
@@ -54,16 +52,7 @@ const Notification = () => {
       if (data?.markNotificationAsRead?.success) {
         toast.success(data?.markNotificationAsRead?.message);
         
-        notificationType === 'CHAT'
-          ? router.push('app/message')
-          : notificationType === 'RFQ'
-          ? router.push('app/new-rfq')
-          : notificationType === 'PAYMENT'
-          ? router.push('app/transactions')
-          : notificationType === 'ORDER'
-          ? router.push(`app/active-order/track-order/${typeId}`)
-          :  notificationType === 'QUOTE'
-        ? router.push('app/new-rfq'):'';
+        redirectPath ? router.push(redirectPath) : '';
         listapi()
       } else {
        toast.error(data?.markNotificationAsRead?.message);
