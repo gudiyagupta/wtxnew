@@ -197,6 +197,7 @@ export default function RFQStatusTracker({
   const shouldShowSellerSummaryCard =
     poType === 'Seller' &&
     orderData?.remainingBoxes === 0 &&
+    transxOrdersToRender.length === 0 &&
     !!sellerSummaryOrder;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
