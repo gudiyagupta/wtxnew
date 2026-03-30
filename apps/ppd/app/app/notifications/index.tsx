@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 
 import { GET_NOTIFICATIONS } from 'apps/ppd/graphql/queries';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
+import { resolvePpdNotificationType } from 'apps/ppd/utils/notificationType';
+import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
 
 const Notification = () => {
   const { data, loading, refetch } = useQuery(GET_NOTIFICATIONS);
@@ -13,9 +15,12 @@ const Notification = () => {
   const router = useRouter();
 
   const list = data?.listNotifications?.notificationList;
+  const isNotificationLoading = loading && !data?.listNotifications;
 
   const handleNotificationRedirection = (data: any) => {
-    switch (data?.type) {
+    const notificationType = resolvePpdNotificationType(data);
+
+    switch (notificationType) {
       case 'CHAT':
         return router.push('app/message');
       case 'RFQ':
@@ -38,7 +43,9 @@ const Notification = () => {
       });
       if (newData?.markNotificationAsRead?.success) {
         refetch();
-        handleNotificationRedirection(data);
+        if (data) {
+          handleNotificationRedirection(data);
+        }
       }
     } catch (err) {
       console.log('Error', err);
@@ -63,12 +70,13 @@ const Notification = () => {
               )}
             </div>
             <div className="notification-wrapper">
-              {list?.length ? (
+              {isNotificationLoading ? (
+                <CenteredLoader size="md" minHeight="240px" />
+              ) : list?.length ? (
                 list?.map((item: any, idx: number) => (
                   <div
-                    className={`p-2 d-flex justify-content-between align-items-center cursor-pointer mb-2 ${
-                      !item?.read ? 'notification-active' : ''
-                    }`}
+                    className={`p-2 d-flex justify-content-between align-items-center cursor-pointer mb-2 ${!item?.read ? 'notification-active' : ''
+                      }`}
                     key={idx}
                     onClick={() => handleMarkAsRead(item, item?.index)}
                   >
