@@ -14,6 +14,10 @@ import { MoreVertical } from 'lucide-react';
 import { ThirdPartySection } from './third-party-section';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
 import ShipmentDetailsCard from 'apps/buyer/components/common/shipment-details-card';
+import {
+  areAllConnectedOrderReviewsSubmitted,
+  parseReviewFlagValue,
+} from './connected-order-utils';
 
 interface SellerOrderSummaryProps {
   orderData: any;
@@ -71,6 +75,7 @@ const getReviewRecordId = (item: any, fallbackId = '') =>
     item?.id,
     item?.poId,
     item?.orderId,
+    item?.transxOrderId,
     item?.transxId,
     item?.sellerId,
     item?.mainOrderId,
@@ -78,28 +83,52 @@ const getReviewRecordId = (item: any, fallbackId = '') =>
     .map((value) => String(value || '').trim())
     .find(Boolean) || fallbackId;
 
-const isReviewPendingForStep = (item: any, step: ReviewStep) => {
+const getReviewCandidateIds = (item: any) =>
+  [
+    item?.id,
+    item?.poId,
+    item?.orderId,
+    item?.transxOrderId,
+    item?.transxId,
+    item?.transxID,
+    item?.sellerId,
+    item?.mainOrderId,
+  ]
+    .map((value) => String(value || '').trim())
+    .filter(Boolean);
+
+const getReviewPendingState = (item: any, step: ReviewStep) => {
+  const reviewAddedFlag = parseReviewFlagValue(item?.isReviewAdded);
+  if (reviewAddedFlag !== null) {
+    return reviewAddedFlag === false;
+  }
+
+  if (step === 'delivery') {
+    const transxReviewFlag = parseReviewFlagValue(item?.isTransxReviewAdded);
+    if (transxReviewFlag !== null) {
+      return transxReviewFlag === false;
+    }
+  }
+
+  if (step === 'ppd') {
+    const ppdReviewFlag = parseReviewFlagValue(item?.isPPDReviewAdded);
+    if (ppdReviewFlag !== null) {
+      return ppdReviewFlag === false;
+    }
+  }
+
+  return true;
+};
+
+const isReviewPendingForStep = (
+  item: any,
+  step: ReviewStep
+) => {
   if (!item) {
     return false;
   }
 
-  if (step === 'delivery') {
-    if (item?.isReviewAdded === false || item?.isTransxReviewAdded === false) {
-      return true;
-    }
-
-    return false;
-  }
-
-  if (step === 'ppd') {
-    if (item?.isReviewAdded === false || item?.isPPDReviewAdded === false) {
-      return true;
-    }
-
-    return false;
-  }
-
-  return item?.isReviewAdded === false;
+  return getReviewPendingState(item, step);
 };
 
 export default function SellerOrderSummary({
@@ -132,10 +161,34 @@ export default function SellerOrderSummary({
   mainOrderData,
   isBspgFlow = false,
   displayReviewStep,
-  summaryOnly = false,
   showReviewSection = true,
 }: SellerOrderSummaryProps) {
   if (!orderData) return null;
+
+  const getTrimmedText = (value: any): string =>
+    typeof value === 'string' ? value.trim() : '';
+
+  const hasAddressContent = (address: any): boolean => {
+    if (!address) return false;
+
+    if (Array.isArray(address)) {
+      return address.some((item) => hasAddressContent(item));
+    }
+
+    if (typeof address === 'string') {
+      return address.trim().length > 0;
+    }
+
+    return [
+      address.addressLine1,
+      address.addressLine2,
+      address.city,
+      address.state,
+      address.country,
+      address.zipCode,
+      address.postalCode,
+    ].some((value) => getTrimmedText(value).length > 0);
+  };
 
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
@@ -166,10 +219,36 @@ export default function SellerOrderSummary({
   const isInTransitStatus =
     orderStatus === 'IN_TRANSIT' || orderStatus === 'INTRANSIT' || isInTransit;
   const isDelivered = orderData?.orderStatus === 'DELIVERED';
-  const reviewProgressStorageKey = summaryOnly
+  const reviewFlowSignal = [
+    isBspgFlow ? 'BSPG' : '',
+    mainOrderData?.rfqType,
+    mainOrderData?.sourcing,
+    mainOrderData?.serviceType,
+    mainOrderData?.title,
+    mainOrderData?.description,
+    orderData?.rfqType,
+    orderData?.sourcing,
+    orderData?.serviceType,
+    orderData?.title,
+    orderData?.description,
+    connectedOrdersData?.order?.rfqType,
+    connectedOrdersData?.order?.sourcing,
+    connectedOrdersData?.order?.serviceType,
+    connectedOrdersData?.order?.title,
+    connectedOrdersData?.order?.description,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+  const isBspgReviewFlow =
+    reviewFlowSignal.includes('BSPG') ||
+    reviewFlowSignal.includes('BSGP') ||
+    reviewFlowSignal.includes('FINAL PICKUP FROM PPD') ||
+    reviewFlowSignal.includes('BUYER > GOX');
+  const reviewProgressStorageKey = !showReviewSection
     ? ''
-    : `buyer:seller-review:pending:${orderData?.id || poId || ''}:${isBspgFlow ? 'bspg' : 'default'}`;
-  const reviewOrderFlow = isBspgFlow ? 'BSPG' : 'BSG';
+    : `buyer:seller-review:pending:${orderData?.id || poId || ''}:${isBspgReviewFlow ? 'bspg' : 'default'}`;
+  const reviewOrderFlow = isBspgReviewFlow ? 'BSPG' : 'BSG';
   const persistReviewProgress = (
     nextCompletedIds: string[],
     nextStep?: ReviewStep
@@ -198,10 +277,17 @@ export default function SellerOrderSummary({
   const rating = 5; // Default to 5 stars as shown in image
 
   // Format address
-  const formatAddress = (address: any): string => {
-    if (!address) return 'N/A';
+  const formatAddress = (address: any, emptyValue = 'N/A'): string => {
+    if (!address) return emptyValue;
     if (Array.isArray(address)) {
-      return formatAddress(address[0]);
+      const firstAddressWithContent = address.find((item) =>
+        hasAddressContent(item)
+      );
+      return formatAddress(firstAddressWithContent, emptyValue);
+    }
+    if (typeof address === 'string') {
+      const trimmedAddress = address.trim();
+      return trimmedAddress || emptyValue;
     }
     const parts = [
       address.addressLine1,
@@ -210,8 +296,10 @@ export default function SellerOrderSummary({
       address.state,
       address.country,
       address.zipCode || address.postalCode,
-    ].filter(Boolean);
-    return parts.join(' ') || 'N/A';
+    ]
+      .map((value) => getTrimmedText(value))
+      .filter(Boolean);
+    return parts.join(' ') || emptyValue;
   };
 
   // Handle deliveryAddress array (from transxOrderDetails)
@@ -254,20 +342,53 @@ export default function SellerOrderSummary({
     record?.ppdId ||
     record?.ppdID ||
     null;
+  const hasReviewTargetForStep = (record: any, step: ReviewStep) => {
+    if (step === 'delivery') {
+      return Boolean(getTransxRevieweeId(record));
+    }
+
+    if (step === 'seller') {
+      return Boolean(getSellerRevieweeId(record));
+    }
+
+    return Boolean(getPpdRevieweeId(record));
+  };
+  const findMatchedTransxOrderDetail = (item: any) => {
+    const candidateIds = getReviewCandidateIds(item);
+    const transxOrderDetails = Array.isArray(mainOrderData?.transxOrderDetails)
+      ? mainOrderData.transxOrderDetails
+      : [];
+
+    return (
+      transxOrderDetails.find((detail: any) =>
+        getReviewCandidateIds(detail).some((detailId) =>
+          candidateIds.includes(detailId)
+        )
+      ) || null
+    );
+  };
+  const normalizeDeliveryReviewItem = (item: any) => {
+    const matchedDetail = findMatchedTransxOrderDetail(item);
+
+    if (!matchedDetail) {
+      return item;
+    }
+
+    return {
+      ...matchedDetail,
+      ...item,
+      isReviewAdded: item?.isReviewAdded ?? matchedDetail?.isReviewAdded,
+      isTransxReviewAdded:
+        item?.isTransxReviewAdded ?? matchedDetail?.isTransxReviewAdded,
+    };
+  };
   const matchesOrderRecord = (item: any) => {
-    const candidateIds = [
-      item?.id,
-      item?.poId,
-      item?.orderId,
-      item?.transxId,
-      item?.sellerId,
-    ]
-      .map((value) => String(value || '').trim())
-      .filter(Boolean);
+    const candidateIds = getReviewCandidateIds(item);
     const currentIds = [
       orderData?.id,
       orderData?.poId,
       orderData?.orderId,
+      orderData?.transxOrderId,
       orderData?.transxId,
       mainOrderData?.id,
     ]
@@ -317,13 +438,25 @@ export default function SellerOrderSummary({
 
     return items.reduce(
       (acc: Array<{ key: string; record: any }>, item: any, index: number) => {
-        if (!isReviewPendingForStep(item, step)) {
+        const normalizedItem =
+          step === 'delivery' ? normalizeDeliveryReviewItem(item) : item;
+
+        if (!hasReviewTargetForStep(normalizedItem, step)) {
+          return acc;
+        }
+
+        if (
+          !isReviewPendingForStep(
+            normalizedItem,
+            step
+          )
+        ) {
           return acc;
         }
 
         const recordKey = buildReviewRecordKey(
           step,
-          item,
+          normalizedItem,
           `pending-${step}-${index}`
         );
         if (seenIds.has(recordKey) || completedReviewIdSet.has(recordKey)) {
@@ -333,7 +466,7 @@ export default function SellerOrderSummary({
         seenIds.add(recordKey);
         acc.push({
           key: recordKey,
-          record: item,
+          record: normalizedItem,
         });
         return acc;
       },
@@ -373,7 +506,7 @@ export default function SellerOrderSummary({
         mainOrderData?.item?.id ||
         orderData?.item?.id ||
         null,
-      fetchReviewAfterSubmit: !isBspgFlow,
+      fetchReviewAfterSubmit: !isBspgReviewFlow,
     })),
     ...pendingPpdReviewQueue.map((item) => ({
       ...item,
@@ -382,7 +515,7 @@ export default function SellerOrderSummary({
       reviewType: 'Order' as const,
       revieweeId: getPpdRevieweeId(item.record),
       productId: null,
-      fetchReviewAfterSubmit: isBspgFlow,
+      fetchReviewAfterSubmit: isBspgReviewFlow,
     })),
   ];
   const currentReviewQueueItem =
@@ -453,7 +586,9 @@ export default function SellerOrderSummary({
   const hasSellerReviewTarget = sellerReviewCandidates.length > 0;
   const hasPpdReviewTarget = ppdReviewCandidates.length > 0;
   const activeDisplayStep =
-    displayReviewStep || currentReviewQueueItem?.step || reviewStep;
+    showReviewSection && currentReviewQueueItem?.step
+      ? currentReviewQueueItem.step
+      : displayReviewStep || reviewStep;
   const ratingSectionRef =
     activeDisplayStep === 'ppd'
       ? ppdRatingSectionRef
@@ -479,70 +614,164 @@ export default function SellerOrderSummary({
           orderData?.pickupAddress
         )
         : deliveryReviewMeta.address || formatAddress(orderData.pickupAddress);
-  const currentCarrierRating =
+  const resolveFirstText = (values: any[] = []) =>
+    values.map((value) => getTrimmedText(value)).find(Boolean) || '';
+  const resolveFirstAddress = (values: any[] = []) =>
+    values.map((value) => formatAddress(value, '')).find(Boolean) || '';
+  const sellerCardHeaderMeta = {
+    businessName: resolveFirstText([
+      connectedSellerOrder?.seller?.businessName,
+      connectedOrder?.seller?.businessName,
+      mainOrderData?.seller?.businessName,
+      orderData?.seller?.businessName,
+      vendor?.businessName,
+    ]),
+    address: resolveFirstAddress([
+      connectedSellerOrder?.seller?.address,
+      connectedOrder?.seller?.address,
+      mainOrderData?.seller?.address,
+      orderData?.seller?.address,
+      vendor?.address,
+    ]),
+  };
+  const ppdCardHeaderMeta = {
+    businessName: resolveFirstText([
+      connectedOrder?.ppd?.businessName,
+      connectedOrder?.ppdr?.businessName,
+      mainOrderData?.ppd?.businessName,
+      mainOrderData?.ppdr?.businessName,
+      orderData?.ppd?.businessName,
+      orderData?.ppdr?.businessName,
+      vendor?.businessName,
+    ]),
+    address: resolveFirstAddress([
+      connectedOrder?.ppd?.address,
+      connectedOrder?.ppdr?.address,
+      mainOrderData?.ppd?.address,
+      mainOrderData?.ppdr?.address,
+      orderData?.ppd?.address,
+      orderData?.ppdr?.address,
+      vendor?.address,
+    ]),
+  };
+  const deliveryCardHeaderMeta = {
+    businessName: resolveFirstText([
+      orderData?.transx?.businessName,
+      connectedTransxOrder?.transx?.businessName,
+      mainOrderData?.transx?.businessName,
+      vendor?.businessName,
+      orderData?.title,
+    ]),
+    address: resolveFirstAddress([
+      orderData?.transx?.address,
+      connectedTransxOrder?.transx?.address,
+      mainOrderData?.transx?.address,
+      vendor?.address,
+      getDeliveryAddress(),
+      orderData?.pickupAddress,
+    ]),
+  };
+  const defaultCardRole: ReviewStep =
+    displayReviewStep ||
+    (String(orderData?.poType || orderData?.PoType || '')
+      .trim()
+      .toLowerCase()
+      .includes('seller')
+      ? 'seller'
+      : String(orderData?.poType || orderData?.PoType || '')
+          .trim()
+          .toLowerCase()
+          .includes('ppd')
+        ? 'ppd'
+        : 'delivery');
+  const activeCardHeaderMeta =
     activeDisplayStep === 'ppd'
-      ? ppdReviewMeta.averageRating
+      ? ppdCardHeaderMeta
       : activeDisplayStep === 'seller'
-        ? sellerReviewMeta.averageRating
-        : deliveryReviewMeta.averageRating;
-  const filledStars =
-    currentCarrierRating != null ? Math.floor(currentCarrierRating) : 0;
+        ? sellerCardHeaderMeta
+        : deliveryCardHeaderMeta;
+  const settledCardHeaderMeta =
+    defaultCardRole === 'ppd'
+      ? ppdCardHeaderMeta
+      : defaultCardRole === 'seller'
+        ? sellerCardHeaderMeta
+        : deliveryCardHeaderMeta;
   const deliveryReviewAlreadySubmitted =
     hasDeliveryReviewTarget && pendingDeliveryReviewQueue.length === 0;
   const sellerReviewAlreadySubmitted =
     hasSellerReviewTarget && pendingSellerReviewQueue.length === 0;
   const ppdReviewAlreadySubmitted =
     hasPpdReviewTarget && pendingPpdReviewQueue.length === 0;
-  const currentCardReviewSubmitted =
-    activeDisplayStep === 'ppd'
-      ? ppdReviewAlreadySubmitted
-      : activeDisplayStep === 'seller'
-        ? sellerReviewAlreadySubmitted
-        : deliveryReviewAlreadySubmitted;
   const hasAnyReviewTarget =
     hasDeliveryReviewTarget || hasSellerReviewTarget || hasPpdReviewTarget;
   const hasPendingReviews = pendingReviewSequence.length > 0;
   const isReviewFlowActive =
-    !summaryOnly &&
     showReviewSection &&
     isDelivered &&
     hasPendingReviews &&
     !sellerReviewSubmitted;
+  const allRelatedReviewsSubmitted = areAllConnectedOrderReviewsSubmitted(
+    connectedOrdersData,
+    mainOrderData || orderData
+  );
   const isReviewAlreadySubmitted =
-    sellerReviewSubmitted || (hasAnyReviewTarget && !hasPendingReviews);
+    sellerReviewSubmitted || allRelatedReviewsSubmitted;
   const isLastPendingReview = pendingReviewSequence.length <= 1;
+  const shouldHideDeliveredReviewActions =
+    isDelivered && hasPendingReviews && !showReviewSection;
+  const handleQueuedReviewSuccess = async () => {
+    if (!currentReviewQueueItem) {
+      refetchOrderDetails?.();
+      return;
+    }
+
+    const nextCompletedReviewIds = completedReviewRecordIds.includes(
+      currentReviewQueueItem.key
+    )
+      ? completedReviewRecordIds
+      : [...completedReviewRecordIds, currentReviewQueueItem.key];
+    const nextPendingReviewSequence = pendingReviewSequence.filter(
+      (item) => item.key !== currentReviewQueueItem.key
+    );
+    const nextReviewStep = nextPendingReviewSequence[0]?.step || reviewStep;
+
+    setCompletedReviewRecordIds(nextCompletedReviewIds);
+    setReviewStep(nextReviewStep);
+
+    if (nextPendingReviewSequence.length > 0) {
+      persistReviewProgress(nextCompletedReviewIds, nextReviewStep);
+    } else if (reviewProgressStorageKey) {
+      try {
+        window.localStorage.removeItem(reviewProgressStorageKey);
+      } catch {
+        // No-op: storage access can fail in restricted environments.
+      }
+    }
+
+    if (nextPendingReviewSequence.length === 0) {
+      setSellerReviewSubmitted(true);
+    }
+
+    await refetchConnectedOrders?.();
+    if (nextPendingReviewSequence.length === 0) {
+      refetchOrderDetails?.();
+    }
+  };
 
   useEffect(() => {
     setSellerReviewSubmitted(false);
     setCompletedReviewRecordIds([]);
-    if (summaryOnly || !reviewProgressStorageKey) return;
+    if (!reviewProgressStorageKey) return;
 
     try {
-      const persisted = window.localStorage.getItem(reviewProgressStorageKey);
-      if (!persisted) return;
-
-      const parsed = JSON.parse(persisted);
-      if (Array.isArray(parsed?.completedReviewRecordIds)) {
-        setCompletedReviewRecordIds(
-          parsed.completedReviewRecordIds.filter((value: unknown) =>
-            typeof value === 'string' && value.trim()
-          )
-        );
-      }
-      if (
-        parsed?.reviewStep === 'delivery' ||
-        parsed?.reviewStep === 'seller' ||
-        parsed?.reviewStep === 'ppd'
-      ) {
-        setReviewStep(parsed.reviewStep);
-      }
+      window.localStorage.removeItem(reviewProgressStorageKey);
     } catch {
       // No-op: storage access can fail in restricted environments.
     }
-  }, [reviewProgressStorageKey, summaryOnly]);
+  }, [reviewProgressStorageKey]);
 
   useEffect(() => {
-    if (summaryOnly || !showReviewSection || !currentReviewQueueItem?.step) return;
+    if (!showReviewSection || !currentReviewQueueItem?.step) return;
     if (reviewStep !== currentReviewQueueItem.step) {
       setReviewStep(currentReviewQueueItem.step);
     }
@@ -550,11 +779,10 @@ export default function SellerOrderSummary({
     currentReviewQueueItem?.step,
     reviewStep,
     showReviewSection,
-    summaryOnly,
   ]);
 
   useEffect(() => {
-    if (summaryOnly || !showReviewSection) return;
+    if (!showReviewSection) return;
 
     if (hasPendingReviews) {
       if (sellerReviewSubmitted) {
@@ -579,7 +807,6 @@ export default function SellerOrderSummary({
     reviewProgressStorageKey,
     sellerReviewSubmitted,
     showReviewSection,
-    summaryOnly,
   ]);
 
   // Prefer transport partner identity/address for the shipment header card.
@@ -782,17 +1009,17 @@ export default function SellerOrderSummary({
 
       {/* Keep review header/button card intact, then show shipment card below */}
       {!hasPendingAction &&
-        !showChangeSection &&
-        orderData?.orderStatus === 'DELIVERED' &&
-        !orderData?.isReviewAdded ? (
+      !showChangeSection &&
+      isReviewFlowActive &&
+      currentReviewQueueItem ? (
           <>
             <ShipmentDetailsCard
-              businessName={orderData.title || 'Transport Company'}
-              address={formatAddress(orderData.pickupAddress)}
+              businessName={activeCardHeaderMeta.businessName}
+              address={activeCardHeaderMeta.address}
               isInTransitStatus={isInTransitStatus}
               isOnHold={isOnHold}
               isDelivered={orderData?.orderStatus === 'DELIVERED'}
-              isReviewAdded={Boolean(orderData?.isReviewAdded)}
+              isReviewAdded={false}
               isProcessing={isProcessing}
               rfqId={rfqId}
               quotationId={quotationId}
@@ -810,28 +1037,33 @@ export default function SellerOrderSummary({
               onStartProcessing={onStartProcessing}
               onSubmitFeedback={() => {
                 if (ratingSectionRef.current) {
-                  ratingSectionRef.current.submitFeedback();
+                  void ratingSectionRef.current.submitFeedback();
                 }
               }}
               showShipmentDetails={false}
+              submitFeedbackLabel={isLastPendingReview ? 'Submit' : 'Next'}
             />
             <SellerRatingSection
+              key={currentReviewQueueItem.key}
               ref={ratingSectionRef}
-              orderData={orderData}
+              orderData={currentReviewQueueItem.record}
+              target={currentReviewQueueItem.target}
+              reviewType={currentReviewQueueItem.reviewType}
+              revieweeId={currentReviewQueueItem.revieweeId || undefined}
+              productId={currentReviewQueueItem.productId}
+              orderFlow={reviewOrderFlow}
               onSuccess={() => {
-                if (refetchOrderDetails) {
-                  refetchOrderDetails();
-                }
+                void handleQueuedReviewSuccess();
               }}
             />
             <div style={{ marginTop: '12px' }}>
               <ShipmentDetailsCard
-                businessName={carrierBusinessName}
-                address={carrierDisplayAddress}
+                businessName={settledCardHeaderMeta.businessName}
+                address={settledCardHeaderMeta.address}
                 isInTransitStatus={isInTransitStatus}
                 isOnHold={isOnHold}
                 isDelivered={orderData?.orderStatus === 'DELIVERED'}
-                isReviewAdded={Boolean(orderData?.isReviewAdded)}
+                isReviewAdded={isReviewAlreadySubmitted}
                 isProcessing={isProcessing}
                 rfqId={rfqId}
                 quotationId={quotationId}
@@ -849,7 +1081,7 @@ export default function SellerOrderSummary({
                 onStartProcessing={onStartProcessing}
                 onSubmitFeedback={() => {
                   if (ratingSectionRef.current) {
-                    ratingSectionRef.current.submitFeedback();
+                    void ratingSectionRef.current.submitFeedback();
                   }
                 }}
                 useCompletionActionButtons={false}
@@ -861,12 +1093,12 @@ export default function SellerOrderSummary({
           !hasPendingAction &&
           !showChangeSection && (
             <ShipmentDetailsCard
-              businessName={carrierBusinessName}
-              address={carrierDisplayAddress}
+              businessName={settledCardHeaderMeta.businessName}
+              address={settledCardHeaderMeta.address}
               isInTransitStatus={isInTransitStatus}
               isOnHold={isOnHold}
               isDelivered={orderData?.orderStatus === 'DELIVERED'}
-              isReviewAdded={Boolean(orderData?.isReviewAdded)}
+              isReviewAdded={isReviewAlreadySubmitted}
               isProcessing={isProcessing}
               rfqId={rfqId}
               quotationId={quotationId}
@@ -884,10 +1116,11 @@ export default function SellerOrderSummary({
               onStartProcessing={onStartProcessing}
               onSubmitFeedback={() => {
                 if (ratingSectionRef.current) {
-                  ratingSectionRef.current.submitFeedback();
+                  void ratingSectionRef.current.submitFeedback();
                 }
               }}
               useCompletionActionButtons={false}
+              hideActions={shouldHideDeliveredReviewActions}
             />
           )
         )}

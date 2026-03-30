@@ -39,4 +39,5 @@ export interface RfqCardProps {
   onMenuClick?: (rfqId: string, event: React.MouseEvent) => void;
   className?: string;
   verificationStatus?: string;
+  showMoreOptions?: boolean;
 }

@@ -163,6 +163,7 @@ export const RfqCard: React.FC<RfqCardProps> = ({
   onMenuClick,
   className = '',
   verificationStatus,
+  showMoreOptions = true,
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -222,14 +223,16 @@ export const RfqCard: React.FC<RfqCardProps> = ({
           >
             Submit Quotation
           </button>
-          <button
-            type="button"
-            className={styles.rfqMenuButton}
-            onClick={handleMenuClick}
-            aria-label="More options"
-          >
-            <i className="bi bi-three-dots-vertical"></i>
-          </button>
+          {showMoreOptions && (
+            <button
+              type="button"
+              className={styles.rfqMenuButton}
+              onClick={handleMenuClick}
+              aria-label="More options"
+            >
+              <i className="bi bi-three-dots-vertical"></i>
+            </button>
+          )}
         </div>
       </header>
 

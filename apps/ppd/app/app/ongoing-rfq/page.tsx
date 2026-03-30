@@ -502,6 +502,8 @@ const OngoingRfqPage = () => {
                 <OngoingRfqCard
                   key={rfq.id}
                   rfq={rfq}
+                  showMoreOptions={false}
+                  showTitleMessageButton={false}
                   onChangeRequestClick={handleChangeRequestClick}
                 />
               ))}

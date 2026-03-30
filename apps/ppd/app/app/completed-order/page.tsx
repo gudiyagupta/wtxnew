@@ -581,6 +581,8 @@ const ActiveOrderPage = () => {
                     prefix="PO"
                     hideBadges={true}
                     customMetricColumns={customMetricColumns}
+                    showMoreOptions={false}
+                    showTitleMessageButton={false}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMessageClick={() => handleMessageClick(order)}
                     onMenuClick={() => {}}

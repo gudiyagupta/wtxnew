@@ -11,6 +11,7 @@ import SellerOrderSummary from './seller-order-summary';
 import { PpdStepper } from '@wtx/shared/ui';
 import { ThirdPartySection } from './third-party-section';
 import ThirdPartyLogisticsAccordion from './third-party-logistics-accordion';
+import { getUniqueOrderRecords } from './connected-order-utils';
 // PPD RFQ steps with "Deliver to PPD"
 const ppdSteps = [
   'Accepted',
@@ -137,13 +138,32 @@ export default function RFQStatusTrackerPpd({
   rfqloading,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);// Track multiple selected orders for each material
+  const sellerOrdersToRender = useMemo(() => {
+    const orderSellerOrders = Array.isArray(orderData?.sellerOrderDetails)
+      ? orderData.sellerOrderDetails
+      : [];
+
+    if (orderSellerOrders.length > 0) {
+      return getUniqueOrderRecords(orderSellerOrders);
+    }
+
+    if (poType !== 'Ppd') {
+      return [];
+    }
+
+    const connectedSellerOrders = Array.isArray(connectedOrdersData?.sellerOrders)
+      ? connectedOrdersData.sellerOrders
+      : [];
+
+    return getUniqueOrderRecords(connectedSellerOrders);
+  }, [connectedOrdersData?.sellerOrders, orderData?.sellerOrderDetails, poType]);
   const transxOrdersToRender = useMemo(() => {
     const orderTransxOrders = Array.isArray(orderData?.transxOrderDetails)
       ? orderData.transxOrderDetails
       : [];
 
     if (orderTransxOrders.length > 0) {
-      return orderTransxOrders;
+      return getUniqueOrderRecords(orderTransxOrders);
     }
 
     if (poType !== 'Ppd') {
@@ -154,16 +174,12 @@ export default function RFQStatusTrackerPpd({
       ? connectedOrdersData.transxOrders
       : [];
 
-    const seenIds = new Set<string>();
-    return connectedTransxOrders.filter((item: any) => {
-      const recordId = String(item?.id || item?.transxId || '').trim();
-      if (!recordId || seenIds.has(recordId)) {
-        return false;
-      }
-      seenIds.add(recordId);
-      return true;
-    });
+    return getUniqueOrderRecords(connectedTransxOrders);
   }, [connectedOrdersData?.transxOrders, orderData?.transxOrderDetails, poType]);
+  const shouldShowSellerOrderCards =
+    poType === 'Ppd' &&
+    orderData?.remainingBoxes === 0 &&
+    sellerOrdersToRender.length > 0;
   const ppdSummaryOrder = connectedOrdersData?.order || orderData;
   const shouldShowPpdSummaryCard =
     poType === 'Ppd' &&
@@ -384,7 +400,9 @@ export default function RFQStatusTrackerPpd({
         )}
       {/* Seller Order Summary - Map available transx orders to show multiple cards */}
       {poType === 'Ppd' &&
-        (transxOrdersToRender.length > 0 || shouldShowPpdSummaryCard) &&
+        (shouldShowSellerOrderCards ||
+          transxOrdersToRender.length > 0 ||
+          shouldShowPpdSummaryCard) &&
         orderData?.remainingBoxes === 0 && (
           <div
             style={{
@@ -394,6 +412,48 @@ export default function RFQStatusTrackerPpd({
               marginTop: '24px',
             }}
           >
+            {shouldShowPpdSummaryCard && (
+              <SellerOrderSummary
+                orderData={ppdSummaryOrder}
+                connectedOrdersData={connectedOrdersData}
+                vendor={ppdSummaryOrder?.ppd || vendor}
+                isProcessing={isProcessing}
+                quoteData={quoteData}
+                rfqData={rfqData}
+                refetchOrderDetails={refetchOrderDetails}
+                refetchConnectedOrders={refetchConnectedOrders}
+                poId={ppdSummaryOrder?.id || poId}
+                packageDetails={orderData?.packageDetails}
+                mainOrderData={ppdSummaryOrder}
+                displayReviewStep="ppd"
+                summaryOnly
+                showReviewSection={
+                  sellerOrdersToRender.length === 0 &&
+                  transxOrdersToRender.length === 0
+                }
+              />
+            )}
+            {sellerOrdersToRender.map((sellerOrder: any, index: number) => (
+              <SellerOrderSummary
+                key={sellerOrder.id || sellerOrder.poId || `seller-${index}`}
+                orderData={sellerOrder}
+                connectedOrdersData={connectedOrdersData}
+                vendor={sellerOrder.seller || vendor}
+                isProcessing={isProcessing}
+                quoteData={quoteData}
+                rfqData={rfqData}
+                refetchOrderDetails={refetchOrderDetails}
+                refetchConnectedOrders={refetchConnectedOrders}
+                poId={sellerOrder.id}
+                packageDetails={sellerOrder?.packageDetails || orderData?.packageDetails}
+                mainOrderData={orderData}
+                displayReviewStep="seller"
+                summaryOnly
+                showReviewSection={
+                  transxOrdersToRender.length === 0 && index === 0
+                }
+              />
+            ))}
             {transxOrdersToRender.map(
               (transxOrder: any, index: number) => {
                 // Determine if this order is in transit
@@ -468,23 +528,6 @@ export default function RFQStatusTrackerPpd({
                   />
                 );
               }
-            )}
-            {shouldShowPpdSummaryCard && (
-              <SellerOrderSummary
-                orderData={ppdSummaryOrder}
-                connectedOrdersData={connectedOrdersData}
-                vendor={ppdSummaryOrder?.ppd || vendor}
-                isProcessing={isProcessing}
-                quoteData={quoteData}
-                rfqData={rfqData}
-                refetchOrderDetails={refetchOrderDetails}
-                refetchConnectedOrders={refetchConnectedOrders}
-                poId={ppdSummaryOrder?.id || poId}
-                packageDetails={orderData?.packageDetails}
-                mainOrderData={ppdSummaryOrder}
-                displayReviewStep="ppd"
-                summaryOnly
-              />
             )}
           </div>
         )}

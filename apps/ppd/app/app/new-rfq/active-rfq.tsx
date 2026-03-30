@@ -360,6 +360,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                   key={rfq.id}
                   rfq={rfq}
                   verificationStatus={verificationStatus}
+                  showMoreOptions={false}
                   onSubmitQuotation={(rfqId) => {
                     window.location.href = `/app/new-rfq-details/${rfqId}`;
                   }}
