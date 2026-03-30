@@ -13,6 +13,7 @@
   flex-wrap: wrap;
   gap: 12px;
   padding-right: 28px;
+  margin-bottom: 8px;
 }
 
 .quotation-tabs {
@@ -28,6 +29,14 @@
   justify-content: center;
   flex: 0 0 auto;
   max-width: 100%;
+}
+
+.quotation-chat-parent > .quotation-chat-btn {
+  --fc-btn-padding-y: 4px;
+  --fc-btn-padding-x: 8px;
+  --bs-btn-padding-y: 4px;
+  --bs-btn-padding-x: 8px;
+  padding: 4px 8px !important;
 }
 
 .quotation-chat-btn {
@@ -283,6 +292,10 @@
   .quotation-chat-btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .quotation-chat-parent {
+    width: 100%;
   }
 
   .quotation-body {

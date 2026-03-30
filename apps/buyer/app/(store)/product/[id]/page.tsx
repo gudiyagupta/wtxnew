@@ -408,10 +408,12 @@ export default function Id(props: Props) {
                       </button>
                     )}
                   </div>
-                  <button className="btn btn-outline-primary quotation-chat-btn" onClick={handleChat}>
-                    <i className="bi bi-chat-dots me-2"></i>
-                    Chat Now
-                  </button>
+                  <div className="quotation-chat-slot quotation-chat-parent">
+                    <button className="btn btn-outline-primary quotation-chat-btn" onClick={handleChat}>
+                      <i className="bi bi-chat-dots me-2"></i>
+                      Chat Now
+                    </button>
+                  </div>
                 </div>
 
                 {/* Content */}

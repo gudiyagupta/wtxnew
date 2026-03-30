@@ -25,10 +25,17 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
     <>
       <div className="card shadow-sm p-4 rounded-4 border" style={{ marginTop: "15px" }}>
         {/* Sample Price */}
-        <div className="d-flex align-items-center mb-3 bg-light py-3 px-3 rounded-3 border">
+        <div className="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3 bg-light py-3 px-3 rounded-3 border">
           <div className="text-black fw-semibold">
             Sample Price: ${productData?.samplePricePerPiece}/{productData?.sampleUnit}
           </div>
+          <button
+            className="ask-btn"
+            style={{ backgroundColor: '#183B5B' }}
+            onClick={handleRequestSample}
+          >
+            Request Sample
+          </button>
         </div>
 
         <div>
@@ -92,17 +99,6 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
             >
               {productData?.sampleDescription}
             </div>
-          </div>
-
-          {/* CTA Button */}
-          <div className="d-flex justify-content-end">
-            <button
-              className="ask-btn"
-              style={{ backgroundColor: '#183B5B' }}
-              onClick={handleRequestSample}
-            >
-              Request Sample
-            </button>
           </div>
         </div>
       </div>
