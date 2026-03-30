@@ -408,60 +408,66 @@ export default function Id(props: Props) {
                       </button>
                     )}
                   </div>
-                  <button className="btn btn-outline-primary quotation-chat-btn" onClick={handleChat}>
-                    <i className="bi bi-chat-dots me-2"></i>
-                    Chat Now
-                  </button>
+                  <div className="quotation-chat-slot quotation-chat-parent">
+                    <button className="btn btn-outline-primary quotation-chat-btn" onClick={handleChat}>
+                      <i className="bi bi-chat-dots me-2"></i>
+                      Chat Now
+                    </button>
+                  </div>
                 </div>
 
                 {/* Content */}
-                <div className="quotation-body">
-                  <>
-                    <div className='quotation-body-inner'>
-                      <div className="quantity-block">
-                        <span className="label">Quantity</span>
-                        <Counter
-                          count={count}
-                          setCount={(value) => {
-                            if (value === '') {
-                              setCount(product?.minQuantity ?? 1);
-                              return;
-                            }
-                          setCount(Number(value));
-                          }}
-                          minQuantity={product?.minQuantity}
-                          maxQuantity={9999999}
-                          unitType={product?.unitType}
-                        />
-                      </div>
-
-                      <div className="price-block">
-                        <div>
-                          <div className="small">Item subtotal</div>
-                          <div className="value">{convertPrice(itemTotal)}</div>
+                {requestType === 'sample' && product?.sampleAvailability ? (
+                  <SampleProduct productData={product} />
+                ) : (
+                  <div className="quotation-body">
+                    <>
+                      <div className='quotation-body-inner'>
+                        <div className="quantity-block">
+                          <span className="label">Quantity</span>
+                          <Counter
+                            count={count}
+                            setCount={(value) => {
+                              if (value === '') {
+                                setCount(product?.minQuantity ?? 1);
+                                return;
+                              }
+                            setCount(Number(value));
+                            }}
+                            minQuantity={product?.minQuantity}
+                            maxQuantity={9999999}
+                            unitType={product?.unitType}
+                          />
                         </div>
 
-                        <div className="divider" />
+                        <div className="price-block">
+                          <div>
+                            <div className="small">Item subtotal</div>
+                            <div className="value">{convertPrice(itemTotal)}</div>
+                          </div>
 
-                        <div>
-                          <div className="small">Subtotal</div>
-                          <div className="value">
-                            {convertPrice(itemTotal + subTotal)}
+                          <div className="divider" />
+
+                          <div>
+                            <div className="small">Subtotal</div>
+                            <div className="value">
+                              {convertPrice(itemTotal + subTotal)}
+                            </div>
                           </div>
                         </div>
+
+                        <button
+                          className="ask-btn"
+                          onClick={() => handleRequest(requestType)}
+                        >
+                          {requestType === 'sample' ? 'Request Sample' : 'Ask Quotation'}
+                        </button>
                       </div>
 
-                      <button
-                        className="ask-btn"
-                        onClick={() => handleRequest(requestType)}
-                      >
-                        {requestType === 'sample' ? 'Request Sample' : 'Ask Quotation'}
-                      </button>
-                    </div>
-
-                    <p style={{textAlign:"right", paddingRight:"15px", paddingTop:"5px"}}>To be negotiated</p>
-                  </>
-                </div>
+                      <p style={{textAlign:"right", paddingRight:"15px", paddingTop:"5px"}}>To be negotiated</p>
+                    </>
+                  </div>
+                )}
 
               </div>
 
@@ -471,11 +477,6 @@ export default function Id(props: Props) {
                   endTime={product?.futureHarvestDateRange?.endDate}
                   startTime={product?.futureHarvestDateRange?.startDate}
                 />
-              )}
-
-              {/* sample product detail */}
-              {requestType === 'sample' && product?.sampleAvailability && (
-                <SampleProduct productData={product} />
               )}
 
               <section className="mt-4">
