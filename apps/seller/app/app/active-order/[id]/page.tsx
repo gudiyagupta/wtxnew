@@ -268,6 +268,36 @@ const buildActionLogUpdates = (
   return normalizedLogs;
 };
 
+const parseConnectedOrdersValue = (value: any) => {
+  if (!value) {
+    return null;
+  }
+
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+
+  return value;
+};
+
+const ensureArray = (value: any) => {
+  const parsedValue = parseConnectedOrdersValue(value);
+
+  if (Array.isArray(parsedValue)) {
+    return parsedValue;
+  }
+
+  if (parsedValue) {
+    return [parsedValue];
+  }
+
+  return [];
+};
+
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
   const [orderData, setOrderData] = useState<any>(null);
@@ -350,6 +380,36 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       setOrderData(data.getOrderDetailsById.data);
     }
   }, [data]);
+
+  useEffect(() => {
+    if (
+      !orderData?.id ||
+      !['Seller', 'Ppd'].includes(resolvePoTypeValue(orderData) || '')
+    ) {
+      setConnectedOrdersData(null);
+      return;
+    }
+
+    if (
+      connectedOrdersResponse &&
+      !connectedOrdersResponse?.getConnectedOrders?.success
+    ) {
+      setConnectedOrdersData(null);
+      return;
+    }
+
+    const payload = connectedOrdersResponse?.getConnectedOrders?.data;
+    if (!payload) {
+      setConnectedOrdersData(null);
+      return;
+    }
+
+    setConnectedOrdersData({
+      order: parseConnectedOrdersValue(payload.order),
+      sellerOrders: ensureArray(payload.sellerOrders),
+      transxOrders: ensureArray(payload.transxOrders),
+    });
+  }, [connectedOrdersResponse, orderData]);
 
   useEffect(() => {
     setHasSeenOrderUpdates(false);

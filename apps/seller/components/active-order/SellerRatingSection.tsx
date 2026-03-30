@@ -10,6 +10,16 @@ import {
   LEGACY_GET_FEEDBACK_QUESTIONS,
   ADD_REVIEW,
 } from 'apps/seller/graphql/queries/new-rfq';
+import {
+  buildPendingReviewQueue,
+  getBuyerRevieweeId,
+  getReviewCandidateIds,
+  getReviewRecordId,
+  getTransxRevieweeId,
+  getUniqueOrderRecords,
+  hasReviewTargetForStep,
+  isReviewSubmittedForStep,
+} from './review-utils';
 
 interface RatingData {
   responsive: number;
@@ -21,6 +31,8 @@ interface RatingData {
 
 type ReviewStep = 'buyer' | 'delivery';
 type QueuedReviewStep = 'delivery';
+type ReviewTarget = 'Buyer' | 'Transx';
+type ReviewType = 'Product' | 'Delivery';
 
 interface Question {
   id: string;
@@ -108,39 +120,6 @@ const formatAddressValue = (address?: any): string => {
   return parts.join(' ') || 'N/A';
 };
 
-const getReviewRecordId = (item: any, fallbackId = '') =>
-  [
-    item?.id,
-    item?.poId,
-    item?.orderId,
-    item?.transxId,
-    item?.mainOrderId,
-    item?.buyerId,
-  ]
-    .map((value) => String(value || '').trim())
-    .find(Boolean) || fallbackId;
-
-const buildPendingTransxReviewQueue = (
-  items: any[] = [],
-  isPending: (item: any) => boolean
-) => {
-  const seenIds = new Set<string>();
-
-  return items.filter((item: any, index: number) => {
-    if (!isPending(item)) {
-      return false;
-    }
-
-    const recordId = getReviewRecordId(item, `transx-review-${index}`);
-    if (seenIds.has(recordId)) {
-      return false;
-    }
-
-    seenIds.add(recordId);
-    return true;
-  });
-};
-
 export default function SellerRatingSection({
   buyerCompanyName,
   buyerCompanyAddress,
@@ -167,15 +146,11 @@ export default function SellerRatingSection({
     .filter(Boolean)
     .join(' ')
     .toUpperCase();
-  const orderFlow =
+  const isBspgReviewFlow =
     flowSignal.includes('BSPG') ||
     flowSignal.includes('BSGP') ||
     flowSignal.includes('FINAL PICKUP FROM PPD') ||
-    flowSignal.includes('BUYER > GOX')
-      ? 'BSPG'
-      : 'BSG';
-
-  const steps = useMemo<ReviewStep[]>(() => ['delivery', 'buyer'], []);
+    flowSignal.includes('BUYER > GOX');
   const [reviewStep, setReviewStep] = useState<ReviewStep>('delivery');
   const [ratingsByStep, setRatingsByStep] = useState<Record<ReviewStep, RatingData>>({
     buyer: { ...EMPTY_RATING },
@@ -208,27 +183,27 @@ export default function SellerRatingSection({
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
-  const isAlreadyReviewedError = (message?: string) =>
-    String(message || '')
-      .toLowerCase()
-      .includes('already submitted a review');
+  const isAlreadyReviewedError = (message?: string) => {
+    const normalizedMessage = String(message || '').toLowerCase();
 
-  const currentStepIndex = steps.indexOf(reviewStep);
+    return (
+      normalizedMessage.includes('already submitted a review') ||
+      normalizedMessage.includes('already review submitted') ||
+      normalizedMessage.includes('review already submitted')
+    );
+  };
+
   useEffect(() => {
     setCompletedQueuedReviewIds([]);
+    setSubmittedSteps({
+      buyer: false,
+      delivery: false,
+    });
     questionCacheRef.current = {};
   }, [resolvedOrderId]);
 
   const matchesOrderRecord = (item: any) => {
-    const candidateIds = [
-      item?.id,
-      item?.poId,
-      item?.orderId,
-      item?.transxId,
-      item?.mainOrderId,
-    ]
-      .map((value) => String(value || '').trim())
-      .filter(Boolean);
+    const candidateIds = getReviewCandidateIds(item);
     const currentIds = [
       resolvedOrderId,
       orderDetailsData?.id,
@@ -241,28 +216,49 @@ export default function SellerRatingSection({
     return candidateIds.some((candidateId) => currentIds.includes(candidateId));
   };
   const connectedOrder = connectedOrdersData?.order || null;
-  const matchedTransxOrderDetail =
-    (Array.isArray(orderDetailsData?.transxOrderDetails)
-      ? orderDetailsData.transxOrderDetails.find((item: any) =>
-        matchesOrderRecord(item)
-      )
-      : null) || null;
+  const primaryBuyerReviewOrder = orderDetailsData || connectedOrder || null;
+  const connectedTransxOrders = getUniqueOrderRecords(
+    Array.isArray(connectedOrdersData?.transxOrders)
+      ? connectedOrdersData.transxOrders
+      : []
+  );
   const connectedTransxOrder =
-    connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
-    connectedOrdersData?.transxOrders?.[0] ||
+    connectedTransxOrders.find((item: any) => matchesOrderRecord(item)) ||
+    connectedTransxOrders[0] ||
     null;
-  const hasConnectedTransxReviewQueue =
-    Array.isArray(connectedOrdersData?.transxOrders) &&
-    connectedOrdersData.transxOrders.length > 0;
-  const pendingDeliveryReviewSourceQueue = useMemo(
-    () =>
-      hasConnectedTransxReviewQueue
-        ? buildPendingTransxReviewQueue(
-          connectedOrdersData?.transxOrders,
-          (item: any) => item?.isReviewAdded === false
+  const normalizeDeliveryReviewRecord = (item: any) => {
+    const matchedDetail = Array.isArray(orderDetailsData?.transxOrderDetails)
+      ? orderDetailsData.transxOrderDetails.find((detail: any) =>
+        getReviewCandidateIds(detail).some((detailId) =>
+          getReviewCandidateIds(item).includes(detailId)
         )
-        : [],
-    [connectedOrdersData?.transxOrders, hasConnectedTransxReviewQueue]
+      )
+      : null;
+
+    if (!matchedDetail) {
+      return item;
+    }
+
+    return {
+      ...matchedDetail,
+      ...item,
+      isReviewAdded: item?.isReviewAdded ?? matchedDetail?.isReviewAdded,
+      isTransxReviewAdded:
+        item?.isTransxReviewAdded ?? matchedDetail?.isTransxReviewAdded,
+    };
+  };
+  const deliveryReviewCandidates =
+    connectedTransxOrders.length > 0
+      ? connectedTransxOrders
+      : hasReviewTargetForStep(transxOrderDetails, 'delivery')
+        ? [transxOrderDetails]
+        : hasReviewTargetForStep(orderDetailsData, 'delivery')
+          ? [orderDetailsData]
+          : [];
+  const pendingDeliveryReviewSourceQueue = buildPendingReviewQueue(
+    deliveryReviewCandidates,
+    'delivery',
+    normalizeDeliveryReviewRecord
   );
   const pendingDeliveryReviewQueue = useMemo(() => {
     if (!completedQueuedReviewIds.length) {
@@ -277,52 +273,58 @@ export default function SellerRatingSection({
   }, [completedQueuedReviewIds, pendingDeliveryReviewSourceQueue]);
   const currentDeliveryReviewOrder =
     pendingDeliveryReviewQueue[0] || connectedTransxOrder || transxOrderDetails || orderDetailsData;
-  const legacyBuyerReviewAlreadySubmitted = Boolean(
-    orderDetailsData?.isReviewAdded || connectedOrder?.isReviewAdded
+  const hasDeliveryReviewTarget = deliveryReviewCandidates.some((item) =>
+    hasReviewTargetForStep(normalizeDeliveryReviewRecord(item), 'delivery')
   );
-  const legacyDeliveryReviewAlreadySubmitted = Boolean(
-    transxOrderDetails?.isTransxReviewAdded ||
-    matchedTransxOrderDetail?.isTransxReviewAdded ||
-    connectedTransxOrder?.isTransxReviewAdded ||
-    connectedTransxOrder?.isReviewAdded
+  const hasBuyerReviewTarget = hasReviewTargetForStep(
+    primaryBuyerReviewOrder,
+    'buyer'
   );
-  const buyerReviewAlreadySubmitted = legacyBuyerReviewAlreadySubmitted;
-  const deliveryReviewAlreadySubmitted = hasConnectedTransxReviewQueue
-    ? pendingDeliveryReviewQueue.length === 0
-    : legacyDeliveryReviewAlreadySubmitted;
+  const orderFlow = isBspgReviewFlow ? 'BSPG' : 'BSG';
+  const steps = useMemo<ReviewStep[]>(() => ['delivery', 'buyer'], []);
+  const currentStepIndex = steps.indexOf(reviewStep);
+  const buyerReviewAlreadySubmitted =
+    !hasBuyerReviewTarget ||
+    isReviewSubmittedForStep(primaryBuyerReviewOrder, 'buyer');
+  const deliveryReviewAlreadySubmitted =
+    !hasDeliveryReviewTarget || pendingDeliveryReviewQueue.length === 0;
   const effectiveSubmittedSteps: Record<ReviewStep, boolean> = {
     buyer: submittedSteps.buyer || buyerReviewAlreadySubmitted,
     delivery: submittedSteps.delivery || deliveryReviewAlreadySubmitted,
   };
-  const isReviewSubmitted = steps.every((step) => effectiveSubmittedSteps[step]);
+  const isReviewSubmitted =
+    steps.length > 0 && steps.every((step) => effectiveSubmittedSteps[step]);
 
-  const getStepTarget = (step: ReviewStep): 'Buyer' | 'Transx' => {
+  const getStepTarget = (step: ReviewStep): ReviewTarget => {
     if (step === 'buyer') return 'Buyer';
     return 'Transx';
   };
 
   const getStepOrder = (step: ReviewStep) => {
     if (step === 'buyer') {
-      return connectedOrder || orderDetailsData || null;
+      return primaryBuyerReviewOrder || null;
     }
 
     return currentDeliveryReviewOrder || transxOrderDetails || orderDetailsData || null;
   };
 
   const getStepOrderId = (step: ReviewStep) => {
-    if (step === 'delivery') {
-      const stepOrder = getStepOrder(step);
+    const stepOrder = getStepOrder(step);
+
+    if (step === 'buyer') {
       return (
-        stepOrder?.id ||
-        stepOrder?.orderId ||
-        stepOrder?.poId ||
+        primaryBuyerReviewOrder?.id ||
+        primaryBuyerReviewOrder?.orderId ||
+        primaryBuyerReviewOrder?.poId ||
         resolvedOrderId
       );
     }
 
     return (
-      connectedOrder?.id ||
-      orderDetailsData?.id ||
+      stepOrder?.id ||
+      stepOrder?.orderId ||
+      stepOrder?.poId ||
+      stepOrder?.ppdPo?.poId ||
       resolvedOrderId
     );
   };
@@ -361,28 +363,13 @@ export default function SellerRatingSection({
     const stepOrder = getStepOrder(step);
 
     if (step === 'buyer') {
-      return (
-        stepOrder?.buyer?.id ||
-        stepOrder?.buyerId ||
-        orderDetailsData?.buyer?.id ||
-        orderDetailsData?.buyerId ||
-        transxOrderDetails?.buyerId ||
-        ''
-      );
+      return getBuyerRevieweeId(stepOrder) || getBuyerRevieweeId(orderDetailsData) || '';
     }
 
-    return (
-      stepOrder?.transx?.id ||
-      stepOrder?.transxId ||
-      transxOrderDetails?.transx?.id ||
-      transxOrderDetails?.transxId ||
-      orderDetailsData?.transx?.id ||
-      orderDetailsData?.transxId ||
-      ''
-    );
+    return getTransxRevieweeId(stepOrder) || getTransxRevieweeId(transxOrderDetails) || '';
   };
 
-  const getStepReviewType = (step: ReviewStep): 'Product' | 'Delivery' => {
+  const getStepReviewType = (step: ReviewStep): ReviewType => {
     if (step === 'buyer') return 'Product';
     return 'Delivery';
   };
@@ -399,13 +386,12 @@ export default function SellerRatingSection({
   };
 
   const getCompanyMeta = (step: ReviewStep) => {
-    const buyerOrder = connectedOrder || orderDetailsData || {};
+    const buyerOrder = primaryBuyerReviewOrder || orderDetailsData || {};
     const deliveryOrder =
       currentDeliveryReviewOrder || connectedTransxOrder || transxOrderDetails || {};
-    const buyerEntity = buyerOrder?.buyer || connectedOrder?.buyer || orderDetailsData?.buyer || {};
+    const buyerEntity = buyerOrder?.buyer || orderDetailsData?.buyer || {};
     const parsedBuyerRating = Number(
       buyerOrder?.averageRating ??
-      connectedOrder?.averageRating ??
       buyerEntity?.averageRating ??
       NaN
     );
@@ -429,7 +415,6 @@ export default function SellerRatingSection({
           formatAddressValue(
             buyerEntity?.address ||
             buyerOrder?.deliveryAddress ||
-            connectedOrder?.deliveryAddress ||
             orderDetailsData?.deliveryAddress
           ) ||
           'N/A',
@@ -439,6 +424,7 @@ export default function SellerRatingSection({
           : null,
       };
     }
+
     const resolvedDeliveryAddress = formatAddressValue(
       deliveryOrder?.pickupAddress ||
       deliveryOrder?.deliveryAddress ||
@@ -471,7 +457,7 @@ export default function SellerRatingSection({
   };
 
   const getSubmittedDetails = (step: ReviewStep) => {
-    const buyerOrder = connectedOrder || orderDetailsData || {};
+    const buyerOrder = primaryBuyerReviewOrder || orderDetailsData || {};
     const deliveryOrder =
       currentDeliveryReviewOrder || transxOrderDetails || orderDetailsData || {};
     const poIdValue = deliveryOrder?.id || transxOrderDetails?.id || orderDetailsData?.id || 'N/A';
@@ -661,6 +647,7 @@ export default function SellerRatingSection({
 
     try {
       const target = getStepTarget(step);
+      const reviewType = getStepReviewType(step);
       const revieweeId = getRevieweeId(step);
       if (!revieweeId) {
         return true;
@@ -684,7 +671,7 @@ export default function SellerRatingSection({
         comment: ratings.comments?.trim() ? ratings.comments.trim() : null,
         orderId: stepOrderId,
         questionRatings,
-        reviewType: getStepReviewType(step),
+        reviewType,
         revieweeId,
         target,
       };

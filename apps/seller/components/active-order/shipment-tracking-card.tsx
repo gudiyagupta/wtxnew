@@ -19,6 +19,13 @@ import { DATEPICKER_ICON } from 'apps/seller/assets';
 import toast from 'react-hot-toast';
 import SellerRatingSection from './SellerRatingSection';
 import Image from 'next/image';
+import {
+  buildPendingReviewQueue,
+  getReviewCandidateIds,
+  getUniqueOrderRecords,
+  hasReviewTargetForStep,
+  isReviewSubmittedForStep,
+} from './review-utils';
 const CustomDateInput = forwardRef<HTMLInputElement, any>(
   ({ value, onClick, placeholder }, ref) => (
     <div className={styles.customDateInputWrapper} onClick={onClick}>
@@ -138,39 +145,6 @@ interface ShipmentTrackingCardProps {
   orderDetailsData?: any;
   connectedOrdersData?: any;
 }
-
-const getReviewRecordId = (item: any, fallbackId = '') =>
-  [
-    item?.id,
-    item?.poId,
-    item?.orderId,
-    item?.transxId,
-    item?.mainOrderId,
-    item?.buyerId,
-  ]
-    .map((value) => String(value || '').trim())
-    .find(Boolean) || fallbackId;
-
-const buildPendingTransxReviewQueue = (
-  items: any[] = [],
-  isPending: (item: any) => boolean
-) => {
-  const seenIds = new Set<string>();
-
-  return items.filter((item: any, index: number) => {
-    if (!isPending(item)) {
-      return false;
-    }
-
-    const recordId = getReviewRecordId(item, `transx-review-${index}`);
-    if (seenIds.has(recordId)) {
-      return false;
-    }
-
-    seenIds.add(recordId);
-    return true;
-  });
-};
 
 export default function ShipmentTrackingCard({
   poId,
@@ -356,15 +330,7 @@ export default function ShipmentTrackingCard({
   // Check if current transxOrderDetail status is OPEN
   const isTransxOrderOpen = transxOrderDetails?.orderStatus === 'OPEN';
   const matchesOrderRecord = (item: any) => {
-    const candidateIds = [
-      item?.id,
-      item?.poId,
-      item?.orderId,
-      item?.transxId,
-      item?.mainOrderId,
-    ]
-      .map((value) => String(value || '').trim())
-      .filter(Boolean);
+    const candidateIds = getReviewCandidateIds(item);
     const currentIds = [
       transxOrderDetails?.id,
       transxOrderDetails?.transxId,
@@ -378,44 +344,68 @@ export default function ShipmentTrackingCard({
     return candidateIds.some((candidateId) => currentIds.includes(candidateId));
   };
   const connectedOrder = connectedOrdersData?.order || null;
-  const matchedTransxOrderDetail =
-    (Array.isArray(orderDetailsData?.transxOrderDetails)
-      ? orderDetailsData.transxOrderDetails.find((item: any) =>
-        matchesOrderRecord(item)
-      )
-      : null) || null;
+  const primaryBuyerReviewOrder = orderDetailsData || connectedOrder || null;
+  const connectedTransxOrders = getUniqueOrderRecords(
+    Array.isArray(connectedOrdersData?.transxOrders)
+      ? connectedOrdersData.transxOrders
+      : []
+  );
   const connectedTransxOrder =
-    connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
-    connectedOrdersData?.transxOrders?.[0] ||
+    connectedTransxOrders.find((item: any) => matchesOrderRecord(item)) ||
+    connectedTransxOrders[0] ||
     null;
-  const hasConnectedTransxReviewQueue =
-    Array.isArray(connectedOrdersData?.transxOrders) &&
-    connectedOrdersData.transxOrders.length > 0;
-  const pendingDeliveryReviewCount = hasConnectedTransxReviewQueue
-    ? buildPendingTransxReviewQueue(
-      connectedOrdersData?.transxOrders,
-      (item: any) => item?.isReviewAdded === false
-    ).length
-    : 0;
+  const normalizeDeliveryReviewRecord = (item: any) => {
+    const matchedDetail = Array.isArray(orderDetailsData?.transxOrderDetails)
+      ? orderDetailsData.transxOrderDetails.find((detail: any) =>
+        getReviewCandidateIds(detail).some((detailId) =>
+          getReviewCandidateIds(item).includes(detailId)
+        )
+      )
+      : null;
+
+    if (!matchedDetail) {
+      return item;
+    }
+
+    return {
+      ...matchedDetail,
+      ...item,
+      isReviewAdded: item?.isReviewAdded ?? matchedDetail?.isReviewAdded,
+      isTransxReviewAdded:
+        item?.isTransxReviewAdded ?? matchedDetail?.isTransxReviewAdded,
+    };
+  };
+  const deliveryReviewCandidates =
+    connectedTransxOrders.length > 0
+      ? connectedTransxOrders
+      : hasReviewTargetForStep(transxOrderDetails, 'delivery')
+        ? [transxOrderDetails]
+        : hasReviewTargetForStep(orderDetailsData, 'delivery')
+          ? [orderDetailsData]
+          : [];
+  const pendingDeliveryReviewCount = buildPendingReviewQueue(
+    deliveryReviewCandidates,
+    'delivery',
+    normalizeDeliveryReviewRecord
+  ).length;
+  const hasDeliveryReviewTarget = deliveryReviewCandidates.some((item) =>
+    hasReviewTargetForStep(normalizeDeliveryReviewRecord(item), 'delivery')
+  );
+  const hasBuyerReviewTarget = hasReviewTargetForStep(
+    primaryBuyerReviewOrder,
+    'buyer'
+  );
   const parsedDeliveryRating = Number(
     connectedTransxOrder?.averageRating ?? transxOrderDetails?.averageRating ?? NaN
   );
   const filledStars = Number.isFinite(parsedDeliveryRating)
     ? Math.max(0, Math.min(5, Math.floor(parsedDeliveryRating)))
     : 0;
-  const legacyBuyerReviewAlreadySubmitted = Boolean(
-    orderDetailsData?.isReviewAdded || connectedOrder?.isReviewAdded
-  );
-  const legacyDeliveryReviewAlreadySubmitted = Boolean(
-    transxOrderDetails?.isTransxReviewAdded ||
-    matchedTransxOrderDetail?.isTransxReviewAdded ||
-    connectedTransxOrder?.isTransxReviewAdded ||
-    connectedTransxOrder?.isReviewAdded
-  );
-  const buyerReviewAlreadySubmitted = legacyBuyerReviewAlreadySubmitted;
-  const deliveryReviewAlreadySubmitted = hasConnectedTransxReviewQueue
-    ? pendingDeliveryReviewCount === 0
-    : legacyDeliveryReviewAlreadySubmitted;
+  const buyerReviewAlreadySubmitted =
+    !hasBuyerReviewTarget ||
+    isReviewSubmittedForStep(primaryBuyerReviewOrder, 'buyer');
+  const deliveryReviewAlreadySubmitted =
+    !hasDeliveryReviewTarget || pendingDeliveryReviewCount === 0;
   const allReviewStepsSubmitted =
     buyerReviewAlreadySubmitted &&
     deliveryReviewAlreadySubmitted;
@@ -830,16 +820,15 @@ export default function ShipmentTrackingCard({
                       </button>
                     )}
                   {statusToUse === 'DELIVERED' &&
-                    isPrimaryTransxReviewCard &&
                     isReviewAlreadySubmitted && (
-                      <button className={styles.actionButton} disabled>
+                      <button
+                        className={styles.feedbackSubmittedButton}
+                        disabled
+                      >
                         Feedback Submitted
                       </button>
                     )}
 
-                  <button className={styles.moreButton}>
-                    <MoreVertical size={16} />
-                  </button>
                 </div>
               </div>
 
@@ -870,7 +859,7 @@ export default function ShipmentTrackingCard({
                 <div className={styles.detailsColumn}>
                   <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Assigned Driver</span>
-                    <span className={styles.detailValueLink}>
+                    <span className={styles.detailValue}>
                       {transxOrderDetails?.assignedDriver || 'Not Assigned'}
                     </span>
                   </div>

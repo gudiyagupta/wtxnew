@@ -81,6 +81,7 @@ export interface OngoingRfqCardProps {
   prefix?: string;
   customMetricColumns?: Array<Array<{ label: string; value: string }>>;
   showMoreOptions?: boolean;
+  showTitleMessageButton?: boolean;
 }
 
 export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
@@ -94,6 +95,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   prefix = 'RFQ',
   customMetricColumns,
   showMoreOptions = true,
+  showTitleMessageButton = true,
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
   const orderId = rfq.id; // Order ID for title
@@ -201,14 +203,21 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
               {prefix} {orderId} - {rfq.title}
             </h2>
             <div className={styles.rfqCardHeaderRight}>
-              <button
-                type="button"
-                className={styles.rfqMenuButton}
-                onClick={handleMessageClick}
-                aria-label="View messages"
-              >
-                <Image src={messageIcon} alt="Messages" width={26} height={26} />
-              </button>
+              {showTitleMessageButton && (
+                <button
+                  type="button"
+                  className={styles.rfqMenuButton}
+                  onClick={handleMessageClick}
+                  aria-label="View messages"
+                >
+                  <Image
+                    src={messageIcon}
+                    alt="Messages"
+                    width={26}
+                    height={26}
+                  />
+                </button>
+              )}
               {rfq.hasChangeRequest && (
                 <button
                   type="button"
