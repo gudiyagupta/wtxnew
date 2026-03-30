@@ -10,7 +10,6 @@ export const GET_NOTIFICATION_LIST = gql`
         content
         createdAt
         title
-        type
         typeId
         read
         index

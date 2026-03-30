@@ -3,7 +3,7 @@
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Cookies from 'js-cookie';
 import { useApolloClient, useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
@@ -15,6 +15,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { handleDeleteFCM, handleGlobalLogout } from 'apps/ppd/utils/functions';
 import { useMessageSocketHook } from 'apps/ppd/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
+import { NotificationListener } from 'apps/ppd/utils/notificationSocket';
+import { useNotificationSocketHook } from 'apps/ppd/utils/useNotificationSocketHook';
+import { resolvePpdNotificationType } from 'apps/ppd/utils/notificationType';
 // api
 import {
   GET_MSG_UNREAD_COUNT,
@@ -35,6 +38,8 @@ const SellerController = () => {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
   const [unreadCount, setUnreadCount] = useState(0);
   const [socketUnreadActive, setSocketUnreadActive] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const notificationDropdownRef = useRef<HTMLLIElement | null>(null);
   const userId = Cookies.get('userId')
 
   const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
@@ -81,6 +86,7 @@ const SellerController = () => {
 
 
   const Messagesocket = useMessageSocketHook(); // Always call the hook
+  const notificationSocket = useNotificationSocketHook();
 
   useEffect(() => {
     if (
@@ -103,9 +109,37 @@ const SellerController = () => {
     return cleanup;
   }, [Messagesocket, pathname]);
 
-  
+  useEffect(() => {
+    if (!notificationSocket) return;
+
+    const cleanup = NotificationListener(notificationSocket, () => {
+      listApi();
+    });
+
+    return cleanup;
+  }, [notificationSocket, listApi]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        notificationDropdownRef.current &&
+        !notificationDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsNotificationOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+
 
   const handleNavigate = () => {
+    setIsNotificationOpen(false);
     window.location.href = '/app/notifications';
     // router.push('/app/notifications');
   };
@@ -114,7 +148,10 @@ const SellerController = () => {
   };
 
   const handleNotificationRedirection = (data: any) => {
-    switch (data?.type) {
+    const notificationType = resolvePpdNotificationType(data);
+    setIsNotificationOpen(false);
+
+    switch (notificationType) {
       case 'CHAT':
         return router.push('app/message');
       case 'RFQ':
@@ -128,6 +165,13 @@ const SellerController = () => {
         break;
     }
   };
+
+  const handleNotificationToggle = (
+    event: React.MouseEvent<HTMLAnchorElement>
+  ) => {
+    event.preventDefault();
+    setIsNotificationOpen((previousState) => !previousState);
+  };
   const handleMarkAsRead = async (data: any, index: string) => {
     try {
       const { data: newData } = await markAsReadNotification({
@@ -137,7 +181,9 @@ const SellerController = () => {
       });
       if (newData?.markNotificationAsRead?.success) {
         listApi();
-        handleNotificationRedirection(data);
+        if (data) {
+          handleNotificationRedirection(data);
+        }
       }
     } catch (err) {
       console.log('Error', err);
@@ -145,8 +191,8 @@ const SellerController = () => {
   };
   const googleTranslateElementInit = () => {
     const isLangCookie = Cookies.get('googtrans');
-    if(!isLangCookie){
-    Cookies.set('googtrans', '/en/en');
+    if (!isLangCookie) {
+      Cookies.set('googtrans', '/en/en');
     }
     // @ts-ignore
     new window.google.translate.TranslateElement(
@@ -189,22 +235,19 @@ const SellerController = () => {
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0 px-2 px-md-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
         {/* google translate */}
-       
+
 
         <li className="ms-3">
           <VoiceNavigation />
         </li>
 
-        <li className="dropdown ms-3">
+        <li className="dropdown ms-3" ref={notificationDropdownRef}>
           <a
             href=""
             role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
+            aria-expanded={isNotificationOpen}
             className="position-relative"
-            onClick={() => {
-              listApi();
-            }}
+            onClick={handleNotificationToggle}
           >
             <img
               src={BELL_ICON.src}
@@ -217,7 +260,8 @@ const SellerController = () => {
             )}
           </a>
           <div
-            className="dropdown-menu dropdown-menu-end p-0 nots-menu"
+            className={`dropdown-menu dropdown-menu-end p-0 nots-menu ppd-notification-menu${isNotificationOpen ? ' show' : ''
+              }`}
             style={{
               boxShadow: '0px 4px 4px 0px #0000001A',
               maxHeight: 'auto',
@@ -266,12 +310,12 @@ const SellerController = () => {
                     </div>
                   ))
                 ) : (
-                    <div className='d-flex justify-content-center align-items-center' style={{
-                height:"100px"
-              }} >
-                <div className=" mt-4 mb-4">No Notification Found</div>
-                </div>
-                 
+                  <div className='d-flex justify-content-center align-items-center' style={{
+                    height: "100px"
+                  }} >
+                    <div className=" mt-4 mb-4">No Notification Found</div>
+                  </div>
+
                 )}
               </div>
 

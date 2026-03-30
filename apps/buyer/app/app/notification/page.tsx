@@ -6,6 +6,7 @@ import moment from 'moment';
 import { GET_NOTIFICATIONS, READ_NOTIFICATION } from '../../../graphql/queries';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
+import { getBuyerNotificationRedirectPath } from 'apps/buyer/utils/notificationType';
 
 const Notification = () => {
   const router = useRouter();
@@ -18,22 +19,30 @@ const Notification = () => {
     indexId?: any,
     read?: boolean,
     typeId?: any,
-    type?: any
+    type?: any,
+    title?: any,
+    content?: any,
+    app?: any
   ) => {
+    const redirectPath = getBuyerNotificationRedirectPath(
+      {
+        type,
+        title,
+        content,
+        app,
+        typeId,
+      },
+      {
+        rfqPath: '/app/new-rfq',
+        orderMode: 'active-track',
+      }
+    );
+
     if (read) {
-      type === 'CHAT'
-        ? router.push('app/message')
-        : type === 'RFQ'
-        ? router.push('app/new-rfq')
-        : type === 'PAYMENT'
-        ? router.push('app/transactions')
-        : type === 'ORDER'
-        ? router.push(`app/active-order/track-order/${typeId}`)
-        : type === 'QUOTE'
-        ? router.push('app/new-rfq')
-        : '';
+      redirectPath ? router.push(redirectPath) : '';
       return; // Exit the function to avoid making the API call
     }
+
     try {
       const { data } = await markNotificationAsRead({
         variables: {
@@ -43,16 +52,7 @@ const Notification = () => {
       if (data?.markNotificationAsRead?.success) {
         toast.success(data?.markNotificationAsRead?.message);
         
-        type === 'CHAT'
-          ? router.push('app/message')
-          : type === 'RFQ'
-          ? router.push('app/new-rfq')
-          : type === 'PAYMENT'
-          ? router.push('app/transactions')
-          : type === 'ORDER'
-          ? router.push(`app/active-order/track-order/${typeId}`)
-          :  type === 'QUOTE'
-        ? router.push('app/new-rfq'):'';
+        redirectPath ? router.push(redirectPath) : '';
         listapi()
       } else {
        toast.error(data?.markNotificationAsRead?.message);
@@ -99,7 +99,10 @@ const Notification = () => {
                         item?.index,
                         item?.read,
                         item?.typeId,
-                        item?.type
+                        item?.type,
+                        item?.title,
+                        item?.content,
+                        item?.app
                       )
                     }
                   >
