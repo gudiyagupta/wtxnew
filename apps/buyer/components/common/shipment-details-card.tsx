@@ -229,11 +229,7 @@ export default function ShipmentDetailsCard({
             <span className={styles.detailLabel}>Assigned Driver:</span>
             <span className={styles.detailValue}>
               {assignedDriver !== 'N/A' ? (
-                <a
-                  href="#"
-                  className={styles.driverLink}
-                  onClick={(e) => e.preventDefault()}
-                >
+                <a>
                   {assignedDriver}
                 </a>
               ) : (
