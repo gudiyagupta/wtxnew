@@ -397,6 +397,17 @@ export default function StorefrontCustomizer() {
     return tiles;
   }, [kycData?.certificatesAndAwards]);
 
+  const certificationLabels = React.useMemo(() => {
+    const ignoredTitles = new Set(['Company Logo', 'Company Images/Videos']);
+    return Array.from(
+      new Set(
+        documentTiles
+          .map((tile) => tile.title)
+          .filter((title) => Boolean(title) && !ignoredTitles.has(title))
+      )
+    ).slice(0, 4);
+  }, [documentTiles]);
+
   const hasDocumentTiles = documentTiles.length > 0;
   const aboutMedia = assets[0];
   const productCount = mergedPreviewProducts.length;
@@ -576,7 +587,7 @@ export default function StorefrontCustomizer() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
+    <div className="h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
       
       {storefrontEnabled ? (
         <>
@@ -862,7 +873,10 @@ export default function StorefrontCustomizer() {
             <div className={`gridWrap ${layout}`}>
               
                 <>
-                  <section style={{ width:"100%", height:"auto", overflow:"hidden"}} className="bInfo business-card">
+                  <section
+                    style={{ width: "100%", height: "auto", overflow: "hidden" }}
+                    className="bInfo business-card"
+                  >
                     {/* Header */}
                     <div className="business-card-header">
                       <h3>Business Information</h3>
@@ -874,15 +888,15 @@ export default function StorefrontCustomizer() {
                         {/* Avatar */}
                         <div className="business-avatar">
                           {sellerData?.avatar ? (
-                            <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)}/>
-                          ):(kycData?.businessInfo?.registeredBusinessName  || sellerData?.businessName|| "NA").charAt(0)}
+                            <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)} />
+                          ) : (kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA").charAt(0)}
                         </div>
 
                         {/* Name + address */}
                         <div>
                           <div className="business-name">
-                            {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName|| "NA"}
-                            <span className="business-verified"><MdVerifiedUser/></span>
+                            {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA"}
+                            <span className="business-verified"><MdVerifiedUser /></span>
                           </div>
 
                           <div className="business-address">
@@ -961,103 +975,40 @@ export default function StorefrontCustomizer() {
                     </div>
                   </section>
 
-                  {layout === 'layout-4' ? (
-                    <div className="bDocStack">
-                      <section className="bDoc storefront-card">
-                        <div className="section-title-row">
-                          <div> 
-                            <h3>Business Documents</h3>
+                  <section className="bDoc storefront-card">
+                      {layout === 'layout-2' && certificationLabels.length > 0 && (
+                        <div className="cert-focus-block">
+                          <h3 className="cert-focus-title">Certifications</h3>
+                          <div className="cert-focus-list">
+                            {certificationLabels.map((label) => (
+                              <div key={label} className="cert-focus-chip">
+                                <span className="cert-focus-check">✓</span>
+                                <span>{label}</span>
+                              </div>
+                            ))}
                           </div>
                         </div>
-                        {hasDocumentTiles ? (
-                          <div className="doc-list">
-                            {documentTiles.map((tile, idx) =>
-                              tile.files
-                                .filter((file: any) => Boolean(file?.url))
-                                .map((file: any, fileIdx: number) => {
-                                  const key = `${tile.title}-${idx}-${fileIdx}`;
-                                  const label = file?.name || file?.desc || tile.title;
-                                  return (
-                                    <div key={key} className="doc-list-row">
-                                      <div className="doc-list-icon">
-                                        <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
-                                      </div>
-                                  <div className="doc-preview-title"><p>{label}</p>
-                                      <a
-                                        href={DownloadVector.src}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="doc-download-icon-only"
-                                        download={label}
-                                      >
-                                        <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
-                                      </a>
-                                      </div>
-                                    </div>
-                                  );
-                                })
-                            )}
-                          </div>
-                        ) : (
-                          <p className="empty-state">Upload certificates and awards to preview them here.</p>
-                        )}
-                      </section>
+                      )}
 
-                      <section className="aboutUs storefront-card">
-                        <div className="section-title-row">
-                          <div>
-                            <h3>About Us</h3>
-                          </div>
-                      
-                        </div>
-                        {aboutText ? (
-                          <p className="about-copy">{aboutText}</p>
-                        ) : (
-                          <p className="empty-state">Add your About Us content to see it here.</p>
-                        )}
-                        {aboutMedia && (
-                          <div className="about-media">
-                            {aboutMedia.type === 'video' ? (
-                              <video src={aboutMedia.url} controls />
-                            ) : (
-                              <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
-                            )}
-                          </div>
-                        )}
-                      </section>
-                    </div>
-                  ) : (
-                    <section className="bDoc storefront-card">
                       <div className="section-title-row">
-                        <div> 
+                        <div>
                           <h3>Business Documents</h3>
                         </div>
                       </div>
                       {hasDocumentTiles ? (
-                        layout === 'layout-2' ? (
-                          <div className="doc-preview-grid">
-                            {documentTiles.flatMap((tile, idx) =>
-                              tile.files
-                                .filter((file: any) => Boolean(file?.url))
-                                .map((file: any, fileIdx: number) => {
-                                  const isVideo = (file?.type || '').includes('video');
-                                  const key = `${tile.title}-${idx}-${fileIdx}`;
-                                  const label = file?.name || file?.desc || tile.title;
-                                  return (
-                                    <div key={key} className="doc-preview-card doc-preview-card-minimal">
-                                      <a
-                                        href={file?.url}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="doc-preview-thumb"
-                                      >
-                                        {isVideo ? (
-                                          <video src={file?.url} controls />
-                                        ) : (
-                                          <img src={file?.url} alt={label} />
-                                        )}
-                                      </a>
-                                      <div className="doc-preview-title"><p>{label}</p>
+                        <div className="doc-list">
+                          {documentTiles.map((tile, idx) =>
+                            tile.files
+                              .filter((file: any) => Boolean(file?.url))
+                              .map((file: any, fileIdx: number) => {
+                                const key = `${tile.title}-${idx}-${fileIdx}`;
+                                const label = file?.name || file?.desc || tile.title;
+                                return (
+                                  <div key={key} className="doc-list-row">
+                                    <div className="doc-list-icon">
+                                      <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
+                                    </div>
+                                    <div className="doc-preview-title"><p>{label}</p>
                                       <a
                                         href={DownloadVector.src}
                                         target="_blank"
@@ -1067,47 +1018,26 @@ export default function StorefrontCustomizer() {
                                       >
                                         <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
                                       </a>
-                                      </div>
                                     </div>
-                                  );
-                                })
-                            )}
-                          </div>
-                        ) : (
-                          <div className="doc-list">
-                            {documentTiles.map((tile, idx) =>
-                              tile.files
-                                .filter((file: any) => Boolean(file?.url))
-                                .map((file: any, fileIdx: number) => {
-                                  const key = `${tile.title}-${idx}-${fileIdx}`;
-                                  const label = file?.name || file?.desc || tile.title;
-                                  return (
-                                    <div key={key} className="doc-list-row">
-                                      <div className="doc-list-icon">
-                                        <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
-                                      </div>
-                                  <div className="doc-preview-title"><p>{label}</p>
-                                      <a
-                                        href={DownloadVector.src}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="doc-download-icon-only"
-                                        download={label}
-                                      >
-                                        <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
-                                      </a>
-                                      </div>
-                                    </div>
-                                  );
-                                })
-                            )}
-                          </div>
-                        )
+                                  </div>
+                                );
+                              })
+                          )}
+                        </div>
                       ) : (
                         <p className="empty-state">Upload certificates and awards to preview them here.</p>
                       )}
+
+                      {(layout === 'layout-2' || layout === 'layout-3') && certificationLabels[0] && (
+                        <div className="cert-verified-card">
+                          <span className="cert-verified-icon">✓</span>
+                          <div>
+                            <p className="cert-verified-title">{certificationLabels[0]}</p>
+                            <p className="cert-verified-subtitle">Verified</p>
+                          </div>
+                        </div>
+                      )}
                     </section>
-                  )}
 
                   <section className="products storefront-card">
                     <div className="section-title-row">
@@ -1116,7 +1046,7 @@ export default function StorefrontCustomizer() {
                       </div>
                     </div>
                     {productCount > 0 ? (
-                      <div className={`product-grid-preview ${layout === 'layout-3' ? 'product-grid-hero' : ''}`}>
+                      <div className="product-grid-preview">
                         {mergedPreviewProducts.map((product) => {
                           const name = product.name || product.productName || 'Product';
                           const image = product.image;
@@ -1167,32 +1097,30 @@ export default function StorefrontCustomizer() {
                     )}
                   </section>
 
-                  {layout !== 'layout-4' && (
-                    <section className="aboutUs storefront-card">
-                      <div className="section-title-row">
-                        <div>
-                          <h3>About Us</h3>
-                        </div>
+                  <section className="aboutUs storefront-card">
+                    <div className="section-title-row">
+                      <div>
+                        <h3>About Us</h3>
                       </div>
-                      {aboutText ? (
-                        <p className="about-copy">{aboutText}</p>
-                      ) : (
-                        <p className="empty-state">Add your About Us content to see it here.</p>
-                      )}
-                      {aboutMedia && (
-                        <div className="about-media">
-                          {aboutMedia.type === 'video' ? (
-                            <video src={aboutMedia.url} controls />
-                          ) : (
-                            <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
-                          )}
-                        </div>
-                      )}
-                    </section>
-                  )}
+                    </div>
+                    {aboutText ? (
+                      <p className="about-copy">{aboutText}</p>
+                    ) : (
+                      <p className="empty-state">Add your About Us content to see it here.</p>
+                    )}
+                    {aboutMedia && (
+                      <div className="about-media">
+                        {aboutMedia.type === 'video' ? (
+                          <video src={aboutMedia.url} controls />
+                        ) : (
+                          <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
+                        )}
+                      </div>
+                    )}
+                  </section>
 
                   <section className="farmDetails">
-                    <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={layout === 'layout-2'} />
+                    <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={false} />
                   </section>
 
                 </>       

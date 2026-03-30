@@ -4,11 +4,13 @@
   box-shadow: 0px 4px 18px rgba(0, 0, 0, 0.06);
   border-right: 1px solid #e5e7eb;
   height: 100vh;
+  max-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
+  overflow: hidden;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
 }
 .gridWrap {
   display: grid;
@@ -34,38 +36,32 @@
 
 .layout-1{
   grid-template-areas:
+    "products products products products"
     "bInfo bInfo bInfo bInfo"
-    "bDoc products products products"
-    "aboutUs products products products"
-    "aboutUs farmDetails farmDetails farmDetails";
+    "bDoc bDoc farmDetails farmDetails"
+    "aboutUs aboutUs aboutUs aboutUs";
 }
 
 .layout-2{
-  grid-template-columns: 1fr;
   grid-template-areas:
-    "bInfo"
-    "bDoc"
-    "products"
-    "farmDetails"
-    "aboutUs";
+    "bInfo bInfo bInfo bDoc"
+    "products products products bDoc"
+    "farmDetails farmDetails aboutUs aboutUs";
 }
 
 .layout-3{
   grid-template-areas:
-    "heroBanner heroBanner heroBanner heroBanner"
-    "bInfo bInfo bInfo bInfo"
-    "products products farmDetails farmDetails"
-    "products products farmDetails farmDetails"
-    "products products bDoc bDoc"
-    "products products aboutUs aboutUs";
+    "bInfo bInfo bDoc bDoc"
+    "products products products products"
+    "farmDetails farmDetails aboutUs aboutUs";
 }
 
 .layout-4{
-  grid-template-columns: 1fr 2fr;
   grid-template-areas:
-    "products products"
-    "bInfo bInfo"
-    "bDoc farmDetails";
+    "products products products products"
+    "bInfo bInfo bInfo bInfo"
+    "bDoc bDoc farmDetails farmDetails"
+    "aboutUs aboutUs aboutUs aboutUs";
   grid-auto-rows: auto;
 }
 
@@ -85,12 +81,16 @@
   align-self: start;
 }
 
+.layout-2 .bDoc,
+.layout-3 .bDoc {
+  align-self: start;
+}
+
 .bInfo { grid-area: bInfo; }
 .bDoc { grid-area: bDoc; }
 .products { grid-area: products; }
 .aboutUs { grid-area: aboutUs; }
 .farmDetails { grid-area: farmDetails; }
-.hero-banner { grid-area: heroBanner; }
 
 /* Storefront page: prevent horizontal overflow on mobile */
 .storefront-page {
@@ -121,11 +121,11 @@
   .layout-1,
   .layout-1.no-docs {
     grid-template-areas:
+      "products"
       "bInfo"
       "bDoc"
-      "aboutUs"
-      "products"
-      "farmDetails";
+      "farmDetails"
+      "aboutUs";
   }
 
   .layout-2 {
@@ -139,11 +139,10 @@
 
   .layout-3 {
     grid-template-areas:
-      "heroBanner"
       "bInfo"
+      "bDoc"
       "products"
       "farmDetails"
-      "bDoc"
       "aboutUs";
   }
 
@@ -151,10 +150,11 @@
   .layout-4.no-docs {
     grid-template-columns: 1fr;
     grid-template-areas:
+      "products"
       "bInfo"
       "bDoc"
       "farmDetails"
-      "products";
+      "aboutUs";
   }
 
   .layout-4 .bDocStack,
@@ -170,22 +170,6 @@
     grid-template-columns: 1fr;
   }
 }
-
-.hero-banner {
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
-}
-
-.hero-banner-image {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
-}
-
 
 /* Card wrapper */
 .business-card {
@@ -234,6 +218,14 @@
   font-weight: 600;
   font-size: 18px;
   flex-shrink: 0;
+}
+
+.business-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
 }
 
 /* Name + address */
@@ -456,6 +448,96 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.layout-2 .bDoc,
+.layout-3 .bDoc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cert-focus-block {
+  border: 1px solid #d4f1df;
+  border-radius: 10px;
+  padding: 12px;
+  background: #f7fffa;
+}
+
+.cert-focus-title {
+  margin: 0 0 10px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.cert-focus-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cert-focus-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #bae7cb;
+  background: #eaf8f0;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.cert-focus-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid #16a34a;
+  color: #16a34a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cert-verified-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 10px 12px;
+}
+
+.cert-verified-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #ea580c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cert-verified-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.cert-verified-subtitle {
+  margin: 2px 0 0 0;
+  color: #16a34a;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .doc-list-row {
@@ -863,10 +945,33 @@
 }
 
 .left-panel-content {
+  flex: 1;
+  min-height: 0;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+.left-panel-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.left-panel-content::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+.left-panel-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.left-panel-content::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .section-block {
@@ -895,11 +1000,12 @@
 }
 
 .general-actions {
-  margin-top: 6px;
+  margin-top: 0;
   position: sticky;
   bottom:0px;
   background-color: white;
   padding:10px;
+  z-index: 6;
 
 }
 

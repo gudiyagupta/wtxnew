@@ -36,7 +36,6 @@ import Standard from '../../../../assets/layoutstandard.png';
 import CertificationFocus from '../../../../assets/layoutCertificationFocus.png';
 import HeroBanner from '../../../../assets/layoutHeroBanner.png';
 import ProductFirst from '../../../../assets/layoutProductFirst.png';
-import HeroBannerImage from '../../../../assets/HeroBanner.png';
 import PdfIcon from '../../../../assets/Frame.png';
 import DownloadVector from '../../../../assets/DownloadVector.png';
 import { deslugify, slugify } from 'apps/seller/utils';
@@ -641,6 +640,17 @@ export default function StorefrontCustomizer() {
     return tiles;
   }, [displayKycData?.certificatesAndAwards]);
 
+  const certificationLabels = React.useMemo(() => {
+    const ignoredTitles = new Set(['Company Logo', 'Company Images/Videos']);
+    return Array.from(
+      new Set(
+        documentTiles
+          .map((tile) => tile.title)
+          .filter((title) => Boolean(title) && !ignoredTitles.has(title))
+      )
+    ).slice(0, 4);
+  }, [documentTiles]);
+
   const hasDocumentTiles = documentTiles.length > 0;
   const aboutMedia = displayAssets[0];
   const productCount = displayProductCount;
@@ -774,354 +784,236 @@ export default function StorefrontCustomizer() {
             style={{ paddingTop: '0px' }}
           >
             <>
-              {/* {displayLayout === 'layout-3' && (
-              <section className="hero-banner">
-                <img
-                  src={HeroBannerImage.src}
-                  alt="Hero banner"
-                  className="hero-banner-image"
-                />
-              </section>
-            )} */}
               {showBusinessInfoSection && (
                 <section
                   style={{ width: '100%', height: 'auto', overflow: 'hidden' }}
                   className="bInfo business-card mt-2"
                 >
-                  {/* Header (only when showing detailed info) */}
-                  {showBusinessDetails && (
-                    <div className="business-card-header">
-                      <h3>Business Information</h3>
-                    </div>
-                  )}
+                  <>
+                    {/* Header (only when showing detailed info) */}
+                    {showBusinessDetails && (
+                      <div className="business-card-header">
+                        <h3>Business Information</h3>
+                      </div>
+                    )}
 
-                  {/* Top section (always visible when card is shown) */}
-                  <div className="business-top">
-                    <div className="business-top-row">
-                      {/* Avatar */}
-                      <div className="business-avatar">
-                        {displaySellerData?.avatar ? (
-                          <img
-                            src={displaySellerData?.avatar}
-                            alt={displaySellerData?.businessName?.charAt(0)}
-                          />
-                        ) : (
-                          (
-                            displayKycData?.businessInfo
+                    {/* Top section (always visible when card is shown) */}
+                    <div className="business-top">
+                      <div className="business-top-row">
+                        {/* Avatar */}
+                        <div className="business-avatar">
+                          {displaySellerData?.avatar ? (
+                            <img
+                              src={displaySellerData?.avatar}
+                              alt={displaySellerData?.businessName?.charAt(0)}
+                            />
+                          ) : (
+                            (
+                              displayKycData?.businessInfo
+                                ?.registeredBusinessName ||
+                              displaySellerData?.businessName ||
+                              'NA'
+                            ).charAt(0)
+                          )}
+                        </div>
+
+                        {/* Name + address */}
+                        <div>
+                          <div className="business-name">
+                            {displayKycData?.businessInfo
                               ?.registeredBusinessName ||
-                            displaySellerData?.businessName ||
-                            'NA'
-                          ).charAt(0)
-                        )}
+                              displaySellerData?.businessName ||
+                              'NA'}
+                            <span className="business-verified">
+                              <MdVerifiedUser />
+                            </span>
+                          </div>
+
+                          <div className="business-address">
+                            {(() => {
+                              const a =
+                                displayKycData?.businessInfo?.businessAddress;
+                              const b = visitorRegistrationAddress;
+                              const c = displaySellerData?.address;
+                              const valid = (s: string | undefined) =>
+                                s && s !== 'N/A';
+                              return valid(a)
+                                ? a
+                                : b
+                                ? b
+                                : valid(c)
+                                ? c
+                                : c || 'NA';
+                            })()}
+                          </div>
+                        </div>
                       </div>
 
-                      {/* Name + address */}
-                      <div>
-                        <div className="business-name">
-                          {displayKycData?.businessInfo
-                            ?.registeredBusinessName ||
-                            displaySellerData?.businessName ||
-                            'NA'}
-                          <span className="business-verified">
-                            <MdVerifiedUser />
+                      {showBusinessDetails && (
+                        <div className="business-divider" />
+                      )}
+                    </div>
+
+                    {/* Details grid - only when onboarding is complete */}
+                    {showBusinessDetails && (
+                      <div className="business-details">
+                        <div className="business-field">
+                          <span className="business-label">
+                            Registered Business Name
+                          </span>
+                          <span className="business-value">
+                            {displayKycData?.businessInfo
+                              ?.registeredBusinessName ||
+                              displaySellerData?.businessName ||
+                              'NA'}
                           </span>
                         </div>
 
-                        <div className="business-address">
-                          {(() => {
-                            const a =
-                              displayKycData?.businessInfo?.businessAddress;
-                            const b = visitorRegistrationAddress;
-                            const c = displaySellerData?.address;
-                            const valid = (s: string | undefined) =>
-                              s && s !== 'N/A';
-                            return valid(a)
-                              ? a
-                              : b
-                              ? b
-                              : valid(c)
-                              ? c
-                              : c || 'NA';
-                          })()}
-                        </div>
-                      </div>
-                    </div>
+                          <div className="business-field">
+                            <span className="business-label">
+                              Business Email ID
+                            </span>
+                            <span className="business-value">
+                              {displayKycData?.businessInfo?.businessEmailId ||
+                                'NA'}
+                            </span>
+                          </div>
 
-                    {showBusinessDetails && (
-                      <div className="business-divider" />
+                          <div className="business-field">
+                            <span className="business-label">
+                              USDA (FSA) Farm Number
+                            </span>
+                            <span className="business-value">
+                              {displayKycData?.businessInfo?.usdaNumber || 'NA'}
+                            </span>
+                          </div>
+
+                          <div className="business-field">
+                            <span className="business-label">
+                              Business Phone Number
+                            </span>
+                            <span className="business-value">
+                              {displayKycData?.businessInfo?.businessPhoneNumber ||
+                                'NA'}
+                            </span>
+                          </div>
+
+                          <div className="business-field">
+                            <span className="business-label">
+                              Business Registration Number
+                            </span>
+                            <span className="business-value">
+                              {displayKycData?.businessInfo
+                                ?.businessRegistrationNumber || 'NA'}
+                            </span>
+                          </div>
+
+                          <div className="business-field">
+                            <span className="business-label">Company Website</span>
+                            <span className="business-value">
+                              {displayKycData?.businessInfo?.companyWebsite || 'NA'}
+                            </span>
+                          </div>
+
+                          <div className="business-field">
+                            <span className="business-label">Type of Business</span>
+                            <span className="business-value">
+                              {displayKycData?.businessInfo?.typeOfBusiness || 'NA'}
+                            </span>
+                          </div>
+
+                          <div className="business-field">
+                            <span className="business-label">About Company</span>
+                            <span className="business-value">
+                              {displayKycData?.businessInfo?.aboutCompany || 'NA'}
+                            </span>
+                          </div>
+
+                          <div className="business-field">
+                            <span className="business-label">Type of Industry</span>
+                            <span className="business-value">
+                              {displayKycData?.businessInfo?.typeOfIndustry || 'NA'}
+                            </span>
+                          </div>
+                      </div>
                     )}
-                  </div>
-
-                  {/* Details grid - only when onboarding is complete */}
-                  {showBusinessDetails && (
-                    <div className="business-details">
-                      <div className="business-field">
-                        <span className="business-label">
-                          Registered Business Name
-                        </span>
-                        <span className="business-value">
-                          {displayKycData?.businessInfo
-                            ?.registeredBusinessName ||
-                            displaySellerData?.businessName ||
-                            'NA'}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">
-                          Business Email ID
-                        </span>
-                        <span className="business-value">
-                          {displayKycData?.businessInfo?.businessEmailId ||
-                            'NA'}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">
-                          USDA (FSA) Farm Number
-                        </span>
-                        <span className="business-value">
-                          {displayKycData?.businessInfo?.usdaNumber || 'NA'}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">
-                          Business Phone Number
-                        </span>
-                        <span className="business-value">
-                          {displayKycData?.businessInfo?.businessPhoneNumber ||
-                            'NA'}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">
-                          Business Registration Number
-                        </span>
-                        <span className="business-value">
-                          {displayKycData?.businessInfo
-                            ?.businessRegistrationNumber || 'NA'}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">Company Website</span>
-                        <span className="business-value">
-                          {displayKycData?.businessInfo?.companyWebsite || 'NA'}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">Type of Business</span>
-                        <span className="business-value">
-                          {displayKycData?.businessInfo?.typeOfBusiness || 'NA'}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">About Company</span>
-                        <span className="business-value">
-                          {displayKycData?.businessInfo?.aboutCompany || 'NA'}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">Type of Industry</span>
-                        <span className="business-value">
-                          {displayKycData?.businessInfo?.typeOfIndustry || 'NA'}
-                        </span>
-                      </div>
-                    </div>
-                  )}
+                  </>
                 </section>
               )}
 
-              {displayLayout === 'layout-4' ? (
-                <div className="bDocStack">
-                  <section className="bDoc storefront-card">
-                    <div className="section-title-row">
-                      <div>
-                        <h3>Business Documents</h3>
+              <section className="bDoc storefront-card">
+                  {displayLayout === 'layout-2' && certificationLabels.length > 0 && (
+                    <div className="cert-focus-block">
+                      <h3 className="cert-focus-title">Certifications</h3>
+                      <div className="cert-focus-list">
+                        {certificationLabels.map((label) => (
+                          <div key={label} className="cert-focus-chip">
+                            <span className="cert-focus-check">✓</span>
+                            <span>{label}</span>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                    {hasDocumentTiles ? (
-                      <div className="doc-list">
-                        {documentTiles.map((tile, idx) =>
-                          tile.files
-                            .filter((file: any) => Boolean(file?.url))
-                            .map((file: any, fileIdx: number) => {
-                              const key = `${tile.title}-${idx}-${fileIdx}`;
-                              const label =
-                                file?.name || file?.desc || tile.title;
-                              return (
-                                <div key={key} className="doc-list-row">
-                                  <div className="doc-list-icon">
-                                    <img
-                                      src={PdfIcon.src}
-                                      alt="pdf icon"
-                                      className="doc-icon-img"
-                                    />
-                                  </div>
-                                  <div className="doc-preview-title">
-                                    <p>{label}</p>
-                                    <a
-                                      href={DownloadVector.src}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="doc-download-icon-only"
-                                      download={label}
-                                    >
-                                      <img
-                                        src={DownloadVector.src}
-                                        alt="download"
-                                        className="doc-download-icon"
-                                      />
-                                    </a>
-                                  </div>
-                                </div>
-                              );
-                            })
-                        )}
-                      </div>
-                    ) : (
-                      <p className="empty-state">
-                        No business documents added.
-                      </p>
-                    )}
-                  </section>
+                  )}
 
-                  <section className="aboutUs storefront-card">
-                    <div className="section-title-row">
-                      <div>
-                        <h3>About Us</h3>
-                      </div>
-                    </div>
-                    {displayAboutText ? (
-                      <p className="about-copy">{displayAboutText}</p>
-                    ) : (
-                      <p className="empty-state">
-                        Add your About Us content to see it here.
-                      </p>
-                    )}
-                    {aboutMedia && (
-                      <div className="about-media">
-                        {aboutMedia.type === 'video' ? (
-                          <video src={aboutMedia.url} controls />
-                        ) : (
-                          <img
-                            src={aboutMedia.url}
-                            alt={aboutMedia.name || 'Storefront media'}
-                          />
-                        )}
-                      </div>
-                    )}
-                  </section>
-                </div>
-              ) : (
-                <section className="bDoc storefront-card">
                   <div className="section-title-row">
                     <div>
                       <h3>Business Documents</h3>
                     </div>
                   </div>
                   {hasDocumentTiles ? (
-                    displayLayout === 'layout-2' ? (
-                      <div className="doc-preview-grid">
-                        {documentTiles.flatMap((tile, idx) =>
-                          tile.files
-                            .filter((file: any) => Boolean(file?.url))
-                            .map((file: any, fileIdx: number) => {
-                              const isVideo = (file?.type || '').includes(
-                                'video'
-                              );
-                              const key = `${tile.title}-${idx}-${fileIdx}`;
-                              const label =
-                                file?.name || file?.desc || tile.title;
-                              return (
-                                <div
-                                  key={key}
-                                  className="doc-preview-card doc-preview-card-minimal"
-                                >
+                    <div className="doc-list">
+                      {documentTiles.map((tile, idx) =>
+                        tile.files
+                          .filter((file: any) => Boolean(file?.url))
+                          .map((file: any, fileIdx: number) => {
+                            const key = `${tile.title}-${idx}-${fileIdx}`;
+                            const label = file?.name || file?.desc || tile.title;
+                            return (
+                              <div key={key} className="doc-list-row">
+                                <div className="doc-list-icon">
+                                  <img
+                                    src={PdfIcon.src}
+                                    alt="pdf icon"
+                                    className="doc-icon-img"
+                                  />
+                                </div>
+                                <div className="doc-preview-title">
+                                  <p>{label}</p>
                                   <a
-                                    href={file?.url}
+                                    href={DownloadVector.src}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="doc-preview-thumb"
+                                    className="doc-download-icon-only"
+                                    download={label}
                                   >
-                                    {isVideo ? (
-                                      <video src={file?.url} controls />
-                                    ) : (
-                                      <img src={file?.url} alt={label} />
-                                    )}
-                                  </a>
-                                  <div className="doc-preview-title">
-                                    <p>{label}</p>
-                                    <a
-                                      href={DownloadVector.src}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="doc-download-icon-only"
-                                      download={label}
-                                    >
-                                      <img
-                                        src={DownloadVector.src}
-                                        alt="download"
-                                        className="doc-download-icon"
-                                      />
-                                    </a>
-                                  </div>
-                                </div>
-                              );
-                            })
-                        )}
-                      </div>
-                    ) : (
-                      <div className="doc-list">
-                        {documentTiles.map((tile, idx) =>
-                          tile.files
-                            .filter((file: any) => Boolean(file?.url))
-                            .map((file: any, fileIdx: number) => {
-                              const key = `${tile.title}-${idx}-${fileIdx}`;
-                              const label =
-                                file?.name || file?.desc || tile.title;
-                              return (
-                                <div key={key} className="doc-list-row">
-                                  <div className="doc-list-icon">
                                     <img
-                                      src={PdfIcon.src}
-                                      alt="pdf icon"
-                                      className="doc-icon-img"
+                                      src={DownloadVector.src}
+                                      alt="download"
+                                      className="doc-download-icon"
                                     />
-                                  </div>
-                                  <div className="doc-preview-title">
-                                    <p>{label}</p>
-                                    <a
-                                      href={DownloadVector.src}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="doc-download-icon-only"
-                                      download={label}
-                                    >
-                                      <img
-                                        src={DownloadVector.src}
-                                        alt="download"
-                                        className="doc-download-icon"
-                                      />
-                                    </a>
-                                  </div>
+                                  </a>
                                 </div>
-                              );
-                            })
-                        )}
-                      </div>
-                    )
+                              </div>
+                            );
+                          })
+                      )}
+                    </div>
                   ) : (
                     <p className="empty-state">No business documents added.</p>
                   )}
+
+                  {(displayLayout === 'layout-2' || displayLayout === 'layout-3') &&
+                    certificationLabels[0] && (
+                      <div className="cert-verified-card">
+                        <span className="cert-verified-icon">✓</span>
+                        <div>
+                          <p className="cert-verified-title">{certificationLabels[0]}</p>
+                          <p className="cert-verified-subtitle">Verified</p>
+                        </div>
+                      </div>
+                    )}
                 </section>
-              )}
 
               <section className="products storefront-card">
                 <div className="section-title-row">
@@ -1130,11 +1022,7 @@ export default function StorefrontCustomizer() {
                   </div>
                 </div>
                 {productCount > 0 ? (
-                  <div
-                    className={`product-grid-preview ${
-                      displayLayout === 'layout-3' ? 'product-grid-hero' : ''
-                    }`}
-                  >
+                  <div className="product-grid-preview">
                     {displayProducts
                       .slice(0, 10)
                       .map((product: any, index: number) => {
@@ -1200,41 +1088,39 @@ export default function StorefrontCustomizer() {
                 )}
               </section>
 
-              {displayLayout !== 'layout-4' && (
-                <section className="aboutUs storefront-card">
-                  <div className="section-title-row">
-                    <div>
-                      <h3>About Us</h3>
-                    </div>
+              <section className="aboutUs storefront-card">
+                <div className="section-title-row">
+                  <div>
+                    <h3>About Us</h3>
                   </div>
-                  {displayAboutText ? (
-                    <p className="about-copy">{displayAboutText}</p>
-                  ) : (
-                    <p className="empty-state">
-                      Add your About Us content to see it here.
-                    </p>
-                  )}
-                  {aboutMedia && (
-                    <div className="about-media">
-                      {aboutMedia.type === 'video' ? (
-                        <video src={aboutMedia.url} controls />
-                      ) : (
-                        <img
-                          src={aboutMedia.url}
-                          alt={aboutMedia.name || 'Storefront media'}
-                        />
-                      )}
-                    </div>
-                  )}
-                </section>
-              )}
+                </div>
+                {displayAboutText ? (
+                  <p className="about-copy">{displayAboutText}</p>
+                ) : (
+                  <p className="empty-state">
+                    Add your About Us content to see it here.
+                  </p>
+                )}
+                {aboutMedia && (
+                  <div className="about-media">
+                    {aboutMedia.type === 'video' ? (
+                      <video src={aboutMedia.url} controls />
+                    ) : (
+                      <img
+                        src={aboutMedia.url}
+                        alt={aboutMedia.name || 'Storefront media'}
+                      />
+                    )}
+                  </div>
+                )}
+              </section>
 
               <section className="farmDetails">
                 <FarmDetailsSection
                   farmData={displayFarmData}
                   loading={displayFarmLoading}
                   error={displayFarmError}
-                  twoColumn={displayLayout === 'layout-2'}
+                  twoColumn={false}
                 />
               </section>
             </>
