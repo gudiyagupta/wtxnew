@@ -116,7 +116,9 @@ export default function ShipmentDetailsCard({
           {submitFeedbackLabel}
         </button>
       ) : (
-        <button className={styles.successButton}>Feedback Submitted</button>
+        <span className={styles.successBadge} role="status">
+          Feedback Submitted
+        </span>
       );
     }
     return null;

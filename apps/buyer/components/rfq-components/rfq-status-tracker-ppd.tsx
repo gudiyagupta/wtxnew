@@ -11,7 +11,10 @@ import SellerOrderSummary from './seller-order-summary';
 import { PpdStepper } from '@wtx/shared/ui';
 import { ThirdPartySection } from './third-party-section';
 import ThirdPartyLogisticsAccordion from './third-party-logistics-accordion';
-import { getUniqueOrderRecords } from './connected-order-utils';
+import {
+  areAllConnectedOrderReviewsSubmitted,
+  getUniqueOrderRecords,
+} from './connected-order-utils';
 // PPD RFQ steps with "Deliver to PPD"
 const ppdSteps = [
   'Accepted',
@@ -181,12 +184,22 @@ export default function RFQStatusTrackerPpd({
     orderData?.remainingBoxes === 0 &&
     sellerOrdersToRender.length > 0;
   const ppdSummaryOrder = connectedOrdersData?.order || orderData;
-  const shouldShowPpdSummaryCard =
+  const allConnectedReviewsSubmitted = areAllConnectedOrderReviewsSubmitted(
+    connectedOrdersData,
+    ppdSummaryOrder || orderData
+  );
+  const shouldShowStandalonePpdSummaryCard =
     poType === 'Ppd' &&
     orderData?.remainingBoxes === 0 &&
     sellerOrdersToRender.length === 0 &&
     transxOrdersToRender.length === 0 &&
     !!ppdSummaryOrder;
+  const shouldShowCompletedPpdSummaryCard =
+    poType === 'Ppd' &&
+    orderData?.remainingBoxes === 0 &&
+    !!ppdSummaryOrder &&
+    (sellerOrdersToRender.length > 0 || transxOrdersToRender.length > 0) &&
+    allConnectedReviewsSubmitted;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const {
@@ -297,7 +310,7 @@ export default function RFQStatusTrackerPpd({
     content: React.ReactElement;
   }> = [];
 
-  if (shouldShowPpdSummaryCard) {
+  if (shouldShowStandalonePpdSummaryCard) {
     const showReviewSection =
       sellerOrdersToRender.length === 0 && transxOrdersToRender.length === 0;
 
@@ -420,6 +433,31 @@ export default function RFQStatusTrackerPpd({
     });
   });
 
+  if (shouldShowCompletedPpdSummaryCard) {
+    summaryCardsToRender.push({
+      key: `ppd-summary-complete-${ppdSummaryOrder?.id || poId || 'default'}`,
+      showReviewSection: false,
+      content: (
+        <SellerOrderSummary
+          orderData={ppdSummaryOrder}
+          connectedOrdersData={connectedOrdersData}
+          vendor={ppdSummaryOrder?.ppd || vendor}
+          isProcessing={isProcessing}
+          quoteData={quoteData}
+          rfqData={rfqData}
+          refetchOrderDetails={refetchOrderDetails}
+          refetchConnectedOrders={refetchConnectedOrders}
+          poId={ppdSummaryOrder?.id || poId}
+          packageDetails={orderData?.packageDetails}
+          mainOrderData={ppdSummaryOrder}
+          displayReviewStep="ppd"
+          summaryOnly
+          showReviewSection={false}
+        />
+      ),
+    });
+  }
+
   const orderedSummaryCards = summaryCardsToRender
     .map((item, index) => ({
       ...item,
@@ -432,6 +470,16 @@ export default function RFQStatusTrackerPpd({
 
       return left.showReviewSection ? -1 : 1;
     });
+  const reviewSummaryHostOrder =
+    transxOrdersToRender[0] ||
+    sellerOrdersToRender[0] ||
+    (shouldShowStandalonePpdSummaryCard ? ppdSummaryOrder : null);
+  const shouldHideExtraSummaryCards =
+    reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
+    !allConnectedReviewsSubmitted;
+  const visibleSummaryCards = shouldHideExtraSummaryCards
+    ? orderedSummaryCards.filter((item) => item.showReviewSection)
+    : orderedSummaryCards;
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
@@ -546,7 +594,8 @@ export default function RFQStatusTrackerPpd({
       {poType === 'Ppd' &&
         (shouldShowSellerOrderCards ||
           transxOrdersToRender.length > 0 ||
-          shouldShowPpdSummaryCard) &&
+          shouldShowStandalonePpdSummaryCard ||
+          shouldShowCompletedPpdSummaryCard) &&
         orderData?.remainingBoxes === 0 && (
           <div
             style={{
@@ -556,7 +605,7 @@ export default function RFQStatusTrackerPpd({
               marginTop: '24px',
             }}
           >
-            {orderedSummaryCards.map(({ key, content }) => (
+            {visibleSummaryCards.map(({ key, content }) => (
               <React.Fragment key={key}>{content}</React.Fragment>
             ))}
           </div>

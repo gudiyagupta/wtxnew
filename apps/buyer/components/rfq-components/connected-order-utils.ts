@@ -143,12 +143,8 @@ export const areAllConnectedOrderReviewsSubmitted = (
     return isRecordReviewSubmitted(fallbackMainOrder);
   }
 
-  if (transxOrders.length === 0) {
-    return isRecordReviewSubmitted(mainOrder);
-  }
-
   const relatedReviewStates = [
-    isRecordReviewSubmitted(mainOrder),
+    ...(mainOrder ? [isRecordReviewSubmitted(mainOrder)] : []),
     ...sellerOrders.map((item) => isRecordReviewSubmitted(item, 'seller')),
     ...transxOrders.map((item) => isRecordReviewSubmitted(item, 'transx')),
   ];
