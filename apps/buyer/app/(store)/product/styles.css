@@ -13,7 +13,6 @@
   flex-wrap: wrap;
   gap: 12px;
   padding-right: 28px;
-  margin-bottom: 8px;
 }
 
 .quotation-tabs {
@@ -85,6 +84,19 @@
   border-radius: 12px;
   padding: 16px;
   background-color: #f1efef;
+}
+
+.sample-request-body {
+  padding: 16px;
+  border-radius: 12px;
+  background-color: #f1efef;
+}
+
+.sample-request-header {
+  padding: 0;
+  margin-bottom: 12px !important;
+  background: transparent;
+  border: 0;
 }
 
 .quotation-body-inner {
@@ -249,6 +261,10 @@
 @media (max-width: 1199px) {
   .quotation-tabs {
     width: 100%;
+  }
+
+  .quotation-chat-parent {
+    margin-bottom: 8px;
   }
 
   .quotation-body-inner {

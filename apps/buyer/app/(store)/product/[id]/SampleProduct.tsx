@@ -23,9 +23,9 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
 
   return (
     <>
-      <div className="card shadow-sm p-4 rounded-4 border" style={{ marginTop: "15px" }}>
+      <div className="sample-request-body">
         {/* Sample Price */}
-        <div className="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3 bg-light py-3 px-3 rounded-3 border">
+        <div className="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3 sample-request-header">
           <div className="text-black fw-semibold">
             Sample Price: ${productData?.samplePricePerPiece}/{productData?.sampleUnit}
           </div>
