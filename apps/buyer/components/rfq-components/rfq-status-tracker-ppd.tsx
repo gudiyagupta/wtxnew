@@ -184,6 +184,8 @@ export default function RFQStatusTrackerPpd({
   const shouldShowPpdSummaryCard =
     poType === 'Ppd' &&
     orderData?.remainingBoxes === 0 &&
+    sellerOrdersToRender.length === 0 &&
+    transxOrdersToRender.length === 0 &&
     !!ppdSummaryOrder;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
