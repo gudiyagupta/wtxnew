@@ -1056,38 +1056,6 @@ export default function SellerOrderSummary({
                 void handleQueuedReviewSuccess();
               }}
             />
-            <div style={{ marginTop: '12px' }}>
-              <ShipmentDetailsCard
-                businessName={settledCardHeaderMeta.businessName}
-                address={settledCardHeaderMeta.address}
-                isInTransitStatus={isInTransitStatus}
-                isOnHold={isOnHold}
-                isDelivered={orderData?.orderStatus === 'DELIVERED'}
-                isReviewAdded={isReviewAlreadySubmitted}
-                isProcessing={isProcessing}
-                rfqId={rfqId}
-                quotationId={quotationId}
-                formattedQuotationDate={formattedQuotationDate}
-                poIdFormatted={poIdFormatted}
-                formattedBuyerAcceptedDate={formattedBuyerAcceptedDate}
-                estimatedDelivery={estimatedDelivery}
-                currency={currency}
-                productQuotePrice={productQuotePrice}
-                totalEstimatedValue={totalEstimatedValue}
-                assignedDriver={assignedDriver}
-                vehicle={vehicle}
-                onTrackOrder={handleTrackOrder}
-                onAcceptOrder={() => setShowAcceptModal(true)}
-                onStartProcessing={onStartProcessing}
-                onSubmitFeedback={() => {
-                  if (ratingSectionRef.current) {
-                    void ratingSectionRef.current.submitFeedback();
-                  }
-                }}
-                useCompletionActionButtons={false}
-                hideActions={true}
-              />
-            </div>
           </>
         ) : (
           !hasPendingAction &&

@@ -116,7 +116,9 @@ export default function ShipmentDetailsCard({
           {submitFeedbackLabel}
         </button>
       ) : (
-        <button className={styles.successButton}>Feedback Submitted</button>
+        <span className={styles.successBadge} role="status">
+          Feedback Submitted
+        </span>
       );
     }
     return null;
@@ -229,11 +231,7 @@ export default function ShipmentDetailsCard({
             <span className={styles.detailLabel}>Assigned Driver:</span>
             <span className={styles.detailValue}>
               {assignedDriver !== 'N/A' ? (
-                <a
-                  href="#"
-                  className={styles.driverLink}
-                  onClick={(e) => e.preventDefault()}
-                >
+                <a>
                   {assignedDriver}
                 </a>
               ) : (

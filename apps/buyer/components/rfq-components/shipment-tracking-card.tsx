@@ -315,7 +315,15 @@ export default function ShipmentTrackingCard({
 
           <div className={styles.detailRow}>
             <span className={styles.detailLabel}>Assigned Driver</span>
-            <span className={styles.detailValueLink}>{formatDriverName()}</span>
+            <span className={styles.detailValue}>
+              {assignedDriver !== 'N/A' ? (
+                <a>
+                  {assignedDriver}
+                </a>
+              ) : (
+                assignedDriver
+              )}
+            </span>
           </div>
 
           <div className={styles.detailRow}>
