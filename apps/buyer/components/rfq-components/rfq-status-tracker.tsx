@@ -13,7 +13,10 @@ import { OrderStatusStepper } from '@wtx/shared/ui';
 import { ThirdPartySection } from './third-party-section';
 import ThirdPartyLogisticsAccordion from './third-party-logistics-accordion';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
-import { getUniqueOrderRecords } from './connected-order-utils';
+import {
+  areAllConnectedOrderReviewsSubmitted,
+  getUniqueOrderRecords,
+} from './connected-order-utils';
 // import { useMutation } from '@apollo/client';
 import { CONNECT_GOX_RFQ_ORDER, DISCONNECT_ORDER_FROM_RFQ } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 
@@ -194,10 +197,27 @@ export default function RFQStatusTracker({
     return getUniqueOrderRecords(connectedTransxOrders);
   }, [connectedOrdersData?.transxOrders, orderData?.transxOrderDetails, poType]);
   const sellerSummaryOrder = connectedOrdersData?.order || orderData;
+  const allConnectedReviewsSubmitted = areAllConnectedOrderReviewsSubmitted(
+    connectedOrdersData,
+    sellerSummaryOrder || orderData
+  );
   const shouldShowSellerSummaryCard =
     poType === 'Seller' &&
     orderData?.remainingBoxes === 0 &&
+    transxOrdersToRender.length === 0 &&
     !!sellerSummaryOrder;
+  const shouldShowCompletedSellerSummaryCard =
+    poType === 'Seller' &&
+    orderData?.remainingBoxes === 0 &&
+    transxOrdersToRender.length > 0 &&
+    !!sellerSummaryOrder &&
+    allConnectedReviewsSubmitted;
+  const reviewSummaryHostOrder =
+    transxOrdersToRender[0] ||
+    (shouldShowSellerSummaryCard ? sellerSummaryOrder : null);
+  const shouldHideExtraSummaryCards =
+    reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
+    !allConnectedReviewsSubmitted;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
@@ -503,6 +523,10 @@ export default function RFQStatusTracker({
             )}
             {/* Transx order cards */}
             {transxOrdersToRender.map((transxOrder: any, index: number) => {
+              if (shouldHideExtraSummaryCards && index > 0) {
+                return null;
+              }
+
               // Determine if this order is in transit
               const orderIsInTransit =
                 transxOrder.orderStatus === 'IN_TRANSIT'
@@ -643,6 +667,24 @@ export default function RFQStatusTracker({
                 </div>
               );
             })}
+            {shouldShowCompletedSellerSummaryCard && (
+              <SellerOrderSummary
+                orderData={sellerSummaryOrder}
+                connectedOrdersData={connectedOrdersData}
+                vendor={sellerSummaryOrder?.seller || vendor}
+                isProcessing={isProcessing}
+                quoteData={quoteData}
+                rfqData={rfqData}
+                refetchOrderDetails={refetchOrderDetails}
+                refetchConnectedOrders={refetchConnectedOrders}
+                poId={sellerSummaryOrder?.id || poId}
+                packageDetails={orderData?.packageDetails}
+                mainOrderData={sellerSummaryOrder}
+                displayReviewStep="seller"
+                summaryOnly
+                showReviewSection={false}
+              />
+            )}
           </div>
         ) : null;
       })()}

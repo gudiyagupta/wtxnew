@@ -12,63 +12,52 @@ import { useRouter } from 'next/navigation';
 
 import Star from '../../../components/star/star';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import { GET_REVIEW_LIST, GET_SELLER_REVIEW } from '../../../graphql/queries/review';
+import { GET_MY_REVIEWS } from '../../../graphql/queries/review';
 import Cookies from 'js-cookie';
 import { formatDate } from 'apps/seller/utils/functions';
 import styles from './review-list.module.css';
 
 type ReviewStatusFilter = 'All' | 'ACTIVE' | 'INACTIVE';
 
-
-interface ProductReviewMediaItem {
+interface ReviewMediaItem {
   id?: string | null;
   type?: string | null;
   url?: string | null;
 }
 
-interface ProductReviewItem {
-  productId?: string | null;
-  productImage?: string | null;
-  productName?: string | null;
-  rating?: number | null;
-  title?: string | null;
-  updatedAt?: string | null;
-  status?: string | null;
-  comment?: string | null;
-  createdAt?: string | null;
-  media?: ProductReviewMediaItem[] | null;
-}
-
-interface SellerReviewMediaItem {
-  id?: string | null;
-  type?: string | null;
-  url?: string | null;
-}
-
-interface SellerReviewQuestionItem {
+interface ReviewQuestionItem {
   question?: string | null;
 }
 
-interface SellerReviewQuestionRating {
-  question?: SellerReviewQuestionItem | null;
+interface ReviewQuestionRating {
+  question?: ReviewQuestionItem | null;
   rating?: number | null;
 }
 
-interface SellerReviewItem {
+interface MyReviewItem {
   id?: string | null;
   orderId?: string | null;
   productId?: string | null;
   productName?: string | null;
+  reviewerId?: string | null;
   reviewerName?: string | null;
   reviewerBusinessName?: string | null;
   reviewerAddress?: string | null;
+  revieweeId?: string | null;
   revieweeName?: string | null;
+  target?: string | null;
+  reviewType?: string | null;
   overallRating?: number | null;
   comment?: string | null;
-  media?: SellerReviewMediaItem[] | null;
-  questionRatings?: SellerReviewQuestionRating[] | null;
+  media?: ReviewMediaItem[] | null;
+  questionRatings?: ReviewQuestionRating[] | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+}
+
+interface ApiRatingBreakdownItem {
+  star?: number | null;
+  count?: number | null;
 }
 
 interface SellerReviewCardItem extends ReviewCardItem {
@@ -86,9 +75,6 @@ const pad2 = (value: number) => String(value).padStart(2, '0');
 
 const normalizeStatus = (status?: string | null): 'ACTIVE' | 'INACTIVE' =>
   status?.toUpperCase() === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE';
-
-const getStatusLabel = (status?: string | null) =>
-  normalizeStatus(status) === 'INACTIVE' ? 'Inactive' : 'Active';
 
 const getSafeTime = (dateValue?: string | null) => {
   if (!dateValue) return null;
@@ -114,22 +100,53 @@ const getAverageRating = (reviews: SellerReviewCardItem[]) => {
 
 const buildStatusBadge = (status: 'ACTIVE' | 'INACTIVE') => (
   <span
-    className={`${styles.statusBadge} ${status === 'INACTIVE' ? styles.statusInactive : styles.statusActive
-      }`}
+    className={`${styles.statusBadge} ${
+      status === 'INACTIVE' ? styles.statusInactive : styles.statusActive
+    }`}
   >
     {status === 'INACTIVE' ? 'Inactive' : 'Active'}
   </span>
 );
 
+const getQuestionAverage = (questionRatings?: ReviewQuestionRating[] | null) => {
+  const ratings = (questionRatings ?? [])
+    .map((questionRating) =>
+      typeof questionRating?.rating === 'number' ? questionRating.rating : null
+    )
+    .filter((rating): rating is number => rating !== null);
+
+  if (!ratings.length) {
+    return 0;
+  }
+
+  return ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
+};
+
+const getReviewRating = (review: MyReviewItem) => {
+  if (
+    typeof review.overallRating === 'number' &&
+    Number.isFinite(review.overallRating)
+  ) {
+    return review.overallRating;
+  }
+
+  return getQuestionAverage(review.questionRatings);
+};
+
 const getFallbackRows = (
   status: 'ACTIVE' | 'INACTIVE',
   createdAt?: string | null,
   updatedAt?: string | null,
-  title?: string | null
+  reviewType?: string | null,
+  target?: string | null
 ): ReviewSideRow[] => {
+  const reviewMeta = [reviewType, target]
+    .filter((value): value is string => Boolean(value))
+    .join(' | ');
+
   const rows: Array<ReviewSideRow | null> = [
     { label: 'Status', value: buildStatusBadge(status) },
-    title ? { label: 'Review title', value: title } : null,
+    reviewMeta ? { label: 'Review type', value: reviewMeta } : null,
     { label: 'Posted on', value: createdAt ? formatDate(createdAt) : '-' },
     { label: 'Updated on', value: updatedAt ? formatDate(updatedAt) : '-' },
   ];
@@ -180,198 +197,97 @@ const ReviewList = () => {
     setItemOffset(0);
   }, [reviewStatus]);
 
-  const { loading: reviewMetaLoading, data: reviewMetaData } = useQuery(
-    GET_REVIEW_LIST,
+  const { loading: myReviewsLoading, data: myReviewsData } = useQuery(
+    GET_MY_REVIEWS,
     {
-      variables: {
-        sellerId: currentSeller,
-      },
-      skip: !currentSeller,
-    }
-  );
-
-  const { loading: sellerReviewsLoading, data: sellerReviewsData } = useQuery(
-    GET_SELLER_REVIEW,
-    {
-      variables: {
-        revieweeId: currentSeller,
-        skip: 0,
-        limit: 1000,
-      },
+      variables: {},
       skip: !currentSeller,
       fetchPolicy: 'network-only',
     }
   );
 
-  const productReviewData = useMemo<ProductReviewItem[]>(
-    () => reviewMetaData?.getProductWiseReviewBySellerId?.data ?? [],
-    [reviewMetaData]
+  const myReviewItems = useMemo<MyReviewItem[]>(
+    () => myReviewsData?.getMyReviews?.items ?? [],
+    [myReviewsData]
   );
 
-  const sellerReviewItems = useMemo<SellerReviewItem[]>(
-    () => sellerReviewsData?.getsellerReview?.items ?? [],
-    [sellerReviewsData]
+  const apiTotalCount: number | null = myReviewsData?.getMyReviews?.totalCount ?? null;
+  const apiAverageRating: number | null =
+    myReviewsData?.getMyReviews?.totalReviewAverage ??
+    myReviewsData?.getMyReviews?.averageRating ??
+    null;
+
+  const apiRatingBreakdown = useMemo<ApiRatingBreakdownItem[]>(
+    () => myReviewsData?.getMyReviews?.ratingBreakdown ?? [],
+    [myReviewsData]
   );
-
-  const metaByProductId = useMemo(() => {
-    const productMap = new Map<string, ProductReviewItem>();
-
-    productReviewData.forEach((item) => {
-      if (item?.productId && !productMap.has(item.productId)) {
-        productMap.set(item.productId, item);
-      }
-    });
-
-    return productMap;
-  }, [productReviewData]);
 
   const reviewCardSource = useMemo<SellerReviewCardItem[]>(() => {
-    if (sellerReviewItems.length > 0) {
-      return sellerReviewItems.map((review, index) => {
-        const productMeta = review.productId
-          ? metaByProductId.get(review.productId)
-          : undefined;
-        const statusValue = normalizeStatus(productMeta?.status);
-        const imageItems = (review.media ?? [])
-          .filter((media) => media?.type === 'image' && media?.url)
-          .slice(0, 2)
-          .map((media, mediaIndex) => ({
-            id:
-              media?.id ??
-              `${review.id ?? review.productId ?? index}-${mediaIndex}`,
-            src: media?.url ?? undefined,
-            alt:
-              review.productName ??
-              productMeta?.productName ??
-              'Review image',
-          }));
-
-        if (!imageItems.length) {
-          const metaImages = (productMeta?.media ?? [])
-            .filter((media) => media?.type === 'image' && media?.url)
-            .slice(0, 2)
-            .map((media, mediaIndex) => ({
-              id:
-                media?.id ??
-                `${review.id ?? review.productId ?? index}-meta-${mediaIndex}`,
-              src: media?.url ?? undefined,
-              alt:
-                review.productName ??
-                productMeta?.productName ??
-                'Product image',
-            }));
-
-          imageItems.push(...metaImages);
-        }
-
-        if (!imageItems.length && productMeta?.productImage) {
-          imageItems.push({
-            id: `${review.id ?? review.productId ?? index}-fallback-image`,
-            src: productMeta.productImage,
-            alt:
-              review.productName ?? productMeta.productName ?? 'Product image',
-          });
-        }
-
-        const questionRows =
-          review.questionRatings?.length
-            ? review.questionRatings.slice(0, 4).map((questionRating, questionIndex) => ({
-              id: `${review.id ?? review.productId ?? index}-question-${questionIndex}`,
-              label: questionRating?.question?.question ?? 'N/A',
-              rating:
-                typeof questionRating?.rating === 'number'
-                  ? questionRating.rating
-                  : 0,
-            }))
-            : getFallbackRows(
-              statusValue,
-              review.createdAt ?? productMeta?.createdAt,
-              review.updatedAt ?? productMeta?.updatedAt,
-              productMeta?.title
-            );
-
-        return {
-          id: review.id ?? `${review.productId ?? 'review'}-${index}`,
-          companyName:
-            review.reviewerBusinessName ??
-            review.reviewerName ??
-            review.revieweeName ??
-            'Customer Review',
-          secondaryText:
-            review.reviewerAddress ??
-            (productMeta?.status
-              ? `${getStatusLabel(productMeta.status)} review`
-              : null),
-          title: [
-            review.productName ?? productMeta?.productName,
-            review.orderId ? `PO ID: ${review.orderId}` : null,
-          ]
-            .filter(Boolean)
-            .join(' | '),
-          description: review.comment ?? productMeta?.comment ?? null,
-          overallRating: review.overallRating ?? productMeta?.rating ?? 0,
-          media: imageItems,
-          rightRows: questionRows,
-          reviewStatusValue: statusValue,
-          createdAtValue: review.createdAt ?? productMeta?.createdAt,
-          onMenuClick:
-            review.productId || productMeta?.productId
-              ? () =>
-                router.push(
-                  `/app/review/${review.productId ?? productMeta?.productId}`
-                )
-              : undefined,
-          menuAriaLabel: 'View review details',
-          hideMenu: !(review.productId || productMeta?.productId),
-        };
-      });
-    }
-
-    return productReviewData.map((item, index) => {
-      const statusValue = normalizeStatus(item?.status);
-      const imageItems = (item?.media ?? [])
+    return myReviewItems.map((review, index) => {
+      const statusValue = normalizeStatus();
+      const imageItems = (review.media ?? [])
         .filter((media) => media?.type === 'image' && media?.url)
         .slice(0, 2)
         .map((media, mediaIndex) => ({
-          id: media?.id ?? `${item?.productId ?? index}-media-${mediaIndex}`,
+          id: media?.id ?? `${review.id ?? review.productId ?? index}-${mediaIndex}`,
           src: media?.url ?? undefined,
-          alt: item?.productName ?? 'Product image',
+          alt: review.productName ?? 'Review image',
         }));
 
-      if (!imageItems.length && item?.productImage) {
-        imageItems.push({
-          id: `${item?.productId ?? index}-product-image`,
-          src: item.productImage,
-          alt: item?.productName ?? 'Product image',
-        });
-      }
+      const questionRows =
+        review.questionRatings?.length
+          ? review.questionRatings
+              .slice(0, 4)
+              .map((questionRating, questionIndex) => ({
+                id: `${review.id ?? review.productId ?? index}-question-${questionIndex}`,
+                label: questionRating?.question?.question ?? 'N/A',
+                rating:
+                  typeof questionRating?.rating === 'number'
+                    ? questionRating.rating
+                    : 0,
+              }))
+          : getFallbackRows(
+              statusValue,
+              review.createdAt,
+              review.updatedAt,
+              review.reviewType,
+              review.target
+            );
+
+      const titleParts = [
+        review.productName,
+        review.orderId ? `PO ID: ${review.orderId}` : null,
+      ].filter((value): value is string => Boolean(value));
+
+      const secondaryParts = [review.target, review.reviewType].filter(
+        (value): value is string => Boolean(value)
+      );
 
       return {
-        id: item?.productId ?? `review-${index}`,
-        companyName: item?.title || 'Customer Review',
-        secondaryText: item?.createdAt
-          ? `Posted on ${formatDate(item.createdAt)}`
-          : null,
-        title: item?.productName ?? 'N/A',
-        description: item?.comment ?? null,
-        overallRating: item?.rating ?? 0,
+        id: review.id ?? `${review.productId ?? 'review'}-${index}`,
+        companyName:
+          review.reviewerBusinessName ??
+          review.reviewerName ??
+          review.revieweeName ??
+          'Customer Review',
+        secondaryText:
+          review.reviewerAddress ??
+          (secondaryParts.length ? secondaryParts.join(' | ') : null),
+        title: titleParts.length ? titleParts.join(' | ') : 'N/A',
+        description: review.comment ?? null,
+        overallRating: getReviewRating(review),
         media: imageItems,
-        rightRows: getFallbackRows(
-          statusValue,
-          item?.createdAt,
-          item?.updatedAt,
-          item?.title
-        ),
+        rightRows: questionRows,
         reviewStatusValue: statusValue,
-        createdAtValue: item?.createdAt,
-        onMenuClick: item?.productId
-          ? () => router.push(`/app/review/${item.productId}`)
+        createdAtValue: review.createdAt,
+        onMenuClick: review.productId
+          ? () => router.push(`/app/review/${review.productId}`)
           : undefined,
         menuAriaLabel: 'View review details',
-        hideMenu: !item?.productId,
+        hideMenu: !review.productId,
       };
     });
-  }, [metaByProductId, productReviewData, router, sellerReviewItems]);
+  }, [myReviewItems, router]);
 
   const filteredReviewList = useMemo(() => {
     const query = debouncedSearchValue.trim().toLowerCase();
@@ -399,16 +315,18 @@ const ReviewList = () => {
   }, [updatedReviewList, itemOffset, itemsPerPage]);
 
   const stats = useMemo(() => {
+    const hasAppliedClientFilters =
+      reviewStatus !== 'All' || debouncedSearchValue.trim().length > 0;
     const nowMs = Date.now();
     const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
-    const breakdownCounts = [0, 0, 0, 0, 0];
+    const breakdownCountsFromList = [0, 0, 0, 0, 0];
     let last30DaysCount = 0;
     let hasAnyCreatedAt = false;
 
     updatedReviewList.forEach((review) => {
       const roundedRating = getRoundedRating(review.overallRating);
       if (roundedRating > 0) {
-        breakdownCounts[roundedRating - 1] += 1;
+        breakdownCountsFromList[roundedRating - 1] += 1;
       }
 
       const createdAtMs = getSafeTime(review.createdAtValue);
@@ -420,16 +338,48 @@ const ReviewList = () => {
       }
     });
 
+    const apiBreakdownCounts = [0, 0, 0, 0, 0];
+    apiRatingBreakdown.forEach((item) => {
+      const star =
+        typeof item?.star === 'number' ? Math.round(item.star) : 0;
+      const count = typeof item?.count === 'number' ? item.count : 0;
+
+      if (star >= 1 && star <= 5) {
+        apiBreakdownCounts[star - 1] = count;
+      }
+    });
+
+    const totalCount =
+      !hasAppliedClientFilters && typeof apiTotalCount === 'number'
+        ? apiTotalCount
+        : updatedReviewList.length;
+    const averageRating =
+      !hasAppliedClientFilters &&
+      typeof apiAverageRating === 'number' &&
+      Number.isFinite(apiAverageRating)
+        ? apiAverageRating
+        : getAverageRating(updatedReviewList);
+    const hasApiBreakdown =
+      !hasAppliedClientFilters &&
+      apiBreakdownCounts.some((count) => count > 0);
+
     return {
-      totalCount: updatedReviewList.length,
-      averageRating: getAverageRating(updatedReviewList),
-      totalReviewsValue: hasAnyCreatedAt
-        ? last30DaysCount
-        : updatedReviewList.length,
+      totalCount,
+      averageRating,
+      totalReviewsValue: hasAnyCreatedAt ? last30DaysCount : totalCount,
       totalReviewsSubtitle: hasAnyCreatedAt ? 'Last 30 days' : 'All time',
-      breakdownCounts,
+      breakdownCounts: hasApiBreakdown
+        ? apiBreakdownCounts
+        : breakdownCountsFromList,
     };
-  }, [updatedReviewList]);
+  }, [
+    apiAverageRating,
+    apiRatingBreakdown,
+    apiTotalCount,
+    debouncedSearchValue,
+    reviewStatus,
+    updatedReviewList,
+  ]);
 
   const breakdownRows = useMemo<ReviewBreakdownItem[]>(
     () =>
@@ -445,7 +395,7 @@ const ReviewList = () => {
     [stats.breakdownCounts, stats.totalCount]
   );
 
-  const isLoading = reviewMetaLoading || sellerReviewsLoading;
+  const isLoading = myReviewsLoading;
 
   return (
     <section className={styles.page}>

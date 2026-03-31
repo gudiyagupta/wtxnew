@@ -67,3 +67,49 @@ export const GET_REVIEW_BY_PRODUCT_ID = gql`
     }
   }
 `;
+
+export const GET_MY_REVIEWS = gql`
+  query GetMyReviews {
+    getMyReviews(skip: 0, limit: 1000) {
+      success
+      message
+      items {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          name
+          desc
+          type
+        }
+        questionRatings {
+          rating
+          question {
+            question
+          }
+        }
+        createdAt
+        updatedAt
+      }
+      totalCount
+      averageRating
+      totalReviewAverage
+      ratingBreakdown {
+        star
+        count
+      }
+    }
+  }
+`;

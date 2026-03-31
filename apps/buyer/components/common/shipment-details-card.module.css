@@ -147,7 +147,8 @@
   background: #0b1220;
 }
 
-.successButton {
+.successButton,
+.successBadge {
   background: #ecf9f2;
   color: #00b555;
   padding: 6px 15px;
@@ -156,6 +157,13 @@
   font-family: Inter;
   font-weight: 400;
   font-size: 16px;
+}
+
+.successBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .secondaryButton {
@@ -260,7 +268,8 @@
   .primaryButton,
   .secondaryButton,
   .startProcessingButton,
-  .successButton {
+  .successButton,
+  .successBadge {
     font-size: 14px;
     padding: 6px 12px;
   }
@@ -308,7 +317,8 @@
   .primaryButton,
   .secondaryButton,
   .startProcessingButton,
-  .successButton {
+  .successButton,
+  .successBadge {
     font-size: 13px;
     padding: 5px 10px;
   }
