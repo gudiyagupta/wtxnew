@@ -121,6 +121,13 @@ const defaultValues: FormValues = {
   aboutCompany: '',
 };
 
+const serviceProvidedInSelectStyles = {
+  menuPortal: (base: Record<string, unknown>) => ({
+    ...base,
+    zIndex: 9999,
+  }),
+};
+
 const fallbackProfile =
   'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
 const EditProfile = () => {
@@ -886,6 +893,11 @@ const EditProfile = () => {
                         className="react-select-container"
                         classNamePrefix="service-select"
                         options={countryOptions}
+                        menuPortalTarget={
+                          typeof window !== 'undefined' ? document.body : undefined
+                        }
+                        menuPosition="fixed"
+                        styles={serviceProvidedInSelectStyles}
                         value={countryOptions.filter((option) =>
                           values.serviceProvidedIn.includes(option.value)
                         )}

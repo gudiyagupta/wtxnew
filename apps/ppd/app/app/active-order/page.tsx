@@ -544,9 +544,13 @@ const ActiveOrderPage = () => {
                     prefix="PO"
                     hideBadges={true}
                     customMetricColumns={customMetricColumns}
+                    showTitleMessageButton={false}
+                    showHeaderActionGroup={true}
+                    showHeaderMessageButton={true}
+                    showHeaderChangeRequestButton={false}
+                    showMoreOptions={false}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMessageClick={() => handleMessageClick(order)}
-                    onMenuClick={() => {}}
                   />
                 );
               })}
