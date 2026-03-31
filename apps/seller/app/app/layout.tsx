@@ -154,7 +154,12 @@ export default function RootLayout({
             <div className="navbar-vertical">
               <div className="px-4 py-5 d-flex justify-content-between align-items-center">
                 <Link href="/" className="navbar-brand">
-                  <img src="../assets/images/logo/freshcart-logo.svg" alt="" />
+                  <img
+                    src={WTX_LOGO}
+                    width={180}
+                    height={40}
+                    alt="World TradeX"
+                  />
                 </Link>
                 <button
                   type="button"

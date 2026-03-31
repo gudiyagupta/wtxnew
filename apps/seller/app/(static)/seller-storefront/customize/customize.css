@@ -4,11 +4,77 @@
   box-shadow: 0px 4px 18px rgba(0, 0, 0, 0.06);
   border-right: 1px solid #e5e7eb;
   height: 100vh;
+  max-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
+  overflow: hidden;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+}
+
+.customize-page {
+  position: relative;
+}
+
+.preview-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+.preview-header-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.preview-header-main h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preview-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.preview-eye-icon {
+  cursor: pointer;
+  flex-shrink: 0;
+  color: #0f172a;
+}
+
+.preview-publish-btn {
+  background-color: #183b59;
+  padding: 8px 14px;
+  border-radius: 5px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.customize-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.compact-editor-row {
+  display: none;
+}
+
+.left-panel-backdrop {
+  display: none;
 }
 .gridWrap {
   display: grid;
@@ -34,38 +100,32 @@
 
 .layout-1{
   grid-template-areas:
+    "products products products products"
     "bInfo bInfo bInfo bInfo"
-    "bDoc products products products"
-    "aboutUs products products products"
-    "aboutUs farmDetails farmDetails farmDetails";
+    "bDoc bDoc farmDetails farmDetails"
+    "aboutUs aboutUs aboutUs aboutUs";
 }
 
 .layout-2{
-  grid-template-columns: 1fr;
   grid-template-areas:
-    "bInfo"
-    "bDoc"
-    "products"
-    "farmDetails"
-    "aboutUs";
+    "bInfo bInfo bInfo bDoc"
+    "products products products bDoc"
+    "farmDetails farmDetails aboutUs aboutUs";
 }
 
 .layout-3{
   grid-template-areas:
-    "heroBanner heroBanner heroBanner heroBanner"
-    "bInfo bInfo bInfo bInfo"
-    "products products farmDetails farmDetails"
-    "products products farmDetails farmDetails"
-    "products products bDoc bDoc"
-    "products products aboutUs aboutUs";
+    "bInfo bInfo bDoc bDoc"
+    "products products products products"
+    "farmDetails farmDetails aboutUs aboutUs";
 }
 
 .layout-4{
-  grid-template-columns: 1fr 2fr;
   grid-template-areas:
-    "products products"
-    "bInfo bInfo"
-    "bDoc farmDetails";
+    "products products products products"
+    "bInfo bInfo bInfo bInfo"
+    "bDoc bDoc farmDetails farmDetails"
+    "aboutUs aboutUs aboutUs aboutUs";
   grid-auto-rows: auto;
 }
 
@@ -76,12 +136,19 @@
   gap: 10px;
 }
 
+.layout-1 .bDoc,
 .layout-4 .bDoc {
-  align-self: start;
-  height: auto;
+  align-self: stretch;
+  height: 100%;
 }
 
+.layout-1 .farmDetails,
 .layout-4 .farmDetails {
+  align-self: stretch;
+}
+
+.layout-2 .bDoc,
+.layout-3 .bDoc {
   align-self: start;
 }
 
@@ -90,7 +157,6 @@
 .products { grid-area: products; }
 .aboutUs { grid-area: aboutUs; }
 .farmDetails { grid-area: farmDetails; }
-.hero-banner { grid-area: heroBanner; }
 
 /* Storefront page: prevent horizontal overflow on mobile */
 .storefront-page {
@@ -121,11 +187,11 @@
   .layout-1,
   .layout-1.no-docs {
     grid-template-areas:
+      "products"
       "bInfo"
       "bDoc"
-      "aboutUs"
-      "products"
-      "farmDetails";
+      "farmDetails"
+      "aboutUs";
   }
 
   .layout-2 {
@@ -139,11 +205,10 @@
 
   .layout-3 {
     grid-template-areas:
-      "heroBanner"
       "bInfo"
+      "bDoc"
       "products"
       "farmDetails"
-      "bDoc"
       "aboutUs";
   }
 
@@ -151,10 +216,11 @@
   .layout-4.no-docs {
     grid-template-columns: 1fr;
     grid-template-areas:
+      "products"
       "bInfo"
       "bDoc"
       "farmDetails"
-      "products";
+      "aboutUs";
   }
 
   .layout-4 .bDocStack,
@@ -170,22 +236,6 @@
     grid-template-columns: 1fr;
   }
 }
-
-.hero-banner {
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
-}
-
-.hero-banner-image {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
-}
-
 
 /* Card wrapper */
 .business-card {
@@ -234,6 +284,14 @@
   font-weight: 600;
   font-size: 18px;
   flex-shrink: 0;
+}
+
+.business-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
 }
 
 /* Name + address */
@@ -456,6 +514,13 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.layout-2 .bDoc,
+.layout-3 .bDoc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .doc-list-row {
@@ -824,22 +889,78 @@
 
 .about-media {
   width: 100%;
+  height: clamp(200px, 28vw, 320px);
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #e5e7eb;
+  background: #f8fafc;
 }
 
 .about-media img,
 .about-media video {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
+  object-fit: contain;
+  object-position: center;
 }
 
 /* Responsive */
 @media (max-width: 640px) {
   .business-details {
     grid-template-columns: 1fr;
+  }
+
+  .preview-header-main {
+    gap: 4px;
+  }
+
+  .preview-header-main h2 {
+    font-size: 15px;
+  }
+
+  .preview-top-actions {
+    gap: 6px;
+  }
+
+  .preview-publish-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .about-media {
+    height: 220px;
+  }
+
+  .farm-card {
+    padding: 14px;
+  }
+
+  .farm-row {
+    padding: 10px 0 8px;
+  }
+
+  .farm-kv-grid {
+    grid-template-columns: minmax(96px, 116px) minmax(0, 1fr);
+    row-gap: 8px;
+    column-gap: 8px;
+  }
+
+  .farm-key {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .farm-value {
+    font-size: 13px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .farm-list-scroll {
+    max-height: none;
+    padding-right: 0;
   }
 }
 
@@ -863,10 +984,33 @@
 }
 
 .left-panel-content {
+  flex: 1;
+  min-height: 0;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+.left-panel-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.left-panel-content::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+.left-panel-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.left-panel-content::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .section-block {
@@ -895,11 +1039,12 @@
 }
 
 .general-actions {
-  margin-top: 6px;
+  margin-top: 0;
   position: sticky;
   bottom:0px;
   background-color: white;
   padding:10px;
+  z-index: 6;
 
 }
 
@@ -1294,4 +1439,115 @@
   background: #183B59;
   border-color: #183B59;
   color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+  .customize-page {
+    gap: 0 !important;
+  }
+
+  .left-section-wrapper.is-compact {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(86vw, 360px);
+    max-height: 100dvh;
+    height: 100dvh;
+    z-index: 120;
+    transition: transform 0.25s ease;
+  }
+
+  .left-section-wrapper.is-compact.open {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .left-section-wrapper.is-compact.closed {
+    transform: translateX(-105%);
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .left-panel-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: rgba(15, 23, 42, 0.35);
+  }
+
+  .compact-editor-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+    position: sticky;
+    top: 64px;
+    z-index: 98;
+  }
+
+  .editor-toggle-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #d7dce3;
+    border-radius: 8px;
+    background: #ffffff;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .gridWrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .layout-1,
+  .layout-1.no-docs,
+  .layout-4,
+  .layout-4.no-docs {
+    grid-template-areas:
+      "products products"
+      "bInfo bInfo"
+      "bDoc farmDetails"
+      "aboutUs aboutUs";
+  }
+
+  .layout-2,
+  .layout-3 {
+    grid-template-areas:
+      "bInfo bInfo"
+      "products products"
+      "bDoc bDoc"
+      "farmDetails aboutUs";
+  }
+}
+
+@media (max-width: 768px) {
+  .left-section-wrapper.is-compact {
+    width: min(92vw, 360px);
+  }
+
+  .product-tabs,
+  .search-row {
+    width: 100%;
+  }
+
+  .compact-editor-row {
+    top: 66px;
+    padding: 8px 10px;
+  }
 }

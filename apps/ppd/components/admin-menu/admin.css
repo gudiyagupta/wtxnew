@@ -380,6 +380,16 @@
 }
 
 @media (max-width: 1199.98px) {
+  /* Keep the mobile drawer above sticky promo/header bars to avoid overlap */
+  #offcanvasExample {
+    z-index: 1080 !important;
+  }
+
+  #offcanvasExample + .offcanvas-backdrop,
+  .offcanvas-backdrop.show {
+    z-index: 1075 !important;
+  }
+
   #offcanvasExample {
     height: 100dvh;
     overflow: hidden;

@@ -4,7 +4,19 @@ import React from 'react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { StaticImageData } from 'next/image';
-import {  Minus, Plus, Trash2, Search, Check, ArrowLeft, FileText,  Eye, Pencil } from 'lucide-react';
+import {
+  Minus,
+  Plus,
+  Trash2,
+  Search,
+  Check,
+  ArrowLeft,
+  FileText,
+  Eye,
+  Pencil,
+  Menu,
+  X,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import { useRouter } from 'next/navigation';
@@ -147,7 +159,7 @@ const FarmDetailsSection = ({
                   <div className="farm-value" >{farmName}</div>
 
                   <div className="farm-key">Farm Number</div>
-                  <div className="farm-value">{farm?.farmNumber || 'N/A'}</div>
+                  <div className="farm-value">{farm?.farmNumber || '-'}</div>
 
                   <div className="farm-key">Location</div>
                   <div className="farm-value">
@@ -192,6 +204,8 @@ export default function StorefrontCustomizer() {
     layouts: true,
     products: true,
   });
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
+  const [isEditorPanelOpen, setIsEditorPanelOpen] = useState(true);
   const router = useRouter();
   // Asset upload input refs
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -203,6 +217,25 @@ export default function StorefrontCustomizer() {
       router.replace('/login');
     }
   }, [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mediaQuery = window.matchMedia('(max-width: 1024px)');
+    const syncViewport = () => {
+      const compact = mediaQuery.matches;
+      setIsCompactViewport(compact);
+      setIsEditorPanelOpen(!compact);
+    };
+
+    syncViewport();
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', syncViewport);
+      return () => mediaQuery.removeEventListener('change', syncViewport);
+    }
+
+    mediaQuery.addListener(syncViewport);
+    return () => mediaQuery.removeListener(syncViewport);
+  }, []);
   const [loadProducts, { data: productsData, loading: productsLoading, error: productsError }] = useLazyQuery(
     GET_PRODUCT_LIST_STOREFRONT,
     { fetchPolicy: 'network-only' }
@@ -576,12 +609,16 @@ export default function StorefrontCustomizer() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
+    <div className="customize-page h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
       
       {storefrontEnabled ? (
         <>
         {/* Left Panel - Settings */}
-          <div className="left-section-wrapper">
+          <div
+            className={`left-section-wrapper ${
+              isCompactViewport ? 'is-compact' : ''
+            } ${isEditorPanelOpen ? 'open' : 'closed'}`}
+          >
             <div className="customize-topbar">
               <button
                 type="button"
@@ -594,7 +631,19 @@ export default function StorefrontCustomizer() {
                 <ArrowLeft size={18} />
               </button>
               <p className="customize-title">Storefront</p>
-                <BiGlobe size={18}/>
+              <div className="customize-topbar-actions">
+                <BiGlobe size={18} />
+                {isCompactViewport && (
+                  <button
+                    type="button"
+                    className="icon-circle muted"
+                    onClick={() => setIsEditorPanelOpen(false)}
+                    aria-label="Close editor settings"
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
             </div>
             <div className="left-panel-content" >
               <section className="section-block">
@@ -837,32 +886,55 @@ export default function StorefrontCustomizer() {
               </Button>
             </div>
           </div>
+          {isCompactViewport && isEditorPanelOpen && (
+            <button
+              type="button"
+              className="left-panel-backdrop"
+              onClick={() => setIsEditorPanelOpen(false)}
+              aria-label="Close editor settings panel"
+            />
+          )}
 
           {/* Right Panel - Live Preview */}
-          <div className="w-full" style={{overflowY:"auto", height:"100vh", overflowX:"hidden"}}>
-            <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0"
+          <div className="w-full preview-panel" style={{overflowY:"auto", height:"100vh", overflowX:"hidden"}}>
+            <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex items-center justify-between gap-2"
               style={{position:"sticky", top:"0", zIndex:"99"}}
             >
-              <div className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white" style={{display:"flex", alignItems:"center", gap:"5px"}}><Pencil size={20}/><h2>{sellerData?.businessName}</h2></div>
+              <div className="preview-header-main text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                <Pencil size={16} />
+                <h2>{sellerData?.businessName}</h2>
+              </div>
 
-                <div
-                  style={{display:"flex", alignItems:"center", gap:"15px",border:"none"}}
-                >
-                <Eye size={25} onClick={() => {
+                <div className="preview-top-actions">
+                <Eye size={20} className="preview-eye-icon" onClick={() => {
                   window.location.href=`/seller-storefront/${sellerData?.businessName}`
                 }}/>
               
                   <button
-                    style={{backgroundColor:"#183B59", padding:"10px 20px", borderRadius:"5px", color:"white"}}
+                    className="preview-publish-btn"
                     onClick={handleToggleStorefront}
                   >{storefrontEnabled ? "Unpublish":"Publish"}</button>
                 </div>
+            </div>
+            <div className="compact-editor-row">
+              <button
+                type="button"
+                className="editor-toggle-button"
+                onClick={() => setIsEditorPanelOpen((prev) => !prev)}
+                aria-expanded={isEditorPanelOpen}
+              >
+                <Menu size={14} />
+                Editor Settings
+              </button>
             </div>
 
             <div className={`gridWrap ${layout}`}>
               
                 <>
-                  <section style={{ width:"100%", height:"auto", overflow:"hidden"}} className="bInfo business-card">
+                  <section
+                    style={{ width: "100%", height: "auto", overflow: "hidden" }}
+                    className="bInfo business-card"
+                  >
                     {/* Header */}
                     <div className="business-card-header">
                       <h3>Business Information</h3>
@@ -874,15 +946,15 @@ export default function StorefrontCustomizer() {
                         {/* Avatar */}
                         <div className="business-avatar">
                           {sellerData?.avatar ? (
-                            <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)}/>
-                          ):(kycData?.businessInfo?.registeredBusinessName  || sellerData?.businessName|| "NA").charAt(0)}
+                            <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)} />
+                          ) : (kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA").charAt(0)}
                         </div>
 
                         {/* Name + address */}
                         <div>
                           <div className="business-name">
-                            {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName|| "NA"}
-                            <span className="business-verified"><MdVerifiedUser/></span>
+                            {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA"}
+                            <span className="business-verified"><MdVerifiedUser /></span>
                           </div>
 
                           <div className="business-address">
@@ -961,103 +1033,26 @@ export default function StorefrontCustomizer() {
                     </div>
                   </section>
 
-                  {layout === 'layout-4' ? (
-                    <div className="bDocStack">
-                      <section className="bDoc storefront-card">
-                        <div className="section-title-row">
-                          <div> 
-                            <h3>Business Documents</h3>
-                          </div>
-                        </div>
-                        {hasDocumentTiles ? (
-                          <div className="doc-list">
-                            {documentTiles.map((tile, idx) =>
-                              tile.files
-                                .filter((file: any) => Boolean(file?.url))
-                                .map((file: any, fileIdx: number) => {
-                                  const key = `${tile.title}-${idx}-${fileIdx}`;
-                                  const label = file?.name || file?.desc || tile.title;
-                                  return (
-                                    <div key={key} className="doc-list-row">
-                                      <div className="doc-list-icon">
-                                        <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
-                                      </div>
-                                  <div className="doc-preview-title"><p>{label}</p>
-                                      <a
-                                        href={DownloadVector.src}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="doc-download-icon-only"
-                                        download={label}
-                                      >
-                                        <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
-                                      </a>
-                                      </div>
-                                    </div>
-                                  );
-                                })
-                            )}
-                          </div>
-                        ) : (
-                          <p className="empty-state">Upload certificates and awards to preview them here.</p>
-                        )}
-                      </section>
-
-                      <section className="aboutUs storefront-card">
-                        <div className="section-title-row">
-                          <div>
-                            <h3>About Us</h3>
-                          </div>
-                      
-                        </div>
-                        {aboutText ? (
-                          <p className="about-copy">{aboutText}</p>
-                        ) : (
-                          <p className="empty-state">Add your About Us content to see it here.</p>
-                        )}
-                        {aboutMedia && (
-                          <div className="about-media">
-                            {aboutMedia.type === 'video' ? (
-                              <video src={aboutMedia.url} controls />
-                            ) : (
-                              <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
-                            )}
-                          </div>
-                        )}
-                      </section>
-                    </div>
-                  ) : (
-                    <section className="bDoc storefront-card">
+                  <section className="bDoc storefront-card">
                       <div className="section-title-row">
-                        <div> 
+                        <div>
                           <h3>Business Documents</h3>
                         </div>
                       </div>
                       {hasDocumentTiles ? (
-                        layout === 'layout-2' ? (
-                          <div className="doc-preview-grid">
-                            {documentTiles.flatMap((tile, idx) =>
-                              tile.files
-                                .filter((file: any) => Boolean(file?.url))
-                                .map((file: any, fileIdx: number) => {
-                                  const isVideo = (file?.type || '').includes('video');
-                                  const key = `${tile.title}-${idx}-${fileIdx}`;
-                                  const label = file?.name || file?.desc || tile.title;
-                                  return (
-                                    <div key={key} className="doc-preview-card doc-preview-card-minimal">
-                                      <a
-                                        href={file?.url}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="doc-preview-thumb"
-                                      >
-                                        {isVideo ? (
-                                          <video src={file?.url} controls />
-                                        ) : (
-                                          <img src={file?.url} alt={label} />
-                                        )}
-                                      </a>
-                                      <div className="doc-preview-title"><p>{label}</p>
+                        <div className="doc-list">
+                          {documentTiles.map((tile, idx) =>
+                            tile.files
+                              .filter((file: any) => Boolean(file?.url))
+                              .map((file: any, fileIdx: number) => {
+                                const key = `${tile.title}-${idx}-${fileIdx}`;
+                                const label = file?.name || file?.desc || tile.title;
+                                return (
+                                  <div key={key} className="doc-list-row">
+                                    <div className="doc-list-icon">
+                                      <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
+                                    </div>
+                                    <div className="doc-preview-title"><p>{label}</p>
                                       <a
                                         href={DownloadVector.src}
                                         target="_blank"
@@ -1067,47 +1062,16 @@ export default function StorefrontCustomizer() {
                                       >
                                         <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
                                       </a>
-                                      </div>
                                     </div>
-                                  );
-                                })
-                            )}
-                          </div>
-                        ) : (
-                          <div className="doc-list">
-                            {documentTiles.map((tile, idx) =>
-                              tile.files
-                                .filter((file: any) => Boolean(file?.url))
-                                .map((file: any, fileIdx: number) => {
-                                  const key = `${tile.title}-${idx}-${fileIdx}`;
-                                  const label = file?.name || file?.desc || tile.title;
-                                  return (
-                                    <div key={key} className="doc-list-row">
-                                      <div className="doc-list-icon">
-                                        <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
-                                      </div>
-                                  <div className="doc-preview-title"><p>{label}</p>
-                                      <a
-                                        href={DownloadVector.src}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="doc-download-icon-only"
-                                        download={label}
-                                      >
-                                        <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
-                                      </a>
-                                      </div>
-                                    </div>
-                                  );
-                                })
-                            )}
-                          </div>
-                        )
+                                  </div>
+                                );
+                              })
+                          )}
+                        </div>
                       ) : (
                         <p className="empty-state">Upload certificates and awards to preview them here.</p>
                       )}
                     </section>
-                  )}
 
                   <section className="products storefront-card">
                     <div className="section-title-row">
@@ -1116,7 +1080,7 @@ export default function StorefrontCustomizer() {
                       </div>
                     </div>
                     {productCount > 0 ? (
-                      <div className={`product-grid-preview ${layout === 'layout-3' ? 'product-grid-hero' : ''}`}>
+                      <div className="product-grid-preview">
                         {mergedPreviewProducts.map((product) => {
                           const name = product.name || product.productName || 'Product';
                           const image = product.image;
@@ -1167,32 +1131,30 @@ export default function StorefrontCustomizer() {
                     )}
                   </section>
 
-                  {layout !== 'layout-4' && (
-                    <section className="aboutUs storefront-card">
-                      <div className="section-title-row">
-                        <div>
-                          <h3>About Us</h3>
-                        </div>
+                  <section className="aboutUs storefront-card">
+                    <div className="section-title-row">
+                      <div>
+                        <h3>About Us</h3>
                       </div>
-                      {aboutText ? (
-                        <p className="about-copy">{aboutText}</p>
-                      ) : (
-                        <p className="empty-state">Add your About Us content to see it here.</p>
-                      )}
-                      {aboutMedia && (
-                        <div className="about-media">
-                          {aboutMedia.type === 'video' ? (
-                            <video src={aboutMedia.url} controls />
-                          ) : (
-                            <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
-                          )}
-                        </div>
-                      )}
-                    </section>
-                  )}
+                    </div>
+                    {aboutText ? (
+                      <p className="about-copy">{aboutText}</p>
+                    ) : (
+                      <p className="empty-state">Add your About Us content to see it here.</p>
+                    )}
+                    {aboutMedia && (
+                      <div className="about-media">
+                        {aboutMedia.type === 'video' ? (
+                          <video src={aboutMedia.url} controls />
+                        ) : (
+                          <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
+                        )}
+                      </div>
+                    )}
+                  </section>
 
                   <section className="farmDetails">
-                    <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={layout === 'layout-2'} />
+                    <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={false} />
                   </section>
 
                 </>       
