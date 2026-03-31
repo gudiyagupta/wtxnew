@@ -82,6 +82,9 @@ export interface OngoingRfqCardProps {
   customMetricColumns?: Array<Array<{ label: string; value: string }>>;
   showMoreOptions?: boolean;
   showTitleMessageButton?: boolean;
+  showHeaderActionGroup?: boolean;
+  showHeaderMessageButton?: boolean;
+  showHeaderChangeRequestButton?: boolean;
 }
 
 export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
@@ -96,6 +99,9 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   customMetricColumns,
   showMoreOptions = true,
   showTitleMessageButton = true,
+  showHeaderActionGroup = true,
+  showHeaderMessageButton = true,
+  showHeaderChangeRequestButton = true,
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
   const orderId = rfq.id; // Order ID for title
@@ -236,35 +242,39 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
             </span> */}
           </p>
         </div>
-        <div className={styles.rfqCardHeaderRight}>
-          <button
-            type="button"
-            className={styles.rfqMenuButton}
-            onClick={handleMessageClick}
-            aria-label="View messages"
-          >
-            <Image src={messageIcon} alt="Messages" width={26} height={26} />
-          </button>
-          {rfq.hasChangeRequest && (
-            <button
-              type="button"
-              className={styles.changeRequestButton}
-              onClick={handleChangeRequestClick}
-            >
-              Change Request
-            </button>
-          )}
-          {showMoreOptions && (
-            <button
-              type="button"
-              className={styles.rfqMenuButton}
-              onClick={handleMenuClick}
-              aria-label="More options"
-            >
-              <i className="bi bi-three-dots-vertical" />
-            </button>
-          )}
-        </div>
+        {showHeaderActionGroup && (
+          <div className={styles.rfqCardHeaderRight}>
+            {showHeaderMessageButton && (
+              <button
+                type="button"
+                className={styles.rfqMenuButton}
+                onClick={handleMessageClick}
+                aria-label="View messages"
+              >
+                <Image src={messageIcon} alt="Messages" width={26} height={26} />
+              </button>
+            )}
+            {showHeaderChangeRequestButton && rfq.hasChangeRequest && (
+              <button
+                type="button"
+                className={styles.changeRequestButton}
+                onClick={handleChangeRequestClick}
+              >
+                Change Request
+              </button>
+            )}
+            {showMoreOptions && (
+              <button
+                type="button"
+                className={styles.rfqMenuButton}
+                onClick={handleMenuClick}
+                aria-label="More options"
+              >
+                <i className="bi bi-three-dots-vertical" />
+              </button>
+            )}
+          </div>
+        )}
       </header>
 
       <p className={styles.rfqDescription}>{rfq.description}</p>
