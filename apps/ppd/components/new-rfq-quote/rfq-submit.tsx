@@ -120,6 +120,9 @@ const getTotalBoxesFromPackages = (packages: PackageDimension[] = []): number =>
     0
   );
 
+const getTrackerOnPayloadValue = (trackerOnLabel?: string): 'PerBox' | 'PerPallet' =>
+  trackerOnLabel === 'Per Pallet' ? 'PerPallet' : 'PerBox';
+
 const RfqSubmit = () => {
   const router = useRouter();
   const params = useParams();
@@ -365,6 +368,24 @@ const RfqSubmit = () => {
         pickupAddress: null,
         materialsDeliveryAddress: null,
       };
+
+      const trackerRequired = parseInt(
+        String(values.trackerRequirement?.totalTrackers || 0),
+        10
+      ) || 0;
+      const trackerCost = Number(values.trackerRequirement?.cost || 0);
+      const shouldIncludeTrackerFields =
+        (rfqData?.integrityTracker !== 'No' && rfqData?.integrityTracker !== false) ||
+        trackerRequired > 0 ||
+        trackerCost > 0;
+
+      if (shouldIncludeTrackerFields) {
+        input.trackerRequired = trackerRequired;
+        input.trackerCost = trackerCost;
+        input.trackerOn = getTrackerOnPayloadValue(
+          values.trackerRequirement?.perBox
+        );
+      }
 
       // Get address details from selected address ID
       let selectedAddress: any = null;
