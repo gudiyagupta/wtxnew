@@ -406,6 +406,46 @@ const buildReviewQueue = (
   ];
 };
 
+const buildSubmittedReviewFlows = (
+  connectedOrdersData?: any,
+  orderDetailsData?: any,
+  includeBuyer = false
+): ReviewFlowConfig[] => {
+  const sellerOrderDetails = ensureReviewArray(orderDetailsData?.sellerOrderDetails);
+  const transxOrderDetails = ensureReviewArray(orderDetailsData?.transxOrderDetails);
+  const submittedTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
+    ? connectedOrdersData.transxOrders
+      .map((item: any) =>
+        mergeMatchedOrderDetail(item, transxOrderDetails, 'Transx')
+      )
+      .filter((item: any) => !isReviewPending(item, 'Transx'))
+    : [];
+  const submittedSellerOrders = Array.isArray(connectedOrdersData?.sellerOrders)
+    ? connectedOrdersData.sellerOrders
+      .map((item: any) =>
+        mergeMatchedOrderDetail(item, sellerOrderDetails, 'Seller')
+      )
+      .filter((item: any) => !isReviewPending(item, 'Seller'))
+    : [];
+  const submittedBuyerOrders = includeBuyer
+    ? getBuyerOrders(connectedOrdersData).filter(
+      (item: any) => !isReviewPending(item, 'Buyer')
+    )
+    : [];
+
+  return [
+    ...submittedTransxOrders.map((item: any, index: number) =>
+      createQueueFlow(item, 'Transx', index)
+    ),
+    ...submittedSellerOrders.map((item: any, index: number) =>
+      createQueueFlow(item, 'Seller', index)
+    ),
+    ...submittedBuyerOrders.map((item: any, index: number) =>
+      createQueueFlow(item, 'Buyer', index)
+    ),
+  ];
+};
+
 export default function SellerRatingSection({
   orderId,
   orderFlow,
@@ -472,6 +512,22 @@ export default function SellerRatingSection({
     () => buildReviewQueue(connectedOrdersData, orderDetailsData, isBspgFlow),
     [connectedOrdersData, orderDetailsData, isBspgFlow]
   );
+  const submittedReviewFlows = useMemo(() => {
+    const flows = buildSubmittedReviewFlows(
+      connectedOrdersData,
+      orderDetailsData,
+      isBspgFlow
+    );
+
+    if (
+      lastCompletedFlow &&
+      !flows.some((flow) => flow.key === lastCompletedFlow.key)
+    ) {
+      return [...flows, lastCompletedFlow];
+    }
+
+    return flows;
+  }, [connectedOrdersData, orderDetailsData, isBspgFlow, lastCompletedFlow]);
   const sourceQueueSignature = useMemo(
     () => sourceReviewQueue.map((flow) => flow.key).join('|'),
     [sourceReviewQueue]
@@ -1109,76 +1165,90 @@ export default function SellerRatingSection({
         : isBspgFlow && connectedBuyerOrders.length > 0
           ? createQueueFlow(connectedBuyerOrders[0], 'Buyer', 0)
         : null);
+  const submittedDisplayFlows = submittedReviewFlows.length
+    ? submittedReviewFlows
+    : submittedFlow
+      ? [submittedFlow]
+      : [];
 
   if (isReviewSubmitted) {
-    const submittedCompany = getCompanyDetails(submittedFlow);
     return (
-      <div className={styles.ratingSection}>
-        <div className={styles.companyHeader}>
-          <div className={styles.companyInfo}>
-            <div className={styles.companyLogo}>
-              {submittedCompany.image ? (
-                <img src={submittedCompany.image} alt={submittedCompany.name} />
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
-                  <path
-                    d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
-                    fill="url(#flameGradientPpdSubmitted)"
-                  />
-                  <defs>
-                    <linearGradient
-                      id="flameGradientPpdSubmitted"
-                      x1="0%"
-                      y1="0%"
-                      x2="0%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#FF8C00" />
-                      <stop offset="100%" stopColor="#FFD700" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-              )}
-            </div>
-            <div className={styles.companyText}>
-              <div className={styles.companyNameRow}>
-                <div className={styles.companyName}>{submittedCompany.name}</div>
-                <div className={styles.companyStars}>
-                  {[...Array(5)].map((_, i) => (
-                    <svg
-                      key={`submitted-company-star-${i}`}
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill={
-                        i <
-                          Math.max(
-                            0,
-                            Math.min(
-                              5,
-                              Math.floor(Number(submittedCompany.averageRating || 0))
-                            )
-                          )
-                          ? '#FFB800'
-                          : '#E5E7EB'
-                      }
-                      className={styles.starIcon}
-                    >
-                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                    </svg>
-                  ))}
+      <>
+        {submittedDisplayFlows.map((flow, index) => {
+          const submittedCompany = getCompanyDetails(flow);
+          return (
+            <div
+              key={`${flow.key || 'submitted'}-${index}`}
+              className={styles.ratingSection}
+            >
+              <div className={styles.companyHeader}>
+                <div className={styles.companyInfo}>
+                  <div className={styles.companyLogo}>
+                    {submittedCompany.image ? (
+                      <img src={submittedCompany.image} alt={submittedCompany.name} />
+                    ) : (
+                      <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
+                        <path
+                          d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
+                          fill={`url(#flameGradientPpdSubmitted-${index})`}
+                        />
+                        <defs>
+                          <linearGradient
+                            id={`flameGradientPpdSubmitted-${index}`}
+                            x1="0%"
+                            y1="0%"
+                            x2="0%"
+                            y2="100%"
+                          >
+                            <stop offset="0%" stopColor="#FF8C00" />
+                            <stop offset="100%" stopColor="#FFD700" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    )}
+                  </div>
+                  <div className={styles.companyText}>
+                    <div className={styles.companyNameRow}>
+                      <div className={styles.companyName}>{submittedCompany.name}</div>
+                      <div className={styles.companyStars}>
+                        {[...Array(5)].map((_, i) => (
+                          <svg
+                            key={`submitted-company-star-${flow.key}-${i}`}
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill={
+                              i <
+                                Math.max(
+                                  0,
+                                  Math.min(
+                                    5,
+                                    Math.floor(Number(submittedCompany.averageRating || 0))
+                                  )
+                                )
+                                ? '#FFB800'
+                                : '#E5E7EB'
+                            }
+                            className={styles.starIcon}
+                          >
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                          </svg>
+                        ))}
+                      </div>
+                    </div>
+                    <div className={styles.companyAddress}>{submittedCompany.address}</div>
+                  </div>
+                </div>
+                <div className={styles.ratingButtons}>
+                  <button className={styles.noThanksButton} disabled>
+                    Feedback Submitted
+                  </button>
                 </div>
               </div>
-              <div className={styles.companyAddress}>{submittedCompany.address}</div>
             </div>
-          </div>
-          <div className={styles.ratingButtons}>
-            <button className={styles.noThanksButton} disabled>
-              Feedback Submitted
-            </button>
-          </div>
-        </div>
-      </div>
+          );
+        })}
+      </>
     );
   }
 
