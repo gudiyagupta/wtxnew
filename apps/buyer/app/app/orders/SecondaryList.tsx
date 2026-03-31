@@ -388,7 +388,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
 
   return (
     <>
-      <div className="container mt-4 mb-4 bg-white">
+      <div className="container-fluid px-0 px-md-2 mt-3 mt-md-4 mb-4 bg-white">
         <div className="w-100">
           {/* Tab Navigation */}
           <div className="row mb-4">

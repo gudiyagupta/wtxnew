@@ -4,7 +4,19 @@ import React from 'react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { StaticImageData } from 'next/image';
-import {  Minus, Plus, Trash2, Search, Check, ArrowLeft, FileText,  Eye, Pencil } from 'lucide-react';
+import {
+  Minus,
+  Plus,
+  Trash2,
+  Search,
+  Check,
+  ArrowLeft,
+  FileText,
+  Eye,
+  Pencil,
+  Menu,
+  X,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import { useRouter } from 'next/navigation';
@@ -147,7 +159,7 @@ const FarmDetailsSection = ({
                   <div className="farm-value" >{farmName}</div>
 
                   <div className="farm-key">Farm Number</div>
-                  <div className="farm-value">{farm?.farmNumber || 'N/A'}</div>
+                  <div className="farm-value">{farm?.farmNumber || '-'}</div>
 
                   <div className="farm-key">Location</div>
                   <div className="farm-value">
@@ -192,6 +204,8 @@ export default function StorefrontCustomizer() {
     layouts: true,
     products: true,
   });
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
+  const [isEditorPanelOpen, setIsEditorPanelOpen] = useState(true);
   const router = useRouter();
   // Asset upload input refs
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -203,6 +217,25 @@ export default function StorefrontCustomizer() {
       router.replace('/login');
     }
   }, [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mediaQuery = window.matchMedia('(max-width: 1024px)');
+    const syncViewport = () => {
+      const compact = mediaQuery.matches;
+      setIsCompactViewport(compact);
+      setIsEditorPanelOpen(!compact);
+    };
+
+    syncViewport();
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', syncViewport);
+      return () => mediaQuery.removeEventListener('change', syncViewport);
+    }
+
+    mediaQuery.addListener(syncViewport);
+    return () => mediaQuery.removeListener(syncViewport);
+  }, []);
   const [loadProducts, { data: productsData, loading: productsLoading, error: productsError }] = useLazyQuery(
     GET_PRODUCT_LIST_STOREFRONT,
     { fetchPolicy: 'network-only' }
@@ -397,17 +430,6 @@ export default function StorefrontCustomizer() {
     return tiles;
   }, [kycData?.certificatesAndAwards]);
 
-  const certificationLabels = React.useMemo(() => {
-    const ignoredTitles = new Set(['Company Logo', 'Company Images/Videos']);
-    return Array.from(
-      new Set(
-        documentTiles
-          .map((tile) => tile.title)
-          .filter((title) => Boolean(title) && !ignoredTitles.has(title))
-      )
-    ).slice(0, 4);
-  }, [documentTiles]);
-
   const hasDocumentTiles = documentTiles.length > 0;
   const aboutMedia = assets[0];
   const productCount = mergedPreviewProducts.length;
@@ -587,12 +609,16 @@ export default function StorefrontCustomizer() {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
+    <div className="customize-page h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
       
       {storefrontEnabled ? (
         <>
         {/* Left Panel - Settings */}
-          <div className="left-section-wrapper">
+          <div
+            className={`left-section-wrapper ${
+              isCompactViewport ? 'is-compact' : ''
+            } ${isEditorPanelOpen ? 'open' : 'closed'}`}
+          >
             <div className="customize-topbar">
               <button
                 type="button"
@@ -605,7 +631,19 @@ export default function StorefrontCustomizer() {
                 <ArrowLeft size={18} />
               </button>
               <p className="customize-title">Storefront</p>
-                <BiGlobe size={18}/>
+              <div className="customize-topbar-actions">
+                <BiGlobe size={18} />
+                {isCompactViewport && (
+                  <button
+                    type="button"
+                    className="icon-circle muted"
+                    onClick={() => setIsEditorPanelOpen(false)}
+                    aria-label="Close editor settings"
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
             </div>
             <div className="left-panel-content" >
               <section className="section-block">
@@ -848,26 +886,46 @@ export default function StorefrontCustomizer() {
               </Button>
             </div>
           </div>
+          {isCompactViewport && isEditorPanelOpen && (
+            <button
+              type="button"
+              className="left-panel-backdrop"
+              onClick={() => setIsEditorPanelOpen(false)}
+              aria-label="Close editor settings panel"
+            />
+          )}
 
           {/* Right Panel - Live Preview */}
-          <div className="w-full" style={{overflowY:"auto", height:"100vh", overflowX:"hidden"}}>
-            <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0"
+          <div className="w-full preview-panel" style={{overflowY:"auto", height:"100vh", overflowX:"hidden"}}>
+            <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex items-center justify-between gap-2"
               style={{position:"sticky", top:"0", zIndex:"99"}}
             >
-              <div className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white" style={{display:"flex", alignItems:"center", gap:"5px"}}><Pencil size={20}/><h2>{sellerData?.businessName}</h2></div>
+              <div className="preview-header-main text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+                <Pencil size={16} />
+                <h2>{sellerData?.businessName}</h2>
+              </div>
 
-                <div
-                  style={{display:"flex", alignItems:"center", gap:"15px",border:"none"}}
-                >
-                <Eye size={25} onClick={() => {
+                <div className="preview-top-actions">
+                <Eye size={20} className="preview-eye-icon" onClick={() => {
                   window.location.href=`/seller-storefront/${sellerData?.businessName}`
                 }}/>
               
                   <button
-                    style={{backgroundColor:"#183B59", padding:"10px 20px", borderRadius:"5px", color:"white"}}
+                    className="preview-publish-btn"
                     onClick={handleToggleStorefront}
                   >{storefrontEnabled ? "Unpublish":"Publish"}</button>
                 </div>
+            </div>
+            <div className="compact-editor-row">
+              <button
+                type="button"
+                className="editor-toggle-button"
+                onClick={() => setIsEditorPanelOpen((prev) => !prev)}
+                aria-expanded={isEditorPanelOpen}
+              >
+                <Menu size={14} />
+                Editor Settings
+              </button>
             </div>
 
             <div className={`gridWrap ${layout}`}>
@@ -976,20 +1034,6 @@ export default function StorefrontCustomizer() {
                   </section>
 
                   <section className="bDoc storefront-card">
-                      {layout === 'layout-2' && certificationLabels.length > 0 && (
-                        <div className="cert-focus-block">
-                          <h3 className="cert-focus-title">Certifications</h3>
-                          <div className="cert-focus-list">
-                            {certificationLabels.map((label) => (
-                              <div key={label} className="cert-focus-chip">
-                                <span className="cert-focus-check">✓</span>
-                                <span>{label}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
                       <div className="section-title-row">
                         <div>
                           <h3>Business Documents</h3>
@@ -1026,16 +1070,6 @@ export default function StorefrontCustomizer() {
                         </div>
                       ) : (
                         <p className="empty-state">Upload certificates and awards to preview them here.</p>
-                      )}
-
-                      {(layout === 'layout-2' || layout === 'layout-3') && certificationLabels[0] && (
-                        <div className="cert-verified-card">
-                          <span className="cert-verified-icon">✓</span>
-                          <div>
-                            <p className="cert-verified-title">{certificationLabels[0]}</p>
-                            <p className="cert-verified-subtitle">Verified</p>
-                          </div>
-                        </div>
                       )}
                     </section>
 

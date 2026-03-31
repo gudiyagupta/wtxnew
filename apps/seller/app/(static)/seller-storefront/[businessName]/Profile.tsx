@@ -41,7 +41,7 @@ import DownloadVector from '../../../../assets/DownloadVector.png';
 import { deslugify, slugify } from 'apps/seller/utils';
 import Cookies from 'js-cookie';
 import { BsArrowBarLeft } from 'react-icons/bs';
-import { BUYER_URL } from 'apps/seller/constants/env';
+import { BUYER_URL, SELLER_URL } from 'apps/seller/constants/env';
 import { NewArrivalsCard } from 'apps/seller/components/cards/NewArrivalsCard';
 
 // Theme presets matching the UI
@@ -108,6 +108,60 @@ export interface StoreAsset {
   name: string;
   desc?: string;
 }
+
+const normalizeExternalBaseUrl = (rawUrl?: string | null) => {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return '';
+  const withProtocol = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed.replace(/^\/+/, '')}`;
+  return withProtocol.replace(/\/+$/, '');
+};
+
+const toBuyerOrigin = (rawUrl?: string | null) => {
+  const normalized = normalizeExternalBaseUrl(rawUrl);
+  if (!normalized) return '';
+  try {
+    const url = new URL(normalized);
+    return url.origin;
+  } catch {
+    return '';
+  }
+};
+
+const deriveBuyerBaseUrl = () => {
+  const configuredBuyer = toBuyerOrigin(BUYER_URL);
+  if (configuredBuyer) return configuredBuyer;
+
+  const configuredSeller = toBuyerOrigin(SELLER_URL);
+  if (configuredSeller) {
+    try {
+      const sellerUrl = new URL(configuredSeller);
+      sellerUrl.hostname = sellerUrl.hostname.replace(/seller/gi, 'buyer');
+      return sellerUrl.origin;
+    } catch {
+      // no-op
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    try {
+      const current = new URL(window.location.href);
+      current.hostname = current.hostname.replace(/seller/gi, 'buyer');
+      return current.origin;
+    } catch {
+      // no-op
+    }
+  }
+
+  return '';
+};
+
+const getBuyerProductUrl = (productId: string) => {
+  const buyerBaseUrl = deriveBuyerBaseUrl();
+  if (!buyerBaseUrl) return '#';
+  return `${buyerBaseUrl}/product/${productId}`;
+};
 
 const FarmDetailsSection = ({
   farmData,
@@ -640,17 +694,6 @@ export default function StorefrontCustomizer() {
     return tiles;
   }, [displayKycData?.certificatesAndAwards]);
 
-  const certificationLabels = React.useMemo(() => {
-    const ignoredTitles = new Set(['Company Logo', 'Company Images/Videos']);
-    return Array.from(
-      new Set(
-        documentTiles
-          .map((tile) => tile.title)
-          .filter((title) => Boolean(title) && !ignoredTitles.has(title))
-      )
-    ).slice(0, 4);
-  }, [documentTiles]);
-
   const hasDocumentTiles = documentTiles.length > 0;
   const aboutMedia = displayAssets[0];
   const productCount = displayProductCount;
@@ -942,20 +985,6 @@ export default function StorefrontCustomizer() {
               )}
 
               <section className="bDoc storefront-card">
-                  {displayLayout === 'layout-2' && certificationLabels.length > 0 && (
-                    <div className="cert-focus-block">
-                      <h3 className="cert-focus-title">Certifications</h3>
-                      <div className="cert-focus-list">
-                        {certificationLabels.map((label) => (
-                          <div key={label} className="cert-focus-chip">
-                            <span className="cert-focus-check">✓</span>
-                            <span>{label}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   <div className="section-title-row">
                     <div>
                       <h3>Business Documents</h3>
@@ -1002,17 +1031,6 @@ export default function StorefrontCustomizer() {
                   ) : (
                     <p className="empty-state">No business documents added.</p>
                   )}
-
-                  {(displayLayout === 'layout-2' || displayLayout === 'layout-3') &&
-                    certificationLabels[0] && (
-                      <div className="cert-verified-card">
-                        <span className="cert-verified-icon">✓</span>
-                        <div>
-                          <p className="cert-verified-title">{certificationLabels[0]}</p>
-                          <p className="cert-verified-subtitle">Verified</p>
-                        </div>
-                      </div>
-                    )}
                 </section>
 
               <section className="products storefront-card">
@@ -1058,9 +1076,7 @@ export default function StorefrontCustomizer() {
                           Number(
                             product.rating ?? product.averageRating ?? 0
                           ) || 0;
-                        const productUrl = `${BUYER_URL || ''}/product/${
-                          product.id
-                        }`.replace(/\/+/g, '/');
+                        const productUrl = getBuyerProductUrl(product.id);
                         const cardColors = ['#FFFFFF'];
                         return (
                           <div key={product.id} className="">
