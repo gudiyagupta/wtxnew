@@ -48,6 +48,8 @@ interface ReviewFlowConfig {
   poType: ReviewPoType;
   order: any;
   toRole: string;
+  questionApiToRole: string;
+  questionApiRatingType?: string;
   target: ReviewPoType;
   legacyTarget: string;
   questions: [string, string, string, string];
@@ -147,6 +149,25 @@ const ensureReviewArray = (value: any) => {
   return [];
 };
 
+const parseReviewFlagValue = (value: any): boolean | null => {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+
+  if (typeof value === 'number') {
+    if (value === 1) return true;
+    if (value === 0) return false;
+  }
+
+  if (typeof value === 'string') {
+    const normalizedValue = value.trim().toLowerCase();
+    if (normalizedValue === 'true') return true;
+    if (normalizedValue === 'false') return false;
+  }
+
+  return null;
+};
+
 const getQueueItemId = (item: any, fallbackId: string) =>
   [
     item?.id,
@@ -187,6 +208,47 @@ const findMatchedOrderDetail = (item: any, orderDetails: any[] = []) => {
   );
 };
 
+const mergeMatchedOrderDetail = (
+  item: any,
+  orderDetails: any[] = [],
+  poType?: ReviewPoType
+) => {
+  const matchedDetail = findMatchedOrderDetail(item, orderDetails);
+  if (!matchedDetail) {
+    return item;
+  }
+
+  return {
+    ...matchedDetail,
+    ...item,
+    isReviewAdded: item?.isReviewAdded ?? matchedDetail?.isReviewAdded,
+    isTransxReviewAdded:
+      poType === 'Transx'
+        ? item?.isTransxReviewAdded ?? matchedDetail?.isTransxReviewAdded
+        : item?.isTransxReviewAdded,
+  };
+};
+
+const isReviewPending = (item: any, poType: ReviewPoType) => {
+  if (!item) {
+    return false;
+  }
+
+  const reviewAddedFlag = parseReviewFlagValue(item?.isReviewAdded);
+  if (reviewAddedFlag !== null) {
+    return reviewAddedFlag === false;
+  }
+
+  if (poType === 'Transx') {
+    const transxReviewFlag = parseReviewFlagValue(item?.isTransxReviewAdded);
+    if (transxReviewFlag !== null) {
+      return transxReviewFlag === false;
+    }
+  }
+
+  return true;
+};
+
 const getBuyerOrders = (connectedOrdersData?: any) => {
   const directOrders = ensureReviewArray(connectedOrdersData?.orders);
   if (directOrders.length) {
@@ -224,6 +286,25 @@ const getTransxReviewVariant = (item: any): TransxReviewVariant => {
   return 'inbound';
 };
 
+const getTransxQuestionRatingType = (item: any) => {
+  if (item?.inbound === true) {
+    return 'GoX -> PPD';
+  }
+
+  if (typeof item?.inbound === 'string') {
+    const normalizedInboundValue = item.inbound.trim().toLowerCase();
+    if (normalizedInboundValue === 'true') {
+      return 'GoX -> PPD';
+    }
+  }
+
+  if (typeof item?.inbound === 'number' && item.inbound === 1) {
+    return 'GoX -> PPD';
+  }
+
+  return 'PPD -> GoX';
+};
+
 const createQueueFlow = (
   item: any,
   poType: ReviewPoType,
@@ -237,6 +318,8 @@ const createQueueFlow = (
       poType,
     },
     toRole: poType,
+    questionApiToRole: poType === 'Transx' ? 'GoX' : poType,
+    questionApiRatingType: `PPD -> ${poType === 'Transx' ? 'GoX' : poType}`,
     target: poType,
     legacyTarget:
       poType === 'Seller' ? 'Seller' : poType === 'Buyer' ? 'Buyer' : 'Transx',
@@ -255,6 +338,8 @@ const createQueueFlow = (
       ...baseFlow,
       variant,
       toRole: variant === 'outbound' ? 'GoX (Outbound)' : 'GoX (Inbound)',
+      questionApiToRole: 'GoX',
+      questionApiRatingType: getTransxQuestionRatingType(item),
       questions:
         variant === 'outbound'
           ? GOX_OUTBOUND_QUESTIONS
@@ -266,6 +351,8 @@ const createQueueFlow = (
     return {
       ...baseFlow,
       toRole: 'Buyer',
+      questionApiToRole: 'Buyer',
+      questionApiRatingType: 'PPD -> Buyer',
       questions: BUYER_QUESTIONS,
     };
   }
@@ -273,29 +360,36 @@ const createQueueFlow = (
   return {
     ...baseFlow,
     toRole: 'Seller',
+    questionApiToRole: 'Seller',
+    questionApiRatingType: 'PPD -> Seller',
     questions: SELLER_QUESTIONS,
   };
 };
 
 const buildReviewQueue = (
   connectedOrdersData?: any,
-  sellerOrderDetailsValue?: any,
+  orderDetailsData?: any,
   includeBuyer = false
 ): ReviewFlowConfig[] => {
-  const sellerOrderDetails = ensureReviewArray(sellerOrderDetailsValue);
+  const sellerOrderDetails = ensureReviewArray(orderDetailsData?.sellerOrderDetails);
+  const transxOrderDetails = ensureReviewArray(orderDetailsData?.transxOrderDetails);
   const pendingTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
-    ? connectedOrdersData.transxOrders.filter(
-      (item: any) => item?.isReviewAdded === false
-    )
+    ? connectedOrdersData.transxOrders
+      .map((item: any) =>
+        mergeMatchedOrderDetail(item, transxOrderDetails, 'Transx')
+      )
+      .filter((item: any) => isReviewPending(item, 'Transx'))
     : [];
   const pendingSellerOrders = Array.isArray(connectedOrdersData?.sellerOrders)
-    ? connectedOrdersData.sellerOrders.filter(
-      (item: any) => item?.isReviewAdded === false
-    )
+    ? connectedOrdersData.sellerOrders
+      .map((item: any) =>
+        mergeMatchedOrderDetail(item, sellerOrderDetails, 'Seller')
+      )
+      .filter((item: any) => isReviewPending(item, 'Seller'))
     : [];
   const pendingBuyerOrders = includeBuyer
     ? getBuyerOrders(connectedOrdersData).filter(
-      (item: any) => item?.isReviewAdded === false
+      (item: any) => isReviewPending(item, 'Buyer')
     )
     : [];
 
@@ -304,14 +398,7 @@ const buildReviewQueue = (
       createQueueFlow(item, 'Transx', index)
     ),
     ...pendingSellerOrders.map((item: any, index: number) =>
-      createQueueFlow(
-        {
-          ...item,
-          ...(findMatchedOrderDetail(item, sellerOrderDetails) || {}),
-        },
-        'Seller',
-        index
-      )
+      createQueueFlow(item, 'Seller', index)
     ),
     ...pendingBuyerOrders.map((item: any, index: number) =>
       createQueueFlow(item, 'Buyer', index)
@@ -356,8 +443,9 @@ export default function SellerRatingSection({
     flowSignal.includes('BSGP') ||
     flowSignal.includes('FINAL PICKUP FROM PPD') ||
     flowSignal.includes('BUYER > GOX');
+  const reviewOrderFlow = isBspgFlow ? 'BSPG' : 'BSG';
   const [reviewQueue, setReviewQueue] = useState<ReviewFlowConfig[]>(() =>
-    buildReviewQueue(connectedOrdersData, orderDetailsData?.sellerOrderDetails, isBspgFlow)
+    buildReviewQueue(connectedOrdersData, orderDetailsData, isBspgFlow)
   );
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [ratingsByFlow, setRatingsByFlow] = useState<
@@ -370,20 +458,19 @@ export default function SellerRatingSection({
   const [isUploading, setIsUploading] = useState(false);
   const [lastCompletedFlow, setLastCompletedFlow] =
     useState<ReviewFlowConfig | null>(null);
-  const [isNewReviewApiSupported, setIsNewReviewApiSupported] = useState(
-    process.env.NEXT_PUBLIC_ENABLE_NEW_REVIEW_API === 'true'
-  );
+  const [isNewReviewApiSupported, setIsNewReviewApiSupported] = useState(true);
   const [filesByFlow, setFilesByFlow] = useState<
     Record<ReviewFlowKey, UploadedMediaFile[]>
   >({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const legacyTargetByRoleRef = useRef<Record<string, string>>({});
+  const questionCacheRef = useRef<Record<string, RatingQuestion[]>>({});
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
   const sourceReviewQueue = useMemo(
-    () => buildReviewQueue(connectedOrdersData, orderDetailsData?.sellerOrderDetails, isBspgFlow),
-    [connectedOrdersData, orderDetailsData?.sellerOrderDetails, isBspgFlow]
+    () => buildReviewQueue(connectedOrdersData, orderDetailsData, isBspgFlow),
+    [connectedOrdersData, orderDetailsData, isBspgFlow]
   );
   const sourceQueueSignature = useMemo(
     () => sourceReviewQueue.map((flow) => flow.key).join('|'),
@@ -396,7 +483,7 @@ export default function SellerRatingSection({
       if (sourceReviewQueue.length === 0) return 0;
       return Math.min(prevIndex, sourceReviewQueue.length - 1);
     });
-  }, [sourceQueueSignature]);
+  }, [sourceQueueSignature, sourceReviewQueue]);
 
   useEffect(() => {
     setReviewQueue(sourceReviewQueue);
@@ -405,7 +492,8 @@ export default function SellerRatingSection({
     setQuestionsByFlow({});
     setFilesByFlow({});
     setLastCompletedFlow(null);
-  }, [resolvedOrderId]);
+    questionCacheRef.current = {};
+  }, [resolvedOrderId, sourceReviewQueue]);
 
   const currentFlow = reviewQueue[currentStepIndex] || null;
   const currentFlowKey = currentFlow?.key || '';
@@ -449,6 +537,7 @@ export default function SellerRatingSection({
     return (
       msg.includes('Unknown type') ||
       msg.includes('Cannot query field') ||
+      msg.includes('is not defined by type') ||
       (msg.includes('status code 400') &&
         (msg.includes('ListRatingQuestionsByRoleInput') ||
           msg.includes('AddReviewInput') ||
@@ -457,49 +546,121 @@ export default function SellerRatingSection({
     );
   };
 
+  const isUnsupportedInputFieldError = (error: any, fieldName: string) => {
+    const messages = [
+      String(error?.message || ''),
+      ...(error?.graphQLErrors || []).map((item: any) => String(item?.message || '')),
+      ...((error?.networkError?.result?.errors || []).map((item: any) =>
+        String(item?.message || '')
+      ) || []),
+    ];
+
+    return messages.some(
+      (message) =>
+        message.includes(`Field "${fieldName}" is not defined by type`) ||
+        message.includes(`Field '${fieldName}' is not defined by type`)
+    );
+  };
+
   const isAlreadyReviewedError = (message?: string) =>
     String(message || '')
       .toLowerCase()
-      .includes('already submitted a review');
+      .includes('already submitted a review') ||
+    String(message || '')
+      .toLowerCase()
+      .includes('review already submitted') ||
+    String(message || '')
+      .toLowerCase()
+      .includes('already review submitted');
 
   useEffect(() => {
     const fetchQuestionsForCurrentStep = async () => {
-      if (!isBspgFlow || !currentFlow || !currentFlowKey) return;
+      if (!currentFlow || !currentFlowKey) return;
+
+      const cacheKey = [
+        reviewOrderFlow,
+        currentFlow.questionApiToRole,
+        currentFlow.questionApiRatingType || '',
+      ].join(':');
+      const cachedQuestions = questionCacheRef.current[cacheKey];
+      if (cachedQuestions) {
+        setQuestionsByFlow((prev) => ({
+          ...prev,
+          [currentFlowKey]: cachedQuestions,
+        }));
+        return;
+      }
 
       try {
         if (isNewReviewApiSupported) {
-          try {
-            const { data } = await listRatingQuestionsByRole({
-              variables: {
-                input: {
-                  orderFlow: 'BSPG',
-                  fromRole: 'PPD',
-                  toRole: currentFlow.toRole,
-                },
+          const questionInputCandidates = currentFlow.questionApiRatingType
+            ? [
+              {
+                fromRole: 'PPD',
+                toRole: currentFlow.questionApiToRole,
+                orderFlow: reviewOrderFlow,
+                ratingType: currentFlow.questionApiRatingType,
               },
-              fetchPolicy: 'network-only',
-            });
+              {
+                fromRole: 'PPD',
+                toRole: currentFlow.questionApiToRole,
+                orderFlow: reviewOrderFlow,
+              },
+            ]
+            : [
+              {
+                fromRole: 'PPD',
+                toRole: currentFlow.questionApiToRole,
+                orderFlow: reviewOrderFlow,
+              },
+            ];
+          let shouldDisableNewReviewApi = false;
 
-            if (data?.listRatingQuestionsByRole?.success) {
-              const apiItems: RatingQuestion[] = (
-                data?.listRatingQuestionsByRole?.items || []
-              )
-                .filter((q: RatingQuestion) => q?.isActive !== false)
-                .sort(
-                  (a: RatingQuestion, b: RatingQuestion) =>
-                    (a?.sequence || 0) - (b?.sequence || 0)
-                );
+          for (const input of questionInputCandidates) {
+            try {
+              const { data } = await listRatingQuestionsByRole({
+                variables: {
+                  input,
+                },
+                fetchPolicy: 'network-only',
+              });
 
-              setQuestionsByFlow((prev) => ({
-                ...prev,
-                [currentFlowKey]: apiItems,
-              }));
-              return;
+              if (data?.listRatingQuestionsByRole?.success) {
+                const apiItems: RatingQuestion[] = (
+                  data?.listRatingQuestionsByRole?.items || []
+                )
+                  .filter((q: RatingQuestion) => q?.isActive !== false)
+                  .sort(
+                    (a: RatingQuestion, b: RatingQuestion) =>
+                      (a?.sequence || 0) - (b?.sequence || 0)
+                  );
+
+                if (apiItems.length > 0) {
+                  questionCacheRef.current[cacheKey] = apiItems;
+                  setQuestionsByFlow((prev) => ({
+                    ...prev,
+                    [currentFlowKey]: apiItems,
+                  }));
+                  return;
+                }
+              }
+            } catch (error: any) {
+              if (
+                Object.prototype.hasOwnProperty.call(input, 'ratingType') &&
+                isUnsupportedInputFieldError(error, 'ratingType')
+              ) {
+                continue;
+              }
+
+              if (isSchemaMismatchError(error)) {
+                shouldDisableNewReviewApi = true;
+                break;
+              }
             }
-          } catch (error: any) {
-            if (isSchemaMismatchError(error)) {
-              setIsNewReviewApiSupported(false);
-            }
+          }
+
+          if (shouldDisableNewReviewApi) {
+            setIsNewReviewApiSupported(false);
           }
         }
 
@@ -521,6 +682,7 @@ export default function SellerRatingSection({
                 data?.getFeedbackQuestions?.items || []
               ).filter((q: RatingQuestion) => q?.isActive !== false);
 
+              questionCacheRef.current[cacheKey] = fallbackItems;
               setQuestionsByFlow((prev) => ({
                 ...prev,
                 [currentFlowKey]: fallbackItems,
@@ -538,13 +700,16 @@ export default function SellerRatingSection({
 
     fetchQuestionsForCurrentStep();
   }, [
+    currentFlow,
     currentFlow?.toRole,
+    currentFlow?.questionApiToRole,
+    currentFlow?.questionApiRatingType,
     currentFlow?.legacyTarget,
     currentFlowKey,
     getFeedbackQuestions,
-    isBspgFlow,
     isNewReviewApiSupported,
     listRatingQuestionsByRole,
+    reviewOrderFlow,
   ]);
 
   const handleStarClick = (

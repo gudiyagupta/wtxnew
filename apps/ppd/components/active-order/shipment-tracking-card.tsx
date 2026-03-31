@@ -247,6 +247,69 @@ export default function ShipmentTrackingCard({
     return [];
   };
 
+  const parseReviewFlagValue = (value: any): boolean | null => {
+    if (typeof value === 'boolean') return value;
+
+    if (typeof value === 'number') {
+      if (value === 1) return true;
+      if (value === 0) return false;
+    }
+
+    if (typeof value === 'string') {
+      const normalizedValue = value.trim().toLowerCase();
+      if (normalizedValue === 'true') return true;
+      if (normalizedValue === 'false') return false;
+    }
+
+    return null;
+  };
+
+  const getReviewCandidateIds = (item: any) =>
+    [
+      item?.id,
+      item?.poId,
+      item?.orderId,
+      item?.transxId,
+      item?.transxID,
+      item?.mainOrderId,
+      item?.sellerId,
+      item?.buyerId,
+    ]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+
+  const findMatchedReviewRecord = (item: any, records: any[] = []) => {
+    const candidateIds = getReviewCandidateIds(item);
+    return (
+      records.find((record) =>
+        getReviewCandidateIds(record).some((recordId) => candidateIds.includes(recordId))
+      ) || null
+    );
+  };
+
+  const isPendingReview = (
+    record: any,
+    role: 'buyer' | 'seller' | 'transx'
+  ) => {
+    if (!record) {
+      return false;
+    }
+
+    const reviewAddedFlag = parseReviewFlagValue(record?.isReviewAdded);
+    if (reviewAddedFlag !== null) {
+      return reviewAddedFlag === false;
+    }
+
+    if (role === 'transx') {
+      const transxReviewFlag = parseReviewFlagValue(record?.isTransxReviewAdded);
+      if (transxReviewFlag !== null) {
+        return transxReviewFlag === false;
+      }
+    }
+
+    return true;
+  };
+
   const formatDriverName = () => {
     if (!driverData) return 'N/A';
     const firstName = driverData.firstName || '';
@@ -306,15 +369,7 @@ export default function ShipmentTrackingCard({
     orderDetailsData?.transx?.id ||
     '';
   const matchesOrderRecord = (item: any) => {
-    const candidateIds = [
-      item?.id,
-      item?.poId,
-      item?.orderId,
-      item?.transxId,
-      item?.mainOrderId,
-    ]
-      .map((value) => String(value || '').trim())
-      .filter(Boolean);
+    const candidateIds = getReviewCandidateIds(item);
     const currentIds = [
       orderId,
       poId,
@@ -327,6 +382,8 @@ export default function ShipmentTrackingCard({
     return candidateIds.some((candidateId) => currentIds.includes(candidateId));
   };
   const connectedOrder = connectedOrdersData?.order || null;
+  const sellerOrderDetails = toArray(orderDetailsData?.sellerOrderDetails);
+  const transxOrderDetailsList = toArray(transxOrderDetails);
   const directBuyerOrders = Array.isArray(connectedOrdersData?.orders)
     ? connectedOrdersData.orders
     : toArray(connectedOrdersData?.orders);
@@ -342,13 +399,43 @@ export default function ShipmentTrackingCard({
     connectedBuyerOrders[0] ||
     connectedOrder ||
     null;
+  const normalizedSellerOrders = Array.isArray(connectedOrdersData?.sellerOrders)
+    ? connectedOrdersData.sellerOrders.map((item: any) => {
+      const matchedDetail = findMatchedReviewRecord(item, sellerOrderDetails);
+      if (!matchedDetail) {
+        return item;
+      }
+
+      return {
+        ...matchedDetail,
+        ...item,
+        isReviewAdded: item?.isReviewAdded ?? matchedDetail?.isReviewAdded,
+      };
+    })
+    : [];
+  const normalizedTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
+    ? connectedOrdersData.transxOrders.map((item: any) => {
+      const matchedDetail = findMatchedReviewRecord(item, transxOrderDetailsList);
+      if (!matchedDetail) {
+        return item;
+      }
+
+      return {
+        ...matchedDetail,
+        ...item,
+        isReviewAdded: item?.isReviewAdded ?? matchedDetail?.isReviewAdded,
+        isTransxReviewAdded:
+          item?.isTransxReviewAdded ?? matchedDetail?.isTransxReviewAdded,
+      };
+    })
+    : [];
   const connectedSellerOrder =
-    connectedOrdersData?.sellerOrders?.find((item: any) => matchesOrderRecord(item)) ||
-    connectedOrdersData?.sellerOrders?.[0] ||
+    normalizedSellerOrders.find((item: any) => matchesOrderRecord(item)) ||
+    normalizedSellerOrders[0] ||
     null;
   const connectedTransxOrder =
-    connectedOrdersData?.transxOrders?.find((item: any) => matchesOrderRecord(item)) ||
-    connectedOrdersData?.transxOrders?.[0] ||
+    normalizedTransxOrders.find((item: any) => matchesOrderRecord(item)) ||
+    normalizedTransxOrders[0] ||
     null;
   const matchedTransxOrderDetail =
     Array.isArray(transxOrderDetails)
@@ -360,35 +447,27 @@ export default function ShipmentTrackingCard({
   const filledStars = Number.isFinite(parsedDeliveryRating)
     ? Math.max(0, Math.min(5, Math.floor(parsedDeliveryRating)))
     : 0;
-  const buyerReviewAlreadySubmitted = Boolean(
-    orderDetailsData?.isReviewAdded ||
-    connectedBuyerOrder?.isReviewAdded ||
-    connectedOrder?.isReviewAdded
-  );
-  const sellerReviewAlreadySubmitted = Boolean(
-    connectedSellerOrder?.isReviewAdded || connectedOrder?.isReviewAdded
-  );
-  const deliveryReviewAlreadySubmitted = Boolean(
-    matchedTransxOrderDetail?.isTransxReviewAdded ||
-    connectedTransxOrder?.isTransxReviewAdded ||
-    connectedTransxOrder?.isReviewAdded
-  );
-  const pendingTransxReviewCount = Array.isArray(connectedOrdersData?.transxOrders)
-    ? connectedOrdersData.transxOrders.filter(
-      (item: any) => item?.isReviewAdded === false
-    ).length
-    : 0;
-  const pendingSellerReviewCount = Array.isArray(connectedOrdersData?.sellerOrders)
-    ? connectedOrdersData.sellerOrders.filter(
-      (item: any) => item?.isReviewAdded === false
-    ).length
-    : 0;
+  const buyerReviewAlreadySubmitted =
+    Boolean(connectedBuyerOrder || connectedOrder || orderDetailsData) &&
+    !isPendingReview(connectedBuyerOrder || connectedOrder || orderDetailsData, 'buyer');
+  const sellerReviewAlreadySubmitted =
+    Boolean(connectedSellerOrder || connectedOrder) &&
+    !isPendingReview(connectedSellerOrder || connectedOrder, 'seller');
+  const deliveryReviewAlreadySubmitted =
+    Boolean(connectedTransxOrder || matchedTransxOrderDetail) &&
+    !isPendingReview(connectedTransxOrder || matchedTransxOrderDetail, 'transx');
+  const pendingTransxReviewCount = normalizedTransxOrders.filter((item: any) =>
+    isPendingReview(item, 'transx')
+  ).length;
+  const pendingSellerReviewCount = normalizedSellerOrders.filter((item: any) =>
+    isPendingReview(item, 'seller')
+  ).length;
   const pendingBuyerReviewCount = isBspgFlow
-    ? connectedBuyerOrders.filter((item: any) => item?.isReviewAdded === false).length
+    ? connectedBuyerOrders.filter((item: any) => isPendingReview(item, 'buyer')).length
     : 0;
   const hasConnectedReviewQueue =
-    Array.isArray(connectedOrdersData?.transxOrders) ||
-    Array.isArray(connectedOrdersData?.sellerOrders) ||
+    normalizedTransxOrders.length > 0 ||
+    normalizedSellerOrders.length > 0 ||
     (isBspgFlow && connectedBuyerOrders.length > 0);
   const legacyReviewAlreadySubmitted =
     buyerReviewAlreadySubmitted &&
