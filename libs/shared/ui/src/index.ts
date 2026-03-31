@@ -16,6 +16,7 @@ export * from './lib/rfq-card';
 export * from './lib/ongoing-rfq-card';
 export * from './lib/page-header';
 export * from './lib/posted-time-filter';
+export * from './lib/dashboard-date-filter';
 export * from './lib/rfq-details-card';
 export * from './lib/change-request-card';
 export * from './lib/content-card';

@@ -167,8 +167,8 @@ export const GET_SELLER_REVIEW = gql`
 `;
 
 export const GET_SELLER_DASHBOARD = gql`
- query GetDashboardDataBySellerId($sellerId: ID!) {
-  getDashboardDataBySellerId(sellerId: $sellerId) {
+ query GetDashboardDataBySellerId($sellerId: ID!, $startDate: String, $endDate: String) {
+  getDashboardDataBySellerId(sellerId: $sellerId, startDate: $startDate, endDate: $endDate) {
     data {
       totalOrders
       totalCustomers
