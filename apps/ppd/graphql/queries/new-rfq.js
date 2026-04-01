@@ -110,11 +110,6 @@ export const GET_ORDER_LIST = gql`
           id
           farmId
           image
-          name
-          price
-          quantity
-          unit
-          HSNCode
           extraImage {
             url
             desc
