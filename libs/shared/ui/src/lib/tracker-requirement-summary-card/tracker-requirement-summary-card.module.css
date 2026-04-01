@@ -1,0 +1,40 @@
+.summaryPanel {
+  background: #f5f5f5;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.summaryRow + .summaryRow {
+  border-top: 1px solid #e5e7eb;
+}
+
+.label {
+  color: #404040;
+  font-size: 14px;
+  font-weight: 400;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.value {
+  color: #404040;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .summaryRow {
+    padding: 12px;
+  }
+}
