@@ -25,7 +25,7 @@ import AddItemsTransportModal from 'apps/ppd/components/modal/AddItemsTransportM
 import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionModal';
 import ConfirmationModal from 'apps/ppd/components/modal/ConfirmationModal';
 import ShowQRPickupModal, { type PickupDetails } from 'apps/ppd/components/modal/ShowQRPickupModal';
-import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
+import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard, TrackerRequirementSummaryCard } from '@wtx/shared/ui';
 import { formatDate } from 'apps/ppd/utils/utils';
 import styles from './page.module.css';
 import NftSentCard from 'apps/ppd/app/nft-card/nft-sent/page';
@@ -602,7 +602,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     estimateTime: orderData.pickupDate
       ? moment(orderData.pickupDate).diff(moment(orderData.createdAt), 'days')
       : undefined,
-    buyerName: orderData.buyer?.name || orderData.buyer?.fullName || 'N/A',
+    buyerName: orderData.buyerBusinessName || orderData.buyer?.fullName || 'N/A',
   };
 
   const quoteData = {
@@ -797,6 +797,43 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     return [];
   };
 
+  const formatPreferredLocation = (
+    preferredLocation: any
+  ): string | undefined => {
+    if (!preferredLocation) return undefined;
+
+    if (typeof preferredLocation === 'string') {
+      return preferredLocation;
+    }
+
+    if (Array.isArray(preferredLocation)) {
+      return preferredLocation
+        .map((location: any) => {
+          if (typeof location === 'string') {
+            return location;
+          }
+
+          return [location?.city, location?.state, location?.country]
+            .filter(Boolean)
+            .join(', ');
+        })
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    if (typeof preferredLocation === 'object') {
+      return [
+        preferredLocation.city,
+        preferredLocation.state,
+        preferredLocation.country,
+      ]
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    return undefined;
+  };
+
   // Get package data from API - prefer transxOrderDetails packageDetails, fallback to main orderData
   const packageData = parsePackageDetails(
     transxOrderDetail?.packageDetails || orderData?.packageDetails
@@ -816,6 +853,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const showActionButtons = orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER';
   const isInTransit = orderData?.orderStatus === 'IN_TRANSIT';
   const itemsAdded = selectedPackages.length > 0;
+  const shouldShowTrackerRequirementCard = orderData?.integrityTracker === true;
 
   // Combine trackerList with selected packages for display
   const displayTrackerData = () => {
@@ -989,6 +1027,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   variant="contentOnly"
                   showReviewSection={shouldShowReviewSection}
                   poId={detailPoId || orderData.id}
+                  transxOrderDetailsPoId={transxDetail?.id}
                   orderDetailsData={orderData}
                   connectedOrdersData={connectedOrdersData}
                   refetchConnectedOrders={refetchConnectedOrders}
@@ -1026,14 +1065,19 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             const transxDetail = transxOrderDetails[0];
             const detailPoId = transxDetail?.id || transxDetail?.transxPo?.ppdPOId || transxDetail?.transxPo?.bstPOId || poId;
             const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
+            const fallbackPackageData = parsePackageDetails(
+              orderData?.packageDetails
+            ).filter((pkg: any) => pkg?.transxOrderId === transxDetail?.id);
+            const scopedPackageData =
+              detailPackageData.length > 0
+                ? detailPackageData
+                : fallbackPackageData;
             return (
               <ShipmentTrackingCard
                 key={transxDetail?.id || detailPoId || orderData.id}
-                variant="contentOnly"
-                poId={detailPoId || orderData.id}
+                poId={orderData.id}
+                transxOrderDetailsPoId={transxDetail?.id}
                 orderDetailsData={orderData}
-                connectedOrdersData={connectedOrdersData}
-                refetchConnectedOrders={refetchConnectedOrders}
                 nftHolder={orderData.nftDetails?.nftHolder}
                 orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                 orderId={orderData.id}
@@ -1044,9 +1088,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
                 driverData={orderData.driverData}
                 vehicleData={orderData.vehicleData}
-                packageDetails={detailPackageData}
+                packageDetails={scopedPackageData}
                 additionalRequiredProduct={orderData?.additionalRequiredProduct}
-                transxOrderDetails={transxDetail}
+                transxOrderDetails={transxOrderDetails}
                 trackerList={orderData.trackerList}
                 pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
                 deliveryDate={transxDetail?.expectedDeliveryDate}
@@ -1069,14 +1113,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             poId={poId || orderData.id}
             orderStatus={orderData.orderStatus}
             orderDetailsData={orderData}
-            connectedOrdersData={connectedOrdersData}
-            refetchConnectedOrders={refetchConnectedOrders}
             orderId={orderData.id}
             nftHolder={orderData.nftDetails?.nftHolder}
             rfqType={rfqType}
             title={orderData.title}
             additionalRequiredProduct={orderData?.additionalRequiredProduct}
-            // transxOrderDetails={transxOrderDetails}
+            transxOrderDetails={transxOrderDetails}
             transx={orderData.transx}
             pickupAddress={orderData.pickupAddress}
             driverData={orderData.driverData}
@@ -1117,22 +1159,36 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             unit: rfqData.unit,
             detailRequirements: rfqData.additionalNotes,
             integrityTracker: rfqData.integrityTracker,
+            productUnitPrice:
+              orderData.productQuotePrice || rfqData.productQuotePrice,
             buyerName: rfqData.buyerName,
+            buyerData: {
+              image: orderData.buyerImage,
+            },
+            address: orderData.buyer?.address
+              ? {
+                  addressLine1: orderData.buyer.address.addressLine1,
+                  addressLine2: orderData.buyer.address.addressLine2,
+                  city: orderData.buyer.address.city,
+                  state: orderData.buyer.address.state,
+                  country: orderData.buyer.address.country,
+                  zipCode:
+                    orderData.buyer.address.zipCode ||
+                    orderData.buyer.address.postalCode ||
+                    orderData.buyer.address.pincode,
+                }
+              : undefined,
           }}
           businessDetails={{
             fullName: orderData.buyer?.fullName || orderData.buyer?.name,
             businessName: orderData.buyer?.businessName,
           }}
-          businessAddress={orderData.pickupAddress ? {
-            addressLine1: orderData.pickupAddress.addressLine1,
-            addressLine2: orderData.pickupAddress.addressLine2,
-            city: orderData.pickupAddress.city,
-            state: orderData.pickupAddress.state,
-            country: orderData.pickupAddress.country,
-            zipCode: orderData.pickupAddress.zipCode || orderData.pickupAddress.postalCode,
-          } : undefined}
           formatDate={formatDate}
           onViewProfile={handleViewProfile}
+          preferredVendorLocation={formatPreferredLocation(
+            orderData.preferredLocation
+          )}
+          preferredVendorLocationDisplay="inline"
         />
         {/* Order Overview Section */}
         <OrderOverview
@@ -1154,6 +1210,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               farmName={orderData?.farmData?.farmName}
             />
           )}
+
+        {shouldShowTrackerRequirementCard && (
+          <TrackerRequirementSummaryCard
+            trackerRequired={orderData?.trackerRequired}
+            trackerCost={orderData?.trackerCost}
+          />
+        )}
 
         {/* Additional Notes Card */}
         <AdditionalNotesSummaryCard

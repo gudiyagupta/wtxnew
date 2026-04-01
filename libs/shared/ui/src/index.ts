@@ -29,6 +29,7 @@ export * from './lib/activity-log-drawer';
 export * from './lib/order-updates-card';
 export * from './lib/package-dimensions-card';
 export * from './lib/tracker-requirement-card';
+export * from './lib/tracker-requirement-summary-card';
 export * from './lib/quotation-form-card';
 export * from './lib/quote-details-card';
 export * from './lib/service-card';

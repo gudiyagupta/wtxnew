@@ -92,6 +92,7 @@ type ShipmentTrackingRenderMode =
 
 interface ShipmentTrackingCardProps {
   poId: string;
+  transxOrderDetailsPoId?: string;
   orderStatus: string;
   orderId: string;
   rfqType: string;
@@ -157,6 +158,7 @@ export default function ShipmentTrackingCard({
   orderDetailsData,
   connectedOrdersData,
   poId,
+  transxOrderDetailsPoId,
   nftHolder,
   orderStatus,
   orderId,
@@ -866,7 +868,7 @@ export default function ShipmentTrackingCard({
             <div className={styles.detailsColumn}>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>PO ID</span>
-                <span className={styles.detailValue}>{poId}</span>
+                <span className={styles.detailValue}>{transxOrderDetailsPoId ? transxOrderDetailsPoId :poId}</span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Expected Pickup Date</span>
