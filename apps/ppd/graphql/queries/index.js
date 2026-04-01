@@ -1573,8 +1573,8 @@ export const FETCH_BANK_LIST = gql`
 `;
 
 export const GET_DASHBOARD_STATS = gql`
-  query GetDashboardData {
-   getDashboardData {
+  query GetDashboardData($startDate: String, $endDate: String) {
+   getDashboardData(startDate: $startDate, endDate: $endDate) {
     data {
       totalEarnings
       poReceived

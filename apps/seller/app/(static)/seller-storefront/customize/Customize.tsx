@@ -29,6 +29,7 @@ import uploadIcon from '../../../../../../libs/shared/ui/src/assets/upload.png';
 import { GET_PRODUCT_LIST_STOREFRONT, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
 import { PUBLISH_PRODUCTS, PUBLISH_THEME, TOGGLE_STOREFRONT, UNPUBLISH_PRODUCTS } from 'apps/seller/graphql/mutation';
 import { GET_ONBOARDING_PROGRESS, GET_SELLER_FARM_DETAIL } from 'apps/seller/graphql/queries/profile';
+import { slugify } from 'apps/seller/utils/functions';
 import Cookies from 'js-cookie';
 import "./customize.css"
 import { MdVerifiedUser } from 'react-icons/md';
@@ -43,7 +44,7 @@ import ProductFirstNotActive from "../../../../assets/productFirstNotActive.png"
 
 import PdfIcon from "../../../../assets/Frame.png";
 import DownloadVector from "../../../../assets/DownloadVector.png";
-import { BiGlobe} from 'react-icons/bi';
+import { BiGlobe } from 'react-icons/bi';
 
 // Theme presets matching the UI
 // const THEME_PRESETS = [
@@ -184,7 +185,7 @@ const FarmDetailsSection = ({
 
 
 export default function StorefrontCustomizer() {
-  const { colorTheme,setColorTheme } = useTheme();
+  const { colorTheme, setColorTheme } = useTheme();
   const aboutUsLimit = 800;
   const [layout, setLayout] = useState<string | null>("layout-1")
   const [storefrontEnabled, setStorefrontEnabled] = useState(true);
@@ -245,35 +246,38 @@ export default function StorefrontCustomizer() {
   const { data: onboardingData, loading, error } = useQuery(GET_ONBOARDING_PROGRESS)
   const onboarding = onboardingData?.getOnboardingProgress;
   const registeredBusinessName = onboardingData?.getOnboardingProgress?.step1Data?.registeredBusinessName || '';
+  const storefrontPath = registeredBusinessName
+    ? `/seller-storefront/${slugify(registeredBusinessName)}`
+    : null;
 
   const kycData = React.useMemo(() => {
-  if (!onboarding?.success) return null;
-  
-  // Format address from step1Data.addresses array
-  const formatAddress = (addresses: any[]) => {
-    if (!addresses || addresses.length === 0) return '';
-    const addr = addresses[0];
-    const parts = [
-      addr.addressLine1,
-      addr.addressLine2,
-      addr.city,
-      addr.provinceState,
-      addr.zipPostalCode,
-      addr.country
-    ].filter(Boolean);
-    return parts.join(', ');
-  };
+    if (!onboarding?.success) return null;
 
-  return {
-    businessInfo: {
-      ...onboarding.step2Data,
-      registeredBusinessName: onboarding.step1Data?.registeredBusinessName || '',
-      usdaNumber: onboarding.step1Data?.usdaNumber || '',
-      businessAddress: formatAddress(onboarding.step1Data?.addresses || []),
-    },
-    certificatesAndAwards: onboarding.step3Data,
-  };
-}, [onboarding]);
+    // Format address from step1Data.addresses array
+    const formatAddress = (addresses: any[]) => {
+      if (!addresses || addresses.length === 0) return '';
+      const addr = addresses[0];
+      const parts = [
+        addr.addressLine1,
+        addr.addressLine2,
+        addr.city,
+        addr.provinceState,
+        addr.zipPostalCode,
+        addr.country
+      ].filter(Boolean);
+      return parts.join(', ');
+    };
+
+    return {
+      businessInfo: {
+        ...onboarding.step2Data,
+        registeredBusinessName: onboarding.step1Data?.registeredBusinessName || '',
+        usdaNumber: onboarding.step1Data?.usdaNumber || '',
+        businessAddress: formatAddress(onboarding.step1Data?.addresses || []),
+      },
+      certificatesAndAwards: onboarding.step3Data,
+    };
+  }, [onboarding]);
 
   const sellerData = React.useMemo(() => {
     if (!onboardingData?.getOnboardingProgress?.success) return null;
@@ -356,13 +360,13 @@ export default function StorefrontCustomizer() {
   }, [productsError]);
 
   useEffect(() => {
-      // For Featured products
+    // For Featured products
     loadProducts({ variables: { input: { isPublished: true, skip: 0, limit: 100, search: search.trim() || null } } });
-  // For All products
+    // For All products
     loadProducts({ variables: { input: { skip: 0, limit: 100, search: search.trim() || null, } } });
-      
-    
-  }, [ loadProducts, search]);
+
+
+  }, [loadProducts, search]);
 
   useEffect(() => {
     const featuredProducts = productsData?.getProductListStoreFront.data || [];
@@ -370,7 +374,7 @@ export default function StorefrontCustomizer() {
       .filter((p: any) => p.isFeatureProductInStoreFront)
       .map((p: any) => p.id);
     setSelectedProducts(publishedIds);
-  }, [ activeProductTab, productsData]);
+  }, [activeProductTab, productsData]);
 
 
   useEffect(() => {
@@ -610,21 +614,22 @@ export default function StorefrontCustomizer() {
 
   return (
     <div className="customize-page h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
-      
+
       {storefrontEnabled ? (
         <>
-        {/* Left Panel - Settings */}
+          {/* Left Panel - Settings */}
           <div
-            className={`left-section-wrapper ${
-              isCompactViewport ? 'is-compact' : ''
-            } ${isEditorPanelOpen ? 'open' : 'closed'}`}
+            className={`left-section-wrapper ${isCompactViewport ? 'is-compact' : ''
+              } ${isEditorPanelOpen ? 'open' : 'closed'}`}
           >
             <div className="customize-topbar">
               <button
                 type="button"
                 className="icon-circle"
                 onClick={() => {
-                  window.location.href="/app/profile"
+                  if (storefrontPath) {
+                    router.push(storefrontPath);
+                  }
                 }}
                 aria-label="Back"
               >
@@ -746,20 +751,21 @@ export default function StorefrontCustomizer() {
                 </div>
                 {openSections.layouts && (
                   <div className="layout-grid" id="section-layouts">
-                  {LAYOUT_OPTIONS.map((layoutOption) => {
-                    const isActive = layout === layoutOption.id;
-                    const imageToUse = isActive && layoutOption.activeImage ? layoutOption.activeImage : layoutOption.image;
-                    const previewSrc = typeof imageToUse === 'string' ? imageToUse : imageToUse.src;
+                    {LAYOUT_OPTIONS.map((layoutOption) => {
+                      const isActive = layout === layoutOption.id;
+                      const imageToUse = isActive && layoutOption.activeImage ? layoutOption.activeImage : layoutOption.image;
+                      const previewSrc = typeof imageToUse === 'string' ? imageToUse : imageToUse.src;
 
                       return (
                         <button
                           key={layoutOption.id}
-                          onClick={() => {setLayout(layoutOption.id as any)
+                          onClick={() => {
+                            setLayout(layoutOption.id as any)
                           }}
-                        className="layout-card"
+                          className="layout-card"
                           type="button"
                         >
-                            <img src={previewSrc} alt={`${layoutOption.name} layout`} />
+                          <img src={previewSrc} alt={`${layoutOption.name} layout`} />
                           <span className="layout-name">{layoutOption.name}</span>
                         </button>
                       );
@@ -896,25 +902,25 @@ export default function StorefrontCustomizer() {
           )}
 
           {/* Right Panel - Live Preview */}
-          <div className="w-full preview-panel" style={{overflowY:"auto", height:"100vh", overflowX:"hidden"}}>
+          <div className="w-full preview-panel" style={{ overflowY: "auto", height: "100vh", overflowX: "hidden" }}>
             <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex items-center justify-between gap-2"
-              style={{position:"sticky", top:"0", zIndex:"99"}}
+              style={{ position: "sticky", top: "0", zIndex: "99" }}
             >
               <div className="preview-header-main text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
                 <Pencil size={16} />
                 <h2>{sellerData?.businessName}</h2>
               </div>
 
-                <div className="preview-top-actions">
+              <div className="preview-top-actions">
                 <Eye size={20} className="preview-eye-icon" onClick={() => {
-                  window.location.href=`/seller-storefront/${sellerData?.businessName}`
-                }}/>
-              
-                  <button
-                    className="preview-publish-btn"
-                    onClick={handleToggleStorefront}
-                  >{storefrontEnabled ? "Unpublish":"Publish"}</button>
-                </div>
+                  window.location.href = `/seller-storefront/${sellerData?.businessName}`
+                }} />
+
+                <button
+                  className="preview-publish-btn"
+                  onClick={handleToggleStorefront}
+                >{storefrontEnabled ? "Unpublish" : "Publish"}</button>
+              </div>
             </div>
             <div className="compact-editor-row">
               <button
@@ -929,240 +935,240 @@ export default function StorefrontCustomizer() {
             </div>
 
             <div className={`gridWrap ${layout}`}>
-              
-                <>
-                  <section
-                    style={{ width: "100%", height: "auto", overflow: "hidden" }}
-                    className="bInfo business-card"
-                  >
-                    {/* Header */}
-                    <div className="business-card-header">
-                      <h3>Business Information</h3>
-                    </div>
 
-                    {/* Top section */}
-                    <div className="business-top">
-                      <div className="business-top-row">
-                        {/* Avatar */}
-                        <div className="business-avatar">
-                          {sellerData?.avatar ? (
-                            <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)} />
-                          ) : (kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA").charAt(0)}
-                        </div>
+              <>
+                <section
+                  style={{ width: "100%", height: "auto", overflow: "hidden" }}
+                  className="bInfo business-card"
+                >
+                  {/* Header */}
+                  <div className="business-card-header">
+                    <h3>Business Information</h3>
+                  </div>
 
-                        {/* Name + address */}
-                        <div>
-                          <div className="business-name">
-                            {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA"}
-                            <span className="business-verified"><MdVerifiedUser /></span>
-                          </div>
-
-                          <div className="business-address">
-                            {kycData?.businessInfo?.businessAddress || sellerData?.address || "NA"}
-                          </div>
-                        </div>
+                  {/* Top section */}
+                  <div className="business-top">
+                    <div className="business-top-row">
+                      {/* Avatar */}
+                      <div className="business-avatar">
+                        {sellerData?.avatar ? (
+                          <img src={sellerData?.avatar} alt={sellerData?.businessName?.charAt(0)} />
+                        ) : (kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA").charAt(0)}
                       </div>
 
-                      <div className="business-divider" />
-                    </div>
-
-                    {/* Details grid */}
-                    <div className="business-details">
-                      <div className="business-field">
-                        <span className="business-label">Registered Business Name</span>
-                        <span className="business-value">
-                          {kycData?.businessInfo?.registeredBusinessName || "NA"}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">Business Email ID</span>
-                        <span className="business-value">
-                          {kycData?.businessInfo?.businessEmailId || "NA"}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">USDA (FSA) Farm Number</span>
-                        <span className="business-value">
-                          {kycData?.businessInfo?.usdaNumber || "NA"}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">Business Phone Number</span>
-                        <span className="business-value">
-                          {kycData?.businessInfo?.businessPhoneNumber || "NA"}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">Business Registration Number</span>
-                        <span className="business-value">
-                          {kycData?.businessInfo?.businessRegistrationNumber || "NA"}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">Company Website</span>
-                        <span className="business-value">
-                          {kycData?.businessInfo?.companyWebsite || "NA"}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">Type of Business</span>
-                        <span className="business-value">
-                          {kycData?.businessInfo?.typeOfBusiness || "NA"}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">About Company</span>
-                        <span className="business-value">
-                          {kycData?.businessInfo?.aboutCompany || "NA"}
-                        </span>
-                      </div>
-
-                      <div className="business-field">
-                        <span className="business-label">Type of Industry</span>
-                        <span className="business-value">
-                          {kycData?.businessInfo?.typeOfIndustry || "NA"}
-                        </span>
-                      </div>
-                    </div>
-                  </section>
-
-                  <section className="bDoc storefront-card">
-                      <div className="section-title-row">
-                        <div>
-                          <h3>Business Documents</h3>
-                        </div>
-                      </div>
-                      {hasDocumentTiles ? (
-                        <div className="doc-list">
-                          {documentTiles.map((tile, idx) =>
-                            tile.files
-                              .filter((file: any) => Boolean(file?.url))
-                              .map((file: any, fileIdx: number) => {
-                                const key = `${tile.title}-${idx}-${fileIdx}`;
-                                const label = file?.name || file?.desc || tile.title;
-                                return (
-                                  <div key={key} className="doc-list-row">
-                                    <div className="doc-list-icon">
-                                      <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
-                                    </div>
-                                    <div className="doc-preview-title"><p>{label}</p>
-                                      <a
-                                        href={DownloadVector.src}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="doc-download-icon-only"
-                                        download={label}
-                                      >
-                                        <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
-                                      </a>
-                                    </div>
-                                  </div>
-                                );
-                              })
-                          )}
-                        </div>
-                      ) : (
-                        <p className="empty-state">Upload certificates and awards to preview them here.</p>
-                      )}
-                    </section>
-
-                  <section className="products storefront-card">
-                    <div className="section-title-row">
+                      {/* Name + address */}
                       <div>
-                        <h3>Products</h3>
+                        <div className="business-name">
+                          {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA"}
+                          <span className="business-verified"><MdVerifiedUser /></span>
+                        </div>
+
+                        <div className="business-address">
+                          {kycData?.businessInfo?.businessAddress || sellerData?.address || "NA"}
+                        </div>
                       </div>
                     </div>
-                    {productCount > 0 ? (
-                      <div className="product-grid-preview">
-                        {mergedPreviewProducts.map((product) => {
-                          const name = product.name || product.productName || 'Product';
-                          const image = product.image;
-                          const ratingValue =
-                            product.averageRating === 0 || product.averageRating
-                              ? Number(product.averageRating).toFixed(1)
-                              : null;
-                          const priceUnitLabel = product.unitType ? `Per ${product.unitType}` : null;
-                          const minOrder =
-                            product.stock !== undefined && product.stock !== null
-                              ? `Min order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''}`
-                              : null;
-                          return (
-                            <div key={product.id} className="product-card-preview">
-                              <div className="product-image-wrap">
-                                {image ? (
-                                  <img src={image} alt={name} className="product-image" />
-                                ) : (
-                                  <div className="product-placeholder">{name.charAt(0)}</div>
-                                )}
-                                {ratingValue && (
-                                  <span className="product-rating-pill">
-                                    <i className="fa fa-star" aria-hidden="true" /> {ratingValue}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="product-body">
-                                <p className="product-title">{name}</p>
-                                {product.unitType && (
-                                  <p className="product-subtitle">{product.unitType}</p>
-                                )}
-                                <div className="product-price-row">
-                                  {formatPrice(product.unitPrice) && (
-                                    <span className="product-price-main">{formatPrice(product.unitPrice)}</span>
-                                  )}
-                                  {priceUnitLabel && (
-                                    <span className="product-price-unit">{priceUnitLabel}</span>
-                                  )}
+
+                    <div className="business-divider" />
+                  </div>
+
+                  {/* Details grid */}
+                  <div className="business-details">
+                    <div className="business-field">
+                      <span className="business-label">Registered Business Name</span>
+                      <span className="business-value">
+                        {kycData?.businessInfo?.registeredBusinessName || "NA"}
+                      </span>
+                    </div>
+
+                    <div className="business-field">
+                      <span className="business-label">Business Email ID</span>
+                      <span className="business-value">
+                        {kycData?.businessInfo?.businessEmailId || "NA"}
+                      </span>
+                    </div>
+
+                    <div className="business-field">
+                      <span className="business-label">USDA (FSA) Farm Number</span>
+                      <span className="business-value">
+                        {kycData?.businessInfo?.usdaNumber || "NA"}
+                      </span>
+                    </div>
+
+                    <div className="business-field">
+                      <span className="business-label">Business Phone Number</span>
+                      <span className="business-value">
+                        {kycData?.businessInfo?.businessPhoneNumber || "NA"}
+                      </span>
+                    </div>
+
+                    <div className="business-field">
+                      <span className="business-label">Business Registration Number</span>
+                      <span className="business-value">
+                        {kycData?.businessInfo?.businessRegistrationNumber || "NA"}
+                      </span>
+                    </div>
+
+                    <div className="business-field">
+                      <span className="business-label">Company Website</span>
+                      <span className="business-value">
+                        {kycData?.businessInfo?.companyWebsite || "NA"}
+                      </span>
+                    </div>
+
+                    <div className="business-field">
+                      <span className="business-label">Type of Business</span>
+                      <span className="business-value">
+                        {kycData?.businessInfo?.typeOfBusiness || "NA"}
+                      </span>
+                    </div>
+
+                    <div className="business-field">
+                      <span className="business-label">About Company</span>
+                      <span className="business-value">
+                        {kycData?.businessInfo?.aboutCompany || "NA"}
+                      </span>
+                    </div>
+
+                    <div className="business-field">
+                      <span className="business-label">Type of Industry</span>
+                      <span className="business-value">
+                        {kycData?.businessInfo?.typeOfIndustry || "NA"}
+                      </span>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="bDoc storefront-card">
+                  <div className="section-title-row">
+                    <div>
+                      <h3>Business Documents</h3>
+                    </div>
+                  </div>
+                  {hasDocumentTiles ? (
+                    <div className="doc-list">
+                      {documentTiles.map((tile, idx) =>
+                        tile.files
+                          .filter((file: any) => Boolean(file?.url))
+                          .map((file: any, fileIdx: number) => {
+                            const key = `${tile.title}-${idx}-${fileIdx}`;
+                            const label = file?.name || file?.desc || tile.title;
+                            return (
+                              <div key={key} className="doc-list-row">
+                                <div className="doc-list-icon">
+                                  <img src={PdfIcon.src} alt="pdf icon" className="doc-icon-img" />
                                 </div>
-                                {minOrder && <p className="product-meta">{minOrder}</p>}
+                                <div className="doc-preview-title"><p>{label}</p>
+                                  <a
+                                    href={DownloadVector.src}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="doc-download-icon-only"
+                                    download={label}
+                                  >
+                                    <img src={DownloadVector.src} alt="download" className="doc-download-icon" />
+                                  </a>
+                                </div>
                               </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="empty-state">Select products from the left panel to preview them here.</p>
-                    )}
-                  </section>
-
-                  <section className="aboutUs storefront-card">
-                    <div className="section-title-row">
-                      <div>
-                        <h3>About Us</h3>
-                      </div>
+                            );
+                          })
+                      )}
                     </div>
-                    {aboutText ? (
-                      <p className="about-copy">{aboutText}</p>
-                    ) : (
-                      <p className="empty-state">Add your About Us content to see it here.</p>
-                    )}
-                    {aboutMedia && (
-                      <div className="about-media">
-                        {aboutMedia.type === 'video' ? (
-                          <video src={aboutMedia.url} controls />
-                        ) : (
-                          <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
-                        )}
-                      </div>
-                    )}
-                  </section>
+                  ) : (
+                    <p className="empty-state">Upload certificates and awards to preview them here.</p>
+                  )}
+                </section>
 
-                  <section className="farmDetails">
-                    <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={false} />
-                  </section>
+                <section className="products storefront-card">
+                  <div className="section-title-row">
+                    <div>
+                      <h3>Products</h3>
+                    </div>
+                  </div>
+                  {productCount > 0 ? (
+                    <div className="product-grid-preview">
+                      {mergedPreviewProducts.map((product) => {
+                        const name = product.name || product.productName || 'Product';
+                        const image = product.image;
+                        const ratingValue =
+                          product.averageRating === 0 || product.averageRating
+                            ? Number(product.averageRating).toFixed(1)
+                            : null;
+                        const priceUnitLabel = product.unitType ? `Per ${product.unitType}` : null;
+                        const minOrder =
+                          product.stock !== undefined && product.stock !== null
+                            ? `Min order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''}`
+                            : null;
+                        return (
+                          <div key={product.id} className="product-card-preview">
+                            <div className="product-image-wrap">
+                              {image ? (
+                                <img src={image} alt={name} className="product-image" />
+                              ) : (
+                                <div className="product-placeholder">{name.charAt(0)}</div>
+                              )}
+                              {ratingValue && (
+                                <span className="product-rating-pill">
+                                  <i className="fa fa-star" aria-hidden="true" /> {ratingValue}
+                                </span>
+                              )}
+                            </div>
+                            <div className="product-body">
+                              <p className="product-title">{name}</p>
+                              {product.unitType && (
+                                <p className="product-subtitle">{product.unitType}</p>
+                              )}
+                              <div className="product-price-row">
+                                {formatPrice(product.unitPrice) && (
+                                  <span className="product-price-main">{formatPrice(product.unitPrice)}</span>
+                                )}
+                                {priceUnitLabel && (
+                                  <span className="product-price-unit">{priceUnitLabel}</span>
+                                )}
+                              </div>
+                              {minOrder && <p className="product-meta">{minOrder}</p>}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="empty-state">Select products from the left panel to preview them here.</p>
+                  )}
+                </section>
 
-                </>       
+                <section className="aboutUs storefront-card">
+                  <div className="section-title-row">
+                    <div>
+                      <h3>About Us</h3>
+                    </div>
+                  </div>
+                  {aboutText ? (
+                    <p className="about-copy">{aboutText}</p>
+                  ) : (
+                    <p className="empty-state">Add your About Us content to see it here.</p>
+                  )}
+                  {aboutMedia && (
+                    <div className="about-media">
+                      {aboutMedia.type === 'video' ? (
+                        <video src={aboutMedia.url} controls />
+                      ) : (
+                        <img src={aboutMedia.url} alt={aboutMedia.name || 'Storefront media'} />
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                <section className="farmDetails">
+                  <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} twoColumn={false} />
+                </section>
+
+              </>
             </div>
           </div>
         </>
       ) : (
-        <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-900" style={{width:"100vw",height:"100vh"}}>
+        <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-900" style={{ width: "100vw", height: "100vh" }}>
           <div className="text-center p-8">
             <div className="text-6xl mb-4">🚫</div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
@@ -1171,19 +1177,19 @@ export default function StorefrontCustomizer() {
             <p className="text-gray-600 dark:text-gray-300">
               This storefront is currently Unpublished and not accessible to visitors.
             </p>
-             <button
-                    style={{backgroundColor:"white", padding:"10px 20px", borderRadius:"5px", color:"black",border:"1px solid lightgray",marginRight:"12px",marginTop:"5px"}}
-                    onClick={()=>{
-                      window.location.href="/app/profile"
-                    }}
-                  >Back to Profile
+            <button
+              style={{ backgroundColor: "white", padding: "10px 20px", borderRadius: "5px", color: "black", border: "1px solid lightgray", marginRight: "12px", marginTop: "5px" }}
+              onClick={() => {
+                window.location.href = "/app/profile"
+              }}
+            >Back to Profile
             </button>
             <button
-                    style={{backgroundColor:"#183B59", padding:"10px 20px", borderRadius:"5px", color:"white"}}
-                    onClick={handleToggleStorefront}
-                  >{storefrontEnabled ? "Unpublish":"Publish"}
+              style={{ backgroundColor: "#183B59", padding: "10px 20px", borderRadius: "5px", color: "white" }}
+              onClick={handleToggleStorefront}
+            >{storefrontEnabled ? "Unpublish" : "Publish"}
             </button>
-            
+
           </div>
         </div>
       )}

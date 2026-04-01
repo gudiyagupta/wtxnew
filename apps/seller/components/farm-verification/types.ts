@@ -52,10 +52,10 @@ export interface FarmInfo {
 }
 
 export interface FarmApplicationData {
-  ownerShipProof?: any;
-  complianceCertificate?: any[] | null;
-  farmVideo?: any;
-  otherDocuments?: any[] | null;
+  ownerShipProof?: string | null;
+  complianceCertificate?: string[] | null;
+  farmVideo?: string | null;
+  otherDocuments?: string[] | null;
 }
 
 export interface WtxVerificationData {

@@ -1,10 +1,11 @@
 import React from 'react';
 import './NewArrivalsCard.css';
 
-const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"%3E%3Crect fill="%23e5e7eb" width="200" height="200"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%239ca3af" font-size="48"%3ENo image%3C/text%3E%3C/svg%3E';
+const PLACEHOLDER_IMAGE =
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"%3E%3Crect fill="%23e5e7eb" width="200" height="200"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%239ca3af" font-size="48"%3ENo image%3C/text%3E%3C/svg%3E';
 
 function formatPrice(price: number): string {
-  if (price === undefined || price === null || Number.isNaN(Number(price))) return '—';
+  if (price === undefined || price === null || Number.isNaN(Number(price))) return '\u2014';
   return `$${Number(price).toFixed(2)}`;
 }
 
@@ -43,6 +44,7 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
 
   const displayPrice = formatPrice(currentPrice);
   const displayOriginalPrice = originalPrice != null ? formatPrice(originalPrice) : null;
+  const displayRating = Math.trunc(Number(rating) || 0);
 
   return (
     <div className="new-arrivals-card" onClick={handleClick}>
@@ -56,9 +58,9 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
             currentTarget.src = PLACEHOLDER_IMAGE;
           }}
         />
-          <div className="rating-badge">
-            {rating} ★
-          </div>
+        <div className="rating-badge">
+          {displayRating} {'\u2605'}
+        </div>
       </div>
 
       <div className="card-content" style={{ backgroundColor: cardColor }}>

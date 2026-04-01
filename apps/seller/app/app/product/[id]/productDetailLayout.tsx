@@ -89,6 +89,7 @@ interface Seller {
   phone?: string | null;
   website?: string | null;
   image?: string | null;
+  farmName?: string | null;
 }
 
 interface Rating {
@@ -199,6 +200,21 @@ const ProductDetailLayout = () => {
     return value;
   };
 
+  const shouldHideHsCodeField = (key: string, label: string, value: any) => {
+    const normalizedKey = key?.toLowerCase?.();
+    const normalizedLabel = label?.toLowerCase?.();
+    const isHsCodeField =
+      normalizedKey === 'hsncode' ||
+      normalizedKey === 'hscode' ||
+      normalizedLabel === 'hs code';
+
+    if (!isHsCodeField) {
+      return false;
+    }
+
+    return value === '' || value === null || value === undefined;
+  };
+
   const attributeSpecEntries = (() => {
     if (!attributes) {
       return [];
@@ -206,20 +222,35 @@ const ProductDetailLayout = () => {
     if (Array.isArray(attributes)) {
       return attributes
         .map((item) => ({
+          key: item?.name || '',
           label: item?.name,
           value: formatAttributeValue(item?.name || '', item?.value),
+          rawValue: item?.value,
         }))
-        .filter((entry) => entry.label);
+        .filter(
+          (entry) =>
+            entry.label &&
+            !shouldHideHsCodeField(entry.key, entry.label, entry.rawValue)
+        )
+        .map(({ label, value }) => ({
+          label,
+          value,
+        }));
     }
     if (typeof attributes === 'object') {
       const attributeObject = attributes as Record<string, any>;
-      return Object.entries(attributeObject || {}).map(([key, value]) => {
-        const label = getProductAttribute(key) || key;
-        return {
-          label,
-          value: formatAttributeValue(key, value),
-        };
-      });
+      return Object.entries(attributeObject || {})
+        .filter(
+          ([key, value]) =>
+            !shouldHideHsCodeField(key, getProductAttribute(key) || key, value)
+        )
+        .map(([key, value]) => {
+          const label = getProductAttribute(key) || key;
+          return {
+            label,
+            value: formatAttributeValue(key, value),
+          };
+        });
     }
     return [];
   })();
@@ -229,11 +260,11 @@ const ProductDetailLayout = () => {
 
   const readyDateRangeLabel =
     isFutureListing &&
-    harvestDateRange?.startDate &&
-    harvestDateRange?.endDate
+      harvestDateRange?.startDate &&
+      harvestDateRange?.endDate
       ? `${moment(harvestDateRange.startDate).format('DD/MM/YYYY')} - ${moment(
-          harvestDateRange.endDate
-        ).format('DD/MM/YYYY')}`
+        harvestDateRange.endDate
+      ).format('DD/MM/YYYY')}`
       : null;
 
   const metaSpecEntries = [
@@ -243,19 +274,19 @@ const ProductDetailLayout = () => {
     },
     ...(isFutureListing && futureHarvestStatus
       ? [
-          {
-            label: 'Status',
-            value: futureHarvestStatus,
-          },
-        ]
+        {
+          label: 'Status',
+          value: futureHarvestStatus,
+        },
+      ]
       : []),
     ...(readyDateRangeLabel
       ? [
-          {
-            label: 'Ready Date Range',
-            value: readyDateRangeLabel,
-          },
-        ]
+        {
+          label: 'Ready Date Range',
+          value: readyDateRangeLabel,
+        },
+      ]
       : []),
   ];
 
@@ -267,6 +298,8 @@ const ProductDetailLayout = () => {
       : 'No review found';
 
   const ratingValue = avgRatingValue || 0;
+  const farmName = seller?.farmName || product?.farmName || 'N/A';
+  const sellerDisplayName = seller?.name || 'Seller Details';
 
   useEffect(() => {
     if (productDetailData || productReviewsData || getSellerData) {
@@ -412,7 +445,7 @@ const ProductDetailLayout = () => {
                         {basePriceDisplay}
                       </span>
                     </div>
-                  ):(
+                  ) : (
                     <div className="d-flex align-items-center gap-2">
                       <span className="price-label">Price:</span>
                       <span className="price-value">{basePriceDisplay}</span>
@@ -449,12 +482,12 @@ const ProductDetailLayout = () => {
                   )}
                 <button
                   style={{
-                    backgroundColor:"#183B59",
-                    color:"white",
-                    height:"41px",
-                    borderRadius:"10px",
-                    padding:"7px 14px",
-                    width:"170px"
+                    backgroundColor: "#183B59",
+                    color: "white",
+                    height: "41px",
+                    borderRadius: "10px",
+                    padding: "7px 14px",
+                    width: "170px"
                   }}
                   disabled={
                     isLoading ||
@@ -510,82 +543,112 @@ const ProductDetailLayout = () => {
               </ul>
             </div>
             {tab == 'details' ? (
-            <div className="details-content">
-              <div className="description-block mt-4">
-                <h5>Product Description</h5>
-                <p className="description-text">
-                  {product?.description
-                    ? parse(product?.description)
-                    : 'No description available'}
-                </p>
-              </div>
-              <div className="details-table mt-4">
-                <div className="details-table-header">
-                  <h5 className="mb-0">Product Details</h5>
+              <div className="details-content">
+                <div className="description-block mt-4">
+                  <h5>Product Description</h5>
+                  <p className="description-text">
+                    {product?.description
+                      ? parse(product?.description)
+                      : 'No description available'}
+                  </p>
                 </div>
-                <div className="details-table-columns mt-3">
-                  <div className="details-column">
-                    <div className="column-header">Key Specifications</div>
-                    <div className="spec-list">
-                      {combinedSpecEntries.length ? (
-                        combinedSpecEntries.map((attr, index) => (
-                          <div className="spec-row" key={index}>
-                            <span className="spec-label">{attr.label}</span>
-                            <span className="spec-value">{attr.value}</span>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="no-specs">No specifications available</p>
-                      )}
-                      <div className="spec-row">
-                        <span className="spec-label">Reviews</span>
-                        <span className="spec-value">{reviewsDisplayText}</span>
-                      </div>
-                      <div className="spec-row spec-row-rating">
-                        <span className="spec-label">Product Rating</span>
-                        <span className="spec-value">
-                          <Star rating={ratingValue} maxRating={5} />
-                        </span>
+                <div className="details-table mt-4">
+                  <div className="details-table-header">
+                    <h5 className="mb-0">Product Details</h5>
+                  </div>
+                  <div className="details-table-columns mt-3">
+                    <div className="details-column">
+                      <div className="column-header">Key Specifications</div>
+                      <div className="spec-list">
+                        {combinedSpecEntries.length ? (
+                          combinedSpecEntries.map((attr, index) => (
+                            <div className="spec-row" key={index}>
+                              <span className="spec-label">{attr.label}</span>
+                              <span className="spec-value">{attr.value}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="no-specs">No specifications available</p>
+                        )}
                       </div>
                     </div>
+                    <div className="details-column sample-column">
+                      <div className="column-header">Sample Product Details</div>
+                      {product?.sampleAvailability ? (
+                        <table className="table table-borderless product-details-table sample-details-table mb-0">
+                          <tbody>
+                            {productDetailsRow(
+                              'Sample Price (Per Unit)',
+                              product?.samplePricePerPiece
+                                ? `$${product?.samplePricePerPiece}`
+                                : 'N/A'
+                            )}
+                            {productDetailsRow(
+                              'Maximum Order Quantity',
+                              product?.sampleQuantityMax
+                            )}
+                            {productDetailsRow(
+                              'Sample Unit',
+                              product?.sampleUnit
+                                ? capitalizeString(product?.sampleUnit)
+                                : 'N/A'
+                            )}
+                            {productDetailsRow(
+                              'Description',
+                              product?.sampleDescription
+                            )}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <p className="no-specs">No sample information available</p>
+                      )}
+                    </div>
                   </div>
-                  <div className="details-column sample-column">
-                    <div className="column-header">Sample Product Details</div>
-                    {product?.sampleAvailability ? (
-                      <table className="table table-borderless product-details-table sample-details-table mb-0">
-                        <tbody>
-                          {productDetailsRow(
-                            'Sample Price (Per Unit)',
-                            product?.samplePricePerPiece
-                              ? `$${product?.samplePricePerPiece}`
-                              : 'N/A'
-                          )}
-                          {productDetailsRow(
-                            'Maximum Order Quantity',
-                            product?.sampleQuantityMax
-                          )}
-                          {productDetailsRow(
-                            'Sample Unit',
-                            product?.sampleUnit
-                              ? capitalizeString(product?.sampleUnit)
-                              : 'N/A'
-                          )}
-                          {productDetailsRow(
-                            'Description',
-                            product?.sampleDescription
-                          )}
-                        </tbody>
-                      </table>
-                    ) : (
-                      <p className="no-specs">No sample information available</p>
-                    )}
+                </div>
+                <div className="reviews-panel mt-4">
+                  <h5>Reviews</h5>
+                  <div className="spec-list">
+                    <div className="spec-row">
+                      <span className="spec-label">Reviews</span>
+                      <span className="spec-value">{reviewsDisplayText}</span>
+                    </div>
+                    <div className="spec-row spec-row-rating">
+                      <span className="spec-label">Product Rating</span>
+                      <span className="spec-value">
+                        <Star rating={ratingValue} maxRating={5} />
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="seller-details-panel mt-4 px-4 pb-4">
-                <h5>{product?.farmName}</h5>
+            ) : (
+              <div className="seller-details-panel mt-4 px-4 pb-4">
+                <h5>{farmName}</h5>
+                <div className="d-flex mt-4">
+                  <table className="table table-bordered product-details-table border-gray-400">
+                    <tbody>
+                      {productDetailsRow(
+                        'Email:',
+                        seller?.email ? seller?.email : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Phone:',
+                        seller?.phone ? seller?.phone : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Website:',
+                        seller?.website ? seller?.website : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Address:',
+                        sellerAddress
+                          ? formattedAddress(sellerAddress)
+                          : 'N/A'
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <h5 className="mt-4">{sellerDisplayName}</h5>
                 <div className="d-flex mt-4">
                   <table className="table table-bordered product-details-table border-gray-400">
                     <tbody>

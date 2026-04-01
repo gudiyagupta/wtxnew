@@ -40,7 +40,7 @@ function logout() {
   hasLoggedOut = true;
   localStorage.clear();
   clearAllCookies()
-  
+
   // track mixpanel event
   trackMixpanelEvent(TRACK_LOGOUT);
   MixpanelUserReset();
@@ -67,6 +67,62 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
       }
     }
   }
+});
+
+const extractFarmVerificationFileUrl = (value: any): string | null => {
+  if (!value) {
+    return null;
+  }
+
+  if (typeof value === 'string') {
+    return value;
+  }
+
+  if (typeof value === 'object' && typeof value.url === 'string') {
+    return value.url;
+  }
+
+  return null;
+};
+
+const extractFarmVerificationFileUrls = (value: any): string[] | null => {
+  if (!value) {
+    return null;
+  }
+
+  const values = Array.isArray(value) ? value : [value];
+  const urls = values
+    .map((item) => extractFarmVerificationFileUrl(item))
+    .filter((url): url is string => Boolean(url));
+
+  return urls.length ? urls : null;
+};
+
+const farmVerificationPayloadLink = new ApolloLink((operation, forward) => {
+  if (operation.operationName === 'ApplyForFarmVerification') {
+    const applicationInput = operation.variables?.applicationInput;
+
+    if (applicationInput) {
+      operation.variables = {
+        ...operation.variables,
+        applicationInput: {
+          ...applicationInput,
+          ownerShipProof: extractFarmVerificationFileUrl(
+            applicationInput.ownerShipProof
+          ),
+          complianceCertificate: extractFarmVerificationFileUrls(
+            applicationInput.complianceCertificate
+          ),
+          otherDocuments: extractFarmVerificationFileUrls(
+            applicationInput.otherDocuments
+          ),
+          farmVideo: extractFarmVerificationFileUrl(applicationInput.farmVideo),
+        },
+      };
+    }
+  }
+
+  return forward(operation);
 });
 
 const wsLink = new GraphQLWsLink(
@@ -143,7 +199,7 @@ const gdpRLink = new HttpLink({
 });
 
 const storefrontLink = new HttpLink({
-  uri:process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
+  uri: process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
 });
 
 // Determine which link to use
@@ -162,35 +218,35 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'plaid',
       plaidLink,
-        ApolloLink.split(
+      ApolloLink.split(
         (operation) => operation.getContext().clientName === 'gdpr',
         gdpRLink,
-      ApolloLink.split(
-        (operation) => operation.getContext().clientName === 'sellerStorefront',
-        storefrontLink,
         ApolloLink.split(
-          ({ query }) => {
-            const definition = getMainDefinition(query);
-            return (
-              definition.kind === 'OperationDefinition' &&
-              definition.operation === 'mutation' &&
-              query.definitions.some(
-                (def: any) =>
-                  'name' in def &&
-                  (def.name?.value.toLowerCase().includes('upload') ||
-                    def.name?.value.toLowerCase().includes('validate'))
-              )
-            );
-          },
-          uploadLink, // Use uploadLink for file uploads
-          httpLink // Default to normal HTTP link
-        )
-      ))
-  ))
+          (operation) => operation.getContext().clientName === 'sellerStorefront',
+          storefrontLink,
+          ApolloLink.split(
+            ({ query }) => {
+              const definition = getMainDefinition(query);
+              return (
+                definition.kind === 'OperationDefinition' &&
+                definition.operation === 'mutation' &&
+                query.definitions.some(
+                  (def: any) =>
+                    'name' in def &&
+                    (def.name?.value.toLowerCase().includes('upload') ||
+                      def.name?.value.toLowerCase().includes('validate'))
+                )
+              );
+            },
+            uploadLink, // Use uploadLink for file uploads
+            httpLink // Default to normal HTTP link
+          )
+        ))
+    ))
 );
 
 const client = new ApolloClient({
-  link: ApolloLink.from([errorLink, authLink, link]),
+  link: ApolloLink.from([errorLink, farmVerificationPayloadLink, authLink, link]),
   cache: new InMemoryCache({
     addTypename: false,
   }),
@@ -299,15 +355,15 @@ export default function RootLayout({
     document.title = getRouteTitle(pathname, 'Seller');
   }, [pathname]);
 
-//  useEffect(() => {
-//   if (typeof window !== 'undefined') {
-//     const token = window.localStorage.getItem('accessToken');
-//     if (token && isTokenValid(token)) {
-//     } else {
-//       logout();
-//     }
-//   }
-// }, [pathname]);
+  //  useEffect(() => {
+  //   if (typeof window !== 'undefined') {
+  //     const token = window.localStorage.getItem('accessToken');
+  //     if (token && isTokenValid(token)) {
+  //     } else {
+  //       logout();
+  //     }
+  //   }
+  // }, [pathname]);
 
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
@@ -421,11 +477,11 @@ export default function RootLayout({
               children
             )} */}
             {children}
-            {width < 600 && !pathname.includes('/seller-storefront') && <AppEngagementModal cooldownHours={5/60} />}
+            {width < 600 && !pathname.includes('/seller-storefront') && <AppEngagementModal cooldownHours={5 / 60} />}
             {/* <Toaster />
             )} */}
-            <Toaster containerStyle={{ zIndex: 9999999999 }}/>
-            
+            <Toaster containerStyle={{ zIndex: 9999999999 }} />
+
             {/* Help System Components */}
             <HelpModal />
             <DraggableHelpButton />

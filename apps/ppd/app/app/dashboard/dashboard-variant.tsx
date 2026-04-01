@@ -11,12 +11,19 @@ import {
 import { useSocketHook } from 'apps/ppd/utils/useSocketHook';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import {
+  DashboardDateFilter,
+  DashboardDateFilterCustomRange,
+  DashboardDateFilterIsoRange,
+  DashboardDateFilterPreset,
+  Spinner,
+  getDashboardDatePresetRange,
+} from '@wtx/shared/ui';
+import {
   PPD_DASHBOARD_VIEW,
   PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL,
 } from 'apps/ppd/constants/mix_panel_constant';
 import AddressModal from 'apps/ppd/components/modal/addressModal';
 import { getKycStatus } from 'apps/ppd/utils';
-import { Spinner } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
 import moment from 'moment';
@@ -31,6 +38,17 @@ const Dashboard = () => {
   const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [showKycComplete, setShowKycComplete] = useState(false);
+  const [orderReceivedPreset, setOrderReceivedPreset] =
+    useState<DashboardDateFilterPreset>('month');
+  const [orderReceivedCustomRange, setOrderReceivedCustomRange] =
+    useState<DashboardDateFilterCustomRange>({
+      startDate: null,
+      endDate: null,
+    });
+  const [orderReceivedRange, setOrderReceivedRange] =
+    useState<DashboardDateFilterIsoRange>(() =>
+      getDashboardDatePresetRange('month')
+    );
 
   const validateAuth = () => {
     const loggedIn = Cookies.get('accessToken');
@@ -44,7 +62,12 @@ const Dashboard = () => {
 
   // api to get dashboard stats
   const { data: dashboardStatsData, loading: dashboardLoader } =
-    useQuery(GET_DASHBOARD_STATS);
+    useQuery(GET_DASHBOARD_STATS, {
+      variables: {
+        startDate: orderReceivedRange.startDate,
+        endDate: orderReceivedRange.endDate,
+      },
+    });
   const { data: userData } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
@@ -76,6 +99,21 @@ const Dashboard = () => {
 
   const handleClose = () => {
     setShowOnboardingAlert(false);
+  };
+
+  const handleOrderReceivedFilterChange = (
+    preset: DashboardDateFilterPreset,
+    range: DashboardDateFilterIsoRange,
+    customRange?: DashboardDateFilterCustomRange
+  ) => {
+    setOrderReceivedPreset(preset);
+    setOrderReceivedRange(range);
+    setOrderReceivedCustomRange(
+      customRange || {
+        startDate: null,
+        endDate: null,
+      }
+    );
   };
 
   useEffect(() => {
@@ -242,9 +280,14 @@ const Dashboard = () => {
               <div className="ppd-chart-card">
                 <div className="ppd-chart-card__header">
                   <p className="ppd-chart-card__title">Total Orders by Months</p>
+                  <DashboardDateFilter
+                    value={orderReceivedPreset}
+                    customRange={orderReceivedCustomRange}
+                    onChange={handleOrderReceivedFilterChange}
+                  />
                 </div>
                 <div className="ppd-chart-card__body ppd-chart-card__body--bar">
-                  <BarChart data={monthlyOrders}  />
+                  <BarChart data={monthlyOrders} />
                 </div>
               </div>
 
