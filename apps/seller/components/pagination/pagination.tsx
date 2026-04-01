@@ -8,6 +8,7 @@ interface PaginatedItemsProps {
   items: any;
   setItemOffset: any;
   currentPage: number;
+  totalItemsCount?: number;
   previousLabel?: React.ReactNode;
   nextLabel?: React.ReactNode;
 }
@@ -17,10 +18,14 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
   items,
   setItemOffset,
   currentPage,
+  totalItemsCount,
   previousLabel = '‹',
   nextLabel = '›',
 }) => {
-  const pageCount: number = Math.ceil(items?.length / itemsPerPage);
+  const pageCount: number = Math.ceil(
+    (typeof totalItemsCount === 'number' ? totalItemsCount : items?.length) /
+    itemsPerPage
+  );
   const handlePageClick = (event: { selected: number }): void => {
     setItemOffset(event.selected);
   };

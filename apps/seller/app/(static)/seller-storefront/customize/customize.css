@@ -305,8 +305,19 @@
 }
 
 .business-verified {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   font-size: 12px;
   color: #22c55e;
+}
+
+.business-verified img,
+.farm-verification img {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 
 .business-address {
@@ -793,11 +804,24 @@
   margin-bottom: 12px;
 }
 
+.farm-row-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .farm-row-header h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 800;
   color: #111827;
+}
+
+.farm-verification {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .farm-row-header span {

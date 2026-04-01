@@ -631,6 +631,32 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       .join('|');
   }, [unreadActionLogEntries]);
 
+  useEffect(() => {
+    if (!shouldShowOrderUpdatesCard || !orderId || !unreadActionLogEntries.length) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(async () => {
+      setHasSeenOrderUpdates(true);
+
+      try {
+        await markOrderActionLogAsRead(orderId);
+        const response = await fetchOrderActionLog(orderId);
+        const responseLogs = response?.logs;
+        const logs = Array.isArray(responseLogs) ? responseLogs : [];
+        setActionLogEntries(logs);
+        setHasSeenOrderUpdates(!logs.some(isUnreadActionLogEntry));
+      } catch (error) {
+        setHasSeenOrderUpdates(false);
+        console.error('Error auto-marking order action log as read:', error);
+      }
+    }, ORDER_UPDATES_ANIMATION_DURATION_MS);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [orderId, orderUpdatesVisibilityKey, shouldShowOrderUpdatesCard, unreadActionLogEntries.length]);
+
   // Now safe to do conditional returns after all hooks
   if (loading && !orderData) {
     return (

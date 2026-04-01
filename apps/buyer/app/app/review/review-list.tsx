@@ -17,7 +17,7 @@ import Cookies from 'js-cookie';
 import { formatDate } from 'apps/buyer/utils/functions';
 import styles from './review-list.module.css';
 
-type ReviewStatusFilter = 'All' | 'ACTIVE' | 'INACTIVE';
+type ReviewRatingFilter = 'All' | '1' | '2' | '3' | '4' | '5';
 
 interface ReviewMediaItem {
   id?: string | null;
@@ -67,8 +67,11 @@ interface BuyerReviewCardItem extends ReviewCardItem {
 
 const FILTER_OPTIONS = [
   { label: 'All', value: 'All' },
-  { label: 'Active', value: 'ACTIVE' },
-  { label: 'Inactive', value: 'INACTIVE' },
+  { label: '1 Star', value: '1' },
+  { label: '2 Star', value: '2' },
+  { label: '3 Star', value: '3' },
+  { label: '4 Star', value: '4' },
+  { label: '5 Star', value: '5' },
 ];
 
 const pad2 = (value: number) => String(value).padStart(2, '0');
@@ -100,9 +103,8 @@ const getAverageRating = (reviews: BuyerReviewCardItem[]) => {
 
 const buildStatusBadge = (status: 'ACTIVE' | 'INACTIVE') => (
   <span
-    className={`${styles.statusBadge} ${
-      status === 'INACTIVE' ? styles.statusInactive : styles.statusActive
-    }`}
+    className={`${styles.statusBadge} ${status === 'INACTIVE' ? styles.statusInactive : styles.statusActive
+      }`}
   >
     {status === 'INACTIVE' ? 'Inactive' : 'Active'}
   </span>
@@ -163,8 +165,8 @@ const getSearchableText = (review: BuyerReviewCardItem) =>
 const ReviewList = () => {
   const router = useRouter();
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
-  const [reviewStatus, setReviewStatus] =
-    useState<ReviewStatusFilter>('All');
+  const [reviewRating, setReviewRating] =
+    useState<ReviewRatingFilter>('All');
 
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10);
@@ -193,16 +195,38 @@ const ReviewList = () => {
     };
   }, [searchValue]);
 
-  useEffect(() => {
-    setItemOffset(0);
-  }, [reviewStatus]);
+  const reviewQueryVariables = useMemo(
+    () => {
+      const normalizedSearch = debouncedSearchValue.trim();
+      const filters: { rating?: number; search?: string } = {};
 
-  const { loading: myReviewsLoading, data: myReviewsData } = useQuery(
+      if (reviewRating !== 'All') {
+        filters.rating = Number(reviewRating);
+      }
+
+      if (normalizedSearch) {
+        filters.search = normalizedSearch;
+      }
+
+      return {
+        filters: Object.keys(filters).length ? filters : undefined,
+        skip: itemOffset,
+        limit: itemsPerPage,
+      };
+    },
+    [debouncedSearchValue, itemOffset, itemsPerPage, reviewRating]
+  );
+
+  const {
+    loading: myReviewsLoading,
+    data: myReviewsData,
+  } = useQuery(
     GET_MY_REVIEWS,
     {
-      variables: {},
+      variables: reviewQueryVariables,
       skip: !currentSeller,
       fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true,
     }
   );
 
@@ -237,22 +261,22 @@ const ReviewList = () => {
       const questionRows =
         review.questionRatings?.length
           ? review.questionRatings
-              .slice(0, 4)
-              .map((questionRating, questionIndex) => ({
-                id: `${review.id ?? review.productId ?? index}-question-${questionIndex}`,
-                label: questionRating?.question?.question ?? 'N/A',
-                rating:
-                  typeof questionRating?.rating === 'number'
-                    ? questionRating.rating
-                    : 0,
-              }))
+            .slice(0, 4)
+            .map((questionRating, questionIndex) => ({
+              id: `${review.id ?? review.productId ?? index}-question-${questionIndex}`,
+              label: questionRating?.question?.question ?? 'N/A',
+              rating:
+                typeof questionRating?.rating === 'number'
+                  ? questionRating.rating
+                  : 0,
+            }))
           : getFallbackRows(
-              statusValue,
-              review.createdAt,
-              review.updatedAt,
-              review.reviewType,
-              review.target
-            );
+            statusValue,
+            review.createdAt,
+            review.updatedAt,
+            review.reviewType,
+            review.target
+          );
 
       const titleParts = [
         review.productName,
@@ -290,17 +314,8 @@ const ReviewList = () => {
   }, [myReviewItems, router]);
 
   const filteredReviewList = useMemo(() => {
-    const query = debouncedSearchValue.trim().toLowerCase();
-
-    return reviewCardSource.filter((review) => {
-      const matchesSearch =
-        !query || getSearchableText(review).includes(query);
-      const matchesStatus =
-        reviewStatus === 'All' || review.reviewStatusValue === reviewStatus;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [debouncedSearchValue, reviewCardSource, reviewStatus]);
+    return reviewCardSource;
+  }, [reviewCardSource]);
 
   useEffect(() => {
     setUpdatedReviewList(filteredReviewList);
@@ -308,15 +323,11 @@ const ReviewList = () => {
 
   useEffect(() => {
     if (updatedReviewList) {
-      const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-      const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-      setCurrentItems(updatedReviewList.slice(indexOfFirstItem, indexOfLastItem));
+      setCurrentItems(updatedReviewList);
     }
-  }, [updatedReviewList, itemOffset, itemsPerPage]);
+  }, [updatedReviewList]);
 
   const stats = useMemo(() => {
-    const hasAppliedClientFilters =
-      reviewStatus !== 'All' || debouncedSearchValue.trim().length > 0;
     const nowMs = Date.now();
     const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
     const breakdownCountsFromList = [0, 0, 0, 0, 0];
@@ -350,24 +361,31 @@ const ReviewList = () => {
     });
 
     const totalCount =
-      !hasAppliedClientFilters && typeof apiTotalCount === 'number'
-        ? apiTotalCount
-        : updatedReviewList.length;
+      typeof apiTotalCount === 'number' ? apiTotalCount : updatedReviewList.length;
     const averageRating =
-      !hasAppliedClientFilters &&
       typeof apiAverageRating === 'number' &&
-      Number.isFinite(apiAverageRating)
+        Number.isFinite(apiAverageRating)
         ? apiAverageRating
         : getAverageRating(updatedReviewList);
-    const hasApiBreakdown =
-      !hasAppliedClientFilters &&
-      apiBreakdownCounts.some((count) => count > 0);
+    const hasApiBreakdown = apiBreakdownCounts.some((count) => count > 0);
+    const totalReviewsValue =
+      typeof apiTotalCount === 'number'
+        ? apiTotalCount
+        : hasAnyCreatedAt
+          ? last30DaysCount
+          : totalCount;
+    const totalReviewsSubtitle =
+      typeof apiTotalCount === 'number'
+        ? 'Last 30 days'
+        : hasAnyCreatedAt
+          ? 'Last 30 days'
+          : 'All time';
 
     return {
       totalCount,
       averageRating,
-      totalReviewsValue: hasAnyCreatedAt ? last30DaysCount : totalCount,
-      totalReviewsSubtitle: hasAnyCreatedAt ? 'Last 30 days' : 'All time',
+      totalReviewsValue,
+      totalReviewsSubtitle,
       breakdownCounts: hasApiBreakdown
         ? apiBreakdownCounts
         : breakdownCountsFromList,
@@ -376,8 +394,6 @@ const ReviewList = () => {
     apiAverageRating,
     apiRatingBreakdown,
     apiTotalCount,
-    debouncedSearchValue,
-    reviewStatus,
     updatedReviewList,
   ]);
 
@@ -413,10 +429,11 @@ const ReviewList = () => {
               breakdownRows={breakdownRows}
               searchValue={searchValue}
               onSearchChange={setSearchValue}
-              filterValue={reviewStatus}
-              onFilterChange={(value) =>
-                setReviewStatus(value as ReviewStatusFilter)
-              }
+              filterValue={reviewRating}
+              onFilterChange={(value) => {
+                setItemOffset(0);
+                setReviewRating(value as ReviewRatingFilter);
+              }}
               filterOptions={FILTER_OPTIONS}
               reviews={currentItems}
               renderStars={(rating) => <Star rating={rating} maxRating={5} />}
@@ -424,12 +441,14 @@ const ReviewList = () => {
               emptyStateText="No reviews found."
             />
 
-            {updatedReviewList.length > itemsPerPage && (
+            {stats.totalCount > itemsPerPage && (
               <div className={styles.paginationWrap}>
                 <PaginatedItems
                   itemsPerPage={itemsPerPage}
                   items={updatedReviewList}
                   setItemOffset={setItemOffset}
+                  currentPage={itemOffset}
+                  totalItemsCount={stats.totalCount}
                 />
               </div>
             )}

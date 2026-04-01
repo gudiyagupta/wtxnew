@@ -31,7 +31,6 @@ import {
   GET_SELLER_FARM_DETAIL,
 } from 'apps/seller/graphql/queries/profile';
 import '../customize/customize.css';
-import { MdVerifiedUser } from 'react-icons/md';
 import Standard from '../../../../assets/layoutstandard.png';
 import CertificationFocus from '../../../../assets/layoutCertificationFocus.png';
 import HeroBanner from '../../../../assets/layoutHeroBanner.png';
@@ -43,6 +42,8 @@ import Cookies from 'js-cookie';
 import { BsArrowBarLeft } from 'react-icons/bs';
 import { BUYER_URL, SELLER_URL } from 'apps/seller/constants/env';
 import { NewArrivalsCard } from 'apps/seller/components/cards/NewArrivalsCard';
+import rightVerified from '../../../../assets/rightVerified.png';
+import pendingStatusIcon from '../../../../assets/pending-status-icon.png';
 
 // Theme presets matching the UI
 // const THEME_PRESETS = [
@@ -58,27 +59,27 @@ const LAYOUT_OPTIONS: {
   name: string;
   image: string | StaticImageData;
 }[] = [
-  {
-    id: 'layout-1',
-    name: 'Standard',
-    image: Standard,
-  },
-  {
-    id: 'layout-2',
-    name: 'Certification Focus',
-    image: CertificationFocus,
-  },
-  {
-    id: 'layout-3',
-    name: 'Hero Banner',
-    image: HeroBanner,
-  },
-  {
-    id: 'layout-4',
-    name: 'Product First',
-    image: ProductFirst,
-  },
-];
+    {
+      id: 'layout-1',
+      name: 'Standard',
+      image: Standard,
+    },
+    {
+      id: 'layout-2',
+      name: 'Certification Focus',
+      image: CertificationFocus,
+    },
+    {
+      id: 'layout-3',
+      name: 'Hero Banner',
+      image: HeroBanner,
+    },
+    {
+      id: 'layout-4',
+      name: 'Product First',
+      image: ProductFirst,
+    },
+  ];
 export interface Product {
   [x: string]: unknown;
   id: string;
@@ -108,6 +109,31 @@ export interface StoreAsset {
   name: string;
   desc?: string;
 }
+
+type VerificationBadgeProps = {
+  isVerified: boolean;
+  className: string;
+  verifiedAlt: string;
+  unverifiedAlt: string;
+};
+
+const VerificationBadge = ({
+  isVerified,
+  className,
+  verifiedAlt,
+  unverifiedAlt,
+}: VerificationBadgeProps) => (
+  <span
+    className={`${className} ${isVerified ? 'is-verified' : 'is-unverified'}`}
+    aria-label={isVerified ? verifiedAlt : unverifiedAlt}
+    title={isVerified ? verifiedAlt : unverifiedAlt}
+  >
+    <img
+      src={isVerified ? rightVerified.src : pendingStatusIcon.src}
+      alt={isVerified ? verifiedAlt : unverifiedAlt}
+    />
+  </span>
+);
 
 const normalizeExternalBaseUrl = (rawUrl?: string | null) => {
   const trimmed = (rawUrl || '').trim();
@@ -214,7 +240,15 @@ const FarmDetailsSection = ({
                   className={twoColumn ? 'farm-row farm-row-two' : 'farm-row'}
                 >
                   <div className="farm-row-header">
-                    <h3>{farmName}</h3>
+                    <div className="farm-row-title">
+                      <h3>{farmName}</h3>
+                      <VerificationBadge
+                        isVerified={farm?.wtxApprovedFarm === true}
+                        className="farm-verification"
+                        verifiedAlt="Verified farm"
+                        unverifiedAlt="Unverified farm"
+                      />
+                    </div>
                   </div>
                   <div className="farm-kv-grid">
                     <div className="farm-key">Farm Name</div>
@@ -369,8 +403,8 @@ export default function StorefrontCustomizer() {
     const addr = step1?.addresses?.[0];
     const addressParts = addr
       ? [addr.addressLine1, addr.city, addr.provinceState, addr.country].filter(
-          Boolean
-        )
+        Boolean
+      )
       : [];
     const businessAddress = addressParts.length ? addressParts.join(', ') : '';
     return {
@@ -496,8 +530,8 @@ export default function StorefrontCustomizer() {
   const displayAssets = isOwner
     ? assets
     : visitorStorefrontMapped?.media
-    ? [visitorStorefrontMapped.media]
-    : [];
+      ? [visitorStorefrontMapped.media]
+      : [];
   const displayStorefrontEnabled = isOwner
     ? storefrontEnabled
     : visitorStorefrontMapped?.storefrontEnabled ?? true;
@@ -539,16 +573,19 @@ export default function StorefrontCustomizer() {
   const visitorRegistrationInfo = visitorUser?.registrationInformation as
     | any
     | undefined;
+  const displaySellerVerified = isOwner
+    ? onboarding?.wtxApprovedSeller === true
+    : visitorUser?.wtxApprovedSeller === true;
   const visitorRegistrationAddress = visitorRegistrationInfo
     ? [
-        visitorRegistrationInfo.addressLine1,
-        visitorRegistrationInfo.city,
-        visitorRegistrationInfo.state,
-        visitorRegistrationInfo.country,
-        visitorRegistrationInfo.zipCode || visitorRegistrationInfo.zipcode,
-      ]
-        .filter(Boolean)
-        .join(', ')
+      visitorRegistrationInfo.addressLine1,
+      visitorRegistrationInfo.city,
+      visitorRegistrationInfo.state,
+      visitorRegistrationInfo.country,
+      visitorRegistrationInfo.zipCode || visitorRegistrationInfo.zipcode,
+    ]
+      .filter(Boolean)
+      .join(', ')
     : '';
 
   // Show the business info card whenever we have basic seller display data
@@ -821,9 +858,8 @@ export default function StorefrontCustomizer() {
       {displayStorefrontEnabled ? (
         <div className="storefront-page">
           <div
-            className={`gridWrap ${displayLayout} ${
-              hasDocumentTiles ? '' : 'no-docs'
-            }`}
+            className={`gridWrap ${displayLayout} ${hasDocumentTiles ? '' : 'no-docs'
+              }`}
             style={{ paddingTop: '0px' }}
           >
             <>
@@ -867,9 +903,12 @@ export default function StorefrontCustomizer() {
                               ?.registeredBusinessName ||
                               displaySellerData?.businessName ||
                               'NA'}
-                            <span className="business-verified">
-                              <MdVerifiedUser />
-                            </span>
+                            <VerificationBadge
+                              isVerified={displaySellerVerified}
+                              className="business-verified"
+                              verifiedAlt="Verified seller"
+                              unverifiedAlt="Unverified seller"
+                            />
                           </div>
 
                           <div className="business-address">
@@ -883,10 +922,10 @@ export default function StorefrontCustomizer() {
                               return valid(a)
                                 ? a
                                 : b
-                                ? b
-                                : valid(c)
-                                ? c
-                                : c || 'NA';
+                                  ? b
+                                  : valid(c)
+                                    ? c
+                                    : c || 'NA';
                             })()}
                           </div>
                         </div>
@@ -912,72 +951,72 @@ export default function StorefrontCustomizer() {
                           </span>
                         </div>
 
-                          <div className="business-field">
-                            <span className="business-label">
-                              Business Email ID
-                            </span>
-                            <span className="business-value">
-                              {displayKycData?.businessInfo?.businessEmailId ||
-                                'NA'}
-                            </span>
-                          </div>
+                        <div className="business-field">
+                          <span className="business-label">
+                            Business Email ID
+                          </span>
+                          <span className="business-value">
+                            {displayKycData?.businessInfo?.businessEmailId ||
+                              'NA'}
+                          </span>
+                        </div>
 
-                          <div className="business-field">
-                            <span className="business-label">
-                              USDA (FSA) Farm Number
-                            </span>
-                            <span className="business-value">
-                              {displayKycData?.businessInfo?.usdaNumber || 'NA'}
-                            </span>
-                          </div>
+                        <div className="business-field">
+                          <span className="business-label">
+                            USDA (FSA) Farm Number
+                          </span>
+                          <span className="business-value">
+                            {displayKycData?.businessInfo?.usdaNumber || 'NA'}
+                          </span>
+                        </div>
 
-                          <div className="business-field">
-                            <span className="business-label">
-                              Business Phone Number
-                            </span>
-                            <span className="business-value">
-                              {displayKycData?.businessInfo?.businessPhoneNumber ||
-                                'NA'}
-                            </span>
-                          </div>
+                        <div className="business-field">
+                          <span className="business-label">
+                            Business Phone Number
+                          </span>
+                          <span className="business-value">
+                            {displayKycData?.businessInfo?.businessPhoneNumber ||
+                              'NA'}
+                          </span>
+                        </div>
 
-                          <div className="business-field">
-                            <span className="business-label">
-                              Business Registration Number
-                            </span>
-                            <span className="business-value">
-                              {displayKycData?.businessInfo
-                                ?.businessRegistrationNumber || 'NA'}
-                            </span>
-                          </div>
+                        <div className="business-field">
+                          <span className="business-label">
+                            Business Registration Number
+                          </span>
+                          <span className="business-value">
+                            {displayKycData?.businessInfo
+                              ?.businessRegistrationNumber || 'NA'}
+                          </span>
+                        </div>
 
-                          <div className="business-field">
-                            <span className="business-label">Company Website</span>
-                            <span className="business-value">
-                              {displayKycData?.businessInfo?.companyWebsite || 'NA'}
-                            </span>
-                          </div>
+                        <div className="business-field">
+                          <span className="business-label">Company Website</span>
+                          <span className="business-value">
+                            {displayKycData?.businessInfo?.companyWebsite || 'NA'}
+                          </span>
+                        </div>
 
-                          <div className="business-field">
-                            <span className="business-label">Type of Business</span>
-                            <span className="business-value">
-                              {displayKycData?.businessInfo?.typeOfBusiness || 'NA'}
-                            </span>
-                          </div>
+                        <div className="business-field">
+                          <span className="business-label">Type of Business</span>
+                          <span className="business-value">
+                            {displayKycData?.businessInfo?.typeOfBusiness || 'NA'}
+                          </span>
+                        </div>
 
-                          <div className="business-field">
-                            <span className="business-label">About Company</span>
-                            <span className="business-value">
-                              {displayKycData?.businessInfo?.aboutCompany || 'NA'}
-                            </span>
-                          </div>
+                        <div className="business-field">
+                          <span className="business-label">About Company</span>
+                          <span className="business-value">
+                            {displayKycData?.businessInfo?.aboutCompany || 'NA'}
+                          </span>
+                        </div>
 
-                          <div className="business-field">
-                            <span className="business-label">Type of Industry</span>
-                            <span className="business-value">
-                              {displayKycData?.businessInfo?.typeOfIndustry || 'NA'}
-                            </span>
-                          </div>
+                        <div className="business-field">
+                          <span className="business-label">Type of Industry</span>
+                          <span className="business-value">
+                            {displayKycData?.businessInfo?.typeOfIndustry || 'NA'}
+                          </span>
+                        </div>
                       </div>
                     )}
                   </>
@@ -985,53 +1024,53 @@ export default function StorefrontCustomizer() {
               )}
 
               <section className="bDoc storefront-card">
-                  <div className="section-title-row">
-                    <div>
-                      <h3>Business Documents</h3>
-                    </div>
+                <div className="section-title-row">
+                  <div>
+                    <h3>Business Documents</h3>
                   </div>
-                  {hasDocumentTiles ? (
-                    <div className="doc-list">
-                      {documentTiles.map((tile, idx) =>
-                        tile.files
-                          .filter((file: any) => Boolean(file?.url))
-                          .map((file: any, fileIdx: number) => {
-                            const key = `${tile.title}-${idx}-${fileIdx}`;
-                            const label = file?.name || file?.desc || tile.title;
-                            return (
-                              <div key={key} className="doc-list-row">
-                                <div className="doc-list-icon">
-                                  <img
-                                    src={PdfIcon.src}
-                                    alt="pdf icon"
-                                    className="doc-icon-img"
-                                  />
-                                </div>
-                                <div className="doc-preview-title">
-                                  <p>{label}</p>
-                                  <a
-                                    href={DownloadVector.src}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="doc-download-icon-only"
-                                    download={label}
-                                  >
-                                    <img
-                                      src={DownloadVector.src}
-                                      alt="download"
-                                      className="doc-download-icon"
-                                    />
-                                  </a>
-                                </div>
+                </div>
+                {hasDocumentTiles ? (
+                  <div className="doc-list">
+                    {documentTiles.map((tile, idx) =>
+                      tile.files
+                        .filter((file: any) => Boolean(file?.url))
+                        .map((file: any, fileIdx: number) => {
+                          const key = `${tile.title}-${idx}-${fileIdx}`;
+                          const label = file?.name || file?.desc || tile.title;
+                          return (
+                            <div key={key} className="doc-list-row">
+                              <div className="doc-list-icon">
+                                <img
+                                  src={PdfIcon.src}
+                                  alt="pdf icon"
+                                  className="doc-icon-img"
+                                />
                               </div>
-                            );
-                          })
-                      )}
-                    </div>
-                  ) : (
-                    <p className="empty-state">No business documents added.</p>
-                  )}
-                </section>
+                              <div className="doc-preview-title">
+                                <p>{label}</p>
+                                <a
+                                  href={DownloadVector.src}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="doc-download-icon-only"
+                                  download={label}
+                                >
+                                  <img
+                                    src={DownloadVector.src}
+                                    alt="download"
+                                    className="doc-download-icon"
+                                  />
+                                </a>
+                              </div>
+                            </div>
+                          );
+                        })
+                    )}
+                  </div>
+                ) : (
+                  <p className="empty-state">No business documents added.</p>
+                )}
+              </section>
 
               <section className="products storefront-card">
                 <div className="section-title-row">
@@ -1059,19 +1098,17 @@ export default function StorefrontCustomizer() {
                             : product.unitPrice;
                         const originalPrice =
                           product.discountedPrice != null &&
-                          product.discountedPrice !== product.unitPrice
+                            product.discountedPrice !== product.unitPrice
                             ? product.unitPrice
                             : undefined;
                         const minOrder =
                           product.minQuantity != null
-                            ? `Min. order - ${product.minQuantity}${
-                                product.unitType ? ' ' + product.unitType : ''
-                              }`
+                            ? `Min. order - ${product.minQuantity}${product.unitType ? ' ' + product.unitType : ''
+                            }`
                             : product.stock != null
-                            ? `Min. order - ${product.stock}${
-                                product.unitType ? ' ' + product.unitType : ''
+                              ? `Min. order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''
                               }`
-                            : '';
+                              : '';
                         const rating =
                           Number(
                             product.rating ?? product.averageRating ?? 0
@@ -1169,10 +1206,10 @@ export default function StorefrontCustomizer() {
           downloadFileName={
             storefrontShareUrl
               ? `storefront-qr-${slugify(
-                  registeredBusinessName ||
-                    displaySellerData?.businessName ||
-                    'seller'
-                )}.png`
+                registeredBusinessName ||
+                displaySellerData?.businessName ||
+                'seller'
+              )}.png`
               : 'storefront-qr.png'
           }
           copyToastMessage="Storefront link copied. You can share this with buyers."
