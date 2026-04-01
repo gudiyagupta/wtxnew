@@ -261,6 +261,11 @@ const buildActionLogUpdates = (
   return normalizedLogs;
 };
 
+const isUnreadActionLogEntry = (entry: OrderActionLogEntry) =>
+  entry.isMarkedAsRead !== true;
+
+const ORDER_UPDATES_AUTO_MARK_DELAY_MS = 60000;
+
 const parseConnectedOrdersValue = (value: any) => {
   if (!value) {
     return null;
@@ -419,11 +424,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
         if (!ignore) {
           setActionLogEntries(logs);
+          setHasSeenOrderUpdates(!logs.some(isUnreadActionLogEntry));
         }
       } catch (error) {
         console.error('Error fetching order action log:', error);
         if (!ignore) {
           setActionLogEntries([]);
+          setHasSeenOrderUpdates(false);
         }
       }
     };
@@ -454,27 +461,21 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   };
 
   const handleMarkOrderUpdatesAsSeen = async () => {
-    if (hasSeenOrderUpdates) {
+    if (!orderId || !resolvedActionLogEntries.some(isUnreadActionLogEntry)) {
       return;
     }
 
     setHasSeenOrderUpdates(true);
 
-    if (!orderId) {
-      return;
-    }
-
     try {
       await markOrderActionLogAsRead(orderId);
-      setActionLogEntries((previousEntries) =>
-        Array.isArray(previousEntries)
-          ? previousEntries.map((entry) => ({
-            ...entry,
-            isMarkedAsRead: true,
-          }))
-          : previousEntries
-      );
+      const response = await fetchOrderActionLog(orderId);
+      const responseLogs = response?.logs;
+      const logs = Array.isArray(responseLogs) ? responseLogs : [];
+      setActionLogEntries(logs);
+      setHasSeenOrderUpdates(!logs.some(isUnreadActionLogEntry));
     } catch (error) {
+      setHasSeenOrderUpdates(false);
       console.error('Error marking order action log as read:', error);
     }
   };
@@ -556,21 +557,67 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const resolvedActionLogEntries = useMemo(() => {
     return Array.isArray(actionLogEntries) ? actionLogEntries : [];
   }, [actionLogEntries]);
-  const previewOrderUpdates = useMemo(() => {
-    return buildActionLogUpdates(resolvedActionLogEntries, 3);
+  const unreadActionLogEntries = useMemo(() => {
+    return resolvedActionLogEntries.filter(isUnreadActionLogEntry);
   }, [resolvedActionLogEntries]);
+  const previewOrderUpdates = useMemo(() => {
+    if (hasSeenOrderUpdates) {
+      return [];
+    }
+
+    return buildActionLogUpdates(unreadActionLogEntries, 3);
+  }, [hasSeenOrderUpdates, unreadActionLogEntries]);
   const fullActivityLogItems = useMemo(() => {
     return buildActionLogUpdates(resolvedActionLogEntries);
   }, [resolvedActionLogEntries]);
   const shouldShowOrderUpdatesCard = useMemo(() => {
-    return previewOrderUpdates.length > 0;
-  }, [previewOrderUpdates]);
+    return !hasSeenOrderUpdates && unreadActionLogEntries.length > 0;
+  }, [hasSeenOrderUpdates, unreadActionLogEntries]);
   const orderUpdatesCountLabel = useMemo(() => {
-    const resolvedCount = fullActivityLogItems.length;
+    const resolvedCount = unreadActionLogEntries.length;
 
     return `${resolvedCount} Update${resolvedCount === 1 ? '' : 's'}`;
-  }, [fullActivityLogItems]);
+  }, [unreadActionLogEntries]);
   const orderUpdatesMarkAsSeenLabel = 'Mark as Seen';
+  const orderUpdatesVisibilityKey = useMemo(() => {
+    return unreadActionLogEntries
+      .map(
+        (entry, index) =>
+          String(
+            entry.id ||
+              entry._id ||
+              entry.logId ||
+              `${getActionLogTimestamp(entry) || 'action-log'}-${index}`
+          )
+      )
+      .join('|');
+  }, [unreadActionLogEntries]);
+
+  useEffect(() => {
+    if (!shouldShowOrderUpdatesCard || !orderId || !unreadActionLogEntries.length) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(async () => {
+      setHasSeenOrderUpdates(true);
+
+      try {
+        await markOrderActionLogAsRead(orderId);
+        const response = await fetchOrderActionLog(orderId);
+        const responseLogs = response?.logs;
+        const logs = Array.isArray(responseLogs) ? responseLogs : [];
+        setActionLogEntries(logs);
+        setHasSeenOrderUpdates(!logs.some(isUnreadActionLogEntry));
+      } catch (error) {
+        setHasSeenOrderUpdates(false);
+        console.error('Error auto-marking order action log as read:', error);
+      }
+    }, ORDER_UPDATES_AUTO_MARK_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [orderId, orderUpdatesVisibilityKey, shouldShowOrderUpdatesCard, unreadActionLogEntries.length]);
 
   // Now safe to do conditional returns after all hooks
   if (loading && !orderData) {
@@ -969,12 +1016,15 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
         {shouldShowOrderUpdatesCard ? (
           <OrderUpdatesCard
+            key={orderUpdatesVisibilityKey}
             items={previewOrderUpdates}
             countLabel={orderUpdatesCountLabel}
             markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
             isCollapsed={hasSeenOrderUpdates}
             onMarkAsSeen={handleMarkOrderUpdatesAsSeen}
             onViewFullActivityLog={handleViewFullActivityLog}
+            showCountdownBorder
+            countdownDurationMs={ORDER_UPDATES_AUTO_MARK_DELAY_MS}
           />
         ) : null}
 

@@ -90,6 +90,20 @@ const getHeaders = (): HeadersInit => {
     };
 };
 
+const getCurrentUserId = (): string => {
+  const cookieUserId = Cookies.get('userId') || '';
+
+  if (cookieUserId) {
+    return cookieUserId;
+  }
+
+  if (typeof window === 'undefined') {
+    return '';
+  }
+
+  return localStorage.getItem('userId') || '';
+};
+
 export const fetchOrderActionLog = async (
   orderId: string
 ): Promise<OrderActionLogData | null> => {
@@ -143,6 +157,7 @@ export const markOrderActionLogAsRead = async (
     return false;
   }
 
+  const userId = getCurrentUserId();
   const requestUrl = `${ACTION_LOG_API_BASE_URL}/action-log/${encodeURIComponent(
     orderId
   )}/mark-read`;
@@ -150,6 +165,9 @@ export const markOrderActionLogAsRead = async (
   const response = await fetch(requestUrl, {
     method: 'PATCH',
     headers: getHeaders(),
+    body: JSON.stringify({
+      userId,
+    }),
   });
 
   const payload: MarkOrderActionLogReadResponse | null = await response
