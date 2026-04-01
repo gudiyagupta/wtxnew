@@ -335,17 +335,24 @@ export function OrderStatusStepper({
 
   const getStepLabel = (step: string, index: number): string => {
     if (!transxProgress.useTransxProgress) return step;
+    const showProgressCount = transxProgress.total > 1;
 
     if (index === 5 && transxProgress.readyTotal > 0) {
-      return `(${transxProgress.readyTotal}/${transxProgress.total}) Ready for Pickup`;
+      return showProgressCount
+        ? `(${transxProgress.readyTotal}/${transxProgress.total}) Ready for Pickup`
+        : 'Ready for Pickup';
     }
 
     if (index === 6 && transxProgress.inTransitTotal > 0) {
-      return `(${transxProgress.inTransitTotal}/${transxProgress.total}) In Transport`;
+      return showProgressCount
+        ? `(${transxProgress.inTransitTotal}/${transxProgress.total}) In Transport`
+        : 'In Transport';
     }
 
     if (index === 7 && transxProgress.delivered > 0) {
-      return `(${transxProgress.delivered}/${transxProgress.total}) Delivered`;
+      return showProgressCount
+        ? `(${transxProgress.delivered}/${transxProgress.total}) Delivered`
+        : 'Delivered';
     }
 
     return step;

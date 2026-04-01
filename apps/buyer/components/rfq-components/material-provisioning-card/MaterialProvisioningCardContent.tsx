@@ -266,7 +266,7 @@ export function MaterialProvisioningCardContent({
           variables: {
             input: {
               rfqId: selectedOrder.rfqData.id,
-              productIdIndex: productIdIndex.toString(),
+              // productIdIndex: productIdIndex.toString(),
               ppdPoId: ppdPoId,
             },
           },
