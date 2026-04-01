@@ -265,6 +265,8 @@ const buildActionLogUpdates = (
 const isUnreadActionLogEntry = (entry: OrderActionLogEntry) =>
   entry.isMarkedAsRead !== true;
 
+const ORDER_UPDATES_ANIMATION_DURATION_MS = 60000;
+
 const parseConnectedOrdersValue = (value: any) => {
   if (!value) {
     return null;
@@ -740,6 +742,19 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     return `${resolvedCount} Update${resolvedCount === 1 ? '' : 's'}`;
   }, [unreadActionLogEntries]);
   const orderUpdatesMarkAsSeenLabel = 'Mark as Seen';
+  const orderUpdatesVisibilityKey = useMemo(() => {
+    return unreadActionLogEntries
+      .map(
+        (entry, index) =>
+          String(
+            entry.id ||
+              entry._id ||
+              entry.logId ||
+              `${getActionLogTimestamp(entry) || 'action-log'}-${index}`
+          )
+      )
+      .join('|');
+  }, [unreadActionLogEntries]);
 
   // Now safe to do conditional returns after all hooks
   if (loading && !orderData) {
@@ -847,6 +862,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             orderUpdatesCollapsed={hasSeenOrderUpdates}
             onMarkOrderUpdatesAsSeen={handleMarkOrderUpdatesAsSeen}
             onViewFullActivityLog={handleViewFullActivityLog}
+            orderUpdatesAnimationKey={orderUpdatesVisibilityKey}
+            orderUpdatesCountdownDurationMs={ORDER_UPDATES_ANIMATION_DURATION_MS}
           />
         )}
         {poType === 'Ppd' && (
@@ -887,6 +904,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             orderUpdatesCollapsed={hasSeenOrderUpdates}
             onMarkOrderUpdatesAsSeen={handleMarkOrderUpdatesAsSeen}
             onViewFullActivityLog={handleViewFullActivityLog}
+            orderUpdatesAnimationKey={orderUpdatesVisibilityKey}
+            orderUpdatesCountdownDurationMs={ORDER_UPDATES_ANIMATION_DURATION_MS}
           />
         )}
         {(poType === 'Transx' || poType === 'GOX') && (
@@ -926,6 +945,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             orderUpdatesCollapsed={hasSeenOrderUpdates}
             onMarkOrderUpdatesAsSeen={handleMarkOrderUpdatesAsSeen}
             onViewFullActivityLog={handleViewFullActivityLog}
+            orderUpdatesAnimationKey={orderUpdatesVisibilityKey}
+            orderUpdatesCountdownDurationMs={ORDER_UPDATES_ANIMATION_DURATION_MS}
           />
         )}
 

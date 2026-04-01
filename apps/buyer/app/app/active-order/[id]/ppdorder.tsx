@@ -89,6 +89,8 @@ interface SellerOrderProps {
   orderUpdatesCollapsed: boolean;
   onMarkOrderUpdatesAsSeen: () => void;
   onViewFullActivityLog: () => void;
+  orderUpdatesAnimationKey: string;
+  orderUpdatesCountdownDurationMs: number;
 }
 
 const resolveCurrentOwnerLabel = (value?: string | null) => {
@@ -141,6 +143,8 @@ export default function PpdOrder({
   orderUpdatesCollapsed,
   onMarkOrderUpdatesAsSeen,
   onViewFullActivityLog,
+  orderUpdatesAnimationKey,
+  orderUpdatesCountdownDurationMs,
 }: SellerOrderProps) {
   const safeOrderData = orderData || {};
 
@@ -287,12 +291,15 @@ export default function PpdOrder({
       />
 
       <OrderUpdatesCard
+        key={orderUpdatesAnimationKey}
         items={orderUpdates}
         countLabel={orderUpdatesCountLabel}
         markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
         isCollapsed={orderUpdatesCollapsed}
         onMarkAsSeen={onMarkOrderUpdatesAsSeen}
         onViewFullActivityLog={onViewFullActivityLog}
+        showCountdownBorder
+        countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
 
       {/* Choose Next Step Section */}

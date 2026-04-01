@@ -31,13 +31,15 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   box-sizing: border-box;
   border-top: 4px solid #f59e0b;
   border-left: 4px solid #f59e0b;
-  border-top-left-radius: 16px;
+  border-top-left-radius: 14px;
+  opacity: 0;
   filter: drop-shadow(0 0 4px rgba(244, 176, 0, 0.22));
+  animation: countdownCornerReveal var(--order-updates-countdown-duration) linear forwards;
 }
 
 .countdownVerticalTrack,
@@ -72,7 +74,7 @@
 .countdownHorizontalTrack,
 .countdownHorizontalLine {
   top: 0;
-  left: 12px;
+  left: 10px;
   height: 4px;
 }
 
@@ -283,6 +285,24 @@
 
   to {
     transform: scaleX(1);
+  }
+}
+
+@keyframes countdownCornerReveal {
+  0% {
+    opacity: 0;
+  }
+
+  17% {
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
   }
 }
 
