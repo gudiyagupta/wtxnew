@@ -71,6 +71,8 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
         id
         name
       }
+      buyerImage
+      buyerBusinessName
       buyerId
       cancelledBy
       changeLog {
@@ -1011,6 +1013,9 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       rfqRaisedDate
       expectedDeliveryDate
       preferredLocation
+      trackerRequired
+      trackerCost
+      trackerList
       orderId
       date
       totalAmount
