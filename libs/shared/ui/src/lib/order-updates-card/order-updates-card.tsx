@@ -107,7 +107,7 @@ export const OrderUpdatesCard: React.FC<OrderUpdatesCardProps> = ({
           <span className={styles.countdownHorizontalLine} />
         </div>
       )}
-      <div className={styles.accent} aria-hidden="true" />
+      {!showCountdownBorder && <div className={styles.accent} aria-hidden="true" />}
 
       <div className={styles.header}>
         <div className={styles.titleRow}>
