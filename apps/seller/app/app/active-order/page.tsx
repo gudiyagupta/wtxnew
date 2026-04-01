@@ -443,6 +443,8 @@ const ActiveOrderPage = () => {
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMessageClick={() => handleMessageClick(order)}
                     onMenuClick={() => { }}
+                    showMoreOptions={false}
+                    showTitleMessageButton={false}
                   />
                 );
               })}
