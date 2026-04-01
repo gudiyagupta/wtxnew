@@ -20,11 +20,24 @@
 .countdownBorder {
   position: absolute;
   top: 0;
-  bottom: 10px;
+  bottom: 0;
   left: 0;
   right: 10px;
   pointer-events: none;
   z-index: 0;
+}
+
+.countdownCorner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-top: 4px solid #f59e0b;
+  border-left: 4px solid #f59e0b;
+  border-top-left-radius: 16px;
+  filter: drop-shadow(0 0 4px rgba(244, 176, 0, 0.22));
 }
 
 .countdownVerticalTrack,
@@ -59,7 +72,7 @@
 .countdownHorizontalTrack,
 .countdownHorizontalLine {
   top: 0;
-  left: 0;
+  left: 12px;
   height: 4px;
 }
 
@@ -287,7 +300,7 @@
 
   .countdownBorder {
     top: 0;
-    bottom: 8px;
+    bottom: 0;
     left: 0;
     right: 8px;
   }

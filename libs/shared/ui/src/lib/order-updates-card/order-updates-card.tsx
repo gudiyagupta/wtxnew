@@ -100,6 +100,7 @@ export const OrderUpdatesCard: React.FC<OrderUpdatesCardProps> = ({
     >
       {showCountdownBorder && (
         <div aria-hidden="true" className={styles.countdownBorder}>
+          <span className={styles.countdownCorner} />
           <span className={styles.countdownVerticalTrack} />
           <span className={styles.countdownVerticalLine} />
           <span className={styles.countdownHorizontalTrack} />
