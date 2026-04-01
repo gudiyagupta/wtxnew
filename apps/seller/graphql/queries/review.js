@@ -69,8 +69,12 @@ export const GET_REVIEW_BY_PRODUCT_ID = gql`
 `;
 
 export const GET_MY_REVIEWS = gql`
-  query GetMyReviews {
-    getMyReviews(skip: 0, limit: 1000) {
+  query GetMyReviews(
+    $filters: GetMyReviewsFilters
+    $skip: Int
+    $limit: Int
+  ) {
+    getMyReviews(filters: $filters, skip: $skip, limit: $limit) {
       success
       message
       items {
@@ -90,14 +94,21 @@ export const GET_MY_REVIEWS = gql`
         comment
         media {
           url
-          name
           desc
+          name
           type
+          id
         }
         questionRatings {
+          questionId
           rating
           question {
+            id
             question
+            target
+            isActive
+            createdAt
+            updatedAt
           }
         }
         createdAt

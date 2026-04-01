@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 const Page = () => {
   return (
     <>
-      <AdminPageHeader name="Customer Ratings & Reviews" />
+      <div className="container p-0">
+        <AdminPageHeader name="Customer Ratings & Reviews" />
+      </div>
       <ReviewPageLayout />
     </>
   );

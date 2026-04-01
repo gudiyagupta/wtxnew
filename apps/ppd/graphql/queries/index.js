@@ -31,24 +31,59 @@ export const GET_REVIE_LIST = gql`
 `;
 
 export const GET_MY_REVIEWS = gql`
-  query GetMyReviews {
-    getMyReviews {
+  query GetMyReviews(
+    $filters: GetMyReviewsFilters
+    $skip: Int
+    $limit: Int
+  ) {
+    getMyReviews(filters: $filters, skip: $skip, limit: $limit) {
+      success
+      message
       items {
+        id
+        orderId
+        productId
         createdAt
+        updatedAt
         comment
         productName
+        reviewerId
+        reviewerName
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
         questionRatings {
+          questionId
           question {
+            id
             question
+            target
+            isActive
+            createdAt
+            updatedAt
           }
           rating
         }
         reviewerBusinessName
         reviewerAddress
         revieweeImage
+        media {
+          url
+          desc
+          name
+          type
+          id
+        }
       }
       totalCount
+      averageRating
       totalReviewAverage
+      ratingBreakdown {
+        star
+        count
+      }
     }
   }
 `;
