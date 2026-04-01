@@ -63,6 +63,8 @@ export interface OrderUpdatesCardProps {
   onViewFullActivityLog?: () => void;
   isCollapsed?: boolean;
   className?: string;
+  showCountdownBorder?: boolean;
+  countdownDurationMs?: number;
 }
 
 export const OrderUpdatesCard: React.FC<OrderUpdatesCardProps> = ({
@@ -75,6 +77,8 @@ export const OrderUpdatesCard: React.FC<OrderUpdatesCardProps> = ({
   onViewFullActivityLog,
   isCollapsed = false,
   className = '',
+  showCountdownBorder = false,
+  countdownDurationMs,
 }) => {
   if (!items.length) {
     return null;
@@ -82,9 +86,26 @@ export const OrderUpdatesCard: React.FC<OrderUpdatesCardProps> = ({
 
   const resolvedCountLabel =
     countLabel || `${items.length} Update${items.length === 1 ? '' : 's'}`;
+  const cardStyle = showCountdownBorder && countdownDurationMs
+    ? ({
+        ['--order-updates-countdown-duration' as string]: `${countdownDurationMs}ms`,
+      } as React.CSSProperties)
+    : undefined;
 
   return (
-    <section className={`${styles.card} ${className}`.trim()} aria-label={title}>
+    <section
+      className={`${styles.card} ${showCountdownBorder ? styles.countdownCard : ''} ${className}`.trim()}
+      aria-label={title}
+      style={cardStyle}
+    >
+      {showCountdownBorder && (
+        <div aria-hidden="true" className={styles.countdownBorder}>
+          <span className={styles.countdownVerticalTrack} />
+          <span className={styles.countdownVerticalLine} />
+          <span className={styles.countdownHorizontalTrack} />
+          <span className={styles.countdownHorizontalLine} />
+        </div>
+      )}
       <div className={styles.accent} aria-hidden="true" />
 
       <div className={styles.header}>
