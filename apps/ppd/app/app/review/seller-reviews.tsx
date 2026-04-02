@@ -11,11 +11,15 @@ import {
 } from '@wtx/shared/ui';
 import { GET_MY_REVIEWS } from 'apps/ppd/graphql/queries';
 import Star from 'apps/ppd/components/star/star';
+import PaginatedItems from 'apps/ppd/components/pagination/pagination';
+
+type ReviewRatingFilter = 'All' | '1' | '2' | '3' | '4' | '5';
 
 type ReviewItem = {
   createdAt?: string | null;
   comment: string | null;
   productName: string | null;
+  overallRating?: number | null;
   reviewerBusinessName: string | null;
   reviewerAddress: string | null;
   revieweeImage?: string | null;
@@ -29,10 +33,22 @@ type SellerReviewsProps = {
   onOpenFilters?: () => void;
 };
 
+type ApiRatingBreakdownItem = {
+  star?: number | null;
+  count?: number | null;
+};
+
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 const getReviewAverage = (review: ReviewItem) => {
+  if (
+    typeof review.overallRating === 'number' &&
+    Number.isFinite(review.overallRating)
+  ) {
+    return review.overallRating;
+  }
+
   const ratings = (review.questionRatings ?? [])
     .map((qr) => (typeof qr?.rating === 'number' ? qr.rating : null))
     .filter((x): x is number => x !== null);
@@ -46,43 +62,79 @@ const safeDateMs = (iso?: string | null) => {
   return Number.isFinite(t) ? t : null;
 };
 
-const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
-  const { data, loading, error } = useQuery(GET_MY_REVIEWS);
+const FILTER_OPTIONS = [
+  { label: 'All', value: 'All' },
+  { label: '1 Star', value: '1' },
+  { label: '2 Star', value: '2' },
+  { label: '3 Star', value: '3' },
+  { label: '4 Star', value: '4' },
+  { label: '5 Star', value: '5' },
+];
 
+const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<'ALL'>('ALL');
+  const [reviewRating, setReviewRating] =
+    useState<ReviewRatingFilter>('All');
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 10;
+
+  const reviewQueryVariables = useMemo(
+    () => {
+      const normalizedSearch = search.trim();
+      const filters: { rating?: number; search?: string } = {};
+
+      if (reviewRating !== 'All') {
+        filters.rating = Number(reviewRating);
+      }
+
+      if (normalizedSearch) {
+        filters.search = normalizedSearch;
+      }
+
+      return {
+        filters: Object.keys(filters).length ? filters : undefined,
+        skip: currentPage,
+        limit: itemsPerPage,
+      };
+    },
+    [currentPage, itemsPerPage, reviewRating, search]
+  );
+
+  const { data, loading, error } = useQuery(GET_MY_REVIEWS, {
+    variables: reviewQueryVariables,
+    fetchPolicy: 'network-only',
+    notifyOnNetworkStatusChange: true,
+  });
 
   const reviews: ReviewItem[] = data?.getMyReviews?.items ?? [];
   const apiTotalCount: number | null = data?.getMyReviews?.totalCount ?? null;
-  const apiAvgRating: number | null = data?.getMyReviews?.totalReviewAverage ?? null;
+  const apiAvgRating: number | null =
+    data?.getMyReviews?.totalReviewAverage ??
+    data?.getMyReviews?.averageRating ??
+    null;
+  const apiRatingBreakdown: ApiRatingBreakdownItem[] =
+    data?.getMyReviews?.ratingBreakdown ?? [];
+
+  const paginationItems = useMemo(
+    () =>
+      Array.from(
+        { length: Math.max(apiTotalCount ?? 0, 0) },
+        (_, index) => index
+      ),
+    [apiTotalCount]
+  );
 
   const { filteredReviews, breakdownCounts, stats } = useMemo(() => {
     const nowMs = Date.now();
     const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
-
-    const q = search.trim().toLowerCase();
-    const list = reviews.filter((r) => {
-      if (!q) return true;
-      return (
-        (r.reviewerBusinessName ?? '').toLowerCase().includes(q) ||
-        (r.reviewerAddress ?? '').toLowerCase().includes(q) ||
-        (r.productName ?? '').toLowerCase().includes(q) ||
-        (r.comment ?? '').toLowerCase().includes(q)
-      );
-    });
-
-    const list2 = filter === 'ALL' ? list : list;
+    const list2 = reviews;
 
     const counts = [0, 0, 0, 0, 0]; // index 0 => 1 star ... index 4 => 5 stars
-    let computedAvgSum = 0;
-    let computedAvgCount = 0;
     let last30DaysCount = 0;
     let hasAnyCreatedAt = false;
 
-    reviews.forEach((r) => {
+    list2.forEach((r) => {
       const reviewAvg = getReviewAverage(r);
-      computedAvgSum += reviewAvg;
-      computedAvgCount += 1;
 
       const rounded = clamp(Math.round(reviewAvg), 1, 5);
       counts[rounded - 1] += 1;
@@ -94,30 +146,63 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
       }
     });
 
-    const computedAvg = computedAvgCount > 0 ? computedAvgSum / computedAvgCount : 0;
+    const computedAvg =
+      list2.length > 0
+        ? list2.reduce((sum, review) => sum + getReviewAverage(review), 0) /
+        list2.length
+        : 0;
 
-    const totalCountFromItems = reviews.length;
+    const apiBreakdownCounts = [0, 0, 0, 0, 0];
+    apiRatingBreakdown.forEach((item) => {
+      const star =
+        typeof item?.star === 'number' ? Math.round(item.star) : 0;
+      const count = typeof item?.count === 'number' ? item.count : 0;
+
+      if (star >= 1 && star <= 5) {
+        apiBreakdownCounts[star - 1] = count;
+      }
+    });
+
+    const totalCountFromItems = list2.length;
     const totalCount =
-      typeof apiTotalCount === 'number' && apiTotalCount > 0 ? apiTotalCount : totalCountFromItems;
+      typeof apiTotalCount === 'number'
+        ? apiTotalCount
+        : totalCountFromItems;
 
     const averageRating =
-      typeof apiAvgRating === 'number' && apiAvgRating > 0 ? apiAvgRating : computedAvg;
+      typeof apiAvgRating === 'number' &&
+        Number.isFinite(apiAvgRating)
+        ? apiAvgRating
+        : computedAvg;
 
-    const totalReviewsValue = hasAnyCreatedAt ? last30DaysCount : totalCount;
-    const totalReviewsSubtext = hasAnyCreatedAt ? 'Last 30 days' : 'All time';
+    const hasApiBreakdown =
+      apiBreakdownCounts.some((count) => count > 0);
+
+    const totalReviewsValue =
+      typeof apiTotalCount === 'number'
+        ? apiTotalCount
+        : hasAnyCreatedAt
+          ? last30DaysCount
+          : totalCount;
+    const totalReviewsSubtext =
+      typeof apiTotalCount === 'number'
+        ? 'Last 30 days'
+        : hasAnyCreatedAt
+          ? 'Last 30 days'
+          : 'All time';
 
     return {
       filteredReviews: list2,
-      breakdownCounts: counts,
+      breakdownCounts: hasApiBreakdown ? apiBreakdownCounts : counts,
       stats: {
         totalCount,
         averageRating,
         totalReviewsValue,
         totalReviewsSubtext,
-        breakdownDenominator: totalCountFromItems,
+        breakdownDenominator: totalCount,
       },
     };
-  }, [reviews, search, filter, apiTotalCount, apiAvgRating]);
+  }, [apiAvgRating, apiRatingBreakdown, apiTotalCount, reviews]);
 
   const breakdownRows = useMemo<ReviewBreakdownItem[]>(
     () =>
@@ -185,14 +270,30 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
         averageRating={stats.averageRating}
         breakdownRows={breakdownRows}
         searchValue={search}
-        onSearchChange={setSearch}
-        filterValue={filter}
-        onFilterChange={(value) => setFilter(value as 'ALL')}
-        filterOptions={[{ label: 'All', value: 'ALL' }]}
+        onSearchChange={(value) => {
+          setCurrentPage(0);
+          setSearch(value);
+        }}
+        filterValue={reviewRating}
+        onFilterChange={(value) => {
+          setCurrentPage(0);
+          setReviewRating(value as ReviewRatingFilter);
+        }}
+        filterOptions={FILTER_OPTIONS}
         reviews={reviewCards}
         renderStars={(rating) => <Star rating={rating} maxRating={5} />}
         emptyStateText="No reviews found."
       />
+
+      {stats.totalCount > itemsPerPage && (
+        <PaginatedItems
+          itemsPerPage={itemsPerPage}
+          items={paginationItems}
+          setItemOffset={setCurrentPage}
+          currentPage={currentPage}
+          totalItemsCount={stats.totalCount}
+        />
+      )}
     </div>
   );
 };

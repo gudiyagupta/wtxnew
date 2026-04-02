@@ -45,7 +45,7 @@ const DashboardControl = () => {
   const [newStockQuantity, setNewStockQuantity] = useState(0);
   const [isUpdatingStock, setIsUpdatingStock] = useState(false);
   const [dashboardDatePreset, setDashboardDatePreset] =
-    useState<DashboardDateFilterPreset>('month');
+    useState<DashboardDateFilterPreset>('week');
   const [dashboardCustomRange, setDashboardCustomRange] =
     useState<DashboardDateFilterCustomRange>({
       startDate: null,
@@ -53,7 +53,7 @@ const DashboardControl = () => {
     });
   const [dashboardDateRange, setDashboardDateRange] =
     useState<DashboardDateFilterIsoRange>(() =>
-      getDashboardDatePresetRange('month')
+      getDashboardDatePresetRange('week')
     );
 
   // Pagination state for stock alerts
@@ -369,6 +369,7 @@ const DashboardControl = () => {
                 const sellerLocation = SellerDetail?.address?.state || SellerDetail?.address?.country
                   ? `${SellerDetail?.address?.state ? `${SellerDetail.address.state}, ` : ''}${SellerDetail?.address?.country ?? ''}`.trim().replace(/, $/, '')
                   : SellerDetail?.country || 'Location pending';
+                const orderDescription = String(order?.description || '').trim();
                 const rawOrderId =
                   order?.orderNumber ||
                   order?.poId ||
@@ -383,11 +384,10 @@ const DashboardControl = () => {
                 const chips = [
                   { label: `${order?.rfqType} RFQ` },
                   { label: sellerLocation },
-                  { label: order?.buyerName },
                   { label: order?.orderStatus, isStatus: true },
                   { label: order?.buyerCountry }
-                ];
-                const heroTitle = order?.buyerName ? `${order.buyerName}` : 'Required items request';
+                ].filter((chip) => chip.label);
+                const heroTitle = orderDescription || order?.buyerName || 'Required items request';
                 return (
                   <article className="recent-order-card" key={order?.orderNumber ?? index}>
                     <div className="recent-order-card__header">

@@ -89,6 +89,8 @@ interface SellerOrderProps {
   orderUpdatesCollapsed: boolean;
   onMarkOrderUpdatesAsSeen: () => void;
   onViewFullActivityLog: () => void;
+  orderUpdatesAnimationKey: string;
+  orderUpdatesCountdownDurationMs: number;
 }
 
 const resolveCurrentOwnerLabel = (value?: string | null) => {
@@ -145,6 +147,8 @@ export default function SellerOrder({
   orderUpdatesCollapsed,
   onMarkOrderUpdatesAsSeen,
   onViewFullActivityLog,
+  orderUpdatesAnimationKey,
+  orderUpdatesCountdownDurationMs,
 }: SellerOrderProps) {
   // Seller-specific data
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -298,12 +302,15 @@ export default function SellerOrder({
       />
 
       <OrderUpdatesCard
+        key={orderUpdatesAnimationKey}
         items={orderUpdates}
         countLabel={orderUpdatesCountLabel}
         markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
         isCollapsed={orderUpdatesCollapsed}
         onMarkAsSeen={onMarkOrderUpdatesAsSeen}
         onViewFullActivityLog={onViewFullActivityLog}
+        showCountdownBorder
+        countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
 
       {/* Choose Next Step Section */}

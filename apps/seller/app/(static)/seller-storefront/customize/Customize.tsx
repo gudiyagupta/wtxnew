@@ -32,7 +32,6 @@ import { GET_ONBOARDING_PROGRESS, GET_SELLER_FARM_DETAIL } from 'apps/seller/gra
 import { slugify } from 'apps/seller/utils/functions';
 import Cookies from 'js-cookie';
 import "./customize.css"
-import { MdVerifiedUser } from 'react-icons/md';
 import Standard from "../../../../assets/layoutstandard.png"
 import StandardActive from "../../../../assets/auth/standardActive.png"
 import CertificationFocus from "../../../../assets/layoutCertificationFocus.png"
@@ -45,6 +44,8 @@ import ProductFirstNotActive from "../../../../assets/productFirstNotActive.png"
 import PdfIcon from "../../../../assets/Frame.png";
 import DownloadVector from "../../../../assets/DownloadVector.png";
 import { BiGlobe } from 'react-icons/bi';
+import rightVerified from "../../../../assets/rightVerified.png";
+import pendingStatusIcon from "../../../../assets/pending-status-icon.png";
 
 // Theme presets matching the UI
 // const THEME_PRESETS = [
@@ -105,6 +106,30 @@ export interface FeaturedProduct {
 
 export interface StoreAsset { url: string; type: string; id: string; name: string; desc?: string; }
 
+type VerificationBadgeProps = {
+  isVerified: boolean;
+  className: string;
+  verifiedAlt: string;
+  unverifiedAlt: string;
+};
+
+const VerificationBadge = ({
+  isVerified,
+  className,
+  verifiedAlt,
+  unverifiedAlt,
+}: VerificationBadgeProps) => (
+  <span
+    className={`${className} ${isVerified ? 'is-verified' : 'is-unverified'}`}
+    aria-label={isVerified ? verifiedAlt : unverifiedAlt}
+    title={isVerified ? verifiedAlt : unverifiedAlt}
+  >
+    <img
+      src={isVerified ? rightVerified.src : pendingStatusIcon.src}
+      alt={isVerified ? verifiedAlt : unverifiedAlt}
+    />
+  </span>
+);
 
 
 
@@ -153,7 +178,15 @@ const FarmDetailsSection = ({
             return (
               <div key={farm?.id || index} className={twoColumn ? "farm-row farm-row-two" : "farm-row"}>
                 <div className="farm-row-header">
-                  <h3>{farmName}</h3>
+                  <div className="farm-row-title">
+                    <h3>{farmName}</h3>
+                    <VerificationBadge
+                      isVerified={farm?.wtxApprovedFarm === true}
+                      className="farm-verification"
+                      verifiedAlt="Verified farm"
+                      unverifiedAlt="Unverified farm"
+                    />
+                  </div>
                 </div>
                 <div className="farm-kv-grid">
                   <div className="farm-key">Farm Name</div>
@@ -245,6 +278,7 @@ export default function StorefrontCustomizer() {
 
   const { data: onboardingData, loading, error } = useQuery(GET_ONBOARDING_PROGRESS)
   const onboarding = onboardingData?.getOnboardingProgress;
+  const isSellerVerified = onboarding?.wtxApprovedSeller === true;
   const registeredBusinessName = onboardingData?.getOnboardingProgress?.step1Data?.registeredBusinessName || '';
   const storefrontPath = registeredBusinessName
     ? `/seller-storefront/${slugify(registeredBusinessName)}`
@@ -960,7 +994,12 @@ export default function StorefrontCustomizer() {
                       <div>
                         <div className="business-name">
                           {kycData?.businessInfo?.registeredBusinessName || sellerData?.businessName || "NA"}
-                          <span className="business-verified"><MdVerifiedUser /></span>
+                          <VerificationBadge
+                            isVerified={isSellerVerified}
+                            className="business-verified"
+                            verifiedAlt="Verified seller"
+                            unverifiedAlt="Unverified seller"
+                          />
                         </div>
 
                         <div className="business-address">

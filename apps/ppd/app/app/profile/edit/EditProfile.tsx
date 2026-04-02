@@ -517,16 +517,13 @@ const EditProfile = () => {
   const submitForm = async (values: FormValues) => {
     try {
       setIsSubmitting(true);
-      if (
-        userDetail &&
-        (values.fullName !== userDetail.fullName ||
-          values.email !== userDetail.email)
-      ) {
+      const profileId = userDetail?.id || userId;
+      if (userDetail && profileId && values.fullName !== userDetail.fullName) {
         const profileResponse = await updateUserData({
           variables: {
             input: {
+              id: profileId,
               fullName: values.fullName,
-              email: values.email,
             },
           },
         });
@@ -734,10 +731,12 @@ const EditProfile = () => {
                     <input
                       type="email"
                       id="email"
-                      className={styles.input}
+                      className={clsx(styles.input, styles.inputReadOnly)}
                       name="email"
                       placeholder="Email address"
                       value={values.email}
+                      disabled
+                      readOnly
                       onChange={handleChange}
                       onBlur={handleBlur}
                     />
