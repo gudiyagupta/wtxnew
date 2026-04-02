@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
   CONNECTED_PPD_ORDERS,
   CONNECT_GOX_RFQ_ORDER,
@@ -27,6 +28,18 @@ import { SearchBar } from './components/SearchBar';
 import { RFQTable } from './components/RFQTable';
 import { CustomPagination } from 'apps/buyer/components';
 
+const normalizePoType = (value?: string | null) => {
+  const normalizedValue = String(value || '')
+    .trim()
+    .toLowerCase();
+
+  if (normalizedValue === 'seller') return 'Seller';
+  if (normalizedValue === 'ppd') return 'Ppd';
+  if (normalizedValue === 'transx') return 'Transx';
+  if (normalizedValue === 'gox') return 'GOX';
+  return String(value || '').trim();
+};
+
 export function MaterialProvisioningCardContent({
   materialName,
   productIdIndex,
@@ -38,6 +51,7 @@ export function MaterialProvisioningCardContent({
   onChangeAction,
   refetchOrderDetails,
 }: MaterialProvisioningCardContentProps) {
+  const searchParams = useSearchParams();
   const material = useMemo(() => {
     return (
       orderData?.additionalRequiredProduct?.[productIdIndex] ||
@@ -60,6 +74,13 @@ export function MaterialProvisioningCardContent({
   
   const [connectToPPDOrder] = useMutation(CONNECTED_PPD_ORDERS);
   const [connectRFQToPPDOrder] = useMutation(CONNECT_GOX_RFQ_ORDER);
+  const resolvedPoType = useMemo(
+    () =>
+      normalizePoType(
+        searchParams?.get('PoType') || orderData?.poType || orderData?.PoType
+      ),
+    [searchParams, orderData?.poType, orderData?.PoType]
+  );
 
   const { fetchRFQs, loading: rfqsLoading } = useGetAllRFQs();
 
@@ -253,20 +274,14 @@ export function MaterialProvisioningCardContent({
     try {
       const selectedOrder = selectedOrders[0];
 
-      const selectedStatus = selectedOrder?.rfqData?.status;
-      const isAcceptedRFQ =
-        typeof selectedStatus === 'string' &&
-        selectedStatus.toLowerCase() === 'accepted';
-      const shouldUseConnectToPPDOrder =
-        isAcceptedRFQ || Boolean(material?.connectedOrder);
+      const shouldUseConnectOrderToRFQ = resolvedPoType === 'Seller';
 
-      if (!shouldUseConnectToPPDOrder) {
-        // For non-accepted RFQ without connected order, use ConnectRFQToPPDOrder
+      if (shouldUseConnectOrderToRFQ) {
+        // Seller order detail flow uses connectOrderToRFQ
         const { data } = await connectRFQToPPDOrder({
           variables: {
             input: {
               rfqId: selectedOrder.rfqData.id,
-              // productIdIndex: productIdIndex.toString(),
               ppdPoId: ppdPoId,
             },
           },
@@ -286,7 +301,7 @@ export function MaterialProvisioningCardContent({
           );
         }
       } else {
-        // Accepted RFQ (or existing connected order) must use ConnectToPPDOrder
+        // Non-seller order detail flow (PPD/others) uses connectToPPDOrder
         const { data } = await connectToPPDOrder({
           variables: {
             input: {
@@ -325,7 +340,7 @@ export function MaterialProvisioningCardContent({
     productIdIndex,
     connectToPPDOrder,
     connectRFQToPPDOrder,
-    material?.connectedOrder,
+    resolvedPoType,
     refetchOrderDetails,
   ]);
 

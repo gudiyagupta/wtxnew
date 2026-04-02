@@ -8,6 +8,7 @@ import Cookies from 'js-cookie';
 import {
   GET_ORDER_DETAIL,
   CONNECT_GOX_RFQ_ORDER,
+  CONNECTED_PPD_ORDERS,
   GET_CONNECTED_ORDERS,
 } from '../../../../graphql/queries/new-rfq/new-rfq';
 import { CenteredLoader } from 'apps/buyer/components';
@@ -375,10 +376,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const { fetchRFQs } = useGetAllRFQs();
   const [connectOrderToRFQ] = useMutation(CONNECT_GOX_RFQ_ORDER);
+  const [connectToPPDOrder] = useMutation(CONNECTED_PPD_ORDERS);
 
   // Get ppdPoId from URL params or use orderId as fallback
   const ppdPoId = searchParams?.get('ppdPoId') || orderId;
-
+  const productIdIndexFromParams = searchParams?.get('productIdIndex');
+  const resolvedPoType = resolvePoTypeValue(orderData, searchParams?.get('PoType'));
   const {
     data,
     loading,
@@ -397,9 +400,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       },
       skip:
         !orderData?.id ||
-        !['Seller', 'Ppd'].includes(
-          resolvePoTypeValue(orderData, searchParams?.get('PoType')) || ''
-        ),
+        !['Seller', 'Ppd'].includes(resolvedPoType || ''),
       fetchPolicy: 'network-only',
       context: {
         headers: {
@@ -602,18 +603,36 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setConnectLoading((prev) => ({ ...prev, [selectedRFQ]: true }));
 
     try {
-      const { data: mutationData } = await connectOrderToRFQ({
-        variables: {
-          input: {
-            ppdPoId: ppdPoId,
-            rfqId: selectedRFQ,
-          },
-        },
-      });
+      const shouldUseConnectOrderToRFQ = resolvedPoType === 'Seller';
 
-      if (mutationData?.connectOrderToRFQ?.success) {
+      const { data: mutationData } = shouldUseConnectOrderToRFQ
+        ? await connectOrderToRFQ({
+            variables: {
+              input: {
+                ppdPoId: ppdPoId,
+                rfqId: selectedRFQ,
+              },
+            },
+          })
+        : await connectToPPDOrder({
+            variables: {
+              input: {
+                ppdPoId: ppdPoId,
+                rfqId: selectedRFQ,
+                ...(productIdIndexFromParams
+                  ? { productIdIndex: productIdIndexFromParams }
+                  : {}),
+              },
+            },
+          });
+
+      const mutationResult = shouldUseConnectOrderToRFQ
+        ? mutationData?.connectOrderToRFQ
+        : mutationData?.connectToPPDOrder;
+
+      if (mutationResult?.success) {
         toast.success(
-          mutationData.connectOrderToRFQ.message || 'RFQ connected successfully'
+          mutationResult.message || 'RFQ connected successfully'
         );
         refetchOrderDetails();
         // Clear selection after successful connection
@@ -641,9 +660,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           }
         }
       } else {
-        toast.error(
-          mutationData?.connectOrderToRFQ?.message || 'Failed to connect RFQ'
-        );
+        toast.error(mutationResult?.message || 'Failed to connect RFQ');
       }
     } catch (error: any) {
       console.error('Error connecting RFQ:', error);
@@ -806,7 +823,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Payment date - use updatedAt if payment was made, otherwise createdAt
   const paymentDate = orderData.updatedAt || orderData.createdAt;
 
-  const poType = resolvePoTypeValue(orderData, searchParams?.get('PoType'));
+  const poType = resolvedPoType;
 
   return (
     <div className={styles.container}>
