@@ -510,34 +510,45 @@ export function PpdStepper({
     readyForPickupIndex >= 0 && activeStepIndex >= readyForPickupIndex;
 
   const getStepLabel = (step: string): string => {
+    const showInboundProgressCount = inboundProgress.total > 1;
+    const showTransxProgressCount = transxProgress.total > 1;
+
     if (
       inboundProgress.useInboundProgress &&
       deliverToPpdIndex >= 0 &&
       step.toLowerCase().includes('deliver') &&
       step.toLowerCase().includes('ppd')
     ) {
-      return `(${inboundProgress.delivered}/${inboundProgress.total}) Deliver to PPD`;
+      return showInboundProgressCount
+        ? `(${inboundProgress.delivered}/${inboundProgress.total}) Deliver to PPD`
+        : 'Deliver to PPD';
     }
     if (transxProgress.useTransxProgress) {
       if (
         readyForPickupIndex >= 0 &&
         step.toLowerCase().includes('pick')
       ) {
-        return `(${transxProgress.readyTotal}/${transxProgress.total}) Ready for Pickup`;
+        return showTransxProgressCount
+          ? `(${transxProgress.readyTotal}/${transxProgress.total}) Ready for Pickup`
+          : 'Ready for Pickup';
       }
       if (
         inTransitIndex >= 0 &&
         (step.toLowerCase().includes('transit') ||
           step.toLowerCase().includes('transport'))
       ) {
-        return `(${transxProgress.inTransitTotal}/${transxProgress.total}) In Transport`;
+        return showTransxProgressCount
+          ? `(${transxProgress.inTransitTotal}/${transxProgress.total}) In Transport`
+          : 'In Transport';
       }
       if (
         deliveredIndex >= 0 &&
         step.toLowerCase().includes('delivered') &&
         transxProgress.delivered > 0
       ) {
-        return `(${transxProgress.delivered}/${transxProgress.total}) Delivered`;
+        return showTransxProgressCount
+          ? `(${transxProgress.delivered}/${transxProgress.total}) Delivered`
+          : 'Delivered';
       }
     }
     return step;

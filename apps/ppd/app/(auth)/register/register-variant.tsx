@@ -72,66 +72,72 @@ export default function RegisterControl() {
   };
 
   const handleSocialSignup = async (values: any) => {
-    const body = {
-      fullName: values?.name,
-      email: values?.email,
-      country: values?.country,
-      phone: values?.mobileNumber,
-      accessToken: values?.socialToken,
-      ...(values?.ssoConsent && { ssoConsent: values?.ssoConsent }),
-    };
-    const { data } = await socialSignupUser({
-      variables: {
-        input: body,
-      },
-    });
+    try {
+      const body = {
+        fullName: values?.name,
+        email: values?.email,
+        country: values?.country,
+        phone: values?.mobileNumber,
+        accessToken: values?.socialToken,
+      };
+      const { data } = await socialSignupUser({
+        variables: {
+          input: body,
+        },
+      });
 
-    MixPanelRegister({
-      fullName: values.name,
-      phone: values.mobileNumber,
-      email: values.email,
-      accessToken: values?.socialToken,
-      country: values.country,
-      status: data?.socialSignUp?.success,
-    });
-    trackMixpanelEvent(PPD_AUTH_SOCIAL_REGISTER);
+      MixPanelRegister({
+        fullName: values.name,
+        phone: values.mobileNumber,
+        email: values.email,
+        accessToken: values?.socialToken,
+        country: values.country,
+        status: data?.socialSignUp?.success,
+      });
+      trackMixpanelEvent(PPD_AUTH_SOCIAL_REGISTER);
 
-    if (!data?.socialSignUp?.success) {
-      toast.error(data?.socialSignUp?.message);
-      setLoading(false);
-      return;
-    } else if (data?.socialSignUp?.isEmailVerified === true) {
-      localStorage.setItem('email', data?.socialSignUp?.email);
-      localStorage.setItem('userName', data?.socialSignUp?.userName);
-      Cookies.set('userId', data?.socialSignUp?.userId, {
-        expires: 1,
-        secure: true,
-      });
-      Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
-        expires: 1,
-        secure: true,
-      });
-      Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus, {
-        expires: 1,
-        secure: true,
-      });
-      Cookies.set('idToken', data?.socialSignUp?.idToken, {
-        expires: 1,
-        secure: true,
-      });
-      Cookies.set('refreshToken', data?.socialSignUp?.refreshToken, {
-        expires: 1,
-        secure: true,
-      });
-      setFCMCalled(true);
-      clearUserData();
-      window.location.href = '/onboarding';
-      setLoading(false);
-    } else {
+      if (!data?.socialSignUp?.success) {
+        toast.error(data?.socialSignUp?.message || 'Social signup failed');
+        return;
+      }
+
+      if (data?.socialSignUp?.isEmailVerified === true) {
+        localStorage.setItem('email', data?.socialSignUp?.email);
+        localStorage.setItem('userName', data?.socialSignUp?.userName);
+        Cookies.set('userId', data?.socialSignUp?.userId, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('idToken', data?.socialSignUp?.idToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('refreshToken', data?.socialSignUp?.refreshToken, {
+          expires: 1,
+          secure: true,
+        });
+        setFCMCalled(true);
+        clearUserData();
+        window.location.href = '/onboarding';
+        return;
+      }
+
       toast.success('OTP sent successfully!');
-      setLoading(false);
       setShowVerification(true);
       setInitialValues(values);
+    } catch (error: any) {
+      console.error('Social signup error:', error);
+      toast.error(error?.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -181,9 +187,9 @@ export default function RegisterControl() {
     try {
       setLoading(true);
       if (isSocial) {
-        handleSocialSignup(values);
+        await handleSocialSignup(values);
       } else {
-        handleUserSignup(values);
+        await handleUserSignup(values);
       }
     } catch (err: any) {
       toast.error(err?.message);
