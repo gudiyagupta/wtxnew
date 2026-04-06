@@ -19,6 +19,7 @@ interface PageProps {
 
 interface ProductReviewMediaItem {
   id?: string;
+  name?: string | null;
   type?: string | null;
   url?: string | null;
 }
@@ -35,6 +36,24 @@ interface ProductReviewItem {
   buyerName?: string | null;
   orderId?: string | null;
 }
+
+const isImageMedia = (media?: ProductReviewMediaItem | null) => {
+  const mediaUrl = media?.url?.toLowerCase();
+  const mediaType = media?.type?.toLowerCase();
+  const mediaName = media?.name?.toLowerCase();
+
+  if (!mediaUrl) {
+    return false;
+  }
+
+  return Boolean(
+    mediaType === 'image' ||
+    mediaType?.startsWith('image/') ||
+    mediaName === 'image' ||
+    mediaName?.startsWith('image/') ||
+    /\.(png|jpe?g|gif|webp|bmp|svg)(?:\?|$)/.test(mediaUrl)
+  );
+};
 
 const ReviewDetailsPage = ({ params }: PageProps) => {
   const router = useRouter();
@@ -76,7 +95,7 @@ const ReviewDetailsPage = ({ params }: PageProps) => {
           <div className={styles.list}>
             {productReviewList.map((item, index: number) => {
               const imageMedia = (item?.media ?? [])
-                .filter((mediaItem) => mediaItem?.type === 'image' && mediaItem?.url)
+                .filter((mediaItem) => isImageMedia(mediaItem))
                 .slice(0, 2)
                 .map((mediaItem, mediaIndex: number) => ({
                   id: mediaItem?.id ?? `${index}-media-${mediaIndex}`,
@@ -112,6 +131,8 @@ const ReviewDetailsPage = ({ params }: PageProps) => {
                     overallRating: item?.rating || 0,
                     media: imageMedia,
                     rightRows,
+                    hideEmptyMedia: true,
+                    enableMediaPreview: true,
                     hideMenu: true,
                   }}
                   renderStars={(rating) => <Star rating={rating} maxRating={5} />}

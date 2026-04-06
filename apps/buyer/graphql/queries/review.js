@@ -70,7 +70,7 @@ export const GET_REVIEW_BY_PRODUCT_ID = gql`
 
 export const GET_MY_REVIEWS = gql`
   query GetMyReviews(
-    $filters: GetMyReviewsFilters
+    $filters: GetMyReviewsFiltersInput
     $skip: Int
     $limit: Int
   ) {
@@ -97,7 +97,6 @@ export const GET_MY_REVIEWS = gql`
           desc
           name
           type
-          id
         }
         questionRatings {
           questionId

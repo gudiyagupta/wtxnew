@@ -25,10 +25,10 @@ const FeaturesShowcase: React.FC = () => {
       chatMessage: "I'm looking to purchase 2 tons of Rice this October. My budget is $47,383 — please send me your best quotation"
     },
     {
-      title: "Secure Payments with PayX",
+      title: "Secure Payments",
       description: "Safe, blockchain-powered transactions with guaranteed protection.",
       background: FUTURE_OF_B2B2.src,
-      chatMessage: "I need secure payment processing for my bulk orders. Can you provide PayX integration details?"
+      chatMessage: "I need secure payment processing for my bulk orders."
     },
     {
       title: "Seamless Logistics via GoX",
@@ -67,11 +67,10 @@ const FeaturesShowcase: React.FC = () => {
               </h2>
 
               {features.map((feature, index) => (
-                <div 
+                <div
                   key={index}
-                  className={`glass-card p-3 p-md-4 cursor-pointer transition-all ${
-                    activeFeature === index ? 'active-feature' : ''
-                  }`}
+                  className={`glass-card p-3 p-md-4 cursor-pointer transition-all ${activeFeature === index ? 'active-feature' : ''
+                    }`}
                   onClick={() => setActiveFeature(index)}
                   style={{
                     backgroundColor: activeFeature === index ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.8)',
@@ -88,7 +87,7 @@ const FeaturesShowcase: React.FC = () => {
 
             {/* Right side - Chat */}
             <div className="col-lg-7 col-12 d-flex align-items-center justify-content-center justify-content-lg-end mt-4 mt-lg-0">
-              <div 
+              <div
                 className="feature-chat mt-0 mt-md-18 text-white p-4 rounded-4"
                 style={{
                   backgroundColor: 'rgba(0, 0, 0, 1.8)',
@@ -101,7 +100,7 @@ const FeaturesShowcase: React.FC = () => {
                   {features[activeFeature].chatMessage}
                 </div>
                 {buyerId && (<button className="btn btn-light text-dark  px-4 py-2" onClick={() => {
-                   window.location.href = '/app/new-rfq';
+                  window.location.href = '/app/new-rfq';
                 }}>
                   Send quotation
                 </button>)}

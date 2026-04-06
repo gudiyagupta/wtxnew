@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './reviews-dashboard.module.css';
 
 export interface ReviewBreakdownItem {
@@ -38,6 +38,8 @@ export interface ReviewCardItem {
   onMenuClick?: () => void;
   menuAriaLabel?: string;
   hideMenu?: boolean;
+  hideEmptyMedia?: boolean;
+  enableMediaPreview?: boolean;
 }
 
 export interface ReviewFilterOption {
@@ -85,8 +87,16 @@ const getInitials = (value?: string | null) =>
     .map((part) => part[0]?.toUpperCase())
     .join('') || 'NA';
 
-const getMediaSlots = (media?: ReviewCardMediaItem[] | null) => {
+const getMediaSlots = (
+  media?: ReviewCardMediaItem[] | null,
+  hideEmptyMedia?: boolean
+) => {
   const items = (media ?? []).filter((item) => item?.src).slice(0, 2);
+
+  if (hideEmptyMedia) {
+    return items;
+  }
+
   const placeholders = Array.from(
     { length: Math.max(0, 2 - items.length) },
     () => ({}) as ReviewCardMediaItem
@@ -97,115 +107,191 @@ const getMediaSlots = (media?: ReviewCardMediaItem[] | null) => {
 
 export function ReviewFeedCard({ item, renderStars }: ReviewFeedCardProps) {
   const hasRightPanel = Boolean((item.rightRows?.length ?? 0) > 0 || item.rightEmptyText);
-  const mediaSlots = getMediaSlots(item.media);
+  const mediaSlots = getMediaSlots(item.media, item.hideEmptyMedia);
+  const [previewMedia, setPreviewMedia] = useState<ReviewCardMediaItem | null>(null);
+
+  useEffect(() => {
+    if (!previewMedia) {
+      return undefined;
+    }
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPreviewMedia(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+
+    return () => {
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [previewMedia]);
 
   return (
-    <article className={styles.reviewCard}>
-      <div className={styles.reviewHeader}>
-        <div className={styles.companyBlock}>
-          <div className={styles.logoBadge}>
-            {item.logoSrc ? (
-              <img
-                src={item.logoSrc}
-                alt={item.logoAlt ?? item.companyName ?? 'Review company'}
-                className={styles.logoImage}
-                loading="lazy"
-              />
-            ) : (
-              <span>{getInitials(item.companyName)}</span>
-            )}
-          </div>
-
-          <div className={styles.companyMeta}>
-            <div className={styles.companyTopRow}>
-              <h3 className={styles.companyName}>{item.companyName ?? 'N/A'}</h3>
-              <div className={styles.starWrap}>{renderStars(item.overallRating ?? 0)}</div>
+    <>
+      <article className={styles.reviewCard}>
+        <div className={styles.reviewHeader}>
+          <div className={styles.companyBlock}>
+            <div className={styles.logoBadge}>
+              {item.logoSrc ? (
+                <img
+                  src={item.logoSrc}
+                  alt={item.logoAlt ?? item.companyName ?? 'Review company'}
+                  className={styles.logoImage}
+                  loading="lazy"
+                />
+              ) : (
+                <span>{getInitials(item.companyName)}</span>
+              )}
             </div>
 
-            {item.secondaryText ? (
-              <div className={styles.companySecondary}>{item.secondaryText}</div>
-            ) : null}
+            <div className={styles.companyMeta}>
+              <div className={styles.companyTopRow}>
+                <h3 className={styles.companyName}>{item.companyName ?? 'N/A'}</h3>
+                <div className={styles.starWrap}>{renderStars(item.overallRating ?? 0)}</div>
+              </div>
+
+              {item.secondaryText ? (
+                <div className={styles.companySecondary}>{item.secondaryText}</div>
+              ) : null}
+            </div>
           </div>
+
+          {!item.hideMenu ? (
+            <button
+              type="button"
+              className={styles.menuButton}
+              onClick={item.onMenuClick}
+              aria-label={item.menuAriaLabel ?? 'Open review options'}
+            >
+              <i className="bi bi-three-dots-vertical" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
 
-        {!item.hideMenu ? (
-          <button
-            type="button"
-            className={styles.menuButton}
-            onClick={item.onMenuClick}
-            aria-label={item.menuAriaLabel ?? 'Open review options'}
-          >
-            <i className="bi bi-three-dots-vertical" aria-hidden="true" />
-          </button>
-        ) : null}
-      </div>
-
-      <div className={`${styles.reviewBody} ${!hasRightPanel ? styles.reviewBodySingle : ''}`}>
-        <div className={styles.reviewLeft}>
-          <div className={styles.mediaRow} aria-hidden="true">
-            {mediaSlots.map((media, index) => (
-              <div key={`${item.id}-media-${media.id ?? index}`} className={styles.mediaThumb}>
-                {media.src ? (
-                  <img
-                    src={media.src}
-                    alt={media.alt ?? ''}
-                    className={styles.mediaImage}
-                    loading="lazy"
-                  />
-                ) : (
-                  <i className="bi bi-image" aria-hidden="true" />
+        <div className={`${styles.reviewBody} ${!hasRightPanel ? styles.reviewBodySingle : ''}`}>
+          <div className={styles.reviewLeft}>
+            {mediaSlots.length ? (
+              <div className={styles.mediaRow}>
+                {mediaSlots.map((media, index) =>
+                  media.src && item.enableMediaPreview ? (
+                    <button
+                      key={`${item.id}-media-${media.id ?? index}`}
+                      type="button"
+                      className={`${styles.mediaThumb} ${styles.mediaThumbButton}`}
+                      onClick={() => setPreviewMedia(media)}
+                      aria-label={`Preview image ${index + 1}`}
+                    >
+                      <img
+                        src={media.src}
+                        alt={media.alt ?? ''}
+                        className={styles.mediaImage}
+                        loading="lazy"
+                      />
+                    </button>
+                  ) : media.src ? (
+                    <div
+                      key={`${item.id}-media-${media.id ?? index}`}
+                      className={styles.mediaThumb}
+                    >
+                      <img
+                        src={media.src}
+                        alt={media.alt ?? ''}
+                        className={styles.mediaImage}
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      key={`${item.id}-media-${media.id ?? index}`}
+                      className={styles.mediaThumb}
+                    >
+                      <i className="bi bi-image" aria-hidden="true" />
+                    </div>
+                  )
                 )}
               </div>
-            ))}
+            ) : null}
+
+            {item.title ? <div className={styles.reviewTitle}>{item.title}</div> : null}
+
+            {item.description ? <p className={styles.reviewDescription}>{item.description}</p> : null}
+
+            <div className={styles.reviewScoreRow}>
+              <div className={styles.starWrap}>{renderStars(item.overallRating ?? 0)}</div>
+              <span className={styles.reviewScoreText}>{formatRatingText(item.overallRating)}</span>
+            </div>
           </div>
 
-          {item.title ? <div className={styles.reviewTitle}>{item.title}</div> : null}
+          {hasRightPanel ? (
+            <div className={styles.reviewRight}>
+              {item.rightRows?.length ? (
+                item.rightRows.map((row, index) => {
+                  const hasRating = typeof row.rating === 'number' && Number.isFinite(row.rating);
+                  const valueText =
+                    row.value ?? (hasRating ? formatRatingText(row.rating ?? 0) : undefined);
+                  const isPlainValue =
+                    typeof valueText === 'string' || typeof valueText === 'number';
 
-          {item.description ? <p className={styles.reviewDescription}>{item.description}</p> : null}
+                  return (
+                    <div key={`${item.id}-row-${row.id ?? index}`} className={styles.reviewRow}>
+                      <span className={styles.reviewRowLabel}>{row.label}</span>
 
-          <div className={styles.reviewScoreRow}>
-            <div className={styles.starWrap}>{renderStars(item.overallRating ?? 0)}</div>
-            <span className={styles.reviewScoreText}>{formatRatingText(item.overallRating)}</span>
+                      <div className={styles.reviewRowValue}>
+                        {hasRating ? (
+                          <div className={styles.starWrap}>{renderStars(row.rating ?? 0)}</div>
+                        ) : null}
+
+                        {valueText !== undefined && valueText !== null && valueText !== '' ? (
+                          isPlainValue ? (
+                            <span className={styles.reviewRowText}>{valueText}</span>
+                          ) : (
+                            valueText
+                          )
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className={styles.reviewRightEmpty}>{item.rightEmptyText}</div>
+              )}
+            </div>
+          ) : null}
+        </div>
+      </article>
+
+      {item.enableMediaPreview && previewMedia?.src ? (
+        <div
+          className={styles.previewOverlay}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
+          onClick={() => setPreviewMedia(null)}
+        >
+          <div
+            className={styles.previewDialog}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className={styles.previewCloseButton}
+              onClick={() => setPreviewMedia(null)}
+              aria-label="Close image preview"
+            >
+              <i className="bi bi-x-lg" aria-hidden="true" />
+            </button>
+
+            <img
+              src={previewMedia.src}
+              alt={previewMedia.alt ?? 'Review image preview'}
+              className={styles.previewImage}
+            />
           </div>
         </div>
-
-        {hasRightPanel ? (
-          <div className={styles.reviewRight}>
-            {item.rightRows?.length ? (
-              item.rightRows.map((row, index) => {
-                const hasRating = typeof row.rating === 'number' && Number.isFinite(row.rating);
-                const valueText =
-                  row.value ?? (hasRating ? formatRatingText(row.rating ?? 0) : undefined);
-                const isPlainValue =
-                  typeof valueText === 'string' || typeof valueText === 'number';
-
-                return (
-                  <div key={`${item.id}-row-${row.id ?? index}`} className={styles.reviewRow}>
-                    <span className={styles.reviewRowLabel}>{row.label}</span>
-
-                    <div className={styles.reviewRowValue}>
-                      {hasRating ? (
-                        <div className={styles.starWrap}>{renderStars(row.rating ?? 0)}</div>
-                      ) : null}
-
-                      {valueText !== undefined && valueText !== null && valueText !== '' ? (
-                        isPlainValue ? (
-                          <span className={styles.reviewRowText}>{valueText}</span>
-                        ) : (
-                          valueText
-                        )
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className={styles.reviewRightEmpty}>{item.rightEmptyText}</div>
-            )}
-          </div>
-        ) : null}
-      </div>
-    </article>
+      ) : null}
+    </>
   );
 }
 
