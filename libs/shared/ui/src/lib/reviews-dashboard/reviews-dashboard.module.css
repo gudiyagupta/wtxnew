@@ -327,6 +327,12 @@
   flex: 0 0 auto;
 }
 
+.mediaThumbButton {
+  appearance: none;
+  padding: 0;
+  cursor: pointer;
+}
+
 .mediaThumb :global(.bi) {
   font-size: 16px;
 }
@@ -335,6 +341,47 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.previewOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 20, 20, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1200;
+}
+
+.previewDialog {
+  position: relative;
+  max-width: min(92vw, 880px);
+  max-height: 90vh;
+}
+
+.previewCloseButton {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(24, 24, 24, 0.92);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.previewImage {
+  display: block;
+  max-width: 100%;
+  max-height: 90vh;
+  border-radius: 12px;
+  background: #ffffff;
 }
 
 .reviewTitle {

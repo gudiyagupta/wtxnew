@@ -7,7 +7,6 @@ import { BuyerCentral } from './BuyerCentral';
 import { BecomeSupplier } from './BecomeSupplier';
 import { HelpCenter } from './HelpCenter';
 import { GetApp } from './GetApp';
-import Payx from './Payx';
 import Gox from './Gox';
 import AskAi from './AskAi';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
@@ -25,10 +24,10 @@ export function HeaderMenu() {
       prevActive === dropdownName ? null : dropdownName
     );
   };
-   const getLoggedUser = () => {
-      return Cookies.get('accessToken') || '';
-    };
-  const token=getLoggedUser()
+  const getLoggedUser = () => {
+    return Cookies.get('accessToken') || '';
+  };
+  const token = getLoggedUser()
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -87,23 +86,20 @@ export function HeaderMenu() {
             <div className="nav-item mx-1">
               <Gox
                 isOpen={activeDropdown === 'gox'}
-                // onToggle={() => handleDropdownToggle('gox')}
+              // onToggle={() => handleDropdownToggle('gox')}
               />
-            </div>
-            <div className="nav-item mx-1">
-              <Payx isOpen={activeDropdown === 'payx'} />
             </div>
             <div className="nav-item mx-1">
               <AskAi isOpen={activeDropdown === 'askai'} />
             </div>
             {
               token &&
-            <div className={`nav-item ${pathname === '/' ? 'menu-home' : ShowHeaderMenu(pathname) ? 'menu-inner' : ''} mx-1`}>
-              <HelpCenter
-                isOpen={activeDropdown === 'help'}
-                onToggle={() => handleDropdownToggle('help')}
-              />
-            </div>
+              <div className={`nav-item ${pathname === '/' ? 'menu-home' : ShowHeaderMenu(pathname) ? 'menu-inner' : ''} mx-1`}>
+                <HelpCenter
+                  isOpen={activeDropdown === 'help'}
+                  onToggle={() => handleDropdownToggle('help')}
+                />
+              </div>
             }
             {/* <div className="nav-item mx-1">
               <GetApp
