@@ -21,6 +21,8 @@ export interface AdditionalRequiredProduct {
 
 export interface OrderData {
   id?: string;
+  poType?: string;
+  PoType?: string;
   ppdPo?: {
     poId?: string;
   };
