@@ -11,8 +11,12 @@ export function Star(props: StarProps) {
     typeof props.rating === 'number' && Number.isFinite(props.rating)
       ? Math.max(0, Math.min(props.rating, props.maxRating))
       : 0;
-  const fullStars = Math.floor(ratingValue);
-  const hasHalfStar = props.allowHalf && ratingValue - fullStars > 0;
+  const normalizedRating = props.allowHalf
+    ? Math.floor(ratingValue * 2) / 2
+    : ratingValue;
+  const fullStars = Math.floor(normalizedRating);
+  const hasHalfStar =
+    props.allowHalf && Math.abs(normalizedRating - fullStars - 0.5) < 0.001;
 
   const stars = Array.from({ length: props.maxRating }, (_, index) => {
     const isFullStar = index < fullStars;

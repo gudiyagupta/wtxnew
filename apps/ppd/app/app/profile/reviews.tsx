@@ -63,7 +63,7 @@ const Reviews = ({ averageRating }: ReviewsProps) => {
             </div>
 
             <span className="star">
-              <Star rating={item?.rating || 0} maxRating={5} />
+              <Star rating={item?.rating || 0} maxRating={5} allowHalf />
             </span>
           </div>
 
@@ -109,7 +109,7 @@ const Reviews = ({ averageRating }: ReviewsProps) => {
                 <span className="d-inline-flex align-items-center gap-2">
                   <span className=" fw-normal">Average Rating</span>
                   <span className="star">
-                    <Star rating={averageRating || 0} maxRating={5} />
+                    <Star rating={averageRating || 0} maxRating={5} allowHalf />
                   </span>
                 </span>
               </th>

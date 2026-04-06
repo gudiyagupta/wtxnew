@@ -32,7 +32,7 @@ export const GET_REVIE_LIST = gql`
 
 export const GET_MY_REVIEWS = gql`
   query GetMyReviews(
-    $filters: GetMyReviewsFilters
+    $filters: GetMyReviewsFiltersInput
     $skip: Int
     $limit: Int
   ) {
@@ -78,7 +78,6 @@ export const GET_MY_REVIEWS = gql`
         }
       }
       totalCount
-      averageRating
       totalReviewAverage
       ratingBreakdown {
         star
