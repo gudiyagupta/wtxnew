@@ -142,6 +142,19 @@ const formatAddress = (address?: BusinessAddress | any): string => {
   return parts.join(' ');
 };
 
+const parseNumericValue = (value?: number | string | null): number | null => {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  const parsedValue =
+    typeof value === 'number'
+      ? value
+      : Number(String(value).replace(/[^0-9.-]/g, ''));
+
+  return Number.isFinite(parsedValue) ? parsedValue : null;
+};
+
 export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   // Raw data props
   rfqDetails,
@@ -275,11 +288,26 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
         ? 'Yes'
         : 'N/A')
     : (directIntegrityTracker || 'N/A');
-  console.log('rfqDetails :>> ', rfqDetails);
+  const computedExpectedPrice = isRawDataMode
+    ? (() => {
+      const quantityValue = parseNumericValue(rfqDetails?.quantity);
+      const unitPriceValue = parseNumericValue(rfqDetails?.productUnitPrice);
+
+      if (quantityValue === null || unitPriceValue === null) {
+        return null;
+      }
+
+      return quantityValue * unitPriceValue;
+    })()
+    : null;
   const expectedPrice = isRawDataMode
     ? ((rfqDetails as any)?.expectedPrice
       ? `$${(rfqDetails as any).expectedPrice}`
-      : (rfqDetails as any)?.productUnitPrice
+      : computedExpectedPrice !== null
+        ? `$${computedExpectedPrice.toLocaleString('en-US', {
+          maximumFractionDigits: 2,
+        })}`
+        : (rfqDetails as any)?.productUnitPrice
         ? `$${(rfqDetails as any).productUnitPrice}`
         : (rfqDetails as any)?.price
           ? `$${(rfqDetails as any).price}`

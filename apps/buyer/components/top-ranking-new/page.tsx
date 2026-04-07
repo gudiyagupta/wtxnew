@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { FiArrowUpRight } from "react-icons/fi";
 import { ArrowUpRight } from 'lucide-react';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import styles from '../home-sections-mobile.module.css';
 
 export default function TopRanking(props: any) {
   const { data: listTopRankings, loading } = useQuery(TopRankings, {
@@ -48,29 +49,24 @@ export default function TopRanking(props: any) {
       ) : (
         listTopRankings?.topRankingProducts?.items && (
           <>
-            <div className="d-flex justify-content-between align-items-center mb-1">
-              <h2 className="fw-bold mb-0">Top Ranking</h2>
-              <a className="text-primary" href="/top-ranking">
-              <u className="fw-bold py-1 py-md-3 text-decoration-none">
-                  View All <FiArrowUpRight size={20} />
-                </u>
+            <div className={`${styles.sectionHeader} mb-1`}>
+              <h2 className={`fw-bold mb-0 ${styles.sectionTitle}`}>Top Ranking</h2>
+              <a className={`text-primary ${styles.viewAllLink}`} href="/top-ranking">
+                <span className="fw-bold py-1 py-md-3">View All</span>
+                <FiArrowUpRight size={20} className={styles.viewAllIcon} />
               </a>
             </div>
             
             {/* Tabs */}
-            <div className="d-flex justify-content-end gap-4 mb-2">
+            <div className={styles.topRankingTabs}>
               {tabs.map((tab: string) => (
                 <button
                   key={tab}
-                  className={`btn btn-link p-0 text-decoration-none fw-semibold ${
+                  className={`btn btn-link text-decoration-none fw-semibold ${styles.topRankingTabBtn} ${
                     activeTab === tab ? 'text-success' : 'text-dark'
                   }`}
                   onClick={() => setActiveTab(tab)}
                   style={{ 
-                    border: 'none',
-                    background: 'none',
-                    fontSize: '16px',
-                    paddingBottom: '8px',
                     position: 'relative'
                   }}
                 >

@@ -156,7 +156,7 @@
   background: #f9fafb;
 }
 
-.radioOption input[type="radio"] {
+.radioOption input[type='radio'] {
   margin: 0;
 }
 
@@ -226,8 +226,8 @@
 }
 
 .actionButtonprimary {
-  background: #1FC16B;
-  border-color: #1FC16B;
+  background: #1fc16b;
+  border-color: #1fc16b;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(31, 193, 107, 0.35);
   font-size: 14px;
@@ -235,8 +235,8 @@
 }
 
 .actionButtonprimary:hover:not(:disabled) {
-  background: #1FC16B;
-  border-color: #1FC16B;
+  background: #1fc16b;
+  border-color: #1fc16b;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(31, 193, 107, 0.4);
 }
@@ -375,13 +375,15 @@
   padding: 24px 28px;
   border: 1px solid #eef2f6;
   position: relative;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease,
+    filter 0.2s ease;
   box-shadow: 0 2px 8px rgba(31, 193, 107, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .rfqCardNew {
   border: 2px solid #a6f4c5;
-  box-shadow: 0 4px 12px rgba(166, 244, 197, 0.3), 0 2px 6px rgba(31, 193, 107, 0.15);
+  box-shadow: 0 4px 12px rgba(166, 244, 197, 0.3),
+    0 2px 6px rgba(31, 193, 107, 0.15);
 }
 
 .rfqCardExpired {
@@ -394,7 +396,7 @@
   position: absolute;
   top: -22px;
   left: 20px;
-  background: #1FC16B;
+  background: #1fc16b;
   color: #ffffff;
   padding: 5px 14px;
   border-radius: 8px;
@@ -572,8 +574,8 @@
 
 .toneInfo {
   background: #ffffff;
-  border-color: #0088FF;
-  color: #0088FF;
+  border-color: #0088ff;
+  color: #0088ff;
 }
 
 .toneNeutral {

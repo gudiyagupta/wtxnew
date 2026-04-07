@@ -13,6 +13,8 @@ interface SearchBarProps {
 }
 
 const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
+  const CHAT_OPEN_EVENT = 'ppd-ai-open-chat'
+  const CHAT_HISTORY_FLAG = 'ppd_ai_has_conversation'
   const pathname = usePathname() || '/'
   const isHome = pathname === '/'
   // collapsible on all pages except home
@@ -59,10 +61,42 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
     return () => document.removeEventListener('keydown', onKey)
   }, [isCollapsible])
 
+  useEffect(() => {
+    const handleOpenChat = (_event: Event) => {
+      setSearchQuery('')
+      setIsChatOpen(true)
+      if (isCollapsible) {
+        setIsExpanded(false)
+      }
+    }
+
+    window.addEventListener(CHAT_OPEN_EVENT, handleOpenChat)
+    return () => {
+      window.removeEventListener(CHAT_OPEN_EVENT, handleOpenChat)
+    }
+  }, [isCollapsible])
+
+  const openChatDirectly = () => {
+    setIsChatOpen(true)
+    if (isCollapsible) {
+      setIsExpanded(false)
+    }
+  }
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
     const q = searchQuery.trim()
     if (!q) {
+      if (isCollapsible) {
+        const hasConversation = localStorage.getItem(CHAT_HISTORY_FLAG) === '1'
+        if (hasConversation) {
+          openChatDirectly()
+        } else {
+          setIsExpanded(true)
+          inputRef.current?.focus()
+        }
+        return
+      }
       setIsExpanded(true)
       inputRef.current?.focus()
       return

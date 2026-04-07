@@ -4,7 +4,7 @@ import Counter from './counter';
 
 describe('Counter', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<Counter />);
+    const { baseElement } = render(<Counter url="/" />);
     expect(baseElement).toBeTruthy();
   });
 });

@@ -9,7 +9,6 @@ import { Storage } from 'aws-amplify';
 // custom
 import BankDetails from './bankdetails';
 import OnboardingWarning from './OnboardingWarning';
-import Reviews from './reviews';
 import { SELLER_URL } from 'apps/ppd/constants/env';
 import {
   BankListModal,
@@ -58,10 +57,16 @@ import {
 import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from 'apps/ppd/graphql/queries/new-rfq';
 import LinkedAccounts from 'apps/ppd/components/profile/LinkedAccounts';
 
+const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
+const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+]);
+const PROFILE_UPLOAD_ALLOWED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg']);
+
 const ProfileControl = () => {
   // states
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'profile' | 'reviews'>('profile');
 
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
@@ -154,6 +159,20 @@ const ProfileControl = () => {
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+    const isAllowedType =
+      PROFILE_UPLOAD_ALLOWED_MIME_TYPES.has(file.type) ||
+      PROFILE_UPLOAD_ALLOWED_EXTENSIONS.has(extension);
+    const isAllowedSize = file.size <= PROFILE_UPLOAD_MAX_SIZE_BYTES;
+
+    if (!isAllowedType || !isAllowedSize) {
+      toast.error('Please upload PNG or JPG files smaller than 5MB.');
+      if (event.target) {
+        event.target.value = '';
+      }
+      return;
+    }
 
     const toastId = toast.loading('Uploading...');
     try {
@@ -739,13 +758,6 @@ const ProfileControl = () => {
       onClick: () => setManageAccount(true),
     },
     {
-      label: 'View Storefront',
-      visible:
-        onboardingComplete &&
-        Boolean(userDetail?.step1Data?.registeredBusinessName),
-      onClick: handleViewStorefront,
-    },
-    {
       label: payxAccountId ? 'Update PayX' : 'Link PayX',
       visible:
         onboardingComplete &&
@@ -775,307 +787,283 @@ const ProfileControl = () => {
       <Spinner show={loading || onboardingProgressDataLoading}>
         <div className="container my-5">
           <ul className="nav nav-tabs mb-4" role="tablist">
-                        <li className="nav-item" role="presentation">
-                          <button
-                            className={`nav-link ${activeTab === 'profile' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('profile')}
-                            type="button"
-                            role="tab"
-                          >
-                            Profile Details
-                          </button>
-                        </li>
-                        <li className="nav-item" role="presentation">
-                          <button
-                            className={`nav-link ${activeTab === 'reviews' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('reviews')}
-                            type="button"
-                            role="tab"
-                          >
-                            Reviews
-                          </button>
-                        </li>
-                      </ul>
+            <li className="nav-item" role="presentation">
+              <button className="nav-link active" type="button" role="tab">
+                Profile Details
+              </button>
+            </li>
+          </ul>
         </div>
-        {activeTab === 'profile' ? (
-          <div className={clsx('container', profileStyles.page)} style={{paddingTop:"5px"}}>
-                          <ProfileCard
-                            title="PPD Profile"
-                            actions={
-                              <div className={profileStyles.cardActions}>
-                                {actionButtons.map((action) => (
-                                  <button
-                                    key={action.label}
-                                    type="button"
-                                    className={clsx(
-                                      profileStyles.button,
-                                      action.variant === 'primary' &&
-                                        profileStyles.buttonPrimary
-                                    )}
-                                    disabled={action.loading}
-                                    onClick={action.onClick}
-                                  >
-                                    {action.loading ? <ButtonSpinner /> : action.label}
-                                  </button>
-                                ))}
-                                {menuItems.length > 0 && (
-                                  <div
-                                    className={profileStyles.actionMenuWrapper}
-                                    ref={actionMenuRef}
-                                  >
-                                    <button
-                                      type="button"
-                                      aria-label="More actions"
-                                      className={profileStyles.menuTrigger}
-                                      onClick={() =>
-                                        setIsActionMenuOpen((prevState) => !prevState)
-                                      }
-                                    >
-                                      <span />
-                                      <span />
-                                      <span />
-                                    </button>
-                                    {isActionMenuOpen && (
-                                      <div className={profileStyles.menuDropdown}>
-                                        {menuItems.map((item) => (
-                                          <button
-                                            key={item.label}
-                                            type="button"
-                                            className={profileStyles.menuItem}
-                                            onClick={() =>
-                                              handleMenuSelection(item.onClick)
-                                            }
-                                          >
-                                            {item.label}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
+        <div className={clsx('container', profileStyles.page)} style={{paddingTop:"5px"}}>
+          <ProfileCard
+            title="PPD Profile"
+            actions={
+              <div className={profileStyles.cardActions}>
+                {actionButtons.map((action) => (
+                  <button
+                    key={action.label}
+                    type="button"
+                    className={clsx(
+                      profileStyles.button,
+                      action.variant === 'primary' &&
+                        profileStyles.buttonPrimary
+                    )}
+                    disabled={action.loading}
+                    onClick={action.onClick}
+                  >
+                    {action.loading ? <ButtonSpinner /> : action.label}
+                  </button>
+                ))}
+                {menuItems.length > 0 && (
+                  <div
+                    className={profileStyles.actionMenuWrapper}
+                    ref={actionMenuRef}
+                  >
+                    <button
+                      type="button"
+                      aria-label="More actions"
+                      className={profileStyles.menuTrigger}
+                      onClick={() =>
+                        setIsActionMenuOpen((prevState) => !prevState)
+                      }
+                    >
+                      <span />
+                      <span />
+                      <span />
+                    </button>
+                    {isActionMenuOpen && (
+                      <div className={profileStyles.menuDropdown}>
+                        {menuItems.map((item) => (
+                          <button
+                            key={item.label}
+                            type="button"
+                            className={profileStyles.menuItem}
+                            onClick={() =>
+                              handleMenuSelection(item.onClick)
                             }
                           >
-                            <div className={profileStyles.summary}>
-                              <div className={profileStyles.avatar}>
-                                {avatarUrl ? (
-                                  <img
-                                    src={avatarUrl}
-                                    alt={userDetail?.fullName || 'PPD avatar'}
-                                  />
-                                ) : (
-                                  <div className={profileStyles.avatarFallback}>
-                                    {userDetail?.fullName?.[0]?.toUpperCase() || 'P'}
-                                  </div>
-                                )}
-                                <label
-                                  className={profileStyles.avatarUpload}
-                                  htmlFor="ppd-profile-avatar"
-                                >
-                                  <input
-                                    type="file"
-                                    id="ppd-profile-avatar"
-                                    accept="image/*"
-                                    onChange={handleAvatarChange}
-                                    disabled={isAvatarUploading}
-                                  />
-                                  <span className={profileStyles.editBadge}>
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      width={12}
-                                      height={12}
-                                      fill="currentColor"
-                                      viewBox="0 0 16 16"
-                                    >
-                                      <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
-                                    </svg>
-                                  </span>
-                                </label>
-                              </div>
-                              <div className={profileStyles.summaryMain}>
-                                <h2 className={profileStyles.summaryName}>
-                                  {userDetail?.fullName || 'N/A'}
-                                </h2>
-                                <div className={profileStyles.summaryMeta}>
-                                  {summaryCountry && <span>{summaryCountry}</span>}
-                                  <span>{joinDate}</span>
-                                </div>
-                                <p className={profileStyles.summarySub}>{companyName}</p>
-                                {summaryTags.length > 0 && (
-                                  <div className={profileStyles.tagList}>
-                                    {summaryTags.map((tag) => (
-                                      <span key={tag} className={profileStyles.tag}>
-                                        {tag}
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </ProfileCard>
-                      
-                          {onboardingPending && <OnboardingWarning />}
-                          <div className={profileStyles.sectionGrid}>
-                            <ProfileCard
-                              className={profileStyles.pairedCard}
-                              bodyClassName={profileStyles.pairedCardBody}
-                            >
-                              <div
-                                className={clsx(
-                                  profileStyles.pairedColumn,
-                                  profileStyles.withDivider
-                                )}
-                              >
-                                <div className={profileStyles.columnHeader}>
-                                  <h4 className={profileStyles.columnTitle}>
-                                    Personal Details
-                                  </h4>
-                                </div>
-                                <ProfileInfoGrid
-                                  fields={personalFields}
-                                  columns={1}
-                                  layout="inline"
-                                />
-                              </div>
-                              <div className={profileStyles.pairedColumn}>
-                                <div className={profileStyles.columnHeader}>
-                                  <h4 className={profileStyles.columnTitle}>
-                                    Business Information
-                                  </h4>
-                                </div>
-                                <ProfileInfoGrid
-                                  fields={businessInfoFields}
-                                  columns={1}
-                                  layout="inline"
-                                />
-                              </div>
-                            </ProfileCard>
-                            {userDetail?.payxAccounts?.length > 0 && (
-                              <LinkedAccounts
-                                accounts={mappedPayXAccounts}
-                                onAddAccount={handleOpenPayXModal}
-                                onLink={handleRequestLinkAccount}
-                                onUnlink={handleUnlinkPayXAccount}
-                                onRemovePayxAccount={handleRemobePayxAccount}
-                              />
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            }
+          >
+            <div className={profileStyles.summary}>
+              <div className={profileStyles.avatar}>
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={userDetail?.fullName || 'PPD avatar'}
+                  />
+                ) : (
+                  <div className={profileStyles.avatarFallback}>
+                    {userDetail?.fullName?.[0]?.toUpperCase() || 'P'}
+                  </div>
+                )}
+                <label
+                  className={profileStyles.avatarUpload}
+                  htmlFor="ppd-profile-avatar"
+                >
+                  <input
+                    type="file"
+                    id="ppd-profile-avatar"
+                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                    onChange={handleAvatarChange}
+                    disabled={isAvatarUploading}
+                  />
+                  <span className={profileStyles.editBadge}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width={12}
+                      height={12}
+                      fill="currentColor"
+                      viewBox="0 0 16 16"
+                    >
+                      <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
+                    </svg>
+                  </span>
+                </label>
+              </div>
+              <div className={profileStyles.summaryMain}>
+                <h2 className={profileStyles.summaryName}>
+                  {userDetail?.fullName || 'N/A'}
+                </h2>
+                <div className={profileStyles.summaryMeta}>
+                  {summaryCountry && <span>{summaryCountry}</span>}
+                  <span>{joinDate}</span>
+                </div>
+                <p className={profileStyles.summarySub}>{companyName}</p>
+                {summaryTags.length > 0 && (
+                  <div className={profileStyles.tagList}>
+                    {summaryTags.map((tag) => (
+                      <span key={tag} className={profileStyles.tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </ProfileCard>
+
+          {onboardingPending && <OnboardingWarning />}
+          <div className={profileStyles.sectionGrid}>
+            <ProfileCard
+              className={profileStyles.pairedCard}
+              bodyClassName={profileStyles.pairedCardBody}
+            >
+              <div
+                className={clsx(
+                  profileStyles.pairedColumn,
+                  profileStyles.withDivider
+                )}
+              >
+                <div className={profileStyles.columnHeader}>
+                  <h4 className={profileStyles.columnTitle}>
+                    Personal Details
+                  </h4>
+                </div>
+                <ProfileInfoGrid
+                  fields={personalFields}
+                  columns={1}
+                  layout="inline"
+                />
+              </div>
+              <div className={profileStyles.pairedColumn}>
+                <div className={profileStyles.columnHeader}>
+                  <h4 className={profileStyles.columnTitle}>
+                    Business Information
+                  </h4>
+                </div>
+                <ProfileInfoGrid
+                  fields={businessInfoFields}
+                  columns={1}
+                  layout="inline"
+                />
+              </div>
+            </ProfileCard>
+            {userDetail?.payxAccounts?.length > 0 && (
+              <LinkedAccounts
+                accounts={mappedPayXAccounts}
+                onAddAccount={handleOpenPayXModal}
+                onLink={handleRequestLinkAccount}
+                onUnlink={handleUnlinkPayXAccount}
+                onRemovePayxAccount={handleRemobePayxAccount}
+              />
+            )}
+            <ProfileCard
+              title="Business Profile"
+              bodyClassName={profileStyles.singleColumnBody}
+            >
+              <ProfileInfoGrid
+                fields={businessProfileFields}
+                columns={1}
+                layout="inline"
+              />
+            </ProfileCard>
+            <ProfileCard title="Business Documents">
+              {hasDocumentTiles ? (
+                <>
+                  {importantDocuments.length > 0 && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 16,
+                        marginBottom: 16,
+                      }}
+                    >
+                      {importantDocuments.map((tile) => (
+                        <div
+                          key={tile.title}
+                          className={profileStyles.pairedColumn}
+                          style={{
+                            flex: '1 1 48%',
+                            minWidth: 240,
+                          }}
+                        >
+                          <div
+                            className={clsx(
+                              profileStyles.columnHeader,
+                              profileStyles.columnHeaderNoBorder
                             )}
-                            <ProfileCard
-                              title="Business Profile"
-                              bodyClassName={profileStyles.singleColumnBody}
+                          >
+                            <h4
+                              className={profileStyles.columnTitle}
                             >
-                              <ProfileInfoGrid
-                                fields={businessProfileFields}
-                                columns={1}
-                                layout="inline"
+                              {tile.title}
+                            </h4>
+                          </div>
+                          <div
+                            style={{
+                              display: 'flex',
+                              flexWrap: 'wrap',
+                              gap: 12,
+                              padding: '16px 20px',
+                            }}
+                          >
+                            {tile.files.map((file, fileIdx) => (
+                              <RenderMedia
+                                key={`${tile.title}-${fileIdx}`}
+                                item={file}
                               />
-                            </ProfileCard>
-                            <ProfileCard title="Business Documents">
-                              {hasDocumentTiles ? (
-                                <>
-                                  {importantDocuments.length > 0 && (
-                                    <div
-                                      style={{
-                                        display: 'flex',
-                                        flexWrap: 'wrap',
-                                        gap: 16,
-                                        marginBottom: 16,
-                                      }}
-                                    >
-                                      {importantDocuments.map((tile) => (
-                                        <div
-                                          key={tile.title}
-                                          className={profileStyles.pairedColumn}
-                                          style={{
-                                            flex: '1 1 48%',
-                                            minWidth: 240,
-                                          }}
-                                        >
-                                          <div
-                                            className={clsx(
-                                              profileStyles.columnHeader,
-                                              profileStyles.columnHeaderNoBorder
-                                            )}
-                                          >
-                                            <h4
-                                              className={profileStyles.columnTitle}
-                                            >
-                                              {tile.title}
-                                            </h4>
-                                          </div>
-                                          <div
-                                            style={{
-                                              display: 'flex',
-                                              flexWrap: 'wrap',
-                                              gap: 12,
-                                              padding: '16px 20px',
-                                            }}
-                                          >
-                                            {tile.files.map((file, fileIdx) => (
-                                              <RenderMedia
-                                                key={`${tile.title}-${fileIdx}`}
-                                                item={file}
-                                              />
-                                            ))}
-                                          </div>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  )}
-                                  {remainingDocuments.length > 0 &&
-                                    remainingDocuments.map((tile, idx) => (
-                                      <div
-                                        key={`${tile.title}-${idx}`}
-                                        className={clsx(
-                                          profileStyles.pairedColumn,
-                                          profileStyles.withDivider
-                                        )}
-                                      >
-                                        <div
-                                          className={clsx(
-                                            profileStyles.columnHeader,
-                                            profileStyles.columnHeaderNoBorder
-                                          )}
-                                        >
-                                          <h4
-                                            className={profileStyles.columnTitle}
-                                          >
-                                            {tile.title}
-                                          </h4>
-                                        </div>
-                                        <div
-                                          style={{
-                                            display: 'flex',
-                                            flexWrap: 'wrap',
-                                            gap: 12,
-                                            padding: '16px 20px',
-                                          }}
-                                        >
-                                          {tile.files.map((file, fileIdx) => (
-                                            <RenderMedia
-                                              key={`${tile.title}-${idx}-${fileIdx}`}
-                                              item={file}
-                                            />
-                                          ))}
-                                        </div>
-                                      </div>
-                                    ))}
-                                </>
-                              ) : (
-                                <p className={profileStyles.summarySub}>
-                                  No documents uploaded yet.
-                                </p>
-                              )}
-                            </ProfileCard>
-                          
+                            ))}
                           </div>
                         </div>
-                      ) : (
-                        <div className="container">
-                          <Reviews
-                            averageRating={userDetail?.averageRating}
-                          />
+                      ))}
+                    </div>
+                  )}
+                  {remainingDocuments.length > 0 &&
+                    remainingDocuments.map((tile, idx) => (
+                      <div
+                        key={`${tile.title}-${idx}`}
+                        className={clsx(
+                          profileStyles.pairedColumn,
+                          profileStyles.withDivider
+                        )}
+                      >
+                        <div
+                          className={clsx(
+                            profileStyles.columnHeader,
+                            profileStyles.columnHeaderNoBorder
+                          )}
+                        >
+                          <h4
+                            className={profileStyles.columnTitle}
+                          >
+                            {tile.title}
+                          </h4>
                         </div>
-                      )}
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: 12,
+                            padding: '16px 20px',
+                          }}
+                        >
+                          {tile.files.map((file, fileIdx) => (
+                            <RenderMedia
+                              key={`${tile.title}-${idx}-${fileIdx}`}
+                              item={file}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                </>
+              ) : (
+                <p className={profileStyles.summarySub}>
+                  No documents uploaded yet.
+                </p>
+              )}
+            </ProfileCard>
+          </div>
+        </div>
       </Spinner>
 
       {/* payX login */}

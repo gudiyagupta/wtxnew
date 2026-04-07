@@ -773,7 +773,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       >
                         <Image src={messageIcon} alt="Message" width={18} height={18} />
                       </button>
-                      <div style={{ position: 'relative' }} data-dropdown-container>
+                      {/* <div style={{ position: 'relative' }} data-dropdown-container>
                         <button
                           type="button"
                           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -845,7 +845,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             </button>
                           </div>
                         )}
-                      </div>
+                      </div> */}
                     </div>
                   }
                 />

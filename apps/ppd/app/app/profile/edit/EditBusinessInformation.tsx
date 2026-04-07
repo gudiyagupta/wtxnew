@@ -27,6 +27,13 @@ import { STEP_WISE_ONBOARDING_ACTION } from 'apps/ppd/graphql/mutation/auth';
 import CustomAddressInput from 'apps/ppd/app/(auth)/onboarding/CustomAddressInput';
 import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
+const serviceProvidedInSelectStyles = {
+  menuPortal: (base: Record<string, unknown>) => ({
+    ...base,
+    zIndex: 9999,
+  }),
+};
+
 const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
   const primaryAddress = details?.addresses?.[0];
   const stepOneInitialValues = {
@@ -196,6 +203,11 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                       isMulti
                       name="serviceProvidedIn"
                       options={countryOptions}
+                      menuPortalTarget={
+                        typeof window !== 'undefined' ? document.body : undefined
+                      }
+                      menuPosition="fixed"
+                      styles={serviceProvidedInSelectStyles}
                       value={countryOptions.filter(option =>
                         values.serviceProvidedIn.includes(option.value)
                       )}

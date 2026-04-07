@@ -145,7 +145,11 @@ export default function RootLayout({
             <div className="navbar-vertical">
               <div className="px-4 py-5 d-flex justify-content-between align-items-center">
                 <Link href="/" className="navbar-brand">
-                  <img src="../assets/images/logo/freshcart-logo.svg" alt="" />
+                  <img
+                    src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+                    width={170}
+                    alt="World TradeX logo"
+                  />
                 </Link>
                 <button
                   type="button"
@@ -173,8 +177,11 @@ export default function RootLayout({
                         role="region"
                         aria-label="scrollable content"
                         style={{ 
-                          height: '100%', 
-                          overflow: 'hidden scroll',
+                          height: '100%',
+                          maxHeight: '100%',
+                          overflowY: 'auto',
+                          overflowX: 'hidden',
+                          WebkitOverflowScrolling: 'touch',
                         }}
                       >
                         <AdminMenu />
@@ -213,10 +220,11 @@ export default function RootLayout({
           </nav>
           <main
             className={
-              pathname.includes('/orders') || pathname.includes('/dashboard')
-                ? `w-100 overflow-x-scroll px-5 mt-12 mt-md-5 ${pathname.includes('/orders') ? '' : ''
-                }`
-                : 'w-100 px-0 px-md-4 mt-12 mt-md-5'
+              pathname.includes('/orders')
+                ? 'w-100 overflow-x-hidden px-2 px-sm-3 px-md-5 mt-2 mt-md-5'
+                : pathname.includes('/dashboard')
+                ? 'w-100 overflow-x-hidden px-2 px-sm-3 px-md-5 mt-2 mt-md-5'
+                : 'w-100 px-0 px-md-4 mt-3 mt-md-5'
             }
           >
             <section className="container-fluid">

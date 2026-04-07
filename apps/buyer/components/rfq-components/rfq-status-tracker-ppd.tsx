@@ -11,6 +11,10 @@ import SellerOrderSummary from './seller-order-summary';
 import { PpdStepper } from '@wtx/shared/ui';
 import { ThirdPartySection } from './third-party-section';
 import ThirdPartyLogisticsAccordion from './third-party-logistics-accordion';
+import {
+  areAllConnectedOrderReviewsSubmitted,
+  getUniqueOrderRecords,
+} from './connected-order-utils';
 // PPD RFQ steps with "Deliver to PPD"
 const ppdSteps = [
   'Accepted',
@@ -51,6 +55,8 @@ interface RFQStatusTrackerProps {
   refetchOrderDetails?: () => void;
   // Props for SellerOrderSummary
   orderData?: any;
+  connectedOrdersData?: any;
+  refetchConnectedOrders?: () => Promise<any>;
   vendor?: any;
   quoteData?: {
     id?: string;
@@ -107,6 +113,8 @@ export default function RFQStatusTrackerPpd({
   currentStatus = 'Accepted',
   className = '',
   orderId,
+  rfqType,
+  sourcing,
   poId,
   poType,
   onPostSecondaryMarket,
@@ -114,6 +122,8 @@ export default function RFQStatusTrackerPpd({
   onStatusUpdate,
   ppdrData,
   orderData,
+  connectedOrdersData,
+  refetchConnectedOrders,
   vendor,
   quoteData,
   refetchOrderDetails,
@@ -131,6 +141,65 @@ export default function RFQStatusTrackerPpd({
   rfqloading,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);// Track multiple selected orders for each material
+  const sellerOrdersToRender = useMemo(() => {
+    const orderSellerOrders = Array.isArray(orderData?.sellerOrderDetails)
+      ? orderData.sellerOrderDetails
+      : [];
+
+    if (orderSellerOrders.length > 0) {
+      return getUniqueOrderRecords(orderSellerOrders);
+    }
+
+    if (poType !== 'Ppd') {
+      return [];
+    }
+
+    const connectedSellerOrders = Array.isArray(connectedOrdersData?.sellerOrders)
+      ? connectedOrdersData.sellerOrders
+      : [];
+
+    return getUniqueOrderRecords(connectedSellerOrders);
+  }, [connectedOrdersData?.sellerOrders, orderData?.sellerOrderDetails, poType]);
+  const transxOrdersToRender = useMemo(() => {
+    const orderTransxOrders = Array.isArray(orderData?.transxOrderDetails)
+      ? orderData.transxOrderDetails
+      : [];
+
+    if (orderTransxOrders.length > 0) {
+      return getUniqueOrderRecords(orderTransxOrders);
+    }
+
+    if (poType !== 'Ppd') {
+      return [];
+    }
+
+    const connectedTransxOrders = Array.isArray(connectedOrdersData?.transxOrders)
+      ? connectedOrdersData.transxOrders
+      : [];
+
+    return getUniqueOrderRecords(connectedTransxOrders);
+  }, [connectedOrdersData?.transxOrders, orderData?.transxOrderDetails, poType]);
+  const shouldShowSellerOrderCards =
+    poType === 'Ppd' &&
+    orderData?.remainingBoxes === 0 &&
+    sellerOrdersToRender.length > 0;
+  const ppdSummaryOrder = connectedOrdersData?.order || orderData;
+  const allConnectedReviewsSubmitted = areAllConnectedOrderReviewsSubmitted(
+    connectedOrdersData,
+    ppdSummaryOrder || orderData
+  );
+  const shouldShowStandalonePpdSummaryCard =
+    poType === 'Ppd' &&
+    orderData?.remainingBoxes === 0 &&
+    sellerOrdersToRender.length === 0 &&
+    transxOrdersToRender.length === 0 &&
+    !!ppdSummaryOrder;
+  const shouldShowCompletedPpdSummaryCard =
+    poType === 'Ppd' &&
+    orderData?.remainingBoxes === 0 &&
+    !!ppdSummaryOrder &&
+    (sellerOrdersToRender.length > 0 || transxOrdersToRender.length > 0) &&
+    allConnectedReviewsSubmitted;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const {
@@ -161,9 +230,35 @@ export default function RFQStatusTrackerPpd({
   const [updateOnholdStatusAction] = useMutation(UPDATE_ONHOLD_STATUS);
 
   // Get status and timeline from API or use prop
-  const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
-  const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
+  const statusPayload = orderStatusData?.getCurrentOrderStatus?.data;
+  const apiStatus = statusPayload?.orderStatus;
+  const timeline = {
+    ...statusPayload?.timeline,
+    TotalInboundUnits: statusPayload?.TotalInboundUnits,
+    InboundDelivered: statusPayload?.InboundDelivered,
+    InboundInTransit: statusPayload?.InboundInTransit,
+    TotalTransxUnits: statusPayload?.TotalTransxUnits,
+    TransxDelivered: statusPayload?.TransxDelivered,
+    TransxInTransit: statusPayload?.TransxInTransit,
+    TransxReadyForPickUp: statusPayload?.TransxReadyForPickUp,
+  };
   const statusToUse = apiStatus || currentStatus;
+  const bspgSignal = [
+    rfqType,
+    sourcing,
+    orderData?.sourcing,
+    orderData?.serviceType,
+    orderData?.title,
+    orderData?.description,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+  const isBspgFlow =
+    bspgSignal.includes('BSPG') ||
+    bspgSignal.includes('BSGP') ||
+    bspgSignal.includes('FINAL PICKUP FROM PPD') ||
+    bspgSignal.includes('BUYER > GOX');
 
   // Determine if this is PPD RFQ - check both sourcing and poType
   const isPpdrRFQ = poType === 'Ppd';
@@ -208,6 +303,183 @@ export default function RFQStatusTrackerPpd({
       )
       : -1;
   }
+
+  const summaryCardsToRender: Array<{
+    key: string;
+    showReviewSection: boolean;
+    content: React.ReactElement;
+  }> = [];
+
+  if (shouldShowStandalonePpdSummaryCard) {
+    const showReviewSection =
+      sellerOrdersToRender.length === 0 && transxOrdersToRender.length === 0;
+
+    summaryCardsToRender.push({
+      key: `ppd-summary-${ppdSummaryOrder?.id || poId || 'default'}`,
+      showReviewSection,
+      content: (
+        <SellerOrderSummary
+          orderData={ppdSummaryOrder}
+          connectedOrdersData={connectedOrdersData}
+          vendor={ppdSummaryOrder?.ppd || vendor}
+          isProcessing={isProcessing}
+          quoteData={quoteData}
+          rfqData={rfqData}
+          refetchOrderDetails={refetchOrderDetails}
+          refetchConnectedOrders={refetchConnectedOrders}
+          poId={ppdSummaryOrder?.id || poId}
+          packageDetails={orderData?.packageDetails}
+          mainOrderData={ppdSummaryOrder}
+          displayReviewStep="ppd"
+          summaryOnly
+          showReviewSection={showReviewSection}
+        />
+      ),
+    });
+  }
+
+  sellerOrdersToRender.forEach((sellerOrder: any, index: number) => {
+    const showReviewSection =
+      transxOrdersToRender.length === 0 && index === 0;
+
+    summaryCardsToRender.push({
+      key: sellerOrder.id || sellerOrder.poId || `seller-${index}`,
+      showReviewSection,
+      content: (
+        <SellerOrderSummary
+          orderData={sellerOrder}
+          connectedOrdersData={connectedOrdersData}
+          vendor={sellerOrder.seller || vendor}
+          isProcessing={isProcessing}
+          quoteData={quoteData}
+          rfqData={rfqData}
+          refetchOrderDetails={refetchOrderDetails}
+          refetchConnectedOrders={refetchConnectedOrders}
+          poId={sellerOrder.id}
+          packageDetails={sellerOrder?.packageDetails || orderData?.packageDetails}
+          mainOrderData={orderData}
+          displayReviewStep="seller"
+          summaryOnly
+          showReviewSection={showReviewSection}
+        />
+      ),
+    });
+  });
+
+  transxOrdersToRender.forEach((transxOrder: any, index: number) => {
+    const orderIsInTransit = transxOrder.orderStatus === 'IN_TRANSIT';
+    const filteredPackageDetails = orderData?.packageDetails;
+    const showReviewSection = index === 0;
+
+    summaryCardsToRender.push({
+      key: transxOrder.id || transxOrder.transxId || `transx-${index}`,
+      showReviewSection,
+      content: (
+        <SellerOrderSummary
+          orderData={transxOrder}
+          connectedOrdersData={connectedOrdersData}
+          vendor={transxOrder.transx || vendor}
+          isInTransit={orderIsInTransit}
+          isProcessing={isProcessing}
+          quoteData={quoteData}
+          rfqData={rfqData}
+          refetchOrderDetails={refetchOrderDetails}
+          refetchConnectedOrders={refetchConnectedOrders}
+          poId={transxOrder.id}
+          packageDetails={filteredPackageDetails}
+          mainOrderData={orderData}
+          onStartProcessing={async () => {
+            const currentPoId = transxOrder.id;
+            if (!currentPoId) {
+              toast.error('Order ID is required');
+              return;
+            }
+
+            setIsProcessing(true);
+            try {
+              const { data } = await updateOnholdStatusAction({
+                variables: {
+                  input: {
+                    id: currentPoId,
+                    orderStatus: 'PROCESSING',
+                  },
+                },
+              });
+
+              if (!data?.updateOrder?.success) {
+                toast.error(
+                  data?.updateOrder?.message ||
+                  'Failed to update order status'
+                );
+              } else {
+                refetchOrderDetails?.();
+                await refetchOrderStatus();
+                onStartProcessing?.();
+                onStatusUpdate?.();
+              }
+            } catch (err: any) {
+              console.error('Error updating order status:', err);
+              toast.error(
+                err?.message || 'Failed to update order status'
+              );
+            } finally {
+              setIsProcessing(false);
+            }
+          }}
+          isBspgFlow={isBspgFlow}
+          showReviewSection={showReviewSection}
+        />
+      ),
+    });
+  });
+
+  if (shouldShowCompletedPpdSummaryCard) {
+    summaryCardsToRender.push({
+      key: `ppd-summary-complete-${ppdSummaryOrder?.id || poId || 'default'}`,
+      showReviewSection: false,
+      content: (
+        <SellerOrderSummary
+          orderData={ppdSummaryOrder}
+          connectedOrdersData={connectedOrdersData}
+          vendor={ppdSummaryOrder?.ppd || vendor}
+          isProcessing={isProcessing}
+          quoteData={quoteData}
+          rfqData={rfqData}
+          refetchOrderDetails={refetchOrderDetails}
+          refetchConnectedOrders={refetchConnectedOrders}
+          poId={ppdSummaryOrder?.id || poId}
+          packageDetails={orderData?.packageDetails}
+          mainOrderData={ppdSummaryOrder}
+          displayReviewStep="ppd"
+          summaryOnly
+          showReviewSection={false}
+        />
+      ),
+    });
+  }
+
+  const orderedSummaryCards = summaryCardsToRender
+    .map((item, index) => ({
+      ...item,
+      index,
+    }))
+    .sort((left, right) => {
+      if (left.showReviewSection === right.showReviewSection) {
+        return left.index - right.index;
+      }
+
+      return left.showReviewSection ? -1 : 1;
+    });
+  const reviewSummaryHostOrder =
+    transxOrdersToRender[0] ||
+    sellerOrdersToRender[0] ||
+    (shouldShowStandalonePpdSummaryCard ? ppdSummaryOrder : null);
+  const shouldHideExtraSummaryCards =
+    reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
+    !allConnectedReviewsSubmitted;
+  const visibleSummaryCards = shouldHideExtraSummaryCards
+    ? orderedSummaryCards.filter((item) => item.showReviewSection)
+    : orderedSummaryCards;
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
@@ -318,11 +590,12 @@ export default function RFQStatusTrackerPpd({
             <MaterialProvisioningCard orderData={orderData} refetchOrderDetails={refetchOrderDetails} />
           </div>
         )}
-      {/* Seller Order Summary - Map transxOrderDetails array to show multiple cards */}
+      {/* Seller Order Summary - Map available transx orders to show multiple cards */}
       {poType === 'Ppd' &&
-        orderData?.transxOrderDetails &&
-        Array.isArray(orderData.transxOrderDetails) &&
-        orderData.transxOrderDetails.length > 0 &&
+        (shouldShowSellerOrderCards ||
+          transxOrdersToRender.length > 0 ||
+          shouldShowStandalonePpdSummaryCard ||
+          shouldShowCompletedPpdSummaryCard) &&
         orderData?.remainingBoxes === 0 && (
           <div
             style={{
@@ -332,76 +605,9 @@ export default function RFQStatusTrackerPpd({
               marginTop: '24px',
             }}
           >
-            {orderData.transxOrderDetails.map(
-              (transxOrder: any, index: number) => {
-                // Determine if this order is in transit
-                const orderIsInTransit =
-                  transxOrder.orderStatus === 'IN_TRANSIT';
-
-                // Filter packageDetails by transxId if available
-                const transxId = transxOrder.transxId || transxOrder.id;
-                const filteredPackageDetails = orderData?.packageDetails;
-
-                return (
-                  <SellerOrderSummary
-                    key={transxOrder.id || transxOrder.transxId || index}
-                    orderData={transxOrder}
-                    vendor={transxOrder.transx || vendor}
-                    isInTransit={orderIsInTransit}
-                    isProcessing={isProcessing}
-                    quoteData={quoteData}
-                    rfqData={rfqData}
-                    refetchOrderDetails={refetchOrderDetails}
-                    poId={transxOrder.id}
-                    packageDetails={filteredPackageDetails}
-                    onStartProcessing={async () => {
-                      const currentPoId = transxOrder.id;
-                      if (!currentPoId) {
-                        toast.error('Order ID is required');
-                        return;
-                      }
-
-                      setIsProcessing(true);
-                      try {
-                        const { data } = await updateOnholdStatusAction({
-                          variables: {
-                            input: {
-                              id: currentPoId,
-                              orderStatus: 'PROCESSING',
-                            },
-                          },
-                        });
-
-                        if (!data?.updateOrder?.success) {
-                          toast.error(
-                            data?.updateOrder?.message ||
-                            'Failed to update order status'
-                          );
-                        } else {
-                          // toast.success(
-                          //   data?.updateOrder?.message ||
-                          //     'Order status updated to Processing'
-                          // );
-                          refetchOrderDetails?.();
-                          // Refetch order status to update the tracker
-                          await refetchOrderStatus();
-                          // Call custom handler if provided
-                          onStartProcessing?.();
-                          onStatusUpdate?.();
-                        }
-                      } catch (err: any) {
-                        console.error('Error updating order status:', err);
-                        toast.error(
-                          err?.message || 'Failed to update order status'
-                        );
-                      } finally {
-                        setIsProcessing(false);
-                      }
-                    }}
-                  />
-                );
-              }
-            )}
+            {visibleSummaryCards.map(({ key, content }) => (
+              <React.Fragment key={key}>{content}</React.Fragment>
+            ))}
           </div>
         )}
     </div>

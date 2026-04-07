@@ -193,7 +193,7 @@
 
 .filterRow {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: center;
   width: 100%;
@@ -201,8 +201,8 @@
 
 .searchField {
   position: relative;
-  flex: 1 1 0;
-  min-width: 200px;
+  flex: 1 1 320px;
+  min-width: 220px;
 }
 
 .searchIcon {
@@ -235,8 +235,8 @@
 
 .selectWrapper {
   position: relative;
-  min-width: 140px;
-  flex: 1 1 0;
+  min-width: 160px;
+  flex: 0 1 190px;
 }
 
 .select {
@@ -345,26 +345,36 @@
 }
 
 @media (max-width: 900px) {
-  .selectGroup {
+  .filterRow {
     gap: 10px;
   }
 
+  .searchField {
+    flex: 1 1 100%;
+    min-width: 100%;
+  }
+
   .selectWrapper {
-    min-width: 130px;
-    flex: 1 1 auto;
+    min-width: 0;
+    flex: 1 1 calc(50% - 5px);
   }
 }
 
 @media (max-width: 600px) {
-  .selectGroup {
-    width: 100%;
-    flex-direction: column;
-    gap: 12px;
+  .filterRow {
+    gap: 8px;
   }
 
   .selectWrapper {
     width: 100%;
-    min-width: 100%;
+    min-width: 0;
+    flex: 1 1 calc(50% - 4px);
+  }
+}
+
+@media (max-width: 430px) {
+  .selectWrapper {
+    flex: 1 1 100%;
   }
 }
 

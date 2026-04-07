@@ -1,0 +1,390 @@
+.card {
+  --order-updates-countdown-duration: 60000ms;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 28px 22px 30px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+.countdownCard {
+  isolation: isolate;
+}
+
+.countdownBorder {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 10px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.countdownCorner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-top: 4px solid #f59e0b;
+  border-left: 4px solid #f59e0b;
+  border-top-left-radius: 14px;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(244, 176, 0, 0.22));
+  animation: countdownCornerReveal var(--order-updates-countdown-duration) linear forwards;
+}
+
+.countdownVerticalTrack,
+.countdownVerticalLine,
+.countdownHorizontalTrack,
+.countdownHorizontalLine {
+  position: absolute;
+  border-radius: 999px;
+}
+
+.countdownVerticalTrack,
+.countdownVerticalLine {
+  left: 0;
+  bottom: 0;
+  width: 4px;
+}
+
+.countdownVerticalTrack {
+  top: 0;
+  background: transparent;
+}
+
+.countdownVerticalLine {
+  top: 0;
+  background: linear-gradient(180deg, #facc15 0%, #f59e0b 100%);
+  box-shadow: 0 0 6px rgba(244, 176, 0, 0.35);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  animation: countdownBorderRise calc(var(--order-updates-countdown-duration) * 0.18) linear forwards;
+}
+
+.countdownHorizontalTrack,
+.countdownHorizontalLine {
+  top: 0;
+  left: 10px;
+  height: 4px;
+}
+
+.countdownHorizontalTrack {
+  right: 0;
+  background: transparent;
+}
+
+.countdownHorizontalLine {
+  right: 0;
+  background: linear-gradient(90deg, #f59e0b 0%, #facc15 100%);
+  box-shadow: 0 0 6px rgba(244, 176, 0, 0.35);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation:
+    countdownBorderSweep calc(var(--order-updates-countdown-duration) * 0.82)
+    linear calc(var(--order-updates-countdown-duration) * 0.18) forwards;
+}
+
+.accent {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 999px 999px 0;
+  background: #f59e0b;
+  z-index: 1;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.iconWrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+  flex-shrink: 0;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.title {
+  margin: 0;
+  color: #1f2937;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.33;
+}
+
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff4de;
+  color: #b26800;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.markAsSeenButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #d97706;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.markAsSeenButton:hover {
+  color: #b45309;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.listItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.bullet {
+  width: 7px;
+  height: 7px;
+  margin-top: 9px;
+  border-radius: 50%;
+  background: #f4b000;
+  flex-shrink: 0;
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  color: #4b5563;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.message {
+  min-width: 0;
+}
+
+.message strong {
+  color: #374151;
+  font-weight: 700;
+}
+
+.timeRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  color: currentColor;
+}
+
+.timeLabel {
+  color: #98a2b3;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.footer {
+  padding-top: 18px;
+  border-top: 1px solid #e5e7eb;
+  position: relative;
+  z-index: 1;
+}
+
+.viewLogButton {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #3b82f6;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.viewLogButton:hover {
+  color: #2563eb;
+}
+
+@keyframes countdownBorderRise {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes countdownBorderSweep {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes countdownCornerReveal {
+  0% {
+    opacity: 0;
+  }
+
+  17% {
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .card {
+    gap: 16px;
+    padding: 18px 18px 18px 22px;
+    border-radius: 14px;
+  }
+
+  .accent {
+    top: 8px;
+    bottom: 8px;
+  }
+
+  .countdownBorder {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 8px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .countBadge {
+    font-size: 13px;
+  }
+
+  .markAsSeenButton {
+    font-size: 15px;
+  }
+
+  .list {
+    gap: 12px;
+  }
+
+  .itemBody {
+    font-size: 14px;
+    gap: 4px;
+  }
+
+  .timeLabel {
+    font-size: 13px;
+  }
+
+  .footer {
+    padding-top: 16px;
+  }
+
+  .viewLogButton {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 16px 16px 16px 20px;
+  }
+
+  .countdownBorder {
+    left: 0;
+    right: 7px;
+  }
+
+  .titleRow {
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 16px;
+  }
+
+  .countBadge {
+    min-height: 22px;
+    padding: 2px 9px;
+  }
+}

@@ -1,0 +1,45 @@
+.page {
+  min-height: 100vh;
+  padding: 14px 20px 28px;
+  background: #ffffff;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.backArrow {
+  font-size: 18px;
+  color: #1f2937;
+  line-height: 1;
+}
+
+.pageTitle {
+  margin: 0;
+  font-weight: 700;
+  font-size: 18px;
+  color: #1f2937;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+
+@media (max-width: 576px) {
+  .page {
+    padding: 12px 14px 24px;
+  }
+}

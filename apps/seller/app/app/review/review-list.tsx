@@ -1,33 +1,181 @@
 'use client';
 
 import { useQuery } from '@apollo/client';
-import { useEffect, useState } from 'react';
+import {
+  ReviewsDashboard,
+  type ReviewBreakdownItem,
+  type ReviewCardItem,
+  type ReviewSideRow,
+} from '@wtx/shared/ui';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import Star from '../../../components/star/star';
-import { GET_REVIEW_LIST } from '../../../graphql/queries/review';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import SEARCHBAR_ICON from '../../../components/table-header/Search.png';
+import { GET_MY_REVIEWS } from '../../../graphql/queries/review';
 import Cookies from 'js-cookie';
-import Image from 'next/image';
+import { formatDate } from 'apps/seller/utils/functions';
 import styles from './review-list.module.css';
+
+type ReviewRatingFilter = 'All' | '1' | '2' | '3' | '4' | '5';
+
+interface ReviewMediaItem {
+  id?: string | null;
+  type?: string | null;
+  url?: string | null;
+}
+
+interface ReviewQuestionItem {
+  question?: string | null;
+}
+
+interface ReviewQuestionRating {
+  question?: ReviewQuestionItem | null;
+  rating?: number | null;
+}
+
+interface MyReviewItem {
+  id?: string | null;
+  orderId?: string | null;
+  productId?: string | null;
+  productName?: string | null;
+  reviewerId?: string | null;
+  reviewerName?: string | null;
+  reviewerBusinessName?: string | null;
+  reviewerAddress?: string | null;
+  revieweeId?: string | null;
+  revieweeName?: string | null;
+  target?: string | null;
+  reviewType?: string | null;
+  overallRating?: number | null;
+  comment?: string | null;
+  media?: ReviewMediaItem[] | null;
+  questionRatings?: ReviewQuestionRating[] | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+interface ApiRatingBreakdownItem {
+  star?: number | null;
+  count?: number | null;
+}
+
+interface SellerReviewCardItem extends ReviewCardItem {
+  reviewStatusValue: 'ACTIVE' | 'INACTIVE';
+  createdAtValue?: string | null;
+}
+
+const FILTER_OPTIONS = [
+  { label: 'All', value: 'All' },
+  { label: '1 Star', value: '1' },
+  { label: '2 Star', value: '2' },
+  { label: '3 Star', value: '3' },
+  { label: '4 Star', value: '4' },
+  { label: '5 Star', value: '5' },
+];
+
+const pad2 = (value: number) => String(value).padStart(2, '0');
+
+const normalizeStatus = (status?: string | null): 'ACTIVE' | 'INACTIVE' =>
+  status?.toUpperCase() === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE';
+
+const getSafeTime = (dateValue?: string | null) => {
+  if (!dateValue) return null;
+  const timestamp = new Date(dateValue).getTime();
+  return Number.isFinite(timestamp) ? timestamp : null;
+};
+
+const getRoundedRating = (rating?: number | null) => {
+  const numericRating =
+    typeof rating === 'number' && Number.isFinite(rating) ? rating : 0;
+  return Math.max(0, Math.min(Math.round(numericRating), 5));
+};
+
+const getAverageRating = (reviews: SellerReviewCardItem[]) => {
+  if (!reviews.length) return 0;
+
+  const total = reviews.reduce(
+    (sum, review) => sum + (review.overallRating ?? 0),
+    0
+  );
+  return total / reviews.length;
+};
+
+const buildStatusBadge = (status: 'ACTIVE' | 'INACTIVE') => (
+  <span
+    className={`${styles.statusBadge} ${status === 'INACTIVE' ? styles.statusInactive : styles.statusActive
+      }`}
+  >
+    {status === 'INACTIVE' ? 'Inactive' : 'Active'}
+  </span>
+);
+
+const getQuestionAverage = (questionRatings?: ReviewQuestionRating[] | null) => {
+  const ratings = (questionRatings ?? [])
+    .map((questionRating) =>
+      typeof questionRating?.rating === 'number' ? questionRating.rating : null
+    )
+    .filter((rating): rating is number => rating !== null);
+
+  if (!ratings.length) {
+    return 0;
+  }
+
+  return ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
+};
+
+const getReviewRating = (review: MyReviewItem) => {
+  if (
+    typeof review.overallRating === 'number' &&
+    Number.isFinite(review.overallRating)
+  ) {
+    return review.overallRating;
+  }
+
+  return getQuestionAverage(review.questionRatings);
+};
+
+const getFallbackRows = (
+  status: 'ACTIVE' | 'INACTIVE',
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  reviewType?: string | null,
+  target?: string | null
+): ReviewSideRow[] => {
+  const reviewMeta = [reviewType, target]
+    .filter((value): value is string => Boolean(value))
+    .join(' | ');
+
+  const rows: Array<ReviewSideRow | null> = [
+    { label: 'Status', value: buildStatusBadge(status) },
+    reviewMeta ? { label: 'Review type', value: reviewMeta } : null,
+    { label: 'Posted on', value: createdAt ? formatDate(createdAt) : '-' },
+    { label: 'Updated on', value: updatedAt ? formatDate(updatedAt) : '-' },
+  ];
+
+  return rows.filter((row): row is ReviewSideRow => Boolean(row));
+};
+
+const getSearchableText = (review: SellerReviewCardItem) =>
+  [review.companyName, review.secondaryText, review.title, review.description]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
 
 const ReviewList = () => {
   const router = useRouter();
-  const [currentSeller, setCurrentSeller] = useState<any>(null);
-  const [reviewStatus, setReviewStatus] = useState(undefined);
+  const [currentSeller, setCurrentSeller] = useState<string | null>(null);
+  const [reviewRating, setReviewRating] =
+    useState<ReviewRatingFilter>('All');
 
   const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(10); // Set the number of items per page
+  const [itemsPerPage] = useState(10);
   const [searchValue, setSearchValue] = useState('');
   const [debouncedSearchValue, setDebouncedSearchValue] = useState('');
-
-  const [sortingParam, setSortingParam] = useState<any>({
-    direction: 'desc',
-    field: 'rating',
-  });
-  const [updatedReviewList, setUpdatedReviewList] = useState<any>([]);
-  const [currentItems, setCurrentItems] = useState<any>([]);
+  const [updatedReviewList, setUpdatedReviewList] = useState<
+    SellerReviewCardItem[]
+  >([]);
+  const [currentItems, setCurrentItems] = useState<SellerReviewCardItem[]>([]);
 
   useEffect(() => {
     const getToken = Cookies.get('userId');
@@ -36,7 +184,6 @@ const ReviewList = () => {
     }
   }, []);
 
-  // handle debounced search value
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchValue(searchValue);
@@ -48,238 +195,267 @@ const ReviewList = () => {
     };
   }, [searchValue]);
 
-  const { loading, data } = useQuery(GET_REVIEW_LIST, {
-    variables: {
-      sellerId: currentSeller,
-      filter: {
-        status: reviewStatus === 'All' ? undefined : reviewStatus,
-        search: debouncedSearchValue,
-      },
+  const reviewQueryVariables = useMemo(
+    () => {
+      const normalizedSearch = debouncedSearchValue.trim();
+      const filters: { rating?: number; search?: string } = {};
+
+      if (reviewRating !== 'All') {
+        filters.rating = Number(reviewRating);
+      }
+
+      if (normalizedSearch) {
+        filters.search = normalizedSearch;
+      }
+
+      return {
+        filters: Object.keys(filters).length ? filters : undefined,
+        skip: itemOffset,
+        limit: itemsPerPage,
+      };
     },
-    skip: !currentSeller,
-  });
-  const productReviewData = data?.getProductWiseReviewBySellerId?.data;
+    [debouncedSearchValue, itemOffset, itemsPerPage, reviewRating]
+  );
+
+  const {
+    loading: myReviewsLoading,
+    data: myReviewsData,
+  } = useQuery(
+    GET_MY_REVIEWS,
+    {
+      variables: reviewQueryVariables,
+      skip: !currentSeller,
+      fetchPolicy: 'network-only',
+      notifyOnNetworkStatusChange: true,
+    }
+  );
+
+  const myReviewItems = useMemo<MyReviewItem[]>(
+    () => myReviewsData?.getMyReviews?.items ?? [],
+    [myReviewsData]
+  );
+
+  const apiTotalCount: number | null = myReviewsData?.getMyReviews?.totalCount ?? null;
+  const apiAverageRating: number | null =
+    myReviewsData?.getMyReviews?.totalReviewAverage ??
+    myReviewsData?.getMyReviews?.averageRating ??
+    null;
+
+  const apiRatingBreakdown = useMemo<ApiRatingBreakdownItem[]>(
+    () => myReviewsData?.getMyReviews?.ratingBreakdown ?? [],
+    [myReviewsData]
+  );
+
+  const reviewCardSource = useMemo<SellerReviewCardItem[]>(() => {
+    return myReviewItems.map((review, index) => {
+      const statusValue = normalizeStatus();
+      const imageItems = (review.media ?? [])
+        .filter((media) => media?.type === 'image' && media?.url)
+        .slice(0, 2)
+        .map((media, mediaIndex) => ({
+          id: media?.id ?? `${review.id ?? review.productId ?? index}-${mediaIndex}`,
+          src: media?.url ?? undefined,
+          alt: review.productName ?? 'Review image',
+        }));
+
+      const questionRows =
+        review.questionRatings?.length
+          ? review.questionRatings
+            .slice(0, 4)
+            .map((questionRating, questionIndex) => ({
+              id: `${review.id ?? review.productId ?? index}-question-${questionIndex}`,
+              label: questionRating?.question?.question ?? 'N/A',
+              rating:
+                typeof questionRating?.rating === 'number'
+                  ? questionRating.rating
+                  : 0,
+            }))
+          : getFallbackRows(
+            statusValue,
+            review.createdAt,
+            review.updatedAt,
+            review.reviewType,
+            review.target
+          );
+
+      const titleParts = [
+        review.productName,
+        review.orderId ? `PO ID: ${review.orderId}` : null,
+      ].filter((value): value is string => Boolean(value));
+
+      const secondaryParts = [review.target, review.reviewType].filter(
+        (value): value is string => Boolean(value)
+      );
+
+      return {
+        id: review.id ?? `${review.productId ?? 'review'}-${index}`,
+        companyName:
+          review.reviewerBusinessName ??
+          review.reviewerName ??
+          review.revieweeName ??
+          'Customer Review',
+        secondaryText:
+          review.reviewerAddress ??
+          (secondaryParts.length ? secondaryParts.join(' | ') : null),
+        title: titleParts.length ? titleParts.join(' | ') : 'N/A',
+        description: review.comment ?? null,
+        overallRating: getReviewRating(review),
+        media: imageItems,
+        rightRows: questionRows,
+        reviewStatusValue: statusValue,
+        createdAtValue: review.createdAt,
+        onMenuClick: review.productId
+          ? () => router.push(`/app/review/${review.productId}`)
+          : undefined,
+        menuAriaLabel: 'View review details',
+        hideMenu: !review.productId,
+      };
+    });
+  }, [myReviewItems, router]);
+
+  const filteredReviewList = useMemo(() => {
+    return reviewCardSource;
+  }, [reviewCardSource]);
 
   useEffect(() => {
-    if (productReviewData) {
-      setUpdatedReviewList(productReviewData);
-    }
-  }, [productReviewData]);
+    setUpdatedReviewList(filteredReviewList);
+  }, [filteredReviewList]);
 
   useEffect(() => {
     if (updatedReviewList) {
-      const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-      const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-      setCurrentItems(
-        updatedReviewList.slice(indexOfFirstItem, indexOfLastItem)
-      );
+      setCurrentItems(updatedReviewList);
     }
-  }, [updatedReviewList, itemOffset, itemsPerPage]);
+  }, [updatedReviewList]);
 
-  const sortTable = (keyName: string) => {
-    const params = {
-      direction:
-        sortingParam.field === keyName
-          ? sortingParam.direction === 'asc'
-            ? 'desc'
-            : 'asc'
-          : 'asc',
-      field: keyName,
-    };
-    setSortingParam(params);
+  const stats = useMemo(() => {
+    const nowMs = Date.now();
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+    const breakdownCountsFromList = [0, 0, 0, 0, 0];
+    let last30DaysCount = 0;
+    let hasAnyCreatedAt = false;
 
-    const sortedList = [...updatedReviewList].sort((a, b) => {
-      if (params.direction === 'asc') {
-        return a[keyName] > b[keyName] ? 1 : -1;
-      } else {
-        return a[keyName] < b[keyName] ? 1 : -1;
+    updatedReviewList.forEach((review) => {
+      const roundedRating = getRoundedRating(review.overallRating);
+      if (roundedRating > 0) {
+        breakdownCountsFromList[roundedRating - 1] += 1;
+      }
+
+      const createdAtMs = getSafeTime(review.createdAtValue);
+      if (createdAtMs !== null) {
+        hasAnyCreatedAt = true;
+        if (nowMs - createdAtMs <= thirtyDaysMs) {
+          last30DaysCount += 1;
+        }
       }
     });
 
-    setUpdatedReviewList(sortedList);
-  };
+    const apiBreakdownCounts = [0, 0, 0, 0, 0];
+    apiRatingBreakdown.forEach((item) => {
+      const star =
+        typeof item?.star === 'number' ? Math.round(item.star) : 0;
+      const count = typeof item?.count === 'number' ? item.count : 0;
 
-  const sortIcon = () => {
-    if (sortingParam.field !== 'rating') return 'bi bi-arrow-down-up';
-    return sortingParam.direction === 'asc'
-      ? 'bi bi-caret-up-fill'
-      : 'bi bi-caret-down-fill';
-  };
+      if (star >= 1 && star <= 5) {
+        apiBreakdownCounts[star - 1] = count;
+      }
+    });
+
+    const totalCount =
+      typeof apiTotalCount === 'number' ? apiTotalCount : updatedReviewList.length;
+    const averageRating =
+      typeof apiAverageRating === 'number' &&
+        Number.isFinite(apiAverageRating)
+        ? apiAverageRating
+        : getAverageRating(updatedReviewList);
+    const hasApiBreakdown = apiBreakdownCounts.some((count) => count > 0);
+    const totalReviewsValue =
+      typeof apiTotalCount === 'number'
+        ? apiTotalCount
+        : hasAnyCreatedAt
+          ? last30DaysCount
+          : totalCount;
+    const totalReviewsSubtitle =
+      typeof apiTotalCount === 'number'
+        ? 'Last 30 days'
+        : hasAnyCreatedAt
+          ? 'Last 30 days'
+          : 'All time';
+
+    return {
+      totalCount,
+      averageRating,
+      totalReviewsValue,
+      totalReviewsSubtitle,
+      breakdownCounts: hasApiBreakdown
+        ? apiBreakdownCounts
+        : breakdownCountsFromList,
+    };
+  }, [
+    apiAverageRating,
+    apiRatingBreakdown,
+    apiTotalCount,
+    updatedReviewList,
+  ]);
+
+  const breakdownRows = useMemo<ReviewBreakdownItem[]>(
+    () =>
+      [1, 2, 3, 4, 5].map((star) => ({
+        label: pad2(star),
+        count: stats.breakdownCounts[star - 1],
+        countLabel: pad2(stats.breakdownCounts[star - 1]),
+        progress:
+          stats.totalCount > 0
+            ? (stats.breakdownCounts[star - 1] / stats.totalCount) * 100
+            : 0,
+      })),
+    [stats.breakdownCounts, stats.totalCount]
+  );
+
+  const isLoading = myReviewsLoading;
 
   return (
-    <section>
-      <div className={'container p-0 mt-3'}>
-        
-          <div className="col-xl-12 col-12 mb-5">
-            <div className={`card h-100 card-lg  disputes-card ${styles.card}`}>
-              <div className={` ${styles.toolbarWrapper}`}>
-                <div className={styles.controlsRow}>
-                  <div className={styles.searchWrapper}>
-                    <Image
-                      src={SEARCHBAR_ICON}
-                      className={styles.searchIcon}
-                      alt="search"
-                      width={16}
-                      height={16}
-                    />
-                    <input
-                      className={styles.searchInput}
-                      type="search"
-                      placeholder="Search"
-                      aria-label="Search"
-                      value={searchValue}
-                      onChange={(e) => setSearchValue(e.target.value)}
-                    />
-                  </div>
-
-                  <div className={styles.filterWrapper}>
-                    <select
-                        className={styles.filterSelect}
-                      onChange={(e: any) => setReviewStatus(e.target.value)}
-                      defaultValue="All"
-                    >
-                      <option value="All">All</option>
-                      <option value="ACTIVE">Active</option>
-                      <option value="INACTIVE">In Active</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {loading ? (
-                <div
-                  className="d-flex justify-content-center align-items-lg-center"
-                  style={{ height: '30rem' }}
-                >
-                  <div className="spinner-border primary" role="status"></div>
-                </div>
-              ) : (
-                <div className="card-body">
-                  <div className={`${styles.tableContainer}`}>
-                    <table className={`table mb-0 ${styles.table}`}>
-                      <thead>
-                        <tr>
-                          <th className={styles.imageCol}>Image</th>
-                          <th>Product Name</th>
-                          <th className="text-center">Status</th>
-                          <th className="text-center">
-                            <button
-                              className={styles.sortButton}
-                              onClick={() => sortTable('rating')}
-                              type="button"
-                            >
-                              <span>Rating</span>
-                              <span className={styles.sortIcon}>
-                                <i
-                                  className={`bi bi-caret-up-fill ${
-                                    sortingParam.field === 'rating' &&
-                                    sortingParam.direction === 'asc'
-                                      ? styles.activeSort
-                                      : ''
-                                  }`}
-                                  aria-hidden
-                                />
-                                <i
-                                  className={`bi bi-caret-down-fill ${
-                                    sortingParam.field === 'rating' &&
-                                    sortingParam.direction === 'desc'
-                                      ? styles.activeSort
-                                      : ''
-                                  }`}
-                                  aria-hidden
-                                />
-                              </span>
-                            </button>
-                          </th>
-                          <th className="text-center">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {currentItems && currentItems.length > 0 ? (
-                          currentItems.map((item: any, index: number) => (
-                            <tr className={styles.tableRow} key={index}>
-                              <td className={styles.imageCol} data-label="Image">
-                                <img
-                                  onError={({ currentTarget }) => {
-                                    currentTarget.onerror = null;
-                                    currentTarget.src =
-                                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-                                  }}
-                                  src={
-                                    item?.productImage ||
-                                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-                                  }
-                                  alt="Product thumbnail"
-                                  className={styles.productImage}
-                                />
-                              </td>
-
-                              <td className={styles.productName} data-label="Product Name">
-                                {item?.productName || '-'}
-                              </td>
-
-                              <td className="text-center" data-label="Status">
-                                <span
-                                  className={`${styles.statusBadge} ${
-                                    item?.status === 'inactive'
-                                      ? styles.statusInactive
-                                      : styles.statusActive
-                                  }`}
-                                >
-                                  {item?.status === 'inactive' ? 'Inactive' : 'Active'}
-                                </span>
-                              </td>
-
-                              <td className="text-center" data-label="Rating">
-                                <div className={styles.ratingWrap}>
-                                  <Star rating={item?.rating} maxRating={5} />
-                                  <span className={styles.ratingValue}>
-                                    ({item?.rating || 0})
-                                  </span>
-                                </div>
-                              </td>
-
-                              <td className="text-center" data-label="Action">
-                                <button
-                                  type="button"
-                                  className={styles.viewButton}
-                                  onClick={() =>
-                                    router.push(`/app/review/${item?.productId}`)
-                                  }
-                                >
-                                  View
-                                </button>
-                              </td>
-                            </tr>
-                          ))
-                        ) : (
-                          <tr className="text-center py-3">
-                            <td colSpan={7}>
-                              <h3 className="m-0 text-muted">No Reviews found</h3>
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* pagination */}
-                  {currentItems && currentItems.length > 0 && (
-                    <div className={styles.paginationWrap}>
-                      <PaginatedItems
-                        itemsPerPage={itemsPerPage}
-                        items={updatedReviewList}
-                        setItemOffset={setItemOffset}
-                        currentPage={itemOffset}
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+    <section className={styles.page}>
+      <div className="container p-0 mt-3">
+        {isLoading ? (
+          <div className={styles.loadingState}>
+            <div className="spinner-border primary" role="status"></div>
           </div>
+        ) : (
+          <>
+            <ReviewsDashboard
+              totalReviewsValue={stats.totalReviewsValue}
+              totalReviewsSubtitle={stats.totalReviewsSubtitle}
+              averageRating={stats.averageRating}
+              breakdownRows={breakdownRows}
+              searchValue={searchValue}
+              onSearchChange={setSearchValue}
+              filterValue={reviewRating}
+              onFilterChange={(value) => {
+                setItemOffset(0);
+                setReviewRating(value as ReviewRatingFilter);
+              }}
+              filterOptions={FILTER_OPTIONS}
+              reviews={currentItems}
+              renderStars={(rating) => <Star rating={rating} maxRating={5} />}
+              searchPlaceholder="Search based on business name, description"
+              emptyStateText="No reviews found."
+            />
+
+            {stats.totalCount > itemsPerPage && (
+              <div className={styles.paginationWrap}>
+                <PaginatedItems
+                  itemsPerPage={itemsPerPage}
+                  items={updatedReviewList}
+                  setItemOffset={setItemOffset}
+                  currentPage={itemOffset}
+                  totalItemsCount={stats.totalCount}
+                />
+              </div>
+            )}
+          </>
+        )}
       </div>
-  </section>
+    </section>
   );
 };
 

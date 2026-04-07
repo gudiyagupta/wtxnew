@@ -82,6 +82,14 @@ interface FormValues {
 type DocumentType = 'businessRegistrationCertificate' | 'companyLogo';
 type DocumentState = Record<DocumentType, any[]>;
 
+const DOCUMENT_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
+const DOCUMENT_UPLOAD_ALLOWED_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'application/pdf',
+]);
+const DOCUMENT_UPLOAD_ALLOWED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'pdf']);
+
 const validationSchema = stepOneValidationSchema
   .concat(stepTwoValidationSchema)
   .shape({
@@ -111,6 +119,13 @@ const defaultValues: FormValues = {
   businessPhoneNumber: '',
   companyWebsite: '',
   aboutCompany: '',
+};
+
+const serviceProvidedInSelectStyles = {
+  menuPortal: (base: Record<string, unknown>) => ({
+    ...base,
+    zIndex: 9999,
+  }),
 };
 
 const fallbackProfile =
@@ -351,7 +366,7 @@ const EditProfile = () => {
         files: documentState.companyLogo || [],
         type: 'image' as const,
         multiple: false,
-        accept: 'image/*',
+        accept: '.png,.jpg,.jpeg,.pdf',
       },
     ],
     [documentState]
@@ -403,6 +418,24 @@ const EditProfile = () => {
   ) => {
     if (!fileList?.length) return;
     const files = Array.from(fileList);
+    const hasInvalidFile = files.some((file) => {
+      const extension = file.name.split('.').pop()?.toLowerCase() || '';
+      const hasAllowedExtension =
+        DOCUMENT_UPLOAD_ALLOWED_EXTENSIONS.has(extension);
+      const hasAllowedMimeType =
+        !file.type || DOCUMENT_UPLOAD_ALLOWED_MIME_TYPES.has(file.type);
+      const isAllowedType = hasAllowedExtension && hasAllowedMimeType;
+      const isAllowedSize = file.size <= DOCUMENT_UPLOAD_MAX_SIZE_BYTES;
+      return !isAllowedType || !isAllowedSize;
+    });
+
+    if (hasInvalidFile) {
+      toast.error('Please upload PNG, JPG, or PDF files smaller than 5MB.');
+      const inputRef = fileInputRefs.current[docType];
+      if (inputRef) inputRef.value = '';
+      return;
+    }
+
     const previousState = documentState;
     const toastId = toast.loading('Uploading document...');
     setDocumentLoading(true);
@@ -484,16 +517,13 @@ const EditProfile = () => {
   const submitForm = async (values: FormValues) => {
     try {
       setIsSubmitting(true);
-      if (
-        userDetail &&
-        (values.fullName !== userDetail.fullName ||
-          values.email !== userDetail.email)
-      ) {
+      const profileId = userDetail?.id || userId;
+      if (userDetail && profileId && values.fullName !== userDetail.fullName) {
         const profileResponse = await updateUserData({
           variables: {
             input: {
+              id: profileId,
               fullName: values.fullName,
-              email: values.email,
             },
           },
         });
@@ -701,10 +731,12 @@ const EditProfile = () => {
                     <input
                       type="email"
                       id="email"
-                      className={styles.input}
+                      className={clsx(styles.input, styles.inputReadOnly)}
                       name="email"
                       placeholder="Email address"
                       value={values.email}
+                      disabled
+                      readOnly
                       onChange={handleChange}
                       onBlur={handleBlur}
                     />
@@ -860,6 +892,11 @@ const EditProfile = () => {
                         className="react-select-container"
                         classNamePrefix="service-select"
                         options={countryOptions}
+                        menuPortalTarget={
+                          typeof window !== 'undefined' ? document.body : undefined
+                        }
+                        menuPosition="fixed"
+                        styles={serviceProvidedInSelectStyles}
                         value={countryOptions.filter((option) =>
                           values.serviceProvidedIn.includes(option.value)
                         )}

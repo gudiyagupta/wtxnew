@@ -360,6 +360,7 @@ query GetOnboardingProgress {
         type
       }
     }
+    wtxApprovedSeller
     totalSteps
     completedSteps
   }

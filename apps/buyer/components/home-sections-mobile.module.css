@@ -1,0 +1,74 @@
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.sectionTitle {
+  max-width: calc(100% - 110px);
+  line-height: 1.2;
+}
+
+.viewAllLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.viewAllIcon {
+  flex-shrink: 0;
+}
+
+.topRankingTabs {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.topRankingTabBtn {
+  border: none;
+  background: none;
+  font-size: 16px;
+  padding: 0 0 8px 0 !important;
+  position: relative;
+}
+
+@media (max-width: 768px) {
+  .sectionHeader {
+    align-items: center;
+  }
+
+  .sectionTitle {
+    max-width: calc(100% - 95px);
+    font-size: 1.95rem;
+    line-height: 1.15;
+  }
+
+  .viewAllLink {
+    gap: 0.15rem;
+    font-size: 0.95rem;
+  }
+
+  .viewAllIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .topRankingTabs {
+    justify-content: flex-start;
+    margin-top: 0.65rem;
+    margin-bottom: 0.75rem;
+    column-gap: 1.25rem;
+    row-gap: 0.25rem;
+  }
+
+  .topRankingTabBtn {
+    font-size: 15px;
+  }
+}

@@ -3528,6 +3528,7 @@ z-index: 1000;
   overflow-x: auto;
   padding-bottom: 6px;
   scrollbar-width: none;
+  scroll-snap-type: x mandatory;
 }
 .recent-list::-webkit-scrollbar {
   display: none;
@@ -3544,6 +3545,7 @@ z-index: 1000;
   height: 369px;
   display: flex;
   flex-direction: column;
+  scroll-snap-align: start;
 }
 .recent-image-wrap {
   position: relative;
@@ -3657,6 +3659,12 @@ z-index: 1000;
     text-align: left;
   }
   .recent-list {
-    grid-auto-columns: 80%;
+    grid-auto-columns: min(316px, 100%);
+    gap: 12px;
+  }
+  .recent-card {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
   }
 }

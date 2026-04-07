@@ -1,12 +1,15 @@
 'use client';
-import { useMutation } from '@apollo/client';
+import { useLazyQuery, useMutation } from '@apollo/client';
 import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { Storage } from 'aws-amplify';
 import 'react-datepicker/dist/react-datepicker.css';
 import CloseIcon from '../../../assets/Close.png';
-import { ADD_RATING } from '../../../graphql/mutation';
+import {
+  ADD_REVIEW,
+  LIST_RATING_QUESTIONS_BY_ROLE,
+} from '../../../graphql/queries/new-rfq/new-rfq';
 import * as yup from 'yup';
 const validationSchema = yup.object().shape({
   description: yup.string().max(500, 'Comment must be at most 500 characters'),
@@ -20,14 +23,16 @@ interface AddReviewProps {
   SetOpenModel: any;
   OrderID: any;
   PoType: any;
+  revieweeId?: string;
 }
 const AddReview: React.FC<AddReviewProps> = ({
-  productId,
   SetOpenModel,
   OrderID,
   PoType,
+  revieweeId,
 }) => {
-  const [addReview] = useMutation(ADD_RATING);
+  const [addReview] = useMutation(ADD_REVIEW);
+  const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
   const [rating, setRating] = useState<any>(0);
   const [isLoading, setIsLoading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -128,25 +133,63 @@ const AddReview: React.FC<AddReviewProps> = ({
   };
   const handleSubmit = async (values: any) => {
     setLoading(true);
-    const body = {
-      comment: values?.description,
-      ...(values?.reg_certificate?.length && {
-        media: values?.reg_certificate,
-      }),
-      ...(PoType === 'Seller' && {
-        productId: productId,
-      }),
-      rating: rating,
-      orderId: OrderID,
-      reviewType: PoType === 'Transx' ? 'Delivery' : 'Product',
-    };
     try {
+      const target =
+        PoType === 'Seller' ? 'Seller' : PoType === 'Transx' ? 'Transx' : 'Ppd';
+      const reviewType =
+        PoType === 'Seller' ? 'Product' : PoType === 'Transx' ? 'Delivery' : 'Order';
+
+      if (!revieweeId) {
+        toast.error('Unable to submit review right now.');
+        setLoading(false);
+        return;
+      }
+
+      const { data: questionsData } = await listRatingQuestionsByRole({
+        variables: {
+          input: {
+            fromRole: 'Buyer',
+            toRole: target,
+          },
+        },
+        fetchPolicy: 'network-only',
+      });
+
+      const questionRatings = (questionsData?.listRatingQuestionsByRole?.items || [])
+        .filter((item: any) => item?.id && item?.isActive !== false)
+        .sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0))
+        .map((item: any) => ({
+          questionId: item.id,
+          rating,
+        }));
+
+      if (!questionRatings.length) {
+        toast.error('Unable to load review questions right now.');
+        setLoading(false);
+        return;
+      }
+
+      const body = {
+        reviewMedia: values?.reg_certificate?.length
+          ? values.reg_certificate.map((file: any) => ({
+              fileType: file?.type || null,
+              fileUrl: file?.url || null,
+            }))
+          : null,
+        comment: values?.description?.trim() ? values.description.trim() : null,
+        orderId: OrderID,
+        questionRatings,
+        reviewType,
+        revieweeId,
+        target,
+      };
+
       const { data } = await addReview({
         variables: {
           input: body,
         },
       });
-      if (data?.addFeedback?.success) {
+      if (data?.addReview?.success) {
         SetOpenModel(false);
         setRating(null);
         toast.success('Review Added Successfully');
@@ -156,7 +199,7 @@ const AddReview: React.FC<AddReviewProps> = ({
       } else {
         SetOpenModel(false);
         setRating(null);
-        toast.error(data?.addFeedback?.message);
+        toast.error(data?.addReview?.message);
       }
       setLoading(false);
     } catch (err: any) {

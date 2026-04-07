@@ -2,12 +2,19 @@
 'use client';
 import { useQuery, useMutation } from '@apollo/client';
 import { MouseEvent, useEffect, useState } from 'react';
-import { Spinner } from '@wtx/shared/ui';
+import {
+  DashboardDateFilter,
+  DashboardDateFilterCustomRange,
+  DashboardDateFilterIsoRange,
+  DashboardDateFilterPreset,
+  Spinner,
+  getDashboardDatePresetRange,
+} from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
 
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
-import {  getKycStatus } from 'apps/seller/utils/functions';
+import { getKycStatus } from 'apps/seller/utils/functions';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
 import { UPDATE_STOCK } from 'apps/seller/graphql/mutation';
@@ -18,12 +25,12 @@ import toast from 'react-hot-toast';
 import './dashboard-control.css';
 import messageIcon from "../../../assets/messageIcon_lee.png"
 import orderIcon from "../../../assets/orderIcon_lee.png"
+import FormattedStatusText from 'apps/seller/components/common/FormattedStatusText';
 
 const DashboardControl = () => {
   // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
   const [ssoProfileOpen, setSSoProfileOpen] = useState(false);
-  const currentYear = new Date().getFullYear();
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false);
   const [alertText, setAlertText] = useState<{ title: string; line1: string; line2?: string; ctaLabel?: string }>({
     title: 'KYB Verification',
@@ -37,6 +44,17 @@ const DashboardControl = () => {
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [newStockQuantity, setNewStockQuantity] = useState(0);
   const [isUpdatingStock, setIsUpdatingStock] = useState(false);
+  const [dashboardDatePreset, setDashboardDatePreset] =
+    useState<DashboardDateFilterPreset>('week');
+  const [dashboardCustomRange, setDashboardCustomRange] =
+    useState<DashboardDateFilterCustomRange>({
+      startDate: null,
+      endDate: null,
+    });
+  const [dashboardDateRange, setDashboardDateRange] =
+    useState<DashboardDateFilterIsoRange>(() =>
+      getDashboardDatePresetRange('week')
+    );
 
   // Pagination state for stock alerts
   const [currentStockPage, setCurrentStockPage] = useState(1);
@@ -45,6 +63,22 @@ const DashboardControl = () => {
   // Handle stock page change
   const handleStockPageChange = (page: number) => {
     setCurrentStockPage(page);
+  };
+
+  const handleDashboardDateChange = (
+    preset: DashboardDateFilterPreset,
+    range: DashboardDateFilterIsoRange,
+    customRange?: DashboardDateFilterCustomRange
+  ) => {
+    setDashboardDatePreset(preset);
+    setDashboardDateRange(range);
+    setDashboardCustomRange(
+      customRange || {
+        startDate: null,
+        endDate: null,
+      }
+    );
+    setCurrentStockPage(1);
   };
 
   useEffect(() => {
@@ -58,6 +92,8 @@ const DashboardControl = () => {
   const { loading, data: DashboardData, refetch: refetchDashboard } = useQuery(GET_SELLER_DASHBOARD, {
     variables: {
       sellerId: currentSeller,
+      startDate: dashboardDateRange.startDate,
+      endDate: dashboardDateRange.endDate,
     },
     skip: !currentSeller,
   });
@@ -68,13 +104,34 @@ const DashboardControl = () => {
     skip: !currentSeller,
   });
 
-  
+
 
   // Update stock mutation
   const [updateStockMutation] = useMutation(UPDATE_STOCK);
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
   const DashboardDetail: any = DashboardData?.getDashboardDataBySellerId?.data?.[0];
-  const LineData = DashboardDetail?.ordersPerYearAndMonth?.[currentYear];
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  const ordersPerYearAndMonth = DashboardDetail?.ordersPerYearAndMonth || {};
+  const LineData = months.reduce((accumulator: Record<string, number>, month) => {
+    accumulator[month] = Object.values(ordersPerYearAndMonth).reduce(
+      (total: number, yearData: any) => total + Number(yearData?.[month] || 0),
+      0
+    );
+    return accumulator;
+  }, {});
   const PieChartData = DashboardDetail?.orderByStatus;
   const dataArray = LineData && Object?.entries(LineData);
 
@@ -89,20 +146,6 @@ const DashboardControl = () => {
 
   // Sort array by month order
   dataArray?.sort((a: any, b: any) => {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
     return months?.indexOf(a[0]) - months?.indexOf(b[0]);
   });
 
@@ -148,31 +191,6 @@ const DashboardControl = () => {
   const PieDataResult: any = {
     dataSet,
     labels,
-  };
-
-  const getFriendlyStatusLabel = (status?: string) => {
-    switch (status) {
-      case 'OPEN':
-        return 'Open';
-      case 'PROCESSING':
-        return 'Processing';
-      case 'READY_FOR_PICKUP_SELLER':
-        return 'Ready for pickup';
-      case 'DELIVERED':
-        return 'Delivered';
-      case 'CANCELLED':
-        return 'Cancelled';
-      case 'RETURN_REQUESTED':
-        return 'Return requested';
-      case 'RETURN_ACCEPTED':
-        return 'Return accepted';
-      case 'RETURNED':
-        return 'Returned';
-      case 'CLOSED':
-        return 'Closed';
-      default:
-        return 'Recent';
-    }
   };
 
   const getAcceptedLabel = (createdAt?: string) => {
@@ -271,9 +289,9 @@ const DashboardControl = () => {
 
   const formattedEarnings = totalEarningsValue
     ? Number(totalEarningsValue).toLocaleString(undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
     : '0.00';
 
   const handleCreateProductClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -293,6 +311,11 @@ const DashboardControl = () => {
           <div className="chart-card">
             <div className="chart-card__header">
               <p className="chart-card__title">Total Orders by Months</p>
+              <DashboardDateFilter
+                value={dashboardDatePreset}
+                customRange={dashboardCustomRange}
+                onChange={handleDashboardDateChange}
+              />
             </div>
             <div className="chart-card__body">
               <BarChart data={(valuesArray && valuesArray) || []} total={valuesArray?.length} />
@@ -316,21 +339,21 @@ const DashboardControl = () => {
           <article className="stat-card">
             <div className="stat-card__head">
               <p className="stat-card__label">Total Earnings</p>
-      
+
             </div>
             <p className="stat-card__value">${formattedEarnings}</p>
           </article>
           <article className="stat-card">
             <div className="stat-card__head">
               <p className="stat-card__label">Total Orders</p>
-             
+
             </div>
             <p className="stat-card__value">{totalOrdersCount}</p>
           </article>
           <article className="stat-card">
             <div className="stat-card__head">
               <p className="stat-card__label">Customer</p>
-          
+
             </div>
             <p className="stat-card__value">{totalCustomersCount}</p>
           </article>
@@ -346,20 +369,30 @@ const DashboardControl = () => {
                 const sellerLocation = SellerDetail?.address?.state || SellerDetail?.address?.country
                   ? `${SellerDetail?.address?.state ? `${SellerDetail.address.state}, ` : ''}${SellerDetail?.address?.country ?? ''}`.trim().replace(/, $/, '')
                   : SellerDetail?.country || 'Location pending';
+                const orderDescription = String(order?.description || '').trim();
+                const rawOrderId =
+                  order?.orderNumber ||
+                  order?.poId ||
+                  order?.sellerPo?.poId ||
+                  order?.ppdPo?.poId ||
+                  order?.rfqId ||
+                  '';
+                const cleanOrderId = String(rawOrderId)
+                  .replace(/^RFQ\s*ID\s*:\s*/i, '')
+                  .trim();
                 const acceptedLabel = getAcceptedLabel(order?.createdAt);
                 const chips = [
-                  { label: `${order?.rfqType} RFQ`},
+                  { label: `${order?.rfqType} RFQ` },
                   { label: sellerLocation },
-                  {label: order?.buyerName},
-                  {label: order?.orderStatus},
-                  {label: order?.buyerCountry}
-                ];
-                const heroTitle = order?.buyerName ? `${order.buyerName}` : 'Required items request';
+                  { label: order?.orderStatus, isStatus: true },
+                  { label: order?.buyerCountry }
+                ].filter((chip) => chip.label);
+                const heroTitle = orderDescription || order?.buyerName || 'Required items request';
                 return (
                   <article className="recent-order-card" key={order?.orderNumber ?? index}>
                     <div className="recent-order-card__header">
                       <div>
-                        <p className="recent-order-card__id">RFQ ID: {order?.orderNumber || '—'}</p>
+                        <p className="recent-order-card__id">PO ID: {cleanOrderId || '—'}</p>
                         <p className="recent-order-card__title">{heroTitle}</p>
                       </div>
                       <div className="recent-order-card__actions">
@@ -369,11 +402,11 @@ const DashboardControl = () => {
                           }}
                           type="button"
                         >
-                          <img src={orderIcon.src} alt="Order Icon"  width={16.54} height={20.94}/>
+                          <img src={orderIcon.src} alt="Order Icon" width={16.54} height={20.94} />
                         </button>
                         <button
                           onClick={() => {
-                             window.location.href = `/app/message`;
+                            window.location.href = `/app/message`;
                           }}
                           type="button"
                         >
@@ -389,7 +422,7 @@ const DashboardControl = () => {
                             className={`recent-order-card__chip`}
                             key={`${chip.label}-${index}`}
                           >
-                            {chip.label}
+                            {chip.isStatus ? <FormattedStatusText value={chip.label} /> : chip.label}
                           </span>
                         ))}
                       </div>
@@ -421,7 +454,7 @@ const DashboardControl = () => {
             <div className="table-responsive">
               <table className="table table-centered  table-borderless text-nowrap table-hover">
                 <thead>
-                  <tr style={{color:"black", fontWeight:"600"}}>
+                  <tr style={{ color: "black", fontWeight: "600" }}>
                     <th scope="col">Product</th>
                     <th scope="col">Category</th>
                     <th scope="col">Current Stock</th>
@@ -436,7 +469,7 @@ const DashboardControl = () => {
                     currentStockAlerts?.map((alert: any, index: any) => {
                       const stockStatusColor = getStockStatusColor(alert.alertType);
                       return (
-                        <tr key={index} style={{backgroundColor:"white"}}>
+                        <tr key={index} style={{ backgroundColor: "white" }}>
                           <td className="fw-semibold">{alert.productName}</td>
                           <td>{alert.categoryName}</td>
                           <td>
@@ -547,3 +580,4 @@ const searchOrders = /* GraphQL */ `
     }
   }
 `;
+

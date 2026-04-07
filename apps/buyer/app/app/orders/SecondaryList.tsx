@@ -388,7 +388,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
 
   return (
     <>
-      <div className="container mt-4 mb-4 bg-white">
+      <div className="container-fluid px-0 px-md-2 mt-3 mt-md-4 mb-4 bg-white">
         <div className="w-100">
           {/* Tab Navigation */}
           <div className="row mb-4">
@@ -455,6 +455,8 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             unit={(order?.unit || order?.poDetails?.item?.unit) ?? ''}
                             productImage={order?.poDetails?.item?.image}
                             description={order?.description || 'No description available'}
+                            enableDescriptionToggle={true}
+                            descriptionPreviewLimit={200}
                             categoryName={undefined}
                             subcategoryName={undefined}
                             listedPrice={order?.listedPrice || getListedPrice(order)}

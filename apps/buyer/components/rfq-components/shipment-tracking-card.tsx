@@ -149,14 +149,14 @@ export default function ShipmentTrackingCard({
   // Map packageDetails to boxes array (extract packageName)
   const boxes =
     orderData?.packageDetails &&
-    Array.isArray(orderData.packageDetails) &&
-    orderData.packageDetails.length > 0
+      Array.isArray(orderData.packageDetails) &&
+      orderData.packageDetails.length > 0
       ? orderData.packageDetails
-          .map(
-            (pkg: any) =>
-              pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`
-          )
-          .filter(Boolean)
+        .map(
+          (pkg: any) =>
+            pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`
+        )
+        .filter(Boolean)
       : [];
 
   return (
@@ -315,7 +315,15 @@ export default function ShipmentTrackingCard({
 
           <div className={styles.detailRow}>
             <span className={styles.detailLabel}>Assigned Driver</span>
-            <span className={styles.detailValueLink}>{formatDriverName()}</span>
+            <span className={styles.detailValue}>
+              {assignedDriverName !== 'N/A' ? (
+                <a>
+                  {assignedDriverName}
+                </a>
+              ) : (
+                assignedDriverName
+              )}
+            </span>
           </div>
 
           <div className={styles.detailRow}>
@@ -473,10 +481,10 @@ export default function ShipmentTrackingCard({
             orderData?.PoType === 'Seller'
               ? orderData?.seller?.businessName
               : orderData?.PoType === 'Ppd'
-              ? orderData?.ppd?.businessName
-              : orderData?.PoType === 'Transx'
-              ? orderData?.transx?.businessName
-              : ''
+                ? orderData?.ppd?.businessName
+                : orderData?.PoType === 'Transx'
+                  ? orderData?.transx?.businessName
+                  : ''
           }
           setshowNftReceivedCard={setshowNftReceivedCard}
           isfly={isflyDown}

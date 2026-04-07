@@ -60,6 +60,7 @@ export interface NewActiveOrderCardProps {
   onViewOrder?: (orderId: string, poType?: string) => void;
   onMenuClick?: () => void;
   notificationCount?: number;
+  showMoreOptions?: boolean;
 }
 
 const MoreIcon = () => (
@@ -230,6 +231,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   onMenuClick,
   notificationCount = 0,
   averageRating,
+  showMoreOptions = true,
 }) => {
   const orderPrefix = order.poType === 'Transx' ? 'POI' : 'PO';
   const productName = getProductName(order);
@@ -309,16 +311,18 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                 {String(notificationCount).padStart(2, '0')}
               </div>
             )}
-            <button
-              className={styles.menuButton}
-              onClick={(e) => {
-                e.stopPropagation();
-                onMenuClick?.();
-              }}
-              aria-label="More options"
-            >
-              <MoreIcon />
-            </button>
+            {showMoreOptions && (
+              <button
+                className={styles.menuButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onMenuClick?.();
+                }}
+                aria-label="More options"
+              >
+                <MoreIcon />
+              </button>
+            )}
           </div>
         </div>
         {order?.additionalNotes && (
