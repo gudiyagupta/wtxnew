@@ -137,12 +137,14 @@ export default function ConfirmBookingPage() {
   // Mutations
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const [confirmBooking] = useMutation(CONFIRM_BOOKING);
+  const storedPickupData = useMemo(() => getPickupDataFromStorage(poId), [poId]);
 
   // Get totalNetFedExCharge from localStorage (stored during arrange transport)
   const totalNetFedExCharge = useMemo(() => {
-    const pickupData = getPickupDataFromStorage(poId);
-    return pickupData?.totalNetFedExCharge ? parseFloat(pickupData.totalNetFedExCharge || 0) : 0;
-  }, [poId]);
+    return storedPickupData?.totalNetFedExCharge
+      ? parseFloat(storedPickupData.totalNetFedExCharge || 0)
+      : 0;
+  }, [storedPickupData]);
 
   // Calculate platform fee amount separately for display
   const platformFeeAmount = useMemo(() => {
@@ -227,6 +229,20 @@ export default function ConfirmBookingPage() {
     const deliveryCountry = order?.deliveryAddress?.country;
     return !!(pickupCountry && deliveryCountry && pickupCountry !== deliveryCountry);
   }, [order?.pickupAddress?.country, order?.deliveryAddress?.country]);
+
+  const selectedPickupServiceType = useMemo(() => {
+    return (
+      order?.thirdPartyServiceType ||
+      storedPickupData?.serviceType ||
+      order?.serviceType ||
+      (isInternationalShipment ? 'FEDEX_INTERNATIONAL_PRIORITY' : 'FEDEX_GROUND')
+    );
+  }, [
+    order?.thirdPartyServiceType,
+    storedPickupData?.serviceType,
+    order?.serviceType,
+    isInternationalShipment,
+  ]);
 
   // Memoize country for payment section
   const country = useMemo(() => {
@@ -336,9 +352,8 @@ export default function ConfirmBookingPage() {
     }
     
     // Fallback to localStorage if not available in order
-    const pickupData = getPickupDataFromStorage(poId);
-    return pickupData?.pickupConfirmationCode || null;
-  }, [order?.pickupConfirmationCode, poId]);
+    return storedPickupData?.pickupConfirmationCode || null;
+  }, [order?.pickupConfirmationCode, storedPickupData]);
 
   // Build DeliveryData from order.packageDimensions
   useEffect(() => {
@@ -348,7 +363,7 @@ export default function ConfirmBookingPage() {
       return;
     }
 
-    const serviceType = isInternationalShipment ? 'FEDEX_INTERNATIONAL_PRIORITY' : 'FEDEX_GROUND';
+    const serviceType = selectedPickupServiceType;
     
     const deliveryData = packageDimensions.map((pkg: any, index: number) => {
       const packageIndex = String(index);
@@ -395,7 +410,7 @@ export default function ConfirmBookingPage() {
     });
 
     setDeliveryDataInput(deliveryData);
-  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment]);
+  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment, selectedPickupServiceType]);
 
   // PayX Extra Body
   const PayxExtraBody = useMemo(() => buildPayxExtraBody(
