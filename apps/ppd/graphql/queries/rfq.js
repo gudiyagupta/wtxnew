@@ -815,7 +815,6 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       id
       typename
       buyerName
-      integrityTracker
       unit
       createdFor
       status
