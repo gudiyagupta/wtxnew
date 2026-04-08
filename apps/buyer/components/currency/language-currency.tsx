@@ -2,8 +2,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Globe } from 'lucide-react';
 import Cookies from 'js-cookie';
-import { useCurrency } from 'apps/buyer/hooks/currencycontext';
-import { fetchCurrencies } from 'apps/buyer/utils/currency';
 
 type LanguageOption = {
   value: string;
@@ -26,7 +24,6 @@ const FALLBACK_LANGUAGE_OPTIONS: LanguageOption[] = [
 ];
 
 export default function LanguageDropdown() {
-  const [currencies, setCurrencies] = useState<Record<string, string>>({});
   const [languageOptions, setLanguageOptions] = useState<LanguageOption[]>(
     FALLBACK_LANGUAGE_OPTIONS
   );
@@ -36,20 +33,7 @@ export default function LanguageDropdown() {
   const [languageSearchTerm, setLanguageSearchTerm] = useState<string>('');
   const [isGoogleTranslateReady, setIsGoogleTranslateReady] =
     useState<boolean>(false);
-  const { currency, setCurrencyValue } = useCurrency();
   const languageDropdownRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      const data = await fetchCurrencies();
-      setCurrencies(data);
-    })();
-  }, []);
-
-  const handleCurrencyChange = async (value: string) => {
-    await setCurrencyValue(value);
-    console.log(`Currency changed to ${value}`);
-  };
 
   const getLanguageFromCookie = () => {
     const googTransCookie = Cookies.get('googtrans');
@@ -226,116 +210,68 @@ export default function LanguageDropdown() {
     : languageOptions;
 
   return (
-    <li className="nav-item dropdown ms-3 position-relative ">
-      <button
-        className="btn btn-link nav-link p-0 border-0 d-flex align-items-center"
-        id="langCurrencyDropdown"
-        data-bs-toggle="dropdown"
-        type="button"
-      >
-        <div className="d-flex align-items-center gap-2">
-          <Globe size={22} className="text-dark" />
-          <div className="text-dark">
-            {selectedLanguageLabel} - {currency}
-          </div>
-        </div>
-      </button>
-
+    <li className="ms-3">
       <div
-        className="dropdown-menu dropdown-menu-end shadow p-3 border-0 cuurency-modal show-down"
-        style={{ minWidth: '300px', maxHeight: '400px', overflowY: 'auto' }}
-        onClick={(event) => event.stopPropagation()}
+        className="buyer-google-translate-custom d-flex align-items-center gap-2"
+        ref={languageDropdownRef}
       >
-        <h5 className="mt-2 fw-bold text-dark mb-2">
-          Set language and currency
-        </h5>
-        <p className="fw-semi-bold text-dark mb-3 mt-2">
-          Select your preferred language and currency.
-        </p>
-        <div className="mb-3">
-          <label
-            htmlFor="languageSelect"
-            className="form-label fw-bold small text-dark mb-1"
-          >
-            Language
-          </label>
+        <Globe size={22} className="text-dark" />
+        <div className="buyer-google-translate-dropdown">
           <div
-            className="buyer-google-translate-custom"
-            ref={languageDropdownRef}
+            id="google_translate_element"
+            className="buyer-google-translate-hidden"
+          />
+          <button
+            type="button"
+            className="buyer-google-translate-toggle"
+            onClick={handleLanguageDropdownToggle}
+            disabled={!isGoogleTranslateReady}
           >
-            <div
-              id="google_translate_element"
-              className="buyer-google-translate-hidden"
+            {selectedLanguageLabel}
+            <i
+              className={`bi ${
+                isLanguageDropdownOpen ? 'bi-chevron-up' : 'bi-chevron-down'
+              }`}
             />
-            <button
-              type="button"
-              id="languageSelect"
-              className="buyer-google-translate-toggle"
-              onClick={handleLanguageDropdownToggle}
-              disabled={!isGoogleTranslateReady}
-            >
-              {selectedLanguageLabel}
-              <i
-                className={`bi ${
-                  isLanguageDropdownOpen ? 'bi-chevron-up' : 'bi-chevron-down'
-                }`}
-              />
-            </button>
-            {isLanguageDropdownOpen && (
-              <div className="buyer-google-translate-menu">
-                <div className="buyer-google-translate-search-wrapper">
-                  <i className="bi bi-search buyer-google-translate-search-icon" />
-                  <input
-                    type="text"
-                    className="buyer-google-translate-search"
-                    placeholder="Search language"
-                    value={languageSearchTerm}
-                    onChange={(event) =>
-                      setLanguageSearchTerm(event.target.value)
-                    }
-                  />
-                </div>
-                <div className="buyer-google-translate-options">
-                  {filteredLanguageOptions.length > 0 ? (
-                    filteredLanguageOptions.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        className={`buyer-google-translate-option ${
-                          selectedLanguage === option.value
-                            ? 'buyer-google-translate-option--active'
-                            : ''
-                        }`}
-                        onClick={() => handleLanguageSelect(option.value)}
-                      >
-                        {option.label}
-                      </button>
-                    ))
-                  ) : (
-                    <div className="buyer-google-translate-empty">
-                      No language found
-                    </div>
-                  )}
-                </div>
+          </button>
+          {isLanguageDropdownOpen && (
+            <div className="buyer-google-translate-menu">
+              <div className="buyer-google-translate-search-wrapper">
+                <i className="bi bi-search buyer-google-translate-search-icon" />
+                <input
+                  type="text"
+                  className="buyer-google-translate-search"
+                  placeholder="Search language"
+                  value={languageSearchTerm}
+                  onChange={(event) =>
+                    setLanguageSearchTerm(event.target.value)
+                  }
+                />
               </div>
-            )}
-          </div>
-        </div>
-        <div>
-          <label className="form-label fw-bold small text-dark mb-1">
-            Currency
-          </label>
-          <select
-            className="form-select"
-            value={currency}
-            onChange={(e) => handleCurrencyChange(e.target.value)}
-          >
-            {Object.entries(currencies).map(([code, name]) => (
-              <option key={code} value={code}>
-                {code} - {name}
-              </option>
-            ))}
-          </select>
+              <div className="buyer-google-translate-options">
+                {filteredLanguageOptions.length > 0 ? (
+                  filteredLanguageOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className={`buyer-google-translate-option ${
+                        selectedLanguage === option.value
+                          ? 'buyer-google-translate-option--active'
+                          : ''
+                      }`}
+                      onClick={() => handleLanguageSelect(option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  ))
+                ) : (
+                  <div className="buyer-google-translate-empty">
+                    No language found
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </li>
