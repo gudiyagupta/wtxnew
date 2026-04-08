@@ -4008,6 +4008,125 @@ body {
   /* Thumb color and track color */
 }
 
+.ppd-google-translate-custom {
+  position: relative;
+  width: 200px;
+}
+
+.ppd-google-translate-dropdown {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ppd-google-translate-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+.ppd-google-translate-toggle {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d7dde8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ppd-google-translate-toggle:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ppd-google-translate-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  max-height: 400px;
+  border: 1px solid #d7dde8;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+  z-index: 1060;
+  padding: 8px;
+}
+
+.ppd-google-translate-search-wrapper {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.ppd-google-translate-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b7280;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.ppd-google-translate-search {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #d7dde8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 14px;
+  padding: 0 12px 0 34px;
+  outline: none;
+}
+
+.ppd-google-translate-search:focus {
+  border-color: #9fb7dd;
+}
+
+.ppd-google-translate-options {
+  max-height: 338px;
+  overflow-y: auto;
+}
+
+.ppd-google-translate-option {
+  width: 100%;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #111827;
+  text-align: left;
+  font-size: 14px;
+  padding: 8px 10px;
+}
+
+.ppd-google-translate-option:hover {
+  background: #f3f6fb;
+}
+
+.ppd-google-translate-option--active {
+  background: #eaf2ff;
+  color: #0b4ea2;
+  font-weight: 700;
+}
+
+.ppd-google-translate-empty {
+  padding: 10px;
+  color: #6b7280;
+  font-size: 14px;
+  text-align: center;
+}
+
 .tracker-green-dots {
   height: 10px;
   margin-top: 7px;
