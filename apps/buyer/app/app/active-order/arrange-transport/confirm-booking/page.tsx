@@ -840,6 +840,7 @@ export default function ConfirmBookingPage() {
           onClose={() => setDirectOpen(false)}
           country={country}
           onSubmit={makeDirectTransferApiCall}
+          startWithReceipt={true}
         />
       )}
 

@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { CreditCard, HelpCircle } from 'lucide-react';
 import { useQuery } from '@apollo/client';
+import parse from 'html-react-parser';
 import { GET_PLATFORM_FEE, GET_ADMIN_BANK_DETAIL } from 'apps/buyer/graphql/queries/direct-bank';
 import { BANK_ICON } from 'apps/buyer/assets';
 import styles from './ThirdPartyPaymentSection.module.css';
@@ -121,8 +122,11 @@ export default function ThirdPartyPaymentSection({
     accountHolderName: adminBankDetails.accountHolderName || adminBankDetails.accountName,
     bankName: adminBankDetails.bankName,
     ifscCode: adminBankDetails.ifscCode,
-    bankType: adminBankDetails.accountType || 'Current',
+    bankType: adminBankDetails.branchName || adminBankDetails.accountType || 'Current',
     accountType: adminBankDetails.accountType || 'Credit',
+    routingNumber: adminBankDetails.routingNumber,
+    swiftCode: adminBankDetails.swiftCode,
+    ibanNumber: adminBankDetails.ibanNumber,
   } : null;
 
   return (
@@ -262,6 +266,10 @@ export default function ThirdPartyPaymentSection({
           <div className={styles.bankDetailsSection}>
             {bankDetailsLoading ? (
               <div className={styles.loadingText}>Loading bank details...</div>
+            ) : adminBankDetails?.accountDetails ? (
+              <div className={styles.bankDetailsHtml}>
+                {parse(adminBankDetails.accountDetails)}
+              </div>
             ) : bankDetails ? (
               <div className={styles.bankDetails}>
                 {bankDetails.accountNumber && (
@@ -286,6 +294,24 @@ export default function ThirdPartyPaymentSection({
                   <div className={styles.bankDetailRow}>
                     <span className={styles.bankLabel}>IFSC Code:</span>
                     <span className={styles.bankValue}>{bankDetails.ifscCode}</span>
+                  </div>
+                )}
+                {bankDetails.routingNumber && (
+                  <div className={styles.bankDetailRow}>
+                    <span className={styles.bankLabel}>Routing Number:</span>
+                    <span className={styles.bankValue}>{bankDetails.routingNumber}</span>
+                  </div>
+                )}
+                {bankDetails.swiftCode && (
+                  <div className={styles.bankDetailRow}>
+                    <span className={styles.bankLabel}>Swift Code:</span>
+                    <span className={styles.bankValue}>{bankDetails.swiftCode}</span>
+                  </div>
+                )}
+                {bankDetails.ibanNumber && (
+                  <div className={styles.bankDetailRow}>
+                    <span className={styles.bankLabel}>IBAN Number:</span>
+                    <span className={styles.bankValue}>{bankDetails.ibanNumber}</span>
                   </div>
                 )}
                 {bankDetails.bankType && (

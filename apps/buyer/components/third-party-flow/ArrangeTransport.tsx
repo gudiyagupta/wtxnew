@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
 import { PageHeader } from '@wtx/shared/ui';
@@ -19,6 +19,7 @@ import {
   CREATE_PICKUP_DATE,
   UPDATE_ORDER_ADDRESS,
 } from '../../graphql/queries/new-rfq/third-party';
+import { SAVE_SHIPMENT_API } from '../../graphql/mutation/shipment';
 import { GER_ADDRESS } from '../../graphql/queries/new-rfq/new-rfq';
 import Cookies from 'js-cookie';
 import styles from './ArrangeTransport.module.css';
@@ -38,6 +39,7 @@ interface Package {
   unit?: string;
   measurementUnit?: string;
   dimensionUnit?: string;
+  weightUnit?: string;
   packageIndex?: number; // Index in order's packageDimensions array
   remainingBoxCount?: number; // Max available boxes
 }
@@ -54,6 +56,19 @@ interface OrderData {
   ppdPo?: {
     poId?: string;
   };
+  item?: {
+    quantity?: number;
+  };
+  buyer?: {
+    fullName?: string;
+    email?: string;
+    phone?: string;
+  };
+  seller?: {
+    businessName?: string;
+    email?: string;
+    phone?: string;
+  };
   pickupAddress?: {
     addressLine1?: string;
     addressLine2?: string;
@@ -62,6 +77,7 @@ interface OrderData {
     country?: string;
     postalCode?: string;
     pincode?: string;
+    phone?: string;
   };
   deliveryAddress?: Array<{
     addressLine1?: string;
@@ -71,6 +87,7 @@ interface OrderData {
     country?: string;
     postalCode?: string;
     pincode?: string;
+    phone?: string;
   }>;
   packageDimensions?: Array<{
     length: number;
@@ -85,6 +102,11 @@ interface OrderData {
     boxCount?: number;
   }>;
   serviceType?: string;
+  thirdPartyServiceType?: string;
+  pickupDate?: string;
+  fedexPickupDate?: string;
+  fedexReadyTime?: string;
+  fedexCloseTime?: string;
 }
 
 interface PickupSuggestion {
@@ -119,6 +141,23 @@ interface RequestedPackageLineItemInput {
   height: number;
 }
 
+interface PickupAvailabilityAddressInput {
+  streetLines: string[];
+  city?: string | null;
+  stateOrProvinceCode?: string | null;
+  postalCode?: string | null;
+  countryCode?: string | null;
+  residential: boolean;
+}
+
+interface PickupAvailabilityShipmentAttributesInput {
+  serviceType: string;
+  weight: {
+    units: string;
+    value: number;
+  };
+}
+
 // Helper functions
 const formatAddressLabel = (address: {
   addressLine1?: string;
@@ -141,6 +180,18 @@ const formatDateForAPI = (date: Date): string => {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const year = String(date.getFullYear()).slice(-2);
   return `${day}${month}${year}`;
+};
+
+const normalizePickupDateForAPI = (dateValue?: string | null): string | null => {
+  if (!dateValue) return null;
+  if (/^\d{6}$/.test(dateValue)) return dateValue;
+
+  const parsedDate = new Date(dateValue);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return null;
+  }
+
+  return formatDateForAPI(parsedDate);
 };
 
 const formatTimeForAPI = (date: Date): string => {
@@ -169,9 +220,43 @@ const formatDateForPopup = (dateValue?: string): string => {
   });
 };
 
+const getInitialPickupAvailabilityMessage = (
+  suggestedTimes: PickupSuggestion[] = []
+): string => {
+  const unavailableDates = Array.from(
+    new Set(
+      suggestedTimes
+        .filter((suggested) => suggested?.isRequestedDate === false)
+        .map((suggested) => formatDateForPopup(suggested.pickupDate))
+        .filter(Boolean)
+    )
+  );
+
+  if (!unavailableDates.length) {
+    return '';
+  }
+
+  return unavailableDates.length === 1
+    ? `${unavailableDates[0]} is not available for pickup.`
+    : `${unavailableDates.join(', ')} are not available for pickup.`;
+};
+
 const parseCostAmount = (cost?: string): number => {
   const parsedAmount = Number(String(cost ?? '').replace(/[^0-9.]/g, ''));
   return Number.isFinite(parsedAmount) ? parsedAmount : 0;
+};
+
+const normalizeWeightUnit = (unit?: string | null): string => {
+  return (unit || 'KG').toUpperCase();
+};
+
+const getCountryRelationship = (
+  pickupCountry?: string | null,
+  deliveryCountry?: string | null
+): 'DOMESTIC' | 'INTERNATIONAL' => {
+  return pickupCountry && deliveryCountry && pickupCountry !== deliveryCountry
+    ? 'INTERNATIONAL'
+    : 'DOMESTIC';
 };
 
 const getPostalCodeValue = (address?: {
@@ -180,6 +265,15 @@ const getPostalCodeValue = (address?: {
   pincode?: string;
 } | null): string | null => {
   return address?.zipCode || address?.postalCode || address?.pincode || null;
+};
+
+const getStreetLines = (address?: {
+  addressLine1?: string;
+  addressLine2?: string;
+} | null): string[] => {
+  return [address?.addressLine1, address?.addressLine2].filter(
+    (line): line is string => Boolean(line?.trim())
+  );
 };
 
 const extractServiceTypeArray = (serviceType?: string): string[] => {
@@ -273,6 +367,7 @@ const ArrangeTransport: React.FC = () => {
     state: string;
     country: string;
     zipCode: string;
+    phone?: string;
   }>>([]);
   const [selectedPickupAddressId, setSelectedPickupAddressId] = useState<string | null>(null);
   const [selectedDeliveryAddressId, setSelectedDeliveryAddressId] = useState<string | null>(null);
@@ -298,6 +393,8 @@ const ArrangeTransport: React.FC = () => {
 
   // Loading states
   const [loadingRates, setLoadingRates] = useState(false);
+  const [initialPickupAvailabilityMessage, setInitialPickupAvailabilityMessage] = useState('');
+  const hasFetchedInitialPickupAvailability = useRef(false);
 
   // Helper function to match addresses
   const matchAddress = useCallback((orderAddress: any, addressList: Array<any>): string | null => {
@@ -429,6 +526,7 @@ const ArrangeTransport: React.FC = () => {
               unit: pkg.unit || pkg.dimensionUnit || 'IN',
               measurementUnit: pkg.measurementUnit || pkg.unit || 'KG',
               dimensionUnit: pkg.dimensionUnit || pkg.unit || 'IN',
+              weightUnit: pkg.unit || 'KG',
               packageIndex: index,
               remainingBoxCount: pkg.remainingBoxCount || 0,
             }));
@@ -507,6 +605,13 @@ const ArrangeTransport: React.FC = () => {
     onError: (error) => {
       console.error('Error updating order address:', error);
       toast.error('Failed to update address');
+    },
+  });
+
+  const [saveShipment] = useMutation(SAVE_SHIPMENT_API, {
+    onError: (error) => {
+      console.error('Error saving shipment:', error);
+      toast.error('Failed to save shipment details');
     },
   });
 
@@ -648,14 +753,6 @@ const ArrangeTransport: React.FC = () => {
 
   // Create pickup mutation
   const [createPickup] = useMutation(CREATE_PICKUP_DATE, {
-    onCompleted: (data) => {
-      if (data?.createPickup?.success) {
-        toast.success('Pickup created successfully');
-        window.location.href = `/app/active-order/arrange-transport/confirm-booking?poId=${poId}`;
-      } else {
-        toast.error(data?.createPickup?.message || 'Failed to create pickup');
-      }
-    },
     onError: (error) => {
       console.error('Error creating pickup:', error);
       toast.error('Failed to create pickup');
@@ -718,22 +815,117 @@ const ArrangeTransport: React.FC = () => {
     const formattedCloseTime = formatTimeForAPI(toTime);
     const selectedServiceType = service.serviceType || DEFAULT_SERVICE_TYPE;
     const totalNetFedExCharge = getServiceCharge(provider, service);
+    const selectedPackages = packages.filter((pkg) => pkg.quantity > 0);
+    const packageCount = selectedPackages.reduce((sum, pkg) => sum + (pkg.quantity || 0), 0);
+    const totalWeightValue = selectedPackages.reduce(
+      (sum, pkg) => sum + ((pkg.weight || 0) * (pkg.quantity || 0)),
+      0
+    );
+    const pickupContactName = orderData?.seller?.businessName || orderData?.buyer?.fullName || '';
+    const pickupContactPhone = orderData?.seller?.phone || orderData?.pickupAddress?.phone || orderData?.buyer?.phone || '';
+    const pickupContactEmail = orderData?.seller?.email || orderData?.buyer?.email || '';
+    const pickupCountry = orderData?.pickupAddress?.country || null;
+    const primaryDeliveryAddress = getPrimaryDeliveryAddress(orderData?.deliveryAddress);
+    const deliveryCountry = primaryDeliveryAddress?.country || null;
+    const countryRelationships = getCountryRelationship(pickupCountry, deliveryCountry);
+    const selectedPickupAddress = addresses.find((address) => address.id === selectedPickupAddressId);
+    const selectedDeliveryAddress = addresses.find((address) => address.id === selectedDeliveryAddressId);
+    const pickupAddressSource = selectedPickupAddress || orderData?.pickupAddress || null;
+    const deliveryAddressSource = selectedDeliveryAddress || primaryDeliveryAddress || null;
+    const shipmentQuantity = Number(orderData?.item?.quantity ?? totalWeightValue ?? packageCount ?? 0);
 
     try {
       const { data: pickupData } = await createPickup({
         variables: {
           input: {
             poId: finalPoId.trim(),
-            pickupDate: formattedPickupDate,
-            readyTime: formattedReadyTime,
-            closeTime: formattedCloseTime,
-            remarks: note || null,
             serviceType: selectedServiceType,
+            fedexCreatePickupRequest: {
+              pickupDate: formattedPickupDate,
+              readyTime: formattedReadyTime,
+              closeTime: formattedCloseTime,
+              originDetail: {
+                pickupLocation: {
+                  contact: {
+                    personName: pickupContactName,
+                    phoneNumber: pickupContactPhone,
+                    emailAddress: pickupContactEmail,
+                  },
+                  address: {
+                    streetLines: getStreetLines(orderData?.pickupAddress),
+                    city: orderData?.pickupAddress?.city || null,
+                    stateOrProvinceCode: orderData?.pickupAddress?.state || null,
+                    postalCode: getPostalCodeValue(orderData?.pickupAddress),
+                    countryCode: orderData?.pickupAddress?.country || null,
+                    residential: false,
+                  },
+                },
+              },
+              totalWeight: {
+                units: normalizeWeightUnit(selectedPackages[0]?.weightUnit || selectedPackages[0]?.unit),
+                value: totalWeightValue,
+              },
+              packageCount,
+              countryRelationships,
+              pickupType: 'ON_CALL',
+              pickupNotificationDetail: {
+                emailDetails: pickupContactEmail ? [{ emailAddress: pickupContactEmail }] : [],
+                format: 'HTML',
+              },
+            },
           },
         },
       });
 
       if (!pickupData?.createPickup?.success) {
+        toast.error(pickupData?.createPickup?.message || 'Failed to create pickup');
+        return;
+      }
+
+      const saveShipmentInput = {
+        ppdPoId: finalPoId.trim(),
+        quantity: shipmentQuantity,
+        deliveryData: selectedPackages.map((pkg) => ({
+          deliveryAddress: {
+            streetLines: getStreetLines(deliveryAddressSource),
+            city: deliveryAddressSource?.city || null,
+            stateOrProvinceCode: deliveryAddressSource?.state || null,
+            postalCode: getPostalCodeValue(deliveryAddressSource),
+            countryCode: deliveryAddressSource?.country || null,
+            residential: false,
+            contactName: orderData?.buyer?.fullName || '',
+            contactPhone: deliveryAddressSource?.phone || orderData?.buyer?.phone || '',
+          },
+          PackageDimesions: {
+            boxCount: pkg.quantity || 0,
+            height: pkg.height || 0,
+            length: pkg.length || 0,
+            width: pkg.width || 0,
+            weight: pkg.weight || 0,
+            measurementUnit: String(pkg.dimensionUnit || pkg.unit || 'CM').toLowerCase(),
+            unit: normalizeWeightUnit(pkg.weightUnit || pkg.unit).toLowerCase(),
+          },
+        })),
+        pickupAddress: {
+          streetLines: getStreetLines(pickupAddressSource),
+          city: pickupAddressSource?.city || null,
+          stateOrProvinceCode: pickupAddressSource?.state || null,
+          postalCode: getPostalCodeValue(pickupAddressSource),
+          countryCode: pickupAddressSource?.country || null,
+          residential: false,
+          contactName: pickupContactName,
+          contactPhone: pickupContactPhone,
+        },
+      };
+
+      const { data: saveShipmentData } = await saveShipment({
+        variables: {
+          input: saveShipmentInput,
+        },
+      });
+
+      if (!saveShipmentData?.saveShipment?.success) {
+        toast.error(saveShipmentData?.saveShipment?.message || 'Failed to save shipment details');
         return;
       }
 
@@ -752,10 +944,29 @@ const ArrangeTransport: React.FC = () => {
       const storageKey = `fedexPickupData_${finalPoId.trim()}`;
       localStorage.setItem(storageKey, JSON.stringify(pickupDataToStore));
       localStorage.setItem('lastFedexPickupData', JSON.stringify(pickupDataToStore));
+      toast.success('Pickup created successfully');
+      window.location.href = `/app/active-order/arrange-transport/confirm-booking?poId=${finalPoId.trim()}`;
     } catch (error) {
       console.error('Error in createPickupForSelectedService:', error);
     }
-  }, [pickupDate, fromTime, toTime, getServiceCharge, createPickup, note]);
+  }, [
+    pickupDate,
+    fromTime,
+    toTime,
+    getServiceCharge,
+    createPickup,
+    saveShipment,
+    note,
+    packages,
+    addresses,
+    selectedPickupAddressId,
+    selectedDeliveryAddressId,
+    orderData?.item?.quantity,
+    orderData?.seller,
+    orderData?.buyer,
+    orderData?.pickupAddress,
+    orderData?.deliveryAddress,
+  ]);
 
   // Provider selection handlers
   const handleProviderSelect = useCallback(async (provider: string, service: ShippingService) => {
@@ -785,15 +996,46 @@ const ArrangeTransport: React.FC = () => {
     const selectedServiceType = service.serviceType || DEFAULT_SERVICE_TYPE;
 
     try {
+      const selectedPickupAddress = addresses.find((address) => address.id === selectedPickupAddressId);
+      const primaryDeliveryAddress = getPrimaryDeliveryAddress(orderData?.deliveryAddress);
+      const selectedDeliveryAddress = addresses.find((address) => address.id === selectedDeliveryAddressId);
+      const pickupAddressSource = selectedPickupAddress || orderData?.pickupAddress || null;
+      const deliveryAddressSource = selectedDeliveryAddress || primaryDeliveryAddress || null;
+      const selectedPackages = packages.filter((pkg) => pkg.quantity > 0);
+      const weightSource = selectedPackages[0] || packages[0] || null;
+      const pickupAddressInput: PickupAvailabilityAddressInput | null = pickupAddressSource
+        ? {
+            streetLines: getStreetLines(pickupAddressSource),
+            city: pickupAddressSource.city || null,
+            stateOrProvinceCode: pickupAddressSource.state || null,
+            postalCode: getPostalCodeValue(pickupAddressSource),
+            countryCode: pickupAddressSource.country || null,
+            residential: false,
+          }
+        : null;
+      const shipmentAttributes: PickupAvailabilityShipmentAttributesInput = {
+        serviceType: selectedServiceType,
+        weight: {
+          units: normalizeWeightUnit(weightSource?.weightUnit || weightSource?.unit || weightSource?.measurementUnit),
+          value: Number(weightSource?.weight || 0),
+        },
+      };
+      const countryRelationship = pickupAddressSource?.country
+        && deliveryAddressSource?.country
+        && pickupAddressSource.country !== deliveryAddressSource.country
+        ? 'INTERNATIONAL'
+        : 'DOMESTIC';
+
       const { data } = await apolloClient.query({
         query: CHECK_PICKUP_AVAILABILITY,
         variables: {
           input: {
-            poId: finalPoId.trim(),
             pickupDate: formatDateForAPI(pickupDate),
             readyTime: formatTimeForAPI(fromTime),
             closeTime: formatTimeForAPI(toTime),
-            serviceType: selectedServiceType,
+            ...(pickupAddressInput ? { pickupAddress: pickupAddressInput } : {}),
+            shipmentAttributes,
+            countryRelationship,
           },
         },
         fetchPolicy: 'network-only',
@@ -838,11 +1080,17 @@ const ArrangeTransport: React.FC = () => {
     }
   }, [
     orderData?.ppdPo?.poId,
+    orderData?.pickupAddress,
+    orderData?.deliveryAddress,
     poId,
     pickupDate,
     fromTime,
     toTime,
     apolloClient,
+    addresses,
+    selectedPickupAddressId,
+    selectedDeliveryAddressId,
+    packages,
     showUnavailablePickupDatesPopup,
     createPickupForSelectedService,
   ]);
@@ -901,7 +1149,7 @@ const ArrangeTransport: React.FC = () => {
       .filter((pkg) => pkg.quantity > 0)
       .map((pkg) => ({
         weight: {
-          units: pkg?.measurementUnit || pkg?.unit || pkg?.dimensionUnit || 'KG',
+          units: normalizeWeightUnit(pkg?.weightUnit),
           value: String(pkg?.weight ?? 0),
         },
         length: pkg?.length || 0,
@@ -918,7 +1166,6 @@ const ArrangeTransport: React.FC = () => {
 
     try {
       const getRatesInput = {
-        poId: finalPoId.trim(),
         ...(pickupRateAddress ? { pickup: pickupRateAddress } : {}),
         ...(deliveryRateAddress ? { delivery: deliveryRateAddress } : {}),
         requestedPackageLineItems,
@@ -972,6 +1219,108 @@ useEffect(() => {
     setPickupDate(new Date(pickupDate));
   }
 }, []);
+
+  useEffect(() => {
+    if (hasFetchedInitialPickupAvailability.current) {
+      return;
+    }
+
+    const initialPickupDate =
+      (pickupDate ? formatDateForAPI(pickupDate) : null)
+      || normalizePickupDateForAPI(orderData?.fedexPickupDate || orderData?.pickupDate);
+    const initialReadyTime =
+      orderData?.fedexReadyTime || (fromTime ? formatTimeForAPI(fromTime) : null);
+    const initialCloseTime =
+      orderData?.fedexCloseTime || (toTime ? formatTimeForAPI(toTime) : null);
+    const initialPickupAddress = orderData?.pickupAddress || null;
+    const initialDeliveryAddress = getPrimaryDeliveryAddress(orderData?.deliveryAddress);
+    const initialWeightSource = packages[0] || null;
+
+    if (
+      !initialPickupDate
+      || !initialReadyTime
+      || !initialCloseTime
+      || !initialPickupAddress
+      || !initialDeliveryAddress
+      || !initialWeightSource
+    ) {
+      return;
+    }
+
+    hasFetchedInitialPickupAvailability.current = true;
+
+    const fetchInitialPickupAvailability = async () => {
+      try {
+        const { data } = await apolloClient.query({
+          query: CHECK_PICKUP_AVAILABILITY,
+          variables: {
+            input: {
+              pickupDate: initialPickupDate,
+              readyTime: initialReadyTime,
+              closeTime: initialCloseTime,
+              pickupAddress: {
+                streetLines: getStreetLines(initialPickupAddress),
+                city: initialPickupAddress.city || null,
+                stateOrProvinceCode: initialPickupAddress.state || null,
+                postalCode: getPostalCodeValue(initialPickupAddress),
+                countryCode: initialPickupAddress.country || null,
+                residential: false,
+              },
+              shipmentAttributes: {
+                serviceType: orderData?.thirdPartyServiceType || DEFAULT_SERVICE_TYPE,
+                weight: {
+                  units: normalizeWeightUnit(
+                    initialWeightSource.weightUnit
+                    || initialWeightSource.unit
+                    || initialWeightSource.measurementUnit
+                  ),
+                  value: Number(initialWeightSource.weight || 0),
+                },
+              },
+              countryRelationship: getCountryRelationship(
+                initialPickupAddress.country || null,
+                initialDeliveryAddress.country || null
+              ),
+            },
+          },
+          fetchPolicy: 'network-only',
+        });
+
+        if (!data?.checkPickupAvailability?.success) {
+          setInitialPickupAvailabilityMessage('');
+          return;
+        }
+
+        const suggestedTimes: PickupSuggestion[] = Array.isArray(
+          data?.checkPickupAvailability?.data?.suggestedTimes
+        )
+          ? data.checkPickupAvailability.data.suggestedTimes
+          : [];
+
+        setInitialPickupAvailabilityMessage(
+          getInitialPickupAvailabilityMessage(suggestedTimes)
+        );
+      } catch (error) {
+        console.error('Error fetching initial pickup availability:', error);
+        setInitialPickupAvailabilityMessage('');
+      }
+    };
+
+    fetchInitialPickupAvailability();
+  }, [
+    apolloClient,
+    orderData?.pickupAddress,
+    orderData?.deliveryAddress,
+    orderData?.pickupDate,
+    orderData?.fedexPickupDate,
+    orderData?.fedexReadyTime,
+    orderData?.fedexCloseTime,
+    orderData?.thirdPartyServiceType,
+    pickupDate,
+    fromTime,
+    toTime,
+    packages,
+  ]);
   if (loadingOrder) {
     return (
       <div className={styles.container}>
@@ -1018,6 +1367,11 @@ useEffect(() => {
                 onChange={setPickupDate}
                 placeholder="DD/MM/YY"
               />
+              {initialPickupAvailabilityMessage && (
+                <div className={styles.errorMessage}>
+                  {initialPickupAvailabilityMessage}
+                </div>
+              )}
             </div>
             <div className={styles.timeRangeContainer}>
               <label className={styles.fieldLabel}>Time Range</label>
