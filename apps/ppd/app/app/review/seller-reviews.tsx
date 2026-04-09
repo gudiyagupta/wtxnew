@@ -23,6 +23,12 @@ type ReviewItem = {
   reviewerBusinessName: string | null;
   reviewerAddress: string | null;
   revieweeImage?: string | null;
+  media?: Array<{
+    id?: string | null;
+    name?: string | null;
+    type?: string | null;
+    url?: string | null;
+  }> | null;
   questionRatings: Array<{
     question?: { question?: string | null } | null;
     rating?: number | null;
@@ -40,6 +46,26 @@ type ApiRatingBreakdownItem = {
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const pad2 = (n: number) => String(n).padStart(2, '0');
+
+const isImageMedia = (
+  media?: { name?: string | null; type?: string | null; url?: string | null } | null
+) => {
+  const mediaUrl = media?.url?.toLowerCase();
+  const mediaType = media?.type?.toLowerCase();
+  const mediaName = media?.name?.toLowerCase();
+
+  if (!mediaUrl) {
+    return false;
+  }
+
+  return Boolean(
+    mediaType === 'image' ||
+    mediaType?.startsWith('image/') ||
+    mediaName === 'image' ||
+    mediaName?.startsWith('image/') ||
+    /\.(png|jpe?g|gif|webp|bmp|svg)(?:\?|$)/.test(mediaUrl)
+  );
+};
 
 const getReviewAverage = (review: ReviewItem) => {
   if (
@@ -109,9 +135,7 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
   const reviews: ReviewItem[] = data?.getMyReviews?.items ?? [];
   const apiTotalCount: number | null = data?.getMyReviews?.totalCount ?? null;
   const apiAvgRating: number | null =
-    data?.getMyReviews?.totalReviewAverage ??
-    data?.getMyReviews?.averageRating ??
-    null;
+    data?.getMyReviews?.totalReviewAverage ?? null;
   const apiRatingBreakdown: ApiRatingBreakdownItem[] =
     data?.getMyReviews?.ratingBreakdown ?? [];
 
@@ -230,12 +254,17 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
           logoAlt: review.reviewerBusinessName ?? 'Reviewer',
           companyName: review.reviewerBusinessName ?? 'N/A',
           secondaryText: review.reviewerAddress ?? null,
-          title: review.productName ?? 'N/A',
+          title: review.productName ?? null,
           description: review.comment ?? null,
           overallRating: perReviewAvg,
-          media: review.revieweeImage
-            ? [{ id: `${idx}-media`, src: review.revieweeImage, alt: review.productName ?? '' }]
-            : [],
+          media: (review.media ?? [])
+            .filter((mediaItem) => isImageMedia(mediaItem))
+            .slice(0, 2)
+            .map((mediaItem, mediaIndex) => ({
+              id: mediaItem?.id ?? `${idx}-media-${mediaIndex}`,
+              src: mediaItem?.url ?? null,
+              alt: review.productName ?? 'Review image',
+            })),
           rightRows: qRatings.map((qr, rowIndex) => ({
             id: `${idx}-question-${rowIndex}`,
             label: qr?.question?.question ?? 'N/A',
@@ -243,6 +272,8 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
           })),
           rightEmptyText: 'No question ratings',
           menuAriaLabel: 'Open review options',
+          hideEmptyMedia: true,
+          enableMediaPreview: true,
         };
       }),
     [filteredReviews]
@@ -281,7 +312,9 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
         }}
         filterOptions={FILTER_OPTIONS}
         reviews={reviewCards}
-        renderStars={(rating) => <Star rating={rating} maxRating={5} />}
+        renderStars={(rating) => (
+          <Star rating={rating} maxRating={5} allowHalf />
+        )}
         emptyStateText="No reviews found."
       />
 

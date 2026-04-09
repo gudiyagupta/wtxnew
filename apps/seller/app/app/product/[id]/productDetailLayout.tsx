@@ -615,7 +615,7 @@ const ProductDetailLayout = () => {
                     <div className="spec-row spec-row-rating">
                       <span className="spec-label">Product Rating</span>
                       <span className="spec-value">
-                        <Star rating={ratingValue} maxRating={5} />
+                        <Star rating={ratingValue} maxRating={5} allowHalf />
                       </span>
                     </div>
                   </div>

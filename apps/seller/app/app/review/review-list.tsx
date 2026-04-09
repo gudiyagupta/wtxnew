@@ -21,6 +21,7 @@ type ReviewRatingFilter = 'All' | '1' | '2' | '3' | '4' | '5';
 
 interface ReviewMediaItem {
   id?: string | null;
+  name?: string | null;
   type?: string | null;
   url?: string | null;
 }
@@ -162,6 +163,24 @@ const getSearchableText = (review: SellerReviewCardItem) =>
     .join(' ')
     .toLowerCase();
 
+const isImageMedia = (media?: ReviewMediaItem | null) => {
+  const mediaUrl = media?.url?.toLowerCase();
+  const mediaType = media?.type?.toLowerCase();
+  const mediaName = media?.name?.toLowerCase();
+
+  if (!mediaUrl) {
+    return false;
+  }
+
+  return Boolean(
+    mediaType === 'image' ||
+    mediaType?.startsWith('image/') ||
+    mediaName === 'image' ||
+    mediaName?.startsWith('image/') ||
+    /\.(png|jpe?g|gif|webp|bmp|svg)(?:\?|$)/.test(mediaUrl)
+  );
+};
+
 const ReviewList = () => {
   const router = useRouter();
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
@@ -250,7 +269,7 @@ const ReviewList = () => {
     return myReviewItems.map((review, index) => {
       const statusValue = normalizeStatus();
       const imageItems = (review.media ?? [])
-        .filter((media) => media?.type === 'image' && media?.url)
+        .filter((media) => isImageMedia(media))
         .slice(0, 2)
         .map((media, mediaIndex) => ({
           id: media?.id ?? `${review.id ?? review.productId ?? index}-${mediaIndex}`,
@@ -304,6 +323,8 @@ const ReviewList = () => {
         rightRows: questionRows,
         reviewStatusValue: statusValue,
         createdAtValue: review.createdAt,
+        hideEmptyMedia: true,
+        enableMediaPreview: true,
         onMenuClick: review.productId
           ? () => router.push(`/app/review/${review.productId}`)
           : undefined,
@@ -411,6 +432,11 @@ const ReviewList = () => {
     [stats.breakdownCounts, stats.totalCount]
   );
 
+  const displayAverageRating = useMemo(
+    () => Number(stats.averageRating.toFixed(1)),
+    [stats.averageRating]
+  );
+
   const isLoading = myReviewsLoading;
 
   return (
@@ -425,7 +451,7 @@ const ReviewList = () => {
             <ReviewsDashboard
               totalReviewsValue={stats.totalReviewsValue}
               totalReviewsSubtitle={stats.totalReviewsSubtitle}
-              averageRating={stats.averageRating}
+              averageRating={displayAverageRating}
               breakdownRows={breakdownRows}
               searchValue={searchValue}
               onSearchChange={setSearchValue}
@@ -436,7 +462,9 @@ const ReviewList = () => {
               }}
               filterOptions={FILTER_OPTIONS}
               reviews={currentItems}
-              renderStars={(rating) => <Star rating={rating} maxRating={5} />}
+              renderStars={(rating) => (
+                <Star rating={rating} maxRating={5} allowHalf />
+              )}
               searchPlaceholder="Search based on business name, description"
               emptyStateText="No reviews found."
             />
