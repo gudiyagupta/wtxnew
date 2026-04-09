@@ -623,10 +623,13 @@ const DisputeList = () => {
                         );
                       })
                     ) : (
-                      <tr className="text-center py-15">
-                        <td colSpan={columns.length}>
-                          <h3 className="m-0 text-muted py-4">
-                            <i className="fa fa-warning me-2" />
+                      <tr className={styles.emptyStateRow}>
+                        <td colSpan={columns.length} className={styles.emptyStateCell}>
+                          <h3 className={styles.emptyStateText}>
+                            <i
+                              className={`fa fa-warning ${styles.emptyStateIcon}`}
+                              aria-hidden="true"
+                            />
                             No Tickets Found
                           </h3>
                         </td>

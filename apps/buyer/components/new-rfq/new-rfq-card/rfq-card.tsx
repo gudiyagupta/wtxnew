@@ -124,6 +124,7 @@ export const RfqCard = ({
   handlerfqclick,
   showPostButton = false,
   onPostClick,
+  responsiveMode = 'default',
 }: {
   rfq: RfqItem;
   variant?: CardVariant;
@@ -131,15 +132,20 @@ export const RfqCard = ({
   handlerfqclick?: (rfqId: string, typename: any, type: 'open' | 'invited') => void;
   showPostButton?: boolean;
   onPostClick?: (rfqId: string, typename: string) => void;
+  responsiveMode?: 'default' | 'new-rfq';
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
   const cardClasses = [styles.rfqCard];
   const formattedDateTime = formatDateTime(rfq.createdAt);
   const createdForLabel = getCreatedForLabel(rfq.createdFor, rfq.typename);
+  const isNewRfqMode = responsiveMode === 'new-rfq';
 
   if (variant === 'ongoing' && rfq.highlight) {
     cardClasses.push(styles.rfqCardOngoing);
+  }
+  if (isNewRfqMode) {
+    cardClasses.push(styles.rfqCardNewRfq);
   }
 
   return (
@@ -167,7 +173,7 @@ export const RfqCard = ({
             </h2>
             <p className={styles.rfqDateTime}>For {createdForLabel}</p>
           </div>
-          <div className={styles.cardActions}>
+          <div className={styles.headerActionsRight}>
             <div>
               {rfq.rfqStatus === 'Ongoing_Discussion' &&
                 rfq.status === 'active' &&
@@ -178,18 +184,6 @@ export const RfqCard = ({
                   </span>
                 )}
             </div>
-            {showPostButton && (
-              <button
-                className={styles.postButton}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onPostClick?.(rfq.id, rfq.typename || '');
-                }}
-                aria-label="Post on Secondary Market"
-              >
-                Post on Secondary Market
-              </button>
-            )}
             <button className={styles.menuButton} aria-label="RFQ options">
               {/* <MoreIcon /> */}
               <EllipsisVertical size={20} />
@@ -198,12 +192,27 @@ export const RfqCard = ({
         </header>
 
         <p className={styles.rfqDescription}>{parse(rfq.description)}</p>
+
+        {showPostButton && (
+          <div className={styles.postButtonRow}>
+            <button
+              className={styles.postButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                onPostClick?.(rfq.id, rfq.typename || '');
+              }}
+              aria-label="Post on Secondary Market"
+            >
+              Post on Secondary Market
+            </button>
+          </div>
+        )}
       </div>
 
       <div className={styles.rfqCardDivider}></div>
 
-      <div className={styles.rfqCardBottomContainer}>
-        <div className="d-flex justify-content-between align-items-center">
+      <div className={`${styles.rfqCardBottomContainer} ${isNewRfqMode ? styles.rfqCardBottomContainerNewRfq : ''}`}>
+        <div className={`${styles.rfqBottomRow} ${isNewRfqMode ? styles.rfqBottomRowNewRfq : ''}`}>
           <div className={styles.rfqMeta}>
             {variant !== 'ongoing' && (
               <span className={`${styles.badge} ${styles[`tone${tone}`]}`}>
@@ -246,7 +255,7 @@ export const RfqCard = ({
           <div>
             {variant !== 'ongoing' && (
               <div
-                className={styles.expiryBadge}
+                className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]} ${isNewRfqMode ? styles.expiryBadgeTag : ''}`}
               >
                 {formatExpiryLabel(rfq?.expiresOn)}
               </div>

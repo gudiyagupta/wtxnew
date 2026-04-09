@@ -80,6 +80,18 @@ const formatVehicle = (vehicleData?: VehicleData) => {
   return `${type} ${number}`.trim() || 'N/A';
 };
 
+const formatOrderStatusLabel = (status?: string | null) => {
+  if (!status) return 'N/A';
+
+  return status
+    .split('_')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .filter((part) => part.toUpperCase() !== 'SELLER')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(' ');
+};
+
 // Tooltip component for RFQ description
 export const RfqTooltip = ({ description }: { description: string }) => {
   const [showTooltip, setShowTooltip] = useState(false);
@@ -271,7 +283,7 @@ export default function PpdAdditionalProduct({
                     <div className={styles.sellerOnlyRow}>
                       <span className={styles.sellerOnlyLabel}>Order Status</span>
                       <span className={styles.sellerOnlyValue}>
-                        {sellerOrder.orderStatus || 'N/A'}
+                        {formatOrderStatusLabel(sellerOrder.orderStatus)}
                       </span>
                     </div>
                   </div>
@@ -306,7 +318,7 @@ export default function PpdAdditionalProduct({
                            ? 'Delivered'
                            : transxOrder.orderStatus === 'IN_TRANSIT' || transxOrder.orderStatus === 'IN_TRANSIT_PPD'
                            ? 'In Transit'
-                           : transxOrder.orderStatus || 'N/A';
+                           : formatOrderStatusLabel(transxOrder.orderStatus);
                          const isTransxDelivered = transxOrder.orderStatus === 'DELIVERED';
                          const isTransxInTransit = transxOrder.orderStatus === 'IN_TRANSIT' || transxOrder.orderStatus === 'IN_TRANSIT_PPD';
                          const showTransxActionsColumn = isTransxDelivered || isTransxInTransit;

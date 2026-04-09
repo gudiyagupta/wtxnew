@@ -67,22 +67,26 @@ type GraphQLOngoingRfqItem = {
   productQuotePrice?: number | null;
   totalEstimatedValue?: number | null;
   integrityTracker?: boolean | null;
-  attachments?: {
-    url?: string | null;
-    desc?: string | null;
-    name?: string | null;
-    type?: string | null;
-    id?: string | null;
-  }[] | null;
-  packageDimensions?: {
-    boxCount?: number | null;
-    height?: number | null;
-    length?: number | null;
-    measurementUnit?: string | null;
-    unit?: string | null;
-    weight?: number | null;
-    width?: number | null;
-  }[] | null;
+  attachments?:
+    | {
+        url?: string | null;
+        desc?: string | null;
+        name?: string | null;
+        type?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  packageDimensions?:
+    | {
+        boxCount?: number | null;
+        height?: number | null;
+        length?: number | null;
+        measurementUnit?: string | null;
+        unit?: string | null;
+        weight?: number | null;
+        width?: number | null;
+      }[]
+    | null;
   acceptedQuote?: {
     quoteDetails?: {
       id?: string | null;
@@ -94,25 +98,31 @@ type GraphQLOngoingRfqItem = {
       updatedAt?: string | null;
       quoteAdditionalNotes?: string | null;
       furtherNegotiationPossible?: boolean | null;
-      productExtraImage?: {
-        url?: string | null;
-        desc?: string | null;
-        name?: string | null;
-        type?: string | null;
-        id?: string | null;
-      }[] | null;
-      changeRequest?: {
-        message?: string | null;
-        read?: boolean | null;
-      }[] | null;
+      productExtraImage?:
+        | {
+            url?: string | null;
+            desc?: string | null;
+            name?: string | null;
+            type?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      changeRequest?:
+        | {
+            message?: string | null;
+            read?: boolean | null;
+          }[]
+        | null;
     } | null;
     sellerId?: string | null;
     quoteId?: string | null;
   } | null;
-  changeRequest?: {
-    message?: string | null;
-    read?: boolean | null;
-  }[] | null;
+  changeRequest?:
+    | {
+        message?: string | null;
+        read?: boolean | null;
+      }[]
+    | null;
 };
 
 const normalizeOngoingStatus = (
@@ -144,8 +154,13 @@ const normalizeOngoingStatus = (
   return 'Open';
 };
 
-const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => {
-  const status = normalizeOngoingStatus(item?.status || undefined, item?.typename);
+const mapOngoingGraphQLRfqToRfqItem = (
+  item: GraphQLOngoingRfqItem
+): RfqItem => {
+  const status = normalizeOngoingStatus(
+    item?.status || undefined,
+    item?.typename
+  );
 
   // Handle quantity - can be number, string, or null
   const quantity = (() => {
@@ -162,19 +177,28 @@ const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => 
   const unit = item?.unit ? String(item.unit) : undefined;
 
   const productQuotePrice =
-    typeof item?.productQuotePrice === 'number' ? item.productQuotePrice : undefined;
+    typeof item?.productQuotePrice === 'number'
+      ? item.productQuotePrice
+      : undefined;
 
   // Handle estimateTime - can be array or number
   const estimateDays = (() => {
     // First check estimatedDeliveryTime (preferred for ongoing RFQs)
-    if (Array.isArray(item?.estimatedDeliveryTime) && item.estimatedDeliveryTime.length > 0) {
+    if (
+      Array.isArray(item?.estimatedDeliveryTime) &&
+      item.estimatedDeliveryTime.length > 0
+    ) {
       const value = item.estimatedDeliveryTime[0];
       if (typeof value === 'number') return value;
     }
-    
+
     // Fallback to estimateTime
     const value = item?.estimateTime;
-    if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'number') {
+    if (
+      Array.isArray(value) &&
+      value.length > 0 &&
+      typeof value[0] === 'number'
+    ) {
       return value[0];
     }
     if (typeof value === 'number') return value;
@@ -187,17 +211,20 @@ const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => 
     if (typeof item?.totalEstimatedValue === 'number') {
       return item.totalEstimatedValue;
     }
-    
+
     // Use overallPrice from acceptedQuote if available
     const fromQuote = item?.acceptedQuote?.quoteDetails?.overallPrice;
     if (typeof fromQuote === 'number') return fromQuote;
-    
+
     // Calculate from productQuotePrice and quantity
     if (typeof item?.productQuotePrice === 'number') {
       let qty: number | undefined;
       if (typeof item?.quantity === 'number') {
         qty = item.quantity;
-      } else if (typeof item?.quantity === 'string' && item.quantity.trim() !== '') {
+      } else if (
+        typeof item?.quantity === 'string' &&
+        item.quantity.trim() !== ''
+      ) {
         const parsed = parseFloat(item.quantity);
         qty = !isNaN(parsed) ? parsed : undefined;
       }
@@ -212,26 +239,34 @@ const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => 
     Array.isArray(item?.changeRequest) && item.changeRequest.length > 0;
 
   // Get preferredLocation - handle as string
-  const preferredLocation = item?.preferredLocation 
-    ? String(item.preferredLocation) 
+  const preferredLocation = item?.preferredLocation
+    ? String(item.preferredLocation)
     : undefined;
 
   const rfq: RfqItem = {
     id: String(item?.id || ''),
     title: String(item?.productName || ''),
     buyer: String(item?.buyerName || ''),
-    description: String(item?.detailRequirements || item?.additionalNotes || ''),
+    description: String(
+      item?.detailRequirements || item?.additionalNotes || ''
+    ),
     status,
     expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
     createdAt: String(item?.createdAt || ''),
     metrics: {
-      views: typeof item?.totalView === 'number' ? item.totalView : (Number(item?.currentBids) || 0),
+      views:
+        typeof item?.totalView === 'number'
+          ? item.totalView
+          : Number(item?.currentBids) || 0,
       replies: Array.isArray(item?.quoteSenderIds)
         ? item.quoteSenderIds.length
         : 0,
-      quotations: typeof item?.totalNewQuote === 'number' 
-        ? item.totalNewQuote 
-        : (Array.isArray(item?.quoteSenderIds) ? item.quoteSenderIds.length : 0),
+      quotations:
+        typeof item?.totalNewQuote === 'number'
+          ? item.totalNewQuote
+          : Array.isArray(item?.quoteSenderIds)
+          ? item.quoteSenderIds.length
+          : 0,
     },
     quantity,
     unit,
@@ -278,6 +313,10 @@ const OngoingRfqPage = () => {
     if (ppdId) {
       setCurrentSeller(ppdId);
     }
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, []);
 
   // Calculate pagination values
@@ -342,7 +381,10 @@ const OngoingRfqPage = () => {
 
   // Map GraphQL data to RfqItem format (ongoing specific mapper)
   const graphqlRfqs: RfqItem[] = useMemo(() => {
-    if (!data?.getCombinedRFQs?.items || !Array.isArray(data.getCombinedRFQs.items)) {
+    if (
+      !data?.getCombinedRFQs?.items ||
+      !Array.isArray(data.getCombinedRFQs.items)
+    ) {
       return [];
     }
 
@@ -378,7 +420,6 @@ const OngoingRfqPage = () => {
   };
   const handleChangeRequestClick = (rfqId: string) => {
     window.location.href = `/app/onGoing-rfq-view-quote/${rfqId}`;
-
   };
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -462,8 +503,13 @@ const OngoingRfqPage = () => {
           <>
             <div className={styles.rfqGrid}>
               {rfqs.map((rfq) => (
-                <OngoingRfqCard key={rfq.id} rfq={rfq}
-                onChangeRequestClick={handleChangeRequestClick} />
+                <OngoingRfqCard
+                  key={rfq.id}
+                  rfq={rfq}
+                  showMoreOptions={false}
+                  showTitleMessageButton={false}
+                  onChangeRequestClick={handleChangeRequestClick}
+                />
               ))}
             </div>
             {totalItems > pageSize && (
@@ -482,4 +528,3 @@ const OngoingRfqPage = () => {
 };
 
 export default OngoingRfqPage;
-

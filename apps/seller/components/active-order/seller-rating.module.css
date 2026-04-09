@@ -1,0 +1,589 @@
+/* Seller Rating Section */
+.ratingSection {
+  background: #ffffff;
+  border: 1px solid #d7d7d7;
+  border-radius: 16px;
+  margin-top: 24px;
+  margin-bottom: 24px;
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+}
+
+.companyHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 19px;
+  gap: 24px;
+  border-bottom: 1px solid #d7d7d7;
+  flex-wrap: wrap;
+}
+
+.companyInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1;
+  min-width: 300px;
+}
+
+.companyLogo {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.companyLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.companyLogoFallback {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4b5563;
+  letter-spacing: 0.4px;
+  font-family: Inter, sans-serif;
+}
+
+.companyText {
+  min-width: 0;
+  flex: 1;
+}
+
+.companyName {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  line-height: 1.3;
+  font-family: Inter, sans-serif;
+}
+
+.companyAddress {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: #393939;
+  font-weight: 400;
+  line-height: 1.5;
+  word-break: break-word;
+  font-family: Inter, sans-serif;
+}
+
+.ratingHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 20px 24px 0;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ratingTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0;
+  font-family: Inter, sans-serif;
+}
+
+.ratingButtons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.noThanksButton {
+  background: #ffffff !important;
+  color: #2d3748 !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 10px;
+  padding: 6px 15px;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: Inter, sans-serif;
+}
+
+.noThanksButton:hover {
+  background: #f9fafb !important;
+  color: #2d3748 !important;
+  border-color: #d1d5db !important;
+}
+
+.noThanksButton:focus,
+.noThanksButton:active {
+  background: #ffffff !important;
+  color: #2d3748 !important;
+  border-color: #d1d5db !important;
+  box-shadow: none !important;
+}
+
+.noThanksButton:disabled {
+  background: #ecf9f2 !important;
+  color: #00b555 !important;
+  border-color: transparent !important;
+  cursor: default;
+  opacity: 1;
+}
+
+.noThanksButton:disabled:hover,
+.noThanksButton:disabled:focus,
+.noThanksButton:disabled:active {
+  background: #ecf9f2 !important;
+  color: #00b555 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.giveRatingButton {
+  background: #404040 !important;
+  color: #ffffff !important;
+  border: 1px solid #404040 !important;
+  border-radius: 10px;
+  padding: 6px 15px;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: Inter, sans-serif;
+}
+
+.giveRatingButton:hover {
+  background: #0b1220 !important;
+  color: #ffffff !important;
+  border-color: #0b1220 !important;
+}
+
+.giveRatingButton:focus,
+.giveRatingButton:active {
+  background: #2d3748 !important;
+  color: #ffffff !important;
+  border-color: #2d3748 !important;
+  box-shadow: none !important;
+}
+
+.giveRatingButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ratingQuestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 0 24px;
+}
+
+.ratingColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ratingQuestion {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ratingQuestionText {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  margin: 0;
+  flex: 1;
+  line-height: 1.5;
+  font-family: Inter, sans-serif;
+}
+
+.starRating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.starRating i:hover {
+  color: #e4a11b !important;
+  opacity: 0.7;
+}
+
+.ratingComments {
+  margin-top: 20px;
+  padding: 0 24px;
+}
+
+.commentsTextarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #2d3748;
+  font-family: Inter, sans-serif;
+  resize: vertical;
+  background: #ffffff;
+  min-height: 100px;
+}
+
+.commentsTextarea:focus {
+  outline: none;
+  border-color: #2d3748;
+  box-shadow: 0 0 0 1px rgba(45, 55, 72, 0.1);
+}
+
+.commentsTextarea::placeholder {
+  color: #9ca3af;
+}
+
+.errorMessage {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 8px;
+  font-family: Inter, sans-serif;
+}
+
+.ratingMedia {
+  margin-top: 20px;
+  padding: 0 24px 20px;
+}
+
+.uploadRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 0 24px 20px;
+  flex-wrap: wrap;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.uploadSection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.uploadButton {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  color: #2d3748;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: Inter, sans-serif;
+}
+
+.uploadButton:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.uploadButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.uploadNote {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 400;
+  font-family: Inter, sans-serif;
+}
+
+.uploadedFiles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 0 24px 20px;
+}
+
+.uploadedFileName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  color: #2d3748;
+  font-size: 14px;
+  line-height: 1.4;
+  font-family: Inter, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.uploadedFileItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  gap: 12px;
+}
+
+.fileName {
+  font-size: 14px;
+  color: #2d3748;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: Inter, sans-serif;
+}
+
+.removeFileButton {
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.removeFileButton:hover {
+  background: #fee2e2;
+}
+
+.submittedDetails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #d7d7d7;
+}
+
+.submittedTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.submittedCompanyName {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  line-height: 1.3;
+  font-family: Inter, sans-serif;
+}
+
+.submittedCompanyAddress {
+  margin: 0;
+  font-size: 16px;
+  color: #393939;
+  font-weight: 400;
+  line-height: 1.5;
+  font-family: Inter, sans-serif;
+}
+
+.submittedRatingStars {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.submittedDetailsColumn {
+  padding: 16px 28px;
+}
+
+.submittedDetailsColumn + .submittedDetailsColumn {
+  border-left: 1px solid #d7d7d7;
+}
+
+.submittedDetailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.submittedDetailRow:last-child {
+  margin-bottom: 0;
+}
+
+.submittedDetailLabel {
+  font-size: 16px;
+  color: #393939;
+  font-weight: 400;
+  font-family: Inter, sans-serif;
+}
+
+.submittedDetailValue {
+  font-size: 14px;
+  color: #101828;
+  font-weight: 400;
+  font-family: Inter, sans-serif;
+}
+
+@media (max-width: 768px) {
+  .companyHeader {
+    padding: 14px 12px;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .companyInfo {
+    min-width: 0;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .ratingButtons {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .companyName {
+    font-size: 15px;
+  }
+
+  .companyAddress {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .ratingHeader {
+    padding: 18px 14px 0;
+    margin-bottom: 16px;
+  }
+
+  .ratingQuestions {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+    padding: 0 14px;
+  }
+
+  .ratingColumn {
+    gap: 14px;
+  }
+
+  .ratingQuestion {
+    align-items: flex-start;
+  }
+
+  .ratingComments {
+    padding: 0 14px;
+  }
+
+  .ratingMedia {
+    padding: 0 14px 14px;
+  }
+
+  .uploadRow {
+    padding: 0 14px 14px;
+  }
+
+  .submittedDetails {
+    grid-template-columns: 1fr;
+  }
+
+  .submittedDetailsColumn {
+    padding: 12px 14px;
+  }
+
+  .submittedDetailsColumn + .submittedDetailsColumn {
+    border-left: 0;
+    border-top: 1px solid #d7d7d7;
+  }
+
+  .noThanksButton,
+  .giveRatingButton {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .companyHeader {
+    padding: 12px 10px;
+  }
+
+  .companyLogo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .companyName {
+    font-size: 14px;
+  }
+
+  .companyAddress {
+    font-size: 13px;
+  }
+
+  .ratingHeader {
+    padding: 16px 10px 0;
+  }
+
+  .ratingQuestions {
+    padding: 0 10px;
+  }
+
+  .ratingQuestion {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .starRating {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .ratingComments {
+    padding: 0 10px;
+  }
+
+  .ratingMedia {
+    padding: 0 10px 12px;
+  }
+
+  .uploadRow {
+    padding: 0 10px 12px;
+  }
+
+  .uploadButton {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .noThanksButton,
+  .giveRatingButton {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+}

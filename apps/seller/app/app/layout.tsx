@@ -18,17 +18,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [open, setOpen] = useState(false);
   const offcanvasRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    // Detect screen size once and on resize
-    const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
   useEffect(() => {
     if (!open) return;
 
@@ -162,7 +154,12 @@ export default function RootLayout({
             <div className="navbar-vertical">
               <div className="px-4 py-5 d-flex justify-content-between align-items-center">
                 <Link href="/" className="navbar-brand">
-                  <img src="../assets/images/logo/freshcart-logo.svg" alt="" />
+                  <img
+                    src={WTX_LOGO}
+                    width={180}
+                    height={40}
+                    alt="World TradeX"
+                  />
                 </Link>
                 <button
                   type="button"
@@ -230,14 +227,9 @@ export default function RootLayout({
 
           <main className="w-100">
             <section
-              className={`container-fluid ${
+              className={`container-fluid seller-app-content-section ${
                 pathname.includes('/new-rfq') ? 'bg-white' : ''
               } `}
-              style={{
-                minHeight: '100vh',
-                marginTop: isMobile ? '0' : '75px',
-                overflowY: 'auto',
-              }}
             >
               {children}
             </section>

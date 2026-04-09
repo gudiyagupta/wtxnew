@@ -38,7 +38,7 @@
 
 .combinedField {
   flex: 1 1 500px;
-  min-width: 500px;
+  min-width: 0;
   border: 1px solid #D7D7D7;
   border-radius: 8px;
   background: #fff;
@@ -189,7 +189,38 @@
 @media (max-width: 768px) {
   .fieldsRow {
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
+  }
+
+  .fieldWithLabel,
+  .combinedField {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .cellRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(86px, auto);
+  }
+
+  .cellLabel,
+  .cellValue {
+    padding: 10px 8px;
+    min-height: 42px;
+  }
+
+  .cellLabel:first-child {
+    min-width: 0;
+  }
+
+  .cellLabel:nth-child(3),
+  .cellValue:nth-child(4) {
+    border-top: 1px solid #D7D7D7;
+  }
+
+  .cellValue {
+    justify-content: flex-start;
   }
 }
 

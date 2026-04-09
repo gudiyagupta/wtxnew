@@ -31,24 +31,58 @@ export const GET_REVIE_LIST = gql`
 `;
 
 export const GET_MY_REVIEWS = gql`
-  query GetMyReviews {
-    getMyReviews {
+  query GetMyReviews(
+    $filters: GetMyReviewsFiltersInput
+    $skip: Int
+    $limit: Int
+  ) {
+    getMyReviews(filters: $filters, skip: $skip, limit: $limit) {
+      success
+      message
       items {
+        id
+        orderId
+        productId
         createdAt
+        updatedAt
         comment
         productName
+        reviewerId
+        reviewerName
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
         questionRatings {
+          questionId
           question {
+            id
             question
+            target
+            isActive
+            createdAt
+            updatedAt
           }
           rating
         }
         reviewerBusinessName
         reviewerAddress
         revieweeImage
+        media {
+          url
+          desc
+          name
+          type
+          id
+        }
       }
       totalCount
       totalReviewAverage
+      ratingBreakdown {
+        star
+        count
+      }
     }
   }
 `;
@@ -207,6 +241,23 @@ query GetRfqViewDetail($input: GetRfqDetail!) {
       pickUpAddress
       deliveryAddress
       productId
+      connectedPpdServices {
+        id
+        serviceId
+        attachedAt
+        snapshot {
+          serviceId
+          title
+          slug
+          shortDescription
+          detailedDescription
+          snapshotCreatedAt
+          serviceMedia
+          complianceDocuments
+          useCases
+     
+        }
+      }
       productImage
       productName
       reason
@@ -1556,8 +1607,8 @@ export const FETCH_BANK_LIST = gql`
 `;
 
 export const GET_DASHBOARD_STATS = gql`
-  query GetDashboardData {
-   getDashboardData {
+  query GetDashboardData($startDate: String, $endDate: String) {
+   getDashboardData(startDate: $startDate, endDate: $endDate) {
     data {
       totalEarnings
       poReceived
@@ -1682,7 +1733,6 @@ export const GET_NOTIFICATIONS = gql`
         content
         createdAt
         title
-        type
         typeId
         read
         index
@@ -1811,28 +1861,366 @@ export const GET_THEME_BY_PPDID = gql`
   }
 `;
 
+export const GET_PPD_SERVICES = gql`
+  query GetPpdServices($page: Int!, $limit: Int!, $status: PpdServiceStatus) {
+    getPpdServices(page: $page, limit: $limit, filter: { status: $status }) {
+      success
+      message
+      items {
+        id
+        createdAt
+        title
+        shortDescription
+        slug
+        status
+        thumbnailUrl
+        useCaseCount
+        attachedRfqCount
+        updatedAt
+        publicUrl
+      }
+    }
+  }
+`;
+
 //public api
 
 export const GET_STORE_FRONT_THEME = gql`
   query GetStoreFrontTheme($input: GetStoreFrontThemeInput!) {
-  getStoreFrontTheme(input: $input) {
-    success
-    message
-    data {
-      user
-      theme {
-        _id
-        userId
-        colorTheme
-        layout
-        aboutUs
-        media {
-          id
-          url
-          name
-          type
+    getStoreFrontTheme(input: $input) {
+      success
+      message
+      data {
+        user
+        theme {
+          _id
+          userId
+          colorTheme
+          layout
+          aboutUs
+          media {
+            id
+            url
+            name
+            type
+          }
         }
       }
     }
   }
+`;
+
+export const GET_PPD_SERVICE_BY_ID = gql`
+  query GetPpdServiceById($getPpdServiceByIdId: ID!) {
+    getPpdServiceById(id: $getPpdServiceByIdId) {
+      success
+      message
+      errors
+      item {
+        id
+        ppdId
+        title
+        shortDescription
+        detailedDescription
+        slug
+        publicUrl
+        status
+        isDeleted
+        deletedAt
+        useCases {
+          id
+          serviceId
+          ppdId
+          title
+          productTypes
+          orderSizeRange
+          marketGeography
+          description
+          displayOrder
+          createdAt
+          updatedAt
+        }
+        serviceMedia {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        complianceDocuments {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
+export const GET_MORE_PPD_SERVICES = gql`
+  query GetMorePpdServices($ppdId: String!, $excludeServiceId: String, $limit: Int) {
+    getMorePpdServices(ppdId: $ppdId, excludeServiceId: $excludeServiceId, limit: $limit) {
+      success
+      message
+      items {
+        id
+        title
+        shortDescription
+        slug
+        thumbnailUrl
+        publicUrl
+      }
+    }
+  }
+`;
+
+export const GET_PPD_SERVICE_ORDER_SIZE_RANGES = gql`
+  query GetPpdServiceOrderSizeRanges {
+    getPpdServiceOrderSizeRanges {
+      success
+      message
+      items {
+        id
+        name
+        displayOrder
+        isActive
+      }
+    }
+  }
+`;
+
+export const GET_PPD_SERVICE_MARKET_GEOGRAPHIES = gql`
+  query GetPpdServiceMarketGeographies {
+    getPpdServiceMarketGeographies {
+      success
+      message
+      items {
+        id
+        name
+        displayOrder
+        isActive
+      }
+    }
+  }
+`;
+
+export const GET_PPD_SERVICE_PRODUCT_TYPES = gql`
+  query GetPpdServiceProductTypes {
+    getPpdServiceProductTypes {
+      success
+      message
+      items {
+        id
+        name
+        displayOrder
+        isActive
+      }
+    }
+  }
+`;
+
+// public APIs
+export const LIST_PPD_SERVICE_MARKET_GEOGRAPHIES = gql`
+  query ListPpdServiceMarketGeographies {
+    listPpdServiceMarketGeographies {
+      success
+      message
+      data {
+        id
+        name
+        displayOrder
+      }
+    }
+  }
+`;
+
+export const LIST_PPD_SERVICE_ORDER_SIZE_RANGES = gql`
+  query ListPpdServiceOrderSizeRanges {
+    listPpdServiceOrderSizeRanges {
+      success
+      message
+      data {
+        id
+        name
+        displayOrder
+      }
+    }
+  }
+`;
+
+export const LIST_PPD_SERVICE_PRODUCT_TYPES = gql`
+  query ListPpdServiceProductTypes {
+    listPpdServiceProductTypes {
+      success
+      message
+      data {
+        id
+        name
+        displayOrder
+      }
+    }
+  }
+`;
+
+export const PPD_SEARCH = gql`
+query Ppds($input: PpdSearchInput!) {
+  ppdSearch(input: $input) {
+    data {
+      ppds {
+        ppdId
+        businessName
+        fullName
+        image
+        country
+        averageRating
+         totalRatingCount
+        matchedServices {
+          id
+          ppdId
+          title
+          slug
+          shortDescription
+          detailedDescription
+          status
+          serviceMedia {
+            id
+            url
+            name
+            mediaType
+            size
+            mimeType
+            thumbnailUrl
+            durationSeconds
+            displayOrder
+            uploadedAt
+          }
+          complianceDocuments {
+            id
+            url
+            name
+            mediaType
+            size
+            mimeType
+            thumbnailUrl
+            durationSeconds
+            displayOrder
+            uploadedAt
+          }
+          useCases {
+            title
+            description
+            productTypeIds
+            productTypes
+            orderSizeRangeId
+            orderSizeRange
+            marketGeographyIds
+            marketGeographies
+            displayOrder
+          }
+          thumbnailUrl
+          createdAt
+          updatedAt
+          ppd {
+            id
+            businessName
+            fullName
+            image
+            country
+          }
+        }
+        totalMatchedServices
+      }
+    }
+    success
+    message
+  }
 }`
+
+export const PPD_SEARCH_SUGGESTION = gql`
+  query PpdSearchSuggestion($prefix: String!) {
+    ppdSearchSuggestion(prefix: $prefix) {
+      success
+      message
+      data
+    }
+  }
+`;
+
+export const GET_PUBLIC_PPD_SERVICE = gql`
+  query GetPublicPpdService($serviceId: String!) {
+    getPublicPpdService(serviceId: $serviceId) {
+      success
+      message
+      item {
+        id
+        ppdId
+        title
+        shortDescription
+        detailedDescription
+        slug
+        publicUrl
+        status
+        useCases {
+          id
+          serviceId
+          ppdId
+          title
+          productTypes
+          orderSizeRange
+          marketGeography
+          description
+          displayOrder
+          createdAt
+          updatedAt
+        }
+        serviceMedia {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        complianceDocuments {
+          id
+          url
+          name
+          type
+          size
+          mimeType
+          thumbnailUrl
+          durationSeconds
+          displayOrder
+          uploadedAt
+        }
+        ppdInfo {
+          id
+          name
+          logoUrl
+        }
+        isOwner
+        isAvailable
+        unavailableReason
+        viewMode
+      }
+    }
+  }
+`;

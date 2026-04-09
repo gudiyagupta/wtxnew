@@ -21,7 +21,6 @@ import {
   DASHBOARD_ICON,
   DISPUTE_ICON,
   MESSAGE_ICON,
-  MYSTORE_ICON,
   NEW_RFQ_ICON,
   ONGOING_ICON,
   PRODUCT_ICON,
@@ -78,12 +77,11 @@ export function AdminMenu() {
   // Menu items configuration
   const mainMenuItems = useMemo(() => {
     const dashboardItem = items.find((item: any) => item.name === 'Dashboard');
-    const productItem = items.find((item: any) => item.name === 'Products');
-    
+
     return [
       { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: DASHBOARD_ICON },
-      { name: 'My Catalog', href: '/app/dashboard', icon: MYSTORE_ICON },
-      { name: 'Services', href: productItem?.href || '/app/dashboard', icon: PRODUCT_ICON },
+      // { name: 'My Catalog', href: '/app/dashboard', icon: MYSTORE_ICON },
+      { name: 'Services', href: '/app/services', icon: PRODUCT_ICON },
       { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadCount > 0 ? unreadCount : null },
     ];
   }, [unreadCount]);

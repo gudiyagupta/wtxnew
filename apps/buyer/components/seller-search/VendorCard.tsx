@@ -119,7 +119,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
             onViewStorefront={() => onViewStorefront?.(vendor.id)}
             sellerId={vendor.id}
             sellerName={vendor.name}
-            sellerImage={vendor.logoImage}
+            sellerImage={vendor.logoImage}     
             isStoreFrontEnabled={vendor.isStoreFrontEnabled}
             storefrontUrl={vendor.storefrontUrl}
           />
@@ -205,6 +205,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         overallRating={vendor.rating}
         totalReviews={vendor.reviewCount}
         sellerId={vendor.id}
+        reviewType="seller"
       />
     </div>
   );

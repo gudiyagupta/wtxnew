@@ -16,10 +16,13 @@ import toast from 'react-hot-toast';
 import SearchProduct from '../search-producet/search-product-variant';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { NotificationListener } from 'apps/buyer/utils/notificationSocket';
+import { useNotificationSocketHook } from 'apps/buyer/utils/useNotificationSocketHook';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
 import ProfileDropdown from '../profileMenu/profileMenu';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
+import { getBuyerNotificationRedirectPath } from 'apps/buyer/utils/notificationType';
 import NotificationDropdown from '../profileMenu/notificationMenu';
 import VoiceNavigation from '../voice-navigation/VoiceNavigation';
 import LanguageDropdown from '../currency/language-currency';
@@ -32,7 +35,7 @@ const SellerController = () => {
   const [socketUnreadActive, setSocketUnreadActive] = useState(false);
   const { data: notificationData, refetch: listapi } = useQuery(
     GET_NOTIFICATIONS,
-    { fetchPolicy: 'network-only' }
+    { fetchPolicy: 'cache-first' }
   );
   const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
@@ -42,6 +45,7 @@ const SellerController = () => {
   });
   // Call useMessageSocketHook only when pathname is NOT "/message"
   const Messagesocket = useMessageSocketHook(); // Always call the hook
+  const notificationSocket = useNotificationSocketHook();
 
   useEffect(() => {
     if (
@@ -69,6 +73,17 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
+
+  useEffect(() => {
+    if (!notificationSocket) return;
+
+    const cleanup = NotificationListener(notificationSocket, () => {
+      listapi();
+    });
+
+    return cleanup;
+  }, [notificationSocket, listapi]);
+
   const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
   // const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
@@ -132,20 +147,27 @@ const SellerController = () => {
     indexId?: any,
     read?: boolean,
     typeId?: any,
-    type?: any
+    type?: any,
+    title?: any,
+    content?: any,
+    app?: any
   ) => {
+    const redirectPath = getBuyerNotificationRedirectPath(
+      {
+        type,
+        title,
+        content,
+        app,
+        typeId,
+      },
+      {
+        rfqPath: '/app/new-rfq',
+        orderMode: 'active-track',
+      }
+    );
+
     if (read) {
-      type === 'CHAT'
-        ? router.push('app/message')
-        : type === 'RFQ'
-          ? router.push('app/new-rfq')
-          : type === 'PAYMENT'
-            ? router.push('app/transactions')
-            : type === 'ORDER'
-              ? router.push(`app/active-order/track-order/${typeId}`)
-              : type === 'QUOTE'
-                ? router.push('app/new-rfq')
-                : '';
+      redirectPath ? router.push(redirectPath) : '';
       return; // Exit the function to avoid making the API call
     }
     try {
@@ -156,17 +178,7 @@ const SellerController = () => {
       });
       if (data?.markNotificationAsRead?.success) {
         toast.success(data?.markNotificationAsRead?.message);
-        type === 'CHAT'
-          ? router.push('app/message')
-          : type === 'RFQ'
-            ? router.push('app/new-rfq')
-            : type === 'PAYMENT'
-              ? router.push('app/transactions')
-              : type === 'ORDER'
-                ? router.push(`app/active-order/track-order/${typeId}`)
-                : type === 'QUOTE'
-                  ? router.push('app/new-rfq')
-                  : '';
+        redirectPath ? router.push(redirectPath) : '';
         listapi()
       } else {
         toast.error(data?.markNotificationAsRead?.message);
@@ -284,7 +296,6 @@ const SellerController = () => {
                 <NotificationDropdown
                   list={list}
                   CountNumber={CountNumber}
-                  listapi={listapi}
                   MarkNotificationRead={MarkNotificationRead}
                   pathname={pathname}
                 />

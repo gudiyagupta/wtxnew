@@ -57,9 +57,11 @@ export interface OrderOverviewProps {
       feeValue?: number;
     };
     transxImage?: string;
+    connectedPpdServices?: any[];
   };
   poType?: 'Transx' | 'Ppd' | 'Seller';
   className?: string;
+  useConnectedPpdServices?: boolean;
 }
 const TypeHeader = {
   Transx: 'GoX Solution ',
@@ -74,15 +76,19 @@ const formatCurrency = (value: number, currency = 'USD'): string => {
   }).format(value);
 };
 
-// Format currency with decimals
-const formatCurrencyWithDecimals = (value: number, currency = 'USD'): string => {
+const formatCurrencyWithoutDecimals = (value: number, currency = 'USD'): string => {
   return new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(Math.trunc(value));
 };
 
-export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, poType = 'Seller', className = '' }) => {
+export const OrderOverview: React.FC<OrderOverviewProps> = ({
+  orderData,
+  poType = 'Seller',
+  className = '',
+  useConnectedPpdServices = false,
+}) => {
   const hasOrderData = Boolean(orderData);
   const safeOrderData = orderData ?? {};
   // Get vendor information
@@ -92,21 +98,44 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, poType 
     vendor?.isVerified ?? vendor?.is_verified ?? vendor?.verified
   );
 
+  const connectedService = useConnectedPpdServices && Array.isArray(safeOrderData.connectedPpdServices)
+    ? safeOrderData.connectedPpdServices[0]
+    : null;
+  const serviceSnapshot = connectedService?.snapshot || {};
+  const serviceMedia = Array.isArray(serviceSnapshot.serviceMedia) ? serviceSnapshot.serviceMedia : [];
+  const firstServiceMedia = serviceMedia[0];
+  const connectedServiceImage =
+    (typeof firstServiceMedia === 'string' ? firstServiceMedia : firstServiceMedia?.url) || '';
+  const connectedServiceMeta = serviceSnapshot?.shortDescription || null;
+
   // Product information
-  const productName = safeOrderData.item?.name || safeOrderData.productName || safeOrderData.title || 'N/A';
-  const productImage = safeOrderData.item?.image || safeOrderData?.transxImage || NO_IMAGE.src;
+  const productName =
+    (useConnectedPpdServices ? serviceSnapshot?.title : null) ||
+    safeOrderData.item?.name ||
+    safeOrderData.productName ||
+    safeOrderData.title ||
+    'N/A';
+  const productImage =
+    (useConnectedPpdServices ? connectedServiceImage : '') ||
+    safeOrderData.item?.image ||
+    safeOrderData?.transxImage ||
+    NO_IMAGE.src;
   const hsCode = safeOrderData.item?.HSNCode || safeOrderData?.transportedBy || null;
   const category = safeOrderData.categoryName || safeOrderData.item?.categoryName || null;
   const subCategory =
     safeOrderData.subcategoryName || safeOrderData.item?.subCategoryName || null;
-  const productCode = hsCode !== 'N/A' && hsCode ? hsCode : null;
-  const productCategories = [
-    category !== 'N/A' ? category : null,
-    subCategory !== 'N/A' ? subCategory : null
-  ].filter(Boolean).join(', ') || null;
+  const productCode =
+    useConnectedPpdServices && connectedServiceMeta ? null : (hsCode !== 'N/A' && hsCode ? hsCode : null);
+  const productCategories = useConnectedPpdServices && connectedServiceMeta
+    ? connectedServiceMeta
+    : ([category !== 'N/A' ? category : null, subCategory !== 'N/A' ? subCategory : null]
+        .filter(Boolean)
+        .join(', ') || null);
 
   // Rating - default to 4.7 if not available
-  const rating = safeOrderData.averageRating || 0;
+  const rating = useConnectedPpdServices && serviceSnapshot?.ppd_service_rating
+    ? Number(serviceSnapshot.ppd_service_rating)
+    : (safeOrderData.averageRating || 0);
 
   // Order identifiers
   const quoteId =
@@ -335,7 +364,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, poType 
               <div className={`${styles.paymentSummaryItem} ${styles.paymentSummarySubtotal}`}>
                 <span className={styles.paymentSummaryLabel}>SubTotal:</span>
                 <span className={styles.paymentSummaryAmount}>
-                  {currency} {formatCurrencyWithDecimals(paymentBreakdown.subTotal, currency)}
+                  {currency} {formatCurrencyWithoutDecimals(paymentBreakdown.subTotal, currency)}
                 </span>
               </div>
               <div className={styles.paymentSummaryTotal}>

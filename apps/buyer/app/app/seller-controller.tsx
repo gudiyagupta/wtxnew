@@ -18,7 +18,10 @@ import toast from 'react-hot-toast';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { NotificationListener } from 'apps/buyer/utils/notificationSocket';
+import { useNotificationSocketHook } from 'apps/buyer/utils/useNotificationSocketHook';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
+import { getBuyerNotificationRedirectPath } from 'apps/buyer/utils/notificationType';
 import Cookies from 'js-cookie';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
@@ -29,16 +32,17 @@ const SellerController = () => {
   const [list, setList] = useState<any>([]);
   const { data: notificationData, refetch: listapi } = useQuery(
     GET_NOTIFICATIONS,
-    { fetchPolicy: 'network-only' }
+    { fetchPolicy: 'cache-first' }
   );
   const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
 
   const [unreadCount, setUnreadCount] = useState(0);
-  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
+  const { data, refetch: refetchUnreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
   const Messagesocket = useMessageSocketHook(); // Always call the hook
+  const notificationSocket = useNotificationSocketHook();
 
   useEffect(() => {
     if (pathname === '/app/message' || !Messagesocket) return;
@@ -52,6 +56,18 @@ const SellerController = () => {
       setUnreadCount(data.unreadCount.total);
     }
   }, [data]);
+
+  useEffect(() => {
+    if (!notificationSocket) return;
+
+    const cleanup = NotificationListener(notificationSocket, () => {
+      listapi();
+      refetchUnreadCount();
+    });
+
+    return cleanup;
+  }, [notificationSocket, listapi, refetchUnreadCount]);
+
   useEffect(() => {
     if (notificationData && notificationData?.listNotifications) {
       setList(notificationData?.listNotifications?.notificationList);
@@ -105,20 +121,27 @@ const SellerController = () => {
     indexId?: any,
     read?: boolean,
     typeId?: any,
-    type?: any
+    type?: any,
+    title?: any,
+    content?: any,
+    app?: any
   ) => {
+    const redirectPath = getBuyerNotificationRedirectPath(
+      {
+        type,
+        title,
+        content,
+        app,
+        typeId,
+      },
+      {
+        rfqPath: '/app/rfq',
+        orderMode: 'orders-track',
+      }
+    );
+
     if (read) {
-      type === 'CHAT'
-        ? router.push('app/message')
-        : type === 'RFQ'
-        ? router.push('app/rfq')
-        : type === 'PAYMENT'
-        ? router.push('app/transactions')
-        : type === 'ORDER'
-        ? router.push(`app/orders/track-order/${typeId}`)
-        : type === 'QUOTE'
-        ? router.push('app/rfq')
-        : '';
+      redirectPath ? router.push(redirectPath) : '';
       return; // Exit the function to avoid making the API call
     }
     try {
@@ -128,17 +151,9 @@ const SellerController = () => {
         },
       });
       if (data?.markNotificationAsRead?.success) {
-        type === 'CHAT'
-          ? router.push('app/message')
-          : type === 'RFQ'
-          ? router.push('app/rfq')
-          : type === 'PAYMENT'
-          ? router.push('app/transactions')
-          : type === 'ORDER'
-          ? router.push(`app/orders/track-order/${typeId}`)
-          : type === 'QUOTE'
-          ? router.push('app/rfq')
-          : '';
+        redirectPath ? router.push(redirectPath) : '';
+        listapi();
+        refetchUnreadCount();
       } else {
         toast.error(data?.markQuoteUnread?.message);
       }
@@ -167,9 +182,6 @@ const SellerController = () => {
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
-            onClick={() => {
-              listapi();
-            }}
           >
             <div className="notification-icon">
               <img src={notification.src} alt="bell" />
@@ -221,14 +233,17 @@ const SellerController = () => {
                       className="d-flex w-100"
                       onClick={() =>
                         MarkNotificationRead(
-                          'read',
-                          item?.index,
-                          item?.read,
-                          item?.typeId,
-                          item?.type
-                        )
-                      }
-                    >
+                        'read',
+                        item?.index,
+                        item?.read,
+                        item?.typeId,
+                        item?.type,
+                        item?.title,
+                        item?.content,
+                        item?.app
+                      )
+                    }
+                  >
                       {item?.read ? (
                         <span className="read-dot"></span>
                       ) : (

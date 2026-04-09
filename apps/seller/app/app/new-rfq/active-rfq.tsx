@@ -414,6 +414,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                         key={rfq.id}
                         rfq={rfq}
                         onSubmitQuotation={handleSubmitQuotation}
+                        showMoreOptions={false}
                       />
                     ))}
                   </div>

@@ -1,0 +1,361 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { useQuery } from '@apollo/client';
+import { Search, ArrowLeft, MessageCircle, AlertCircle } from 'lucide-react';
+import { TagOverflow } from '@wtx/shared/ui';
+import { useDebounce } from 'apps/buyer/hooks/useDebounce';
+import { FilterPanel } from 'apps/buyer/components/seller-search/FilterPanel';
+import { PPD_SEARCH } from 'apps/ppd/graphql/queries';
+import { CustomerReviewsModal } from 'apps/buyer/components/seller-search/CustomerReviewsModal';
+import styles from './page.module.css';
+
+const PpdSearchPage = () => {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const initialSearchQuery = searchParams.get('q') || '';
+
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
+  const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
+  const [selectedPpdForReview, setSelectedPpdForReview] = useState<any>(null);
+  const debouncedSearchQuery = useDebounce(searchQuery, 500);
+
+  const [minRating, setMinRating] = useState('');
+  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
+  const [selectedOrderSizes, setSelectedOrderSizes] = useState<string[]>([]);
+  const [selectedProductTypes, setSelectedProductTypes] = useState<string[]>([]);
+
+  const [appliedFilters, setAppliedFilters] = useState({
+    minRating: '',
+    selectedCountries: [] as string[],
+    selectedOrderSizes: [] as string[],
+    selectedProductTypes: [] as string[],
+  });
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const cardsPerPage = 3;
+
+  useEffect(() => {
+    const urlQuery = searchParams.get('q') || '';
+    setSearchQuery(urlQuery);
+  }, [searchParams]);
+
+
+  useEffect(() => {
+    const currentQuery = searchParams.get('q') || '';
+    const debouncedQuery = debouncedSearchQuery.trim();
+
+    if (debouncedQuery && debouncedQuery !== currentQuery) {
+      router.push(`/ppd-search-page?q=${encodeURIComponent(debouncedQuery)}`);
+    } else if (!debouncedQuery && currentQuery) {
+      router.push('/ppd-search-page');
+    }
+  }, [debouncedSearchQuery, searchParams, router]);
+
+  const queryInput = useMemo(() => {
+    return {
+      skip: 0,
+      search: debouncedSearchQuery || null,
+      productTypeIds: appliedFilters.selectedProductTypes.filter(Boolean),
+      orderSizeRangeIds: appliedFilters.selectedOrderSizes.filter(Boolean),
+      limit: 5,
+      country: appliedFilters.selectedCountries.filter(Boolean),
+    };
+  }, [debouncedSearchQuery, appliedFilters]);
+
+  const { data, loading, error } = useQuery(PPD_SEARCH, {
+    variables: { input: queryInput },
+    fetchPolicy: 'network-only',
+    context: { clientName: 'public' },
+  });
+
+  const ppdList = useMemo(() => {
+    const items = data?.ppdSearch?.data?.ppds || [];
+    return items.map((ppd: any) => {
+      const services = (ppd.matchedServices || []).map((service: any) => {
+        const media =
+          service.thumbnailUrl ||
+          service.serviceMedia?.[0]?.thumbnailUrl ||
+          service.serviceMedia?.[0]?.url ||
+          '';
+        const products = (service.useCases || [])
+          .flatMap((useCase: any) => useCase.productTypes || [])
+          .filter(Boolean);
+        const uniqueProducts = Array.from(new Set(products));
+        return {
+          id: service.id,
+          title: service.title,
+          desc: service.shortDescription || service.detailedDescription || '',
+          image: media,
+          products: uniqueProducts,
+        };
+      });
+      const ppdInfo = ppd.matchedServices?.[0]?.ppd || {};
+      return {
+        id: ppd.ppdId,
+        name: ppd.businessName || ppd.fullName || ppdInfo.businessName || ppdInfo.fullName || 'PPD',
+        image: ppd.image || ppdInfo.image || '',
+        rating: ppd.averageRating ?? ppdInfo.averageRating ?? 0,
+        reviews: ppd.totalRatingCount ?? ppdInfo.totalRatingCount ?? 0,
+        country: ppd.country || ppdInfo.country || '',
+        services,
+      };
+    });
+  }, [data]);
+
+  const totalCount = data?.ppdSearch?.data?.totalResults || 0;
+  const apiMessage = data?.ppdSearch?.message?.trim();
+  const isExactMatch = data?.ppdSearch?.data?.isExactMatch;
+  const searchMessage =
+    apiMessage || `${totalCount} PPD${totalCount === 1 ? '' : 's'} found`;
+  const showWarningMessage = isExactMatch === false;
+  const showResultsMessage = !loading && !error;
+
+  // Calculate pagination
+  const totalPages = Math.ceil(ppdList.length / cardsPerPage);
+  const startIndex = (currentPage - 1) * cardsPerPage;
+  const endIndex = startIndex + cardsPerPage;
+  const displayedPpds = ppdList.slice(startIndex, endIndex);
+
+  // Reset to page 1 when ppdList changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [totalCount]);
+
+  const handleApply = () => {
+    setAppliedFilters({
+      minRating,
+      selectedCountries,
+      selectedOrderSizes,
+      selectedProductTypes,
+    });
+  };
+
+  const handleReset = () => {
+    setMinRating('');
+    setSelectedCountries([]);
+    setSelectedOrderSizes([]);
+    setSelectedProductTypes([]);
+    setAppliedFilters({
+      minRating: '',
+      selectedCountries: [],
+      selectedOrderSizes: [],
+      selectedProductTypes: [],
+    });
+  };
+
+  const handleChatNow = (ppd: any) => {
+    if (ppd.id) {
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          ppdId: ppd.id,
+          name: ppd.name,
+          image: ppd.image,
+        })
+      );
+      window.location.href = '/app/message';
+    }
+  };
+
+  const handleViewReviews = (ppd: any) => {
+    setSelectedPpdForReview(ppd);
+    setIsReviewsModalOpen(true);
+  };
+
+  return (
+    <div className={styles.pageContainer}>
+      <div className={styles.content}>
+        <aside className={styles.filtersSidebar}>
+          <button
+            className={styles.backButton}
+            onClick={() => router.back()}
+            type="button"
+          >
+            <ArrowLeft size={20} />
+            <span>Back</span>
+          </button>
+          <FilterPanel
+            minRating={minRating}
+            selectedCountries={selectedCountries}
+            selectedOrderSizes={selectedOrderSizes}
+            selectedProductTypes={selectedProductTypes}
+            showOrderSizes
+            showProductTypes
+            showVerificationFilter={false}
+            countryValueKey="value"
+            ratingTitle="PPD Reviews"
+            countryTitle="Country"
+            onRatingChange={setMinRating}
+            onCountryToggle={(country) =>
+              setSelectedCountries((prev) =>
+                prev.includes(country) ? prev.filter((c) => c !== country) : [...prev, country]
+              )
+            }
+            onOrderSizeToggle={(orderSize) =>
+              setSelectedOrderSizes((prev) =>
+                prev.includes(orderSize) ? prev.filter((m) => m !== orderSize) : [...prev, orderSize]
+              )
+            }
+            onProductTypeToggle={(productType) =>
+              setSelectedProductTypes((prev) =>
+                prev.includes(productType) ? prev.filter((m) => m !== productType) : [...prev, productType]
+              )
+            }
+            onApply={handleApply}
+            onReset={handleReset}
+          />
+        </aside>
+
+        <main className={styles.resultsSection}>
+          <h3 className={styles.pageTitle}>Find Packers, Processors and Distributors</h3>
+          <div className={styles.searchBarContainer}>
+            <form className={styles.searchForm}>
+              <div className={styles.searchInputWrapper}>
+                <Search size={20} className={styles.searchIcon} />
+                <input
+                  type="text"
+                  placeholder="Search for services..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className={styles.searchInput}
+                />
+              </div>
+            </form>
+          </div>
+
+          {showResultsMessage && (
+            <div className={styles.resultsHeader}>
+              <div
+                className={`${styles.resultsMessage} ${
+                  showWarningMessage ? styles.resultsMessageWarning : styles.resultsMessageDefault
+                }`}
+              >
+                {showWarningMessage && <AlertCircle size={18} className={styles.resultsMessageIcon} />}
+                <p className={styles.resultsMessageText}>{searchMessage}</p>
+              </div>
+            </div>
+          )}
+
+          {loading ? (
+            <div className={styles.loadingState}>
+              <div
+                className={`spinner-border text-primary ${styles.loadingSpinner}`}
+                role="status"
+                aria-label="Loading PPD search results"
+              />
+              <p className={styles.loadingText}>Searching processing partners...</p>
+            </div>
+          ) : (
+            <>
+          {error && <div>Error loading PPDs.</div>}
+          {ppdList.length > 0 ? (
+            <>
+              <div className={styles.ppdListContainer}>
+                <div className={styles.ppdList}>
+                  {displayedPpds.map((ppd: any) => (
+                    <div key={ppd.id} className={styles.ppdCard}>
+                      <div className={styles.ppdHeader}>
+                        <div className={styles.ppdMeta}>
+                          <div className={styles.ppdLogo}>
+                            {ppd.image ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={ppd.image} alt={ppd.name} className={styles.ppdLogoImage} />
+                            ) : (
+                              <span>{ppd.name.slice(0, 2).toUpperCase()}</span>
+                            )}
+                          </div>
+                          <div>
+                            <p className={styles.ppdTitle}>{ppd.name}</p>
+                            <p className={styles.ppdSub}>
+                              {ppd.country} · {ppd.rating} / 5.0 (
+                              <button type="button" className={styles.reviewLink} onClick={() => handleViewReviews(ppd)}>
+                                {ppd.reviews} reviews
+                              </button>
+                              )
+                            </p>
+                          </div>
+                        </div>
+                        <button className={styles.chatBtn} type="button" onClick={() => handleChatNow(ppd)}>
+                          <MessageCircle size={16} />
+                          <span>Chat Now</span>
+                        </button>
+                      </div>
+                      <div className={styles.serviceRow}>
+                        {ppd.services.slice(0, 3).map((service: any) => (
+                          <div key={service.id} className={styles.serviceCard}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={service.image || ''}
+                              alt={service.title}
+                              className={styles.serviceImage}
+                            />
+                            <div className={styles.serviceBody}>
+                              <p className={styles.serviceTitle}>{service.title}</p>
+                              <p className={styles.serviceDesc}>{service.desc}</p>
+                              {service.products && service.products.length > 0 && (
+                                <TagOverflow items={service.products} visibleCount={2} className={styles.tagRow} />
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className={styles.paginationContainer}>
+                  <button
+                    className={styles.paginationButton}
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    disabled={currentPage === 1}
+                  >
+                    ← Previous
+                  </button>
+
+                  <div className={styles.paginationInfo}>
+                    Page {currentPage} of {totalPages}
+                  </div>
+
+                  <button
+                    className={styles.paginationButton}
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next →
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            !error && (
+              <div className={styles.noResults}>
+                No PPDs found.
+              </div>
+            )
+          )}
+            </>
+          )}
+        </main>
+      </div>
+
+      {/* Customer Reviews Modal */}
+      <CustomerReviewsModal
+        isOpen={isReviewsModalOpen}
+        onClose={() => setIsReviewsModalOpen(false)}
+        vendorName={selectedPpdForReview?.name || ''}
+        overallRating={selectedPpdForReview?.rating || 0}
+        totalReviews={selectedPpdForReview?.reviews || 0}
+        sellerId={selectedPpdForReview?.id || ''}
+        reviewType="ppd"
+      />
+    </div>
+  );
+};
+
+export default PpdSearchPage;

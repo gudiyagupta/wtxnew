@@ -4,7 +4,7 @@
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation } from '@apollo/client';
 import { signInWithPopup } from 'firebase/auth';
 import Cookies from 'js-cookie';
@@ -35,6 +35,7 @@ import {
 
 export default function RegisterControl() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [loginUser] = useMutation(LOGIN_USER);
   const [fcmCalled, setFCMCalled] = useState(false);
 
@@ -194,6 +195,16 @@ export default function RegisterControl() {
         }
 
         if (data?.buyerSignin?.onboardedStatus) {
+          const redirectFromQuery = searchParams?.get('redirect');
+          const normalizedRedirect = redirectFromQuery && redirectFromQuery.startsWith('/')
+            ? redirectFromQuery
+            : null;
+
+          if (normalizedRedirect) {
+            router.push(normalizedRedirect);
+            setLoading(false);
+            return;
+          }
           const sessionTempId = sessionStorage.getItem('visitorTempId');
           const cookieTempId = document.cookie
             .split('; ')
@@ -437,3 +448,6 @@ export default function RegisterControl() {
     </>
   );
 }
+
+
+

@@ -68,9 +68,118 @@ export const GET_REVIEW_BY_PRODUCT_ID = gql`
   }
 `;
 
+export const GET_MY_REVIEWS = gql`
+  query GetMyReviews(
+    $filters: GetMyReviewsFilters
+    $skip: Int
+    $limit: Int
+  ) {
+    getMyReviews(filters: $filters, skip: $skip, limit: $limit) {
+      success
+      message
+      items {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          desc
+          name
+          type
+          id
+        }
+        questionRatings {
+          questionId
+          rating
+          question {
+            id
+            question
+            target
+            isActive
+            createdAt
+            updatedAt
+          }
+        }
+        createdAt
+        updatedAt
+      }
+      totalCount
+      averageRating
+      totalReviewAverage
+      ratingBreakdown {
+        star
+        count
+      }
+    }
+  }
+`;
+
+export const GET_SELLER_REVIEW = gql`
+  query GetsellerReview($revieweeId: String!, $skip: Int, $limit: Int) {
+    getsellerReview(revieweeId: $revieweeId, skip: $skip, limit: $limit) {
+      success
+      message
+      items {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          name
+          desc
+          type
+        }
+        questionRatings {
+          questionId
+          rating
+          question {
+            id
+            question
+            target
+            isActive
+            createdAt
+            updatedAt
+          }
+        }
+        createdAt
+        updatedAt
+      }
+      totalCount
+      averageRating
+      totalReviewAverage
+      ratingBreakdown {
+        star
+        count
+      }
+    }
+  }
+`;
+
 export const GET_SELLER_DASHBOARD = gql`
- query GetDashboardDataBySellerId($sellerId: ID!) {
-  getDashboardDataBySellerId(sellerId: $sellerId) {
+ query GetDashboardDataBySellerId($sellerId: ID!, $startDate: String, $endDate: String) {
+  getDashboardDataBySellerId(sellerId: $sellerId, startDate: $startDate, endDate: $endDate) {
     data {
       totalOrders
       totalCustomers

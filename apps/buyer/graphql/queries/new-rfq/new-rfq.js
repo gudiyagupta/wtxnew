@@ -137,6 +137,157 @@ export const GET_ALL_RFQS_LIST = gql`
     }
   }
 `;
+export const GET_RFQ_QUOTE_DETAIL = gql`
+  query GetRFQDetails($input: GetRFQDetailsInput!) {
+    getRFQDetails(input: $input) {
+      message
+      success
+      data {
+        HSNCode
+        additionalNotes
+        farmName
+        detailRequirements
+        isSelectedForPayment
+        attachments {
+          url
+          name
+          desc
+          type
+        }
+        category {
+          name
+        }
+
+        categoryId
+        country
+        createdAt
+        detailRequirements
+        estimateTime
+        expiryDate
+        futureHarvestDateRange {
+          startDate
+          endDate
+        }
+        futureHarvestStatus
+        id
+        integrityTracker
+        isBankAdded
+        isFutureHarvest
+        isSampleOrder
+        minOrderQuantity
+        productId
+        productImage
+        productName
+        productUnitPrice
+        quantity
+
+        quoteId
+        sellerBankAccountAdded
+        sellerName
+        unit
+        subCategoryId
+        subCategory {
+          name
+        }
+        sellerPlaidAccountAdded
+        sampleAvailability
+        sampleDescription
+        samplePricePerPiece
+        sampleQuantityMax
+        quote {
+          HSNCode
+          additionalNotes
+          productImage
+          productExtraImage {
+            url
+            name
+            desc
+            type
+          }
+          connectedPpdServices {
+            id
+            serviceId
+            attachedAt
+            snapshot {
+              serviceId
+              title
+              slug
+              shortDescription
+              detailedDescription
+              snapshotCreatedAt
+              serviceMedia
+              complianceDocuments
+              useCases
+            }
+          }
+          averageRating
+          sellerVerified
+          sellerImage {
+            image
+          }
+          category {
+            name
+          }
+          subCategory {
+            name
+          }
+          deliveryScore
+          estimateTime
+          estimateTimeScore
+          furtherNegotiationPossible
+          id
+          isLogisticAssign
+          newQuote
+          notesScore
+          overallPrice
+          packageDimensions {
+            boxCount
+            height
+            length
+            weight
+            width
+            measurementUnit
+            unit
+            dimensionUnit
+          }
+          totalScore
+          subCategoryId
+          sellerName
+          sellerId
+          rank
+          quantityScore
+          productScore
+          productQuotePrice
+          productName
+          productId
+          priceScore
+          pickUpAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+          quoteUpdated
+          trackerData {
+            pallets
+            boxesPerPallet
+            trackerPerPallet
+            trackerRequired
+            trackerCost
+            isPayed
+            trackerOrderStatus
+            trackingLink
+          }
+        }
+      }
+    }
+  }
+`;
 export const GET_ALL_OPEN_QUOTE = gql`
   query Items($input: GetQuotesRFQInput!) {
     getQuotesRFQ(input: $input) {
@@ -217,141 +368,6 @@ export const GET_ALL_OPEN_QUOTE = gql`
       rfqDetails
       success
       totalCount
-    }
-  }
-`;
-export const GET_RFQ_QUOTE_DETAIL = gql`
-  query GetRFQDetails($input: GetRFQDetailsInput!) {
-    getRFQDetails(input: $input) {
-      message
-      success
-      data {
-        HSNCode
-        additionalNotes
-        farmName
-        detailRequirements
-        isSelectedForPayment
-        attachments {
-          url
-          name
-          desc
-          type
-        }
-        category {
-          name
-        }
-
-        categoryId
-        country
-        createdAt
-        detailRequirements
-        estimateTime
-        expiryDate
-        futureHarvestDateRange {
-          startDate
-          endDate
-        }
-        futureHarvestStatus
-        id
-        integrityTracker
-        isBankAdded
-        isFutureHarvest
-        isSampleOrder
-        minOrderQuantity
-        productId
-        productImage
-        productName
-        productUnitPrice
-        quantity
-
-        quoteId
-        sellerBankAccountAdded
-        sellerName
-        unit
-        subCategoryId
-        subCategory {
-          name
-        }
-        sellerPlaidAccountAdded
-        sampleAvailability
-        sampleDescription
-        samplePricePerPiece
-        sampleQuantityMax
-        quote {
-          HSNCode
-          additionalNotes
-          productImage
-          productExtraImage {
-            url
-            name
-            desc
-            type
-          }
-          averageRating
-          sellerVerified
-          sellerImage {
-            image
-          }
-          category {
-            name
-          }
-          subCategory {
-            name
-          }
-          deliveryScore
-          estimateTime
-          estimateTimeScore
-          furtherNegotiationPossible
-          id
-          isLogisticAssign
-          newQuote
-          notesScore
-          overallPrice
-          packageDimensions {
-            boxCount
-            height
-            length
-            weight
-            width
-            measurementUnit
-            unit
-            dimensionUnit
-          }
-          totalScore
-          subCategoryId
-          sellerName
-          sellerId
-          rank
-          quantityScore
-          productScore
-          productQuotePrice
-          productName
-          productId
-          priceScore
-          pickUpAddress {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-          quoteUpdated
-          trackerData {
-            pallets
-            boxesPerPallet
-            trackerPerPallet
-            trackerRequired
-            trackerCost
-            isPayed
-            trackerOrderStatus
-            trackingLink
-          }
-        }
-      }
     }
   }
 `;
@@ -443,6 +459,13 @@ export const GET_CURRENT_ORDER_STATUS = gql`
       data {
         orderStatus
         timeline
+      TotalInboundUnits
+      TransxReadyForPickUp
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
       }
       success
       message
@@ -455,6 +478,13 @@ export const GET_CURRENT_ORDER_STATUS_BY_ORDER_ID = gql`
       data {
         orderStatus
         timeline
+      TransxReadyForPickUp
+      TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
       }
       success
       message
@@ -1403,6 +1433,22 @@ export const GET_ORDER_DETAIL = gql`
           timestamp
           orderStatus
         }
+            connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            slug
+            shortDescription
+            detailedDescription
+            snapshotCreatedAt
+            serviceMedia
+            complianceDocuments
+            useCases
+          }
+        }
         transxRfqIds
         rfqType
         item {
@@ -2036,6 +2082,22 @@ export const GET_PPDRFQ_DETAILS = gql`
       }
       success
       message
+      connectedPpdServices {
+        id
+        serviceId
+        attachedAt
+        snapshot {
+          serviceId
+          title
+          shortDescription
+          detailedDescription
+          slug
+          useCases
+          serviceMedia
+          complianceDocuments
+          snapshotCreatedAt
+        }
+      }
     }
   }
 `;
@@ -2067,35 +2129,30 @@ export const DISCONNECTED_PPD_ORDERS = gql`
     }
   }
 `;
-export const CONNECT_RFQ_TO_PPD_ORDER = gql`
-  mutation ConnectRFQToPPDOrder($input: ConnectRFQToPPDOrderInput!) {
-    connectRFQToPPDOrder(input: $input) {
+export const LIST_RATING_QUESTIONS_BY_ROLE = gql`
+  query ListRatingQuestionsByRole($input: ListRatingQuestionsByRoleInput!) {
+    listRatingQuestionsByRole(input: $input) {
       success
       message
-      data {
-        poId
-        pendingConnection
-        ppdPoId
-        productIdIndex
+      items {
+        id
+        ratingTypeId
+        ratingType
+        fromRole
+        toRole
+        orderFlow
+        question
+        weight
+        sequence
+        isActive
+        createdAt
+        updatedAt
       }
+      total
     }
   }
 `;
-export const DISCONNECT_RFQ_FROM_PPD_ORDER = gql`
-  mutation DisconnectRFQFromPPDOrder($input: DisconnectRFQFromPPDOrderInput!) {
-    disconnectRFQFromPPDOrder(input: $input) {
-      success
-      message
-      data {
-        poId
-        pendingConnection
-        ppdPoId
-        productIdIndex
-      }
-    }
-  }
-`;
-export const GET_REVIEW_QUESTION = gql`
+export const LEGACY_GET_FEEDBACK_QUESTIONS = gql`
   query GetFeedbackQuestions($target: FeedbackQuestionTarget!) {
     getFeedbackQuestions(target: $target) {
       success
@@ -2111,21 +2168,69 @@ export const GET_REVIEW_QUESTION = gql`
     }
   }
 `;
-export const ADD_FEEDBACK_REVIEW = gql`
-  mutation AddOrderReview($input: OrderReviewInput!) {
-    addOrderReview(input: $input) {
+export const ADD_REVIEW = gql`
+  mutation AddReview($input: AddReviewInput!) {
+    addReview(input: $input) {
       success
       message
-      isBankAdded
-      data
-      statusCounts {
-        new
-        pending
-        open
-        solved
-        closed
+      reviewId
+    }
+  }
+`;
+export const GET_REVIEW = gql`
+  query GetReview($input: GetReviewInput!) {
+    getReview(input: $input) {
+      success
+      message
+      data {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          name
+          desc
+          type
+        }
+        questionRatings {
+          questionId
+          rating
+          question {
+            id
+            question
+            target
+            isActive
+            createdAt
+            updatedAt
+          }
+        }
+        createdAt
+        updatedAt
       }
-      totalCount
+    }
+  }
+`;
+export const GET_CONNECTED_ORDERS = gql`
+  query GetConnectedOrders($orderId: String!) {
+    getConnectedOrders(orderId: $orderId) {
+      success
+      message
+      data {
+        order
+        sellerOrders
+        transxOrders
+      }
     }
   }
 `;

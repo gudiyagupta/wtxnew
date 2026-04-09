@@ -381,6 +381,16 @@
   margin: 0;
 }
 
+.ppdServiceDescription {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 150%;
+  color: #5C5C5C;
+  margin: 4px 0 0 0;
+  display: block;
+}
+
 .ratingBox {
   display: inline-flex;
   align-items: center;

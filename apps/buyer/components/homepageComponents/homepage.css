@@ -6,6 +6,11 @@
   justify-content: center;
 }
 
+.hero-main-title {
+  width: min(800px, 100%);
+  max-width: 100%;
+}
+
 /* Hero Search Tabs */
 .hero-search-tabs {
   display: flex;
@@ -37,6 +42,13 @@
   /* .new-hero-section {
     min-height: 65vh; 
   } */
+  .hero-main-title {
+    width: 100%;
+    font-size: clamp(1.9rem, 7.4vw, 2.5rem) !important;
+    line-height: 1.15;
+    word-break: break-word;
+  }
+
   .hero-title-sec {
     font-size: 12px !important;
   }

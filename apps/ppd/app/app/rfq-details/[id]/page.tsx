@@ -59,7 +59,8 @@ const RFQDetails = (props: any) => {
   const ref: any = useRef(null);
   const [isloading, setisLoading] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
-  const [sendQuotation, {loading: sendQuoteLoading}] = useMutation(SEND_QUOTE_BY_PPD);
+  const [sendQuotation, { loading: sendQuoteLoading }] =
+    useMutation(SEND_QUOTE_BY_PPD);
   const [updateQuotaion] = useMutation(UPDATE_QUOTE_BY_PPD);
   const [hasShownPopup, setHasShownPopup] = useState(false);
   const [open1, setOpen1] = useState<boolean>(false);
@@ -70,9 +71,9 @@ const RFQDetails = (props: any) => {
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
-    const [openconfirmation,setOpenConfirmation]=useState(false)
-   const [openCancel,setOpenCancel]=useState(false)
-    const [QuoteId,setQuoteId]=useState('')
+  const [openconfirmation, setOpenConfirmation] = useState(false);
+  const [openCancel, setOpenCancel] = useState(false);
+  const [QuoteId, setQuoteId] = useState('');
   const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>('');
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
@@ -208,7 +209,7 @@ const RFQDetails = (props: any) => {
     if (isloading) {
       return;
     }
-    
+
     if (+overAllPrice <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -216,7 +217,7 @@ const RFQDetails = (props: any) => {
       toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
- 
+
     const newPackageDimensions = packages.map((obj) => ({
       name: obj.dimension.name,
       unit: obj.weight.unit,
@@ -242,13 +243,12 @@ const RFQDetails = (props: any) => {
       });
       if (successRfq?.updateQuotation?.success) {
         toast.success('Quote Updated Successfully');
-           AddPpdQuoteRecommendation({
-            rfqId:     data?.getRfqViewDetail?.data?.id,
-            quoteId: successRfq?.updateQuotation?.quoteId,
-           rfqType: "Ppd"
-        })
+        AddPpdQuoteRecommendation({
+          rfqId: data?.getRfqViewDetail?.data?.id,
+          quoteId: successRfq?.updateQuotation?.quoteId,
+          rfqType: 'Ppd',
+        });
         // Keep button disabled after successful update
-       
       } else {
         if (!successRfq?.updateQuotation?.success) {
           toast.error(successRfq?.updateQuotation?.message);
@@ -266,7 +266,7 @@ const RFQDetails = (props: any) => {
     if (isloading || sendQuoteLoading) {
       return;
     }
-    
+
     // check for user Kyb is done or not
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
@@ -339,18 +339,15 @@ const RFQDetails = (props: any) => {
       });
       if (successRfq?.sendQuotation?.success) {
         toast.success('Quote Sent Successfully');
-         AddPpdQuoteRecommendation({
-            rfqId:     data?.getRfqViewDetail?.data?.id,
-            quoteId: successRfq?.sendQuotation?.quoteId,
-           rfqType: "Ppd"
-        })
+        AddPpdQuoteRecommendation({
+          rfqId: data?.getRfqViewDetail?.data?.id,
+          quoteId: successRfq?.sendQuotation?.quoteId,
+          rfqType: 'Ppd',
+        });
         // Keep button disabled after successful submission
       } else {
-       
-            toast.error(successRfq?.sendQuotation?.message);
-            setisLoading(false);
-          
-        
+        toast.error(successRfq?.sendQuotation?.message);
+        setisLoading(false);
       }
     } catch (err: any) {
       console.log(err);
@@ -534,14 +531,14 @@ const RFQDetails = (props: any) => {
                   <p className="m-0 add_package_div_css me-3">
                     Current Bid: {data?.getRfqViewDetail?.data?.currentBids}
                   </p>
-                   <button
-                        className="btn-assign btn-sm me-3"
-                        onClick={()=>{
-                         setOpenConfirmation(true)
-                        }}
-                      >
-                        Cancel Quote
-                      </button>
+                  <button
+                    className="btn-assign btn-sm me-3"
+                    onClick={() => {
+                      setOpenConfirmation(true);
+                    }}
+                  >
+                    Cancel Quote
+                  </button>
                   {data?.getRfqViewDetail?.data?.changeRequest !== null &&
                     data?.getRfqViewDetail?.data
                       ?.furtherNegotiationPossible && (
@@ -742,32 +739,33 @@ const RFQDetails = (props: any) => {
                 </div>
               </div>
 
-           <div className="container-fluid mt-5">
-  <div className="row align-items-center">
-    <div className="col-12 col-md-12">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-0 fw-bold text-dark">
-        <span className="mb-2 mb-md-0">
-          Packaging Requirements and additional notes
-        </span>
-        <button
-          className="btn-order-history viewFullScreen-btn btn-sm fs-6 mt-2 mt-md-0 mb-3 mb-md-0"
-          onClick={() => setOpen(true)}
-          disabled={
-            !data?.getRfqViewDetail?.data?.additionalNotes ||
-            data?.getRfqViewDetail?.data?.additionalNotes?.length < 300
-          }
-        >
-          View on Full Screen
-        </button>
-      </div>
-      <div className="note-parse-html">
-        {(data?.getRfqViewDetail?.data?.additionalNotes &&
-          parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
-          'N/A'}
-      </div>
-    </div>
-  </div>
-</div>
+              <div className="container-fluid mt-5">
+                <div className="row align-items-center">
+                  <div className="col-12 col-md-12">
+                    <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-0 fw-bold text-dark">
+                      <span className="mb-2 mb-md-0">
+                        Packaging Requirements and additional notes
+                      </span>
+                      <button
+                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 mt-2 mt-md-0 mb-3 mb-md-0"
+                        onClick={() => setOpen(true)}
+                        disabled={
+                          !data?.getRfqViewDetail?.data?.additionalNotes ||
+                          data?.getRfqViewDetail?.data?.additionalNotes
+                            ?.length < 300
+                        }
+                      >
+                        View on Full Screen
+                      </button>
+                    </div>
+                    <div className="note-parse-html">
+                      {(data?.getRfqViewDetail?.data?.additionalNotes &&
+                        parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
+                        'N/A'}
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <div className="row">
                 <div className="col-12">
@@ -848,129 +846,155 @@ const RFQDetails = (props: any) => {
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
-              <div className="row">
-  <div className="col-12">
-    <div className="row">
-      <div>
-        <h5>
-          Raw Material Requirements <span className="text-danger">*</span>
-        </h5>
+                <div className="row">
+                  <div className="col-12">
+                    <div className="row">
+                      <div>
+                        <h5>
+                          Raw Material Requirements{' '}
+                          <span className="text-danger">*</span>
+                        </h5>
 
-        {packages?.map((packageItem, index) => (
-          <div
-            key={index}
-            className="row align-items-center mb-3 position-relative"
-          >
-            <div className="col-12">
-              {/* Flex row on desktop, stacked on mobile */}
-              <div className="d-flex flex-column flex-md-row gap-3 mt-3">
-                {/* Raw Material */}
-                <div className="d-flex align-items-center input-group me-md-3">
-                  <label htmlFor={`name-${index}`} className="me-2 me-md-4">
-                    Raw Material {index + 1}
-                  </label>
-                  <input
-                    type="text"
-                    id={`name-${index}`}
-                    className="form-control"
-                    placeholder="Raw material"
-                    value={packageItem.dimension.name}
-                    onChange={(e) =>
-                      handleDimensionChange(index, "name", e.target.value)
-                    }
-                  />
+                        {packages?.map((packageItem, index) => (
+                          <div
+                            key={index}
+                            className="row align-items-center mb-3 position-relative"
+                          >
+                            <div className="col-12">
+                              {/* Flex row on desktop, stacked on mobile */}
+                              <div className="d-flex flex-column flex-md-row gap-3 mt-3">
+                                {/* Raw Material */}
+                                <div className="d-flex align-items-center input-group me-md-3">
+                                  <label
+                                    htmlFor={`name-${index}`}
+                                    className="me-2 me-md-4"
+                                  >
+                                    Raw Material {index + 1}
+                                  </label>
+                                  <input
+                                    type="text"
+                                    id={`name-${index}`}
+                                    className="form-control"
+                                    placeholder="Raw material"
+                                    value={packageItem.dimension.name}
+                                    onChange={(e) =>
+                                      handleDimensionChange(
+                                        index,
+                                        'name',
+                                        e.target.value
+                                      )
+                                    }
+                                  />
+                                </div>
+
+                                {/* Quantity */}
+                                <div className="d-flex align-items-center input-group me-md-3">
+                                  <label
+                                    htmlFor={`quantity-${index}`}
+                                    className="me-2"
+                                  >
+                                    Quantity
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id={`quantity-${index}`}
+                                    className="form-control"
+                                    placeholder="Quantity"
+                                    value={packages[index].weight.quantity}
+                                    onChange={(e) => {
+                                      const raw = e.target.value;
+
+                                      if (raw === '') {
+                                        handleWeightChange(
+                                          index,
+                                          'quantity',
+                                          ''
+                                        );
+                                        return;
+                                      }
+                                      if (!/^\d+$/.test(raw)) return;
+
+                                      if (raw.length >= 1 && raw.length <= 5) {
+                                        handleWeightChange(
+                                          index,
+                                          'quantity',
+                                          raw
+                                        );
+                                      }
+                                    }}
+                                  />
+                                </div>
+
+                                {/* Unit */}
+                                <div className="d-flex align-items-center input-group">
+                                  <label
+                                    htmlFor={`unit-${index}`}
+                                    className="me-2"
+                                  >
+                                    Unit
+                                  </label>
+                                  <select
+                                    id={`unit-${index}`}
+                                    className="form-select"
+                                    value={packages[index].weight.unit || ''}
+                                    onChange={(e) =>
+                                      handleWeightChange(
+                                        index,
+                                        'unit',
+                                        e.target.value
+                                      )
+                                    }
+                                  >
+                                    <option value="">Select</option>
+                                    <option value="tons">Tons</option>
+                                    <option value="kilograms">Kilograms</option>
+                                    <option value="meters">Meters</option>
+                                    <option value="units">Units</option>
+                                    <option value="litres">Litres</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Delete Button */}
+                            {index > 0 && (
+                              <>
+                                {/* Mobile delete button (absolute, top-right) */}
+                                <div className="col-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                  <img
+                                    src={trash.src}
+                                    alt="delete"
+                                    onClick={() => removePackage(index)}
+                                    className="cursor-pointer"
+                                  />
+                                </div>
+
+                                {/* Desktop delete button (inline left) */}
+                                <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                  <img
+                                    src={trash.src}
+                                    alt="delete"
+                                    onClick={() => removePackage(index)}
+                                    className="cursor-pointer"
+                                  />
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        ))}
+
+                        {/* Add More Button */}
+                        <div
+                          className="col-12 col-md-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                          onClick={() => addPackage()}
+                        >
+                          <i className="bi bi-plus mx-2 add_package_icon"></i>
+                          <p className="mb-0 mt-1"> Add More</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-
-                {/* Quantity */}
-                <div className="d-flex align-items-center input-group me-md-3">
-                  <label htmlFor={`quantity-${index}`} className="me-2">
-                    Quantity
-                  </label>
-                  <input
-                    type="number"
-                    id={`quantity-${index}`}
-                    className="form-control"
-                    placeholder="Quantity"
-                    value={packages[index].weight.quantity}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-
-                      if (raw === "") {
-                        handleWeightChange(index, "quantity", "");
-                        return;
-                      }
-                      if (!/^\d+$/.test(raw)) return;
-
-                      if (raw.length >= 1 && raw.length <= 5) {
-                        handleWeightChange(index, "quantity", raw);
-                      }
-                    }}
-                  />
-                </div>
-
-                {/* Unit */}
-                <div className="d-flex align-items-center input-group">
-                  <label htmlFor={`unit-${index}`} className="me-2">
-                    Unit
-                  </label>
-                  <select
-                    id={`unit-${index}`}
-                    className="form-select"
-                    value={packages[index].weight.unit || ""}
-                    onChange={(e) =>
-                      handleWeightChange(index, "unit", e.target.value)
-                    }
-                  >
-                    <option value="">Select</option>
-                    <option value="tons">Tons</option>
-                    <option value="kilograms">Kilograms</option>
-                    <option value="meters">Meters</option>
-                    <option value="units">Units</option>
-                    <option value="litres">Litres</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Delete Button */}
-            {index > 0 && (
-              <>
-                {/* Mobile delete button (absolute, top-right) */}
-                <div className="col-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                  <img
-                    src={trash.src}
-                    alt="delete"
-                    onClick={() => removePackage(index)}
-                    className="cursor-pointer"
-                  />
-                </div>
-
-                {/* Desktop delete button (inline left) */}
-                <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                  <img
-                    src={trash.src}
-                    alt="delete"
-                    onClick={() => removePackage(index)}
-                    className="cursor-pointer"
-                  />
-                </div>
-              </>
-            )}
-          </div>
-        ))}
-
-        {/* Add More Button */}
-        <div
-          className="col-12 col-md-3 d-flex my-4 tit-11 cursor-pointer package_container"
-          onClick={() => addPackage()}
-        >
-          <i className="bi bi-plus mx-2 add_package_icon"></i>
-          <p className="mb-0 mt-1"> Add More</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
                 <div className="container">
                   <div className="row">
@@ -1307,33 +1331,33 @@ const RFQDetails = (props: any) => {
                 </div>
               </div>
 
-     <div className="container-fluid mt-5">
-  <div className="row align-items-center">
-    <div className="col-12 col-md-12">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-0 fw-bold text-dark">
-        <span className="mb-2 mb-md-0">
-          Packaging Requirements and additional notes
-        </span>
-        <button
-          className="btn-order-history viewFullScreen-btn btn-sm fs-6 mt-2 mt-md-0 mb-3 mb-md-0"
-          onClick={() => setOpen(true)}
-          disabled={
-            !data?.getRfqViewDetail?.data?.additionalNotes ||
-            data?.getRfqViewDetail?.data?.additionalNotes?.length < 300
-          }
-        >
-          View on Full Screen
-        </button>
-      </div>
-      <div className="note-parse-html">
-        {(data?.getRfqViewDetail?.data?.additionalNotes &&
-          parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
-          'N/A'}
-      </div>
-    </div>
-  </div>
-</div>
-
+              <div className="container-fluid mt-5">
+                <div className="row align-items-center">
+                  <div className="col-12 col-md-12">
+                    <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-0 fw-bold text-dark">
+                      <span className="mb-2 mb-md-0">
+                        Packaging Requirements and additional notes
+                      </span>
+                      <button
+                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 mt-2 mt-md-0 mb-3 mb-md-0"
+                        onClick={() => setOpen(true)}
+                        disabled={
+                          !data?.getRfqViewDetail?.data?.additionalNotes ||
+                          data?.getRfqViewDetail?.data?.additionalNotes
+                            ?.length < 300
+                        }
+                      >
+                        View on Full Screen
+                      </button>
+                    </div>
+                    <div className="note-parse-html">
+                      {(data?.getRfqViewDetail?.data?.additionalNotes &&
+                        parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
+                        'N/A'}
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <div className="row">
                 <div className="col-12">
@@ -1415,129 +1439,155 @@ const RFQDetails = (props: any) => {
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
-                        <div className="row">
-  <div className="col-12">
-    <div className="row">
-      <div>
-        <h5>
-          Raw Material Requirements <span className="text-danger">*</span>
-        </h5>
+                <div className="row">
+                  <div className="col-12">
+                    <div className="row">
+                      <div>
+                        <h5>
+                          Raw Material Requirements{' '}
+                          <span className="text-danger">*</span>
+                        </h5>
 
-        {packages?.map((packageItem, index) => (
-          <div
-            key={index}
-            className="row align-items-center mb-3 position-relative"
-          >
-            <div className="col-12">
-              {/* Flex row on desktop, stacked on mobile */}
-              <div className="d-flex flex-column flex-md-row gap-3 mt-3">
-                {/* Raw Material */}
-                <div className="d-flex align-items-center input-group me-md-3">
-                  <label htmlFor={`name-${index}`} className="me-2 me-md-4">
-                    Raw Material {index + 1}
-                  </label>
-                  <input
-                    type="text"
-                    id={`name-${index}`}
-                    className="form-control"
-                    placeholder="Raw material"
-                    value={packageItem.dimension.name}
-                    onChange={(e) =>
-                      handleDimensionChange(index, "name", e.target.value)
-                    }
-                  />
+                        {packages?.map((packageItem, index) => (
+                          <div
+                            key={index}
+                            className="row align-items-center mb-3 position-relative"
+                          >
+                            <div className="col-12">
+                              {/* Flex row on desktop, stacked on mobile */}
+                              <div className="d-flex flex-column flex-md-row gap-3 mt-3">
+                                {/* Raw Material */}
+                                <div className="d-flex align-items-center input-group me-md-3">
+                                  <label
+                                    htmlFor={`name-${index}`}
+                                    className="me-2 me-md-4"
+                                  >
+                                    Raw Material {index + 1}
+                                  </label>
+                                  <input
+                                    type="text"
+                                    id={`name-${index}`}
+                                    className="form-control"
+                                    placeholder="Raw material"
+                                    value={packageItem.dimension.name}
+                                    onChange={(e) =>
+                                      handleDimensionChange(
+                                        index,
+                                        'name',
+                                        e.target.value
+                                      )
+                                    }
+                                  />
+                                </div>
+
+                                {/* Quantity */}
+                                <div className="d-flex align-items-center input-group me-md-3">
+                                  <label
+                                    htmlFor={`quantity-${index}`}
+                                    className="me-2"
+                                  >
+                                    Quantity
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id={`quantity-${index}`}
+                                    className="form-control"
+                                    placeholder="Quantity"
+                                    value={packages[index].weight.quantity}
+                                    onChange={(e) => {
+                                      const raw = e.target.value;
+
+                                      if (raw === '') {
+                                        handleWeightChange(
+                                          index,
+                                          'quantity',
+                                          ''
+                                        );
+                                        return;
+                                      }
+                                      if (!/^\d+$/.test(raw)) return;
+
+                                      if (raw.length >= 1 && raw.length <= 5) {
+                                        handleWeightChange(
+                                          index,
+                                          'quantity',
+                                          raw
+                                        );
+                                      }
+                                    }}
+                                  />
+                                </div>
+
+                                {/* Unit */}
+                                <div className="d-flex align-items-center input-group">
+                                  <label
+                                    htmlFor={`unit-${index}`}
+                                    className="me-2"
+                                  >
+                                    Unit
+                                  </label>
+                                  <select
+                                    id={`unit-${index}`}
+                                    className="form-select"
+                                    value={packages[index].weight.unit || ''}
+                                    onChange={(e) =>
+                                      handleWeightChange(
+                                        index,
+                                        'unit',
+                                        e.target.value
+                                      )
+                                    }
+                                  >
+                                    <option value="">Select</option>
+                                    <option value="tons">Tons</option>
+                                    <option value="kilograms">Kilograms</option>
+                                    <option value="meters">Meters</option>
+                                    <option value="units">Units</option>
+                                    <option value="litres">Litres</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Delete Button */}
+                            {index > 0 && (
+                              <>
+                                {/* Mobile delete button (absolute, top-right) */}
+                                <div className="col-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                  <img
+                                    src={trash.src}
+                                    alt="delete"
+                                    onClick={() => removePackage(index)}
+                                    className="cursor-pointer"
+                                  />
+                                </div>
+
+                                {/* Desktop delete button (inline left) */}
+                                <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                  <img
+                                    src={trash.src}
+                                    alt="delete"
+                                    onClick={() => removePackage(index)}
+                                    className="cursor-pointer"
+                                  />
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        ))}
+
+                        {/* Add More Button */}
+                        <div
+                          className="col-12 col-md-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                          onClick={() => addPackage()}
+                        >
+                          <i className="bi bi-plus mx-2 add_package_icon"></i>
+                          <p className="mb-0 mt-1"> Add More</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-
-                {/* Quantity */}
-                <div className="d-flex align-items-center input-group me-md-3">
-                  <label htmlFor={`quantity-${index}`} className="me-2">
-                    Quantity
-                  </label>
-                  <input
-                    type="number"
-                    id={`quantity-${index}`}
-                    className="form-control"
-                    placeholder="Quantity"
-                    value={packages[index].weight.quantity}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-
-                      if (raw === "") {
-                        handleWeightChange(index, "quantity", "");
-                        return;
-                      }
-                      if (!/^\d+$/.test(raw)) return;
-
-                      if (raw.length >= 1 && raw.length <= 5) {
-                        handleWeightChange(index, "quantity", raw);
-                      }
-                    }}
-                  />
-                </div>
-
-                {/* Unit */}
-                <div className="d-flex align-items-center input-group">
-                  <label htmlFor={`unit-${index}`} className="me-2">
-                    Unit
-                  </label>
-                  <select
-                    id={`unit-${index}`}
-                    className="form-select"
-                    value={packages[index].weight.unit || ""}
-                    onChange={(e) =>
-                      handleWeightChange(index, "unit", e.target.value)
-                    }
-                  >
-                    <option value="">Select</option>
-                    <option value="tons">Tons</option>
-                    <option value="kilograms">Kilograms</option>
-                    <option value="meters">Meters</option>
-                    <option value="units">Units</option>
-                    <option value="litres">Litres</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Delete Button */}
-            {index > 0 && (
-              <>
-                {/* Mobile delete button (absolute, top-right) */}
-                <div className="col-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                  <img
-                    src={trash.src}
-                    alt="delete"
-                    onClick={() => removePackage(index)}
-                    className="cursor-pointer"
-                  />
-                </div>
-
-                {/* Desktop delete button (inline left) */}
-                <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                  <img
-                    src={trash.src}
-                    alt="delete"
-                    onClick={() => removePackage(index)}
-                    className="cursor-pointer"
-                  />
-                </div>
-              </>
-            )}
-          </div>
-        ))}
-
-        {/* Add More Button */}
-        <div
-          className="col-12 col-md-3 d-flex my-4 tit-11 cursor-pointer package_container"
-          onClick={() => addPackage()}
-        >
-          <i className="bi bi-plus mx-2 add_package_icon"></i>
-          <p className="mb-0 mt-1"> Add More</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
                 <div className="container ">
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
@@ -2359,33 +2409,33 @@ const RFQDetails = (props: any) => {
                 </div>
               </div>
 
-           <div className="container-fluid mt-5">
-  <div className="row align-items-center">
-    <div className="col-12 col-md-12">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-0 fw-bold text-dark">
-        <span className="mb-2 mb-md-0">
-          Packaging Requirements and additional notes
-        </span>
-        <button
-          className="btn-order-history viewFullScreen-btn btn-sm fs-6 mt-2 mt-md-0 mb-3 mb-md-0"
-          onClick={() => setOpen(true)}
-          disabled={
-            !data?.getRfqViewDetail?.data?.additionalNotes ||
-            data?.getRfqViewDetail?.data?.additionalNotes?.length < 300
-          }
-        >
-          View on Full Screen
-        </button>
-      </div>
-      <div className="note-parse-html">
-        {(data?.getRfqViewDetail?.data?.additionalNotes &&
-          parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
-          'N/A'}
-      </div>
-    </div>
-  </div>
-</div>
-
+              <div className="container-fluid mt-5">
+                <div className="row align-items-center">
+                  <div className="col-12 col-md-12">
+                    <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-0 fw-bold text-dark">
+                      <span className="mb-2 mb-md-0">
+                        Packaging Requirements and additional notes
+                      </span>
+                      <button
+                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 mt-2 mt-md-0 mb-3 mb-md-0"
+                        onClick={() => setOpen(true)}
+                        disabled={
+                          !data?.getRfqViewDetail?.data?.additionalNotes ||
+                          data?.getRfqViewDetail?.data?.additionalNotes
+                            ?.length < 300
+                        }
+                      >
+                        View on Full Screen
+                      </button>
+                    </div>
+                    <div className="note-parse-html">
+                      {(data?.getRfqViewDetail?.data?.additionalNotes &&
+                        parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
+                        'N/A'}
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <div className="container-fluid ps-3 pe-3">
                 <div className="row">
@@ -2463,27 +2513,27 @@ const RFQDetails = (props: any) => {
           isParse
         />
       )}
-       {openconfirmation && (
-            <ConfirmationModal
-              title="Cancel Quote"
-                subtitle="Are you sure you want to cancel this quote? This action cannot be undone."
-              btnName1="Yes, Cancel"
-              btnName2="No, Keep Quote"
-              onClose={() => setOpenConfirmation(false)}
-              successHandler={() => {
-                setOpenCancel(true)              
-              }}
-            />
-          )}
-          {
-            openCancel &&
-            <CancelQuoteModal
-            quoteId=  {data?.getRfqViewDetail?.data?.quoteId}
-          
-           
-            onClose={() => {setOpenCancel(false)
-                setOpenConfirmation(false);
-            }}/>}
+      {openconfirmation && (
+        <ConfirmationModal
+          title="Cancel Quote"
+          subtitle="Are you sure you want to cancel this quote? This action cannot be undone."
+          btnName1="Yes, Cancel"
+          btnName2="No, Keep Quote"
+          onClose={() => setOpenConfirmation(false)}
+          successHandler={() => {
+            setOpenCancel(true);
+          }}
+        />
+      )}
+      {openCancel && (
+        <CancelQuoteModal
+          quoteId={data?.getRfqViewDetail?.data?.quoteId}
+          onClose={() => {
+            setOpenCancel(false);
+            setOpenConfirmation(false);
+          }}
+        />
+      )}
 
       {open1 && (
         <Filters

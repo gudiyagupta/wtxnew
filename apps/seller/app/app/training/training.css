@@ -1,9 +1,6 @@
 .training-wrapper {
-  max-width: 100%;
+  width: 100%;
   padding:5px;
-  margin: 0 ;
-  margin-bottom: 20px;
-  padding-bottom: 20px!important;
 }
 
 .training-header {
@@ -66,6 +63,8 @@
 .training-row-thumb {
   width:116px;
   height: 116px;
+  min-width: 116px;
+  flex: 0 0 116px;
   border-radius: 12px;
   background: #ffffff;
   display: flex;
@@ -76,8 +75,9 @@
 }
 
 .training-row-thumb img {
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  display: block;
   object-fit: contain;
 }
 
@@ -145,20 +145,15 @@
 .training-detail-page {
   background: #ffffff;
   min-height: calc(100vh - 80px);
-  padding: 10px 24px 40px;
-  width: 100%;
-  box-sizing: border-box;
+  padding: 10px;
 }
 
 .training-detail-wrapper {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
+  margin: 0 auto;
+  padding: 5px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  box-sizing: border-box;
+  gap: 10px;
 }
 
 .training-detail-header {
@@ -209,6 +204,7 @@
 .training-detail-card-head {
   display: flex;
   flex-direction: column;
+  gap: 6px;
 }
 
 .training-detail-card--main {
@@ -243,22 +239,26 @@
 
 .training-detail-info-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 2px 10px;
+  justify-content: space-between!important;
+  gap: 16px;
   background: #ffffff;
 }
-.training-detail-info-row p{
-  margin: 0;
-}
+
 
 .training-detail-info-row--rich {
-  grid-template-columns: minmax(120px, 0.35fr) minmax(0, 0.65fr);
+  display: flex;
+  flex-direction: column;
   align-items: flex-start;
+  gap: 8px;
 }
 
 .training-detail-info-row--rich .training-detail-info-value {
+  width: 100%;
   text-align: left;
+}
+
+.training-detail-info-row--rich .training-detail-info-label {
+  width: 100%;
 }
 .training-detail-info-label {
   font-family: 'DM Sans', sans-serif;
@@ -338,22 +338,14 @@
 }
 
 .training-detail-thumbnail {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: 12px;
-  background: #f8f9fb;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  box-sizing: border-box;
+  align-items: center;
 }
 
 .training-detail-thumbnail-img {
-  width: 100%;
-  max-width: 420px;
-  height: 220px;
+  width: 120px;
+  height: 120px;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid #e5e7eb;
 }
 
@@ -371,17 +363,24 @@
   }
 
   .training-detail-info-row {
-    grid-template-columns: minmax(100px, 0.35fr) minmax(0, 0.65fr);
-    gap: 12px;
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+    gap: 6px;
     padding: 8px 0;
   }
 
+  .training-detail-info-row--rich {
+    gap: 6px;
+  }
+
   .training-detail-info-label {
-    font-size: 14px;
-    letter-spacing: 0.02em;
+    flex: unset;
+    font-size: 12px;
+    letter-spacing: 0.04em;
   }
 
   .training-detail-info-value {
+    width: 100%;
     font-size: 14px;
   }
 

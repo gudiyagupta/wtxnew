@@ -96,8 +96,8 @@ const ToolsCard: React.FC<FeatureSectionProps> = ({
 
   return (
     <section className="py-5 py-md-6">
-      <div className="container">
-        <div className="row g-10">
+      <div className="container tools-card-mobile-center">
+        <div className="row g-10 tools-card-mobile-row">
           {imageOnRight ? (
             <>
               <div className="col-lg-6 order-lg-1">{contentSection}</div>

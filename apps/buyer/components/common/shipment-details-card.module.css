@@ -147,7 +147,8 @@
   background: #0b1220;
 }
 
-.successButton {
+.successButton,
+.successBadge {
   background: #ecf9f2;
   color: #00b555;
   padding: 6px 15px;
@@ -156,6 +157,13 @@
   font-family: Inter;
   font-weight: 400;
   font-size: 16px;
+}
+
+.successBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .secondaryButton {
@@ -188,4 +196,130 @@
 
 .startProcessingButton:active {
   background: #111827;
+}
+
+@media (max-width: 768px) {
+  .carrierSection {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+
+  .carrierInfo {
+    min-width: 0;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .carrierDetails {
+    min-width: 0;
+  }
+
+  .carrierName {
+    font-size: 15px;
+  }
+
+  .carrierAddress {
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .carrierActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .shipmentDetails {
+    grid-template-columns: 1fr;
+    border-right: none;
+  }
+
+  .detailsColumn {
+    border-right: none;
+    border-top: 1px solid #d7d7d7;
+    padding: 12px 14px;
+    gap: 6px;
+  }
+
+  .detailsColumn:first-child {
+    border-top: none;
+  }
+
+  .detailRow {
+    display: grid;
+    grid-template-columns: minmax(120px, 44%) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+  }
+
+  .detailLabel {
+    font-size: 14px;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .detailValue {
+    font-size: 14px;
+    line-height: 1.35;
+    text-align: left;
+    word-break: break-word;
+  }
+
+  .primaryButton,
+  .secondaryButton,
+  .startProcessingButton,
+  .successButton,
+  .successBadge {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .carrierSection {
+    padding: 12px 10px;
+  }
+
+  .carrierLogo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .flameIcon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .carrierName {
+    font-size: 14px;
+  }
+
+  .carrierAddress {
+    font-size: 13px;
+  }
+
+  .detailsColumn {
+    padding: 10px 12px;
+  }
+
+  .detailRow {
+    grid-template-columns: minmax(104px, 42%) minmax(0, 1fr);
+  }
+
+  .detailLabel {
+    font-size: 13px;
+  }
+
+  .detailValue {
+    font-size: 13px;
+  }
+
+  .primaryButton,
+  .secondaryButton,
+  .startProcessingButton,
+  .successButton,
+  .successBadge {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
 }

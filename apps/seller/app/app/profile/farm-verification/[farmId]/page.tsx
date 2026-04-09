@@ -38,6 +38,60 @@ const getVerificationStatus = (
     : VerificationStatus.NOT_APPLIED;
 };
 
+const extractUploadedFileUrl = (value: unknown): string | null => {
+  if (!value) {
+    return null;
+  }
+
+  if (typeof value === 'string') {
+    return value;
+  }
+
+  if (typeof value === 'object' && value !== null && 'url' in value) {
+    const fileUrl = (value as { url?: unknown }).url;
+    return typeof fileUrl === 'string' ? fileUrl : null;
+  }
+
+  return null;
+};
+
+const extractUploadedFileUrls = (value: unknown): string[] | null => {
+  if (!value) {
+    return null;
+  }
+
+  const values = Array.isArray(value) ? value : [value];
+  const urls = values
+    .map((item) => extractUploadedFileUrl(item))
+    .filter((url): url is string => Boolean(url));
+
+  return urls.length ? urls : null;
+};
+
+const sanitizeFarmVerificationVariables = (variables: {
+  farmId: string;
+  applicationInput: {
+    ownerShipProof: unknown;
+    complianceCertificate: unknown;
+    otherDocuments: unknown;
+    farmVideo: unknown;
+  };
+}) => ({
+  farmId: variables.farmId,
+  applicationInput: {
+    ownerShipProof: extractUploadedFileUrl(
+      variables.applicationInput.ownerShipProof
+    ),
+    complianceCertificate: extractUploadedFileUrls(
+      variables.applicationInput.complianceCertificate
+    ),
+    otherDocuments: extractUploadedFileUrls(
+      variables.applicationInput.otherDocuments
+    ),
+    farmVideo: extractUploadedFileUrl(variables.applicationInput.farmVideo),
+  },
+});
+
 const FarmVerificationPage: React.FC = () => {
   const router = useRouter();
   const params = useParams();
@@ -157,46 +211,18 @@ const FarmVerificationPage: React.FC = () => {
 
     try {
       // Map form data to API structure
-      const applicationInput = {
-        ownerShipProof: formData.ownershipProof
-          ? {
-              id: formData.ownershipProof.id,
-              name: formData.ownershipProof.name,
-              type: formData.ownershipProof.type,
-              url: formData.ownershipProof.url,
-            }
-          : null,
-        complianceCertificate: formData.complianceCertificates.length > 0
-          ? formData.complianceCertificates.map((cert) => ({
-              id: cert.id,
-              name: cert.name,
-              type: cert.type,
-              url: cert.url,
-            }))
-          : null,
-        otherDocuments: formData.farmPhotos.length > 0
-          ? formData.farmPhotos.map((photo) => ({
-              id: photo.id,
-              name: photo.name,
-              type: photo.type,
-              url: photo.url,
-            }))
-          : null,
-        farmVideo: formData.farmVideo
-          ? {
-              id: formData.farmVideo.id,
-              name: formData.farmVideo.name,
-              type: formData.farmVideo.type,
-              url: formData.farmVideo.url,
-            }
-          : null,
-      };
+      const variables = sanitizeFarmVerificationVariables({
+        farmId,
+        applicationInput: {
+          ownerShipProof: formData.ownershipProof,
+          complianceCertificate: formData.complianceCertificates,
+          otherDocuments: formData.farmPhotos,
+          farmVideo: formData.farmVideo,
+        },
+      });
 
       const { data } = await applyForVerification({
-        variables: {
-          farmId,
-          applicationInput,
-        },
+        variables,
       });
 
       const response = data?.applyForFarmVerification;

@@ -63,8 +63,10 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
     e.preventDefault()
     const q = searchQuery.trim()
     if (!q) {
-      setIsExpanded(true)
-      inputRef.current?.focus()
+      if (isCollapsible) {
+        setIsExpanded(false)
+      }
+      setIsChatOpen(true)
       return
     }
     if (isCollapsible) {

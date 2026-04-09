@@ -30,6 +30,7 @@ interface ShipmentDetailsCardProps {
   showShipmentDetails?: boolean;
   useCompletionActionButtons?: boolean;
   hideActions?: boolean;
+  submitFeedbackLabel?: string;
 }
 
 export default function ShipmentDetailsCard({
@@ -59,7 +60,12 @@ export default function ShipmentDetailsCard({
   showShipmentDetails = true,
   useCompletionActionButtons = false,
   hideActions = false,
+  submitFeedbackLabel = 'Submit',
 }: ShipmentDetailsCardProps) {
+  const displayBusinessName =
+    typeof businessName === 'string' ? businessName.trim() : '';
+  const displayAddress = typeof address === 'string' ? address.trim() : '';
+
   const renderActions = () => {
     // Opt-in mode used by SellerOrderSummary: completed => Track Order, otherwise => Start Processing.
     if (useCompletionActionButtons) {
@@ -107,10 +113,12 @@ export default function ShipmentDetailsCard({
     if (isDelivered) {
       return !isReviewAdded ? (
         <button className={styles.primaryButton} onClick={onSubmitFeedback}>
-          Submit
+          {submitFeedbackLabel}
         </button>
       ) : (
-        <button className={styles.successButton}>Feedback Submited</button>
+        <span className={styles.successBadge} role="status">
+          Feedback Submitted
+        </span>
       );
     }
     return null;
@@ -143,9 +151,9 @@ export default function ShipmentDetailsCard({
             </div>
             <div className={styles.carrierDetails}>
               <div className={styles.carrierHeader}>
-                <h3 className={styles.carrierName}>
-                  {businessName || 'Transport Company'}
-                </h3>
+                {displayBusinessName ? (
+                  <h3 className={styles.carrierName}>{displayBusinessName}</h3>
+                ) : null}
                 <div className={styles.ratingStars}>
                   {[...Array(5)].map((_, i) => (
                     <svg
@@ -161,7 +169,9 @@ export default function ShipmentDetailsCard({
                   ))}
                 </div>
               </div>
-              <p className={styles.carrierAddress}>{address}</p>
+              {displayAddress ? (
+                <p className={styles.carrierAddress}>{displayAddress}</p>
+              ) : null}
             </div>
           </div>
           {!hideActions && <div className={styles.carrierActions}>{renderActions()}</div>}
@@ -221,11 +231,7 @@ export default function ShipmentDetailsCard({
             <span className={styles.detailLabel}>Assigned Driver:</span>
             <span className={styles.detailValue}>
               {assignedDriver !== 'N/A' ? (
-                <a
-                  href="#"
-                  className={styles.driverLink}
-                  onClick={(e) => e.preventDefault()}
-                >
+                <a>
                   {assignedDriver}
                 </a>
               ) : (

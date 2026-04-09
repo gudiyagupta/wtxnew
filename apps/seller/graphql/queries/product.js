@@ -304,24 +304,27 @@ export const GET_SELLER_DETAIL_FOR_PRODUCT = gql`
       success
       message
       data {
-        website
-        phone
-        name
         id
+        name
         email
+        phone
+        website
+        farmName
         address {
+          addressLine1
+          addressLine2
+          city
+          country
+          countryCode
+          label
+          latitude
+          longitude
+          postalCode
           stateCode
           state
-          postalCode
-          longitude
-          latitude
-          label
-          countryCode
-          country
-          city
-          addressLine2
-          addressLine1
+          zipCode
         }
+        rating
       }
     }
   }

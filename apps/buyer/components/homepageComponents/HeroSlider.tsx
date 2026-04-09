@@ -8,7 +8,7 @@ import Image from 'next/image';
 
 const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [activeTab, setActiveTab] = useState<'product' | 'seller'>('product');
+  const [activeTab, setActiveTab] = useState<'product' | 'seller' | 'ppd'>('product');
 
   // Memoize hero images array
   const heroImages = useMemo(() => [HERO_IMG, HERO_IMG1, HERO_IMG2], []);
@@ -75,7 +75,7 @@ const HeroSlider = () => {
       />
 
       <div className="position-relative container mt-16 mt-md-10 h-100 d-flex flex-column justify-content-center" >
-        <h1 className="fw-bold text-white text-start w-200 display-5 mb-8 line-clamp-2" style={{ width: '800px' }}>
+        <h1 className="hero-main-title fw-bold text-white text-start display-5 mb-8 line-clamp-2">
           {messages[currentSlide].title}
         </h1>
         <div className="position-relative ai-search-bar-width mb-8">
@@ -91,6 +91,12 @@ const HeroSlider = () => {
               className={`hero-search-tab ${activeTab === 'seller' ? 'active' : ''}`}
             >
               Growers and Suppliers
+            </div>
+            <div
+              onClick={() => setActiveTab('ppd')}
+              className={`hero-search-tab ${activeTab === 'ppd' ? 'active' : ''}`}
+            >
+              Packers, Processors & Distributors
             </div>
           </div>
           <AiSearchBar activeTab={activeTab} />

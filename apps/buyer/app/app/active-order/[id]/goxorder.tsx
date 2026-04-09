@@ -5,6 +5,7 @@ import { ArrowLeft, Printer, ChevronDown } from 'lucide-react';
 import { useState, useRef } from 'react';
 import Image from 'next/image';
 import RFQStatusTrackerGox from 'apps/buyer/components/rfq-components/rfq-status-tracker-gox';
+import SellerOrderSummary from 'apps/buyer/components/rfq-components/seller-order-summary';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
 import styles from './page.module.css';
@@ -21,13 +22,16 @@ import {
   Badge,
   OrderOverview,
   DownloadDocumentsPopover,
+  OrderUpdatesCard,
 } from '@wtx/shared/ui';
+import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
+import Cookies from 'js-cookie';
 
 interface PaymentInfo {
   method: string;
@@ -83,7 +87,36 @@ interface GoxOrderProps {
   getVendorName: (rfq: any) => string;
   poType: 'Transx' | 'GOX'
   refetchOrderDetails?: () => void;
+  orderUpdates: OrderUpdatesCardItem[];
+  orderUpdatesCountLabel: string;
+  orderUpdatesMarkAsSeenLabel: string;
+  orderUpdatesCollapsed: boolean;
+  onMarkOrderUpdatesAsSeen: () => void;
+  onViewFullActivityLog: () => void;
+  orderUpdatesAnimationKey: string;
+  orderUpdatesCountdownDurationMs: number;
 }
+
+const resolveCurrentOwnerLabel = (value?: string | null) => {
+  const resolvedValue = String(value || '').trim();
+  const normalizedValue = resolvedValue.replace(/[\s-]+/g, '_').toUpperCase();
+
+  switch (normalizedValue) {
+    case 'SELLER':
+      return 'Seller';
+    case 'PPD':
+      return 'PPD';
+    case 'BUYER':
+      return 'Buyer';
+    case 'TRANSX':
+    case 'GOX':
+      return 'GOX';
+    case 'TRANSX_DRIVER':
+      return 'GOX Driver';
+    default:
+      return resolvedValue || '--';
+  }
+};
 
 export default function GoxOrder({
   orderData,
@@ -93,6 +126,14 @@ export default function GoxOrder({
   rfqData,
   router, poType,
   refetchOrderDetails,
+  orderUpdates,
+  orderUpdatesCountLabel,
+  orderUpdatesMarkAsSeenLabel,
+  orderUpdatesCollapsed,
+  onMarkOrderUpdatesAsSeen,
+  onViewFullActivityLog,
+  orderUpdatesAnimationKey,
+  orderUpdatesCountdownDurationMs,
 }: GoxOrderProps) {
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
@@ -112,6 +153,9 @@ export default function GoxOrder({
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
+  const currentOwnerLabel = resolveCurrentOwnerLabel(
+    orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
+  );
 
   // Handlers for action buttons
   const handlePrint = () => {
@@ -129,17 +173,31 @@ export default function GoxOrder({
     const transx = orderData.transx;
     const userId = transx?.id || orderData.transxId;
     const userName = transx?.businessName || transx?.name;
+    const userImage = transx?.image || null;
+    const buyerId = Cookies.get('userId') || null;
 
     if (userId && userName) {
+      // Primary key consumed by buyer message page for auto-opening exact chat
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          buyerId,
+          transxId: userId,
+          image: userImage,
+          name: userName,
+        })
+      );
+
       // Store user data in localStorage for message page
       const messageUserData = {
         userType: 'transx',
         userId,
         userName,
+        userImage,
         userInfo: {
           transxId: userId,
           name: userName,
-          image: transx?.image || null
+          image: userImage
         }
       };
 
@@ -290,12 +348,24 @@ export default function GoxOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
-            <DropdownMenu
+            {/* <DropdownMenu
               items={[]}
               align="right"
-            />
+            /> */}
           </div>
         }
+      />
+
+      <OrderUpdatesCard
+        key={orderUpdatesAnimationKey}
+        items={orderUpdates}
+        countLabel={orderUpdatesCountLabel}
+        markAsSeenLabel={orderUpdatesMarkAsSeenLabel}
+        isCollapsed={orderUpdatesCollapsed}
+        onMarkAsSeen={onMarkOrderUpdatesAsSeen}
+        onViewFullActivityLog={onViewFullActivityLog}
+        showCountdownBorder
+        countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
 
       {/* Choose Next Step Section */}
@@ -304,15 +374,7 @@ export default function GoxOrder({
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
           <div className={styles.currentOwner}>
-            <span>Current Owner -    {orderData?.nftDetails?.nftHolder ===
-              'TRANSX_DRIVER' ||
-              orderData?.nftDetails?.nftHolder ===
-              'TRANSX_Driver'
-              ? 'GOX Driver'
-              : orderData?.nftDetails?.nftHolder || 'N/A'}
-
-
-            </span>
+            <span>Current Owner - {currentOwnerLabel}</span>
           </div>
         </div>
 
@@ -337,6 +399,19 @@ export default function GoxOrder({
           qrLoading={qrLoading}
           onShippingLabel={handleShippingLabel}
         />
+
+        {orderData?.orderStatus === 'DELIVERED' && (
+          <SellerOrderSummary
+            orderData={orderData}
+            vendor={orderData?.transx}
+            quoteData={quoteData}
+            rfqData={rfqData}
+            poId={poId}
+            packageDetails={orderData?.packageDetails}
+            refetchOrderDetails={refetchOrderDetails}
+            mainOrderData={orderData}
+          />
+        )}
 
       </div>
 

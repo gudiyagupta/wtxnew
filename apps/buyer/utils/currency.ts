@@ -3,6 +3,15 @@ import { useCurrency } from '../hooks/currencycontext';
 
 const CURRENCY_KEY = 'currency';
 const RATE_KEY = 'conversionRate';
+const FREE_CURRENCY_API_URL =
+  'https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_LFluW8RDrfJRpJt1ZRyHdpEziXqKskIWxMYin7wQ';
+
+const getCurrencyApiUrl = (params?: Record<string, string>): string => {
+  const searchParams = new URLSearchParams(params);
+  return searchParams.toString()
+    ? `${FREE_CURRENCY_API_URL}&${searchParams.toString()}`
+    : FREE_CURRENCY_API_URL;
+};
 
 export const currencySymbols: Record<string, string> = {
   USD: '$',
@@ -40,10 +49,13 @@ export const fetchConversionRate = async (
 
   try {
     const res = await fetch(
-      `https://api.frankfurter.app/latest?from=USD&to=${currency}`
+      getCurrencyApiUrl({
+        base_currency: 'USD',
+        currencies: currency,
+      })
     );
     const data = await res.json();
-    const rate = data?.rates?.[currency];
+    const rate = data?.data?.[currency];
     if (rate) {
       Cookies.set(RATE_KEY, rate.toString());
       return rate;
@@ -65,8 +77,26 @@ export const setCurrency = async (currency: string): Promise<void> => {
 // ✅ Fetch list of currencies
 export const fetchCurrencies = async (): Promise<Record<string, string>> => {
   try {
-    const res = await fetch('https://api.frankfurter.app/currencies');
-    return await res.json();
+    const res = await fetch(getCurrencyApiUrl({ base_currency: 'USD' }));
+    const data = await res.json();
+    const rates = data?.data;
+
+    if (!rates || typeof rates !== 'object') {
+      return {};
+    }
+
+    const currencyNames =
+      typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function'
+        ? new Intl.DisplayNames(['en'], { type: 'currency' })
+        : null;
+
+    return Object.keys(rates).reduce(
+      (acc, code) => {
+        acc[code] = currencyNames?.of(code) || code;
+        return acc;
+      },
+      {} as Record<string, string>
+    );
   } catch (err) {
     console.error('Error fetching currencies:', err);
     return {};

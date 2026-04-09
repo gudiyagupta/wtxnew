@@ -14,6 +14,8 @@ interface SearchBarProps {
 }
 
 const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
+  const CHAT_OPEN_EVENT = 'seller-ai-open-chat'
+  const CHAT_HISTORY_FLAG = 'seller_ai_has_conversation'
   const pathname = usePathname() || '/'
   const isHome = pathname === '/'
   // collapsible on all pages except home
@@ -29,6 +31,16 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
 
   const getLoggedUser = () =>
     typeof window !== 'undefined' ? Cookies.get('accessToken') || '' : ''
+
+  const openChatDirectly = (historyOnly = true) => {
+    setSearchQuery('')
+    setHasHistory(historyOnly)
+    setIsChatOpen(true)
+    if (isCollapsible) {
+      setIsExpanded(false)
+    }
+  }
+
   useEffect(() => {
     setIsExpanded(!isCollapsible)
   }, [pathname])
@@ -61,36 +73,71 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
     return () => document.removeEventListener('keydown', onKey)
   }, [isCollapsible])
 
+  useEffect(() => {
+    const handleOpenChat = (_event: Event) => {
+      openChatDirectly(true)
+    }
+
+    window.addEventListener(CHAT_OPEN_EVENT, handleOpenChat)
+    return () => {
+      window.removeEventListener(CHAT_OPEN_EVENT, handleOpenChat)
+    }
+  }, [isCollapsible])
+
+  useEffect(() => {
+    const authToken = getLoggedUser()
+    const hasConversation =
+      typeof window !== 'undefined' &&
+      localStorage.getItem(CHAT_HISTORY_FLAG) === '1'
+
+    if (!authToken || hasConversation) return
+
+    GetAiHistory()
+      .then((history) => {
+        if (history?.length && typeof window !== 'undefined') {
+          localStorage.setItem(CHAT_HISTORY_FLAG, '1')
+        }
+      })
+      .catch((error) => {
+        console.error('Error preloading chat history:', error)
+      })
+  }, [])
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
     const q = searchQuery.trim()
-    
-    // Check if there's chat history
-    const authToken = getLoggedUser()
-    if (authToken) {
-      try {
-        const history = await GetAiHistory()
-        if (history && history.length > 0) {
-          setHasHistory(true)
-          if (isCollapsible) {
-            setIsExpanded(false)
-          }
-          setIsChatOpen(true)
-          return
-        }
-      } catch (error) {
-        console.error('Error fetching chat history:', error)
-      }
-    }
-    
-    // If no history and no query, just expand and focus
+
     if (!q) {
+      const hasConversation =
+        typeof window !== 'undefined' &&
+        localStorage.getItem(CHAT_HISTORY_FLAG) === '1'
+
+      if (hasConversation) {
+        openChatDirectly(true)
+        return
+      }
+
+      const authToken = getLoggedUser()
+      if (authToken) {
+        try {
+          const history = await GetAiHistory()
+          if (history && history.length > 0) {
+            if (typeof window !== 'undefined') {
+              localStorage.setItem(CHAT_HISTORY_FLAG, '1')
+            }
+            openChatDirectly(true)
+            return
+          }
+        } catch (error) {
+          console.error('Error fetching chat history:', error)
+        }
+      }
+
       setIsExpanded(true)
       inputRef.current?.focus()
       return
     }
-    
-    // If no history but has query, proceed with normal flow
+
     setHasHistory(false)
     if (isCollapsible) {
       setIsExpanded(false)
@@ -108,7 +155,6 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
 
   const handleCloseChatWindow = () => {
     setIsChatOpen(false)
-    // if (!getLoggedUser()) sessionStorage.clear()
     setSearchQuery('')
     setHasHistory(false)
     if (isCollapsible) setIsExpanded(false)

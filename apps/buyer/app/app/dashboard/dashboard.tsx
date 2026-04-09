@@ -48,6 +48,17 @@ const formatMetricValue = (value: number): string =>
 const getActiveRfqTitle = (rfq: any): string =>
   rfq?.title || rfq?.productName || rfq?.buyerName || 'RFQ';
 
+const formatRfqStatusLabel = (status?: string): string => {
+  if (!status) {
+    return 'N/A';
+  }
+
+  return status
+    .replace(/[_-]+/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
 const getExpiresInText = (expiryDate?: string): string => {
   if (!expiryDate) {
     return 'N/A';
@@ -170,7 +181,12 @@ const Dashboard = () => {
 
   const scrollRecent = (direction: 'left' | 'right') => {
     if (!recentRef.current) return;
-    const offset = direction === 'left' ? -320 : 320;
+    const firstCard = recentRef.current.querySelector<HTMLElement>('.recent-card');
+    const recentListStyles = window.getComputedStyle(recentRef.current);
+    const gapValue = recentListStyles.columnGap || recentListStyles.gap || '0';
+    const gap = Number.parseFloat(gapValue) || 0;
+    const cardWidth = firstCard?.getBoundingClientRect().width ?? 320;
+    const offset = direction === 'left' ? -(cardWidth + gap) : cardWidth + gap;
     recentRef.current.scrollBy({ left: offset, behavior: 'smooth' });
   };
 
@@ -377,7 +393,7 @@ const { convertPrice } = useConvertedPrice();
                       <div className="rfq-bottom">
                         <div className="rfq-tags">
                           <span className="chip chip-success">
-                            {rfq?.status ?? 'N/A'}
+                            {formatRfqStatusLabel(rfq?.status)}
                           </span>
                           <span className="chip">Open RFQ</span>
                           <span className="chip">For Seller</span>

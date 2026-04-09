@@ -1,0 +1,160 @@
+.container {
+  position: relative;
+  width: 180px;
+  min-width: 180px;
+}
+
+.trigger {
+  width: 100%;
+  height: 48px;
+  padding: 10px 16px;
+  border: 1px solid #d7d7d7;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #101828;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-align: left;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid rgba(15, 172, 106, 0.24);
+  outline-offset: 2px;
+}
+
+.trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.triggerText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caret {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #667085;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: 240px;
+  padding: 12px;
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 12px 24px rgba(16, 24, 40, 0.12);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #475467;
+  cursor: pointer;
+}
+
+.option input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #0fac6a;
+}
+
+.optionText {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendarIcon {
+  width: 14px;
+  height: 14px;
+  color: #667085;
+}
+
+.customRange {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f2f5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dateInput :global(.react-datepicker-wrapper) {
+  width: 100%;
+}
+
+.dateInput :global(.react-datepicker__input-container input) {
+  width: 100%;
+  height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #d7d7d7;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  outline: none;
+}
+
+.dateInput :global(.react-datepicker__input-container input:focus) {
+  border-color: #0fac6a;
+  box-shadow: 0 0 0 3px rgba(15, 172, 106, 0.1);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.applyButton {
+  border: 1px solid #0fac6a;
+  border-radius: 8px;
+  background: #0fac6a;
+  color: #ffffff;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.applyButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .container {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .panel {
+    left: 0;
+    right: auto;
+    width: 100%;
+  }
+}

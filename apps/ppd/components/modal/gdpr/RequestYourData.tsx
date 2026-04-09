@@ -6,6 +6,7 @@ import { useMutation } from '@apollo/client';
 import { CREATE_GDPR_DATA_REQUEST } from 'apps/ppd/graphql/queries/gdpr';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import { useRouter } from 'next/navigation';
 
 const dataOptions = [
   {
@@ -25,12 +26,6 @@ const dataOptions = [
     title: 'Your Bank Details',
     description:
       'Get an export of your connected bank accounts, account numbers.',
-  },
-  {
-    key: 'BROWSING_HISTORY',
-    title: 'Your Browsing History',
-    description:
-      'Download your product views, recent searches, and activity logs for insights into how you use the platform.',
   },
   {
     key: 'ALL_DATA',
@@ -65,6 +60,7 @@ const RequestData: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const [buyerId, setBuyerId] = useState('');
   const [loadingKey, setLoadingKey] = useState<string | null>(null); // Track which key is loading
+  const router = useRouter();
 
   useEffect(() => {
     const userID = Cookies.get('userId') || '';
@@ -101,9 +97,29 @@ const RequestData: React.FC = () => {
     }
   };
 
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      router.back();
+      return;
+    }
+
+    router.push('/app/profile');
+  };
+
   return (
     <Container className="my-5 mb-10">
-      <h3 className="fw-bold mb-2">Request your Data</h3>
+      <div className="d-flex align-items-center gap-2 mb-2" style={{ color: '#183B59' }}>
+        <button
+          type="button"
+          onClick={handleBack}
+          className="btn border-0 bg-transparent p-0 d-inline-flex align-items-center"
+          style={{ color: 'inherit' }}
+          aria-label="Go back"
+        >
+          <i className="bi bi-arrow-left fs-5" aria-hidden="true"></i>
+        </button>
+        <h3 className="fw-bold mb-0">Request your Data</h3>
+      </div>
       <p className="text-muted mb-4" style={{ maxWidth: 700 }}>
         Please select the data you want. Don’t forget you can access a lot of
         data instantly by logging in to your World TradeX account.

@@ -5088,7 +5088,6 @@ export const GET_NOTIFICATIONS = gql`
         content
         createdAt
         title
-        type
         typeId
         read
         index
@@ -5743,6 +5742,58 @@ export const SELLERS_BY_PRODUCT = gql`
 export const GET_SELLER_REVIEW = gql`
   query GetsellerReview($revieweeId: String!, $skip: Int, $limit: Int) {
     getsellerReview(revieweeId: $revieweeId, skip: $skip, limit: $limit) {
+      success
+      message
+      items {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          name
+          desc
+          type
+        }
+        questionRatings {
+          questionId
+          rating
+          question {
+            id
+            question
+            target
+            isActive
+            createdAt
+            updatedAt
+          }
+        }
+        createdAt
+        updatedAt
+      }
+      totalCount
+      averageRating
+      totalReviewAverage
+      ratingBreakdown {
+        star
+        count
+      }
+    }
+  }
+`;
+
+export const GET_PPD_REVIEW = gql`
+  query GetppdReview($revieweeId: String!, $skip: Int, $limit: Int, $filters: GetMyReviewsFiltersInput) {
+    getppdReview(revieweeId: $revieweeId, skip: $skip, limit: $limit, filters: $filters) {
       success
       message
       items {

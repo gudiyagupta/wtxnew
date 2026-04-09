@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import { X } from 'lucide-react';
 import { useQuery } from '@apollo/client';
-import { GET_SELLER_REVIEW } from '../../graphql/queries';
+import { GET_PPD_REVIEW, GET_SELLER_REVIEW } from '../../graphql/queries';
 import styles from './CustomerReviewsModal.module.css';
 
 export interface Review {
@@ -23,6 +23,7 @@ interface CustomerReviewsModalProps {
   totalReviews: number;
   reviews?: Review[]; // Made optional since we'll fetch from API
   sellerId?: string; // Add sellerId prop
+  reviewType?: 'seller' | 'ppd'; // Add type prop to differentiate between seller and ppd
 }
 
 // Helper function to format time ago
@@ -59,17 +60,34 @@ export const CustomerReviewsModal: React.FC<CustomerReviewsModalProps> = ({
   totalReviews,
   reviews: propReviews,
   sellerId,
+  reviewType = 'seller', // Default to 'seller' for backward compatibility
 }) => {
-  // Fetch reviews from API if sellerId is provided
-  const { data: reviewData, loading: reviewsLoading } = useQuery(GET_SELLER_REVIEW, {
+  const shouldFetchSellerReviews = isOpen && !!sellerId && reviewType !== 'ppd';
+  const shouldFetchPpdReviews = isOpen && !!sellerId && reviewType === 'ppd';
+
+  const { data: sellerReviewData, loading: sellerReviewsLoading } = useQuery(GET_SELLER_REVIEW, {
     variables: {
       revieweeId: sellerId || '',
       skip: 0,
       limit: 50, // Fetch up to 50 reviews
     },
-    skip: !isOpen || !sellerId, // Only fetch when modal is open and sellerId is provided
+    skip: !shouldFetchSellerReviews,
     fetchPolicy: 'network-only',
   });
+
+  const { data: ppdReviewData, loading: ppdReviewsLoading } = useQuery(GET_PPD_REVIEW, {
+    variables: {
+      revieweeId: sellerId || '',
+      skip: 0,
+      limit: 50,
+    },
+    skip: !shouldFetchPpdReviews,
+    fetchPolicy: 'network-only',
+  });
+
+  const reviewsLoading = reviewType === 'ppd' ? ppdReviewsLoading : sellerReviewsLoading;
+  const reviewResponse =
+    reviewType === 'ppd' ? ppdReviewData?.getppdReview : sellerReviewData?.getsellerReview;
 
   // Transform API response to Review format
   const reviews = useMemo(() => {
@@ -79,8 +97,8 @@ export const CustomerReviewsModal: React.FC<CustomerReviewsModalProps> = ({
     }
 
     // Otherwise, use API data
-    if (reviewData?.getsellerReview?.items) {
-      return reviewData.getsellerReview.items.map((item: any) => ({
+    if (reviewResponse?.items) {
+      return reviewResponse.items.map((item: any) => ({
         id: item.id,
         reviewerName: item.reviewerName || item.reviewerBusinessName || 'Anonymous',
         reviewerInitials: getInitials(item.reviewerName || item.reviewerBusinessName || 'A'),
@@ -91,11 +109,11 @@ export const CustomerReviewsModal: React.FC<CustomerReviewsModalProps> = ({
     }
 
     return [];
-  }, [propReviews, reviewData]);
+  }, [propReviews, reviewResponse]);
 
   // Use API data for overall rating and total reviews if available
-  const displayRating = reviewData?.getsellerReview?.averageRating || overallRating;
-  const displayTotalReviews = reviewData?.getsellerReview?.totalCount || totalReviews;
+  const displayRating = reviewResponse?.averageRating ?? overallRating;
+  const displayTotalReviews = reviewResponse?.totalCount ?? totalReviews;
 
   if (!isOpen) return null;
 

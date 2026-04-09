@@ -336,7 +336,8 @@
 /* Responsive */
 @media (max-width: 900px) {
   .summarySection {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .bannerContent {
@@ -352,6 +353,16 @@
   .trackNowBtn {
     flex: 1;
   }
+
+  .summaryCards {
+    width: 100%;
+  }
+
+  .buySection {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
 }
 
 @media (max-width: 600px) {
@@ -365,11 +376,58 @@
   }
 
   .summaryCards {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .summaryCard {
+    min-width: 0;
+    width: 100%;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: nowrap;
+    flex-direction: column-reverse;
+    flex: 0 0 auto;
+    min-height: auto;
+  }
+
+  .cardValue {
+    font-size: 28px;
+  }
+
+  .cardLabel {
+    font-size: 14px;
   }
 
   .buySection {
     width: 100%;
+    max-width: none;
+  }
+
+  .quantityControl {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .quantityBtn {
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+  }
+
+  .quantityValue {
+    width: 64px;
+    min-width: 64px;
+    height: 38px;
+    line-height: 38px;
+    font-size: 20px;
+  }
+
+  .payBtn {
+    margin-left: auto;
+    min-width: 88px;
+    padding: 8px 18px;
   }
 
   .table {

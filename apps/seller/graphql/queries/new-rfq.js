@@ -6,6 +6,12 @@ query GetCurrentOrderStatus($rfqId: String, $rfqType: RfqType) {
     data {
       orderStatus
       timeline
+        TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
     }
     success
     message
@@ -18,6 +24,12 @@ query GetCurrentOrderStatus($orderId: String) {
     data {
       orderStatus
       timeline
+        TotalInboundUnits
+      InboundDelivered
+      InboundInTransit
+      TotalTransxUnits
+      TransxDelivered
+      TransxInTransit
     }
     success
     message
@@ -36,24 +48,6 @@ query GetCurrentTransXOrderStatus($orderId: String) {
     message
   }
 }
-`
-export const CONFIRM_PICKUP_DATE=gql`
-mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
-  updatePickupDate(poId: $poId, pickupDate: $pickupDate) {
-    success
-    message
-    data
-    statusCounts {
-      new
-      pending
-      open
-      solved
-      closed
-    }
-    totalCount
-  }
-}
-
 `
 export const GET_ORDER_LIST = gql`
  query GetOrderListBySellerId($sellerId: String!, $orderNumber: String, $filter: OrderFilterInput, $page: Int, $limit: Int, $lastKey: String) {
@@ -459,11 +453,47 @@ export const GET_ORDER_LIST = gql`
   }
 }
 `;
+export const CONFIRM_PICKUP_DATE=gql`
+mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
+  updatePickupDate(poId: $poId, pickupDate: $pickupDate) {
+    success
+    message
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+
+`
+
+ export const LINK_PAYX=gql`
+ mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
+   verifyAndLinkPayxAccount(input: $input) {
+     success
+     message
+   }
+ }
+ `
+ export const UNLINK_PAYX=gql`
+ mutation UnlinkPayxAccount($input: unlinkPayxAccountInput!) {
+   unlinkPayxAccount(input: $input) {
+     success
+     message
+   }
+ }
+ `
 export const GET_ORDER_DETAIL = gql`
 query GetOrderDetailsById($orderId: String!) {
   getOrderDetailsById(orderId: $orderId) {
     data {
       id
+      isReviewAdded
       assignedDriverId
          deliveryData {
         PackageDimesions {
@@ -849,24 +879,119 @@ query GetOrderDetailsById($orderId: String!) {
     message
   }
 }
- `
+`
 
- export const LINK_PAYX=gql`
- mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
-   verifyAndLinkPayxAccount(input: $input) {
-     success
-     message
-   }
- }
- `
- export const UNLINK_PAYX=gql`
- mutation UnlinkPayxAccount($input: unlinkPayxAccountInput!) {
-   unlinkPayxAccount(input: $input) {
-     success
-     message
-   }
- }
- `
+export const LIST_RATING_QUESTIONS_BY_ROLE = gql`
+  query ListRatingQuestionsByRole($input: ListRatingQuestionsByRoleInput!) {
+    listRatingQuestionsByRole(input: $input) {
+      success
+      message
+      items {
+        id
+        ratingTypeId
+        ratingType
+        fromRole
+        toRole
+        orderFlow
+        question
+        weight
+        sequence
+        isActive
+        createdAt
+        updatedAt
+      }
+      total
+    }
+  }
+`;
+
+export const LEGACY_GET_FEEDBACK_QUESTIONS = gql`
+  query GetFeedbackQuestions($target: FeedbackQuestionTarget!) {
+    getFeedbackQuestions(target: $target) {
+      success
+      message
+      items {
+        id
+        question
+        target
+        isActive
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
+export const ADD_REVIEW = gql`
+  mutation AddReview($input: AddReviewInput!) {
+    addReview(input: $input) {
+      success
+      message
+      reviewId
+    }
+  }
+`;
+
+export const GET_REVIEW = gql`
+  query GetReview($input: GetReviewInput!) {
+    getReview(input: $input) {
+      success
+      message
+      data {
+        id
+        orderId
+        productId
+        productName
+        reviewerId
+        reviewerName
+        reviewerBusinessName
+        reviewerAddress
+        revieweeId
+        revieweeName
+        target
+        reviewType
+        overallRating
+        comment
+        media {
+          url
+          name
+          desc
+          type
+        }
+        questionRatings {
+          questionId
+          rating
+          question {
+            id
+            question
+            target
+            isActive
+            createdAt
+            updatedAt
+          }
+        }
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
+export const GET_CONNECTED_ORDERS = gql`
+  query GetConnectedOrders($orderId: String!) {
+    getConnectedOrders(orderId: $orderId) {
+      success
+      message
+      data {
+        order
+        sellerOrders
+        transxOrders
+      }
+    }
+  }
+`;
+
+
  export const REMOVE_PAYX_ACCOUNT_BY_INDEX=gql`
 mutation RemovePayxAccountByIndex($input: removePayxAccountByIndexInput!) {
   removePayxAccountByIndex(input: $input) {

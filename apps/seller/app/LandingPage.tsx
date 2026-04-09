@@ -59,7 +59,7 @@ const LandingPage = () => {
               width: '100%',
             }}
           >
-            <section className="container text-light">
+            <section className="container text-light d-flex d-lg-block justify-content-center">
               <div className="row align-items-center py-12">
                 <div className="col-12 col-lg-8">
                   <p className="fs-4 fs-lg-3 m-0 mb-3">Sell on World TradeX</p>

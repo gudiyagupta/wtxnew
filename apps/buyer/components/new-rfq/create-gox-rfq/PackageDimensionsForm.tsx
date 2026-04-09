@@ -36,10 +36,10 @@ const PackageDimensionsForm: React.FC<PackageDimensionsFormProps> = ({
     <div className='rfq-form-field package-dimensions-form'>
       {/* <div className='package-dimensions-header'> */}
         {/* <h6 className='package-dimensions-title'>Package Dimensions & Weight</h6> */}
-        <div className='create-gox-card-heading mb-4 d-flex align-items-center'>
-          <h5 className='mb-0'>Package Dimensions & Weight</h5>
+        <div className='create-gox-card-heading mb-4 d-flex align-items-center package-heading-row'>
+          <h5 className='mb-0 package-heading-title'>Package Dimensions & Weight</h5>
           {orderDropdown && (
-            <div className='ms-3'>
+            <div className='package-order-dropdown-wrap'>
               {orderDropdown}
             </div>
           )}

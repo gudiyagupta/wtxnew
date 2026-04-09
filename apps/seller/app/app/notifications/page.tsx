@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import { formatDate } from 'apps/seller/utils/functions';
+import { resolveSellerNotificationType } from 'apps/seller/utils/notificationType';
 
 // import './index.css';
 
@@ -76,7 +77,7 @@ const Notifications = () => {
             {/* title */}
             <div>
 
-            <h2 className="header-main-2">Notifications</h2>
+              <h2 className="header-main-2">Notifications</h2>
             </div>
             {/* Mark as all read */}
             {notificationList && notificationList?.length > 0 && (
@@ -111,27 +112,27 @@ const Notifications = () => {
                 {notificationList ? (
                   notificationList?.length > 0 &&
                   notificationList?.map((item: any) => (
-          <div
-  key={item?.typeId}
-  className={`${
-    !item?.read ? 'bg-light-info' : ''
-  } d-flex justify-content-between align-items-center cursor-pointer nots-container p-3 flex-wrap`}
-  onClick={() => {
-    if (item?.type) handleMessageRedirection(item?.type);
-    if (!item?.read) handleMarkAsRead(item?.index);
-  }}
->
-  {/* content + dot */}
-  <div className="d-flex align-items-center flex-grow-1">
-    {!item?.read && <span className="message-dot me-2"></span>}
-    <h2 className="header-main-1-a m-0">{item?.content}</h2>
-  </div>
+                    <div
+                      key={item?.typeId}
+                      className={`${!item?.read ? 'bg-light-info' : ''
+                        } d-flex justify-content-between align-items-center cursor-pointer nots-container p-3 flex-wrap`}
+                      onClick={() => {
+                        const notificationType = resolveSellerNotificationType(item);
+                        if (notificationType) handleMessageRedirection(notificationType);
+                        if (!item?.read) handleMarkAsRead(item?.index);
+                      }}
+                    >
+                      {/* content + dot */}
+                      <div className="d-flex align-items-center flex-grow-1">
+                        {!item?.read && <span className="message-dot me-2"></span>}
+                        <h2 className="header-main-1-a m-0">{item?.content}</h2>
+                      </div>
 
-  {/* time */}
-  <div className="text-muted ms-3 mt-2 mt-md-0 text-md-end">
-    <span>{formatDate(item?.createdAt, 'lll')}</span>
-  </div>
-</div>
+                      {/* time */}
+                      <div className="text-muted ms-3 mt-2 mt-md-0 text-md-end">
+                        <span>{formatDate(item?.createdAt, 'lll')}</span>
+                      </div>
+                    </div>
 
 
                   ))
