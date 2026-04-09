@@ -39,6 +39,8 @@ export interface TransportDetailsCardProps {
   trackerData?: TransportTrackerData | null;
   pickupAddress?: TransportPickupAddress | null;
   deliveryAddress?: TransportPickupAddress | null;
+  hidePreparationAddress?: boolean;
+  pickupAddressTitle?: string;
   integrityTracker?: boolean;
   farmName?: string;
   transx?: {
@@ -65,6 +67,8 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   trackerData,
   pickupAddress,
   deliveryAddress,
+  hidePreparationAddress = false,
+  pickupAddressTitle = 'Pickup Address for final delivery',
   integrityTracker,
   farmName,
   transx,
@@ -305,18 +309,20 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         <div className={styles.rightColumn}>
           {hasMappedAddressData && (
             <>
-              <div className={styles.addressSection}>
-                <div className={styles.addressSectionTitle}>
-                  Materials Delivery Address for Preparation
+              {!hidePreparationAddress && (
+                <div className={styles.addressSection}>
+                  <div className={styles.addressSectionTitle}>
+                    Materials Delivery Address for Preparation
+                  </div>
+                  {mappedFirmName && <div className={styles.addressMeta}>{mappedFirmName}</div>}
+                  {mappedAddressLine1 && <div className={styles.addressLine}>{mappedAddressLine1}</div>}
+                  {mappedAddressLine2 && <div className={styles.addressLine}>{mappedAddressLine2}</div>}
+                  {mappedContactName && <div className={styles.contactName}>{mappedContactName}</div>}
+                  {mappedPhone && <div className={styles.contactPhone}>{mappedPhone}</div>}
                 </div>
-                {mappedFirmName && <div className={styles.addressMeta}>{mappedFirmName}</div>}
-                {mappedAddressLine1 && <div className={styles.addressLine}>{mappedAddressLine1}</div>}
-                {mappedAddressLine2 && <div className={styles.addressLine}>{mappedAddressLine2}</div>}
-                {mappedContactName && <div className={styles.contactName}>{mappedContactName}</div>}
-                {mappedPhone && <div className={styles.contactPhone}>{mappedPhone}</div>}
-              </div>
+              )}
               <div className={styles.addressSection}>
-                <div className={styles.addressSectionTitle}>Pickup Address for final delivery</div>
+                <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
                 {mappedFirmName && <div className={styles.addressMeta}>{mappedFirmName}</div>}
                 {mappedAddressLine1 && <div className={styles.addressLine}>{mappedAddressLine1}</div>}
                 {mappedAddressLine2 && <div className={styles.addressLine}>{mappedAddressLine2}</div>}
