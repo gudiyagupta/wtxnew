@@ -6,8 +6,9 @@
   min-height: 360px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
+  width: 100%;
 }
 
 .toolbarWrapper {
