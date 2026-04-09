@@ -370,6 +370,8 @@ export default function SellerOrder({
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
+            hidePreparationAddress
+            pickupAddressTitle="Pickup Address"
             seller={orderData?.seller}
             farmName={orderData?.farmData?.farmName} poType={poType}
           />

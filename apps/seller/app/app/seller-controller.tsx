@@ -69,6 +69,7 @@ const SellerController = () => {
   const [selectedLanguage, setSelectedLanguage] = useState<string>('en');
   const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] =
     useState<boolean>(false);
+  const [languageSearchTerm, setLanguageSearchTerm] = useState<string>('');
   const [isGoogleTranslateReady, setIsGoogleTranslateReady] =
     useState<boolean>(false);
   const languageDropdownRef = useRef<HTMLDivElement | null>(null);
@@ -416,6 +417,12 @@ const SellerController = () => {
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
+  useEffect(() => {
+    if (!isLanguageDropdownOpen) {
+      setLanguageSearchTerm('');
+    }
+  }, [isLanguageDropdownOpen]);
+
   const handleLanguageSelect = (languageCode: string) => {
     selectGoogleLanguage(languageCode);
     setIsLanguageDropdownOpen(false);
@@ -435,6 +442,12 @@ const SellerController = () => {
   const selectedLanguageLabel =
     languageOptions.find((option) => option.value === selectedLanguage)?.label ||
     'Select Language';
+  const normalizedLanguageSearchTerm = languageSearchTerm.trim().toLowerCase();
+  const filteredLanguageOptions = normalizedLanguageSearchTerm
+    ? languageOptions.filter((option) =>
+        option.label.toLowerCase().includes(normalizedLanguageSearchTerm)
+      )
+    : languageOptions;
 
 
   // const googleTranslateElementInit = () => {
@@ -602,38 +615,63 @@ const SellerController = () => {
             ref={languageDropdownRef}
           >
             <Globe size={22} className="text-dark" />
-            <div id="google_translate_element" className="google-translate-hidden" />
-            <button
-              type="button"
-              className="google-translate-toggle"
-              onClick={handleLanguageDropdownToggle}
-              disabled={!isGoogleTranslateReady}
-            >
-              {selectedLanguageLabel}
-              <i
-                className={`bi ${
-                  isLanguageDropdownOpen ? 'bi-chevron-up' : 'bi-chevron-down'
-                }`}
+            <div className="google-translate-dropdown">
+              <div
+                id="google_translate_element"
+                className="google-translate-hidden"
               />
-            </button>
-            {isLanguageDropdownOpen && (
-              <div className="google-translate-menu">
-                {languageOptions.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    className={`google-translate-option ${
-                      selectedLanguage === option.value
-                        ? 'google-translate-option--active'
-                        : ''
-                    }`}
-                    onClick={() => handleLanguageSelect(option.value)}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            )}
+              <button
+                type="button"
+                className="google-translate-toggle"
+                onClick={handleLanguageDropdownToggle}
+                disabled={!isGoogleTranslateReady}
+              >
+                {selectedLanguageLabel}
+                <i
+                  className={`bi ${
+                    isLanguageDropdownOpen ? 'bi-chevron-up' : 'bi-chevron-down'
+                  }`}
+                />
+              </button>
+              {isLanguageDropdownOpen && (
+                <div className="google-translate-menu">
+                  <div className="google-translate-search-wrapper">
+                    <i className="bi bi-search google-translate-search-icon" />
+                    <input
+                      type="text"
+                      className="google-translate-search"
+                      placeholder="Search language"
+                      value={languageSearchTerm}
+                      onChange={(event) =>
+                        setLanguageSearchTerm(event.target.value)
+                      }
+                    />
+                  </div>
+                  <div className="google-translate-options">
+                    {filteredLanguageOptions.length > 0 ? (
+                      filteredLanguageOptions.map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          className={`google-translate-option ${
+                            selectedLanguage === option.value
+                              ? 'google-translate-option--active'
+                              : ''
+                          }`}
+                          onClick={() => handleLanguageSelect(option.value)}
+                        >
+                          {option.label}
+                        </button>
+                      ))
+                    ) : (
+                      <div className="google-translate-empty">
+                        No language found
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </li>
 
