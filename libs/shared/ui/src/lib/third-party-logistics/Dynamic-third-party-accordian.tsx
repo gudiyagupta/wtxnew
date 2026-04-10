@@ -116,7 +116,10 @@ export const DynamicThirdPartyLogisticsAccordion=({
   };
 
   // Status-based button logic only
-  const isReadyForPickup = currentStatus === 'READY_FOR_PICKUP' || currentStatus === 'READY_FOR_PICKUP_PPD';
+  const isReadyForPickup =
+    currentStatus === 'READY_FOR_PICKUP' ||
+    currentStatus === 'READY_FOR_PICKUP_PPD' ||
+    currentStatus === 'READY_FOR_PICKUP_SELLER';
   const isInTransit = currentStatus === 'IN_TRANSIT' || currentStatus === 'IN_TRANSIT_PPD';
   const isDelivered = currentStatus === 'DELIVERED';
   const shouldShowTrackOrder = isInTransit || isDelivered;
