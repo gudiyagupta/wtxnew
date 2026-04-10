@@ -137,12 +137,14 @@ export default function ConfirmBookingPage() {
   // Mutations
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const [confirmBooking] = useMutation(CONFIRM_BOOKING);
+  const storedPickupData = useMemo(() => getPickupDataFromStorage(poId), [poId]);
 
   // Get totalNetFedExCharge from localStorage (stored during arrange transport)
   const totalNetFedExCharge = useMemo(() => {
-    const pickupData = getPickupDataFromStorage(poId);
-    return pickupData?.totalNetFedExCharge ? parseFloat(pickupData.totalNetFedExCharge || 0) : 0;
-  }, [poId]);
+    return storedPickupData?.totalNetFedExCharge
+      ? parseFloat(storedPickupData.totalNetFedExCharge || 0)
+      : 0;
+  }, [storedPickupData]);
 
   // Calculate platform fee amount separately for display
   const platformFeeAmount = useMemo(() => {
@@ -166,12 +168,6 @@ export default function ConfirmBookingPage() {
   // Helper to extract postal code from address
   const getPostalCode = useCallback((address: any) => {
     return address?.zipCode || address?.postalCode || address?.pincode || '';
-  }, []);
-
-  // Get firm name from address - format as shown in image
-  const getFirmName = useCallback((address: any) => {
-    if (!address) return 'N/A';
-    return address.addressLine1 || 'N/A';
   }, []);
 
   // Format address for display (country, city, state, zip) - matching image format exactly
@@ -227,6 +223,20 @@ export default function ConfirmBookingPage() {
     const deliveryCountry = order?.deliveryAddress?.country;
     return !!(pickupCountry && deliveryCountry && pickupCountry !== deliveryCountry);
   }, [order?.pickupAddress?.country, order?.deliveryAddress?.country]);
+
+  const selectedPickupServiceType = useMemo(() => {
+    return (
+      order?.thirdPartyServiceType ||
+      storedPickupData?.serviceType ||
+      order?.serviceType ||
+      (isInternationalShipment ? 'FEDEX_INTERNATIONAL_PRIORITY' : 'FEDEX_GROUND')
+    );
+  }, [
+    order?.thirdPartyServiceType,
+    storedPickupData?.serviceType,
+    order?.serviceType,
+    isInternationalShipment,
+  ]);
 
   // Memoize country for payment section
   const country = useMemo(() => {
@@ -336,9 +346,8 @@ export default function ConfirmBookingPage() {
     }
     
     // Fallback to localStorage if not available in order
-    const pickupData = getPickupDataFromStorage(poId);
-    return pickupData?.pickupConfirmationCode || null;
-  }, [order?.pickupConfirmationCode, poId]);
+    return storedPickupData?.pickupConfirmationCode || null;
+  }, [order?.pickupConfirmationCode, storedPickupData]);
 
   // Build DeliveryData from order.packageDimensions
   useEffect(() => {
@@ -348,7 +357,7 @@ export default function ConfirmBookingPage() {
       return;
     }
 
-    const serviceType = isInternationalShipment ? 'FEDEX_INTERNATIONAL_PRIORITY' : 'FEDEX_GROUND';
+    const serviceType = selectedPickupServiceType;
     
     const deliveryData = packageDimensions.map((pkg: any, index: number) => {
       const packageIndex = String(index);
@@ -395,7 +404,7 @@ export default function ConfirmBookingPage() {
     });
 
     setDeliveryDataInput(deliveryData);
-  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment]);
+  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment, selectedPickupServiceType]);
 
   // PayX Extra Body
   const PayxExtraBody = useMemo(() => buildPayxExtraBody(
@@ -733,12 +742,6 @@ export default function ConfirmBookingPage() {
                 <h3 className={styles.sectionTitle}>Delivery Details</h3>
                 <div className={styles.detailsContent}>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Firm Name:</span>
-                    <span className={styles.detailValue}>
-                      {getFirmName(order.deliveryAddress)}
-                    </span>
-                  </div>
-                  <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Address:</span>
                     <span className={styles.detailValue}>
                       {formatAddressDisplay(order.deliveryAddress[0])}
@@ -764,12 +767,6 @@ export default function ConfirmBookingPage() {
                 <h3 className={styles.sectionTitle}>Pickup Details</h3>
                 <div className={styles.detailsContent}>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Firm Name:</span>
-                    <span className={styles.detailValue}>
-                      {getFirmName(order.pickupAddress)}
-                    </span>
-                  </div>
-                  <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Address:</span>
                     <span className={styles.detailValue}>
                       {formatAddressDisplay(order.pickupAddress)}
@@ -778,13 +775,13 @@ export default function ConfirmBookingPage() {
                   <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Contact Person:</span>
                     <span className={styles.detailValue}>
-                      {getContactPerson(order.pickupAddress)}
+                      {order?.seller?.businessName || getContactPerson(order.pickupAddress)}
                     </span>
                   </div>
                   <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Phone Number:</span>
                     <span className={styles.detailValue}>
-                      {formatPhoneNumber(order.pickupAddress?.phone)}
+                      {formatPhoneNumber(order?.seller?.phone || order.pickupAddress?.phone)}
                     </span>
                   </div>
                 </div>
@@ -825,6 +822,7 @@ export default function ConfirmBookingPage() {
           onClose={() => setDirectOpen(false)}
           country={country}
           onSubmit={makeDirectTransferApiCall}
+          startWithReceipt={true}
         />
       )}
 

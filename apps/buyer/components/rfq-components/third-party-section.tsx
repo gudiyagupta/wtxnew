@@ -22,15 +22,22 @@ export const ThirdPartySection = ({
   orderData,
 }: any) => {
   const [showIoTModal, setShowIoTModal] = useState(false);
+  const ppdPoId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || '';
 
   const handleThirdPartyClick = () => {
     setShowIoTModal(true);
-    localStorage.setItem('pickupDate', pickupDate);
+    if (pickupDate && moment(pickupDate).isValid()) {
+      const normalizedPickupDate = moment(pickupDate);
+      localStorage.setItem('pickupDate', normalizedPickupDate.toISOString());
+      return;
+    }
+
+    localStorage.removeItem('pickupDate');
   };
 
   const handleProceed = () => {
     setShowIoTModal(false);
-    window.location.href = `/app/active-order/arrange-transport?ppdPoId=${orderData.id}`;
+    window.location.href = `/app/active-order/arrange-transport?ppdPoId=${ppdPoId}`;
     // Add your proceed logic here
     // For example, navigate to a page or trigger an action
   };
@@ -73,7 +80,7 @@ export const ThirdPartySection = ({
           <button
             className={styles.transportButton}
             onClick={() => {
-              window.location.href = `/app/new-rfq/create-gox-rfq?ppdPoId=${orderData.id}`;
+              window.location.href = `/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}`;
             }}
           >
             Post New Requirement
@@ -168,7 +175,7 @@ export const ThirdPartySection = ({
             </table>
           ) : (
             <div style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
-              No results found for "{searchTerm}"
+              No results found for &quot;{searchTerm}&quot;
             </div>
           )}
         </div>

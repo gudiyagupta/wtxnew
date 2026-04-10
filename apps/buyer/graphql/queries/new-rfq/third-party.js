@@ -118,6 +118,14 @@ query GetOrder($getOrderId: String!) {
         email
         phone
       }
+      seller {
+        businessName
+        email
+        phone
+      }
+      item {
+        quantity
+      }
       id
       integrityTracker
       fedexReadyTime
