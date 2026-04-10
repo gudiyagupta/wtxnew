@@ -170,12 +170,6 @@ export default function ConfirmBookingPage() {
     return address?.zipCode || address?.postalCode || address?.pincode || '';
   }, []);
 
-  // Get firm name from address - format as shown in image
-  const getFirmName = useCallback((address: any) => {
-    if (!address) return 'N/A';
-    return address.addressLine1 || 'N/A';
-  }, []);
-
   // Format address for display (country, city, state, zip) - matching image format exactly
   const formatAddressDisplay = useCallback((address: any) => {
     if (!address) return 'N/A';
@@ -748,12 +742,6 @@ export default function ConfirmBookingPage() {
                 <h3 className={styles.sectionTitle}>Delivery Details</h3>
                 <div className={styles.detailsContent}>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Firm Name:</span>
-                    <span className={styles.detailValue}>
-                      {getFirmName(order.deliveryAddress)}
-                    </span>
-                  </div>
-                  <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Address:</span>
                     <span className={styles.detailValue}>
                       {formatAddressDisplay(order.deliveryAddress[0])}
@@ -779,12 +767,6 @@ export default function ConfirmBookingPage() {
                 <h3 className={styles.sectionTitle}>Pickup Details</h3>
                 <div className={styles.detailsContent}>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Firm Name:</span>
-                    <span className={styles.detailValue}>
-                      {getFirmName(order.pickupAddress)}
-                    </span>
-                  </div>
-                  <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Address:</span>
                     <span className={styles.detailValue}>
                       {formatAddressDisplay(order.pickupAddress)}
@@ -793,13 +775,13 @@ export default function ConfirmBookingPage() {
                   <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Contact Person:</span>
                     <span className={styles.detailValue}>
-                      {getContactPerson(order.pickupAddress)}
+                      {order?.seller?.businessName || getContactPerson(order.pickupAddress)}
                     </span>
                   </div>
                   <div className={styles.detailRow}>
                     <span className={styles.detailLabel}>Phone Number:</span>
                     <span className={styles.detailValue}>
-                      {formatPhoneNumber(order.pickupAddress?.phone)}
+                      {formatPhoneNumber(order?.seller?.phone || order.pickupAddress?.phone)}
                     </span>
                   </div>
                 </div>

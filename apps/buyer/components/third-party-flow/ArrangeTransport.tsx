@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
 import { PageHeader } from '@wtx/shared/ui';
@@ -102,11 +102,7 @@ interface OrderData {
     boxCount?: number;
   }>;
   serviceType?: string;
-  thirdPartyServiceType?: string;
   pickupDate?: string;
-  fedexPickupDate?: string;
-  fedexReadyTime?: string;
-  fedexCloseTime?: string;
 }
 
 interface PickupSuggestion {
@@ -175,23 +171,15 @@ const getPrimaryDeliveryAddress = (deliveryAddress?: Array<any>): any | null => 
   return deliveryAddress[0];
 };
 
+const isValidDate = (date: Date | null | undefined): date is Date => {
+  return Boolean(date) && !Number.isNaN(date.getTime());
+};
+
 const formatDateForAPI = (date: Date): string => {
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const year = String(date.getFullYear()).slice(-2);
   return `${day}${month}${year}`;
-};
-
-const normalizePickupDateForAPI = (dateValue?: string | null): string | null => {
-  if (!dateValue) return null;
-  if (/^\d{6}$/.test(dateValue)) return dateValue;
-
-  const parsedDate = new Date(dateValue);
-  if (Number.isNaN(parsedDate.getTime())) {
-    return null;
-  }
-
-  return formatDateForAPI(parsedDate);
 };
 
 const formatTimeForAPI = (date: Date): string => {
@@ -218,27 +206,6 @@ const formatDateForPopup = (dateValue?: string): string => {
     month: 'short',
     year: 'numeric',
   });
-};
-
-const getInitialPickupAvailabilityMessage = (
-  suggestedTimes: PickupSuggestion[] = []
-): string => {
-  const unavailableDates = Array.from(
-    new Set(
-      suggestedTimes
-        .filter((suggested) => suggested?.isRequestedDate === false)
-        .map((suggested) => formatDateForPopup(suggested.pickupDate))
-        .filter(Boolean)
-    )
-  );
-
-  if (!unavailableDates.length) {
-    return '';
-  }
-
-  return unavailableDates.length === 1
-    ? `${unavailableDates[0]} is not available for pickup.`
-    : `${unavailableDates.join(', ')} are not available for pickup.`;
 };
 
 const parseCostAmount = (cost?: string): number => {
@@ -286,6 +253,63 @@ const extractServiceTypeArray = (serviceType?: string): string[] => {
   return [serviceType];
 };
 
+const buildFedExExpectedDelivery = (rate: any): string => {
+  const commit = rate?.commit;
+  let transitDescription = '';
+  let commitDate: Date | null = null;
+
+  if (commit && typeof commit === 'object') {
+    const rawDate = commit?.dateDetail?.dayFormat?.toString();
+    if (rawDate) {
+      const parsedDate = new Date(rawDate);
+      if (!Number.isNaN(parsedDate.getTime())) {
+        commitDate = parsedDate;
+      }
+    }
+
+    transitDescription = commit?.transitDays?.description?.toString() || '';
+  }
+
+  let minDays: number | null = null;
+  let maxDays: number | null = null;
+
+  if (transitDescription) {
+    const rangeMatch = transitDescription.match(/(\d+)\s*-\s*(\d+)/);
+    if (rangeMatch) {
+      minDays = Number.parseInt(rangeMatch[1], 10);
+      maxDays = Number.parseInt(rangeMatch[2], 10);
+    } else {
+      const singleMatch = transitDescription.match(/(\d+)/);
+      if (singleMatch) {
+        minDays = Number.parseInt(singleMatch[1], 10);
+        maxDays = minDays;
+      }
+    }
+  }
+
+  if ((minDays === null || maxDays === null) && commitDate) {
+    const today = new Date();
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const end = new Date(
+      commitDate.getFullYear(),
+      commitDate.getMonth(),
+      commitDate.getDate()
+    );
+    const diffDays = Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (diffDays >= 0) {
+      minDays = diffDays;
+      maxDays = diffDays;
+    }
+  }
+
+  if (minDays === null || maxDays === null) {
+    return 'N/A';
+  }
+
+  return `${minDays}-${maxDays} days Cost-effective shipping`;
+};
+
 const mapFedExRate = (rate: any, index: number): ShippingService => {
   let totalCharge = 0;
   if (rate.ratedShipmentDetails?.length > 0) {
@@ -293,15 +317,6 @@ const mapFedExRate = (rate: any, index: number): ShippingService => {
       (detail: any) => detail.rateType === 'ACCOUNT'
     );
     totalCharge = accountRate?.totalNetFedExCharge ?? rate.ratedShipmentDetails[0]?.totalNetFedExCharge ?? 0;
-  }
-
-  let expectedDelivery = 'Delivery date unavailable';
-  if (rate.commit) {
-    if (rate.commit.label && rate.commit.label !== 'Delivery date unavailable') {
-      expectedDelivery = rate.commit.label;
-    } else if (rate.commit.commitMessageDetails) {
-      expectedDelivery = rate.commit.commitMessageDetails;
-    }
   }
 
   let serviceName = rate.serviceName || rate.serviceType || 'FedEx Service';
@@ -312,7 +327,7 @@ const mapFedExRate = (rate: any, index: number): ShippingService => {
 
   return {
     type: serviceName,
-    expectedDelivery: "10-14 days Cost-effective shipping",
+    expectedDelivery: buildFedExExpectedDelivery(rate),
     cost: `$${totalCharge.toFixed(2)}`,
     id: `fedex-${rate.serviceType || rate.serviceDescription?.code || index}`,
     serviceType: rate.serviceType || DEFAULT_SERVICE_TYPE,
@@ -393,9 +408,6 @@ const ArrangeTransport: React.FC = () => {
 
   // Loading states
   const [loadingRates, setLoadingRates] = useState(false);
-  const [initialPickupAvailabilityMessage, setInitialPickupAvailabilityMessage] = useState('');
-  const hasFetchedInitialPickupAvailability = useRef(false);
-
   // Helper function to match addresses
   const matchAddress = useCallback((orderAddress: any, addressList: Array<any>): string | null => {
     if (!orderAddress || !addressList.length) return null;
@@ -1213,114 +1225,18 @@ const ArrangeTransport: React.FC = () => {
   );
 
   const handleBack = useCallback(() => router.back(), [router]);
-useEffect(() => {
-  const pickupDate = localStorage.getItem('pickupDate');
-  if (pickupDate) {
-    setPickupDate(new Date(pickupDate));
-  }
-}, []);
-
   useEffect(() => {
-    if (hasFetchedInitialPickupAvailability.current) {
+    const storedPickupDate = localStorage.getItem('pickupDate');
+    if (!storedPickupDate) return;
+
+    const parsedPickupDate = new Date(storedPickupDate);
+    if (!isValidDate(parsedPickupDate)) {
+      localStorage.removeItem('pickupDate');
       return;
     }
 
-    const initialPickupDate =
-      (pickupDate ? formatDateForAPI(pickupDate) : null)
-      || normalizePickupDateForAPI(orderData?.fedexPickupDate || orderData?.pickupDate);
-    const initialReadyTime =
-      orderData?.fedexReadyTime || (fromTime ? formatTimeForAPI(fromTime) : null);
-    const initialCloseTime =
-      orderData?.fedexCloseTime || (toTime ? formatTimeForAPI(toTime) : null);
-    const initialPickupAddress = orderData?.pickupAddress || null;
-    const initialDeliveryAddress = getPrimaryDeliveryAddress(orderData?.deliveryAddress);
-    const initialWeightSource = packages[0] || null;
-
-    if (
-      !initialPickupDate
-      || !initialReadyTime
-      || !initialCloseTime
-      || !initialPickupAddress
-      || !initialDeliveryAddress
-      || !initialWeightSource
-    ) {
-      return;
-    }
-
-    hasFetchedInitialPickupAvailability.current = true;
-
-    const fetchInitialPickupAvailability = async () => {
-      try {
-        const { data } = await apolloClient.query({
-          query: CHECK_PICKUP_AVAILABILITY,
-          variables: {
-            input: {
-              pickupDate: initialPickupDate,
-              readyTime: initialReadyTime,
-              closeTime: initialCloseTime,
-              pickupAddress: {
-                streetLines: getStreetLines(initialPickupAddress),
-                city: initialPickupAddress.city || null,
-                stateOrProvinceCode: initialPickupAddress.state || null,
-                postalCode: getPostalCodeValue(initialPickupAddress),
-                countryCode: initialPickupAddress.country || null,
-                residential: false,
-              },
-              shipmentAttributes: {
-                serviceType: orderData?.thirdPartyServiceType || DEFAULT_SERVICE_TYPE,
-                weight: {
-                  units: normalizeWeightUnit(
-                    initialWeightSource.weightUnit
-                    || initialWeightSource.unit
-                    || initialWeightSource.measurementUnit
-                  ),
-                  value: Number(initialWeightSource.weight || 0),
-                },
-              },
-              countryRelationship: getCountryRelationship(
-                initialPickupAddress.country || null,
-                initialDeliveryAddress.country || null
-              ),
-            },
-          },
-          fetchPolicy: 'network-only',
-        });
-
-        if (!data?.checkPickupAvailability?.success) {
-          setInitialPickupAvailabilityMessage('');
-          return;
-        }
-
-        const suggestedTimes: PickupSuggestion[] = Array.isArray(
-          data?.checkPickupAvailability?.data?.suggestedTimes
-        )
-          ? data.checkPickupAvailability.data.suggestedTimes
-          : [];
-
-        setInitialPickupAvailabilityMessage(
-          getInitialPickupAvailabilityMessage(suggestedTimes)
-        );
-      } catch (error) {
-        console.error('Error fetching initial pickup availability:', error);
-        setInitialPickupAvailabilityMessage('');
-      }
-    };
-
-    fetchInitialPickupAvailability();
-  }, [
-    apolloClient,
-    orderData?.pickupAddress,
-    orderData?.deliveryAddress,
-    orderData?.pickupDate,
-    orderData?.fedexPickupDate,
-    orderData?.fedexReadyTime,
-    orderData?.fedexCloseTime,
-    orderData?.thirdPartyServiceType,
-    pickupDate,
-    fromTime,
-    toTime,
-    packages,
-  ]);
+    setPickupDate(parsedPickupDate);
+  }, []);
   if (loadingOrder) {
     return (
       <div className={styles.container}>
@@ -1367,11 +1283,6 @@ useEffect(() => {
                 onChange={setPickupDate}
                 placeholder="DD/MM/YY"
               />
-              {initialPickupAvailabilityMessage && (
-                <div className={styles.errorMessage}>
-                  {initialPickupAvailabilityMessage}
-                </div>
-              )}
             </div>
             <div className={styles.timeRangeContainer}>
               <label className={styles.fieldLabel}>Time Range</label>
