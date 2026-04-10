@@ -114,7 +114,9 @@ const ReviewDetailsPage = ({ params }: PageProps) => {
                     rightRows,
                     hideMenu: true,
                   }}
-                  renderStars={(rating) => <Star rating={rating} maxRating={5} />}
+                  renderStars={(rating) => (
+                    <Star rating={rating} maxRating={5} allowHalf />
+                  )}
                 />
               );
             })}

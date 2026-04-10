@@ -457,7 +457,9 @@ const ReviewList = () => {
               }}
               filterOptions={FILTER_OPTIONS}
               reviews={currentItems}
-              renderStars={(rating) => <Star rating={rating} maxRating={5} />}
+              renderStars={(rating) => (
+                <Star rating={rating} maxRating={5} allowHalf />
+              )}
               searchPlaceholder="Search based on business name, description"
               emptyStateText="No reviews found."
             />

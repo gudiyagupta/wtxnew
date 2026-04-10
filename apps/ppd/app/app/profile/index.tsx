@@ -70,7 +70,7 @@ const ProfileControl = () => {
 
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
-   const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
+  const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
   const [buyerToken, setbuyerToken] = useState('');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [payxLinkPreFillEmail, setPayxLinkPreFillEmail] = useState<string | null>(null);
@@ -81,9 +81,9 @@ const ProfileControl = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [deleteAccount, setdeleteAccount] = useState(false);
   const [manageAccount, setManageAccount] = useState(false);
-    const [payxloading, setpayxLoading] = useState(false);
-  const [selectBankOption,setSelectBankOption]=useState(false)
-  const [openplaid,setopenplaid]=useState(false)
+  const [payxloading, setpayxLoading] = useState(false);
+  const [selectBankOption, setSelectBankOption] = useState(false)
+  const [openplaid, setopenplaid] = useState(false)
   const [avatarUrl, setAvatarUrl] = useState<string>('');
   const [isAvatarUploading, setIsAvatarUploading] = useState<boolean>(false);
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
@@ -100,7 +100,7 @@ const ProfileControl = () => {
   const [switchToSellerAction, { loading: switchToSellerLoading }] =
     useMutation(SWITCH_TO_SELLER_ACTION);
   const [RequestKYC] = useMutation(REQUEST_KYC);
-   const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
+  const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
     context: { clientName: 'gdpr' },
   });
   const [updateCommonDetails] = useMutation(STEP_WISE_ONBOARDING_ACTION);
@@ -178,9 +178,8 @@ const ProfileControl = () => {
     try {
       setIsAvatarUploading(true);
       const ext = file.name.split('.').pop() || '';
-      const key = `WTX-${Math.random().toString(36).substring(2, 15)}${
-        ext ? `.${ext}` : ''
-      }`;
+      const key = `WTX-${Math.random().toString(36).substring(2, 15)}${ext ? `.${ext}` : ''
+        }`;
       const uploaded = await Storage.put(key, file, {
         contentType: file.type,
       });
@@ -458,6 +457,13 @@ const ProfileControl = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const profileImage = data?.getUser?.data?.image;
+    if (typeof profileImage === 'string' && profileImage.trim()) {
+      setAvatarUrl(profileImage);
+    }
+  }, [data?.getUser?.data?.image]);
+
   // Set PayX cookies when account is linked; remove when unlinked
   useEffect(() => {
     const userData = data?.getUser?.data;
@@ -487,8 +493,8 @@ const ProfileControl = () => {
     verificationStatus === 'Verified'
       ? profileStyles.badgeVerified
       : verificationStatus.includes('Pending')
-      ? profileStyles.badgePending
-      : profileStyles.badgeAlert
+        ? profileStyles.badgePending
+        : profileStyles.badgeAlert
   );
   const summaryCountry =
     userDetail?.step1Data?.addresses?.[0]?.country ||
@@ -510,8 +516,8 @@ const ProfileControl = () => {
     userDetail?.ssoConsent === true
       ? 'Revoke Consent'
       : userDetail?.ssoConsent === false
-      ? 'Re-Grant Consent'
-      : 'Grant Consent';
+        ? 'Re-Grant Consent'
+        : 'Grant Consent';
   const businessAddress = formattedAddress(userDetail?.step1Data);
 
   const documents = userDetail?.step3Data;
@@ -774,7 +780,7 @@ const ProfileControl = () => {
       visible: true,
       onClick: handleManageAddress,
     },
-   
+
   ].filter((item) => item.visible);
 
   const handleMenuSelection = (callback: () => void) => {
@@ -794,7 +800,7 @@ const ProfileControl = () => {
             </li>
           </ul>
         </div>
-        <div className={clsx('container', profileStyles.page)} style={{paddingTop:"5px"}}>
+        <div className={clsx('container', profileStyles.page)} style={{ paddingTop: "5px" }}>
           <ProfileCard
             title="PPD Profile"
             actions={
@@ -806,7 +812,7 @@ const ProfileControl = () => {
                     className={clsx(
                       profileStyles.button,
                       action.variant === 'primary' &&
-                        profileStyles.buttonPrimary
+                      profileStyles.buttonPrimary
                     )}
                     disabled={action.loading}
                     onClick={action.onClick}

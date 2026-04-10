@@ -3,22 +3,34 @@ import React from 'react';
 export interface StarProps {
   rating: number | undefined;
   maxRating: number;
+  allowHalf?: boolean;
 }
 
 export function Star(props: StarProps) {
-  const roundedRating =
-    props?.rating || 0 > 0.5
-      ? Math.ceil(props?.rating || 0)
-      : Math.floor(props?.rating || 0);
+  const ratingValue =
+    typeof props.rating === 'number' && Number.isFinite(props.rating)
+      ? Math.max(0, Math.min(props.rating, props.maxRating))
+      : 0;
+  const normalizedRating = props.allowHalf
+    ? Math.floor(ratingValue * 2) / 2
+    : ratingValue;
+  const fullStars = Math.floor(normalizedRating);
+  const hasHalfStar =
+    props.allowHalf && Math.abs(normalizedRating - fullStars - 0.5) < 0.001;
 
-  const stars = Array.from({ length: props.maxRating }, (_, index) => (
-    <span key={index}>
-      <i
-        className={`bi bi-star-fill m-1`}
-        style={{ color: index < roundedRating ? '#E4A11B' : '#79797969' }}
-      />
-    </span>
-  ));
+  const stars = Array.from({ length: props.maxRating }, (_, index) => {
+    const isFullStar = index < fullStars;
+    const isHalfStar = !isFullStar && hasHalfStar && index === fullStars;
+
+    return (
+      <span key={index}>
+        <i
+          className={`bi ${isHalfStar ? 'bi-star-half' : 'bi-star-fill'} m-1`}
+          style={{ color: isFullStar || isHalfStar ? '#E4A11B' : '#79797969' }}
+        />
+      </span>
+    );
+  });
 
   return <div>{stars}</div>;
 }
