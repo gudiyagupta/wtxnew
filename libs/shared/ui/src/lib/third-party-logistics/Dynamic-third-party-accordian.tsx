@@ -21,6 +21,7 @@ export const DynamicThirdPartyLogisticsAccordion=({
   const [expandedShipments, setExpandedShipments] = useState<Record<number, boolean>>({
     0: true, // First shipment expanded by default
   });
+  const [openedLabelShipments, setOpenedLabelShipments] = useState<Record<string, boolean>>({});
   
   const deliveryData =  orderData?.deliveryData;
 
@@ -94,10 +95,60 @@ export const DynamicThirdPartyLogisticsAccordion=({
     return time;
   };
 
+  const extractLabelUrl = (labelData: any): string | null => {
+    if (!labelData) return null;
+
+    if (typeof labelData === 'string') {
+      const trimmedLabelData = labelData.trim();
+      if (!trimmedLabelData) return null;
+
+      if (/^https?:\/\//i.test(trimmedLabelData)) {
+        return trimmedLabelData;
+      }
+
+      try {
+        return extractLabelUrl(JSON.parse(trimmedLabelData));
+      } catch {
+        return null;
+      }
+    }
+
+    if (Array.isArray(labelData)) {
+      for (const item of labelData) {
+        const nestedUrl = extractLabelUrl(item);
+        if (nestedUrl) {
+          return nestedUrl;
+        }
+      }
+      return null;
+    }
+
+    if (typeof labelData === 'object') {
+      if (typeof labelData.url === 'string' && labelData.url.trim()) {
+        return labelData.url;
+      }
+
+      if (typeof labelData.href === 'string' && labelData.href.trim()) {
+        return labelData.href;
+      }
+
+      if (labelData.labels?.label_download?.href) {
+        return labelData.labels.label_download.href;
+      }
+    }
+
+    return null;
+  };
+
   // Handle print shipping label
-  const handlePrintShippingLabel = (shipment: any) => {
-    const labelUrl = shipment.labelData?.[0]?.url || orderData?.labelData?.[0]?.url;
+  const handlePrintShippingLabel = (shipment: any, shipmentKey: string) => {
+    const labelUrl =
+      extractLabelUrl(shipment.labelData) || extractLabelUrl(orderData?.labelData);
     if (labelUrl) {
+      setOpenedLabelShipments((prev) => ({
+        ...prev,
+        [shipmentKey]: true,
+      }));
       window.open(labelUrl, '_blank');
     } else {
       toast.error('Shipping label not available');
@@ -115,16 +166,6 @@ export const DynamicThirdPartyLogisticsAccordion=({
     return null;
   };
 
-  // Status-based button logic only
-  const isReadyForPickup =
-    currentStatus === 'READY_FOR_PICKUP' ||
-    currentStatus === 'READY_FOR_PICKUP_PPD' ||
-    currentStatus === 'READY_FOR_PICKUP_SELLER';
-  const isInTransit = currentStatus === 'IN_TRANSIT' || currentStatus === 'IN_TRANSIT_PPD';
-  const isDelivered = currentStatus === 'DELIVERED';
-  const shouldShowTrackOrder = isInTransit || isDelivered;
-  const shouldShowPrintLabel = isReadyForPickup;
-
   if (!deliveryData || !Array.isArray(deliveryData) || deliveryData.length === 0) return null;
 
   return (
@@ -137,8 +178,16 @@ export const DynamicThirdPartyLogisticsAccordion=({
       {/* Shipment Accordion Items */}
       <div className={styles.shipmentsList}>
         {shipments.map((shipment: any, shipmentIndex: number) => {
+          const shipmentKey = String(shipment?.id ?? shipmentIndex);
           const isShipmentExpanded = expandedShipments[shipmentIndex] || false;
           const totalBoxes = getTotalBoxes(shipment.packageDimensions);
+          const labelUrl =
+            extractLabelUrl(shipment.labelData) || extractLabelUrl(orderData?.labelData);
+          const trackingUrl = getTrackingUrl(shipment);
+          const shouldShowPrintLabel =
+            Boolean(labelUrl) && !openedLabelShipments[shipmentKey];
+          const shouldShowTrackOrder =
+            Boolean(trackingUrl) && (!labelUrl || openedLabelShipments[shipmentKey]);
           const serviceTypeLabel = shipment.serviceType === 'FEDEX_GROUND' 
             ? '7-10 days Cost-effective shipping'
             : shipment.serviceType;
@@ -174,7 +223,7 @@ export const DynamicThirdPartyLogisticsAccordion=({
                       className={styles.printShippingLabelButton}
                       onClick={(e) => {
                         e.stopPropagation();
-                        handlePrintShippingLabel(shipment);
+                        handlePrintShippingLabel(shipment, shipmentKey);
                       }}
                     >
                       Print Shipping Label
@@ -184,7 +233,6 @@ export const DynamicThirdPartyLogisticsAccordion=({
                       className={styles.trackOrderButton}
                       onClick={(e) => {
                         e.stopPropagation();
-                        const trackingUrl = getTrackingUrl(shipment);
                         if (trackingUrl) {
                           window.open(trackingUrl, '_blank');
                         } else {
