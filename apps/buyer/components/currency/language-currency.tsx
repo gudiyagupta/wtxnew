@@ -2,6 +2,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Globe } from 'lucide-react';
 import Cookies from 'js-cookie';
+import { useCurrency } from 'apps/buyer/hooks/currencycontext';
+import { fetchCurrencies } from 'apps/buyer/utils/currency';
 
 type LanguageOption = {
   value: string;
@@ -24,6 +26,7 @@ const FALLBACK_LANGUAGE_OPTIONS: LanguageOption[] = [
 ];
 
 export default function LanguageDropdown() {
+  const [currencies, setCurrencies] = useState<Record<string, string>>({});
   const [languageOptions, setLanguageOptions] = useState<LanguageOption[]>(
     FALLBACK_LANGUAGE_OPTIONS
   );
@@ -31,9 +34,23 @@ export default function LanguageDropdown() {
   const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] =
     useState<boolean>(false);
   const [languageSearchTerm, setLanguageSearchTerm] = useState<string>('');
+  const [isCurrencyDropdownOpen, setIsCurrencyDropdownOpen] =
+    useState<boolean>(false);
   const [isGoogleTranslateReady, setIsGoogleTranslateReady] =
     useState<boolean>(false);
+  const { currency, setCurrencyValue } = useCurrency();
   const languageDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const data = await fetchCurrencies();
+      setCurrencies(data);
+    })();
+  }, []);
+
+  const handleCurrencyChange = async (value: string) => {
+    await setCurrencyValue(value);
+  };
 
   const getLanguageFromCookie = () => {
     const googTransCookie = Cookies.get('googtrans');
@@ -170,6 +187,7 @@ export default function LanguageDropdown() {
         !languageDropdownRef.current.contains(event.target as Node)
       ) {
         setIsLanguageDropdownOpen(false);
+        setIsCurrencyDropdownOpen(false);
       }
     };
 
@@ -180,6 +198,7 @@ export default function LanguageDropdown() {
   useEffect(() => {
     if (!isLanguageDropdownOpen) {
       setLanguageSearchTerm('');
+      setIsCurrencyDropdownOpen(false);
     }
   }, [isLanguageDropdownOpen]);
 
@@ -199,15 +218,24 @@ export default function LanguageDropdown() {
     setIsLanguageDropdownOpen((prevState) => !prevState);
   };
 
+  const handleCurrencySelect = async (value: string) => {
+    await handleCurrencyChange(value);
+    setIsCurrencyDropdownOpen(false);
+  };
+
   const selectedLanguageLabel =
     languageOptions.find((option) => option.value === selectedLanguage)?.label ||
     'Select Language';
+  const selectedCurrencyLabel = currencies[currency]
+    ? `${currency} - ${currencies[currency]}`
+    : currency;
   const normalizedLanguageSearchTerm = languageSearchTerm.trim().toLowerCase();
   const filteredLanguageOptions = normalizedLanguageSearchTerm
     ? languageOptions.filter((option) =>
         option.label.toLowerCase().includes(normalizedLanguageSearchTerm)
       )
     : languageOptions;
+  const currencyOptions = Object.entries(currencies);
 
   return (
     <li className="ms-3">
@@ -269,6 +297,55 @@ export default function LanguageDropdown() {
                     No language found
                   </div>
                 )}
+              </div>
+              <div className="buyer-google-translate-divider" />
+              <div className="buyer-google-translate-section">
+                <label
+                  htmlFor="buyer-currency-toggle"
+                  className="buyer-google-translate-section-label"
+                >
+                  Currency
+                </label>
+                <div className="buyer-google-translate-currency-wrap">
+                  <button
+                    id="buyer-currency-toggle"
+                    type="button"
+                    className="buyer-google-translate-currency"
+                    onClick={() =>
+                      setIsCurrencyDropdownOpen((prevState) => !prevState)
+                    }
+                    aria-expanded={isCurrencyDropdownOpen}
+                  >
+                    <span className="buyer-google-translate-currency-label">
+                      {selectedCurrencyLabel}
+                    </span>
+                    <i
+                      className={`bi ${
+                        isCurrencyDropdownOpen
+                          ? 'bi-chevron-up'
+                          : 'bi-chevron-down'
+                      }`}
+                    />
+                  </button>
+                  {isCurrencyDropdownOpen && (
+                    <div className="buyer-google-translate-currency-menu">
+                      {currencyOptions.map(([code, name]) => (
+                        <button
+                          key={code}
+                          type="button"
+                          className={`buyer-google-translate-currency-option ${
+                            currency === code
+                              ? 'buyer-google-translate-currency-option--active'
+                              : ''
+                          }`}
+                          onClick={() => handleCurrencySelect(code)}
+                        >
+                          {code} - {name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
