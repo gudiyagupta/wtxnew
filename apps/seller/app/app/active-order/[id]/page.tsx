@@ -707,6 +707,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     trackerData: orderData.trackerData,
   };
 
+  const buyerAddress = Array.isArray(orderData.buyer?.address)
+    ? orderData.buyer.address[0]
+    : orderData.buyer?.address;
+
   // Handler for Generate QR button
   const handleGenerateQR = async (transxOrderDetail: any) => {
     setQrLoading(true);
@@ -1359,17 +1363,27 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             businessName: orderData.buyer?.businessName,
           }}
           businessAddress={
-            orderData.pickupAddress
+            buyerAddress
               ? {
-                addressLine1: orderData.pickupAddress.addressLine1,
-                addressLine2: orderData.pickupAddress.addressLine2,
-                city: orderData.pickupAddress.city,
-                state: orderData.pickupAddress.state,
-                country: orderData.pickupAddress.country,
-                zipCode:
-                  orderData.pickupAddress.zipCode ||
-                  orderData.pickupAddress.postalCode,
+                addressLine1: buyerAddress.addressLine1,
+                addressLine2: buyerAddress.addressLine2,
+                city: buyerAddress.city,
+                state: buyerAddress.state,
+                country: buyerAddress.country,
+                zipCode: buyerAddress.zipCode || buyerAddress.postalCode,
+                postalCode: buyerAddress.postalCode || buyerAddress.zipCode,
               }
+              : orderData.pickupAddress
+                ? {
+                  addressLine1: orderData.pickupAddress.addressLine1,
+                  addressLine2: orderData.pickupAddress.addressLine2,
+                  city: orderData.pickupAddress.city,
+                  state: orderData.pickupAddress.state,
+                  country: orderData.pickupAddress.country,
+                  zipCode:
+                    orderData.pickupAddress.zipCode ||
+                    orderData.pickupAddress.postalCode,
+                }
               : undefined
           }
           formatDate={formatDate}
