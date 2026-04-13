@@ -42,8 +42,8 @@ const RfqDetailsView: React.FC = () => {
     skip: !rfqId,
     errorPolicy: 'all',
   });
-
   const rfqData = data?.getRfqViewDetail?.data;
+
   const changeRequest = Array.isArray(rfqData?.changeRequest) ? rfqData.changeRequest : [];
   const firstChangeRequest = changeRequest?.[0];
   const hasChangeRequest = !!firstChangeRequest?.message;

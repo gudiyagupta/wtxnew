@@ -188,6 +188,7 @@ export default function ShipmentTrackingCard({
   assignedDriverPhone,
   assignedVehicleNumber,
 }: ShipmentTrackingCardProps) {
+  console.log("🚀 ~ ShipmentTrackingCard ~ additionalRequiredProduct:", additionalRequiredProduct)
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmPickupDate] = useMutation(CONFIRM_PICKUP_DATE);
