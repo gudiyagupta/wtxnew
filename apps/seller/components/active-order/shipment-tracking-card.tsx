@@ -723,7 +723,7 @@ export default function ShipmentTrackingCard({
                       </button>
                     )}
 
-                  {/* Show Pending Action label for OPEN status when transxOrderDetails exist (single or multiple) */}
+                  {/* Show Under Processing label for OPEN status when transxOrderDetails exist (single or multiple) */}
                   {hasTransxOrderDetailsArray &&
                     isTransxOrderOpen &&
                     !isAllItemsAdded && (
@@ -742,7 +742,7 @@ export default function ShipmentTrackingCard({
                           fontWeight: 500,
                         }}
                       >
-                        <span>Pending Action</span>
+                        <span>Under Processing</span>
                         <div
                           ref={infoIconRef}
                           style={{ position: 'relative', display: 'inline-flex' }}
@@ -782,7 +782,7 @@ export default function ShipmentTrackingCard({
                               pointerEvents: 'none',
                             }}
                           >
-                            Waiting for buyer approval in GoX to start processing.
+                            Waiting for buyer to initiate processing. Order will become active once buyer starts processing.
                             <div
                               style={{
                                 position: 'absolute',
