@@ -1928,7 +1928,8 @@ body {
   top: calc(100% + 6px);
   left: 0;
   width: 100%;
-  max-height: 400px;
+  max-height: 430px;
+  overflow-y: auto;
   border: 1px solid #d7dde8;
   border-radius: 10px;
   background: #ffffff;
@@ -1969,7 +1970,7 @@ body {
 }
 
 .buyer-google-translate-options {
-  max-height: 338px;
+  max-height: 230px;
   overflow-y: auto;
 }
 
@@ -1999,6 +2000,85 @@ body {
   color: #6b7280;
   font-size: 14px;
   text-align: center;
+}
+
+.buyer-google-translate-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 8px 0;
+}
+
+.buyer-google-translate-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.buyer-google-translate-section-label {
+  color: #111827;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.buyer-google-translate-currency-wrap {
+  position: relative;
+}
+
+.buyer-google-translate-currency {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #d7dde8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 14px;
+  padding: 0 12px;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.buyer-google-translate-currency-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buyer-google-translate-currency-menu {
+  position: static;
+  width: 100%;
+  margin-top: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid #d7dde8;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(215, 221, 232, 0.2);
+}
+
+.buyer-google-translate-currency-option {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #111827;
+  text-align: left;
+  font-size: 14px;
+  padding: 10px 12px;
+}
+
+.buyer-google-translate-currency-option:hover {
+  background: #f3f6fb;
+}
+
+.buyer-google-translate-currency-option--active {
+  background: #eaf2ff;
+  color: #0b4ea2;
+  font-weight: 700;
 }
 /* google translate css ends */
 
