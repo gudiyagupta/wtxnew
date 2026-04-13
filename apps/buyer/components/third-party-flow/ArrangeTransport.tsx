@@ -172,7 +172,11 @@ const getPrimaryDeliveryAddress = (deliveryAddress?: Array<any>): any | null => 
 };
 
 const isValidDate = (date: Date | null | undefined): date is Date => {
-  return Boolean(date) && !Number.isNaN(date.getTime());
+  if (!date) {
+    return false;
+  }
+
+  return !Number.isNaN(date.getTime());
 };
 
 const formatDateForAPI = (date: Date): string => {
@@ -804,12 +808,17 @@ const ArrangeTransport: React.FC = () => {
     }
 
     const rate = fedExRatesData[serviceIndex] as FedExRateData;
-    const accountRate = rate.ratedShipmentDetails?.find(
+    const rateDetails = rate.ratedShipmentDetails;
+    if (!rateDetails?.length) {
+      return parseCostAmount(service.cost);
+    }
+
+    const accountRate = rateDetails.find(
       (detail: FedExRateDetail) => detail.rateType === 'ACCOUNT'
     );
 
     return accountRate?.totalNetFedExCharge
-      ?? rate.ratedShipmentDetails[0]?.totalNetFedExCharge
+      ?? rateDetails[0]?.totalNetFedExCharge
       ?? parseCostAmount(service.cost);
   }, [fedExServices, fedExRatesData]);
 

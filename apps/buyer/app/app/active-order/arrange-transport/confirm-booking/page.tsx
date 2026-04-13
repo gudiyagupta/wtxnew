@@ -83,6 +83,8 @@ export default function ConfirmBookingPage() {
   const [payxResponse, setPayxResponse] = useState<any>([]);
   const [packageOpenState, setPackageOpenState] = useState<Record<number, boolean>>({});
   const [transferLoader, setTransferLoader] = useState(false);
+  const [isBookingSubmitting, setIsBookingSubmitting] = useState(false);
+  const [isBookingConfirmed, setIsBookingConfirmed] = useState(false);
   
   // Payer and Package Details Modals
   const [openPayerDetailModal, setOpenPayerDetailModal] = useState<any>({
@@ -440,8 +442,9 @@ export default function ConfirmBookingPage() {
 
   // Confirm Booking API Call
   const handleConfirmBooking = useCallback(async (paymentId: string) => {
-    if (!order) return;
+    if (!order || isBookingSubmitting || isBookingConfirmed) return;
 
+    setIsBookingSubmitting(true);
     const toastId = toast.loading('Confirming booking...');
 
     try {
@@ -490,6 +493,7 @@ export default function ConfirmBookingPage() {
 
       const response = data?.confirmBooking;
       if (response?.success) {
+        setIsBookingConfirmed(true);
         toast.dismiss(toastId);
         toast.success(response.message || 'Booking confirmed successfully');
         
@@ -502,15 +506,17 @@ export default function ConfirmBookingPage() {
          
         }, 2000);
       } else {
+        setIsBookingSubmitting(false);
         toast.dismiss(toastId);
         toast.error(response?.message || 'Booking confirmation failed');
       }
     } catch (err: any) {
       console.error('Error confirming booking:', err);
+      setIsBookingSubmitting(false);
       toast.dismiss(toastId);
       toast.error(err.message || 'Booking confirmation failed');
     }
-  }, [order, poId, pickupConfirmationCode, deliveryDataInput, totalAmount, buyerDetails, confirmBooking, dispatch, router]);
+  }, [order, poId, pickupConfirmationCode, deliveryDataInput, totalAmount, buyerDetails, confirmBooking, dispatch, isBookingSubmitting, isBookingConfirmed]);
 
   // Direct Bank Transfer API Call
   const makeDirectTransferApiCall = useCallback(async ({
@@ -569,6 +575,10 @@ export default function ConfirmBookingPage() {
 
   // Handle pay click - opens modal based on selected payment mode
   const handlePayClick = useCallback((paymentMode: 'bank' | 'payx') => {
+    if (transferLoader || isBookingSubmitting || isBookingConfirmed) {
+      return;
+    }
+
     // Validate before payment if international
     if (isInternationalShipment) {
       if (!checkPayerData()) {
@@ -586,7 +596,7 @@ export default function ConfirmBookingPage() {
     } else {
       setPayxOpen(true);
     }
-  }, [isInternationalShipment, checkPayerData, checkAdditionalData]);
+  }, [transferLoader, isBookingSubmitting, isBookingConfirmed, isInternationalShipment, checkPayerData, checkAdditionalData]);
 
   // Reset Redux data on unmount
   useEffect(() => {
@@ -803,6 +813,7 @@ export default function ConfirmBookingPage() {
                       noShowFee={undefined}
                       totalNetFedExCharge={totalNetFedExCharge}
                       useNetChargeAsBase={true}
+                      isPayDisabled={transferLoader || isBookingSubmitting || isBookingConfirmed}
                     />
             </div>
           </div>

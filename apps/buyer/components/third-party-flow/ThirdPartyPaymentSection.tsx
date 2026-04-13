@@ -21,6 +21,7 @@ interface ThirdPartyPaymentSectionProps {
   noShowFee?: number; // Optional no show fee from last order
   totalNetFedExCharge?: number; // FedEx shipping charge
   useNetChargeAsBase?: boolean; // If true, use totalNetFedExCharge as base instead of orderAmount
+  isPayDisabled?: boolean;
 }
 
 export default function ThirdPartyPaymentSection({
@@ -36,6 +37,7 @@ export default function ThirdPartyPaymentSection({
   noShowFee,
   totalNetFedExCharge = 0,
   useNetChargeAsBase = false,
+  isPayDisabled = false,
 }: ThirdPartyPaymentSectionProps) {
   // Get Platform Fee
   const { loading: platformFeeLoading, data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -341,7 +343,7 @@ export default function ThirdPartyPaymentSection({
           <button 
             className={styles.payButton}
             onClick={() => onPayClick(selectedPaymentMode)}
-            disabled={platformFeeLoading}
+            disabled={platformFeeLoading || isPayDisabled}
           >
             Pay ${paymentBreakdown.total.toFixed(2)}
           </button>
