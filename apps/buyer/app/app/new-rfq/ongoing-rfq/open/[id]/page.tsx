@@ -1297,8 +1297,6 @@ export default function QuoteDetailPage({
                 {/* Profile Card */}
                 <div className={styles.profileCard}>
                   {/* Logo Section */}
-
-
                   <img
                     src={resolvedProfileImage}
                     className={styles.logoSection}
@@ -1307,9 +1305,6 @@ export default function QuoteDetailPage({
                     height={58}
                     onError={() => setProfileImageError(true)}
                   />
-
-
-
 
                   {/* Company Info Section */}
                   <div className={styles.companyInfoSection}>
