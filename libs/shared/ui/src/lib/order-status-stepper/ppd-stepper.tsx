@@ -543,8 +543,7 @@ export function PpdStepper({
       }
       if (
         deliveredIndex >= 0 &&
-        step.toLowerCase().includes('delivered') &&
-        transxProgress.delivered > 0
+        step.toLowerCase().includes('delivered')
       ) {
         return showTransxProgressCount
           ? `(${transxProgress.delivered}/${transxProgress.total}) Delivered`
