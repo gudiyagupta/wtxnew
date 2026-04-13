@@ -12,7 +12,13 @@ import styles from './qr.module.css';
 
 const QRCodeModal = (props) => {
   const [scanned, setScanned] = useState(false);
-  const { setshowNftReceivedCard, setFlyDown, type, displaydata } = props;
+  const {
+    setshowNftReceivedCard,
+    setFlyDown,
+    type,
+    displaydata,
+    onConfirmSuccess,
+  } = props;
   const [confirmDelivery] = useLazyQuery(CONFIRM_DELIVERY);
   const [confirmB2BDelivery] = useLazyQuery(CONFIRM_B2B_DELIVERY);
   const formatDate = (dateString) => {
@@ -51,6 +57,7 @@ const QRCodeModal = (props) => {
         SuccessId = toast.loading('NFT is being transferred...');
         props.onClose();
         setshowNftReceivedCard(true);
+        onConfirmSuccess?.();
         setTimeout(() => {
           toast.dismiss(SuccessId);
         }, 1000);

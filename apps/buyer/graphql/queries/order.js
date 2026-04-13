@@ -28,6 +28,18 @@ export const GENERATE_BUYER_QR = gql`
     }
   }
 `;
+export const CheckOrderStatus = gql`
+  query OrderStatusCheck($orderId: String!, $orderStatus: OrderStatus!) {
+    orderStatusCheck(orderId: $orderId, orderStatus: $orderStatus) {
+      data {
+        isVerified
+        orderStatus
+      }
+      message
+      success
+    }
+  }
+`;
 export const GET_PROMPTS_BY_PRODUCT_ID = gql`
   query GetPromptsByProductId($productId: String!) {
     getPromptsByProductId(productId: $productId) {
