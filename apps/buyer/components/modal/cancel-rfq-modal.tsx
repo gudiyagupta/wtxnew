@@ -69,7 +69,9 @@ const CancelOpenRfq = (props: any) => {
         } else {
           props.onClose();
           props.refetch();
-          if (props?.quoteType === 'Open') {
+          if (props?.redirectUrl) {
+            window.location.href = props.redirectUrl;
+          } else if (props?.quoteType === 'Open') {
             window.location.href = `/app/rfq/view-details/ongoing/open/${props?.rfqId}`;
           } else if (props?.quoteType === 'ppd') {
             window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${props?.rfqId}`;

@@ -225,6 +225,10 @@ export default function QuoteDetailPage({
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
   const rfqType = type === 'invited' ? 'Invited' : 'Open'; // Based on the page context
+  const normalizedType = type?.toLowerCase() === 'invited' ? 'invited' : 'open';
+  const ongoingRfqRedirectUrl = `/app/new-rfq/ongoing-rfq/open?id=${rfqId || quoteId}&sourcing=${encodeURIComponent(
+    sourcing || 'SellerRFQ'
+  )}&type=${normalizedType}`;
 
   // Mutations
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
@@ -1412,10 +1416,18 @@ export default function QuoteDetailPage({
                   }
                   sourcing={sourcing}
                   handlequoteclick={(quote: any) => {
-                    router.push(`/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId || quoteId}`);
+                    router.push(
+                      `/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId || quoteId}&sourcing=${encodeURIComponent(
+                        sourcing || 'SellerRFQ'
+                      )}&type=${normalizedType}`
+                    );
                   }}
                   onPayClick={() => {
-                    router.push(`/app/new-rfq/ongoing-rfq/open/${quoteCardData.id}?rfqId=${rfqId || quoteId}`);
+                    router.push(
+                      `/app/new-rfq/ongoing-rfq/open/${quoteCardData.id}?rfqId=${rfqId || quoteId}&sourcing=${encodeURIComponent(
+                        sourcing || 'SellerRFQ'
+                      )}&type=${normalizedType}`
+                    );
                   }}
                   showpay={false}
                 />
@@ -1449,6 +1461,7 @@ export default function QuoteDetailPage({
             quoteType="Open"
             rfqId={rfqId || quoteId}
             rfqType="Invited"
+            redirectUrl={ongoingRfqRedirectUrl}
             onClose={() => setOpen(false)}
           />
         )

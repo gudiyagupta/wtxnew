@@ -38,11 +38,11 @@ const NftReceivedCard = (props: any) => {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      handleClick();
-      refetchData()
+      handleClick?.();
+      refetchData?.();
     }, 9000);
     return () => clearTimeout(timer);
-  }, [handleClick]);
+  }, [handleClick, refetchData]);
 
   return (
     <div

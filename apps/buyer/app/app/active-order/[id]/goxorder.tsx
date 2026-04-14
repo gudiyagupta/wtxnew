@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Printer, ChevronDown } from 'lucide-react';
-import { useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import RFQStatusTrackerGox from 'apps/buyer/components/rfq-components/rfq-status-tracker-gox';
 import SellerOrderSummary from 'apps/buyer/components/rfq-components/seller-order-summary';
@@ -11,7 +11,10 @@ import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-
 import styles from './page.module.css';
 import ShowQRPickupModal from 'apps/buyer/components/modal/ShowQRPickupModal';
 import toast from 'react-hot-toast';
-import { GENERATE_BUYER_QR } from 'apps/buyer/graphql/queries/order';
+import {
+  CheckOrderStatus,
+  GENERATE_BUYER_QR,
+} from 'apps/buyer/graphql/queries/order';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
@@ -30,6 +33,7 @@ import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
+import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import Cookies from 'js-cookie';
 
@@ -150,9 +154,19 @@ export default function GoxOrder({
   // State for action buttons
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
+  const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const [vanished, setVanished] = useState(false);
+  const [initial, setInitial] = useState(false);
+  const [isflyDown, setFlyDown] = useState(true);
+  const [isflyUp, setFlyUp] = useState(true);
+  const [isAwaitingPickupTransfer, setIsAwaitingPickupTransfer] =
+    useState(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
+  const pickupTransferHandledRef = useRef(false);
+  const pickupTransferTimeoutRef = useRef<number | null>(null);
   const currentOwnerLabel = resolveCurrentOwnerLabel(
     orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
   );
@@ -166,7 +180,79 @@ export default function GoxOrder({
     setShowNft(true);
   };
 
+  const handleClick = () => {
+    if (!flipped) {
+      setFlipped(true);
+    }
+  };
+
+  const triggerPickupTransferAnimation = useCallback(() => {
+    if (!isAwaitingPickupTransfer || pickupTransferHandledRef.current) {
+      return;
+    }
+
+    pickupTransferHandledRef.current = true;
+    setIsAwaitingPickupTransfer(false);
+
+    if (showQRModal) {
+      setShowQRModal(false);
+    }
+
+    setQrData(null);
+    setFlyDown(false);
+    setshowNftReceivedCard(true);
+    setFlyUp(true);
+    refetchOrderDetails?.();
+
+    if (pickupTransferTimeoutRef.current) {
+      window.clearTimeout(pickupTransferTimeoutRef.current);
+    }
+
+    pickupTransferTimeoutRef.current = window.setTimeout(() => {
+      setFlyUp(false);
+      setshowNftReceivedCard(false);
+      refetchOrderDetails?.();
+      window.location.reload();
+    }, 8000);
+  }, [isAwaitingPickupTransfer, refetchOrderDetails, showQRModal]);
+
   const downloadSections = useOrderDocumentsSections(orderData?.id);
+  const shouldPollOrderStatus =
+    !!qrData &&
+    (orderData?.orderStatus === 'READY_FOR_PICKUP' ||
+      orderData?.orderStatus === 'READY_FOR_PICKUP_BUYER');
+  const { data: checkOrderData } = useQuery(CheckOrderStatus, {
+    pollInterval: shouldPollOrderStatus ? 5000 : 0,
+    variables: {
+      orderId: orderData?.id || '',
+      orderStatus: orderData?.orderStatus,
+    },
+    fetchPolicy: 'network-only',
+    skip: !orderData?.id || !orderData?.orderStatus || !qrData,
+  });
+  const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
+
+  useEffect(() => {
+    return () => {
+      if (pickupTransferTimeoutRef.current) {
+        window.clearTimeout(pickupTransferTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT' ||
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD'
+    ) {
+      triggerPickupTransferAnimation();
+    }
+  }, [
+    OrderStatusCheckInfo,
+    isAwaitingPickupTransfer,
+    showQRModal,
+    triggerPickupTransferAnimation,
+  ]);
 
   const handleChat = () => {
     // Extract Transx/GoX data
@@ -230,6 +316,8 @@ export default function GoxOrder({
 
       if (data?.generateQRDataB2B?.success) {
         toast.success(data?.generateQRDataB2B?.message || 'QR code generated successfully');
+        pickupTransferHandledRef.current = false;
+        setIsAwaitingPickupTransfer(true);
         setQrData(data?.generateQRDataB2B?.data);
         setShowQRModal(true);
         toast.dismiss(toastId);
@@ -398,6 +486,10 @@ export default function GoxOrder({
           onGenerateQR={handleGenerateQR}
           qrLoading={qrLoading}
           onShippingLabel={handleShippingLabel}
+          refetchOrderDetails={refetchOrderDetails}
+          onPickupVerified={() => {
+            triggerPickupTransferAnimation();
+          }}
         />
 
         {orderData?.orderStatus === 'DELIVERED' && (
@@ -463,12 +555,36 @@ export default function GoxOrder({
           onClose={() => setShowQRModal(false)}
           details={{
             assignedDriver: orderData?.assignedDriverName || 'N/A',
-            connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
+            connectNumber:
+              orderData?.assignedDriverContactNumber ||
+              orderData?.driverData?.phone ||
+              orderData?.deliveryAddress?.phone ||
+              'N/A',
             vehicle: orderData?.assignedVehicleNumber || 'N/A',
             poId: poId || 'N/A',
             expectedDeliveryDate: orderData?.deliveryDate || undefined,
             generateData: qrData || undefined,
           }}
+        />
+      )}
+      {showNftReceivedCard && (
+        <NftReceivedCard
+          flipped={flipped}
+          setFlipped={setFlipped}
+          vanished={vanished}
+          setVanished={setVanished}
+          initial={initial}
+          setInitial={setInitial}
+          handleClick={handleClick}
+          refetchData={() => {
+            refetchOrderDetails?.();
+          }}
+          order={orderData}
+          id={orderData?.id}
+          name={orderData?.transx?.businessName || ''}
+          setshowNftReceivedCard={setshowNftReceivedCard}
+          isfly={isflyDown}
+          isflyUp={isflyUp}
         />
       )}
 
