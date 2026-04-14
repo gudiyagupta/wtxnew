@@ -13,6 +13,7 @@ interface ShipmentTrackingCardProps {
   trackerList?: any[];
   onGenerateQR?: () => void;
   qrLoading?: boolean;
+  refetchOrderDetails?: () => void;
 }
 
 export default function ShipmentTrackingCard({
@@ -20,6 +21,7 @@ export default function ShipmentTrackingCard({
   trackerList = [],
   onGenerateQR,
   qrLoading = false,
+  refetchOrderDetails,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [showAcceptModal, setShowAcceptModal] = useState(false);
@@ -465,6 +467,9 @@ export default function ShipmentTrackingCard({
           setFlyDown={setFlyDown}
           transxOrderId={orderData?.id}
           displaydata={orderData}
+          onConfirmSuccess={() => {
+            refetchOrderDetails?.();
+          }}
         />
       )}
       {showNftReceivedCard && (
@@ -475,6 +480,9 @@ export default function ShipmentTrackingCard({
           setVanished={setVanished}
           initial={initial}
           setInitial={setInitial}
+          refetchData={() => {
+            refetchOrderDetails?.();
+          }}
           order={orderData}
           id={orderData?.id}
           name={

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_TRANSX_ORDER_STATUS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { UPDATE_ONHOLD_STATUS } from 'apps/buyer/graphql/queries/order';
@@ -48,6 +48,7 @@ interface RFQStatusTrackerProps {
   onShippingLabel?: any;
   qrLoading?: boolean;
   refetchOrderDetails?: () => void;
+  onPickupVerified?: (status: string) => void;
   // Props for SellerOrderSummary
   orderData?: any;
   vendor?: any;
@@ -99,8 +100,11 @@ export default function RFQStatusTrackerGox({
   onGenerateQR,
   qrLoading,
   onShippingLabel,
+  refetchOrderDetails,
+  onPickupVerified,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
+  const lastPickupVerifiedStatusRef = useRef<string | null>(null);
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const {
@@ -135,6 +139,23 @@ export default function RFQStatusTrackerGox({
 
   // Determine if we have a valid status to highlight
   const hasValidStatus = !!statusToUse;
+
+  useEffect(() => {
+    const isPickupVerified =
+      statusToUse === 'IN_TRANSIT' || statusToUse === 'IN_TRANSIT_PPD';
+
+    if (!isPickupVerified) {
+      lastPickupVerifiedStatusRef.current = null;
+      return;
+    }
+
+    if (lastPickupVerifiedStatusRef.current === statusToUse) {
+      return;
+    }
+
+    lastPickupVerifiedStatusRef.current = statusToUse;
+    onPickupVerified?.(statusToUse);
+  }, [onPickupVerified, statusToUse]);
 
   // Map API status to display step (only if we have a valid status)
   const mappedStatus = hasValidStatus ? mapApiStatusToStep(statusToUse) : null;
@@ -323,6 +344,7 @@ export default function RFQStatusTrackerGox({
           orderData={orderData}
           onGenerateQR={onGenerateQR}
           qrLoading={qrLoading}
+          refetchOrderDetails={refetchOrderDetails}
         />
       )}
     </div>

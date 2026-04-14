@@ -349,7 +349,7 @@ export function OrderStatusStepper({
         : 'In Transport';
     }
 
-    if (index === 7 && transxProgress.delivered > 0) {
+    if (index === 7) {
       return showProgressCount
         ? `(${transxProgress.delivered}/${transxProgress.total}) Delivered`
         : 'Delivered';
