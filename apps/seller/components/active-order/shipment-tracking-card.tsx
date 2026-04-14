@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, forwardRef, useMemo } from 'react';
-import { MoreVertical, Thermometer, Droplets, Info } from 'lucide-react';
+import { ExternalLink, MoreVertical, Thermometer, Droplets, Info } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import {
   GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
@@ -26,6 +26,7 @@ import {
   hasReviewTargetForStep,
   isReviewSubmittedForStep,
 } from './review-utils';
+import { getDummyDsrMacroStatus } from '../../app/app/active-order/[id]/dsr-custody-status';
 const CustomDateInput = forwardRef<HTMLInputElement, any>(
   ({ value, onClick, placeholder }, ref) => (
     <div className={styles.customDateInputWrapper} onClick={onClick}>
@@ -144,6 +145,7 @@ interface ShipmentTrackingCardProps {
   productImage?: string; // Product image URL from extraImage array
   orderDetailsData?: any;
   connectedOrdersData?: any;
+  onOpenDsrCustodyModal?: () => void;
 }
 
 export default function ShipmentTrackingCard({
@@ -176,6 +178,7 @@ export default function ShipmentTrackingCard({
   transxPo,
   productImage,
   renderMode = 'full',
+  onOpenDsrCustodyModal,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -449,6 +452,7 @@ export default function ShipmentTrackingCard({
     : isHeaderOnly
       ? styles.shipmentCardHeaderOnly
       : styles.shipmentCard;
+  const dsrMacroStatus = getDummyDsrMacroStatus(statusToUse);
   return (
     <div className={cardClassName}>
       {showHeader && (
@@ -456,8 +460,19 @@ export default function ShipmentTrackingCard({
           {/* Header */}
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO&nbsp;{poId}</h2>
-            <div className={styles.currentOwner}>
-              Current Owner - {(orderDetailsData?.currentLocationStatus || 'N/A')?.toUpperCase()}
+            <div className={styles.dsrCustodySummary}>
+              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+              {onOpenDsrCustodyModal ? (
+                <button
+                  type="button"
+                  className={styles.dsrCustodyTrigger}
+                  onClick={onOpenDsrCustodyModal}
+                  aria-label="Open DSR custody details"
+                >
+                  <ExternalLink size={16} />
+                </button>
+              ) : null}
             </div>
           </div>
 

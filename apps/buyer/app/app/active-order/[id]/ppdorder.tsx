@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useRef } from 'react';
-import { Printer, ChevronDown } from 'lucide-react';
+import { ExternalLink, Printer, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import {
   AdditionalNotesSummaryCard,
@@ -14,7 +14,6 @@ import {
   OrderUpdatesCard,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
-import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
@@ -26,6 +25,8 @@ import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
+import { getDummyDsrMacroStatus } from './dsr-custody-status';
 
 interface PaymentInfo {
   method: string;
@@ -93,27 +94,6 @@ interface SellerOrderProps {
   orderUpdatesCountdownDurationMs: number;
 }
 
-const resolveCurrentOwnerLabel = (value?: string | null) => {
-  const resolvedValue = String(value || '').trim();
-  const normalizedValue = resolvedValue.replace(/[\s-]+/g, '_').toUpperCase();
-
-  switch (normalizedValue) {
-    case 'SELLER':
-      return 'Seller';
-    case 'PPD':
-      return 'PPD';
-    case 'BUYER':
-      return 'Buyer';
-    case 'TRANSX':
-    case 'GOX':
-      return 'GOX';
-    case 'TRANSX_DRIVER':
-      return 'GOX Driver';
-    default:
-      return resolvedValue || '--';
-  }
-};
-
 export default function PpdOrder({
   orderData,
   connectedOrdersData,
@@ -150,9 +130,13 @@ export default function PpdOrder({
 
   // Ppd-specific data
   const ppd = safeOrderData.ppd || vendor;
-  const currentOwnerLabel = resolveCurrentOwnerLabel(
-    safeOrderData?.nftDetails?.nftHolder || safeOrderData?.currentLocationStatus
-  );
+  const buyerName =
+    safeOrderData?.buyer?.businessName ||
+    safeOrderData?.buyer?.name ||
+    safeOrderData?.user?.businessName ||
+    safeOrderData?.user?.name ||
+    null;
+  const dsrMacroStatus = getDummyDsrMacroStatus(safeOrderData?.orderStatus);
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -163,6 +147,7 @@ export default function PpdOrder({
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -173,6 +158,10 @@ export default function PpdOrder({
 
   const handleViewDSR = () => {
     setShowNft(true);
+  };
+
+  const handleOpenDsrCustodyModal = () => {
+    setShowDsrCustodyModal(true);
   };
 
   const downloadSections = useOrderDocumentsSections(orderData?.id);
@@ -307,8 +296,17 @@ export default function PpdOrder({
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
-          <div className={styles.currentOwner}>
-            <span>Current Owner - {currentOwnerLabel}</span>
+          <div className={styles.dsrCustodySummary}>
+            <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+            <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+            <button
+              type="button"
+              className={styles.dsrCustodyTrigger}
+              onClick={handleOpenDsrCustodyModal}
+              aria-label="Open DSR custody details"
+            >
+              <ExternalLink size={18} />
+            </button>
           </div>
         </div>
 
@@ -398,6 +396,12 @@ export default function PpdOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
+      <BuyerDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        ownerName={buyerName}
+      />
 
     </>
   );

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useRef } from 'react';
-import { Printer, ChevronDown } from 'lucide-react';
+import { ExternalLink, Printer, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
@@ -16,7 +16,6 @@ import {
   OrderUpdatesCard,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
-import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
@@ -26,6 +25,8 @@ import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
+import { getDummyDsrMacroStatus } from './dsr-custody-status';
 
 interface PaymentInfo {
   method: string;
@@ -93,27 +94,6 @@ interface SellerOrderProps {
   orderUpdatesCountdownDurationMs: number;
 }
 
-const resolveCurrentOwnerLabel = (value?: string | null) => {
-  const resolvedValue = String(value || '').trim();
-  const normalizedValue = resolvedValue.replace(/[\s-]+/g, '_').toUpperCase();
-
-  switch (normalizedValue) {
-    case 'SELLER':
-      return 'Seller';
-    case 'PPD':
-      return 'PPD';
-    case 'BUYER':
-      return 'Buyer';
-    case 'TRANSX':
-    case 'GOX':
-      return 'GOX';
-    case 'TRANSX_DRIVER':
-      return 'GOX Driver';
-    default:
-      return resolvedValue || '--';
-  }
-};
-
 export default function SellerOrder({
   orderData,
   connectedOrdersData,
@@ -160,6 +140,7 @@ export default function SellerOrder({
   // State for action buttons
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const downloadSections = useOrderDocumentsSections(orderData?.id);
@@ -167,9 +148,13 @@ export default function SellerOrder({
   if (!orderData) return null;
 
   const seller = orderData.seller || vendor;
-  const currentOwnerLabel = resolveCurrentOwnerLabel(
-    orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
-  );
+  const buyerName =
+    orderData?.buyer?.businessName ||
+    orderData?.buyer?.name ||
+    orderData?.user?.businessName ||
+    orderData?.user?.name ||
+    null;
+  const dsrMacroStatus = getDummyDsrMacroStatus(orderData?.orderStatus);
 
   // Handlers
   const handlePrint = () => {
@@ -178,6 +163,10 @@ export default function SellerOrder({
 
   const handleViewDSR = () => {
     setShowNft(true);
+  };
+
+  const handleOpenDsrCustodyModal = () => {
+    setShowDsrCustodyModal(true);
   };
 
   const handleChat = () => {
@@ -318,8 +307,19 @@ export default function SellerOrder({
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
-          <div className={styles.currentOwner}>
-            <span>Current Owner - {currentOwnerLabel}</span>
+          <div className={styles.dsrCustodySummary}>
+            <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+            <span className={styles.dsrCustodyValue}>
+              {dsrMacroStatus}
+            </span>
+            <button
+              type="button"
+              className={styles.dsrCustodyTrigger}
+              onClick={handleOpenDsrCustodyModal}
+              aria-label="Open DSR custody details"
+            >
+              <ExternalLink size={18} />
+            </button>
           </div>
         </div>
 
@@ -385,11 +385,10 @@ export default function SellerOrder({
             ? 'Yes'
             : orderData.furtherNegotiationPossible === false
               ? 'No'
-              : 'No'
+            : 'No'
         }
       />
 
-      {/* NFT Card Preview */}
       {showNft && (
         <NftCardPreview
           order={orderData}
@@ -402,13 +401,18 @@ export default function SellerOrder({
         />
       )}
 
-      {/* Order Detail Modal - shows on click QR of card preview */}
       {showOrderDetailsModal && (
         <OrderDetailModal
           orderDetails={orderData}
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
+      <BuyerDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        ownerName={buyerName}
+      />
 
     </>
   );
