@@ -72,11 +72,12 @@ type DateInputProps = {
   placeholder: string;
   iconSrc: string;
   disabled?: boolean;
+  invalid?: boolean;
   onClick?: () => void;
 };
 
 const LogisticsDateInput = forwardRef<HTMLInputElement, DateInputProps>(
-  ({ value, placeholder, iconSrc, disabled, onClick }, ref) => {
+  ({ value, placeholder, iconSrc, disabled, invalid, onClick }, ref) => {
     const showPlaceholder =
       !value || value.trim() === '' || value.trim() === ' ';
 
@@ -84,7 +85,7 @@ const LogisticsDateInput = forwardRef<HTMLInputElement, DateInputProps>(
       <div
         className={`logistics-input-shell logistics-input-shell--date ${
           showPlaceholder ? 'is-empty' : ''
-        } ${disabled ? 'is-disabled' : ''}`}
+        } ${disabled ? 'is-disabled' : ''} ${invalid ? 'field-invalid' : ''}`}
         onClick={disabled ? undefined : onClick}
       >
         <input
@@ -123,6 +124,7 @@ const CreateProductLayout = () => {
   const { id } = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement | null>(null);
   const fileref = useRef<any>(null);
   const VideoRef = useRef<any>(null);
   const CertificateRef = useRef<any>(null);
@@ -168,6 +170,7 @@ const CreateProductLayout = () => {
   const [showFarmModal, setShowFarmModal] = useState(false);
   const [farmDetail, setFarmDetail] = useState<farm[]>([]);
   const [requestApproval, setRequestApproval] = useState<boolean>(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [selectedAdminProduct, setSelectedAdminProduct] = useState<any>();
   const [productStatus, setProductStatus] = useState<string>('');
   const [buttonText, setButtonText] = useState<string>('');
@@ -224,7 +227,7 @@ const CreateProductLayout = () => {
     sampleUnit: '', // unit type
     sampleQuantityMax: '', // int
     sampleDescription: '', // string
-    listingType: 'Select Listing',
+    listingType: '',
     // harvestStatus: '',
     futureStartDate: null, // required for future
     futureEndDate: null,
@@ -556,6 +559,133 @@ const CreateProductLayout = () => {
     setKeywords(keywordArray);
   };
 
+  const isRichTextEmpty = (value?: string) => {
+    if (!value) return true;
+    const plainText = value
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .trim();
+    return plainText.length === 0;
+  };
+
+  const validateManualFields = () => {
+    const manufacturedDate = attributes.find(
+      (attr) => attr.label === 'manufacturerDate'
+    );
+    const expiryDate = attributes.find((attr) => attr.label === 'expiryDate');
+    const storageTypeAttr = attributes.find(
+      (attr) => attr.label === 'storageTypeId'
+    );
+    const keywordsData = createKeywordObject(keywords);
+
+    let manufacturerDateError = '';
+    let expiryDateError = '';
+    let productKeywordsError = '';
+    let discountedPriceError = '';
+    let quantityError = '';
+    let storageTypeError = '';
+
+    if (!manufacturedDate || !manufacturedDate.value.trim()) {
+      manufacturerDateError = 'Manufactured Date is required';
+    }
+
+    if (!storageTypeAttr || !storageTypeAttr.value.trim()) {
+      storageTypeError = 'Storage Type is required';
+    }
+
+    if (parseInt(formData.discountedPrice) > parseInt(formData.actualPrice)) {
+      discountedPriceError =
+        "Discounted Price can't be greater than actual price";
+    }
+
+    if (parseInt(formData.minQuantity) > parseInt(formData.availableQuantity)) {
+      quantityError =
+        "Minimum quantity can't be greater than available quantity";
+    }
+
+    if (!expiryDate || !expiryDate.value.trim()) {
+      expiryDateError = 'Expiry Date is required';
+    } else if (
+      manufacturedDate &&
+      manufacturedDate.value.trim() &&
+      expiryDate.value.trim()
+    ) {
+      const mfgDate = new Date(manufacturedDate.value);
+      const expDate = new Date(expiryDate.value);
+
+      if (expDate <= mfgDate) {
+        expiryDateError =
+          'Expiry Date must be at least 1 day after Manufacture Date';
+      }
+    }
+
+    if (!keywordsData || keywordsData.length === 0) {
+      productKeywordsError = 'Product Keywords are required';
+    }
+
+    if (
+      !keywordsData ||
+      !keywordsData.every((kw: any) => /^[a-zA-Z0-9,\s]*$/.test(kw))
+    ) {
+      productKeywordsError =
+        'Product Keywords can only contain text or numbers.';
+    } else if (keywordsData.length > 10) {
+      productKeywordsError = 'You can enter a maximum of 10 keywords.';
+    } else if (keywordsData.some((kw: any) => kw.length > 50)) {
+      productKeywordsError =
+        'Each keyword can be a maximum of 50 characters.';
+    }
+
+    const nextErrorState = {
+      ...error,
+      manufacturerDate: manufacturerDateError,
+      expiryDate: expiryDateError,
+      storageType: storageTypeError,
+      productKeywords: productKeywordsError,
+      discountedPrice: discountedPriceError,
+      quantity: quantityError,
+      attribute: '',
+      value: '',
+    };
+
+    setError(nextErrorState);
+    return nextErrorState;
+  };
+
+  const focusFirstInvalidField = () => {
+    const formElement = formRef.current;
+    if (!formElement) return;
+
+    const invalidElement = formElement.querySelector('.field-invalid');
+    if (!(invalidElement instanceof HTMLElement)) return;
+
+    const focusableTarget = invalidElement.matches(
+      'input, select, textarea, button, [contenteditable="true"], [tabindex]'
+    )
+      ? invalidElement
+      : invalidElement.querySelector(
+          'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [contenteditable="true"], [tabindex]'
+        );
+
+    const targetElement =
+      focusableTarget instanceof HTMLElement ? focusableTarget : invalidElement;
+
+    if (targetElement === invalidElement && !targetElement.hasAttribute('tabindex')) {
+      targetElement.setAttribute('tabindex', '-1');
+    }
+
+    invalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    targetElement.focus({ preventScroll: true });
+  };
+
+  const scheduleFocusFirstInvalidField = () => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        focusFirstInvalidField();
+      });
+    });
+  };
+
   const handleKeyDown: KeyboardEventHandler = (event) => {
     if (!inputValue) return;
     switch (event.key) {
@@ -652,93 +782,17 @@ const CreateProductLayout = () => {
       setShowKybPopup(true);
       return;
     }
-    const manufacturedDate = attributes.find(
-      (attr) => attr.label === 'manufacturerDate'
-    );
-    const expiryDate = attributes.find((attr) => attr.label === 'expiryDate');
-    const storageTypeAttr = attributes.find((attr) => attr.label === 'storageTypeId');
-    const attributeProduct = attributes.find(
-      (attr) => attr.label === 'customAttributes'
-    );
-    const hsnCode = attributes.find((attr) => attr.label === 'hsnCode');
-    const productValue = attributes.find((attr) => attr.label === 'value');
+    const manualErrors = validateManualFields();
     const keywordsData = createKeywordObject(keywords);
-    let manufacturerDateError = '';
-    let expiryDateError = '';
-    let productKeywordsError = '';
-    let discountedPriceError = '';
-    let quantityError = '';
-    let attributeError = '';
-    let valueError = '';
-    let storageTypeError = '';
 
-    if (!manufacturedDate || !manufacturedDate.value.trim()) {
-      manufacturerDateError = 'Manufactured Date is required';
-    }
-    if(!storageTypeAttr || !storageTypeAttr.value.trim()) {
-      storageTypeError = 'Storage Type is required';
-    }
-    if (parseInt(formData.discountedPrice) > parseInt(formData.actualPrice)) {
-      discountedPriceError =
-        "Discounted Price can't be greater than actual price";
-    }
-    if (parseInt(formData.minQuantity) > parseInt(formData.availableQuantity)) {
-      quantityError =
-        "Minimum quantity can't be greater than available quantity";
-    }
-    if (!expiryDate || !expiryDate.value.trim()) {
-      expiryDateError = 'Expiry Date is required';
-    } else if (manufacturedDate && manufacturedDate.value.trim() && expiryDate.value.trim()) {
-      // Check if expiry date is after manufacture date
-      const mfgDate = new Date(manufacturedDate.value);
-      const expDate = new Date(expiryDate.value);
-      
-      if (expDate <= mfgDate) {
-        expiryDateError = 'Expiry Date must be at least 1 day after Manufacture Date';
-      }
-    }
-    if (!keywordsData || keywordsData.length === 0) {
-      productKeywordsError = 'Product Keywords are required';
-    }
-    if (!keywordsData || !keywordsData.every((kw: any) => /^[a-zA-Z0-9,\s]*$/.test(kw))) {
-  productKeywordsError = 'Product Keywords can only contain text or numbers.';
-} 
-// Check number of keywords
-else if (keywordsData.length > 10) {
-  productKeywordsError = 'You can enter a maximum of 10 keywords.';
-} 
-// Check length of each keyword
-else if (keywordsData.some((kw: any) => kw.length > 50)) {
-  productKeywordsError = 'Each keyword can be a maximum of 50 characters.';
-}
-     // if (!attributeProduct || !/^[a-zA-Z0-9\s]*$/.test(attributeProduct.value)) {
-    //   attributeError = 'Attribute can only contain text or numbers.';
-    // }
-    // if (!productValue || !/^[a-zA-Z0-9\s]*$/.test(productValue.value)) {
-    //   valueError = 'Value can only contain text or numbers.';
-    // }
-    // show errors
     if (
-      manufacturerDateError ||
-      expiryDateError ||
-      storageTypeError ||
-      productKeywordsError ||
-      quantityError ||
-      discountedPriceError ||
-      attributeError ||
-      valueError
+      manualErrors.manufacturerDate ||
+      manualErrors.expiryDate ||
+      manualErrors.storageType ||
+      manualErrors.productKeywords ||
+      manualErrors.quantity ||
+      manualErrors.discountedPrice
     ) {
-      setError({
-        ...error,
-        manufacturerDate: manufacturerDateError,
-        expiryDate: expiryDateError,
-        storageType: storageTypeError,
-        productKeywords: productKeywordsError,
-        discountedPrice: discountedPriceError,
-        quantity: quantityError,
-        attribute: attributeError,
-        value: valueError,
-      });
       return;
     }
 
@@ -1461,6 +1515,7 @@ setAttributes(updatedAttributes);
                   handleChange,
                   handleSubmit,
                   setFieldValue,
+                  submitCount,
                 }) => {
                   const imagePreviews = (() => {
                     const list: any[] = formData?.imageVideos ? [...formData.imageVideos] : [];
@@ -1479,15 +1534,70 @@ setAttributes(updatedAttributes);
                     }
                     return list;
                   })();
+                  const listingTypeInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) &&
+                      !['current', 'future'].includes(formData.listingType)
+                  );
+                  const productImageInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) && !formData.productImage
+                  );
+                  const productNameInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) &&
+                      !formData.productName?.trim()
+                  );
+                  const farmNameInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) && !formData.farmName
+                  );
+                  const descriptionInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) &&
+                      isRichTextEmpty(formData.description)
+                  );
+                  const unitTypeInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) && !formData.unitType
+                  );
+                  const availableQuantityInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) &&
+                      !formData.availableQuantity
+                  );
+                  const minQuantityInvalid = Boolean(
+                    ((submitAttempted || submitCount > 0) &&
+                      !formData.minQuantity) ||
+                      error.quantity
+                  );
+                  const actualPriceInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) && !formData.actualPrice
+                  );
+                  const productKeywordInvalid = Boolean(
+                    error.productKeywords ||
+                      ((submitAttempted || submitCount > 0) && keywords.length === 0)
+                  );
+                  const minDurationInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) && !formData.minDuration
+                  );
+                  const maxDurationInvalid = Boolean(
+                    (submitAttempted || submitCount > 0) && !formData.maxDuration
+                  );
                   return (
-                    <form onSubmit={handleSubmit}>
+                    <form
+                      ref={formRef}
+                      onSubmit={(event) => {
+                        setSubmitAttempted(true);
+                        validateManualFields();
+                        scheduleFocusFirstInvalidField();
+                        handleSubmit(event);
+                      }}
+                    >
                       <div className="card p-5 product-card mb-4">
                         <div className="row">
                           <div className="col-lg-12">
                             <h4 className="mb-4">Product Images</h4>
                           </div>
                           <div className="col-lg-12 pb-3">
-                            <div className="cp-image-grid">
+                            <div
+                              className={`cp-image-grid ${
+                                productImageInvalid ? 'field-invalid' : ''
+                              }`}
+                            >
                               <label
                                 className="cp-image-tile cp-upload-tile"
                                 htmlFor="productMediaUpload"
@@ -1534,11 +1644,15 @@ setAttributes(updatedAttributes);
                                 disabled={disableForm}
                               />
                             </div>
-                            {errors.productImage && touched.productImage && (
+                            {productImageInvalid ? (
+                              <p className="text-danger mt-2 mb-0">
+                                Image is required
+                              </p>
+                            ) : errors.productImage && touched.productImage ? (
                               <p className="text-danger mt-2 mb-0">
                                 {errors.productImage}
                               </p>
-                            )}
+                            ) : null}
                             <p className="cp-upload-hint">
                               JPEG, JPG, PNG images, 2 MB max size each.
                             </p>
@@ -1556,15 +1670,17 @@ setAttributes(updatedAttributes);
                                     Select Listing
                                   </label>
                                   <select
-                                    className="form-select pi-input"
+                                    className={`form-select pi-input ${
+                                      listingTypeInvalid ? 'field-invalid' : ''
+                                    }`}
                                     aria-label="Default select example"
                                     value={formData.listingType}
                                     onChange={(e) => {
+                                      setFieldValue('listingType', e.target.value);
                                       setFormData((prev: any) => ({
                                         ...prev,
                                         listingType: e.target.value,
                                       }));
-
                                     }}
                                     disabled={disbaledproduct}
                                   >
@@ -1576,10 +1692,9 @@ setAttributes(updatedAttributes);
                                       Future Listing
                                     </option>
                                   </select>
-                                  {errors.listingType &&
-                                    touched.listingType && (
+                                  {listingTypeInvalid && (
                                       <p className="text-danger mt-2 mb-0">
-                                        {errors.listingType}
+                                        Listing Type is required
                                       </p>
                                     )}
                                 </div>
@@ -1592,7 +1707,9 @@ setAttributes(updatedAttributes);
                                       Product Name
                                     </label>
                                     <Select
-                                      className="pi-input-select"
+                                      className={`pi-input-select ${
+                                        productNameInvalid ? 'field-invalid' : ''
+                                      }`}
                                       classNamePrefix="pi-select"
                                       value={selectedAdminProduct}
                                       onChange={handleSelectAdminProduct}
@@ -1608,10 +1725,9 @@ setAttributes(updatedAttributes);
                                       }}
                                     />
 
-                                    {errors.productName &&
-                                      touched.productName && (
+                                    {productNameInvalid && (
                                         <p className="text-danger mt-2 mb-0">
-                                          {errors.productName}
+                                          Product Name is required
                                         </p>
                                       )}
                                   </div>
@@ -1624,7 +1740,9 @@ setAttributes(updatedAttributes);
                                       Enter Product Name
                                     </label>
                                     <input
-                                      className="form-control pi-input"
+                                      className={`form-control pi-input ${
+                                        productNameInvalid ? 'field-invalid' : ''
+                                      }`}
                                       type="text"
                                       name="productName"
                                       value={formData?.productName}
@@ -1641,10 +1759,9 @@ setAttributes(updatedAttributes);
                                         }
                                       }}
                                     />
-                                    {errors.productName &&
-                                      touched.productName && (
+                                    {productNameInvalid && (
                                         <p className="text-danger mt-2 mb-0">
-                                          {errors.productName}
+                                          Product Name is required
                                         </p>
                                       )}
                                   </div>
@@ -1870,7 +1987,9 @@ setAttributes(updatedAttributes);
                                   Farm Name
                                 </label>
                                 <select
-                                  className="form-select pi-input"
+                                  className={`form-select pi-input ${
+                                    farmNameInvalid ? 'field-invalid' : ''
+                                  }`}
                                   aria-label="Default select example"
                                   onChange={(e) => {
                                     handleSelectFarm(e);
@@ -1892,23 +2011,26 @@ setAttributes(updatedAttributes);
                                   ))}
                                   <option value="Add Farm">Add New Farm</option>
                                 </select>
-                            {errors.farmName && touched.farmName && (
+                            {farmNameInvalid && (
                               <p className="text-danger mt-2 mb-0">
-                                {errors.farmName}
+                                Farm Name is required
                               </p>
                             )}
                           </div>
                         </div>
 
-                        <div className="mt-2">
-                          <div className="form-group pb-3 mb-0">
+                            <div className="mt-2">
+                              <div className="form-group pb-3 mb-0">
                             <div className="d-flex align-items-center gap-1 mb-2">
                               <span className="form-label-custom me-1">
                                 Product Description
                               </span>
                             </div>
                             <div>
-                                <div className="pi-editor-shell position-relative pi-editor-shell--ai"
+                                <div
+                                  className={`pi-editor-shell position-relative pi-editor-shell--ai ${
+                                    descriptionInvalid ? 'field-invalid' : ''
+                                  }`}
                                 > <div style={{borderBottom:'1px solid lightgray', padding:'5px'}}>
                                     <button
                                       type="button"
@@ -1939,9 +2061,9 @@ setAttributes(updatedAttributes);
 
                             </div>
 
-                            {errors.description && touched.description && (
+                            {descriptionInvalid && (
                               <p className="text-danger mt-2 mb-0">
-                                {errors.description}
+                                Description is required
                               </p>
                             )}
                           </div>
@@ -1967,14 +2089,15 @@ setAttributes(updatedAttributes);
                                     hasInputValue(formData?.unitType || selectedUnitType)
                                       ? 'has-value'
                                       : ''
-                                  }`}
+                                  } ${unitTypeInvalid ? 'field-invalid' : ''}`}
                                 >
                                 <select
                                   className="trade-input"
                                   value={formData.unitType || ""}
-                                  onChange={(e) =>
-                                    setFormData(prev => ({ ...prev, unitType: e.target.value }))
-                                  }
+                                  onChange={(e) => {
+                                    setFieldValue('unitType', e.target.value);
+                                    setFormData(prev => ({ ...prev, unitType: e.target.value }));
+                                  }}
                                 >
                                   <option value="" disabled hidden>
                                     Select Units
@@ -1990,8 +2113,8 @@ setAttributes(updatedAttributes);
                                 </select>
 
                                 </div>
-                                {errors.unitType && touched.unitType && (
-                                  <p className="text-danger">{errors.unitType}</p>
+                                {unitTypeInvalid && (
+                                  <p className="text-danger">Unit is required</p>
                                 )}
                               </div>
                               <div className="trade-field">
@@ -2003,7 +2126,7 @@ setAttributes(updatedAttributes);
                                     hasInputValue(formData?.availableQuantity)
                                       ? 'has-value'
                                       : ''
-                                  }`}
+                                  } ${availableQuantityInvalid ? 'field-invalid' : ''}`}
                                 >
                                   <input
                                     className="trade-input"
@@ -2020,6 +2143,10 @@ setAttributes(updatedAttributes);
                                         inputValue === '' ||
                                         (parseInt(inputValue) >= 1 && parseInt(inputValue) <= 9999999999)
                                       ) {
+                                        setError((prev) => ({
+                                          ...prev,
+                                          quantity: '',
+                                        }));
                                         setFormData((prev: any) => ({
                                           ...prev,
                                           availableQuantity: inputValue,
@@ -2035,8 +2162,10 @@ setAttributes(updatedAttributes);
                                   />
                                   <span className="trade-input-label">Available Quantity</span>
                                 </div>
-                                {errors.availableQuantity && touched.availableQuantity && (
-                                  <p className="text-danger">{errors.availableQuantity}</p>
+                                {availableQuantityInvalid && (
+                                  <p className="text-danger">
+                                    Available quantity is required
+                                  </p>
                                 )}
                               </div>
                               <div className="trade-field">
@@ -2048,7 +2177,7 @@ setAttributes(updatedAttributes);
                                     hasInputValue(formData?.minQuantity)
                                       ? 'has-value'
                                       : ''
-                                  }`}
+                                  } ${minQuantityInvalid ? 'field-invalid' : ''}`}
                                 >
                                   <input
                                     className="trade-input"
@@ -2061,6 +2190,10 @@ setAttributes(updatedAttributes);
                                     onChange={(e) => {
                                       const inputValue = e.target.value;
                                       if (parseFloat(inputValue) >= 0 || inputValue === '' || inputValue === '-') {
+                                        setError((prev) => ({
+                                          ...prev,
+                                          quantity: '',
+                                        }));
                                         setFormData((prev: any) => ({
                                           ...prev,
                                           minQuantity: inputValue,
@@ -2070,8 +2203,11 @@ setAttributes(updatedAttributes);
                                   />
                                   <span className="trade-input-label">Minimum Quantity (In above selected unit)</span>
                                 </div>
-                                {errors.minQuantity && touched.minQuantity && (
-                                  <p className="text-danger">{errors.minQuantity}</p>
+                                {((submitAttempted || submitCount > 0) &&
+                                  !formData.minQuantity) && (
+                                  <p className="text-danger">
+                                    Minimum quantity is required
+                                  </p>
                                 )}
                                 {error.quantity && <p className="text-danger">{error.quantity}</p>}
                               </div>
@@ -2084,7 +2220,7 @@ setAttributes(updatedAttributes);
                                     hasInputValue(formData?.actualPrice)
                                       ? 'has-value'
                                       : ''
-                                  }`}
+                                  } ${actualPriceInvalid ? 'field-invalid' : ''}`}
                                 >
                                   <input
                                     className="trade-input"
@@ -2105,6 +2241,10 @@ setAttributes(updatedAttributes);
                                         ) {
                                           inputValue = inputValue.substring(0, decimalIndex + 3);
                                         }
+                                        setError((prev) => ({
+                                          ...prev,
+                                          discountedPrice: '',
+                                        }));
                                         setFormData((prev: any) => ({
                                           ...prev,
                                           actualPrice: inputValue,
@@ -2114,8 +2254,10 @@ setAttributes(updatedAttributes);
                                   />
                                   <span className="trade-input-label">Actual Price</span>
                                 </div>
-                                {errors.actualPrice && touched.actualPrice && (
-                                  <p className="text-danger">{errors.actualPrice}</p>
+                                {actualPriceInvalid && (
+                                  <p className="text-danger">
+                                    Actual price is required
+                                  </p>
                                 )}
                               </div>
                               <div className="trade-field">
@@ -2148,6 +2290,10 @@ setAttributes(updatedAttributes);
                                         ) {
                                           inputValue = inputValue.substring(0, decimalIndex + 3);
                                         }
+                                        setError((prev) => ({
+                                          ...prev,
+                                          discountedPrice: '',
+                                        }));
                                         setFormData((prev: any) => ({
                                           ...prev,
                                           discountedPrice: inputValue,
@@ -2261,7 +2407,11 @@ setAttributes(updatedAttributes);
                                 <span className="text-danger ms-1">*</span>
                               </div>
                               <div className="logistics-duration__inputs">
-                                <div className="logistics-input-shell logistics-input-shell--compact">
+                                <div
+                                  className={`logistics-input-shell logistics-input-shell--compact ${
+                                    minDurationInvalid ? 'field-invalid' : ''
+                                  }`}
+                                >
                                   <input
                                     className="logistics-input"
                                     type="number"
@@ -2284,11 +2434,14 @@ setAttributes(updatedAttributes);
                                       }
                                     }}
                                     placeholder="3"
-                                    required
                                   />
                                 </div>
                                 <span className="logistics-duration__to">To</span>
-                                <div className="logistics-input-shell logistics-input-shell--compact">
+                                <div
+                                  className={`logistics-input-shell logistics-input-shell--compact ${
+                                    maxDurationInvalid ? 'field-invalid' : ''
+                                  }`}
+                                >
                                   <input
                                     className="logistics-input"
                                     type="number"
@@ -2311,13 +2464,18 @@ setAttributes(updatedAttributes);
                                       }
                                     }}
                                     placeholder="7"
-                                    required
                                   />
                                 </div>
                               </div>
                             </div>
-                            {(errors.minDuration && touched.minDuration) ||
-                            (errors.maxDuration && touched.maxDuration) ? (
+                            {(minDurationInvalid || maxDurationInvalid) ? (
+                              <p className="text-danger">
+                                {minDurationInvalid
+                                  ? 'Minimum pickup duration is required'
+                                  : 'Maximum pickup duration is required'}
+                              </p>
+                            ) : (errors.minDuration && touched.minDuration) ||
+                              (errors.maxDuration && touched.maxDuration) ? (
                               <p className="text-danger">
                                 {errors.minDuration || errors.maxDuration}
                               </p>
@@ -2375,6 +2533,18 @@ setAttributes(updatedAttributes);
                                           const temp = [...attributes];
                                           temp[index].value = formattedDate;
                                           setAttributes(temp);
+                                          if (item?.label === 'manufacturerDate') {
+                                            setError((prev) => ({
+                                              ...prev,
+                                              manufacturerDate: '',
+                                            }));
+                                          }
+                                          if (item?.label === 'expiryDate') {
+                                            setError((prev) => ({
+                                              ...prev,
+                                              expiryDate: '',
+                                            }));
+                                          }
                                         }}
                                         maxDate={
                                           item?.name === 'Manufactured Date'
@@ -2395,11 +2565,20 @@ setAttributes(updatedAttributes);
                                           placeholder={placeholderText}
                                           iconSrc={DATEPICKER_ICON.src}
                                           disabled={disableForm}
-                                          />
+                                          invalid={
+                                            item?.label === 'manufacturerDate'
+                                              ? Boolean(error.manufacturerDate)
+                                              : Boolean(error.expiryDate)
+                                          }
+                                        />
                                         }
                                       />
                                     ) : item?.type === 'storage_type' ? (
-                                      <div className="logistics-input-shell logistics-input-shell--with-caret">
+                                      <div
+                                        className={`logistics-input-shell logistics-input-shell--with-caret ${
+                                          error.storageType ? 'field-invalid' : ''
+                                        }`}
+                                      >
                                         <select
                                           className="logistics-input logistics-select"
                                           onChange={(selectedOption) => {
@@ -2516,6 +2695,21 @@ setAttributes(updatedAttributes);
                                         />
                                       </div>
                                     )}
+                                    {item?.label === 'manufacturerDate' && error.manufacturerDate && (
+                                      <p className="text-danger mt-2 mb-0">
+                                        {error.manufacturerDate}
+                                      </p>
+                                    )}
+                                    {item?.label === 'expiryDate' && error.expiryDate && (
+                                      <p className="text-danger mt-2 mb-0">
+                                        {error.expiryDate}
+                                      </p>
+                                    )}
+                                    {item?.label === 'storageTypeId' && error.storageType && (
+                                      <p className="text-danger mt-2 mb-0">
+                                        {error.storageType}
+                                      </p>
+                                    )}
                                   </div>
                                 );
                               })}
@@ -2528,12 +2722,28 @@ setAttributes(updatedAttributes);
                                 isClearable
                                 isMulti
                                 menuIsOpen={false}
-                                onChange={(newValue) => setKeywords(newValue)}
-                                onInputChange={(newValue) => setInputValue(newValue)}
+                                onChange={(newValue) => {
+                                  setKeywords(newValue);
+                                  setError((prev) => ({
+                                    ...prev,
+                                    productKeywords: '',
+                                  }));
+                                }}
+                                onInputChange={(newValue) => {
+                                  setInputValue(newValue);
+                                  if (error.productKeywords) {
+                                    setError((prev) => ({
+                                      ...prev,
+                                      productKeywords: '',
+                                    }));
+                                  }
+                                }}
                                 onKeyDown={handleKeyDown}
                                 placeholder="Product Keyword"
                                 value={keywords}
-                                className="product_keyword logistics-keyword-input"
+                                className={`product_keyword logistics-keyword-input ${
+                                  productKeywordInvalid ? 'field-invalid' : ''
+                                }`}
                                 classNamePrefix="product-keyword"
                                 isDisabled={disableForm}
                               />
@@ -2556,6 +2766,7 @@ setAttributes(updatedAttributes);
                               values={values}
                               errors={errors}
                               touched={touched}
+                              submitAttempted={submitAttempted || submitCount > 0}
                             />
                           </div>
                         </div>

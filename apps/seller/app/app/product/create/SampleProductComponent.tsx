@@ -12,6 +12,7 @@ interface SampleProductProps {
   values?: Partial<ProductFormData>;
   errors: FormikErrors<ProductFormData>;
   touched: FormikTouched<ProductFormData>;
+  submitAttempted?: boolean;
 }
 
 
@@ -22,7 +23,25 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
   values,
   errors,
   touched,
+  submitAttempted = false,
 }) => {
+  const samplePriceInvalid = Boolean(
+    values?.sampleAvailability &&
+      submitAttempted &&
+      !formData?.samplePricePerPiece
+  );
+  const sampleQuantityInvalid = Boolean(
+    values?.sampleAvailability && submitAttempted && !formData?.sampleQuantityMax
+  );
+  const sampleUnitInvalid = Boolean(
+    values?.sampleAvailability && submitAttempted && !formData?.sampleUnit
+  );
+  const sampleDescriptionInvalid = Boolean(
+    values?.sampleAvailability &&
+      submitAttempted &&
+      !formData?.sampleDescription?.trim()
+  );
+
   return (
     <>
       <div className="col-lg-12 mt-5">
@@ -59,7 +78,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 name="samplePricePerPiece"
                 step={0.01}
                 type="number"
-                className="form-control"
+                className={`form-control ${samplePriceInvalid ? 'field-invalid' : ''}`}
                 value={formData?.samplePricePerPiece}
                 onChange={(e) => {
                   setFormData((prev: any) => ({
@@ -69,9 +88,11 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 }}
                 disabled={disableForm}
               />
-              {errors.samplePricePerPiece && touched.samplePricePerPiece && (
+              {samplePriceInvalid ? (
+                <p className="text-danger">Sample price is required</p>
+              ) : errors.samplePricePerPiece && touched.samplePricePerPiece ? (
                 <p className="text-danger">{errors.samplePricePerPiece}</p>
-              )}
+              ) : null}
             </div>
 
             {/* Maximum Order Quantity */}
@@ -83,7 +104,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 name="sampleQuantityMax"
                 step={1}
                 type="number"
-                className="form-control"
+                className={`form-control ${sampleQuantityInvalid ? 'field-invalid' : ''}`}
                 value={formData?.sampleQuantityMax}
                 onChange={(e) => {
                   setFormData((prev: any) => ({
@@ -93,9 +114,11 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 }}
                 disabled={disableForm}
               />
-              {errors.sampleQuantityMax && touched.sampleQuantityMax && (
+              {sampleQuantityInvalid ? (
+                <p className="text-danger">Maximum order quantity is required</p>
+              ) : errors.sampleQuantityMax && touched.sampleQuantityMax ? (
                 <p className="text-danger">{errors.sampleQuantityMax}</p>
-              )}
+              ) : null}
             </div>
 
             {/* Sample Unit */}
@@ -105,7 +128,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
               </label>
               <div className="custom-select-dropdown">
                 <select
-                  className="form-control"
+                  className={`form-control ${sampleUnitInvalid ? 'field-invalid' : ''}`}
                   name="sampleUnit"
                   value={values?.sampleUnit}
                   onChange={(e) => {
@@ -124,9 +147,11 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                   ))}
                 </select>
               </div>
-              {errors.sampleUnit && touched.sampleUnit && (
+              {sampleUnitInvalid ? (
+                <p className="text-danger">Sample unit is required</p>
+              ) : errors.sampleUnit && touched.sampleUnit ? (
                 <p className="text-danger">{errors.sampleUnit}</p>
-              )}
+              ) : null}
             </div>
 
             {/* Description */}
@@ -135,7 +160,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 Description <span className="text-danger">*</span>
               </label>
               <textarea
-                className="form-control"
+                className={`form-control ${sampleDescriptionInvalid ? 'field-invalid' : ''}`}
                 rows={3}
                 value={formData?.sampleDescription}
                 onChange={(e) => {
@@ -146,9 +171,11 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 }}
                 disabled={disableForm}
               />
-              {errors.sampleDescription && touched.sampleDescription && (
+              {sampleDescriptionInvalid ? (
+                <p className="text-danger">Description is required</p>
+              ) : errors.sampleDescription && touched.sampleDescription ? (
                 <p className="text-danger">{errors.sampleDescription}</p>
-              )}
+              ) : null}
             </div>
           </div>
         )}

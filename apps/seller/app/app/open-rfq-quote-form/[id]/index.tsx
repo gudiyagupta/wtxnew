@@ -336,6 +336,39 @@ const RfqOpenSendQuote = (props: any) => {
     },
   ]);
 
+  const totalTrackersRequiredFromBoxes = (() => {
+    const totalBoxes = packages.reduce((sum, pkg) => {
+      const boxCount = parseInt(pkg.numberOfBoxes || '0', 10);
+      return Number.isNaN(boxCount) ? sum : sum + boxCount;
+    }, 0);
+
+    return totalBoxes > 0 ? totalBoxes.toString() : '';
+  })();
+
+  useEffect(() => {
+    if (!rfqDetails?.integrityTracker) {
+      return;
+    }
+
+    setFormData((prev: any) => {
+      const shouldClearTrackerCost =
+        !totalTrackersRequiredFromBoxes && prev.trackerCost;
+
+      if (
+        prev.TrackersRequired === totalTrackersRequiredFromBoxes &&
+        !shouldClearTrackerCost
+      ) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        TrackersRequired: totalTrackersRequiredFromBoxes,
+        ...(shouldClearTrackerCost ? { trackerCost: '' } : {}),
+      };
+    });
+  }, [totalTrackersRequiredFromBoxes, rfqDetails?.integrityTracker]);
+
   // function to call api - get total cost
   const handleGetTotalCost = async (trackerRequired: number) => {
     try {
@@ -1441,7 +1474,11 @@ const RfqOpenSendQuote = (props: any) => {
                               <TrackerRequirementCard
                                 requiredTrackersOn={requiredTrackersOn}
                                 onRequiredTrackersOnChange={(value) => setRequiredTrackersOn(value)}
-                                totalTrackersRequired={formData.TrackersRequired}
+                                totalTrackersRequired={
+                                  rfqDetails?.integrityTracker
+                                    ? totalTrackersRequiredFromBoxes
+                                    : formData.TrackersRequired
+                                }
                                 onTotalTrackersRequiredChange={(value) => {
                                   setFormData((prev: any) => ({
                                     ...prev,
@@ -1462,6 +1499,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     At least one tracker is required for each individual pallet.
                                   </Tooltip>
                                 }
+                                totalTrackersRequiredReadOnly
                               />
                             }
 
