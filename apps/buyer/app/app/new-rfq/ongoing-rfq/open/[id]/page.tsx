@@ -936,6 +936,14 @@ export default function QuoteDetailPage({
     );
   }
 
+  const handleViewProduct = (quote: QuoteCardData) => {
+      if (sourcing === 'TransxRFQ') {
+        // window.location.href = `/app/vehicles`;
+        return;
+      }
+      window.open(`/product/${quote.productId}`, '_blank');
+    };
+
 
   return (
     <>
@@ -1413,6 +1421,7 @@ export default function QuoteDetailPage({
                     router.push(`/app/new-rfq/ongoing-rfq/open/${quoteCardData.id}?rfqId=${rfqId || quoteId}`);
                   }}
                   showpay={false}
+                  onViewProduct={handleViewProduct}
                 />
               </div>
             )
