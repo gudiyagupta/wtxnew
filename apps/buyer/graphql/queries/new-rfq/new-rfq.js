@@ -52,6 +52,15 @@ export const GET_ALL_RFQS_LIST = gql`
             type
             url
           }
+          address {
+            createdAt
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+          }
         }
         ... on PpdrRFQ {
           id

@@ -1152,3 +1152,7 @@
     align-items: flex-start;
   }
 }
+
+body > .offcanvas-backdrop:not(.aiu-offcanvas-backdrop) {
+  display: none !important;
+}

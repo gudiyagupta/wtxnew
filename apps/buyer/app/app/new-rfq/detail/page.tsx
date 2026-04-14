@@ -305,6 +305,7 @@ export default function RFQDetailPage() {
         <RfqDetailsCard
           rfqDetails={{
             ...rfqDetails,
+            totalNewQuote: rfq?.totalNewQuote != null ? Number(rfq.totalNewQuote) : undefined,
             quantity: rfqDetails?.quantity != null ? Number(rfqDetails.quantity) : undefined,
             address: businessAddress,
             deliveryaddress: businessAddress,

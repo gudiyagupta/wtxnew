@@ -13,6 +13,7 @@ interface RfqDetailsCardProps {
     expectedDeliveryDate?: string;
     quantity?: number;
     unit?: string;
+    totalNewQuote?: number;
     integrityTracker?: boolean;
     transportedBy?: string; // Preferred transport type for TransxRFQ
     address?: {
@@ -71,6 +72,16 @@ export default function RfqDetailsCard({
 }: RfqDetailsCardProps) {
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const isTransxRFQ = sourcing === 'TransxRFQ';
+  const isPpdrRFQ = sourcing === 'PpdrRFQ';
+
+  const formatQuoteQuantity = (preferTotalNewQuote = false) => {
+    const quantityValue = preferTotalNewQuote
+      ? rfqDetails?.totalNewQuote ?? rfqDetails?.quantity ?? 0
+      : rfqDetails?.quantity ?? 0;
+    const unit = rfqDetails?.unit?.trim() || '';
+
+    return unit ? `${quantityValue} ${unit}` : `${quantityValue}`;
+  };
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'N/A';
@@ -188,7 +199,7 @@ export default function RfqDetailsCard({
                 <div className={styles.rfqDetailRow}>
                   <span className={styles.rfqDetailLabel}>Qty for quote</span>
                   <span className={styles.rfqDetailLabel}>
-                    {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
+                    {formatQuoteQuantity(true)}
                   </span>
                 </div>
 
@@ -210,7 +221,7 @@ export default function RfqDetailsCard({
               <div className={styles.rfqDetailRow}>
                 <span className={styles.rfqDetailLabel}>Qty for quote</span>
                 <span className={styles.rfqDetailValue}>
-                  {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
+                  {formatQuoteQuantity()}
                 </span>
               </div>
 
@@ -234,7 +245,7 @@ export default function RfqDetailsCard({
                 </div>
               )}
             </div>
-          ) : (
+          ) : !isPpdrRFQ ? (
             <div className={styles.rfqDetailsRight}>
               <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
 
@@ -255,7 +266,7 @@ export default function RfqDetailsCard({
                 </div>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
 
         {/* Expanded Details (Hidden by default) */}

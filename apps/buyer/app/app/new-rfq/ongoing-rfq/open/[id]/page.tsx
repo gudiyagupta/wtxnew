@@ -940,6 +940,14 @@ export default function QuoteDetailPage({
     );
   }
 
+  const handleViewProduct = (quote: QuoteCardData) => {
+      if (sourcing === 'TransxRFQ') {
+        // window.location.href = `/app/vehicles`;
+        return;
+      }
+      window.open(`/product/${quote.productId}`, '_blank');
+    };
+
 
   return (
     <>
@@ -1301,8 +1309,6 @@ export default function QuoteDetailPage({
                 {/* Profile Card */}
                 <div className={styles.profileCard}>
                   {/* Logo Section */}
-
-
                   <img
                     src={resolvedProfileImage}
                     className={styles.logoSection}
@@ -1311,9 +1317,6 @@ export default function QuoteDetailPage({
                     height={58}
                     onError={() => setProfileImageError(true)}
                   />
-
-
-
 
                   {/* Company Info Section */}
                   <div className={styles.companyInfoSection}>
@@ -1430,6 +1433,7 @@ export default function QuoteDetailPage({
                     );
                   }}
                   showpay={false}
+                  onViewProduct={handleViewProduct}
                 />
               </div>
             )
