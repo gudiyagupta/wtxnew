@@ -220,6 +220,10 @@ const ActiveOrderPage = () => {
       filter.status = statusFilter;
     }
 
+    if (filter.status === 'DELIVERED') {
+      filter.isCompleted = false;
+    }
+
     // Date filtering - map to appropriate filter structure if needed
     if (datePreset !== 'all' && datePreset !== 'custom') {
       if (datePreset === 'today') {

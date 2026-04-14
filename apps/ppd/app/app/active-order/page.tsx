@@ -302,6 +302,14 @@ const ActiveOrderPage = () => {
       filter.orderStatus = [statusFilter];
     }
 
+    if (
+      Array.isArray(filter.orderStatus) &&
+      filter.orderStatus.length === 1 &&
+      filter.orderStatus[0] === 'DELIVERED'
+    ) {
+      filter.isCompleted = false;
+    }
+
     // Map date filtering - using postedOn and customPostedOn structure
     if (datePreset !== 'all' && datePreset !== 'custom') {
       // Map date presets to API format

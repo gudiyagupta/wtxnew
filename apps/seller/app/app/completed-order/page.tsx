@@ -212,6 +212,7 @@ const ActiveOrderPage = () => {
   const filterValues = useMemo(() => {
     const filter: any = {
       field: 'createdAt',
+      isCompleted: true,
       order: sortBy === 'asc' ? 'ASCENDING' : sortBy === 'desc' ? 'DESCENDING' : 'DESCENDING',
     };
 
