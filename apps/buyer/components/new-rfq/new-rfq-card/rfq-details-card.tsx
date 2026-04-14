@@ -13,6 +13,7 @@ interface RfqDetailsCardProps {
     expectedDeliveryDate?: string;
     quantity?: number;
     unit?: string;
+    totalNewQuote?: number;
     integrityTracker?: boolean;
     transportedBy?: string; // Preferred transport type for TransxRFQ
     address?: {
@@ -188,7 +189,7 @@ export default function RfqDetailsCard({
                 <div className={styles.rfqDetailRow}>
                   <span className={styles.rfqDetailLabel}>Qty for quote</span>
                   <span className={styles.rfqDetailLabel}>
-                    {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
+                    {rfqDetails?.totalNewQuote || 0} {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
                   </span>
                 </div>
 
