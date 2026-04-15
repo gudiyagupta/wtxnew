@@ -83,6 +83,20 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+    const productQuotePriceHasError =
+    !!productQuotePriceError && !!productQuotePriceTouched;
+  const estimatedPreparationTimeHasError =
+    !!estimatedPreparationTimeError && !!estimatedPreparationTimeTouched;
+  const totalEstimatedValueHasError =
+    !!totalEstimatedValueError && !!totalEstimatedValueTouched;
+
+  const getHighlightedInputStyle = (hasError: boolean) => ({
+    border: `1px solid ${hasError ? '#dc3545' : '#e5e7eb'}`,
+    backgroundColor: hasError ? '#fff5f5' : '#fff',
+    color: hasError ? '#dc3545' : undefined,
+    borderRadius: '8px',
+  });
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -160,7 +174,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                   fullWidth
                   showError={!!productQuotePriceError && !!productQuotePriceTouched}
                   errorMessage={productQuotePriceError}
-                  inputClassName="form-control custom-input placeholder-dark"
+                  style={getHighlightedInputStyle(productQuotePriceHasError)}
                 />
               </div>
               <div className="col-12 col-md-4 mb-3 mb-md-0">
@@ -184,6 +198,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                   showError={!!estimatedPreparationTimeError && !!estimatedPreparationTimeTouched}
                   errorMessage={estimatedPreparationTimeError}
                   inputClassName="form-control custom-input placeholder-dark"
+                  style={getHighlightedInputStyle(estimatedPreparationTimeHasError)}
                 />
               </div>
               <div className="col-12 col-md-4">
@@ -198,6 +213,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                   showError={!!totalEstimatedValueError && !!totalEstimatedValueTouched}
                   errorMessage={totalEstimatedValueError}
                   inputClassName="form-control custom-input placeholder-dark"
+                  style={getHighlightedInputStyle(totalEstimatedValueHasError)}
                 />
               </div>
             </div>
