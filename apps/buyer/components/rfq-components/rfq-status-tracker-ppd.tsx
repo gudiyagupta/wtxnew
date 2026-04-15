@@ -477,6 +477,8 @@ export default function RFQStatusTrackerPpd({
   const shouldHideExtraSummaryCards =
     reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
     !allConnectedReviewsSubmitted;
+  const hasActiveThirdPartyShipment =
+    Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0;
   const visibleSummaryCards = shouldHideExtraSummaryCards
     ? orderedSummaryCards.filter((item) => item.showReviewSection)
     : orderedSummaryCards;
@@ -558,7 +560,7 @@ export default function RFQStatusTrackerPpd({
         </div>
       )}
       {
-        orderData?.logisticsBy === 'ThirdParty' && (
+        orderData?.logisticsBy === 'ThirdParty' && hasActiveThirdPartyShipment && (
           <ThirdPartyLogisticsAccordion orderData={orderData}
             currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
             }

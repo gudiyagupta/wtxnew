@@ -84,23 +84,6 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
       createdAt
       currency
       currentLocationStatus
-      deliveryAddress {
-        addressLine1
-        addressLine2
-        city
-        country
-        latitude
-        longitude
-        phone
-        pincode
-        state
-        assignedDriverId
-        assignedDriverName
-        assignedDriverPhone
-        assignedVehicleId
-        assignedVehicleNumber
-        assignedVehicleType
-      }
       deliveryDate
       deliveryTotal
       item {

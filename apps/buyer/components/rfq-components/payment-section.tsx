@@ -241,7 +241,7 @@ export default function PaymentSection({
             <>
               <div className={styles.priceList}>
                 <div className={styles.priceItem}>
-                  <span className={styles.priceLabel}>item subtotal:</span>
+                  <span className={styles.priceLabel}>Item Subtotal:</span>
                   <span className={styles.priceLabel}>
                     {'$'} {integrityTracker && trackerCost
                       ? (parseFloat(String(orderAmount || 0)) - parseFloat(String(trackerCost))).toFixed(2)
