@@ -117,6 +117,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [showProductMenu, setShowProductMenu] = useState(false);
   const [supportingDocs, setSupportingDocs] = useState<any[]>([]);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [newAddressData, setNewAddressData] = useState({
     addressLine1: '',
     addressLine2: '',
@@ -1177,6 +1178,7 @@ const RfqOpenSendQuote = (props: any) => {
                     <Formik
                       initialValues={formData}
                       enableReinitialize
+                      validateOnMount
                       validationSchema={openRfqFormValidation}
                       onSubmit={onSubmit}
                     >
@@ -1187,9 +1189,15 @@ const RfqOpenSendQuote = (props: any) => {
                         handleBlur,
                         handleChange,
                         handleSubmit,
+                        setFieldTouched,
                       }) => (
                         <>
-                          <form onSubmit={handleSubmit}>
+                          <form
+                            onSubmit={(e) => {
+                              setHasAttemptedSubmit(true);
+                              handleSubmit(e);
+                            }}
+                          >
                             {/* Quotation Form Card */}
                             <QuotationFormCard
                               productQuotePrice={formData?.productQuotePrice}
@@ -1216,11 +1224,11 @@ const RfqOpenSendQuote = (props: any) => {
                                 }));
                               }}
                               productQuotePriceError={errors.productQuotePrice}
-                              productQuotePriceTouched={touched.productQuotePrice}
+                              productQuotePriceTouched={touched.productQuotePrice || hasAttemptedSubmit}
                               estimatedPreparationTimeError={errors.estimatedPreparationTime}
-                              estimatedPreparationTimeTouched={touched.estimatedPreparationTime}
+                              estimatedPreparationTimeTouched={touched.estimatedPreparationTime || hasAttemptedSubmit}
                               totalEstimatedValueError={errors.estimatedInvoiceAmount}
-                              totalEstimatedValueTouched={touched.estimatedInvoiceAmount}
+                              totalEstimatedValueTouched={touched.estimatedInvoiceAmount || hasAttemptedSubmit}
                               productId={productId}
                               productList={(productList || []).map((p: any) => ({
                                 id: p.id,
@@ -1244,7 +1252,7 @@ const RfqOpenSendQuote = (props: any) => {
                                 }
                               }}
                               productError={errors.product}
-                              productTouched={touched.product}
+                              productTouched={touched.product || hasAttemptedSubmit}
                               productDetails={productDetailData?.getProductDetailsById?.data}
                               onRemoveProduct={() => {
                                 setProductId('');
@@ -1289,6 +1297,36 @@ const RfqOpenSendQuote = (props: any) => {
                                           }));
                                           setProductId('');
                                         }
+                                      }}
+                                      onBlur={() => setFieldTouched('product', true)}
+                                      styles={{
+                                        control: (provided, state) => ({
+                                          ...provided,
+                                          borderColor:
+                                            errors.product &&
+                                            (touched.product || hasAttemptedSubmit)
+                                              ? '#dc3545'
+                                              : provided.borderColor,
+                                          backgroundColor:
+                                            errors.product &&
+                                            (touched.product || hasAttemptedSubmit)
+                                              ? '#fff5f5'
+                                              : provided.backgroundColor,
+                                          boxShadow:
+                                            errors.product &&
+                                            (touched.product || hasAttemptedSubmit)
+                                              ? state.isFocused
+                                                ? '0 0 0 1px #dc3545'
+                                                : 'none'
+                                              : provided.boxShadow,
+                                          '&:hover': {
+                                            borderColor:
+                                              errors.product &&
+                                              (touched.product || hasAttemptedSubmit)
+                                                ? '#dc3545'
+                                                : provided.borderColor,
+                                          },
+                                        }),
                                       }}
                                       isClearable
                                     />
@@ -1457,7 +1495,22 @@ const RfqOpenSendQuote = (props: any) => {
                               onNumberOfBoxesChange={handleNumberOfBoxesChange}
                               onAddPackage={addPackage}
                               onRemovePackage={removePackage}
-                              packageError={packageError ? PACKAGE_DETAILS_REQUIRED : undefined}
+                              packageError={
+                                packageError ||
+                                (hasAttemptedSubmit &&
+                                  packages.some(
+                                    (pkg) =>
+                                      !pkg.dimension.length ||
+                                      !pkg.dimension.height ||
+                                      !pkg.dimension.width ||
+                                      !pkg.dimension.unit ||
+                                      !pkg.weight.noOfboxes ||
+                                      !pkg.weight.unit ||
+                                      !pkg.numberOfBoxes
+                                  ))
+                                  ? PACKAGE_DETAILS_REQUIRED
+                                  : undefined
+                              }
                               tooltipContent={
                                 <Tooltip>
                                   <RecommendedDimensions />
