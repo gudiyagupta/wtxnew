@@ -992,8 +992,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         <TransportDetailsCard
                           packages={matchedItem?.packageDimensions || []}
                           trackerData={matchedItem?.trackerData}
+                          pickupAddressTitle="Pick up address"
                           pickupAddress={matchedItem?.pickUpAddress}
                           integrityTracker={matchedItem?.integrityTracker}
+                          poType="Seller"
                           seller={{
                             businessName: rfqDetails?.sellerName,
                             phone: rfqDetails?.phone,

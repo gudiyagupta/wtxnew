@@ -317,7 +317,7 @@ const ProductDetailLayout = () => {
       setAttributes(res?.attributes || {});
       setSeller(seller_res?.getSellerDetailsForProduct?.data);
       setSellerAddress(
-        seller_res?.getSellerDetailsForProduct?.data?.address ?? ''
+        seller_res?.getSellerDetailsForProduct?.data?.farmAddress ?? ''
       );
       setSellerRating(review_res?.getSellerRatingsAndReviewsForProduct?.data);
       setIsLoading(false);
