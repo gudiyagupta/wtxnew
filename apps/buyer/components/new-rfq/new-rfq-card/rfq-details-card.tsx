@@ -181,14 +181,6 @@ export default function RfqDetailsCard({
               </span>
             </div>
 
-            <div className={styles.rfqDetailRow}>
-              <span className={styles.rfqDetailLabel}>
-                Expected Delivery Date
-              </span>
-              <span className={styles.rfqDetailLabel}>
-                {formatDate(rfqDetails?.expectedDeliveryDate)}
-              </span>
-            </div>
             {/* SellerRFQ: show Qty/Integrity in See More; TransxRFQ handled on right */}
             {!isTransxRFQ && (
               <>
@@ -251,14 +243,6 @@ export default function RfqDetailsCard({
                 </div>
                 <div className={styles.rfqDetailValue}>
                   {formatAddressLine2()}
-                </div>
-              </div>
-              <div className={styles.addressLines}>
-                <div className={styles.rfqDetailValue}>
-                  Buyer User: {getBuyerName()}
-                </div>
-                <div className={styles.rfqDetailValue}>
-                  Buyer Number: {formatBuyerPhone()}
                 </div>
               </div>
             </div>
