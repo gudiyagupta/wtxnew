@@ -53,22 +53,24 @@
    background: #fff;
  }
 
- .closeButton {
-   position: absolute;
-   top: 16px;
-   right: 16px;
-   width: 32px;
-   height: 32px;
-   border-radius: 9999px;
-   border: none;
-   display: flex;
-   align-items: center;
-   justify-content: center;
-   background: rgba(249, 250, 251, 0.9);
-   color: #4b5563;
-   cursor: pointer;
-   transition: background 0.15s ease, color 0.15s ease;
- }
+.closeButton {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(249, 250, 251, 0.9);
+  color: #4b5563;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
 
  .closeButton:focus-visible {
    outline: 2px solid #2563eb;
