@@ -1189,6 +1189,7 @@ const RfqOpenSendQuote = (props: any) => {
                         handleBlur,
                         handleChange,
                         handleSubmit,
+                        setFieldTouched
                       }) => (
                         <>
                           <form 
