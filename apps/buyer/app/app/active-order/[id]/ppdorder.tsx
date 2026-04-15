@@ -12,6 +12,7 @@ import {
   Badge,
   DownloadDocumentsPopover,
   OrderUpdatesCard,
+  getDsrCustodyStatus,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import styles from './page.module.css';
@@ -26,7 +27,6 @@ import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
-import { getDummyDsrMacroStatus } from './dsr-custody-status';
 
 interface PaymentInfo {
   method: string;
@@ -136,7 +136,17 @@ export default function PpdOrder({
     safeOrderData?.user?.businessName ||
     safeOrderData?.user?.name ||
     null;
-  const dsrMacroStatus = getDummyDsrMacroStatus(safeOrderData?.orderStatus);
+  const dsrMacroStatus = getDsrCustodyStatus({
+    context: 'buyer',
+    orderStatus: safeOrderData?.orderStatus,
+    orderData: safeOrderData,
+    connectedOrdersData,
+    rfqType,
+    sourcing: safeOrderData?.sourcing,
+    serviceType: safeOrderData?.serviceType,
+    title: safeOrderData?.title,
+    description: safeOrderData?.description,
+  });
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(

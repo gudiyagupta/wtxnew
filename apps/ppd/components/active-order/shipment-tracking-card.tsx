@@ -4,7 +4,11 @@ import { useState, forwardRef, type ReactNode, useEffect } from 'react';
 import { Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
-import { DynamicThirdPartyLogisticsAccordion, PpdStepper } from '@wtx/shared/ui';
+import {
+  DynamicThirdPartyLogisticsAccordion,
+  PpdStepper,
+  getDsrCustodyStatus,
+} from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
 import { UPDATE_ORDER_STATUS, UPDATE_PPD_PROCESSING } from 'apps/ppd/graphql/queries/new-rfq';
 import DatePicker from 'react-datepicker';
@@ -510,6 +514,15 @@ export default function ShipmentTrackingCard({
     : isHeaderOnly
       ? styles.shipmentCardHeaderOnly
       : styles.shipmentCard;
+  const dsrMacroStatus = getDsrCustodyStatus({
+    context: 'ppd',
+    orderStatus: statusToUse,
+    orderData: orderDetailsData,
+    connectedOrdersData,
+    timeline,
+    rfqType,
+    title,
+  });
 
   return (
     <div className={cardClassName}>
@@ -518,7 +531,7 @@ export default function ShipmentTrackingCard({
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>{poId}</h2>
             <div className={styles.currentOwner}>
-              Current Owner - {(orderDetailsData?.currentLocationStatus || orderStatusData?.getCurrentOrderStatus?.data?.currentLocationStatus || 'N/A')?.toUpperCase()}
+              DSR Custody: {dsrMacroStatus}
             </div>
           </div>
 

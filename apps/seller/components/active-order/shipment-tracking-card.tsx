@@ -26,7 +26,7 @@ import {
   hasReviewTargetForStep,
   isReviewSubmittedForStep,
 } from './review-utils';
-import { getDummyDsrMacroStatus } from '../../app/app/active-order/[id]/dsr-custody-status';
+import { getDsrCustodyStatus } from '@wtx/shared/ui';
 const CustomDateInput = forwardRef<HTMLInputElement, any>(
   ({ value, onClick, placeholder }, ref) => (
     <div className={styles.customDateInputWrapper} onClick={onClick}>
@@ -452,7 +452,15 @@ export default function ShipmentTrackingCard({
     : isHeaderOnly
       ? styles.shipmentCardHeaderOnly
       : styles.shipmentCard;
-  const dsrMacroStatus = getDummyDsrMacroStatus(statusToUse);
+  const dsrMacroStatus = getDsrCustodyStatus({
+    context: 'seller',
+    orderStatus: statusToUse,
+    orderData: orderDetailsData,
+    connectedOrdersData,
+    timeline,
+    rfqType,
+    title,
+  });
   return (
     <div className={cardClassName}>
       {showHeader && (

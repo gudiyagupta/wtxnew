@@ -26,6 +26,8 @@ import {
   OrderOverview,
   DownloadDocumentsPopover,
   OrderUpdatesCard,
+  getDsrCustodyStatus,
+  isB2bDsrFlow,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
@@ -170,6 +172,17 @@ export default function GoxOrder({
   const currentOwnerLabel = resolveCurrentOwnerLabel(
     orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
   );
+  const isB2bFlow = isB2bDsrFlow({ orderData, context: 'buyer' });
+  const dsrMacroStatus = getDsrCustodyStatus({
+    context: 'buyer',
+    orderStatus: orderData?.orderStatus,
+    orderData,
+    rfqType,
+    sourcing: orderData?.sourcing,
+    serviceType: orderData?.serviceType,
+    title: orderData?.title || orderData?.productName,
+    description: orderData?.description,
+  });
 
   // Handlers for action buttons
   const handlePrint = () => {
@@ -462,7 +475,11 @@ export default function GoxOrder({
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
           <div className={styles.currentOwner}>
-            <span>Current Owner - {currentOwnerLabel}</span>
+            <span>
+              {isB2bFlow
+                ? `DSR Custody: ${dsrMacroStatus}`
+                : `Current Owner - ${currentOwnerLabel}`}
+            </span>
           </div>
         </div>
 

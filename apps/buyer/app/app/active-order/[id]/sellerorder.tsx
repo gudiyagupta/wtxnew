@@ -14,6 +14,7 @@ import {
   Badge,
   DownloadDocumentsPopover,
   OrderUpdatesCard,
+  getDsrCustodyStatus,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import styles from './page.module.css';
@@ -26,7 +27,6 @@ import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
-import { getDummyDsrMacroStatus } from './dsr-custody-status';
 
 interface PaymentInfo {
   method: string;
@@ -154,7 +154,17 @@ export default function SellerOrder({
     orderData?.user?.businessName ||
     orderData?.user?.name ||
     null;
-  const dsrMacroStatus = getDummyDsrMacroStatus(orderData?.orderStatus);
+  const dsrMacroStatus = getDsrCustodyStatus({
+    context: 'seller',
+    orderStatus: orderData?.orderStatus,
+    orderData,
+    connectedOrdersData,
+    rfqType,
+    sourcing: orderData?.sourcing,
+    serviceType: orderData?.serviceType,
+    title: orderData?.title || orderData?.productName,
+    description: orderData?.description,
+  });
 
   // Handlers
   const handlePrint = () => {
