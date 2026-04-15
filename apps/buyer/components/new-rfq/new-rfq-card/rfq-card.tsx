@@ -184,10 +184,12 @@ export const RfqCard = ({
                   </span>
                 )}
             </div>
-            <button className={styles.menuButton} aria-label="RFQ options">
-              {/* <MoreIcon /> */}
-              <EllipsisVertical size={20} />
-            </button>
+            {!isNewRfqMode && (
+              <button className={styles.menuButton} aria-label="RFQ options">
+                {/* <MoreIcon /> */}
+                <EllipsisVertical size={20} />
+              </button>
+            )}
           </div>
         </header>
 

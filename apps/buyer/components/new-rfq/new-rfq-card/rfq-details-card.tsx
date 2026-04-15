@@ -71,10 +71,15 @@ export default function RfqDetailsCard({
 }: RfqDetailsCardProps) {
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const isTransxRFQ = sourcing === 'TransxRFQ';
+  const isPpdrRFQ = sourcing === 'PpdrRFQ';
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'N/A';
-    return moment(dateString).format('MM/DD/YYYY, HH:mm');
+    const parsedDate = moment(dateString, moment.ISO_8601, true);
+    if (!parsedDate.isValid()) {
+      return String(dateString);
+    }
+    return parsedDate.format('MM/DD/YYYY, HH:mm');
   };
 
   const formatAddress = () => {
@@ -157,7 +162,9 @@ export default function RfqDetailsCard({
         </div>
 
         {/* Top Section - Always Visible */}
-        <div className={styles.rfqDetailsContainer}>
+        <div
+          className={`${styles.rfqDetailsContainer} ${isPpdrRFQ ? styles.rfqDetailsContainerSingleColumn : ''}`}
+        >
           {/* Left Column - RFQ Details */}
           <div className={styles.rfqDetailsLeft}>
             <div className={styles.rfqDetailRow}>
@@ -234,7 +241,7 @@ export default function RfqDetailsCard({
                 </div>
               )}
             </div>
-          ) : (
+          ) : !isPpdrRFQ ? (
             <div className={styles.rfqDetailsRight}>
               <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
 
@@ -255,7 +262,7 @@ export default function RfqDetailsCard({
                 </div>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
 
         {/* Expanded Details (Hidden by default) */}
