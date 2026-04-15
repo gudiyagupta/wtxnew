@@ -60,6 +60,11 @@
   gap: 12px;
 }
 
+.cp-image-grid.field-invalid .cp-upload-tile {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
 .cp-image-tile {
   border: 1px dashed #d4d9e2;
   background: #fbfcff;
@@ -194,6 +199,13 @@
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.08);
 }
 
+.form-control.field-invalid,
+.pi-input.field-invalid,
+.future-date-picker .form-control.field-invalid {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+}
+
 .pi-select-icon-wrapper {
   position: relative;
 }
@@ -229,6 +241,11 @@
 .pi-input-select .pi-select__control--is-focused {
   border-color: #d1d5db;
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.08);
+}
+
+.pi-input-select.field-invalid .pi-select__control {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
 
 .pi-input-select .pi-select__value-container {
@@ -298,6 +315,11 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.pi-editor-shell.field-invalid {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
 
 .pi-editor-shell .jodit-container {
@@ -492,6 +514,11 @@
 .trade-input-shell:focus-within {
   border-color: #cdd1d8;
   box-shadow: 0 0 0 3px rgba(15, 44, 79, 0.08);
+}
+
+.trade-input-shell.field-invalid {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
 
 .trade-input {
@@ -867,6 +894,11 @@
   box-shadow: 0 0 0 3px rgba(15, 44, 79, 0.08);
 }
 
+.logistics-input-shell.field-invalid {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
 .logistics-input {
   border: none;
   outline: none;
@@ -1032,6 +1064,11 @@
 .product-keyword__control--is-focused {
   border-color: #cfd3d8 !important;
   box-shadow: 0 0 0 3px rgba(15, 44, 79, 0.08) !important;
+}
+
+.product_keyword.field-invalid .product-keyword__control {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
 }
 
 .product-keyword__value-container {

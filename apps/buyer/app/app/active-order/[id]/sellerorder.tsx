@@ -108,7 +108,7 @@ const resolveCurrentOwnerLabel = (value?: string | null) => {
     case 'GOX':
       return 'GOX';
     case 'TRANSX_DRIVER':
-      return 'GOX Driver';
+      return 'GoX Driver';
     default:
       return resolvedValue || '--';
   }
@@ -373,7 +373,8 @@ export default function SellerOrder({
             hidePreparationAddress
             pickupAddressTitle="Pickup Address"
             seller={orderData?.seller}
-            farmName={orderData?.farmData?.farmName} poType={poType}
+            farmName={orderData?.farmData?.farmName} 
+            poType={poType}
           />
         )}
 
