@@ -85,7 +85,11 @@ export default function RfqDetailsCard({
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'N/A';
-    return moment(dateString).format('MM/DD/YYYY, HH:mm');
+    const parsedDate = moment(dateString, moment.ISO_8601, true);
+    if (!parsedDate.isValid()) {
+      return String(dateString);
+    }
+    return parsedDate.format('MM/DD/YYYY, HH:mm');
   };
 
   const formatAddress = () => {
@@ -168,7 +172,9 @@ export default function RfqDetailsCard({
         </div>
 
         {/* Top Section - Always Visible */}
-        <div className={styles.rfqDetailsContainer}>
+        <div
+          className={`${styles.rfqDetailsContainer} ${isPpdrRFQ ? styles.rfqDetailsContainerSingleColumn : ''}`}
+        >
           {/* Left Column - RFQ Details */}
           <div className={styles.rfqDetailsLeft}>
             <div className={styles.rfqDetailRow}>
@@ -185,14 +191,6 @@ export default function RfqDetailsCard({
               </span>
             </div>
 
-            <div className={styles.rfqDetailRow}>
-              <span className={styles.rfqDetailLabel}>
-                Expected Delivery Date
-              </span>
-              <span className={styles.rfqDetailLabel}>
-                {formatDate(rfqDetails?.expectedDeliveryDate)}
-              </span>
-            </div>
             {/* SellerRFQ: show Qty/Integrity in See More; TransxRFQ handled on right */}
             {!isTransxRFQ && (
               <>
@@ -255,14 +253,6 @@ export default function RfqDetailsCard({
                 </div>
                 <div className={styles.rfqDetailValue}>
                   {formatAddressLine2()}
-                </div>
-              </div>
-              <div className={styles.addressLines}>
-                <div className={styles.rfqDetailValue}>
-                  Buyer User: {getBuyerName()}
-                </div>
-                <div className={styles.rfqDetailValue}>
-                  Buyer Number: {formatBuyerPhone()}
                 </div>
               </div>
             </div>
