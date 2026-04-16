@@ -6,7 +6,7 @@ import { useQuery } from '@apollo/client';
 import { ServicePublicView } from '@wtx/shared/ui';
 import { BUYER_URL } from 'apps/ppd/constants/env';
 import { GET_MORE_PPD_SERVICES, GET_PUBLIC_PPD_SERVICE } from 'apps/ppd/graphql/queries';
-import { ServiceUnavailable as PpdServiceUnavailablePage } from 'apps/ppd/components/service-unavailable';
+import PpdServiceUnavailablePage from 'apps/ppd/components/service-unavailable';
 import {
   isServiceActive,
   mapServiceToPublicViewBase,
