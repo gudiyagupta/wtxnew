@@ -50,6 +50,14 @@ interface RfqDetailsCardProps {
       zipCode?: string;
       country?: string;
     };
+    deliveryAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+      country?: string;
+    };
     buyerName?: string;
     phoneNumber?: string;
     preferredLocation?: string;
@@ -73,6 +81,9 @@ export default function RfqDetailsCard({
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const isTransxRFQ = sourcing === 'TransxRFQ';
   const isPpdrRFQ = sourcing === 'PpdrRFQ';
+  const pickupAddress = rfqDetails?.pickupAddress || rfqDetails?.pickUpAddress;
+  const deliveryAddress =
+    rfqDetails?.deliveryAddress || rfqDetails?.deliveryaddress || rfqDetails?.address;
 
   const formatQuoteQuantity = (preferTotalNewQuote = false) => {
     const quantityValue = preferTotalNewQuote
@@ -132,17 +143,89 @@ export default function RfqDetailsCard({
     return phone.startsWith('+') ? phone : `+${phone}`;
   };
 
+  const hasAddressValue = (address?: {
+    addressLine1?: string;
+    addressLine2?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    country?: string;
+  }) => {
+    if (!address) return false;
+
+    return Boolean(
+      [
+        address.addressLine1,
+        address.addressLine2,
+        address.city,
+        address.state,
+        address.zipCode,
+        address.country,
+      ].filter(Boolean).length
+    );
+  };
+
+  const getAddressLines = (address?: {
+    addressLine1?: string;
+    addressLine2?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    country?: string;
+  }) => {
+    if (!address) {
+      return {
+        line1: 'N/A',
+        line2: '',
+      };
+    }
+
+    const line1 = [
+      address.addressLine1,
+      address.addressLine2,
+      address.city,
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    const line2 = [
+      address.country,
+      address.state,
+      address.zipCode,
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    if (!line1 && !line2) {
+      return {
+        line1: 'N/A',
+        line2: '',
+      };
+    }
+
+    if (!line1) {
+      return {
+        line1: line2,
+        line2: '',
+      };
+    }
+
+    return {
+      line1,
+      line2,
+    };
+  };
+
   // Format delivery address for TransxRFQ (used in quote card, kept for optional display)
   const formatDeliveryAddress = () => {
-    if (!rfqDetails?.deliveryaddress) return '';
-    const addr = rfqDetails.deliveryaddress;
+    if (!deliveryAddress) return '';
     const parts = [
-      addr.addressLine1,
-      addr.addressLine2,
-      addr.city,
-      addr.state,
-      addr.zipCode,
-      addr.country,
+      deliveryAddress.addressLine1,
+      deliveryAddress.addressLine2,
+      deliveryAddress.city,
+      deliveryAddress.state,
+      deliveryAddress.zipCode,
+      deliveryAddress.country,
     ].filter(Boolean);
     return parts.join(', ');
   };
@@ -161,6 +244,12 @@ export default function RfqDetailsCard({
     }
     return rfqDetails.transportedBy;
   };
+
+  const hasPickupAddress = hasAddressValue(pickupAddress);
+  const hasDeliveryAddress = hasAddressValue(deliveryAddress);
+  const showTransxAddresses = isTransxRFQ && (hasPickupAddress || hasDeliveryAddress);
+  const pickupAddressLines = getAddressLines(pickupAddress);
+  const deliveryAddressLines = getAddressLines(deliveryAddress);
 
   return (
     <div className={styles.rfqDetailsSection}>
@@ -191,13 +280,12 @@ export default function RfqDetailsCard({
               </span>
             </div>
 
-            {/* SellerRFQ: show Qty/Integrity in See More; TransxRFQ handled on right */}
-            {!isTransxRFQ && (
+            {(!isTransxRFQ || showTransxAddresses) && !isPpdrRFQ && (
               <>
                 <div className={styles.rfqDetailRow}>
                   <span className={styles.rfqDetailLabel}>Qty for quote</span>
                   <span className={styles.rfqDetailLabel}>
-                    {formatQuoteQuantity(true)}
+                    {formatQuoteQuantity(false)}
                   </span>
                 </div>
 
@@ -216,31 +304,69 @@ export default function RfqDetailsCard({
           {/* Right Column - Conditional layout */}
           {isTransxRFQ ? (
             <div className={styles.rfqDetailsRight}>
-              <div className={styles.rfqDetailRow}>
-                <span className={styles.rfqDetailLabel}>Qty for quote</span>
-                <span className={styles.rfqDetailValue}>
-                  {formatQuoteQuantity()}                
-                </span>
-              </div>
+              {showTransxAddresses ? (
+                <>
+                  {hasPickupAddress && (
+                    <div className={styles.addressSection}>
+                      <h2 className={styles.deliveryAddressTitle}>Pickup Address</h2>
+                      <div className={styles.addressLines}>
+                        <div className={styles.rfqDetailValue}>
+                          {pickupAddressLines.line1}
+                        </div>
+                        {pickupAddressLines.line2 && (
+                          <div className={styles.rfqDetailValue}>
+                            {pickupAddressLines.line2}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
-              <div className={styles.rfqDetailRow}>
-                <span className={styles.rfqDetailLabel}>
-                  Integrity Tracker Required
-                </span>
-                <span className={styles.rfqDetailValue}>
-                  {rfqDetails?.integrityTracker ? 'Yes' : 'No'}
-                </span>
-              </div>
+                  {hasDeliveryAddress && (
+                    <div className={styles.addressSection}>
+                      <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+                      <div className={styles.addressLines}>
+                        <div className={styles.rfqDetailValue}>
+                          {deliveryAddressLines.line1}
+                        </div>
+                        {deliveryAddressLines.line2 && (
+                          <div className={styles.rfqDetailValue}>
+                            {deliveryAddressLines.line2}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className={styles.rfqDetailRow}>
+                    <span className={styles.rfqDetailLabel}>Qty for quote</span>
+                    <span className={styles.rfqDetailValue}>
+                      {formatQuoteQuantity()}
+                    </span>
+                  </div>
 
-              {formatTransportType() && (
-                <div className={styles.rfqDetailRow}>
-                  <span className={styles.rfqDetailLabel}>
-                    Preferred Transport Type
-                  </span>
-                  <span className={styles.rfqDetailValue}>
-                    {formatTransportType()}
-                  </span>
-                </div>
+                  <div className={styles.rfqDetailRow}>
+                    <span className={styles.rfqDetailLabel}>
+                      Integrity Tracker Required
+                    </span>
+                    <span className={styles.rfqDetailValue}>
+                      {rfqDetails?.integrityTracker ? 'Yes' : 'No'}
+                    </span>
+                  </div>
+
+                  {formatTransportType() && (
+                    <div className={styles.rfqDetailRow}>
+                      <span className={styles.rfqDetailLabel}>
+                        Preferred Transport Type
+                      </span>
+                      <span className={styles.rfqDetailValue}>
+                        {formatTransportType()}
+                      </span>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           ) : !isPpdrRFQ ? (
@@ -249,11 +375,13 @@ export default function RfqDetailsCard({
 
               <div className={styles.addressLines}>
                 <div className={styles.rfqDetailValue}>
-                  {formatAddressLine1() || formatDeliveryAddress()}
+                  {formatAddressLine1() || formatDeliveryAddress() || formatAddress()}
                 </div>
-                <div className={styles.rfqDetailValue}>
-                  {formatAddressLine2()}
-                </div>
+                {(formatAddressLine2() || (!formatAddressLine1() && deliveryAddressLines.line2)) && (
+                  <div className={styles.rfqDetailValue}>
+                    {formatAddressLine2() || deliveryAddressLines.line2}
+                  </div>
+                )}
               </div>
             </div>
           ) : null}

@@ -590,6 +590,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // Handle assign button click - connect single selected RFQ
   const handleAssign = async () => {
+    const currentStatus = orderData?.orderStatus
+
+    if(!currentStatus){
+      toast.error('Order status is missing. Cannot assign RFQ.');
+      return;
+    }
+
     if (!selectedRFQ) {
       toast.error('Please select a transport request to assign');
       return;
@@ -604,9 +611,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setConnectLoading((prev) => ({ ...prev, [selectedRFQ]: true }));
 
     try {
-      const shouldUseConnectOrderToRFQ = resolvedPoType === 'Seller';
+      const shouldUseConnectOrderToRFQ = resolvedPoType === 'Seller' || 
+                                          resolvedPoType === 'Ppd';
+      const currentStatus = orderData?.orderStatus;
 
-      const { data: mutationData } = shouldUseConnectOrderToRFQ
+      const shouldUseConnectOrderToRFQStatus = currentStatus === 'READY_FOR_PICKUP_SELLER' || currentStatus === 'READY_FOR_PICKUP_PPD';
+
+      const { data: mutationData } = (shouldUseConnectOrderToRFQ && shouldUseConnectOrderToRFQStatus)
         ? await connectOrderToRFQ({
             variables: {
               input: {
@@ -627,7 +638,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             },
           });
 
-      const mutationResult = shouldUseConnectOrderToRFQ
+      const mutationResult = (shouldUseConnectOrderToRFQ && shouldUseConnectOrderToRFQStatus)
         ? mutationData?.connectOrderToRFQ
         : mutationData?.connectToPPDOrder;
 

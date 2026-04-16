@@ -218,7 +218,11 @@ function mapTransxRFQToDetails(
     integrityTracker: Boolean(rfq.integrityTracker),
     expectedPrice: rfq.expectedPrice ?? rfq.exceptedAmount ?? rfq?.quote?.overallPrice,
     productUnitPrice: rfq.expectedPrice ?? rfq.exceptedAmount,
+    phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
+    pickupAddress: rfq.pickupAddress || rfq.pickUpAddress,
+    pickUpAddress: rfq.pickUpAddress || rfq.pickupAddress,
     deliveryAddress: businessAddress,
+    deliveryaddress: businessAddress,
   };
 
   const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
