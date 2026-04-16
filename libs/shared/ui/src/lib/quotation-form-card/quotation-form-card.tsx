@@ -174,6 +174,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                   fullWidth
                   showError={!!productQuotePriceError && !!productQuotePriceTouched}
                   errorMessage={productQuotePriceError}
+                  inputClassName="form-control custom-input placeholder-dark"
                   style={getHighlightedInputStyle(productQuotePriceHasError)}
                 />
               </div>
