@@ -17,7 +17,7 @@ import {
 } from 'apps/buyer/graphql/queries/order';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
-import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import {
   AdditionalNotesSummaryCard,
   TransportDetailsCard,
@@ -170,6 +170,46 @@ export default function GoxOrder({
   const currentOwnerLabel = resolveCurrentOwnerLabel(
     orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
   );
+
+  const buyerOrderId = orderData?.id;
+  const shouldPollCurrentOrderStatus =
+    Boolean(qrData) &&
+    [
+      'READY_FOR_PICKUP',
+      'READY_FOR_PICKUP_BUYER',
+      'READY_FOR_PICKUP_SELLER',
+      'READY_FOR_PICKUP_PPD',
+    ].includes(String(orderData?.orderStatus || '').toUpperCase());
+
+
+  const { data: currentOrderStatusData } = useQuery(
+    GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
+    {
+      pollInterval: shouldPollCurrentOrderStatus ? 5000 : 0,
+      variables: {
+        orderId: buyerOrderId,
+      },
+      fetchPolicy: 'network-only',
+      skip: !buyerOrderId || !qrData,
+    }
+  );
+
+  const currentBuyerOrderStatus =
+    currentOrderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
+
+  useEffect(() => {
+    if (
+      currentBuyerOrderStatus === 'IN_TRANSIT' ||
+      currentBuyerOrderStatus === 'IN_TRANSIT_PPD'
+    ) {
+      if (showQRModal) {
+        setShowQRModal(false);
+      }
+      setQrData(null);
+      refetchOrderDetails?.();
+      window.location.reload();
+    }
+  }, [currentBuyerOrderStatus, refetchOrderDetails, showQRModal]);
 
   // Handlers for action buttons
   const handlePrint = () => {

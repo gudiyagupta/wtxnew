@@ -12,6 +12,7 @@ import {
   GET_RFQ_QUOTE_DETAIL,
   GET_PPDRFQ_DETAILS,
   GET_TRANSX_RFQ_DETAIL,
+  GET_ALL_OPEN_QUOTE,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from './page.module.css';
 
@@ -52,17 +53,29 @@ const normalizePreferredLocations = (value: any): string[] => {
   return [];
 };
 
+type DetailPageRFQDetails = RFQDetailsData & {
+  expectedDeliveryDate?: string;
+  pickupAddress?: any;
+  pickUpAddress?: any;
+  deliveryaddress?: BusinessAddress;
+  buyerName?: string;
+  phoneNumber?: string;
+};
+
 function mapSellerRFQToDetails(
   data: any,
   rfqId: string
-): { rfqDetails: RFQDetailsData; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
-  const rfq = data?.getRFQDetails?.data;
+): { rfqDetails: DetailPageRFQDetails; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
+  const rfq = data?.getRFQDetails?.data || data?.getQuotesRFQ?.rfqDetails;
   if (!rfq) return { rfqDetails: {}, attachments: [] };
 
   const preferredLoc = rfq.preferredLocation || rfq?.quote?.preferredLocation;
   const preferredLocations = normalizePreferredLocations(preferredLoc);
 
-  const deliveryAddr = rfq.deliveryAddress || rfq.address;
+  const deliveryAddr =
+    rfq.deliveryAddress ||
+    rfq.deliveryaddress ||
+    rfq.address;
   const businessAddress: BusinessAddress | undefined = deliveryAddr
     ? {
         addressLine1: deliveryAddr.addressLine1 || deliveryAddr.address_line1,
@@ -74,19 +87,25 @@ function mapSellerRFQToDetails(
       }
     : undefined;
 
-  const rfqDetails: RFQDetailsData = {
+  const rfqDetails: DetailPageRFQDetails = {
     id: rfq.id || rfqId,
     productName: rfq.productName || rfq.title,
     categoryName: rfq.category?.name || rfq.categoryName,
     createdAt: rfq.createdAt,
     expiryDate: rfq.expiryDate,
+    expectedDeliveryDate: rfq.expectedDeliveryDate || rfq?.quote?.expectedDeliveryDate,
     quantity: rfq.quantity?.toString(),
     unit: rfq.unit,
     detailRequirements: rfq.detailRequirements || rfq.additionalNotes,
     integrityTracker: Boolean(rfq.integrityTracker),
     expectedPrice: rfq.productUnitPrice ?? rfq?.quote?.productQuotePrice,
     productUnitPrice: rfq.productUnitPrice,
+    buyerName: rfq.buyerName,
+    phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
+    pickupAddress: rfq.pickupAddress,
+    pickUpAddress: rfq.pickUpAddress,
     deliveryAddress: businessAddress,
+    deliveryaddress: businessAddress,
   };
 
   const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
@@ -218,6 +237,7 @@ export default function RFQDetailPage() {
   const isSeller = typename === 'SellerRFQ';
   const isPpd = typename === 'PpdrRFQ';
   const isTransx = typename === 'TransxRFQ';
+  const useSellerQuotesRFQ = isSeller;
 
   const { data: sellerData, loading: sellerLoading } = useQuery(GET_RFQ_QUOTE_DETAIL, {
     variables: {
@@ -227,9 +247,27 @@ export default function RFQDetailPage() {
         rfqType: type === 'open' ? 'Open' : 'Invited',
       },
     },
-    skip: !rfqId || !isSeller,
+    skip: !rfqId || !isSeller || useSellerQuotesRFQ,
     fetchPolicy: 'network-only',
   });
+
+  const { data: sellerQuotesData, loading: sellerQuotesLoading } = useQuery(
+    GET_ALL_OPEN_QUOTE,
+    {
+      variables: {
+        input: {
+          rfqId: rfqId || null,
+          rfqType: type === 'open' ? 'Seller' : 'Invited',
+          sort: 'NEW_TO_OLD',
+          rankSort: true,
+          search: null,
+          minRating: null,
+        },
+      },
+      skip: !rfqId || !useSellerQuotesRFQ,
+      fetchPolicy: 'network-only',
+    }
+  );
 
   const { data: ppdData, loading: ppdLoading } = useQuery(GET_PPDRFQ_DETAILS, {
     variables: {
@@ -247,24 +285,32 @@ export default function RFQDetailPage() {
     fetchPolicy: 'network-only',
   });
 
-  const loading = sellerLoading || ppdLoading || transxLoading;
+  const loading = sellerLoading || sellerQuotesLoading || ppdLoading || transxLoading;
 
   const { rfqDetails, attachments, businessAddress, preferredVendorLocation } = useMemo(() => {
-    if (isSeller && sellerData) return mapSellerRFQToDetails(sellerData, rfqId);
+    if (isSeller && (sellerQuotesData || sellerData)) {
+      return mapSellerRFQToDetails(sellerQuotesData || sellerData, rfqId);
+    }
     if (isPpd && ppdData) return mapPPDRFQToDetails(ppdData, rfqId);
     if (isTransx && transxData) return mapTransxRFQToDetails(transxData, rfqId);
     return { rfqDetails: {}, attachments: [], businessAddress: undefined, preferredVendorLocation: '' };
-  }, [isSeller, isPpd, isTransx, sellerData, ppdData, transxData, rfqId]);
+  }, [isSeller, isPpd, isTransx, sellerData, sellerQuotesData, ppdData, transxData, rfqId]);
 
   const handleBack = useCallback(() => {
     router.push('/app/new-rfq');
   }, [router]);
 
-  const rfq = isSeller ? sellerData?.getRFQDetails?.data : isPpd ? ppdData?.getPPDRFQDetails?.data : transxData?.getTransxRFQDetails?.data;
+  const rfq = isSeller
+    ? (sellerQuotesData?.getQuotesRFQ?.rfqDetails || sellerData?.getRFQDetails?.data)
+    : isPpd
+      ? ppdData?.getPPDRFQDetails?.data
+      : transxData?.getTransxRFQDetails?.data;
   const metrics = {
     views: rfq?.totalView ?? 0,
     replies: rfq?.currentBids ?? 0,
-    quotations: rfq?.totalNewQuote ?? 0,
+    quotations: isSeller
+      ? sellerQuotesData?.getQuotesRFQ?.totalCount ?? 0
+      : rfq?.totalNewQuote ?? 0,
   };
   const expiryLabel = formatExpiryLabel(rfqDetails?.expiryDate);
 
@@ -311,7 +357,7 @@ export default function RFQDetailPage() {
             deliveryaddress: businessAddress,
             preferredLocation: preferredVendorLocation,
             attachments,
-            expectedDeliveryDate: rfqDetails?.expiryDate,
+            expectedDeliveryDate: rfqDetails?.expectedDeliveryDate || rfqDetails?.expiryDate,
             productUnitPrice: rfqDetails?.expectedPrice != null ? Number(rfqDetails.expectedPrice) : undefined,
           }}
           sourcing={typename}

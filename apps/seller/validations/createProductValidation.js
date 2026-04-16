@@ -3,6 +3,10 @@ import moment from 'moment';
 import * as yup from 'yup';
 
 const createProductValidation = yup.object({
+  listingType: yup
+    .string()
+    .oneOf(['current', 'future'], 'Listing Type is required')
+    .required('Listing Type is required'),
   productName: yup
     .string()
     .max(50, 'Must be of maximum 50 letters')

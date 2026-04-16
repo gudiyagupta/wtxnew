@@ -1309,8 +1309,6 @@ export default function QuoteDetailPage({
                 {/* Profile Card */}
                 <div className={styles.profileCard}>
                   {/* Logo Section */}
-
-
                   <img
                     src={resolvedProfileImage}
                     className={styles.logoSection}

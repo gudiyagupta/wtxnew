@@ -305,7 +305,8 @@ export default function ProductAIUploadModal({
       placement="end"
       show={show}
       onHide={closeModal}
-      backdrop={disableSlideOver ? false : "static"}
+      backdrop="static"
+      keyboard={false}
       scroll={disableSlideOver}
     >
       <Offcanvas.Body className="aiu-shell">
