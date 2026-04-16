@@ -1,2 +1,2 @@
-export { PpdServiceUnavailablePage } from './index.tsx';
-export { default } from './index.tsx';
+export { PpdServiceUnavailablePage } from './PpdServiceUnavailablePage';
+export { default } from './PpdServiceUnavailablePage';
