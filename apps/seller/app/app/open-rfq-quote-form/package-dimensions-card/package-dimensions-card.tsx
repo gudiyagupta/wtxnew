@@ -51,6 +51,13 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
   className = '',
   disabled = false,
 }) => {
+  const getFieldHighlightStyle = (hasError: boolean) => ({
+    border: `1px solid ${hasError ? '#dc3545' : '#e5e7eb'}`,
+    backgroundColor: hasError ? '#fff5f5' : '#fff',
+    color: hasError ? '#dc3545' : undefined,
+    borderRadius: '8px',
+  });
+
   const handleDimensionChange = (index: number, field: 'length' | 'width' | 'height' | 'unit', value: string) => {
     if (onDimensionChange) {
       onDimensionChange(index, field, value);
@@ -114,8 +121,9 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
               style={{
                 width: 'auto',
                 minWidth: '80px',
-                border: '1px solid #e5e7eb',
-                borderRadius: '8px',
+                ...getFieldHighlightStyle(
+                  !!packageError && !packageItem.dimension.unit
+                ),
               }}
               value={packageItem.dimension.unit || ''}
               onChange={(e) => handleDimensionChange(index, 'unit', e.target.value)}
@@ -147,8 +155,9 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
               style={{
                 flex: '1 1 120px',
                 minWidth: '120px',
-                border: '1px solid #e5e7eb',
-                borderRadius: '8px',
+                ...getFieldHighlightStyle(
+                  !!packageError && !packageItem.dimension.length
+                ),
               }}
             />
 
@@ -174,8 +183,9 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
               style={{
                 flex: '1 1 120px',
                 minWidth: '120px',
-                border: '1px solid #e5e7eb',
-                borderRadius: '8px',
+                ...getFieldHighlightStyle(
+                  !!packageError && !packageItem.dimension.width
+                ),
               }}
             />
 
@@ -201,8 +211,9 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
               style={{
                 flex: '1 1 120px',
                 minWidth: '120px',
-                border: '1px solid #e5e7eb',
-                borderRadius: '8px',
+                ...getFieldHighlightStyle(
+                  !!packageError && !packageItem.dimension.height
+                ),
               }}
             />
 
@@ -213,8 +224,9 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
               style={{
                 width: 'auto',
                 minWidth: '80px',
-                border: '1px solid #e5e7eb',
-                borderRadius: '8px',
+                ...getFieldHighlightStyle(
+                  !!packageError && !packageItem.weight.unit
+                ),
               }}
               value={packageItem.weight.unit || ''}
               onChange={(e) => handleWeightChange(index, 'unit', e.target.value)}
@@ -246,8 +258,9 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
               style={{
                 flex: '1 1 120px',
                 minWidth: '120px',
-                border: '1px solid #e5e7eb',
-                borderRadius: '8px',
+                ...getFieldHighlightStyle(
+                  !!packageError && !packageItem.weight.noOfboxes
+                ),
               }}
             />
 
@@ -273,8 +286,9 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
               style={{
                 flex: '1 1 120px',
                 minWidth: '120px',
-                border: '1px solid #e5e7eb',
-                borderRadius: '8px',
+                ...getFieldHighlightStyle(
+                  !!packageError && !packageItem.numberOfBoxes
+                ),
               }}
             />
 

@@ -15,6 +15,7 @@ import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
+import { isPastCalendarDate } from '@wtx/helper';
 import { useQuery } from '@apollo/client';
 
 const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
@@ -47,21 +48,10 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
     rfq?.createdAt || rfq?.updatedAt || new Date().toISOString();
 
   // Determine status based on expiry date
-  let status: RfqStatus = 'active';
   const expiryDate = rfq?.expiryDate;
-  if (expiryDate) {
-    try {
-      const now = new Date();
-      const expiry = new Date(expiryDate);
-      if (!isNaN(expiry.getTime())) {
-        // If expiry date is in the past, mark as expired
-        status = expiry < now ? 'expired' : 'active';
-      }
-    } catch (e) {
-      // Invalid date, keep as active
-      status = 'active';
-    }
-  }
+  const status: RfqStatus = isPastCalendarDate(expiryDate)
+    ? 'expired'
+    : 'active';
 
   return {
     id: rfq?.id || '',

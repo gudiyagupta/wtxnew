@@ -9,6 +9,7 @@ export interface ShippingService {
   expectedDelivery: string;
   cost: string;
   id?: string;
+  serviceType?: string;
 }
 
 interface ShippingProviderTableProps {

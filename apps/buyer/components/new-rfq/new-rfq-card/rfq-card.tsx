@@ -2,6 +2,10 @@ import { EllipsisVertical } from 'lucide-react';
 import { RfqItem, RfqStatus } from '../types';
 import parse from 'html-react-parser';
 import moment from 'moment';
+import {
+  getCalendarDayDifference,
+  parseDatePreservingLocalDate,
+} from '@wtx/helper';
 import styles from './rfq-card.module.css';
 
 type ToneKey = 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
@@ -25,8 +29,8 @@ const formatExpiryLabel = (expiresOn?: string): string => {
     return 'No expiry date';
   }
 
-  const expiry = new Date(expiresOn);
-  if (Number.isNaN(expiry.getTime())) {
+  const expiry = parseDatePreservingLocalDate(expiresOn);
+  if (!expiry) {
     return 'No expiry date';
   }
 
@@ -64,17 +68,10 @@ const getExpiryTone = (expiresOn?: string): ToneKey => {
     return 'Neutral';
   }
 
-  // Normalize dates to UTC start of day for accurate day calculation
-  const now = new Date();
-  const expiry = new Date(expiresOn);
-
-  // Get UTC dates at start of day
-  const nowUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const expiryUTC = new Date(Date.UTC(expiry.getUTCFullYear(), expiry.getUTCMonth(), expiry.getUTCDate()));
-
-  // Calculate difference in days
-  const diffInMs = expiryUTC.getTime() - nowUTC.getTime();
-  const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
+  const diffInDays = getCalendarDayDifference(expiresOn);
+  if (diffInDays === null) {
+    return 'Neutral';
+  }
 
   // Expired RFQs show in red
   if (diffInDays < 0) {
@@ -184,10 +181,12 @@ export const RfqCard = ({
                   </span>
                 )}
             </div>
-            <button className={styles.menuButton} aria-label="RFQ options">
-              {/* <MoreIcon /> */}
-              <EllipsisVertical size={20} />
-            </button>
+            {!isNewRfqMode && (
+              <button className={styles.menuButton} aria-label="RFQ options">
+                {/* <MoreIcon /> */}
+                <EllipsisVertical size={20} />
+              </button>
+            )}
           </div>
         </header>
 

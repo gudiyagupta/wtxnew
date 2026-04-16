@@ -239,7 +239,7 @@ export default function ThirdPartyLogisticsAccordion({
 
     try {
       if (action === 'cancelOrder') {
-        const orderId = orderData?.id || orderData?.poId || null;
+        const orderId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || null;
         
         if (!orderId) {
           toast.error('Order ID is missing');
@@ -263,49 +263,50 @@ export default function ThirdPartyLogisticsAccordion({
           toast.dismiss(toastId);
           toast.error(data?.cancelOrder?.message || 'Failed to cancel order');
         }
-      } else if (action === 'cancelPickup') {
-        const poId = orderData?.id || orderData?.poId || null;
-        const pickupDate = orderData?.pickupDate || orderData?.pickupAddress?.pickupDate || null;
-        // Get pickupConfirmationCode from order data first, fallback to localStorage
-        let pickupConfirmationCode = orderData?.pickupConfirmationCode || null;
-        if (!pickupConfirmationCode && poId) {
-          const pickupData = getPickupDataFromStorage(poId);
-          pickupConfirmationCode = pickupData?.pickupConfirmationCode || null;
-        }
-
-        if (!poId) {
-          toast.error('Order ID is missing');
-          return;
-        }
-
-        const toastId = toast.loading('Cancelling pickup...');
-
-        const { data } = await cancelPickup({
-          variables: {
-            input: {
-              poId: poId,
-              pickupDate: pickupDate ? formatDateForAPI(new Date(pickupDate)) : null,
-              pickupConfirmationCode: pickupConfirmationCode,
-            },
-          },
-        });
-
-        if (data?.cancelPickup?.success) {
-          toast.dismiss(toastId);
-          const message = data.cancelPickup.message || 'Pickup cancelled successfully';
-          const cancellationFee = data.cancelPickup.cancellationFee;
-          
-          if (cancellationFee) {
-            toast.success(`${message}. Cancellation fee: ${cancellationFee}`);
-          } else {
-            toast.success(message);
-          }
-          // Optionally refresh the page or update the UI
-          window.location.reload();
-        } else {
-          toast.dismiss(toastId);
-          toast.error(data?.cancelPickup?.message || 'Failed to cancel pickup');
-        }
+      // } else if (action === 'cancelPickup') {
+      //   const poId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || null;
+      //   const pickupDate = orderData?.pickupDate || orderData?.pickupAddress?.pickupDate || null;
+      //   // Get pickupConfirmationCode from order data first, fallback to localStorage
+      //   let pickupConfirmationCode = orderData?.pickupConfirmationCode || null;
+      //   if (!pickupConfirmationCode && poId) {
+      //     const pickupData = getPickupDataFromStorage(poId);
+      //     pickupConfirmationCode = pickupData?.pickupConfirmationCode || null;
+      //   }
+      //
+      //   if (!poId) {
+      //     toast.error('Order ID is missing');
+      //     return;
+      //   }
+      //
+      //   const toastId = toast.loading('Cancelling pickup...');
+      //
+      //   const { data } = await cancelPickup({
+      //     variables: {
+      //       input: {
+      //         poId: poId,
+      //         pickupDate: normalizeDateForAPI(pickupDate),
+      //         pickupConfirmationCode: pickupConfirmationCode,
+      //       },
+      //     },
+      //   });
+      //
+      //   if (data?.cancelPickup?.success) {
+      //     toast.dismiss(toastId);
+      //     const message = data.cancelPickup.message || 'Pickup cancelled successfully';
+      //     const cancellationFee = data.cancelPickup.cancellationFee;
+      //
+      //     if (cancellationFee) {
+      //       toast.success(`${message}. Cancellation fee: ${cancellationFee}`);
+      //     } else {
+      //       toast.success(message);
+      //     }
+      //     // Optionally refresh the page or update the UI
+      //     window.location.reload();
+      //   } else {
+      //     toast.dismiss(toastId);
+      //     toast.error(data?.cancelPickup?.message || 'Failed to cancel pickup');
+      //   }
+      // } else if (action === 'reschedule') {
       } else if (action === 'reschedule') {
         // Ensure accordion is expanded when showing reschedule form
         setExpandedShipments((prev) => ({
@@ -415,6 +416,18 @@ export default function ThirdPartyLogisticsAccordion({
     return `${day}${month}${year}`;
   };
 
+  const normalizeDateForAPI = (dateValue?: string | null): string | null => {
+    if (!dateValue) return null;
+    if (/^\d{6}$/.test(dateValue)) return dateValue;
+
+    const parsedDate = new Date(dateValue);
+    if (Number.isNaN(parsedDate.getTime())) {
+      return null;
+    }
+
+    return formatDateForAPI(parsedDate);
+  };
+
   // Format time for API (HH:mm format)
   const formatTimeForAPI = (date: Date): string => {
     return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
@@ -436,7 +449,7 @@ export default function ThirdPartyLogisticsAccordion({
   const handleRescheduleSubmit = async (shipmentIndex: number) => {
 
     const shipment = shipments[shipmentIndex];
-    const poId = orderData?.id || orderData?.poId || null;
+    const poId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || null;
     const oldPickupDate = orderData?.pickupDate || orderData?.pickupAddress?.pickupDate || null;
     // Get oldPickupConfirmationCode from order data first, fallback to localStorage
     let oldPickupConfirmationCode = orderData?.pickupConfirmationCode || null;
@@ -470,7 +483,7 @@ export default function ThirdPartyLogisticsAccordion({
             poId: poId,
             remarks: rescheduleNote || null,
             serviceType: serviceType,
-            oldPickupDate: oldPickupDate ? formatDateForAPI(new Date(oldPickupDate)) : null,
+            oldPickupDate: normalizeDateForAPI(oldPickupDate),
             oldPickupConfirmationCode: oldPickupConfirmationCode,
             newReadyTime: formatTimeForAPI(newFromTime),
             newPickupDate: formatDateForAPI(newPickupDate),
@@ -478,6 +491,8 @@ export default function ThirdPartyLogisticsAccordion({
           },
         },
       });
+
+      console.log('reschedulePickup response:', data?.reschedulePickup);
 
       if (data?.reschedulePickup?.success) {
         toast.dismiss(toastId);
@@ -616,13 +631,13 @@ export default function ThirdPartyLogisticsAccordion({
                           >
                             Re-schedule
                           </button>
-                          <button
+                          {/* <button
                             className={styles.actionDropdownItem}
                             onClick={() => handleActionOptionClick(shipmentIndex, 'cancelPickup')}
                             disabled={cancelOrderLoading || cancelPickupLoading}
                           >
                             {cancelPickupLoading ? 'Cancelling...' : 'Cancel Pickup'}
-                          </button>
+                          </button> */}
                           <button
                             className={styles.actionDropdownItem}
                             onClick={() => handleActionOptionClick(shipmentIndex, 'cancelOrder')}
@@ -944,12 +959,6 @@ export default function ThirdPartyLogisticsAccordion({
                           {expandedPickup[shipmentIndex] && (
                             <div className={styles.addressContent}>
                               <div className={styles.addressRow}>
-                                <span className={styles.addressLabel}>Firm Name:</span>
-                                <span className={styles.addressValue}>
-                                  {pickupAddress.addressLine1 || 'N/A'}
-                                </span>
-                              </div>
-                              <div className={styles.addressRow}>
                                 <span className={styles.addressLabel}>Address:</span>
                                 <span className={styles.addressValue}>
                                   {formatAddress(pickupAddress)}
@@ -958,7 +967,8 @@ export default function ThirdPartyLogisticsAccordion({
                               <div className={styles.addressRow}>
                                 <span className={styles.addressLabel}>Contact Person:</span>
                                 <span className={styles.addressValue}>
-                                  {pickupAddress.assignedDriverName ||
+                                  {orderData?.seller?.businessName ||
+                                    pickupAddress.assignedDriverName ||
                                     orderData?.buyer?.fullName ||
                                     'N/A'}
                                 </span>
@@ -966,7 +976,11 @@ export default function ThirdPartyLogisticsAccordion({
                               <div className={styles.addressRow}>
                                 <span className={styles.addressLabel}>Phone Number:</span>
                                 <span className={styles.addressValue}>
-                                  {pickupAddress.phone
+                                  {orderData?.seller?.phone
+                                    ? orderData.seller.phone.startsWith('+')
+                                      ? orderData.seller.phone
+                                      : `+${orderData.seller.phone}`
+                                    : pickupAddress.phone
                                     ? pickupAddress.phone.startsWith('+')
                                       ? pickupAddress.phone
                                       : `+${pickupAddress.phone}`
@@ -993,12 +1007,6 @@ export default function ThirdPartyLogisticsAccordion({
                           {expandedDelivery[shipmentIndex] && (
                             <div className={styles.addressContent}>
                               <div className={styles.addressRow}>
-                                <span className={styles.addressLabel}>Firm Name:</span>
-                                <span className={styles.addressValue}>
-                                  {shipment.deliveryAddress.addressLine1 || 'N/A'}
-                                </span>
-                              </div>
-                              <div className={styles.addressRow}>
                                 <span className={styles.addressLabel}>Address:</span>
                                 <span className={styles.addressValue}>
                                   {formatAddress(shipment.deliveryAddress)}
@@ -1019,6 +1027,10 @@ export default function ThirdPartyLogisticsAccordion({
                                     ? shipment.deliveryAddress.phone.startsWith('+')
                                       ? shipment.deliveryAddress.phone
                                       : `+${shipment.deliveryAddress.phone}`
+                                    : orderData?.buyer?.phone
+                                    ? orderData.buyer.phone.startsWith('+')
+                                      ? orderData.buyer.phone
+                                      : `+${orderData.buyer.phone}`
                                     : 'N/A'}
                                 </span>
                               </div>

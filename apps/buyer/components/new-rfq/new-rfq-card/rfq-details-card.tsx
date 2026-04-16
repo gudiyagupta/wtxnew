@@ -13,6 +13,7 @@ interface RfqDetailsCardProps {
     expectedDeliveryDate?: string;
     quantity?: number;
     unit?: string;
+    totalNewQuote?: number;
     integrityTracker?: boolean;
     transportedBy?: string; // Preferred transport type for TransxRFQ
     address?: {
@@ -71,10 +72,24 @@ export default function RfqDetailsCard({
 }: RfqDetailsCardProps) {
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const isTransxRFQ = sourcing === 'TransxRFQ';
+  const isPpdrRFQ = sourcing === 'PpdrRFQ';
+
+  const formatQuoteQuantity = (preferTotalNewQuote = false) => {
+    const quantityValue = preferTotalNewQuote
+      ? rfqDetails?.totalNewQuote ?? rfqDetails?.quantity ?? 0
+      : rfqDetails?.quantity ?? 0;
+    const unit = rfqDetails?.unit?.trim() || '';
+
+    return unit ? `${quantityValue} ${unit}` : `${quantityValue}`;
+  };
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'N/A';
-    return moment(dateString).format('MM/DD/YYYY, HH:mm');
+    const parsedDate = moment(dateString, moment.ISO_8601, true);
+    if (!parsedDate.isValid()) {
+      return String(dateString);
+    }
+    return parsedDate.format('MM/DD/YYYY, HH:mm');
   };
 
   const formatAddress = () => {
@@ -157,7 +172,9 @@ export default function RfqDetailsCard({
         </div>
 
         {/* Top Section - Always Visible */}
-        <div className={styles.rfqDetailsContainer}>
+        <div
+          className={`${styles.rfqDetailsContainer} ${isPpdrRFQ ? styles.rfqDetailsContainerSingleColumn : ''}`}
+        >
           {/* Left Column - RFQ Details */}
           <div className={styles.rfqDetailsLeft}>
             <div className={styles.rfqDetailRow}>
@@ -174,21 +191,13 @@ export default function RfqDetailsCard({
               </span>
             </div>
 
-            <div className={styles.rfqDetailRow}>
-              <span className={styles.rfqDetailLabel}>
-                Expected Delivery Date
-              </span>
-              <span className={styles.rfqDetailLabel}>
-                {formatDate(rfqDetails?.expectedDeliveryDate)}
-              </span>
-            </div>
             {/* SellerRFQ: show Qty/Integrity in See More; TransxRFQ handled on right */}
             {!isTransxRFQ && (
               <>
                 <div className={styles.rfqDetailRow}>
                   <span className={styles.rfqDetailLabel}>Qty for quote</span>
                   <span className={styles.rfqDetailLabel}>
-                    {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
+                    {formatQuoteQuantity(true)}
                   </span>
                 </div>
 
@@ -210,7 +219,7 @@ export default function RfqDetailsCard({
               <div className={styles.rfqDetailRow}>
                 <span className={styles.rfqDetailLabel}>Qty for quote</span>
                 <span className={styles.rfqDetailValue}>
-                  {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
+                  {formatQuoteQuantity()}
                 </span>
               </div>
 
@@ -234,7 +243,7 @@ export default function RfqDetailsCard({
                 </div>
               )}
             </div>
-          ) : (
+          ) : !isPpdrRFQ ? (
             <div className={styles.rfqDetailsRight}>
               <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
 
@@ -246,16 +255,8 @@ export default function RfqDetailsCard({
                   {formatAddressLine2()}
                 </div>
               </div>
-              <div className={styles.addressLines}>
-                <div className={styles.rfqDetailValue}>
-                  Buyer User: {getBuyerName()}
-                </div>
-                <div className={styles.rfqDetailValue}>
-                  Buyer Number: {formatBuyerPhone()}
-                </div>
-              </div>
             </div>
-          )}
+          ) : null}
         </div>
 
         {/* Expanded Details (Hidden by default) */}

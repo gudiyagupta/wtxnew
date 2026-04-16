@@ -131,6 +131,30 @@ const isReviewPendingForStep = (
   return getReviewPendingState(item, step);
 };
 
+const formatDisplayDateTime = (value?: string | null) => {
+  if (!value) {
+    return 'N/A';
+  }
+
+  const parsed = moment(value);
+  return parsed.isValid() ? parsed.format('MMM DD, YYYY h:mm A') : 'N/A';
+};
+
+const formatDisplayStatus = (value?: string | null) => {
+  const normalizedValue = String(value || '').trim();
+
+  if (!normalizedValue) {
+    return 'N/A';
+  }
+
+  return normalizedValue
+    .toLowerCase()
+    .split('_')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+};
+
 export default function SellerOrderSummary({
   orderData,
   connectedOrdersData,
@@ -941,6 +965,20 @@ export default function SellerOrderSummary({
     orderData?.transxOrderDetails?.some(
       (t: { pendingAction?: boolean }) => t?.pendingAction === true
     );
+  const pendingActionBusinessName =
+    orderData?.transx?.businessName ||
+    connectedTransxOrder?.transx?.businessName ||
+    carrierBusinessName ||
+    'N/A';
+  const pendingActionExpectedDelivery = formatDisplayDateTime(
+    orderData?.expectedDeliveryDate ||
+      connectedTransxOrder?.expectedDeliveryDate ||
+      orderData?.deliveryDate ||
+      connectedTransxOrder?.deliveryDate
+  );
+  const pendingActionStatus = formatDisplayStatus(
+    orderData?.orderStatus || connectedTransxOrder?.orderStatus
+  );
 
   return (
     <>
@@ -954,6 +992,17 @@ export default function SellerOrderSummary({
               </div>
               <div className={styles.pendingActionTitle}>
                 {orderData?.title || 'Order'}
+              </div>
+              <div className={styles.pendingActionMeta}>
+                <div className={styles.pendingActionMetaItem}>
+                  {pendingActionBusinessName}
+                </div>
+                <div className={styles.pendingActionMetaItem}>
+                  {pendingActionExpectedDelivery}
+                </div>
+                <div className={styles.pendingActionMetaStatus}>
+                  {pendingActionStatus}
+                </div>
               </div>
             </div>
             <div className={styles.pendingActionButtons}>
