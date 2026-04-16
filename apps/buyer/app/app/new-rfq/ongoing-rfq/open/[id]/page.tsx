@@ -940,6 +940,14 @@ export default function QuoteDetailPage({
     );
   }
 
+    const handleViewProduct = (quote: QuoteCardData) => {
+      if (sourcing === 'TransxRFQ') {
+        // window.location.href = `/app/vehicles`;
+        return;
+      }
+      window.open(`/product/${quote.productId}`, '_blank');
+    };  
+
 
   return (
     <>
@@ -1312,9 +1320,6 @@ export default function QuoteDetailPage({
                     onError={() => setProfileImageError(true)}
                   />
 
-
-
-
                   {/* Company Info Section */}
                   <div className={styles.companyInfoSection}>
                     <div className={styles.companyHeader}>
@@ -1430,6 +1435,7 @@ export default function QuoteDetailPage({
                     );
                   }}
                   showpay={false}
+                  onViewProduct={handleViewProduct}
                 />
               </div>
             )
