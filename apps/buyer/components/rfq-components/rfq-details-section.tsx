@@ -384,7 +384,7 @@ export default function RFQDetailsSection({
               </div>
               <div className={styles.subSectionContent}>
                 {packageList.length > 0 ? (
-                  (isTransxRFQ || (sourcing === 'PpdrRFQ' && packageList.length > 1)) ? (
+                  (isTransxRFQ || (sourcing === 'PpdrRFQ' && packageList.length > 1) || (sourcing === 'SellerRFQ' && packageList.length > 1)) ? (
                     <div className={styles.packageList}>
                       {packageList.map((pkg: any, index: number) => {
                         const isOpen = packageOpenState[index] ?? true;

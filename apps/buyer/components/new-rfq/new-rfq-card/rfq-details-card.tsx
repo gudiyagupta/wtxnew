@@ -197,7 +197,7 @@ export default function RfqDetailsCard({
                 <div className={styles.rfqDetailRow}>
                   <span className={styles.rfqDetailLabel}>Qty for quote</span>
                   <span className={styles.rfqDetailLabel}>
-                    {formatQuoteQuantity(true)}
+                    {formatQuoteQuantity(false)}
                   </span>
                 </div>
 

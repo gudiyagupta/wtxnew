@@ -17,6 +17,8 @@ export interface AdditionalRequiredProduct {
   connectedAt?: string | null;
   connectedOrder?: any;
   sourceIndex?: number;
+  pendingActionHref?: string;
+  disconnectUsingRfqMutation?: boolean;
 }
 
 export interface OrderData {
@@ -49,6 +51,23 @@ export interface OrderData {
     };
     orderStatus?: string;
   }>;
+  transxOrderDetails?: Array<{
+    id?: string;
+    rfqId?: string;
+    transxPo?: {
+      rfqId?: string;
+    };
+  }>;
+  transxRfqDetails?: Array<{
+    id?: string;
+    rfqId?: string;
+    title?: string;
+    name?: string;
+    createdAt?: string;
+    updatedAt?: string;
+    connectedAt?: string;
+  }>;
+  rfqType?: string;
 }
 
 export interface RFQData {
