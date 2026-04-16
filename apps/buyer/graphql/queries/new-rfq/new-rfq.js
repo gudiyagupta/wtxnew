@@ -324,6 +324,22 @@ export const GET_ALL_OPEN_QUOTE = gql`
         sellerVerified
         hsnCode
         estimateTime
+         connectedPpdServices {
+            id
+            serviceId
+            attachedAt
+            snapshot {
+              serviceId
+              title
+              slug
+              shortDescription
+              detailedDescription
+              snapshotCreatedAt
+              serviceMedia
+              complianceDocuments
+              useCases
+            }
+          }
         pickUpAddress {
           addressLine1
           addressLine2

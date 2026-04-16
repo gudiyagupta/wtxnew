@@ -84,6 +84,8 @@ interface QuoteCardProps {
   showViewProductButton?: boolean;
   /** Optional: control visibility of "View Quotation" button */
   showViewQuotationButton?: boolean;
+  /** Optional: control visibility of "View Service" button */
+  showViewServiceButton?: boolean;
   /** Optional: control visibility of "More" button */
   showMoreButton?: boolean;
 
@@ -109,6 +111,7 @@ export const QuoteCard = ({
   showAllTopButtons,
   showViewProductButton,
   showViewQuotationButton,
+  showViewServiceButton,
   showMoreButton,
   showQuotationId = true,
   showAiMatch = true,
@@ -117,6 +120,7 @@ export const QuoteCard = ({
   const hasAnyTopButtons =
     !!showAllTopButtons ||
     !!showViewProductButton ||
+    !!showViewServiceButton ||
     !!showViewQuotationButton ||
     !!showMoreButton;
   const showTopRight = showAiMatch || hasAnyTopButtons;
@@ -236,6 +240,7 @@ export const QuoteCard = ({
       (quote.productImage as any)?.image?.trim() ||
       '';
   })();
+  const serviceSlug = quote.connectedPpdServices?.[0]?.snapshot?.slug?.trim() || '';
 
   return (
     <div className={`${cardClasses.join(' ')} position-relative`}>
@@ -331,6 +336,18 @@ export const QuoteCard = ({
                 }}
               >
                 View Product
+              </button>
+            )}
+
+            {(showAllTopButtons || showViewQuotationButton || showViewServiceButton) && isPpdrRFQ && serviceSlug && (
+              <button
+                className={styles.actionButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.location.href = serviceSlug;
+                }}
+              >
+                View Service
               </button>
             )}
 

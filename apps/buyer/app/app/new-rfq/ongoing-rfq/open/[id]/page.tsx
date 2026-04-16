@@ -1432,6 +1432,7 @@ export default function QuoteDetailPage({
                       )}&type=${normalizedType}`
                     );
                   }}
+                  showViewServiceButton={sourcing === 'PpdrRFQ'}
                   showpay={false}
                   onViewProduct={handleViewProduct}
                 />
