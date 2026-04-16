@@ -557,7 +557,7 @@ export default function RFQDetailsSection({
               </div>
             </div>
             {!(pickupContactName || pickupContactPhone) && (
-              <div
+               <div
                 className={`${styles.subSectionTitle} notranslate`}
                 translate="no"
               >

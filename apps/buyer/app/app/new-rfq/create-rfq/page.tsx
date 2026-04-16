@@ -28,7 +28,10 @@ import datepickerImage from '../../../../assets/datepicker.png';
 import 'react-datepicker/dist/react-datepicker.css';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
-import { formatCalendarDateForApi } from '@wtx/helper';
+import {
+  formatCalendarDateTimeUtcForApi,
+  parseDatePreservingLocalDate,
+} from '@wtx/helper';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
@@ -224,12 +227,7 @@ const ViewRaisedDetails = () => {
   const resolveExpectedDeliveryDate = (rfqData: any) => {
     const rawDate = rfqData.expectedDeliveryDate || rfqData?.quote?.expectedDeliveryDate;
     if (rawDate) {
-      try {
-        const date = new Date(rawDate);
-        return isNaN(date.getTime()) ? null : date;
-      } catch {
-        return null;
-      }
+      return parseDatePreservingLocalDate(rawDate);
     }
 
     const estimateTimeSource =
@@ -302,16 +300,7 @@ const ViewRaisedDetails = () => {
         : rfqData?.quote?.productQuotePrice !== undefined && rfqData?.quote?.productQuotePrice !== null
           ? rfqData.quote.productQuotePrice.toString()
           : '',
-      expiryDate: rfqData.expiryDate
-        ? (() => {
-          try {
-            const date = new Date(rfqData.expiryDate);
-            return isNaN(date.getTime()) ? null : date;
-          } catch {
-            return null;
-          }
-        })()
-        : null,
+      expiryDate: parseDatePreservingLocalDate(rfqData.expiryDate),
       integrityTracker: rfqData.integrityTracker ? 'Yes' : 'No',
       attachments: rfqData.attachments?.map((att: any) => ({
         id: att.id || att.name,
@@ -357,16 +346,7 @@ const ViewRaisedDetails = () => {
         : rfqData?.quote?.productQuotePrice !== undefined && rfqData?.quote?.productQuotePrice !== null
           ? rfqData.quote.productQuotePrice.toString()
           : '',
-      expiryDate: rfqData.expiryDate
-        ? (() => {
-          try {
-            const date = new Date(rfqData.expiryDate);
-            return isNaN(date.getTime()) ? null : date;
-          } catch {
-            return null;
-          }
-        })()
-        : null,
+      expiryDate: parseDatePreservingLocalDate(rfqData.expiryDate),
       integrityTracker: rfqData.integrityTracker ? 'Yes' : 'No',
       attachments: rfqData.attachments?.map((att: any) => ({
         id: att.id || att.name,
@@ -855,8 +835,10 @@ const ViewRaisedDetails = () => {
       }
       setLoading(true);
 
-      const formattedExpiryDate = formatCalendarDateForApi(values.expiryDate);
-      const formattedExpectedDeliveryDate = formatCalendarDateForApi(
+      const formattedExpiryDate = formatCalendarDateTimeUtcForApi(
+        values.expiryDate
+      );
+      const formattedExpectedDeliveryDate = formatCalendarDateTimeUtcForApi(
         values.expectedDeliveryDate
       );
 
@@ -876,7 +858,7 @@ const ViewRaisedDetails = () => {
         ...(files && files.length > 0 ? { attachments: files } : {}),
         ...(formattedExpiryDate ? { expiryDate: formattedExpiryDate } : {}),
         expectedPrice: Number(expectedPrice),
-        ...(formattedExpectedDeliveryDate
+         ...(formattedExpectedDeliveryDate
           ? { expectedDeliveryDate: formattedExpectedDeliveryDate }
           : {}),
       };
