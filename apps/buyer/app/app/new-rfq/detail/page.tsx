@@ -178,7 +178,7 @@ function mapPPDRFQToDetails(
 function mapTransxRFQToDetails(
   data: any,
   rfqId: string
-): { rfqDetails: RFQDetailsData; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
+): { rfqDetails: DetailPageRFQDetails; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
   const rfq = data?.getTransxRFQDetails?.data;
   if (!rfq) return { rfqDetails: {}, attachments: [] };
 
@@ -198,7 +198,7 @@ function mapTransxRFQToDetails(
       }
     : undefined;
 
-  const rfqDetails: RFQDetailsData = {
+  const rfqDetails: DetailPageRFQDetails = {
     id: rfq.id || rfqId,
     productName: rfq.productName || rfq.title,
     createdAt: rfq.createdAt,
@@ -209,7 +209,11 @@ function mapTransxRFQToDetails(
     integrityTracker: Boolean(rfq.integrityTracker),
     expectedPrice: rfq.expectedPrice ?? rfq.exceptedAmount ?? rfq?.quote?.overallPrice,
     productUnitPrice: rfq.expectedPrice ?? rfq.exceptedAmount,
+    phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
+    pickupAddress: rfq.pickupAddress || rfq.pickUpAddress,
+    pickUpAddress: rfq.pickUpAddress || rfq.pickupAddress,
     deliveryAddress: businessAddress,
+    deliveryaddress: businessAddress,
   };
 
   const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
@@ -287,7 +291,12 @@ export default function RFQDetailPage() {
 
   const loading = sellerLoading || sellerQuotesLoading || ppdLoading || transxLoading;
 
-  const { rfqDetails, attachments, businessAddress, preferredVendorLocation } = useMemo(() => {
+  const { rfqDetails, attachments, businessAddress, preferredVendorLocation } = useMemo<{
+    rfqDetails: DetailPageRFQDetails;
+    attachments: AttachmentItem[];
+    businessAddress?: BusinessAddress;
+    preferredVendorLocation?: string;
+  }>(() => {
     if (isSeller && (sellerQuotesData || sellerData)) {
       return mapSellerRFQToDetails(sellerQuotesData || sellerData, rfqId);
     }
