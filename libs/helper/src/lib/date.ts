@@ -1,4 +1,5 @@
 const MILLISECONDS_IN_DAY = 1000 * 60 * 60 * 24;
+const ISO_DATE_PREFIX_REGEX = /^(\d{4})-(\d{2})-(\d{2})(?:$|T|\s)/;
 
 const normalizeToStartOfDay = (date: Date): Date => {
   const normalizedDate = new Date(date);
@@ -17,9 +18,9 @@ export const parseDatePreservingLocalDate = (
     return Number.isNaN(value.getTime()) ? null : new Date(value);
   }
 
-  const dateOnlyMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (dateOnlyMatch) {
-    const [, year, month, day] = dateOnlyMatch;
+  const datePrefixMatch = value.match(ISO_DATE_PREFIX_REGEX);
+  if (datePrefixMatch) {
+    const [, year, month, day] = datePrefixMatch;
     return new Date(Number(year), Number(month) - 1, Number(day));
   }
 
@@ -66,4 +67,27 @@ export const formatCalendarDateForApi = (
   const day = `${parsedDate.getDate()}`.padStart(2, '0');
 
   return `${year}-${month}-${day}`;
+};
+
+export const formatCalendarDateTimeUtcForApi = (
+  value?: string | Date | null
+): string | null => {
+  const parsedDate = parseDatePreservingLocalDate(value);
+  if (!parsedDate) {
+    return null;
+  }
+
+  const utcDate = new Date(
+    Date.UTC(
+      parsedDate.getFullYear(),
+      parsedDate.getMonth(),
+      parsedDate.getDate(),
+      23,
+      59,
+      59,
+      999
+    )
+  );
+
+  return utcDate.toISOString();
 };

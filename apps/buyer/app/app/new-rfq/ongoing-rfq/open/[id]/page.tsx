@@ -940,13 +940,13 @@ export default function QuoteDetailPage({
     );
   }
 
-  const handleViewProduct = (quote: QuoteCardData) => {
+    const handleViewProduct = (quote: QuoteCardData) => {
       if (sourcing === 'TransxRFQ') {
         // window.location.href = `/app/vehicles`;
         return;
       }
       window.open(`/product/${quote.productId}`, '_blank');
-    };
+    };  
 
 
   return (
@@ -1432,6 +1432,7 @@ export default function QuoteDetailPage({
                       )}&type=${normalizedType}`
                     );
                   }}
+                  showViewServiceButton={sourcing === 'PpdrRFQ'}
                   showpay={false}
                   onViewProduct={handleViewProduct}
                 />
