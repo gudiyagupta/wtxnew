@@ -675,7 +675,7 @@ export default function ConfirmBookingPage() {
                 {order.packageDimensions?.length ? (
                   order.packageDimensions.map((pkg: any, index: number) => {
                     const isOpen = packageOpenState[index] ?? (index === 0);
-                    const dimensionUnit = pkg.dimensionUnit || pkg.unit || 'IN';
+                    const dimensionUnit = pkg.dimensionUnit || pkg.measurementUnit || 'CM';
                     const weightUnit = pkg.unit || 'KG';
                     return (
                       <div key={index} className={styles.packageItem}>
