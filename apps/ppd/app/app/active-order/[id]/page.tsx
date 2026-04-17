@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
@@ -298,6 +298,7 @@ const ensureArray = (value: any) => {
 
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [orderData, setOrderData] = useState<any>(null);
   const [connectedOrdersData, setConnectedOrdersData] = useState<any>(null);
   const [showAddItemsModal, setShowAddItemsModal] = useState(false);
@@ -330,6 +331,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   );
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const orderId = params.id;
+  const poTypeParam = searchParams.get('PoType');
 
   const [GenerateQRDataPPD] = useMutation(GENERATE_QR_PPD);
   const [GenerateLabel] = useMutation(GENERATE_LABEL);
@@ -534,6 +536,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     orderData?.mainOrderId ||
     orderData?.id;
   const rfqType = orderData?.rfqType || 'Open';
+  const resolvedPoType = resolvePoTypeValue(orderData, poTypeParam);
 
   // Calculate items ready (this would come from API in real scenario)
   // Use childOrder if available, otherwise fallback to childOrderData
@@ -901,6 +904,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const isInTransit = orderData?.orderStatus === 'IN_TRANSIT';
   const itemsAdded = selectedPackages.length > 0;
   const shouldShowTrackerRequirementCard = orderData?.integrityTracker === true;
+  const shouldHideFallbackShipmentDetails =
+    resolvedPoType === 'Ppd' && transxOrderDetails.length === 0;
 
   // Combine trackerList with selected packages for display
   const displayTrackerData = () => {
@@ -1168,7 +1173,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             rfqType={rfqType}
             title={orderData.title}
             additionalRequiredProduct={orderData?.additionalRequiredProduct}
-            transxOrderDetails={transxOrderDetails}
+            transxOrderDetails={
+              shouldHideFallbackShipmentDetails ? null : transxOrderDetails
+            }
+            showBuyerTransportWaitingMessage={shouldHideFallbackShipmentDetails}
             transx={orderData.transx}
             pickupAddress={orderData.pickupAddress}
             driverData={orderData.driverData}

@@ -65,6 +65,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   totalAmount,
 }) => {
   const [paymentMethod, setPaymentMethod] = useState<'direct' | 'payx'>('direct');
+  const [directStep, setDirectStep] = useState<'summary' | 'instructions'>('summary');
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState<string>('');
 
@@ -79,6 +80,50 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   const accountRows = useMemo(() => extractAccountRows(accountDetails), [accountDetails]);
   const formatAmount = (value?: number) =>
     typeof value === 'number' ? `$ ${value.toFixed(2)}` : '--';
+
+  const renderPriceBreakdown = (
+    buttonLabel: string,
+    buttonAction?: () => void,
+    showTerms = false
+  ) => (
+    <>
+      <div className={styles.payxCard}>
+        <div className={styles.payxHeader}>Price breakdown</div>
+        <div className={styles.payxDivider} />
+        <div className={styles.payxRow}>
+          <span>
+            Tracker Cost{typeof trackerCount === 'number' ? ` (${trackerCount})` : ''}
+          </span>
+          <span>{formatAmount(trackerCost)}</span>
+        </div>
+        <div className={styles.payxRow}>
+          <span>
+            Platform Fee{typeof platformFeePercent === 'number' ? ` (${platformFeePercent}%)` : ''}
+          </span>
+          <span>{formatAmount(platformFeeAmount)}</span>
+        </div>
+        <div className={styles.payxDivider} />
+        <div className={`${styles.payxRow} ${styles.payxTotalRow}`}>
+          <span>To Pay</span>
+          <span>{formatAmount(totalAmount)}</span>
+        </div>
+      </div>
+
+      <div className={styles.actions}>
+        <button className={styles.primaryButton} type="button" onClick={buttonAction}>
+          {buttonLabel}
+        </button>
+      </div>
+
+      {showTerms && (
+        <p className={styles.termsText}>
+          By completing this payment, you agree to our{' '}
+          <span className={styles.termsLink}>Terms & Services</span> and{' '}
+          <span className={styles.termsLink}>Privacy Policy</span>.
+        </p>
+      )}
+    </>
+  );
 
   const handleFileUpload = async (file: File, setFieldValue: any) => {
     const toastId = toast.loading('Uploading in progress...');
@@ -113,7 +158,9 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
               </button>
 
               <h2 className={styles.title}>
-                {paymentMethod === 'payx' ? 'Complete your payment' : 'Direct Bank Transfer Instructions'}
+                {paymentMethod === 'payx' || directStep === 'summary'
+                  ? 'Complete your payment'
+                  : 'Direct Bank Transfer Instructions'}
               </h2>
 
               <div className={styles.tabs} role="radiogroup" aria-label="Payment method">
@@ -124,7 +171,10 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                     name="paymentMethod"
                     value="direct"
                     checked={paymentMethod === 'direct'}
-                    onChange={() => setPaymentMethod('direct')}
+                    onChange={() => {
+                      setPaymentMethod('direct');
+                      setDirectStep('summary');
+                    }}
                   />
                   <img src={BankIcon.src} alt="" className={styles.tabIconImage} aria-hidden />
                   Direct Bank Transfer
@@ -144,7 +194,13 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
               </div>
 
               {paymentMethod === 'direct' ? (
-                dataLoader ? (
+                directStep === 'summary' ? (
+                  renderPriceBreakdown(
+                    typeof totalAmount === 'number' ? `Pay ${formatAmount(totalAmount)}` : 'Pay',
+                    () => setDirectStep('instructions'),
+                    true
+                  )
+                ) : dataLoader ? (
                   <div className={styles.loader}>
                     <div className="spinner-border text-primary" role="status"></div>
                   </div>
@@ -177,47 +233,17 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                           setShowReceipt(true);
                         }}
                       >
-                        I had made the payment
+                        Confirm Payment
                       </button>
                     </div>
                   </>
                 )
               ) : (
-                <>
-                  <div className={styles.payxCard}>
-                    <div className={styles.payxHeader}>Price breakdown</div>
-                    <div className={styles.payxDivider} />
-                    <div className={styles.payxRow}>
-                      <span>
-                        Tracker Cost{typeof trackerCount === 'number' ? ` (${trackerCount})` : ''}
-                      </span>
-                      <span>{formatAmount(trackerCost)}</span>
-                    </div>
-                    <div className={styles.payxRow}>
-                      <span>
-                        Platform Fee{typeof platformFeePercent === 'number' ? ` (${platformFeePercent}%)` : ''}
-                      </span>
-                      <span>{formatAmount(platformFeeAmount)}</span>
-                    </div>
-                    <div className={styles.payxDivider} />
-                    <div className={`${styles.payxRow} ${styles.payxTotalRow}`}>
-                      <span>To Pay</span>
-                      <span>{formatAmount(totalAmount)}</span>
-                    </div>
-                  </div>
-
-                  <div className={styles.actions}>
-                    <button className={styles.primaryButton} type="button" onClick={onPayx}>
-                      {typeof totalAmount === 'number' ? `Pay ${formatAmount(totalAmount)}` : 'Pay'}
-                    </button>
-                  </div>
-
-                  <p className={styles.termsText}>
-                    By completing this payment, you agree to our{' '}
-                    <span className={styles.termsLink}>Terms & Services</span> and{' '}
-                    <span className={styles.termsLink}>Privacy Policy</span>.
-                  </p>
-                </>
+                renderPriceBreakdown(
+                  typeof totalAmount === 'number' ? `Pay ${formatAmount(totalAmount)}` : 'Pay',
+                  onPayx,
+                  true
+                )
               )}
             </div>
           </div>
