@@ -10,12 +10,15 @@
 }
 
 .dialog {
-  width: 598px;
-  height: 391px;
+  width: 100%;
+  max-width: 760px;
+  min-height: 480px;
   background-color: white;
   border-radius: 20px;
   padding: 36px;
   position: relative;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
 }
 
 .modal {
@@ -61,8 +64,8 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  height: 186px;
-  overflow-y: auto;
+  min-height: 280px;
+  overflow: visible;
   border: 1px solid lightgray;
   border-radius: 16px;
 }
@@ -226,8 +229,9 @@
 }
 
 @media (max-width: 640px) {
-  .modal {
+  .dialog {
     padding: 28px 22px 32px;
+    min-height: auto;
   }
 
   .row {
