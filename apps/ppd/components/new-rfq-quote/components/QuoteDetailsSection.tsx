@@ -38,7 +38,7 @@ const QuoteDetailsSection: React.FC<QuoteDetailsSectionProps> = ({
       <div className={styles.inputRow}>
         <div className={styles.specifyItem}>
           <label className={styles.fieldLabel}>
-            Product Quote Price ($) <span className={styles.required}>*</span>
+            Service Quote Price ($) <span className={styles.required}>*</span>
           </label>
           {errors.productQuotePrice && touched.productQuotePrice && (
             <div className={styles.errorMessage}>
@@ -52,7 +52,7 @@ const QuoteDetailsSection: React.FC<QuoteDetailsSectionProps> = ({
             name="productQuotePrice"
             type="number"
             className={styles.inputControl}
-            placeholder="Product Quote Price ($)"
+            placeholder="Service Quote Price ($)"
           />
         </div>
 
