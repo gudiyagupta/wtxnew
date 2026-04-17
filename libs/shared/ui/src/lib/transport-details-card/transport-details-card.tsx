@@ -48,8 +48,11 @@ export interface TransportDetailsCardProps {
     phone?: string;
   } | null;
   buyer?: {
+    businessName?: string;
     fullName?: string;
     phone?: string;
+    businessType?: string;
+    name?: string;
   } | null;
   poType?: 'Transx' | 'Ppd' | 'Seller';
   seller?: {
@@ -68,7 +71,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   pickupAddress,
   deliveryAddress,
   hidePreparationAddress = false,
-  pickupAddressTitle = 'Pickup Address for final delivery',
+  pickupAddressTitle = 'Pickup Address',
   integrityTracker,
   farmName,
   transx,
@@ -143,28 +146,38 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   // Pickup contact based on poType
   const getPickupContact = () => {
-    if (poType === 'Seller') {
+    if (seller?.businessName || seller?.phone) {
       return {
         name: seller?.businessName || '',
-        phone: seller?.phone || ''
+        phone: seller?.phone || '',
       };
     }
+
+    if (buyer?.businessName || buyer?.fullName || buyer?.name || buyer?.phone) {
+      return {
+        name: buyer?.businessName || buyer?.fullName || buyer?.name || '',
+        phone: buyer?.phone || '',
+      };
+    }
+
     if (poType === 'Ppd') {
       return {
         name: ppd?.registeredBusinessName || '',
-        phone: ppd?.phone || ''
+        phone: ppd?.phone || '',
       };
     }
+
     if (poType === 'Transx') {
       return {
         name: transx?.businessName || '',
-        phone: transx?.phone || ''
+        phone: transx?.phone || '',
       };
     }
+
     // Fallback to pickupAddress fields
     return {
       name: pickupAddress?.contactPerson || pickupAddress?.contactName || pickupAddress?.name || '',
-      phone: pickupAddress?.phoneNumber || pickupAddress?.phone || ''
+      phone: pickupAddress?.phoneNumber || pickupAddress?.phone || '',
     };
   };
 
@@ -177,42 +190,71 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     return text && text.toLowerCase() !== 'n/a' ? text : '';
   };
 
-  const fullDeliveryAddress = deliveryAddress
-    ? [
-      deliveryAddress.addressLine1,
-      deliveryAddress.addressLine2,
-      deliveryAddress.city,
-      deliveryAddress.state,
-      deliveryAddress.country,
-      deliveryAddress.zipCode,
-    ]
-      .filter(Boolean)
-      .join(' ')
-    : '';
+  const buildAddressSectionData = (
+    primaryAddress?: TransportPickupAddress | null,
+    fallbackAddress?: TransportPickupAddress | null,
+    primaryContactName?: string | null,
+    fallbackContactName?: string | null,
+    primaryPhone?: string | null,
+    fallbackPhone?: string | null
+  ) => {
+    const resolvedAddress = primaryAddress || fallbackAddress;
+    const firmName = cleanValue(resolvedAddress?.firmName);
+    const addressLine1 = cleanValue(
+      [resolvedAddress?.addressLine1, resolvedAddress?.addressLine2]
+        .filter(Boolean)
+        .join(' ')
+    );
+    const addressLine2 = cleanValue(
+      [
+        resolvedAddress?.country,
+        resolvedAddress?.city,
+        resolvedAddress?.state,
+        resolvedAddress?.zipCode,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    );
+    const contactName = cleanValue(primaryContactName || fallbackContactName);
+    const phone = cleanValue(primaryPhone || fallbackPhone);
 
-  const mappedAddress = pickupAddress || deliveryAddress;
-  const mappedFirmName = cleanValue(mappedAddress?.firmName);
-  const mappedAddressLine1 = cleanValue(
-    [mappedAddress?.addressLine1, mappedAddress?.addressLine2].filter(Boolean).join(' ')
+    return {
+      firmName,
+      addressLine1,
+      addressLine2,
+      contactName,
+      phone,
+      hasData: Boolean(
+        firmName || addressLine1 || addressLine2 || contactName || phone
+      ),
+    };
+  };
+
+  const deliverySectionData = buildAddressSectionData(
+    deliveryAddress,
+    pickupAddress,
+    deliveryAddress?.contactPerson ||
+      deliveryAddress?.contactName ||
+      deliveryAddress?.name,
+    buyer?.fullName || pickupContactName,
+    deliveryAddress?.phoneNumber || deliveryAddress?.phone,
+    buyer?.phone || pickupPhone
   );
-  const mappedAddressLine2 = cleanValue(
-    [mappedAddress?.country, mappedAddress?.city, mappedAddress?.state, mappedAddress?.zipCode]
-      .filter(Boolean)
-      .join(' ')
-  );
-  const mappedContactName = cleanValue(
-    pickupContactName ||
-      buyer?.fullName ||
+
+  const pickupSectionData = buildAddressSectionData(
+    pickupAddress,
+    deliveryAddress,
+    pickupContactName,
+    buyer?.fullName ||
       deliveryAddress?.contactPerson ||
       deliveryAddress?.contactName ||
-      deliveryAddress?.name
+      deliveryAddress?.name,
+    pickupPhone,
+    buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
   );
-  const mappedPhone = cleanValue(
-    pickupPhone || buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
-  );
-  const hasMappedAddressData = Boolean(
-    mappedFirmName || mappedAddressLine1 || mappedAddressLine2 || mappedContactName || mappedPhone
-  );
+
+  const hasMappedAddressData =
+    deliverySectionData.hasData || pickupSectionData.hasData;
 
   return (
     <div className={styles.card}>
@@ -312,22 +354,22 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               {!hidePreparationAddress && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>
-                    Materials Delivery Address for Preparation
+                    Delivery Address
                   </div>
-                  {mappedFirmName && <div className={styles.addressMeta}>{mappedFirmName}</div>}
-                  {mappedAddressLine1 && <div className={styles.addressLine}>{mappedAddressLine1}</div>}
-                  {mappedAddressLine2 && <div className={styles.addressLine}>{mappedAddressLine2}</div>}
-                  {mappedContactName && <div className={styles.contactName}>{mappedContactName}</div>}
-                  {mappedPhone && <div className={styles.contactPhone}>{mappedPhone}</div>}
+                  {deliverySectionData.firmName && <div className={styles.addressMeta}>{deliverySectionData.firmName}</div>}
+                  {deliverySectionData.addressLine1 && <div className={styles.addressLine}>{deliverySectionData.addressLine1}</div>}
+                  {deliverySectionData.addressLine2 && <div className={styles.addressLine}>{deliverySectionData.addressLine2}</div>}
+                  {deliverySectionData.contactName && <div className={styles.contactName}>{deliverySectionData.contactName}</div>}
+                  {deliverySectionData.phone && <div className={styles.contactPhone}>{deliverySectionData.phone}</div>}
                 </div>
               )}
               <div className={styles.addressSection}>
                 <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
-                {mappedFirmName && <div className={styles.addressMeta}>{mappedFirmName}</div>}
-                {mappedAddressLine1 && <div className={styles.addressLine}>{mappedAddressLine1}</div>}
-                {mappedAddressLine2 && <div className={styles.addressLine}>{mappedAddressLine2}</div>}
-                {mappedContactName && <div className={styles.contactName}>{mappedContactName}</div>}
-                {mappedPhone && <div className={styles.contactPhone}>{mappedPhone}</div>}
+                {pickupSectionData.firmName && <div className={styles.addressMeta}>{pickupSectionData.firmName}</div>}
+                {pickupSectionData.addressLine1 && <div className={styles.addressLine}>{pickupSectionData.addressLine1}</div>}
+                {pickupSectionData.addressLine2 && <div className={styles.addressLine}>{pickupSectionData.addressLine2}</div>}
+                {pickupSectionData.contactName && <div className={styles.contactName}>{pickupSectionData.contactName}</div>}
+                {pickupSectionData.phone && <div className={styles.contactPhone}>{pickupSectionData.phone}</div>}
               </div>
             </>
           )}

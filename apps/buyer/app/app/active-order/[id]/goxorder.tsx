@@ -612,6 +612,7 @@ export default function GoxOrder({
             deliveryAddress={orderData?.deliveryAddress?.[0]}
             transx={orderData?.transx}
             buyer={orderData?.buyer}
+            seller={orderData?.seller}
           />
         )}
 

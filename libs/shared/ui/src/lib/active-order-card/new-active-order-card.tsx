@@ -51,6 +51,9 @@ export interface NewActiveOrderCardProps {
     buyer?: {
       fullName?: string;
     };
+    quotationDate?: string;
+    acceptedDate?: string;
+    productQuotePrice?: number;
   };
   isExpanded?: boolean;
   subOrders?: any[];
@@ -258,12 +261,12 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const category = order.categoryName || order.item?.categoryName || '';
   const subCategory = order.subcategoryName || order.item?.subCategoryName || '';
   const productIdParts = [hsCode, category, subCategory].filter(Boolean);
-  const productId = productIdParts.length > 0 ? productIdParts.join(', ') : 'N/A';
+  const productId = productIdParts.length > 0 ? productIdParts.join(', ') : '';
   const rating = averageRating ?? null;
 
   // Dates (guard against null/undefined for moment)
-  const quotationDate = order?.createdAt || new Date().toISOString();
-  const acceptedDate = order?.updatedAt || order?.createdAt || quotationDate;
+  const quotationDate = order?.quotationDate || order?.createdAt || new Date().toISOString();
+  const acceptedDate = order?.acceptedDate || order?.updatedAt || order?.createdAt || quotationDate;
   const estimatedTime = order.estimateTime;
   const estimatedDays =
     estimatedTime !== undefined && estimatedTime !== null && estimatedTime !== ''
@@ -272,7 +275,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
 
   // Pricing
   const currency = order.currency || 'USD';
-  const productQuotePrice = order.item?.price || (order as any).subTotal || 0;
+  const productQuotePrice = order?.productQuotePrice || order.item?.price || (order as any).subTotal || 0;
   const totalPaid = order.total || 0;
 
   const handleCardClick = (e: React.MouseEvent) => {
@@ -349,7 +352,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
             </div>
             <div className={styles.productInfo}>
               <h4 className={styles.productName}>{order.productName || order.item?.name || 'N/A'}</h4>
-              <p className={styles.productId}>{productId || 'N/A'}</p>
+              <p className={styles.productId}>{productId || ''}</p>
             </div>
             {rating !== null && rating !== 0 && (
               <div className={styles.ratingBadge}>

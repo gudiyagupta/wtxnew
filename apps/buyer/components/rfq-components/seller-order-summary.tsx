@@ -185,6 +185,7 @@ export default function SellerOrderSummary({
   mainOrderData,
   isBspgFlow = false,
   displayReviewStep,
+  summaryOnly = false,
   showReviewSection = true,
 }: SellerOrderSummaryProps) {
   if (!orderData) return null;
@@ -960,11 +961,20 @@ export default function SellerOrderSummary({
   };
 
   // Pending action: on this order (transx) or on any transxOrderDetails child when main order is passed
+  const isHostMainOrderCard =
+    summaryOnly ||
+    (Boolean(orderData?.id) &&
+      Boolean(mainOrderData?.id) &&
+      String(orderData.id).trim() === String(mainOrderData.id).trim() &&
+      Array.isArray(orderData?.transxOrderDetails) &&
+      orderData.transxOrderDetails.length > 0);
   const hasPendingAction =
-    orderData?.pendingAction === true ||
-    orderData?.transxOrderDetails?.some(
-      (t: { pendingAction?: boolean }) => t?.pendingAction === true
-    );
+    (!isHostMainOrderCard &&
+      orderData?.pendingAction === true) ||
+    (!isHostMainOrderCard &&
+      orderData?.transxOrderDetails?.some(
+        (t: { pendingAction?: boolean }) => t?.pendingAction === true
+      ));
   const pendingActionBusinessName =
     orderData?.transx?.businessName ||
     connectedTransxOrder?.transx?.businessName ||
