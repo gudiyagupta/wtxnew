@@ -1964,6 +1964,11 @@ export const GET_PPD_SERVICE_BY_ID = gql`
           displayOrder
           uploadedAt
         }
+        ppdInfo {
+          id
+          name
+          logoUrl
+        }
         createdAt
         updatedAt
       }
