@@ -257,7 +257,7 @@ const buildCustomMetricColumns = (rfq: RfqItem): Array<Array<{ label: string; va
     [
       { label: 'Quotation Date', value: formatDateTime(rfq.createdAt) },
       { label: 'Estimated Preparation Time (days)', value: estimateDaysLabel },
-      { label: 'Product Quote Price ($)', value: quotePriceLabel },
+      { label: 'Service Quote Price ($)', value: quotePriceLabel },
       { label: 'Total Estimated Value ($)', value: totalValueLabel },
       { label: 'Required Materials', value: requiredMaterialsLabel },
     ],
