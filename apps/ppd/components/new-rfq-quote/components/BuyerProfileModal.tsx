@@ -139,9 +139,9 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
       ) : (
         <div className="profile-content">
           {/* User Profile Header */}
-          <div className="d-flex align-items-center mb-4">
+          {/* <div className="d-flex align-items-center mb-4">
             <h4 className="mb-0 me-3">User Profile</h4>
-          </div>
+          </div> */}
 
           {/* Profile Card */}
           <div className="card bg-light mb-4">
