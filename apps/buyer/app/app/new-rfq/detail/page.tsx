@@ -62,10 +62,17 @@ type DetailPageRFQDetails = RFQDetailsData & {
   phoneNumber?: string;
 };
 
+type DetailPageMappedData = {
+  rfqDetails: DetailPageRFQDetails;
+  attachments: AttachmentItem[];
+  businessAddress?: BusinessAddress;
+  preferredVendorLocation?: string;
+};
+
 function mapSellerRFQToDetails(
   data: any,
   rfqId: string
-): { rfqDetails: DetailPageRFQDetails; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
+): DetailPageMappedData {
   const rfq = data?.getRFQDetails?.data || data?.getQuotesRFQ?.rfqDetails;
   if (!rfq) return { rfqDetails: {}, attachments: [] };
 
@@ -98,8 +105,8 @@ function mapSellerRFQToDetails(
     unit: rfq.unit,
     detailRequirements: rfq.detailRequirements || rfq.additionalNotes,
     integrityTracker: Boolean(rfq.integrityTracker),
-    expectedPrice: rfq.productUnitPrice ?? rfq?.quote?.productQuotePrice,
-    productUnitPrice: rfq.productUnitPrice,
+    expectedPrice: rfq.expectedPrice ?? rfq.productUnitPrice ?? rfq?.quote?.productQuotePrice,
+    productUnitPrice: rfq.expectedPrice ?? rfq.productUnitPrice,
     buyerName: rfq.buyerName,
     phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
     pickupAddress: rfq.pickupAddress,
@@ -126,7 +133,7 @@ function mapSellerRFQToDetails(
 function mapPPDRFQToDetails(
   data: any,
   rfqId: string
-): { rfqDetails: RFQDetailsData; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
+): DetailPageMappedData {
   const rfq = data?.getPPDRFQDetails?.data;
   if (!rfq) return { rfqDetails: {}, attachments: [] };
 
@@ -146,11 +153,12 @@ function mapPPDRFQToDetails(
       }
     : undefined;
 
-  const rfqDetails: RFQDetailsData = {
+  const rfqDetails: DetailPageRFQDetails = {
     id: rfq.id || rfqId,
     productName: rfq.productName || rfq.title,
     createdAt: rfq.createdAt,
     expiryDate: rfq.expiryDate,
+    expectedDeliveryDate: rfq.expectedDeliveryDate || rfq?.quote?.expectedDeliveryDate,
     quantity: rfq.quantity?.toString(),
     unit: rfq.unit,
     detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
@@ -178,7 +186,7 @@ function mapPPDRFQToDetails(
 function mapTransxRFQToDetails(
   data: any,
   rfqId: string
-): { rfqDetails: RFQDetailsData; attachments: AttachmentItem[]; businessAddress?: BusinessAddress; preferredVendorLocation?: string } {
+): DetailPageMappedData {
   const rfq = data?.getTransxRFQDetails?.data;
   if (!rfq) return { rfqDetails: {}, attachments: [] };
 
@@ -198,11 +206,12 @@ function mapTransxRFQToDetails(
       }
     : undefined;
 
-  const rfqDetails: RFQDetailsData = {
+  const rfqDetails: DetailPageRFQDetails = {
     id: rfq.id || rfqId,
     productName: rfq.productName || rfq.title,
     createdAt: rfq.createdAt,
     expiryDate: rfq.expiryDate,
+    expectedDeliveryDate: rfq.expectedDeliveryDate || rfq?.quote?.expectedDeliveryDate,
     quantity: rfq.packageCount?.toString() || rfq.quantity?.toString(),
     unit: rfq.unit,
     detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
@@ -287,7 +296,7 @@ export default function RFQDetailPage() {
 
   const loading = sellerLoading || sellerQuotesLoading || ppdLoading || transxLoading;
 
-  const { rfqDetails, attachments, businessAddress, preferredVendorLocation } = useMemo(() => {
+  const { rfqDetails, attachments, businessAddress, preferredVendorLocation } = useMemo<DetailPageMappedData>(() => {
     if (isSeller && (sellerQuotesData || sellerData)) {
       return mapSellerRFQToDetails(sellerQuotesData || sellerData, rfqId);
     }
