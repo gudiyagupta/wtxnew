@@ -25,7 +25,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
   touched,
   submitAttempted = false,
 }) => {
-  const samplePriceInvalid = Boolean(
+    const samplePriceInvalid = Boolean(
     values?.sampleAvailability &&
       submitAttempted &&
       !formData?.samplePricePerPiece
@@ -104,7 +104,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 name="sampleQuantityMax"
                 step={1}
                 type="number"
-                className={`form-control ${sampleQuantityInvalid ? 'field-invalid' : ''}`}
+                className={`form-control ${sampleQuantityInvalid ? 'field-invalid' : ''}`}                
                 value={formData?.sampleQuantityMax}
                 onChange={(e) => {
                   setFormData((prev: any) => ({
@@ -128,7 +128,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
               </label>
               <div className="custom-select-dropdown">
                 <select
-                  className={`form-control ${sampleUnitInvalid ? 'field-invalid' : ''}`}
+                  className={`form-control ${sampleUnitInvalid ? 'field-invalid' : ''}`}                  
                   name="sampleUnit"
                   value={values?.sampleUnit}
                   onChange={(e) => {
@@ -160,7 +160,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 Description <span className="text-danger">*</span>
               </label>
               <textarea
-                className={`form-control ${sampleDescriptionInvalid ? 'field-invalid' : ''}`}
+                className={`form-control ${sampleDescriptionInvalid ? 'field-invalid' : ''}`}                
                 rows={3}
                 value={formData?.sampleDescription}
                 onChange={(e) => {

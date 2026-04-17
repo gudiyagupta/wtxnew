@@ -190,28 +190,48 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       .join(' ')
     : '';
 
-  const mappedAddress = pickupAddress || deliveryAddress;
-  const mappedFirmName = cleanValue(mappedAddress?.firmName);
-  const mappedAddressLine1 = cleanValue(
-    [mappedAddress?.addressLine1, mappedAddress?.addressLine2].filter(Boolean).join(' ')
+  const mapAddressDetails = (
+    address?: TransportPickupAddress | null,
+    contactName?: string | null,
+    phone?: string | null
+  ) => {
+    const firmName = cleanValue(address?.firmName);
+    const addressLine1 = cleanValue(
+      [address?.addressLine1, address?.addressLine2].filter(Boolean).join(' ')
+    );
+    const addressLine2 = cleanValue(
+      [address?.country, address?.city, address?.state, address?.zipCode]
+        .filter(Boolean)
+        .join(' ')
+    );
+    const mappedContactName = cleanValue(contactName);
+    const mappedPhone = cleanValue(phone);
+
+    return {
+      firmName,
+      addressLine1,
+      addressLine2,
+      contactName: mappedContactName,
+      phone: mappedPhone,
+      hasData: Boolean(
+        firmName || addressLine1 || addressLine2 || mappedContactName || mappedPhone
+      ),
+    };
+  };
+
+  const pickupAddressDetails = mapAddressDetails(
+    pickupAddress,
+    pickupContactName || pickupAddress?.contactPerson || pickupAddress?.contactName || pickupAddress?.name,
+    pickupPhone || pickupAddress?.phoneNumber || pickupAddress?.phone
   );
-  const mappedAddressLine2 = cleanValue(
-    [mappedAddress?.country, mappedAddress?.city, mappedAddress?.state, mappedAddress?.zipCode]
-      .filter(Boolean)
-      .join(' ')
-  );
-  const mappedContactName = cleanValue(
-    pickupContactName ||
-      buyer?.fullName ||
+
+  const deliveryAddressDetails = mapAddressDetails(
+    deliveryAddress,
+    buyer?.fullName ||
       deliveryAddress?.contactPerson ||
       deliveryAddress?.contactName ||
-      deliveryAddress?.name
-  );
-  const mappedPhone = cleanValue(
-    pickupPhone || buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
-  );
-  const hasMappedAddressData = Boolean(
-    mappedFirmName || mappedAddressLine1 || mappedAddressLine2 || mappedContactName || mappedPhone
+      deliveryAddress?.name,
+    buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
   );
 
   return (
@@ -307,28 +327,30 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         </div>
 
         <div className={styles.rightColumn}>
-          {hasMappedAddressData && (
+          {(deliveryAddressDetails.hasData || pickupAddressDetails.hasData) && (
             <>
-              {!hidePreparationAddress && (
+              {!hidePreparationAddress && deliveryAddressDetails.hasData && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>
                     Materials Delivery Address for Preparation
                   </div>
-                  {mappedFirmName && <div className={styles.addressMeta}>{mappedFirmName}</div>}
-                  {mappedAddressLine1 && <div className={styles.addressLine}>{mappedAddressLine1}</div>}
-                  {mappedAddressLine2 && <div className={styles.addressLine}>{mappedAddressLine2}</div>}
-                  {mappedContactName && <div className={styles.contactName}>{mappedContactName}</div>}
-                  {mappedPhone && <div className={styles.contactPhone}>{mappedPhone}</div>}
+                  {deliveryAddressDetails.firmName && <div className={styles.addressMeta}>{deliveryAddressDetails.firmName}</div>}
+                  {deliveryAddressDetails.addressLine1 && <div className={styles.addressLine}>{deliveryAddressDetails.addressLine1}</div>}
+                  {deliveryAddressDetails.addressLine2 && <div className={styles.addressLine}>{deliveryAddressDetails.addressLine2}</div>}
+                  {deliveryAddressDetails.contactName && <div className={styles.contactName}>{deliveryAddressDetails.contactName}</div>}
+                  {deliveryAddressDetails.phone && <div className={styles.contactPhone}>{deliveryAddressDetails.phone}</div>}
                 </div>
               )}
-              <div className={styles.addressSection}>
-                <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
-                {mappedFirmName && <div className={styles.addressMeta}>{mappedFirmName}</div>}
-                {mappedAddressLine1 && <div className={styles.addressLine}>{mappedAddressLine1}</div>}
-                {mappedAddressLine2 && <div className={styles.addressLine}>{mappedAddressLine2}</div>}
-                {mappedContactName && <div className={styles.contactName}>{mappedContactName}</div>}
-                {mappedPhone && <div className={styles.contactPhone}>{mappedPhone}</div>}
-              </div>
+              {pickupAddressDetails.hasData && (
+                <div className={styles.addressSection}>
+                  <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
+                  {pickupAddressDetails.firmName && <div className={styles.addressMeta}>{pickupAddressDetails.firmName}</div>}
+                  {pickupAddressDetails.addressLine1 && <div className={styles.addressLine}>{pickupAddressDetails.addressLine1}</div>}
+                  {pickupAddressDetails.addressLine2 && <div className={styles.addressLine}>{pickupAddressDetails.addressLine2}</div>}
+                  {pickupAddressDetails.contactName && <div className={styles.contactName}>{pickupAddressDetails.contactName}</div>}
+                  {pickupAddressDetails.phone && <div className={styles.contactPhone}>{pickupAddressDetails.phone}</div>}
+                </div>
+              )}
             </>
           )}
         </div>

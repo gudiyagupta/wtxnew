@@ -300,17 +300,32 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
       return quantityValue * unitPriceValue;
     })()
     : null;
+  const directExpectedPriceValue = isRawDataMode
+    ? parseNumericValue((rfqDetails as any)?.expectedPrice)
+    : null;
+  const fallbackUnitPriceValue = isRawDataMode
+    ? parseNumericValue((rfqDetails as any)?.productUnitPrice)
+    : null;
+  const fallbackPriceValue = isRawDataMode
+    ? parseNumericValue((rfqDetails as any)?.price)
+    : null;
   const expectedPrice = isRawDataMode
-    ? ((rfqDetails as any)?.expectedPrice
-      ? `$${(rfqDetails as any).expectedPrice}`
+    ? (directExpectedPriceValue !== null
+      ? `$${directExpectedPriceValue.toLocaleString('en-US', {
+        maximumFractionDigits: 2,
+      })}`
       : computedExpectedPrice !== null
         ? `$${computedExpectedPrice.toLocaleString('en-US', {
           maximumFractionDigits: 2,
         })}`
-        : (rfqDetails as any)?.productUnitPrice
-        ? `$${(rfqDetails as any).productUnitPrice}`
-        : (rfqDetails as any)?.price
-          ? `$${(rfqDetails as any).price}`
+        : fallbackUnitPriceValue !== null
+        ? `$${fallbackUnitPriceValue.toLocaleString('en-US', {
+          maximumFractionDigits: 2,
+        })}`
+        : fallbackPriceValue !== null
+          ? `$${fallbackPriceValue.toLocaleString('en-US', {
+            maximumFractionDigits: 2,
+          })}`
           : 'N/A')
     : (directExpectedPrice || 'N/A');
 

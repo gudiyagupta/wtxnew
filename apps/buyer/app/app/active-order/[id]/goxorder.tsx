@@ -17,7 +17,7 @@ import {
 } from 'apps/buyer/graphql/queries/order';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
-import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID  } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import {
   AdditionalNotesSummaryCard,
   TransportDetailsCard,
@@ -171,7 +171,7 @@ export default function GoxOrder({
     orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
   );
 
-  const buyerOrderId = orderData?.id;
+   const buyerOrderId = orderData?.id;
   const shouldPollCurrentOrderStatus =
     Boolean(qrData) &&
     [

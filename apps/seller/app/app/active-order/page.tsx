@@ -117,6 +117,40 @@ const formatCountLabel = (count: number) => {
   return `${padded} ${suffix}`;
 };
 
+const formatMetricDateTime = (dateString?: string) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return 'N/A';
+
+  return date.toLocaleString('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
+
+const formatMetricDate = (dateString?: string) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return 'N/A';
+
+  return date.toLocaleDateString('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
+const formatMetricCurrency = (value?: number | null) =>
+  typeof value === 'number'
+    ? `$${value.toLocaleString('en-US', {
+      maximumFractionDigits: 2,
+    })}`
+    : 'N/A';
+
 const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
   // Map order status to RfqStatus
   const statusMap: Record<string, RfqStatus> = {
@@ -437,11 +471,40 @@ const ActiveOrderPage = () => {
             <div className={styles.orderList + ' cursor-pointer'}>
               {orders.map((order) => {
                 const rfqItem = mapOrderToRfqItem(order);
+                const quantityLabel =
+                  typeof rfqItem.quantity === 'number'
+                    ? `${rfqItem.quantity}${rfqItem.unit ? ` ${rfqItem.unit}` : ''}`
+                    : 'N/A';
+                const integrityLabel =
+                  rfqItem.integrityTracker === true
+                    ? 'Yes'
+                    : rfqItem.integrityTracker === false
+                      ? 'No'
+                      : 'N/A';
+                const estimateDaysLabel =
+                  typeof rfqItem.estimatedPreparationTimeDays === 'number'
+                    ? `${rfqItem.estimatedPreparationTimeDays} days`
+                    : 'N/A';
+                const customMetricColumns = [
+                  [
+                    { label: 'Quotation Date', value: formatMetricDateTime(rfqItem.createdAt) },
+                    { label: 'Accepted date', value: formatMetricDate(order.sellerPo?.date) },
+                    { label: 'Estimated Preparation Time (days)', value: estimateDaysLabel },
+                    { label: 'Product Quote Price ($)', value: formatMetricCurrency(rfqItem.productQuotePrice) },
+                  ],
+                  [
+                    { label: 'RFQ ID', value: rfqItem.id || rfqItem.rfqId || 'N/A' },
+                    { label: 'Qty for quote', value: quantityLabel },
+                    { label: 'Integrity Tracker Required', value: integrityLabel },
+                    { label: 'Total Estimated Value ($)', value: formatMetricCurrency(rfqItem.totalEstimatedValue) },
+                  ],
+                ];
 
                 return (
                   <OngoingRfqCard
                     key={order.id}
                     rfq={rfqItem}
+                    customMetricColumns={customMetricColumns}
                     prefix="PO"
                     hideBadges={true}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
