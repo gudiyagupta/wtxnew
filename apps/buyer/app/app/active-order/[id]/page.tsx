@@ -298,6 +298,26 @@ const ensureArray = (value: any) => {
   return [];
 };
 
+const resolvePackageDimensions = (order: any) => {
+  const packageDimensions = Array.isArray(order?.packageDimensions)
+    ? order.packageDimensions.filter(Boolean)
+    : [];
+
+  if (packageDimensions.length > 0) {
+    return packageDimensions;
+  }
+
+  const deliveryPackageDimensions = Array.isArray(order?.deliveryData)
+    ? order.deliveryData
+        .map((delivery: any) => delivery?.PackageDimesions)
+        .filter(Boolean)
+    : [];
+
+  return deliveryPackageDimensions.length > 0
+    ? deliveryPackageDimensions
+    : undefined;
+};
+
 // Map order data to QuoteCardData format - moved outside component
 const mapToQuoteCardData = (order: any): QuoteCardData | null => {
   if (!order) return null;
@@ -851,9 +871,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       : undefined,
     additionalNotes: orderData.notes,
     pickUpAddress: orderData.pickupAddress,
-    packageDimensions: orderData.packageDimensions
-      ? orderData.packageDimensions
-      : undefined,
+    packageDimensions: resolvePackageDimensions(orderData),
     trackerData: orderData.trackerData,
     buyerData: orderData.buyer,
     sellerData: orderData.seller,
