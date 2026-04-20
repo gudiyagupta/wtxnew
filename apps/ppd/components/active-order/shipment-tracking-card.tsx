@@ -1,13 +1,14 @@
 'use client';
 
 import { useState, forwardRef, type ReactNode, useEffect } from 'react';
-import { Thermometer, Droplets } from 'lucide-react';
+import { Thermometer, Droplets, ExternalLink } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
 import {
   DynamicThirdPartyLogisticsAccordion,
   PpdStepper,
   getDsrCustodyStatus,
+  canOpenDsrCustodyModal,
 } from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
 import { UPDATE_ORDER_STATUS, UPDATE_PPD_PROCESSING } from 'apps/ppd/graphql/queries/new-rfq';
@@ -129,6 +130,7 @@ interface ShipmentTrackingCardProps {
   onAddItems?: (rfqId?: string) => void;
   onGenerateQR?: () => void;
   onComm?: () => void;
+  onOpenDsrCustodyModal?: () => void;
   transxPo?: {
     rfqId?: string;
     poId?: string;
@@ -183,6 +185,7 @@ export default function ShipmentTrackingCard({
   onAddItems,
   onGenerateQR,
   onComm,
+  onOpenDsrCustodyModal,
   transxPo,
   refetchConnectedOrders,
   showReviewSection = true,
@@ -523,6 +526,7 @@ export default function ShipmentTrackingCard({
     rfqType,
     title,
   });
+  const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
 
   return (
     <div className={cardClassName}>
@@ -530,8 +534,19 @@ export default function ShipmentTrackingCard({
         <>
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>{poId}</h2>
-            <div className={styles.currentOwner}>
-              DSR Custody: {dsrMacroStatus}
+            <div className={styles.dsrCustodySummary}>
+              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+              {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
+                <button
+                  type="button"
+                  className={styles.dsrCustodyTrigger}
+                  onClick={onOpenDsrCustodyModal}
+                  aria-label="Open DSR custody details"
+                >
+                  <ExternalLink size={16} />
+                </button>
+              ) : null}
             </div>
           </div>
 

@@ -15,6 +15,7 @@ import {
   DownloadDocumentsPopover,
   OrderUpdatesCard,
   getDsrCustodyStatus,
+  canOpenDsrCustodyModal,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import styles from './page.module.css';
@@ -149,6 +150,7 @@ export default function SellerOrder({
 
   const seller = orderData.seller || vendor;
   const buyerName =
+    orderData?.buyer?.fullName ||
     orderData?.buyer?.businessName ||
     orderData?.buyer?.name ||
     orderData?.user?.businessName ||
@@ -165,6 +167,7 @@ export default function SellerOrder({
     title: orderData?.title || orderData?.productName,
     description: orderData?.description,
   });
+  const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
 
   // Handlers
   const handlePrint = () => {
@@ -322,14 +325,16 @@ export default function SellerOrder({
             <span className={styles.dsrCustodyValue}>
               {dsrMacroStatus}
             </span>
-            <button
-              type="button"
-              className={styles.dsrCustodyTrigger}
-              onClick={handleOpenDsrCustodyModal}
-              aria-label="Open DSR custody details"
-            >
-              <ExternalLink size={18} />
-            </button>
+            {canOpenDsrCustodyDetails ? (
+              <button
+                type="button"
+                className={styles.dsrCustodyTrigger}
+                onClick={handleOpenDsrCustodyModal}
+                aria-label="Open DSR custody details"
+              >
+                <ExternalLink size={18} />
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -422,6 +427,9 @@ export default function SellerOrder({
         isOpen={showDsrCustodyModal}
         onClose={() => setShowDsrCustodyModal(false)}
         ownerName={buyerName}
+        orderData={orderData}
+        connectedOrdersData={connectedOrdersData}
+        orderStatus={orderData?.orderStatus}
       />
 
     </>

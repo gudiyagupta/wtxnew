@@ -8,8 +8,12 @@ import {
   GET_CURRENT_TRANSX_ORDER_STATUS,
   CONFIRM_PICKUP_DATE,
 } from 'apps/seller/graphql/queries/new-rfq';
-import { OrderStatusStepper } from '@wtx/shared/ui';
-import { DynamicThirdPartyLogisticsAccordion } from '@wtx/shared/ui';
+import {
+  OrderStatusStepper,
+  DynamicThirdPartyLogisticsAccordion,
+  getDsrCustodyStatus,
+  canOpenDsrCustodyModal,
+} from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
 import { UPDATE_ORDER_STATUS } from 'apps/seller/graphql/queries/order';
 import DatePicker from 'react-datepicker';
@@ -461,6 +465,7 @@ export default function ShipmentTrackingCard({
     rfqType,
     title,
   });
+  const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
   return (
     <div className={cardClassName}>
       {showHeader && (
@@ -471,7 +476,7 @@ export default function ShipmentTrackingCard({
             <div className={styles.dsrCustodySummary}>
               <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
               <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
-              {onOpenDsrCustodyModal ? (
+              {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
                 <button
                   type="button"
                   className={styles.dsrCustodyTrigger}

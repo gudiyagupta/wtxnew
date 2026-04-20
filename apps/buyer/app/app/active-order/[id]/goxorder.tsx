@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Printer, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Printer, ChevronDown, ExternalLink } from 'lucide-react';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import RFQStatusTrackerGox from 'apps/buyer/components/rfq-components/rfq-status-tracker-gox';
@@ -27,6 +27,7 @@ import {
   DownloadDocumentsPopover,
   OrderUpdatesCard,
   getDsrCustodyStatus,
+  canOpenDsrCustodyModal,
   isB2bDsrFlow,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
@@ -38,6 +39,7 @@ import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import Cookies from 'js-cookie';
+import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
 
 interface PaymentInfo {
   method: string;
@@ -70,6 +72,7 @@ interface RFQData {
 
 interface GoxOrderProps {
   orderData: any;
+  connectedOrdersData?: any;
   poId?: string;
   rfqType: string;
   vendor?: any;
@@ -103,29 +106,9 @@ interface GoxOrderProps {
   orderUpdatesCountdownDurationMs: number;
 }
 
-const resolveCurrentOwnerLabel = (value?: string | null) => {
-  const resolvedValue = String(value || '').trim();
-  const normalizedValue = resolvedValue.replace(/[\s-]+/g, '_').toUpperCase();
-
-  switch (normalizedValue) {
-    case 'SELLER':
-      return 'Seller';
-    case 'PPD':
-      return 'PPD';
-    case 'BUYER':
-      return 'Buyer';
-    case 'TRANSX':
-    case 'GOX':
-      return 'GOX';
-    case 'TRANSX_DRIVER':
-      return 'GOX Driver';
-    default:
-      return resolvedValue || '--';
-  }
-};
-
 export default function GoxOrder({
   orderData,
+  connectedOrdersData,
   poId,
   rfqType,
   quoteData,
@@ -165,24 +148,41 @@ export default function GoxOrder({
   const [isAwaitingPickupTransfer, setIsAwaitingPickupTransfer] =
     useState(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [liveOrderStatus, setLiveOrderStatus] = useState<string | null>(null);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const pickupTransferHandledRef = useRef(false);
   const pickupTransferTimeoutRef = useRef<number | null>(null);
-  const currentOwnerLabel = resolveCurrentOwnerLabel(
-    orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
-  );
-  const isB2bFlow = isB2bDsrFlow({ orderData, context: 'buyer' });
+  const buyerName =
+    orderData?.buyer?.fullName ||
+    orderData?.buyer?.businessName ||
+    orderData?.buyer?.name ||
+    orderData?.user?.businessName ||
+    orderData?.user?.name ||
+    null;
+  const isB2bFlow = isB2bDsrFlow({
+    orderData,
+    connectedOrdersData,
+  });
+  const effectiveDsrOrderStatus =
+    isB2bFlow && liveOrderStatus ? liveOrderStatus : orderData?.orderStatus;
   const dsrMacroStatus = getDsrCustodyStatus({
     context: 'buyer',
-    orderStatus: orderData?.orderStatus,
+    orderStatus: effectiveDsrOrderStatus,
     orderData,
+    connectedOrdersData,
     rfqType,
     sourcing: orderData?.sourcing,
     serviceType: orderData?.serviceType,
     title: orderData?.title || orderData?.productName,
     description: orderData?.description,
   });
+  const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
+
+  useEffect(() => {
+    setLiveOrderStatus(null);
+  }, [orderData?.id]);
 
   // Handlers for action buttons
   const handlePrint = () => {
@@ -474,12 +474,19 @@ export default function GoxOrder({
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
-          <div className={styles.currentOwner}>
-            <span>
-              {isB2bFlow
-                ? `DSR Custody: ${dsrMacroStatus}`
-                : `Current Owner - ${currentOwnerLabel}`}
-            </span>
+          <div className={styles.dsrCustodySummary}>
+            <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+            <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+            {canOpenDsrCustodyDetails ? (
+              <button
+                type="button"
+                className={`${styles.dsrCustodyTrigger} ${styles.goxDsrCustodyTrigger}`}
+                onClick={() => setShowDsrCustodyModal(true)}
+                aria-label="Open DSR custody details"
+              >
+                <ExternalLink size={16} />
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -504,6 +511,13 @@ export default function GoxOrder({
           qrLoading={qrLoading}
           onShippingLabel={handleShippingLabel}
           refetchOrderDetails={refetchOrderDetails}
+          onLiveStatusChange={(status) => {
+            if (!isB2bFlow) {
+              return;
+            }
+
+            setLiveOrderStatus(status ? String(status) : null);
+          }}
           onPickupVerified={() => {
             triggerPickupTransferAnimation();
           }}
@@ -625,6 +639,15 @@ export default function GoxOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
+      <BuyerDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        ownerName={buyerName}
+        orderData={orderData}
+        connectedOrdersData={connectedOrdersData}
+        orderStatus={effectiveDsrOrderStatus}
+      />
 
     </>
   );

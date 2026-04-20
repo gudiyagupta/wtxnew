@@ -136,6 +136,11 @@ export const getLegacyDsrCustodyStatus = (orderStatus?: string | null) => {
   }
 };
 
+export const canOpenDsrCustodyModal = (dsrCustodyStatus?: string | null) =>
+  !new Set(['AWAITING_PAYMENT', 'PROCESSING_NOT_STARTED']).has(
+    normalizeStatus(dsrCustodyStatus)
+  );
+
 export const isBspgDsrFlow = ({
   orderData,
   rfqType,

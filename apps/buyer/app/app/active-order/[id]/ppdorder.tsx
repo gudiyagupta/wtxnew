@@ -13,6 +13,7 @@ import {
   DownloadDocumentsPopover,
   OrderUpdatesCard,
   getDsrCustodyStatus,
+  canOpenDsrCustodyModal,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import styles from './page.module.css';
@@ -131,6 +132,7 @@ export default function PpdOrder({
   // Ppd-specific data
   const ppd = safeOrderData.ppd || vendor;
   const buyerName =
+    safeOrderData?.buyer?.fullName ||
     safeOrderData?.buyer?.businessName ||
     safeOrderData?.buyer?.name ||
     safeOrderData?.user?.businessName ||
@@ -147,6 +149,7 @@ export default function PpdOrder({
     title: safeOrderData?.title,
     description: safeOrderData?.description,
   });
+  const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -309,14 +312,16 @@ export default function PpdOrder({
           <div className={styles.dsrCustodySummary}>
             <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
             <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
-            <button
-              type="button"
-              className={styles.dsrCustodyTrigger}
-              onClick={handleOpenDsrCustodyModal}
-              aria-label="Open DSR custody details"
-            >
-              <ExternalLink size={18} />
-            </button>
+            {canOpenDsrCustodyDetails ? (
+              <button
+                type="button"
+                className={styles.dsrCustodyTrigger}
+                onClick={handleOpenDsrCustodyModal}
+                aria-label="Open DSR custody details"
+              >
+                <ExternalLink size={18} />
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -411,6 +416,9 @@ export default function PpdOrder({
         isOpen={showDsrCustodyModal}
         onClose={() => setShowDsrCustodyModal(false)}
         ownerName={buyerName}
+        orderData={safeOrderData}
+        connectedOrdersData={connectedOrdersData}
+        orderStatus={safeOrderData?.orderStatus}
       />
 
     </>

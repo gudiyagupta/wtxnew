@@ -1578,6 +1578,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           orderData?.buyer?.businessName ||
           null
         }
+        orderData={orderData}
+        connectedOrdersData={connectedOrdersData}
       />
     </div>
   );
