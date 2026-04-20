@@ -48,8 +48,11 @@ export interface TransportDetailsCardProps {
     phone?: string;
   } | null;
   buyer?: {
+    businessName?: string;
     fullName?: string;
     phone?: string;
+    businessType?: string;
+    name?: string;
   } | null;
   poType?: 'Transx' | 'Ppd' | 'Seller';
   seller?: {
@@ -68,14 +71,14 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   pickupAddress,
   deliveryAddress,
   hidePreparationAddress = false,
-  pickupAddressTitle = 'Pickup Address for final delivery',
+  pickupAddressTitle = 'Pickup Address',
   integrityTracker,
   farmName,
   transx,
   buyer,
   seller,
   ppd,
-  poType
+  poType,
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
@@ -130,41 +133,55 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   const fullAddress = pickupAddress
     ? [
-      pickupAddress.addressLine1,
-      pickupAddress.addressLine2,
-      pickupAddress.city,
-      pickupAddress.state,
-      pickupAddress.country,
-      pickupAddress.zipCode,
-    ]
-      .filter(Boolean)
-      .join(' ')
+        pickupAddress.addressLine1,
+        pickupAddress.addressLine2,
+        pickupAddress.city,
+        pickupAddress.state,
+        pickupAddress.country,
+        pickupAddress.zipCode,
+      ]
+        .filter(Boolean)
+        .join(' ')
     : '';
 
   // Pickup contact based on poType
   const getPickupContact = () => {
-    if (poType === 'Seller') {
+    if (seller?.businessName || seller?.phone) {
       return {
         name: seller?.businessName || '',
-        phone: seller?.phone || ''
+        phone: seller?.phone || '',
       };
     }
+
+    if (buyer?.businessName || buyer?.fullName || buyer?.name || buyer?.phone) {
+      return {
+        name: buyer?.businessName || buyer?.fullName || buyer?.name || '',
+        phone: buyer?.phone || '',
+      };
+    }
+
     if (poType === 'Ppd') {
       return {
         name: ppd?.registeredBusinessName || '',
-        phone: ppd?.phone || ''
+        phone: ppd?.phone || '',
       };
     }
+
     if (poType === 'Transx') {
       return {
         name: transx?.businessName || '',
-        phone: transx?.phone || ''
+        phone: transx?.phone || '',
       };
     }
+
     // Fallback to pickupAddress fields
     return {
-      name: pickupAddress?.contactPerson || pickupAddress?.contactName || pickupAddress?.name || '',
-      phone: pickupAddress?.phoneNumber || pickupAddress?.phone || ''
+      name:
+        pickupAddress?.contactPerson ||
+        pickupAddress?.contactName ||
+        pickupAddress?.name ||
+        '',
+      phone: pickupAddress?.phoneNumber || pickupAddress?.phone || '',
     };
   };
 
@@ -177,62 +194,71 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     return text && text.toLowerCase() !== 'n/a' ? text : '';
   };
 
-  const fullDeliveryAddress = deliveryAddress
-    ? [
-      deliveryAddress.addressLine1,
-      deliveryAddress.addressLine2,
-      deliveryAddress.city,
-      deliveryAddress.state,
-      deliveryAddress.country,
-      deliveryAddress.zipCode,
-    ]
-      .filter(Boolean)
-      .join(' ')
-    : '';
-
-  const mapAddressDetails = (
-    address?: TransportPickupAddress | null,
-    contactName?: string | null,
-    phone?: string | null
+  const buildAddressSectionData = (
+    primaryAddress?: TransportPickupAddress | null,
+    fallbackAddress?: TransportPickupAddress | null,
+    primaryContactName?: string | null,
+    fallbackContactName?: string | null,
+    primaryPhone?: string | null,
+    fallbackPhone?: string | null
   ) => {
-    const firmName = cleanValue(address?.firmName);
+    const resolvedAddress = primaryAddress || fallbackAddress;
+    const firmName = cleanValue(resolvedAddress?.firmName);
     const addressLine1 = cleanValue(
-      [address?.addressLine1, address?.addressLine2].filter(Boolean).join(' ')
-    );
-    const addressLine2 = cleanValue(
-      [address?.country, address?.city, address?.state, address?.zipCode]
+      [resolvedAddress?.addressLine1, resolvedAddress?.addressLine2]
         .filter(Boolean)
         .join(' ')
     );
-    const mappedContactName = cleanValue(contactName);
-    const mappedPhone = cleanValue(phone);
+    const addressLine2 = cleanValue(
+      [
+        resolvedAddress?.country,
+        resolvedAddress?.city,
+        resolvedAddress?.state,
+        resolvedAddress?.zipCode,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    );
+    const contactName = cleanValue(primaryContactName || fallbackContactName);
+    const phone = cleanValue(primaryPhone || fallbackPhone);
 
     return {
       firmName,
       addressLine1,
       addressLine2,
-      contactName: mappedContactName,
-      phone: mappedPhone,
+      contactName,
+      phone,
       hasData: Boolean(
-        firmName || addressLine1 || addressLine2 || mappedContactName || mappedPhone
+        firmName || addressLine1 || addressLine2 || contactName || phone
       ),
     };
   };
 
-  const pickupAddressDetails = mapAddressDetails(
+  const deliverySectionData = buildAddressSectionData(
+    deliveryAddress,
     pickupAddress,
-    pickupContactName || pickupAddress?.contactPerson || pickupAddress?.contactName || pickupAddress?.name,
-    pickupPhone || pickupAddress?.phoneNumber || pickupAddress?.phone
+    deliveryAddress?.contactPerson ||
+      deliveryAddress?.contactName ||
+      deliveryAddress?.name,
+    buyer?.fullName || pickupContactName,
+    deliveryAddress?.phoneNumber || deliveryAddress?.phone,
+    buyer?.phone || pickupPhone
   );
 
-  const deliveryAddressDetails = mapAddressDetails(
+  const pickupSectionData = buildAddressSectionData(
+    pickupAddress,
     deliveryAddress,
+    pickupContactName,
     buyer?.fullName ||
       deliveryAddress?.contactPerson ||
       deliveryAddress?.contactName ||
       deliveryAddress?.name,
+    pickupPhone,
     buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
   );
+
+  const hasMappedAddressData =
+    deliverySectionData.hasData || pickupSectionData.hasData;
 
   return (
     <div className={styles.card}>
@@ -249,32 +275,41 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                     onClick={() => togglePackage(index)}
                     aria-expanded={isOpen}
                   >
-                    <span className={styles.packageTitle}>Package {index + 1}</span>
-                    <span className={styles.packageIcon}>{isOpen ? '−' : '+'}</span>
+                    <span className={styles.packageTitle}>
+                      Package {index + 1}
+                    </span>
+                    <span className={styles.packageIcon}>
+                      {isOpen ? '−' : '+'}
+                    </span>
                   </button>
                   {isOpen && (
                     <div className={styles.packageContent}>
                       <div className={styles.section}>
-                        <div className={styles.sectionTitle}>Package dimension/weight</div>
+                        <div className={styles.sectionTitle}>
+                          Package dimension/weight
+                        </div>
 
                         <div className={styles.rowItem}>
                           <span className={styles.label}>Length</span>
                           <span className={styles.value}>
-                            {pkg.length ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                            {pkg.length ?? 'N/A'}{' '}
+                            {formatUnit(pkg.measurementUnit)}
                           </span>
                         </div>
 
                         <div className={styles.rowItem}>
                           <span className={styles.label}>Width</span>
                           <span className={styles.value}>
-                            {pkg.width ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                            {pkg.width ?? 'N/A'}{' '}
+                            {formatUnit(pkg.measurementUnit)}
                           </span>
                         </div>
 
                         <div className={styles.rowItem}>
                           <span className={styles.label}>Height</span>
                           <span className={styles.value}>
-                            {pkg.height ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                            {pkg.height ?? 'N/A'}{' '}
+                            {formatUnit(pkg.measurementUnit)}
                           </span>
                         </div>
 
@@ -286,17 +321,19 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                               isWeightUnit(pkg.weightUnit)
                                 ? pkg.weightUnit
                                 : isWeightUnit(pkg.unit)
-                                  ? pkg.unit
-                                  : isDimensionUnit(pkg.unit)
-                                    ? 'kg'
-                                    : pkg.unit
+                                ? pkg.unit
+                                : isDimensionUnit(pkg.unit)
+                                ? 'kg'
+                                : pkg.unit
                             )}
                           </span>
                         </div>
 
                         <div className={styles.rowItem}>
                           <span className={styles.label}>No. of Boxes</span>
-                          <span className={styles.value}>{pkg.boxCount ?? 'N/A'}</span>
+                          <span className={styles.value}>
+                            {pkg.boxCount ?? 'N/A'}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -307,7 +344,9 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
           {hasTracker && integrityTracker && (
             <div className={styles.section}>
-              <div className={styles.sectionTitle}>Package dimension/weight</div>
+              <div className={styles.sectionTitle}>
+                Package dimension/weight
+              </div>
 
               <div className={styles.rowItem}>
                 <span className={styles.label}>Trackers Required Per box</span>
@@ -327,30 +366,70 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         </div>
 
         <div className={styles.rightColumn}>
-          {(deliveryAddressDetails.hasData || pickupAddressDetails.hasData) && (
+          {hasMappedAddressData && (
             <>
-              {!hidePreparationAddress && deliveryAddressDetails.hasData && (
+              {!hidePreparationAddress && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>
-                    Materials Delivery Address for Preparation
+                    Delivery Address
                   </div>
-                  {deliveryAddressDetails.firmName && <div className={styles.addressMeta}>{deliveryAddressDetails.firmName}</div>}
-                  {deliveryAddressDetails.addressLine1 && <div className={styles.addressLine}>{deliveryAddressDetails.addressLine1}</div>}
-                  {deliveryAddressDetails.addressLine2 && <div className={styles.addressLine}>{deliveryAddressDetails.addressLine2}</div>}
-                  {deliveryAddressDetails.contactName && <div className={styles.contactName}>{deliveryAddressDetails.contactName}</div>}
-                  {deliveryAddressDetails.phone && <div className={styles.contactPhone}>{deliveryAddressDetails.phone}</div>}
+                  {deliverySectionData.firmName && (
+                    <div className={styles.addressMeta}>
+                      {deliverySectionData.firmName}
+                    </div>
+                  )}
+                  {deliverySectionData.addressLine1 && (
+                    <div className={styles.addressLine}>
+                      {deliverySectionData.addressLine1}
+                    </div>
+                  )}
+                  {deliverySectionData.addressLine2 && (
+                    <div className={styles.addressLine}>
+                      {deliverySectionData.addressLine2}
+                    </div>
+                  )}
+                  {deliverySectionData.contactName && (
+                    <div className={styles.contactName}>
+                      {deliverySectionData.contactName}
+                    </div>
+                  )}
+                  {deliverySectionData.phone && (
+                    <div className={styles.contactPhone}>
+                      {deliverySectionData.phone}
+                    </div>
+                  )}
                 </div>
               )}
-              {pickupAddressDetails.hasData && (
-                <div className={styles.addressSection}>
-                  <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
-                  {pickupAddressDetails.firmName && <div className={styles.addressMeta}>{pickupAddressDetails.firmName}</div>}
-                  {pickupAddressDetails.addressLine1 && <div className={styles.addressLine}>{pickupAddressDetails.addressLine1}</div>}
-                  {pickupAddressDetails.addressLine2 && <div className={styles.addressLine}>{pickupAddressDetails.addressLine2}</div>}
-                  {pickupAddressDetails.contactName && <div className={styles.contactName}>{pickupAddressDetails.contactName}</div>}
-                  {pickupAddressDetails.phone && <div className={styles.contactPhone}>{pickupAddressDetails.phone}</div>}
+              <div className={styles.addressSection}>
+                <div className={styles.addressSectionTitle}>
+                  {pickupAddressTitle}
                 </div>
-              )}
+                {pickupSectionData.firmName && (
+                  <div className={styles.addressMeta}>
+                    {pickupSectionData.firmName}
+                  </div>
+                )}
+                {pickupSectionData.addressLine1 && (
+                  <div className={styles.addressLine}>
+                    {pickupSectionData.addressLine1}
+                  </div>
+                )}
+                {pickupSectionData.addressLine2 && (
+                  <div className={styles.addressLine}>
+                    {pickupSectionData.addressLine2}
+                  </div>
+                )}
+                {pickupSectionData.contactName && (
+                  <div className={styles.contactName}>
+                    {pickupSectionData.contactName}
+                  </div>
+                )}
+                {pickupSectionData.phone && (
+                  <div className={styles.contactPhone}>
+                    {pickupSectionData.phone}
+                  </div>
+                )}
+              </div>
             </>
           )}
         </div>
@@ -358,5 +437,3 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     </div>
   );
 };
-
-

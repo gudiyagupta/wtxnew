@@ -123,6 +123,12 @@
   gap: 4px;
 }
 
+.addressSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 /* Expanded Details - Hidden by default */
 .expandedDetails {
   padding: 0 30px;

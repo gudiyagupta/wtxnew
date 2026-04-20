@@ -274,7 +274,7 @@ export default function RFQStatusTrackerGox({
               : statusToUse === 'ON_HOLD'
               ? 'Payment Verified. You can now start processing this order.'
               : statusToUse === 'PROCESSING'
-              ? `Allocate your ${orderData?.packageDetails?.length} with this transport ${orderData?.transportedBy}`
+              ? `Allocate your boxes with this transport ${orderData?.transportedBy}`
               : ''}
           </p>
           <div className={styles.paymentVerifiedActions}>
