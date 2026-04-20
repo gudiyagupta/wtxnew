@@ -12,6 +12,7 @@ import {
   OrderStatusStepper,
   DynamicThirdPartyLogisticsAccordion,
   getDsrCustodyStatus,
+  getSellerBspgDsrCustodyStatus,
   canOpenDsrCustodyModal,
 } from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
@@ -30,7 +31,6 @@ import {
   hasReviewTargetForStep,
   isReviewSubmittedForStep,
 } from './review-utils';
-import { getDsrCustodyStatus } from '@wtx/shared/ui';
 const CustomDateInput = forwardRef<HTMLInputElement, any>(
   ({ value, onClick, placeholder }, ref) => (
     <div className={styles.customDateInputWrapper} onClick={onClick}>
@@ -456,15 +456,43 @@ export default function ShipmentTrackingCard({
     : isHeaderOnly
       ? styles.shipmentCardHeaderOnly
       : styles.shipmentCard;
-  const dsrMacroStatus = getDsrCustodyStatus({
-    context: 'seller',
-    orderStatus: statusToUse,
-    orderData: orderDetailsData,
-    connectedOrdersData,
-    timeline,
-    rfqType,
-    title,
-  });
+  const hasSellerBspgLinkage = Boolean(
+    orderDetailsData?.ppdId ||
+      orderDetailsData?.ppdPo ||
+      orderDetailsData?.ppd ||
+      orderDetailsData?.materialsDeliveryAddress ||
+      (Array.isArray(orderDetailsData?.additionalRequiredProduct) &&
+        orderDetailsData.additionalRequiredProduct.length > 0) ||
+      orderDetailsData?.transxPo?.bstPOId ||
+      orderDetailsData?.transxPo?.connectedPPDPOId ||
+      transxOrderDetails?.transxPo?.bstPOId ||
+      transxOrderDetails?.transxPo?.connectedPPDPOId ||
+      connectedOrdersData?.order?.ppdId ||
+      connectedOrdersData?.order?.ppdPo ||
+      connectedOrdersData?.order?.ppd ||
+      connectedOrdersData?.order?.materialsDeliveryAddress ||
+      (Array.isArray(connectedOrdersData?.order?.additionalRequiredProduct) &&
+        connectedOrdersData.order.additionalRequiredProduct.length > 0)
+  );
+  const dsrMacroStatus = hasSellerBspgLinkage
+    ? getSellerBspgDsrCustodyStatus({
+        context: 'seller',
+        orderStatus: statusToUse,
+        orderData: orderDetailsData,
+        connectedOrdersData,
+        timeline,
+        rfqType,
+        title,
+      })
+    : getDsrCustodyStatus({
+        context: 'seller',
+        orderStatus: statusToUse,
+        orderData: orderDetailsData,
+        connectedOrdersData,
+        timeline,
+        rfqType,
+        title,
+      });
   const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
   return (
     <div className={cardClassName}>

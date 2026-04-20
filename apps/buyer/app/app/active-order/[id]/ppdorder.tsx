@@ -13,6 +13,7 @@ import {
   DownloadDocumentsPopover,
   OrderUpdatesCard,
   getDsrCustodyStatus,
+  isBspgDsrFlow,
   canOpenDsrCustodyModal,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
@@ -20,6 +21,7 @@ import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
+import { GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import RFQStatusTrackerPpd from 'apps/buyer/components/rfq-components/rfq-status-tracker-ppd';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
@@ -138,11 +140,48 @@ export default function PpdOrder({
     safeOrderData?.user?.businessName ||
     safeOrderData?.user?.name ||
     null;
-  const dsrMacroStatus = getDsrCustodyStatus({
+  const isBspgFlow = isBspgDsrFlow({
     context: 'buyer',
     orderStatus: safeOrderData?.orderStatus,
     orderData: safeOrderData,
     connectedOrdersData,
+    rfqType,
+    sourcing: safeOrderData?.sourcing,
+    serviceType: safeOrderData?.serviceType,
+    title: safeOrderData?.title,
+    description: safeOrderData?.description,
+  });
+  const { data: currentOrderStatusData } = useQuery(
+    GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
+    {
+      variables: {
+        orderId: safeOrderData?.id || null,
+      },
+      skip: !safeOrderData?.id || !isBspgFlow,
+      fetchPolicy: 'network-only',
+    }
+  );
+  const liveStatusPayload = currentOrderStatusData?.getCurrentOrderStatus?.data;
+  const liveTimeline = {
+    ...liveStatusPayload?.timeline,
+    TotalInboundUnits: liveStatusPayload?.TotalInboundUnits,
+    InboundDelivered: liveStatusPayload?.InboundDelivered,
+    InboundInTransit: liveStatusPayload?.InboundInTransit,
+    TotalTransxUnits: liveStatusPayload?.TotalTransxUnits,
+    TransxDelivered: liveStatusPayload?.TransxDelivered,
+    TransxInTransit: liveStatusPayload?.TransxInTransit,
+    TransxReadyForPickUp: liveStatusPayload?.TransxReadyForPickUp,
+  };
+  const effectiveDsrOrderStatus =
+    isBspgFlow && liveStatusPayload?.orderStatus
+      ? liveStatusPayload.orderStatus
+      : safeOrderData?.orderStatus;
+  const dsrMacroStatus = getDsrCustodyStatus({
+    context: 'buyer',
+    orderStatus: effectiveDsrOrderStatus,
+    orderData: safeOrderData,
+    connectedOrdersData,
+    timeline: isBspgFlow ? liveTimeline : undefined,
     rfqType,
     sourcing: safeOrderData?.sourcing,
     serviceType: safeOrderData?.serviceType,
@@ -418,7 +457,7 @@ export default function PpdOrder({
         ownerName={buyerName}
         orderData={safeOrderData}
         connectedOrdersData={connectedOrdersData}
-        orderStatus={safeOrderData?.orderStatus}
+        orderStatus={effectiveDsrOrderStatus}
       />
 
     </>

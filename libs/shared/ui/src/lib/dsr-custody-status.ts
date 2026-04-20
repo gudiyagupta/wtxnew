@@ -56,6 +56,9 @@ const toCount = (value: any) => {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 };
 
+const hasCountValue = (value: any) =>
+  value !== undefined && value !== null && String(value).trim() !== '';
+
 const countOrdersByStatus = (orders: any[], deliveredStatuses: Set<string>) =>
   orders.reduce((total, item) => {
     const normalized = normalizeStatus(
@@ -210,6 +213,11 @@ export const getBspgDsrCustodyStatus = ({
   timeline,
 }: DsrCustodyStatusOptions) => {
   const normalizedStatus = normalizeStatus(orderStatus);
+  const hasFinalDistributionTimeline =
+    timeline?.READY_FOR_PICKUP === true ||
+    timeline?.READY_FOR_PICKUP_PPD === true ||
+    timeline?.IN_TRANSIT === true ||
+    timeline?.IN_TRANSIT_PPD === true;
 
   if (CANCELLED_STATUSES.has(normalizedStatus)) {
     return 'Cancelled';
@@ -225,16 +233,18 @@ export const getBspgDsrCustodyStatus = ({
     connectedOrdersData
   );
 
-  const totalInboundUnits =
-    toCount(timeline?.TotalInboundUnits) || sellerOrders.length;
-  const inboundDelivered =
-    toCount(timeline?.InboundDelivered) ||
-    countOrdersByStatus(sellerOrders, INBOUND_DELIVERED_STATUSES);
-  const totalFinalUnits =
-    toCount(timeline?.TotalTransxUnits) || finalDeliveryOrders.length;
-  const finalDelivered =
-    toCount(timeline?.TransxDelivered) ||
-    countOrdersByStatus(finalDeliveryOrders, FINAL_DELIVERED_STATUSES);
+  const totalInboundUnits = hasCountValue(timeline?.TotalInboundUnits)
+    ? toCount(timeline?.TotalInboundUnits)
+    : sellerOrders.length;
+  const inboundDelivered = hasCountValue(timeline?.InboundDelivered)
+    ? toCount(timeline?.InboundDelivered)
+    : countOrdersByStatus(sellerOrders, INBOUND_DELIVERED_STATUSES);
+  const totalFinalUnits = hasCountValue(timeline?.TotalTransxUnits)
+    ? toCount(timeline?.TotalTransxUnits)
+    : finalDeliveryOrders.length;
+  const finalDelivered = hasCountValue(timeline?.TransxDelivered)
+    ? toCount(timeline?.TransxDelivered)
+    : countOrdersByStatus(finalDeliveryOrders, FINAL_DELIVERED_STATUSES);
 
   if (totalFinalUnits > 0) {
     if (finalDelivered >= totalFinalUnits) {
@@ -245,6 +255,14 @@ export const getBspgDsrCustodyStatus = ({
       return 'Partially Delivered';
     }
 
+    return 'In Distribution';
+  }
+
+  if (
+    totalInboundUnits > 0 &&
+    inboundDelivered >= totalInboundUnits &&
+    hasFinalDistributionTimeline
+  ) {
     return 'In Distribution';
   }
 
@@ -283,10 +301,106 @@ export const getBspgDsrCustodyStatus = ({
   }
 };
 
+export const getSellerBspgDsrCustodyStatus = ({
+  orderStatus,
+  orderData,
+  connectedOrdersData,
+  timeline,
+}: DsrCustodyStatusOptions) => {
+  const normalizedStatus = normalizeStatus(orderStatus);
+  const hasFinalDistributionTimeline =
+    timeline?.READY_FOR_PICKUP === true ||
+    timeline?.READY_FOR_PICKUP_PPD === true ||
+    timeline?.IN_TRANSIT === true ||
+    timeline?.IN_TRANSIT_PPD === true;
+
+  if (CANCELLED_STATUSES.has(normalizedStatus)) {
+    return 'Cancelled';
+  }
+
+  if (PRE_PAYMENT_STATUSES.has(normalizedStatus)) {
+    return 'Awaiting Payment';
+  }
+
+  const sellerOrders = collectSellerOrders(orderData, connectedOrdersData);
+  const finalDeliveryOrders = collectFinalDeliveryOrders(
+    orderData,
+    connectedOrdersData
+  );
+
+  const totalInboundUnits = hasCountValue(timeline?.TotalInboundUnits)
+    ? toCount(timeline?.TotalInboundUnits)
+    : sellerOrders.length;
+  const inboundDelivered = hasCountValue(timeline?.InboundDelivered)
+    ? toCount(timeline?.InboundDelivered)
+    : countOrdersByStatus(sellerOrders, INBOUND_DELIVERED_STATUSES);
+  const totalFinalUnits = hasCountValue(timeline?.TotalTransxUnits)
+    ? toCount(timeline?.TotalTransxUnits)
+    : finalDeliveryOrders.length;
+  const finalDelivered = hasCountValue(timeline?.TransxDelivered)
+    ? toCount(timeline?.TransxDelivered)
+    : countOrdersByStatus(finalDeliveryOrders, FINAL_DELIVERED_STATUSES);
+
+  if (totalFinalUnits > 0) {
+    if (finalDelivered >= totalFinalUnits) {
+      return 'Fully Delivered';
+    }
+
+    if (finalDelivered > 0) {
+      return 'Partially Delivered';
+    }
+
+    return 'In Distribution';
+  }
+
+  if (
+    totalInboundUnits > 0 &&
+    inboundDelivered >= totalInboundUnits &&
+    hasFinalDistributionTimeline
+  ) {
+    return 'In Distribution';
+  }
+
+  if (totalInboundUnits > 0) {
+    if (inboundDelivered >= totalInboundUnits) {
+      return 'At PPD - Production';
+    }
+
+    return 'Raw Material Collection';
+  }
+
+  switch (normalizedStatus) {
+    case 'PAYMENT_VERIFIED':
+    case 'ON_HOLD':
+      return 'Processing Not Started';
+
+    case 'OPEN':
+    case 'PROCESS':
+    case 'PROCESSING':
+    case 'READY_FOR_PICKUP':
+    case 'READY_FOR_PICKUP_SELLER':
+    case 'READY_FOR_PICKUP_PPD':
+    case 'IN_TRANSIT':
+    case 'IN_TRANSIT_PPD':
+    case 'DELIVER_TO_PPD':
+      return 'Raw Material Collection';
+
+    case 'DELIVERED':
+      return 'At PPD - Production';
+
+    default:
+      return 'Raw Material Collection';
+  }
+};
+
 export const getDsrCustodyStatus = (options: DsrCustodyStatusOptions) => {
   const { context = 'default' } = options;
 
   if (context === 'seller') {
+    if (isBspgDsrFlow(options)) {
+      return getSellerBspgDsrCustodyStatus(options);
+    }
+
     return getLegacyDsrCustodyStatus(options.orderStatus);
   }
 
