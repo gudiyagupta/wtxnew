@@ -197,6 +197,20 @@ const formatDateForAvailabilityMatch = (date: Date): string => {
   return `${year}-${month}-${day}`;
 };
 
+const convertTimeToMinutes = (timeValue?: string): number | null => {
+  if (!timeValue) return null;
+
+  const [hours, minutes] = timeValue
+    .split(':')
+    .map((value) => Number.parseInt(value, 10));
+
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) {
+    return null;
+  }
+
+  return hours * 60 + minutes;
+};
+
 const formatDateForPopup = (dateValue?: string): string => {
   if (!dateValue) return '';
 
@@ -775,9 +789,15 @@ const ArrangeTransport: React.FC = () => {
     },
   });
 
-  const showUnavailablePickupDatesPopup = useCallback((suggestedTimes: PickupSuggestion[] = [], fallbackMessage?: string) => {
+  const showUnavailablePickupDatesPopup = useCallback((
+    suggestedTimes: PickupSuggestion[] = [],
+    fallbackMessage?: string,
+    includeRequestedDates = false
+  ) => {
     const availableDatesMessage = suggestedTimes
-      .filter((suggested) => suggested && !suggested.isRequestedDate)
+      .filter(
+        (suggested) => suggested && (includeRequestedDates || !suggested.isRequestedDate)
+      )
       .map((suggested) => {
         const formattedDate = formatDateForPopup(suggested.pickupDate);
         const timeRange = suggested.readyTime && suggested.closeTime
@@ -1076,18 +1096,55 @@ const ArrangeTransport: React.FC = () => {
       const requestedReadyTime = formatTimeForAPI(fromTime);
       const requestedCloseTime = formatTimeForAPI(toTime);
 
-      const matchedRequestedSlot = suggestedTimes.find(
-        (suggested: PickupSuggestion) =>
-          suggested?.pickupDate === requestedPickupDate &&
-          suggested?.readyTime === requestedReadyTime &&
-          suggested?.closeTime === requestedCloseTime
+      const requestedDateSuggestions = suggestedTimes.filter(
+        (suggested: PickupSuggestion) => suggested?.pickupDate === requestedPickupDate
       );
-      const isRequestedDateAvailable = matchedRequestedSlot?.isRequestedDate === true;
+      const requestedDateSuggestion = requestedDateSuggestions.find(
+        (suggested: PickupSuggestion) => suggested?.isRequestedDate === true
+      );
 
-      if (!isRequestedDateAvailable) {
+      if (!requestedDateSuggestions.length || !requestedDateSuggestion) {
         showUnavailablePickupDatesPopup(
           suggestedTimes,
-          data?.checkPickupAvailability?.message
+          data?.checkPickupAvailability?.message,
+          true
+        );
+        return;
+      }
+
+      const requestedReadyTimeMinutes = convertTimeToMinutes(requestedReadyTime);
+      const requestedCloseTimeMinutes = convertTimeToMinutes(requestedCloseTime);
+
+      const isRequestedSlotValid = requestedDateSuggestions.some(
+        (suggested: PickupSuggestion) => {
+          if (!suggested?.isRequestedDate) {
+            return false;
+          }
+
+          const suggestedReadyTimeMinutes = convertTimeToMinutes(suggested.readyTime);
+          const suggestedCloseTimeMinutes = convertTimeToMinutes(suggested.closeTime);
+
+          if (
+            requestedReadyTimeMinutes === null ||
+            requestedCloseTimeMinutes === null ||
+            suggestedReadyTimeMinutes === null ||
+            suggestedCloseTimeMinutes === null
+          ) {
+            return false;
+          }
+
+          return (
+            requestedReadyTimeMinutes >= suggestedReadyTimeMinutes &&
+            requestedCloseTimeMinutes <= suggestedCloseTimeMinutes
+          );
+        }
+      );
+
+      if (!isRequestedSlotValid) {
+        showUnavailablePickupDatesPopup(
+          suggestedTimes,
+          data?.checkPickupAvailability?.message,
+          true
         );
         return;
       }

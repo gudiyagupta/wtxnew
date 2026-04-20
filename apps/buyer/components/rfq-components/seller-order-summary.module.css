@@ -642,6 +642,29 @@
   font-family: 'DM Sans', sans-serif;
 }
 
+.pendingActionMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.pendingActionMetaItem {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #667085;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.pendingActionMetaStatus {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #393939;
+  font-family: 'DM Sans', sans-serif;
+}
+
 .pendingActionButtons {
   display: flex;
   gap: 12px;

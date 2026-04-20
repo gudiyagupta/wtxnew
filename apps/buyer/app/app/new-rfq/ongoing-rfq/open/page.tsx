@@ -168,7 +168,7 @@ export default function OpenRfqPage() {
   const type = searchParams?.get('type') || '';
   const [searchValue, setSearchValue] = useState('');
   const [statusValue, setStatusValue] = useState<StatusValue>('all');
-  const [sortValue, setSortValue] = useState<SortKey>('Sort By');
+  const [sortValue, setSortValue] = useState<SortKey>('asc');
   const [filterInput, setFilterInput] = useState<any>({
     sort: 'NEW_TO_OLD',
     rankSort: true,
@@ -300,7 +300,7 @@ export default function OpenRfqPage() {
   ];
 
   const sortOptions = [
-    { label: 'Sort By', value: 'Sort By' },
+    { label: 'Sort By', value: 'Sort By', hidden: true },
     { label: 'Latest To Oldest', value: 'asc' },
     { label: 'Oldest To Latest', value: 'desc' },
   ];

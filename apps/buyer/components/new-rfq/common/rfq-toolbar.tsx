@@ -13,6 +13,7 @@ import { getKycStatus } from 'apps/buyer/utils/functions';
 export interface FilterOption<T extends string> {
   label: string;
   value: T;
+  hidden?: boolean;
 }
 
 export interface ToolbarAction {
@@ -208,6 +209,11 @@ const ToolbarSelect = <T extends string>({
     return selectedOption?.label || options[0]?.label || 'Select';
   }, [options, value]);
 
+  const visibleOptions = useMemo(
+    () => options.filter((option) => !option.hidden),
+    [options]
+  );
+
   const handleSelect = (selectedValue: T) => {
     if (onChange) {
       onChange({
@@ -237,7 +243,7 @@ const ToolbarSelect = <T extends string>({
 
       {isOpen && (
         <div className={styles.selectMenu} role="listbox">
-          {options.map((option) => {
+          {visibleOptions.map((option) => {
             const active = String(option.value) === String(value ?? '');
             return (
               <button

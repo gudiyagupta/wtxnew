@@ -1,1 +1,2 @@
-export { ServiceUnavailable } from './ServiceUnavailable';
+export { PpdServiceUnavailablePage } from './PpdServiceUnavailablePage';
+export { default } from './PpdServiceUnavailablePage';

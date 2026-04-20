@@ -64,112 +64,6 @@ const Message = () => {
   const [groupDetails, setGroupDetails] = useState<any>(null);
   const [loadingGroups, setLoadingGroups] = useState<boolean>(false);
   const [groupChatOnlineCount, setGroupChatOnlineCount] = useState<number>(0);
-  
-  // Dummy group chat data for UI demonstration (fallback only)
-  const dummyGroupChats = [
-    {
-      id: 'group-1',
-      mainPOId: 'PO-2847',
-      projectTitle: 'Organic Alphonso Mango Export',
-      executionDirection: 'Inbound',
-      primaryCounterparty: 'Jordan Farms',
-      goxPartner: 'GreenLane Logistics',
-      groupName: 'Inbound · Jordan Farms – GreenLane Logistics',
-      orderStatus: 'Pickup Scheduled',
-      onlineParticipantCount: 3,
-      isGroupChat: true,
-      buyerId: 'buyer-1',
-      sellerId: 'seller-1',
-      transxId: 'gox-1',
-      buyerBusinessName: 'Jordan Farms',
-      buyerIndividualName: 'Mical Jordan',
-      sellerBusinessName: 'GreenLane Logistics',
-      sellerIndividualName: 'Sarah Connor',
-      goxBusinessName: 'GreenLane Logistics',
-      goxIndividualName: 'T-800',
-      receiverUser: {
-        fullName: 'GreenLane Logistics',
-        image: null,
-      },
-      lastMessage: {
-        createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-        content: { text: 'Production deployment scheduled for tomorrow at 9 AM.' },
-        sender: 'seller',
-      },
-      unreadCount: { buyer: 3, seller: 0, ppd: 0, transx: 0 },
-      muted: { buyer: false, seller: false, ppd: false, transx: false },
-      participants: [
-        { businessName: 'Jordan Farms', avatar: null },
-        { businessName: 'GreenLane Logistics', avatar: null },
-      ],
-    },
-    {
-      id: 'group-2',
-      mainPOId: 'PO-2847',
-      projectTitle: 'Organic Alphonso Mango Export',
-      executionDirection: 'Inbound',
-      primaryCounterparty: 'Jordan Farms',
-      goxPartner: 'SwiftTrans',
-      groupName: 'Inbound · Jordan Farms – SwiftTrans',
-      orderStatus: 'Order Placed',
-      onlineParticipantCount: 2,
-      isGroupChat: true,
-      buyerId: 'buyer-1',
-      transxId: 'gox-2',
-      buyerBusinessName: 'Jordan Farms',
-      buyerIndividualName: 'Mical Jordan',
-      goxBusinessName: 'SwiftTrans',
-      goxIndividualName: 'T-800',
-      receiverUser: {
-        fullName: 'SwiftTrans',
-        image: null,
-      },
-      lastMessage: {
-        createdAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-        content: { text: 'Vehicle assigned for pickup.' },
-        sender: 'transx',
-      },
-      unreadCount: { buyer: 1, seller: 0, ppd: 0, transx: 0 },
-      muted: { buyer: false, seller: false, ppd: false, transx: false },
-      participants: [
-        { businessName: 'Jordan Farms', avatar: null },
-        { businessName: 'SwiftTrans', avatar: null },
-      ],
-    },
-    {
-      id: 'group-3',
-      mainPOId: 'PO-2901',
-      projectTitle: 'Premium Cashew Nuts Shipment',
-      executionDirection: 'Outbound',
-      primaryCounterparty: 'Northshore Packaging',
-      goxPartner: 'SwiftTrans',
-      groupName: 'Outbound · Northshore Packaging – SwiftTrans',
-      orderStatus: 'In Transit',
-      onlineParticipantCount: 1,
-      isGroupChat: true,
-      buyerId: 'buyer-2',
-      transxId: 'gox-2',
-      buyerBusinessName: 'Northshore Packaging',
-      buyerIndividualName: 'John Doe',
-      goxBusinessName: 'SwiftTrans',
-      goxIndividualName: 'T-800',
-      receiverUser: {
-        fullName: 'SwiftTrans',
-        image: null,
-      },
-      lastMessage: {
-        createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-        content: { text: 'Driver is 10 mins away.' },
-        sender: 'transx',
-      },
-      unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
-      muted: { buyer: true, seller: false, ppd: false, transx: false },
-      participants: [
-        { businessName: 'Northshore Packaging', avatar: null },
-        { businessName: 'SwiftTrans', avatar: null },
-      ],
-    },
-  ];
   const [openRFD, setOpenRFD] = useState<boolean>(false);
   const [openMessageOrder, setOpenMessageOrder] = useState<boolean>(false);
   const [value, setValue] = useState<string>('');
@@ -186,7 +80,7 @@ const Message = () => {
     return !isGroup;
   });
   
-  // Get group chats from API data
+  // Get group chats from API data only (no dummy fallback)
   const getGroupChatsFromAPI = () => {
     const allGroups: any[] = [];
     groupsTabData.forEach((po: any) => {
@@ -204,9 +98,8 @@ const Message = () => {
     return allGroups;
   };
   
-  // Use API data if available, otherwise fallback to dummy data
-  const apiGroupChats = getGroupChatsFromAPI();
-  const groupChats = apiGroupChats.length > 0 ? apiGroupChats : dummyGroupChats;
+  // Use only API data - no dummy fallback
+  const groupChats = getGroupChatsFromAPI();
   
   // Organize group chats by Main PO
   const organizeGroupsByPO = (groups: any[]) => {
@@ -968,45 +861,6 @@ const Message = () => {
         console.error('Failed to fetch group messages:', error);
         setMessageList([]);
         setmesssageLoading(false);
-      }
-    } else {
-      // For dummy group chats (fallback)
-      if (user.isGroupChat && dummyGroupChats.some((dummy) => dummy.id === user.id)) {
-        const dummyMessages = [
-          {
-            id: 'msg-1',
-            sender: 'seller',
-            senderName: 'GreenLane Logistics',
-            senderAvatar: null,
-            content: { text: 'Production deployment scheduled for tomorrow at 9 AM.' },
-            updatedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-            createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-            status: { status: 'read', timestamp: new Date().toISOString() },
-          },
-          {
-            id: 'msg-2',
-            sender: 'buyer',
-            content: { text: 'Yes! They look amazing. The new color scheme works perfectly.' },
-            updatedAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
-            createdAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
-            status: { status: 'read', timestamp: new Date().toISOString() },
-          },
-          {
-            id: 'msg-3',
-            sender: 'transx',
-            senderName: 'SwiftTrans',
-            senderAvatar: null,
-            content: { text: 'Sounds good! I\'ll be available to monitor the deployment.' },
-            updatedAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
-            createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
-            status: { status: 'read', timestamp: new Date().toISOString() },
-          },
-        ];
-        
-        setTimeout(() => {
-          setMessageList(dummyMessages);
-          setmesssageLoading(false);
-        }, 500);
       }
     }
   };
@@ -2073,7 +1927,7 @@ const Message = () => {
 
   return (
     <Spinner show={loading}>
-      {!loading && chatList?.length > 0 ? (
+      {!loading && (chatList?.length > 0 || activeTab === 'groups') ? (
         <div className="">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 h-100">

@@ -85,6 +85,7 @@ const CreateGoxPage = () => {
   const [open, setOpen] = useState(false);
   const [expectedPrice, setExpectedPrice] = useState('');
   const searchParams = useSearchParams();
+  const ppdPoId = searchParams.get('ppdPoId');
   const ppdPOIDForRawMaterial = searchParams.get('ppdPOIDForRawMaterial');
   const productIdIndexParam = searchParams.get('productIdIndex');
   const productIdIndex =
@@ -1439,6 +1440,7 @@ const CreateGoxPage = () => {
 
       // Prepare API input
       const input = {
+        ...(ppdPoId && { ppdPoId }),
         ...(ppdPOIDForRawMaterial && { ppdPOIDForRawMaterial }),
         ...(productIdIndex !== null && { productIdIndex }),
         additionalNotes: values.requirementDetails || null,

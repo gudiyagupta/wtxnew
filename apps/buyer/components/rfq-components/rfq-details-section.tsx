@@ -538,7 +538,12 @@ export default function RFQDetailsSection({
                       </p>
                     ))}
                     {pickupContactName && (
-                      <p className={styles.addressLine}>{pickupContactName}</p>
+                      <p
+                        className={`${styles.addressLine} notranslate`}
+                        translate="no"
+                      >
+                        {pickupContactName}
+                      </p>
                     )}
                     {pickupContactPhone && (
                       <p className={styles.addressLine}>{pickupContactPhone}</p>
@@ -552,7 +557,12 @@ export default function RFQDetailsSection({
               </div>
             </div>
             {!(pickupContactName || pickupContactPhone) && (
-              <div className={styles.subSectionTitle}>{sellerName}</div>
+               <div
+                className={`${styles.subSectionTitle} notranslate`}
+                translate="no"
+              >
+                {sellerName}
+              </div>
             )}
            
             {(isTransxRFQ || sourcing === 'PpdrRFQ' )&& (
@@ -574,7 +584,12 @@ export default function RFQDetailsSection({
                   )}
                 </div>
                 {!(pickupContactName || pickupContactPhone) && (
-                  <div className={styles.subSectionTitle}>{sellerName}</div>
+                  <div
+                    className={`${styles.subSectionTitle} notranslate`}
+                    translate="no"
+                  >
+                    {sellerName}
+                  </div>
                 )}
               </div>
             )}

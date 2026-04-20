@@ -144,6 +144,7 @@ interface ShipmentTrackingCardProps {
   assignedDriverName?: string | null;
   assignedDriverPhone?: string | null;
   assignedVehicleNumber?: string | null;
+  showBuyerTransportWaitingMessage?: boolean;
 }
 const ppdSteps = [
   'Accepted',
@@ -194,6 +195,7 @@ export default function ShipmentTrackingCard({
   assignedDriverName,
   assignedDriverPhone,
   assignedVehicleNumber,
+  showBuyerTransportWaitingMessage = false,
 }: ShipmentTrackingCardProps) {
   console.log("🚀 ~ ShipmentTrackingCard ~ additionalRequiredProduct:", additionalRequiredProduct)
   const [showItems, setShowItems] = useState(false);
@@ -512,6 +514,14 @@ export default function ShipmentTrackingCard({
     resolvedRenderMode === 'contentOnly';
   const isContentOnly = resolvedRenderMode === 'contentOnly';
   const isHeaderOnly = resolvedRenderMode === 'headerAndStepperOnly';
+  const hasTransportDetails = Array.isArray(transxOrderDetails)
+    ? transxOrderDetails.length > 0
+    : Boolean(transxOrderDetails);
+  const shouldShowBuyerTransportWaitingText =
+    showBuyerTransportWaitingMessage ||
+    (variant === 'full' &&
+      statusToUse === 'READY_FOR_PICKUP_PPD' &&
+      !hasTransportDetails);
   const cardClassName = isContentOnly
     ? styles.shipmentCardContentOnly
     : isHeaderOnly
@@ -629,16 +639,9 @@ export default function ShipmentTrackingCard({
             >
               {isProcessing ? 'Processing..' : 'Start Processing'}
             </button>
-      {(orderStatus === 'READY_FOR_PICKUP_PPD') && (
-        <div className={styles.paymentVerifiedSection}>
-          <p className={styles.paymentVerifiedMessage}>
-            Please wait. The buyer will arrange transport for this order.
-          </p>
-        </div>
-      )}
-          </>
-        </div>
-      )}
+           </>
+         </div>
+       )}
       {statusToUse === 'PROCESSING' && (
         <div className={styles.paymentVerifiedSection}>
           {showDatePicker && !isDateConfirmed ? (
@@ -775,6 +778,13 @@ export default function ShipmentTrackingCard({
               </button>
             </>
           )}
+        </div>
+      )}
+      {shouldShowBuyerTransportWaitingText && (
+        <div className={styles.paymentVerifiedSection}>
+          <p className={styles.paymentVerifiedMessage}>
+            Please wait. The buyer will arrange transport for this order.
+          </p>
         </div>
       )}
 

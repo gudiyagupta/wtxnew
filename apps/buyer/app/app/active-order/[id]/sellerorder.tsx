@@ -95,6 +95,27 @@ interface SellerOrderProps {
   orderUpdatesCountdownDurationMs: number;
 }
 
+const resolveCurrentOwnerLabel = (value?: string | null) => {
+  const resolvedValue = String(value || '').trim();
+  const normalizedValue = resolvedValue.replace(/[\s-]+/g, '_').toUpperCase();
+
+  switch (normalizedValue) {
+    case 'SELLER':
+      return 'Seller';
+    case 'PPD':
+      return 'PPD';
+    case 'BUYER':
+      return 'Buyer';
+    case 'TRANSX':
+    case 'GOX':
+      return 'GOX';
+    case 'TRANSX_DRIVER':
+      return 'GoX Driver';
+    default:
+      return resolvedValue || '--';
+  }
+};
+
 export default function SellerOrder({
   orderData,
   connectedOrdersData,
@@ -388,7 +409,8 @@ export default function SellerOrder({
             hidePreparationAddress
             pickupAddressTitle="Pickup Address"
             seller={orderData?.seller}
-            farmName={orderData?.farmData?.farmName} poType={poType}
+            farmName={orderData?.farmData?.farmName} 
+            poType={poType}
           />
         )}
 
