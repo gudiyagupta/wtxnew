@@ -259,6 +259,8 @@ export const getBspgDsrCustodyStatus = ({
   switch (normalizedStatus) {
     case 'PAYMENT_VERIFIED':
     case 'ON_HOLD':
+      return 'Processing Not Started';
+
     case 'OPEN':
     case 'PROCESS':
     case 'DELIVER_TO_PPD':
