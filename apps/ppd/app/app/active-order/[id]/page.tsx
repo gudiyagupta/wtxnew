@@ -908,7 +908,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const itemsAdded = selectedPackages.length > 0;
   const shouldShowTrackerRequirementCard = orderData?.integrityTracker === true;
   const shouldHideFallbackShipmentDetails =
-    resolvedPoType === 'Ppd' && transxOrderDetails.length === 0;
+    resolvedPoType === 'Ppd' &&
+    transxOrderDetails.length === 0 &&
+    orderData?.orderStatus === 'READY_FOR_PICKUP_PPD';
 
   // Combine trackerList with selected packages for display
   const displayTrackerData = () => {
