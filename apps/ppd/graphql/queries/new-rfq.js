@@ -379,7 +379,7 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
       buyerImage
       buyerRating
       rfqRaisedDate
-      expectedPrice
+      # expectedPrice
       expectedDeliveryDate
       preferredLocation
       trackerRequired
