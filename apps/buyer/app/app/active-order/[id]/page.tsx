@@ -405,7 +405,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       },
       skip:
         !orderData?.id ||
-        !['Seller', 'Ppd'].includes(resolvedPoType || ''),
+        !['Seller', 'Ppd', 'Transx', 'GOX'].includes(resolvedPoType || ''),
       fetchPolicy: 'network-only',
       context: {
         headers: {
@@ -874,6 +874,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {poType === 'Seller' && (
           <SellerOrder
             orderData={orderData}
+            connectedOrdersData={connectedOrdersData}
             poId={poId}
             rfqType={rfqType}
             vendor={orderData.seller}
@@ -901,6 +902,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             getBoxCount={getBoxCount}
             getVendorName={getVendorName}
             refetchOrderDetails={refetchOrderDetails}
+            refetchConnectedOrders={refetchConnectedOrders}
             poType={poType}
             orderUpdates={previewOrderUpdates}
             orderUpdatesCountLabel={orderUpdatesCountLabel}
@@ -915,6 +917,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {poType === 'Ppd' && (
           <PPDOrder
             orderData={orderData}
+            connectedOrdersData={connectedOrdersData}
             poId={poId}
             rfqType={rfqType}
             vendor={orderData.seller}
@@ -957,6 +960,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {(poType === 'Transx' || poType === 'GOX') && (
           <GoxOrder
             orderData={orderData}
+            connectedOrdersData={connectedOrdersData}
             poId={poId}
             rfqType={rfqType}
             vendor={orderData.transx}

@@ -349,6 +349,7 @@ const mapFedExRate = (rate: any, index: number): ShippingService => {
     cost: `$${totalCharge.toFixed(2)}`,
     id: `fedex-${rate.serviceType || rate.serviceDescription?.code || index}`,
     serviceType: rate.serviceType || DEFAULT_SERVICE_TYPE,
+    fedexServiceSeparationKey: rate.fedexServiceSeparationKey,
   };
 };
 
@@ -857,6 +858,13 @@ const ArrangeTransport: React.FC = () => {
     const selectedServiceType = service.serviceType || DEFAULT_SERVICE_TYPE;
     const totalNetFedExCharge = getServiceCharge(provider, service);
     const selectedPackages = packages.filter((pkg) => pkg.quantity > 0);
+    const splitBoxNos = Array.from(
+      new Set(
+        selectedPackages.map((pkg, index) =>
+          Number.isInteger(pkg.packageIndex) ? (pkg.packageIndex as number) + 1 : index + 1
+        )
+      )
+    );
     const packageCount = selectedPackages.reduce((sum, pkg) => sum + (pkg.quantity || 0), 0);
     const totalWeightValue = selectedPackages.reduce(
       (sum, pkg) => sum + ((pkg.weight || 0) * (pkg.quantity || 0)),
@@ -881,6 +889,10 @@ const ArrangeTransport: React.FC = () => {
           input: {
             poId: finalPoId.trim(),
             serviceType: selectedServiceType,
+            ...(splitBoxNos.length > 0 ? { splitBoxNos } : {}),
+            ...(service.fedexServiceSeparationKey
+              ? { fedexServiceSeparationKey: service.fedexServiceSeparationKey }
+              : {}),
             fedexCreatePickupRequest: {
               pickupDate: formattedPickupDate,
               readyTime: formattedReadyTime,
@@ -980,6 +992,7 @@ const ArrangeTransport: React.FC = () => {
         serviceType: selectedServiceType,
         pickupConfirmationCode: pickupData?.createPickup?.data?.pickupConfirmationCode || null,
         location: pickupData?.createPickup?.data?.location || null,
+        childPoId: pickupData?.createPickup?.data?.childPoId || null,
       };
 
       const storageKey = `fedexPickupData_${finalPoId.trim()}`;

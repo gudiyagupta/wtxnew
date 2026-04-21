@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useRef } from 'react';
-import { Printer, ChevronDown } from 'lucide-react';
+import { ExternalLink, Printer, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import {
   AdditionalNotesSummaryCard,
@@ -12,13 +12,16 @@ import {
   Badge,
   DownloadDocumentsPopover,
   OrderUpdatesCard,
+  getDsrCustodyStatus,
+  isBspgDsrFlow,
+  canOpenDsrCustodyModal,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
-import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
+import { GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import RFQStatusTrackerPpd from 'apps/buyer/components/rfq-components/rfq-status-tracker-ppd';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
@@ -26,6 +29,7 @@ import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
 
 interface PaymentInfo {
   method: string;
@@ -93,27 +97,6 @@ interface SellerOrderProps {
   orderUpdatesCountdownDurationMs: number;
 }
 
-const resolveCurrentOwnerLabel = (value?: string | null) => {
-  const resolvedValue = String(value || '').trim();
-  const normalizedValue = resolvedValue.replace(/[\s-]+/g, '_').toUpperCase();
-
-  switch (normalizedValue) {
-    case 'SELLER':
-      return 'Seller';
-    case 'PPD':
-      return 'PPD';
-    case 'BUYER':
-      return 'Buyer';
-    case 'TRANSX':
-    case 'GOX':
-      return 'GOX';
-    case 'TRANSX_DRIVER':
-      return 'GOX Driver';
-    default:
-      return resolvedValue || '--';
-  }
-};
-
 export default function PpdOrder({
   orderData,
   connectedOrdersData,
@@ -150,9 +133,62 @@ export default function PpdOrder({
 
   // Ppd-specific data
   const ppd = safeOrderData.ppd || vendor;
-  const currentOwnerLabel = resolveCurrentOwnerLabel(
-    safeOrderData?.nftDetails?.nftHolder || safeOrderData?.currentLocationStatus
+  const buyerName =
+    safeOrderData?.buyer?.fullName ||
+    safeOrderData?.buyer?.businessName ||
+    safeOrderData?.buyer?.name ||
+    safeOrderData?.user?.businessName ||
+    safeOrderData?.user?.name ||
+    null;
+  const isBspgFlow = isBspgDsrFlow({
+    context: 'buyer',
+    orderStatus: safeOrderData?.orderStatus,
+    orderData: safeOrderData,
+    connectedOrdersData,
+    rfqType,
+    sourcing: safeOrderData?.sourcing,
+    serviceType: safeOrderData?.serviceType,
+    title: safeOrderData?.title,
+    description: safeOrderData?.description,
+  });
+  const { data: currentOrderStatusData } = useQuery(
+    GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
+    {
+      variables: {
+        orderId: safeOrderData?.id || null,
+      },
+      skip: !safeOrderData?.id || !isBspgFlow,
+      fetchPolicy: 'network-only',
+    }
   );
+  const liveStatusPayload = currentOrderStatusData?.getCurrentOrderStatus?.data;
+  const liveTimeline = {
+    ...liveStatusPayload?.timeline,
+    TotalInboundUnits: liveStatusPayload?.TotalInboundUnits,
+    InboundDelivered: liveStatusPayload?.InboundDelivered,
+    InboundInTransit: liveStatusPayload?.InboundInTransit,
+    TotalTransxUnits: liveStatusPayload?.TotalTransxUnits,
+    TransxDelivered: liveStatusPayload?.TransxDelivered,
+    TransxInTransit: liveStatusPayload?.TransxInTransit,
+    TransxReadyForPickUp: liveStatusPayload?.TransxReadyForPickUp,
+  };
+  const effectiveDsrOrderStatus =
+    isBspgFlow && liveStatusPayload?.orderStatus
+      ? liveStatusPayload.orderStatus
+      : safeOrderData?.orderStatus;
+  const dsrMacroStatus = getDsrCustodyStatus({
+    context: 'buyer',
+    orderStatus: effectiveDsrOrderStatus,
+    orderData: safeOrderData,
+    connectedOrdersData,
+    timeline: isBspgFlow ? liveTimeline : undefined,
+    rfqType,
+    sourcing: safeOrderData?.sourcing,
+    serviceType: safeOrderData?.serviceType,
+    title: safeOrderData?.title,
+    description: safeOrderData?.description,
+  });
+  const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -163,6 +199,7 @@ export default function PpdOrder({
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -173,6 +210,10 @@ export default function PpdOrder({
 
   const handleViewDSR = () => {
     setShowNft(true);
+  };
+
+  const handleOpenDsrCustodyModal = () => {
+    setShowDsrCustodyModal(true);
   };
 
   const downloadSections = useOrderDocumentsSections(orderData?.id);
@@ -307,8 +348,19 @@ export default function PpdOrder({
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
-          <div className={styles.currentOwner}>
-            <span>Current Owner - {currentOwnerLabel}</span>
+          <div className={styles.dsrCustodySummary}>
+            <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+            <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+            {canOpenDsrCustodyDetails ? (
+              <button
+                type="button"
+                className={styles.dsrCustodyTrigger}
+                onClick={handleOpenDsrCustodyModal}
+                aria-label="Open DSR custody details"
+              >
+                <ExternalLink size={18} />
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -398,6 +450,15 @@ export default function PpdOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
+      <BuyerDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        ownerName={buyerName}
+        orderData={safeOrderData}
+        connectedOrdersData={connectedOrdersData}
+        orderStatus={effectiveDsrOrderStatus}
+      />
 
     </>
   );
