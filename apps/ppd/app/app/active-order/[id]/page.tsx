@@ -641,11 +641,19 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // Prepare RFQ data for RFQDetailsSection
   const rfqData = {
-    id: orderData.sellerPo?.rfqId || orderData.transxPo?.rfqId || orderData.id,
+    id:
+      orderData.rfqId ||
+      orderData.ppdPo?.rfqId ||
+      orderData.sellerPo?.rfqId ||
+      orderData.transxPo?.rfqId ||
+      orderData.id,
     productName: orderData.item?.name || orderData.productName || 'N/A',
     createdAt: orderData.createdAt,
     expectedDeliveryDate:
-      orderData.expectedDeliveryDate || orderData.deliveryDate || undefined,
+      orderData.expectedDeliveryDate ||
+      orderData.deliveryDate ||
+      orderData.ppdPo?.expectedDeliveryDate ||
+      undefined,
     expectedPrice: orderData.expectedPrice,
     quantity: orderData.item?.quantity,
     unit: orderData.item?.unit,
