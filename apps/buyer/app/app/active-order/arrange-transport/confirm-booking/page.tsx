@@ -351,6 +351,10 @@ export default function ConfirmBookingPage() {
     return storedPickupData?.pickupConfirmationCode || null;
   }, [order?.pickupConfirmationCode, storedPickupData]);
 
+  const childPoId = useMemo(() => {
+    return storedPickupData?.childPoId || null;
+  }, [storedPickupData]);
+
   // Build DeliveryData from order.packageDimensions
   useEffect(() => {
     const packageDimensions = order?.packageDimensions;
@@ -537,6 +541,7 @@ export default function ConfirmBookingPage() {
           input: {
             paymentBy: 'SHIPMENT',
             accountId: userId,
+            ...(childPoId ? { orderId: childPoId } : {}),
             amount: totalAmount.toFixed(2),
             receipientEmail: ADMIN_EMAIL,
             receipientId: ADMIN_RECIPIENT_ID,
@@ -566,7 +571,7 @@ export default function ConfirmBookingPage() {
       toast.error(err.message || 'Payment failed');
       setTransferLoader(false);
     }
-  }, [order, userId, totalAmount, createPayment, handleConfirmBooking]);
+  }, [order, userId, childPoId, totalAmount, createPayment, handleConfirmBooking]);
 
   // Handle payment mode change
   const handlePaymentModeChange = useCallback((mode: 'bank' | 'payx') => {

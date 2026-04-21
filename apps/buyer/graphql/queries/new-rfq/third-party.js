@@ -238,6 +238,7 @@ mutation CreatePickup($input: CreatePickupInput!) {
       pickupDate
       readyTime
       closeTime
+      childPoId
     }
   }
 }

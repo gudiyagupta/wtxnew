@@ -205,6 +205,10 @@ export default function GoxOrder({
     setLiveOrderStatus(null);
   }, [orderData?.id]);
 
+  useEffect(() => {
+    setLiveOrderStatus(null);
+  }, [orderData?.id]);
+
    const buyerOrderId = orderData?.id;
   const shouldPollCurrentOrderStatus =
     Boolean(qrData) &&
