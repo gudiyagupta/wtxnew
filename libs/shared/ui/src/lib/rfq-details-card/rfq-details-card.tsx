@@ -158,6 +158,16 @@ const parseNumericValue = (value?: number | string | null): number | null => {
   return Number.isFinite(parsedValue) ? parsedValue : null;
 };
 
+const shouldBypassExpectedDeliveryDateFormatting = (
+  value?: string | number | null
+): boolean => {
+  if (value === null || value === undefined) {
+    return false;
+  }
+
+  return /^\d+$/.test(String(value).trim());
+};
+
 export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   // Raw data props
   rfqDetails,
@@ -272,10 +282,11 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
       rfqDetails?.expectedDeliveryDate || rfqDetails?.expiryDate;
 
     if (resolvedExpectedDeliveryDate) {
-      expectedDeliveryDate = formatDate(
-        resolvedExpectedDeliveryDate,
-        'MM/DD/YYYY'
-      );
+      expectedDeliveryDate = shouldBypassExpectedDeliveryDateFormatting(
+        resolvedExpectedDeliveryDate
+      )
+        ? String(resolvedExpectedDeliveryDate)
+        : formatDate(resolvedExpectedDeliveryDate, 'MM/DD/YYYY');
     } else if (rfqDetails?.createdAt) {
       const createdDate = new Date(rfqDetails.createdAt);
       const deliveryDate = new Date(createdDate);
