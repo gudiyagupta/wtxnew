@@ -644,6 +644,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     id: orderData.sellerPo?.rfqId || orderData.transxPo?.rfqId || orderData.id,
     productName: orderData.item?.name || orderData.productName || 'N/A',
     createdAt: orderData.createdAt,
+    expectedDeliveryDate:
+      orderData.expectedDeliveryDate || orderData.deliveryDate || undefined,
+    expectedPrice: orderData.expectedPrice,
     quantity: orderData.item?.quantity,
     unit: orderData.item?.unit,
     integrityTracker: orderData.integrityTracker || false,
@@ -1213,6 +1216,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             id: rfqData.id,
             productName: rfqData.productName,
             createdAt: rfqData.createdAt,
+            expectedDeliveryDate: rfqData.expectedDeliveryDate,
+            expectedPrice: rfqData.expectedPrice,
             quantity: rfqData.quantity ? String(rfqData.quantity) : undefined,
             unit: rfqData.unit,
             detailRequirements: rfqData.additionalNotes,
@@ -1242,6 +1247,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             businessName: orderData.buyer?.businessName,
           }}
           formatDate={formatDate}
+          disableExpectedPriceFallbacks
+          expectedPriceFallbackPlaceholder="-"
           onViewProfile={handleViewProfile}
           preferredVendorLocation={formatPreferredLocation(
             orderData.preferredLocation
@@ -1250,7 +1257,24 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         />
         {/* Order Overview Section */}
         <OrderOverview
-          orderData={{ ...orderData, platformFeeItem }}
+          orderData={{
+            ...orderData,
+            platformFeeItem,
+            rfqId:
+              orderData.rfqId ||
+              orderData.ppdPo?.rfqId ||
+              orderData.sellerPo?.rfqId ||
+              orderData.transxPo?.rfqId,
+            rfqRaisedDate: orderData.rfqRaisedDate || orderData.createdAt,
+            estimatedDeliveryTime: Array.isArray(orderData.estimatedDeliveryTime)
+              ? orderData.estimatedDeliveryTime[0]
+              : orderData.estimatedDeliveryTime,
+            totalEstimatedValue:
+              orderData.totalEstimatedValue ??
+              orderData.quoteData?.overallPrice ??
+              orderData.total,
+          }}
+          poType="Ppd"
           useConnectedPpdServices
         />
         <AdditionalProductTable

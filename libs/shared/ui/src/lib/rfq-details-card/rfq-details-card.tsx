@@ -45,6 +45,7 @@ export interface RFQDetailsData {
   categoryName?: string;
   createdAt?: string;
   expiryDate?: string;
+  expectedDeliveryDate?: string;
   quantity?: string;
   unit?: string;
   detailRequirements?: string;
@@ -72,6 +73,8 @@ export interface RFQDetailsCardProps {
   onViewProfile?: () => void;
   formatDate?: (dateValue: any, format?: string) => string;
   className?: string;
+  disableExpectedPriceFallbacks?: boolean;
+  expectedPriceFallbackPlaceholder?: string;
 
   // Direct props (for backward compatibility or direct usage)
   avatarUrl?: string;
@@ -164,6 +167,8 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   onViewProfile,
   formatDate = defaultFormatDate,
   className = '',
+  disableExpectedPriceFallbacks = false,
+  expectedPriceFallbackPlaceholder = 'N/A',
   // Direct props (for backward compatibility)
   avatarUrl: directAvatarUrl,
   companyName: directCompanyName,
@@ -263,8 +268,14 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
 
   let expectedDeliveryDate = 'N/A';
   if (isRawDataMode) {
-    if (rfqDetails?.expiryDate) {
-      expectedDeliveryDate = formatDate(rfqDetails.expiryDate, 'MM/DD/YYYY');
+    const resolvedExpectedDeliveryDate =
+      rfqDetails?.expectedDeliveryDate || rfqDetails?.expiryDate;
+
+    if (resolvedExpectedDeliveryDate) {
+      expectedDeliveryDate = formatDate(
+        resolvedExpectedDeliveryDate,
+        'MM/DD/YYYY'
+      );
     } else if (rfqDetails?.createdAt) {
       const createdDate = new Date(rfqDetails.createdAt);
       const deliveryDate = new Date(createdDate);
@@ -309,11 +320,14 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   const fallbackPriceValue = isRawDataMode
     ? parseNumericValue((rfqDetails as any)?.price)
     : null;
+  const resolvedExpectedPriceFallback = expectedPriceFallbackPlaceholder || 'N/A';
   const expectedPrice = isRawDataMode
     ? (directExpectedPriceValue !== null
       ? `$${directExpectedPriceValue.toLocaleString('en-US', {
         maximumFractionDigits: 2,
       })}`
+      : disableExpectedPriceFallbacks
+        ? resolvedExpectedPriceFallback
       : computedExpectedPrice !== null
         ? `$${computedExpectedPrice.toLocaleString('en-US', {
           maximumFractionDigits: 2,
@@ -326,8 +340,8 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
           ? `$${fallbackPriceValue.toLocaleString('en-US', {
             maximumFractionDigits: 2,
           })}`
-          : 'N/A')
-    : (directExpectedPrice || 'N/A');
+          : resolvedExpectedPriceFallback)
+    : (directExpectedPrice || resolvedExpectedPriceFallback);
 
   const formatPreferredVendorLocation = (): string[] => {
     // Always prioritize directPreferredVendorLocation prop when provided
