@@ -394,12 +394,20 @@
   width: 9px;
   height: 9px;
   border-radius: 999px;
+  border: none;
+  padding: 0;
   background: #d9d9d9;
   display: block;
+  cursor: pointer;
 }
 
 .helpPaginationDotActive {
   background: #3f3f46;
+}
+
+.helpPaginationDot:focus-visible {
+  outline: 2px solid #98a2b3;
+  outline-offset: 2px;
 }
 
 .helpModalButton {

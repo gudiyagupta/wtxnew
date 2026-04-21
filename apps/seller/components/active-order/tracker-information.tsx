@@ -24,19 +24,19 @@ interface TrackerInformationProps {
 
 const helpSteps = [
   {
-    title: 'Step 1:',
+    title: 'Step 1',
     description:
       'Please enable your Bluetooth and location services to begin setup.',
     icon: Bluetooth,
   },
   {
-    title: 'Step 2:',
+    title: 'Step 2',
     description:
       'Search for any available tracking devices located near your position.',
     icon: MapPin,
   },
   {
-    title: 'Step 3:',
+    title: 'Step 3',
     description:
       'Connect with your recent orders and confirm the final connection.',
     icon: Link2,
@@ -262,7 +262,9 @@ const TrackerInformation = ({ trackerData }: TrackerInformationProps) => {
             <div className={styles.helpModalTopText}>
               <p className={styles.helpModalIntro}>Follow this step</p>
               {helpStepIndex >= 0 && (
-                <p className={styles.helpStepLabel}>Step {helpStepIndex + 1}:</p>
+                <p className={styles.helpStepLabel}>
+                  {helpSteps[helpStepIndex].title}
+                </p>
               )}
             </div>
             {renderHelpIllustration()}
@@ -276,14 +278,17 @@ const TrackerInformation = ({ trackerData }: TrackerInformationProps) => {
                   aria-label="Tracker help steps"
                 >
                   {helpSteps.map((_, index) => (
-                    <span
+                    <button
                       key={index}
+                      type="button"
+                      aria-label={`Go to ${helpSteps[index].title}`}
+                      onClick={() => setHelpStepIndex(index)}
                       className={`${styles.helpPaginationDot} ${
                         index === helpStepIndex
                           ? styles.helpPaginationDotActive
                           : ''
                       }`}
-                    ></span>
+                    ></button>
                   ))}
                 </div>
               </>
