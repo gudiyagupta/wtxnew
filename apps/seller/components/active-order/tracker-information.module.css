@@ -132,16 +132,299 @@
 }
 
 .connectLink {
+  border: none;
+  background: transparent;
+  padding: 0;
   color: #3b82f6;
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
+  cursor: pointer;
   transition: color 0.2s ease;
 }
 
 .connectLink:hover {
   color: #2563eb;
   text-decoration: underline;
+}
+
+.helpModalBody {
+  width: 100%;
+  background: #ffffff;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.helpModalHeader {
+  padding: 18px 20px 14px;
+  text-align: center;
+}
+
+.helpModalTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #101828;
+}
+
+.helpModalDivider {
+  height: 1px;
+  background: #eaecf0;
+}
+
+.helpModalContent {
+  padding: 22px 20px 24px;
+}
+
+.helpModalTopText {
+  text-align: center;
+}
+
+.helpModalIntro {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2f2f35;
+}
+
+.helpStepLabel {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #2f2f35;
+}
+
+.helpSummaryList {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.helpSummaryRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.helpSummaryIcon {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #f7f8fb;
+  color: #1f4568;
+}
+
+.helpSummaryText {
+  padding-top: 4px;
+}
+
+.helpSummaryTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2f2f35;
+}
+
+.helpSummaryDescription {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+.helpVisualStack {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.helpSettingCard {
+  min-height: 60px;
+  border-radius: 10px;
+  background: #f7f8fb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+}
+
+.helpSettingLeft {
+  display: inline-flex;
+  align-items: center;
+  color: #1849a9;
+  gap: 14px;
+}
+
+.helpSettingLeft span {
+  color: #3f3f46;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.helpToggle {
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 3px;
+  background: #1f4568;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.helpToggleKnob {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  display: block;
+  background: #ffffff;
+}
+
+.signalVisual {
+  width: 100%;
+  height: 138px;
+  position: relative;
+  margin-top: 18px;
+  overflow: hidden;
+}
+
+.signalArcOuter,
+.signalArcMiddle,
+.signalArcInner {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border-top: 1.8px dashed #d1d5db;
+  border-left: 1.8px solid transparent;
+  border-right: 1.8px solid transparent;
+  border-bottom: 0;
+}
+
+.signalArcOuter {
+  top: 12px;
+  width: 280px;
+  height: 146px;
+}
+
+.signalArcMiddle {
+  top: 32px;
+  width: 190px;
+  height: 104px;
+}
+
+.signalArcInner {
+  top: 52px;
+  width: 104px;
+  height: 64px;
+  border-top-style: solid;
+  border-top-color: #404040;
+}
+
+.signalDevice {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 54px;
+  height: 16px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: #23c16b;
+  box-shadow: 0 10px 20px rgba(35, 193, 107, 0.2);
+}
+
+.signalDot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #23c16b;
+}
+
+.signalDotOne {
+  top: 40px;
+  left: 86px;
+}
+
+.signalDotTwo {
+  top: 24px;
+  right: 84px;
+}
+
+.signalDotThree {
+  top: 72px;
+  right: 110px;
+}
+
+.phoneHandVisual {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.phoneHandImage {
+  width: 192px;
+  height: auto;
+}
+
+.helpStepDescription {
+  margin: 20px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #4b5563;
+  text-align: left;
+  min-height: 66px;
+}
+
+.helpPagination {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.helpPaginationDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: #d9d9d9;
+  display: block;
+  cursor: pointer;
+}
+
+.helpPaginationDotActive {
+  background: #3f3f46;
+}
+
+.helpPaginationDot:focus-visible {
+  outline: 2px solid #98a2b3;
+  outline-offset: 2px;
+}
+
+.helpModalButton {
+  width: 100%;
+  margin-top: 24px;
+  border: none;
+  border-radius: 10px;
+  background: #3f3f46;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.helpModalButton:hover {
+  background: #2f2f35;
 }
 
 @media (max-width: 768px) {
@@ -157,6 +440,42 @@
   .table td {
     padding: 12px;
     font-size: 13px;
+  }
+
+  .helpModalHeader {
+    padding: 16px 18px 12px;
+  }
+
+  .helpModalContent {
+    padding: 16px 18px 18px;
+  }
+
+  .helpModalTitle {
+    font-size: 18px;
+  }
+
+  .signalVisual {
+    height: 124px;
+  }
+
+  .signalArcOuter {
+    width: 248px;
+  }
+
+  .signalArcMiddle {
+    width: 172px;
+  }
+
+  .signalDotOne {
+    left: 68px;
+  }
+
+  .signalDotTwo {
+    right: 68px;
+  }
+
+  .signalDotThree {
+    right: 92px;
   }
 }
 

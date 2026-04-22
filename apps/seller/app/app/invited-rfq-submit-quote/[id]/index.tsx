@@ -48,6 +48,7 @@ import StockWarningModal from '../../../../components/modal/StockWarningModal';
 import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
 import trash from '../../../../assets/trash.png';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
+import { getCalendarDayDifference } from '@wtx/helper';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
@@ -534,12 +535,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
   // Calculate expiry status and days left (same as open-rfq-quote-form)
   const getExpiryStatus = () => {
     if (!rfqDetails?.expiryDate) return null;
-    const expiryDate = new Date(rfqDetails.expiryDate);
-    const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0);
-    expiryDate.setHours(0, 0, 0, 0);
-    const diffTime = expiryDate.getTime() - currentDate.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = getCalendarDayDifference(rfqDetails.expiryDate);
+    if (diffDays === null) return null;
     const isExpired = diffDays < 0;
     return { isExpired, daysLeft: isExpired ? 0 : diffDays };
   };
@@ -886,10 +883,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
                   rightBadges={
                     expiryStatus &&
                     !expiryStatus.isExpired &&
-                    expiryStatus.daysLeft > 0 ? (
+                    expiryStatus.daysLeft >= 0 ? (
                       <Badge variant="days">
-                        {expiryStatus.daysLeft === 1
-                          ? 'Expiring in 1 More Day'
+                        {expiryStatus.daysLeft === 0
+                          ? 'Expiring today'
+                          : expiryStatus.daysLeft === 1
+                          ? 'Expiring tomorrow'
                           : `Expiring in ${expiryStatus.daysLeft} More Days`}
                       </Badge>
                     ) : expiryStatus?.isExpired ? (

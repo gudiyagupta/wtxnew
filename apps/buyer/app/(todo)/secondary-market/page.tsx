@@ -30,13 +30,14 @@ const SORT_OPTIONS = [
   { label: 'Oldest to Latest', value: 'asc' },
   { label: 'Latest to Oldest', value: 'desc' },
 ];
+const DEFAULT_SORT = 'desc';
 
 export default function SecondaryProductData(props: any) {
   const router = useRouter();
   const pathName = usePathname();
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [listData, setListData] = useState<any[]>([]);
-  const [sortBy, setSortBy] = useState<string>('Sort By');
+  const [sortBy, setSortBy] = useState<string>(DEFAULT_SORT);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>();
   const [selectedCategoryName, setSelectedCategoryName] = useState<string | undefined>();
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | undefined>();
@@ -240,7 +241,6 @@ export default function SecondaryProductData(props: any) {
                 dropdowns={[
                   {
                     id: 'secondary-market-sort',
-                    placeholder: 'Sort By',
                     value: sortBy,
                     widthClassName: 'w-100 w-md-auto',
                     options: SORT_OPTIONS,
@@ -344,14 +344,14 @@ export default function SecondaryProductData(props: any) {
             {!loading && listData.length === 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '300px', width: '100%', gap: '20px' }}>
                 <p className='text-center fs-5 fw-bold'>No results found</p>
-                {(selectedCategoryId || selectedSubcategoryId || searchTerm || sortBy !== 'Sort By') && (
+                {(selectedCategoryId || selectedSubcategoryId || searchTerm || sortBy !== DEFAULT_SORT) && (
                   <button
                     onClick={() => {
                       setSearchTerm('');
                       setSelectedCategoryId(undefined);
                       setSelectedCategoryName(undefined);
                       setSelectedSubcategoryId(undefined);
-                      setSortBy('Sort By');
+                      setSortBy(DEFAULT_SORT);
                       setCurrentPage(0);
                     }}
                     className="btn btn-outline-secondary btn-custom-radius"

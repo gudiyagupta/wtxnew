@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NFTCard } from '../nft-card/NftCard';
-import { MoreVertical } from 'lucide-react';
+// import { MoreVertical } from 'lucide-react';
 import moment from 'moment';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import styles from './ProductListingCard.module.css';
@@ -162,19 +162,18 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
   };
 
   const handleCardClick = (e: React.MouseEvent) => {
-    // Don't navigate if clicking on menu or status button
-    if ((e.target as HTMLElement).closest(`.${styles.menuButton}`) || 
-        (e.target as HTMLElement).closest(`.${styles.statusButton}`)) {
+    // Don't navigate if clicking on status button
+    if ((e.target as HTMLElement).closest(`.${styles.statusButton}`)) {
       return;
     }
     
     onClick?.();
   };
 
-  const handleMenuClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onMenuClick?.();
-  };
+  // const handleMenuClick = (e: React.MouseEvent) => {
+  //   e.stopPropagation();
+  //   onMenuClick?.();
+  // };
 
   const handleDescriptionToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -254,13 +253,13 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
                 {isExpired ? 'Inactive' : 'Active'}
               </span>
             )}
-            <button 
+            {/* <button 
               className={styles.menuButton}
               onClick={handleMenuClick}
               aria-label="More options"
             >
               <MoreVertical size={18} />
-            </button>
+            </button> */}
           </div>
         </div>
 

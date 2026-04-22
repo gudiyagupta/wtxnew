@@ -337,13 +337,13 @@ export function OrderStatusStepper({
     if (!transxProgress.useTransxProgress) return step;
     const showProgressCount = transxProgress.total > 1;
 
-    if (index === 5 && transxProgress.readyTotal > 0) {
+    if (index === 5) {
       return showProgressCount
         ? `(${transxProgress.readyTotal}/${transxProgress.total}) Ready for Pickup`
         : 'Ready for Pickup';
     }
 
-    if (index === 6 && transxProgress.inTransitTotal > 0) {
+    if (index === 6) {
       return showProgressCount
         ? `(${transxProgress.inTransitTotal}/${transxProgress.total}) In Transport`
         : 'In Transport';
