@@ -24,6 +24,8 @@ interface OrderOverviewData {
   title?: string;
   transportedBy?: string;
   poType?: string;
+  rfqId?: string;
+  rfqRaisedDate?: string;
   item?: {
     name?: string;
     image?: string;
@@ -71,12 +73,14 @@ interface OrderOverviewData {
   transxImage?: string;
   connectedPpdServices?: any[];
   estimateTime?: string | number;
+  estimatedDeliveryTime?: number | number[] | string;
   productQuotePrice?: number;
   quoteData?: OrderOverviewQuoteData;
   paymentFees?: number;
   subTotal?: number;
   total?: number;
   trackerFee?: number;
+  totalEstimatedValue?: number;
 }
 
 export interface OrderOverviewProps {
@@ -178,6 +182,12 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
     : (safeOrderData.averageRating || 0);
 
   // Order identifiers
+  const rfqId =
+    safeOrderData.rfqId ??
+    safeOrderData.sellerPo?.rfqId ??
+    safeOrderData.transxPo?.rfqId ??
+    safeOrderData.ppdPo?.rfqId ??
+    'N/A';
   const quoteId =
     safeOrderData.sellerPo?.quoteId ||
     safeOrderData.transxPo?.quoteId ||
@@ -186,6 +196,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
 
   // Dates
   const quotationDate =
+    safeOrderData.rfqRaisedDate ??
     safeOrderData.quotationDate ??
     safeOrderData.quoteCreatedAt ??
     '';
@@ -204,7 +215,13 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
     : 'N/A';
 
   // Estimated preparation time (pickup date)
+  const normalizedEstimatedDeliveryTime = Array.isArray(
+    safeOrderData.estimatedDeliveryTime
+  )
+    ? safeOrderData.estimatedDeliveryTime[0]
+    : safeOrderData.estimatedDeliveryTime;
   const estimatedDate =
+    normalizedEstimatedDeliveryTime ??
     safeOrderData.estimateTime ??
     (safeOrderData.pickupDate
       ? moment(safeOrderData.pickupDate).format('DD MMM YYYY')
@@ -218,10 +235,13 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
     safeOrderData.subTotal ??
     0;
   const totalEstimatedValue =
+    safeOrderData.totalEstimatedValue ??
     safeOrderData.quoteData?.overallPrice ??
     safeOrderData.quoteData?.overAllPrice ??
     safeOrderData.total ??
     0;
+  const primaryIdentifierLabel = poType === 'Ppd' ? 'RFQ ID:' : 'Quotation ID:';
+  const primaryIdentifierValue = poType === 'Ppd' ? rfqId : quoteId;
 
   // Payment information
   const paymentMethod = safeOrderData?.paymentMode || safeOrderData?.paymentMethod || 'Direct Bank Transfer';
@@ -303,8 +323,8 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
           {/* Order Identifiers */}
           <div className={styles.orderIdentifiers}>
             <div className={styles.identifierRow}>
-              <span className={styles.identifierLabel}>Quotation ID:</span>
-              <span className={styles.identifierValue}>{quoteId}</span>
+              <span className={styles.identifierLabel}>{primaryIdentifierLabel}</span>
+              <span className={styles.identifierValue}>{primaryIdentifierValue}</span>
             </div>
             <div className={styles.identifierRow}>
               <span className={styles.identifierLabel}>Quotation Date:</span>
