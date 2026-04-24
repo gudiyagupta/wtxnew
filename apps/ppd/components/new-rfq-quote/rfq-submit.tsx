@@ -10,6 +10,7 @@ import moment from 'moment';
 import { GET_PPD_SERVICES, GET_RFQ_VIEW_DETAIL, GET_USER_DATA } from '../../graphql/queries/index';
 import { SEND_QUOTE_BY_PPD, UPDATE_QUOTE_BY_PPD, ADD_STEP1_ADDRESS, GET_TOTAL_COST } from '../../graphql/mutation/query/index';
 import Cookies from 'js-cookie';
+import { getCalendarDayDifference } from '@wtx/helper';
 import { 
   PageHeader, 
   Badge, 
@@ -792,16 +793,13 @@ const RfqSubmit = () => {
   // Calculate expiry status and days left
   const getExpiryStatus = () => {
     if (!rfqData?.expiryDate && !rfqData?.expectedDeliveryDate) return null;
-    
-    const expiryDate = new Date(rfqData.expiryDate || rfqData.expectedDeliveryDate);
-    const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0);
-    expiryDate.setHours(0, 0, 0, 0);
-    
-    const diffTime = expiryDate.getTime() - currentDate.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    const diffDays = getCalendarDayDifference(
+      rfqData.expiryDate || rfqData.expectedDeliveryDate
+    );
+    if (diffDays === null) return null;
     const isExpired = diffDays < 0;
-    
+
     return {
       isExpired,
       daysLeft: isExpired ? 0 : diffDays,
@@ -929,10 +927,12 @@ const RfqSubmit = () => {
             </>
           }
           rightBadges={
-            expiryStatus && !expiryStatus.isExpired && expiryStatus.daysLeft > 0 ? (
+            expiryStatus && !expiryStatus.isExpired && expiryStatus.daysLeft >= 0 ? (
               <Badge variant="days">
-                {expiryStatus.daysLeft === 1 
-                  ? 'Expiring in 1 More Day' 
+                {expiryStatus.daysLeft === 0
+                  ? 'Expiring today'
+                  : expiryStatus.daysLeft === 1 
+                  ? 'Expiring tomorrow' 
                   : `Expiring in ${expiryStatus.daysLeft} More Days`}
               </Badge>
             ) : null

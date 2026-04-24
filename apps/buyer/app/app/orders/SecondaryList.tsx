@@ -230,7 +230,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
 
     const createdAt = order?.createdAt || new Date().toISOString();
 
-    let status: RfqStatus = 'active';
+    const status: RfqStatus = 'active';
 
     return {
       id: order?.id || '',
@@ -417,7 +417,6 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                 dropdowns={[
                   {
                     id: 'secondary-order-sort',
-                    placeholder: 'Sort By',
                     value: sortValue,
                     widthClassName: 'w-100 w-md-auto',
                     options: sortOptions,
@@ -518,6 +517,8 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                           key={rfq.id}
                           rfq={rfq}
                           showPostButton={true}
+                          hideViewAndQuotationBadges={true}
+                          hideNoExpiryBadge={true}
                           onPostClick={(rfqId: string, typename: string) => {
                             // Navigate to list order on secondary marketplace page
                             window.location.href = `/app/list-secondary/${rfqId}`;

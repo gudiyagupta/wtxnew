@@ -128,6 +128,10 @@ export default function RFQStatusTrackerGox({
   // Get status and timeline from API or use prop
   const statusPayload = orderStatusData?.getCurrentTransXOrderStatus?.data;
   const apiStatus = statusPayload?.orderStatus;
+  const isB2BFlow = Boolean(
+    orderData?.isBuyerToBuyerDelivery ??
+      orderData?.transxPo?.isBuyerToBuyerDelivery
+  );
   const timeline = {
     ...statusPayload?.timeline,
     TotalTransxUnits: statusPayload?.TotalTransxUnits,
@@ -266,7 +270,7 @@ export default function RFQStatusTrackerGox({
       {/* Payment Verified Action Section - Show when On Hold based on timeline or status */}
       {(statusToUse === 'PAYMENT_INITIATED' ||
         statusToUse === 'ON_HOLD' ||
-        statusToUse === 'PROCESSING') && (
+        (statusToUse === 'PROCESSING' && isB2BFlow)) && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             {statusToUse === 'PAYMENT_INITIATED'
@@ -312,6 +316,8 @@ export default function RFQStatusTrackerGox({
                       // );
                       // Refetch order status to update the tracker
                       await refetchOrderStatus();
+                      // Refetch parent order details so header/PO assignment UI updates without page reload
+                      await refetchOrderDetails?.();
                     }
                   } catch (err: any) {
                     console.error('Error updating order status:', err);

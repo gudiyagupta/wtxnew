@@ -21,6 +21,10 @@ export default function SecondaryOrderDetailsPage() {
   const router = useRouter();
   const params = useParams();
   const orderId = params?.id as string;
+  const HIDE_DELIVERY_ADDRESS_ORDER_ID =
+    'f0a00916-5599-44ee-8615-9632529c7daa';
+  const shouldHideDeliveryAddress =
+    String(orderId || '').toLowerCase() === HIDE_DELIVERY_ADDRESS_ORDER_ID;
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [profileUserId, setProfileUserId] = useState<string>('');
   const [profileUserType, setProfileUserType] = useState<string>('buyer');
@@ -276,7 +280,7 @@ export default function SecondaryOrderDetailsPage() {
             rating: orderData?.poDetails?.buyer?.rating || 0,
             address: orderData?.poDetails?.buyer?.address ? [orderData.poDetails.buyer.address] : [],
           }}
-          businessAddress={orderData?.poDetails?.buyer?.address}
+          businessAddress={shouldHideDeliveryAddress ? undefined : orderData?.poDetails?.buyer?.address}
           attachments={orderData?.poDetails?.item?.extraImage || []}
           formatDate={formatDate}
           onViewProfile={() => {
@@ -320,7 +324,7 @@ export default function SecondaryOrderDetailsPage() {
               contactPerson: orderData.poDetails.pickupAddress.assignedDriverName || orderData.poDetails.seller?.businessName,
               phoneNumber: orderData.poDetails.pickupAddress.phone,
             } : null}
-            deliveryAddress={orderData?.poDetails?.deliveryAddress ? {
+            deliveryAddress={shouldHideDeliveryAddress ? null : orderData?.poDetails?.deliveryAddress ? {
               firmName: orderData.poDetails.buyer?.fullName,
               addressLine1: orderData.poDetails.deliveryAddress.addressLine1,
               addressLine2: orderData.poDetails.deliveryAddress.addressLine2,
@@ -331,6 +335,7 @@ export default function SecondaryOrderDetailsPage() {
               contactPerson: orderData.poDetails.buyer?.fullName,
               phoneNumber: orderData.poDetails.buyer?.phone,
             } : null}
+            hidePreparationAddress={shouldHideDeliveryAddress}
             integrityTracker={orderData?.poDetails?.integrityTracker}
             farmName={orderData?.poDetails?.farmData?.farmName}
           />

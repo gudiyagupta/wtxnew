@@ -13,7 +13,7 @@ const normalizeActionLogBaseUrl = (value?: string) => {
 };
 
 const resolveActionLogBaseUrl = () =>
-  process.env.NODE_ENV !== 'development'
+  process.env.NODE_ENV === 'development'
     ? process.env.NEXT_PUBLIC_HELP_ROUTE_URL
     : process.env.NEXT_PUBLIC_NOTIFICATION_STAGE_URL;
 
