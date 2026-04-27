@@ -96,20 +96,6 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
     borderRadius: '8px',
   });
 
-    const productQuotePriceHasError =
-    !!productQuotePriceError && !!productQuotePriceTouched;
-  const estimatedPreparationTimeHasError =
-    !!estimatedPreparationTimeError && !!estimatedPreparationTimeTouched;
-  const totalEstimatedValueHasError =
-    !!totalEstimatedValueError && !!totalEstimatedValueTouched;
-
-  const getHighlightedInputStyle = (hasError: boolean) => ({
-    border: `1px solid ${hasError ? '#dc3545' : '#e5e7eb'}`,
-    backgroundColor: hasError ? '#fff5f5' : '#fff',
-    color: hasError ? '#dc3545' : undefined,
-    borderRadius: '8px',
-  });
-
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
