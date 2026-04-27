@@ -78,7 +78,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   buyer,
   seller,
   ppd,
-  poType
+  poType,
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
@@ -133,15 +133,15 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   const fullAddress = pickupAddress
     ? [
-      pickupAddress.addressLine1,
-      pickupAddress.addressLine2,
-      pickupAddress.city,
-      pickupAddress.state,
-      pickupAddress.country,
-      pickupAddress.zipCode,
-    ]
-      .filter(Boolean)
-      .join(' ')
+        pickupAddress.addressLine1,
+        pickupAddress.addressLine2,
+        pickupAddress.city,
+        pickupAddress.state,
+        pickupAddress.country,
+        pickupAddress.zipCode,
+      ]
+        .filter(Boolean)
+        .join(' ')
     : '';
 
   // Pickup contact based on poType
@@ -176,7 +176,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
     // Fallback to pickupAddress fields
     return {
-      name: pickupAddress?.contactPerson || pickupAddress?.contactName || pickupAddress?.name || '',
+      name:
+        pickupAddress?.contactPerson ||
+        pickupAddress?.contactName ||
+        pickupAddress?.name ||
+        '',
       phone: pickupAddress?.phoneNumber || pickupAddress?.phone || '',
     };
   };
@@ -271,32 +275,41 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                     onClick={() => togglePackage(index)}
                     aria-expanded={isOpen}
                   >
-                    <span className={styles.packageTitle}>Package {index + 1}</span>
-                    <span className={styles.packageIcon}>{isOpen ? '−' : '+'}</span>
+                    <span className={styles.packageTitle}>
+                      Package {index + 1}
+                    </span>
+                    <span className={styles.packageIcon}>
+                      {isOpen ? '−' : '+'}
+                    </span>
                   </button>
                   {isOpen && (
                     <div className={styles.packageContent}>
                       <div className={styles.section}>
-                        <div className={styles.sectionTitle}>Package dimension/weight</div>
+                        <div className={styles.sectionTitle}>
+                          Package dimension/weight
+                        </div>
 
                         <div className={styles.rowItem}>
                           <span className={styles.label}>Length</span>
                           <span className={styles.value}>
-                            {pkg.length ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                            {pkg.length ?? 'N/A'}{' '}
+                            {formatUnit(pkg.measurementUnit)}
                           </span>
                         </div>
 
                         <div className={styles.rowItem}>
                           <span className={styles.label}>Width</span>
                           <span className={styles.value}>
-                            {pkg.width ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                            {pkg.width ?? 'N/A'}{' '}
+                            {formatUnit(pkg.measurementUnit)}
                           </span>
                         </div>
 
                         <div className={styles.rowItem}>
                           <span className={styles.label}>Height</span>
                           <span className={styles.value}>
-                            {pkg.height ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                            {pkg.height ?? 'N/A'}{' '}
+                            {formatUnit(pkg.measurementUnit)}
                           </span>
                         </div>
 
@@ -308,17 +321,19 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                               isWeightUnit(pkg.weightUnit)
                                 ? pkg.weightUnit
                                 : isWeightUnit(pkg.unit)
-                                  ? pkg.unit
-                                  : isDimensionUnit(pkg.unit)
-                                    ? 'kg'
-                                    : pkg.unit
+                                ? pkg.unit
+                                : isDimensionUnit(pkg.unit)
+                                ? 'kg'
+                                : pkg.unit
                             )}
                           </span>
                         </div>
 
                         <div className={styles.rowItem}>
                           <span className={styles.label}>No. of Boxes</span>
-                          <span className={styles.value}>{pkg.boxCount ?? 'N/A'}</span>
+                          <span className={styles.value}>
+                            {pkg.boxCount ?? 'N/A'}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -329,7 +344,9 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
           {hasTracker && integrityTracker && (
             <div className={styles.section}>
-              <div className={styles.sectionTitle}>Package dimension/weight</div>
+              <div className={styles.sectionTitle}>
+                Package dimension/weight
+              </div>
 
               <div className={styles.rowItem}>
                 <span className={styles.label}>Trackers Required Per box</span>
@@ -356,20 +373,62 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                   <div className={styles.addressSectionTitle}>
                     Delivery Address
                   </div>
-                  {deliverySectionData.firmName && <div className={styles.addressMeta}>{deliverySectionData.firmName}</div>}
-                  {deliverySectionData.addressLine1 && <div className={styles.addressLine}>{deliverySectionData.addressLine1}</div>}
-                  {deliverySectionData.addressLine2 && <div className={styles.addressLine}>{deliverySectionData.addressLine2}</div>}
-                  {deliverySectionData.contactName && <div className={styles.contactName}>{deliverySectionData.contactName}</div>}
-                  {deliverySectionData.phone && <div className={styles.contactPhone}>{deliverySectionData.phone}</div>}
+                  {deliverySectionData.firmName && (
+                    <div className={styles.addressMeta}>
+                      {deliverySectionData.firmName}
+                    </div>
+                  )}
+                  {deliverySectionData.addressLine1 && (
+                    <div className={styles.addressLine}>
+                      {deliverySectionData.addressLine1}
+                    </div>
+                  )}
+                  {deliverySectionData.addressLine2 && (
+                    <div className={styles.addressLine}>
+                      {deliverySectionData.addressLine2}
+                    </div>
+                  )}
+                  {deliverySectionData.contactName && (
+                    <div className={styles.contactName}>
+                      {deliverySectionData.contactName}
+                    </div>
+                  )}
+                  {deliverySectionData.phone && (
+                    <div className={styles.contactPhone}>
+                      {deliverySectionData.phone}
+                    </div>
+                  )}
                 </div>
               )}
               <div className={styles.addressSection}>
-                <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
-                {pickupSectionData.firmName && <div className={styles.addressMeta}>{pickupSectionData.firmName}</div>}
-                {pickupSectionData.addressLine1 && <div className={styles.addressLine}>{pickupSectionData.addressLine1}</div>}
-                {pickupSectionData.addressLine2 && <div className={styles.addressLine}>{pickupSectionData.addressLine2}</div>}
-                {pickupSectionData.contactName && <div className={styles.contactName}>{pickupSectionData.contactName}</div>}
-                {pickupSectionData.phone && <div className={styles.contactPhone}>{pickupSectionData.phone}</div>}
+                <div className={styles.addressSectionTitle}>
+                  {pickupAddressTitle}
+                </div>
+                {pickupSectionData.firmName && (
+                  <div className={styles.addressMeta}>
+                    {pickupSectionData.firmName}
+                  </div>
+                )}
+                {pickupSectionData.addressLine1 && (
+                  <div className={styles.addressLine}>
+                    {pickupSectionData.addressLine1}
+                  </div>
+                )}
+                {pickupSectionData.addressLine2 && (
+                  <div className={styles.addressLine}>
+                    {pickupSectionData.addressLine2}
+                  </div>
+                )}
+                {pickupSectionData.contactName && (
+                  <div className={styles.contactName}>
+                    {pickupSectionData.contactName}
+                  </div>
+                )}
+                {pickupSectionData.phone && (
+                  <div className={styles.contactPhone}>
+                    {pickupSectionData.phone}
+                  </div>
+                )}
               </div>
             </>
           )}
@@ -378,5 +437,3 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     </div>
   );
 };
-
-
