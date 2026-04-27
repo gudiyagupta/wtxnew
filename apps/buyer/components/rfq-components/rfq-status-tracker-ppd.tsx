@@ -179,6 +179,20 @@ export default function RFQStatusTrackerPpd({
 
     return getUniqueOrderRecords(connectedTransxOrders);
   }, [connectedOrdersData?.transxOrders, orderData?.transxOrderDetails, poType]);
+  const pendingTransxRfqDetails = useMemo(() => {
+    const convertedRfqIds = new Set(
+      transxOrdersToRender
+        .map((transxOrder: any) => transxOrder?.transxPo?.rfqId || transxOrder?.rfqId)
+        .filter((rfqId: string | null | undefined): rfqId is string => Boolean(rfqId))
+    );
+
+    return (orderData?.transxRfqDetails || []).filter((rfq: any) => {
+      const rfqId = rfq?.id || rfq?.rfqId;
+      return Boolean(rfqId) && !convertedRfqIds.has(rfqId);
+    });
+  }, [orderData?.transxRfqDetails, transxOrdersToRender]);
+  const hasPendingTransxRfqConnections =
+    poType === 'Ppd' && pendingTransxRfqDetails.length > 0;
   const shouldShowSellerOrderCards =
     poType === 'Ppd' &&
     orderData?.remainingBoxes === 0 &&
@@ -191,12 +205,14 @@ export default function RFQStatusTrackerPpd({
   const shouldShowStandalonePpdSummaryCard =
     poType === 'Ppd' &&
     orderData?.remainingBoxes === 0 &&
+    !hasPendingTransxRfqConnections &&
     sellerOrdersToRender.length === 0 &&
     transxOrdersToRender.length === 0 &&
     !!ppdSummaryOrder;
   const shouldShowCompletedPpdSummaryCard =
     poType === 'Ppd' &&
     orderData?.remainingBoxes === 0 &&
+    !hasPendingTransxRfqConnections &&
     !!ppdSummaryOrder &&
     (sellerOrdersToRender.length > 0 || transxOrdersToRender.length > 0) &&
     allConnectedReviewsSubmitted;
@@ -482,6 +498,9 @@ export default function RFQStatusTrackerPpd({
   const visibleSummaryCards = shouldHideExtraSummaryCards
     ? orderedSummaryCards.filter((item) => item.showReviewSection)
     : orderedSummaryCards;
+  const shouldShowMaterialProvisioningCard =
+    orderStatusData?.getCurrentOrderStatus?.data?.orderStatus === 'PROCESS' ||
+    hasPendingTransxRfqConnections;
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
@@ -586,14 +605,14 @@ export default function RFQStatusTrackerPpd({
       )}
 
       {/* PPD RFQ Material Provisioning Sections */}
-      {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus ===
-        'PROCESS' && (
+      {shouldShowMaterialProvisioningCard && (
           <div className={styles.ppdMaterialSections}>
             <MaterialProvisioningCard orderData={orderData} refetchOrderDetails={refetchOrderDetails} />
           </div>
         )}
       {/* Seller Order Summary - Map available transx orders to show multiple cards */}
       {poType === 'Ppd' &&
+        !hasPendingTransxRfqConnections &&
         (shouldShowSellerOrderCards ||
           transxOrdersToRender.length > 0 ||
           shouldShowStandalonePpdSummaryCard ||

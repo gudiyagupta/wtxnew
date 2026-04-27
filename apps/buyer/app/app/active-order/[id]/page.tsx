@@ -298,6 +298,26 @@ const ensureArray = (value: any) => {
   return [];
 };
 
+const resolvePackageDimensions = (order: any) => {
+  const packageDimensions = Array.isArray(order?.packageDimensions)
+    ? order.packageDimensions.filter(Boolean)
+    : [];
+
+  if (packageDimensions.length > 0) {
+    return packageDimensions;
+  }
+
+  const deliveryPackageDimensions = Array.isArray(order?.deliveryData)
+    ? order.deliveryData
+        .map((delivery: any) => delivery?.PackageDimesions)
+        .filter(Boolean)
+    : [];
+
+  return deliveryPackageDimensions.length > 0
+    ? deliveryPackageDimensions
+    : undefined;
+};
+
 // Map order data to QuoteCardData format - moved outside component
 const mapToQuoteCardData = (order: any): QuoteCardData | null => {
   if (!order) return null;
@@ -405,7 +425,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       },
       skip:
         !orderData?.id ||
-        !['Seller', 'Ppd'].includes(resolvedPoType || ''),
+        !['Seller', 'Ppd', 'Transx', 'GOX'].includes(resolvedPoType || ''),
       fetchPolicy: 'network-only',
       context: {
         headers: {
@@ -590,6 +610,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // Handle assign button click - connect single selected RFQ
   const handleAssign = async () => {
+    const currentStatus = orderData?.orderStatus
+
+    if(!currentStatus){
+      toast.error('Order status is missing. Cannot assign RFQ.');
+      return;
+    }
+
     if (!selectedRFQ) {
       toast.error('Please select a transport request to assign');
       return;
@@ -604,9 +631,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setConnectLoading((prev) => ({ ...prev, [selectedRFQ]: true }));
 
     try {
-      const shouldUseConnectOrderToRFQ = resolvedPoType === 'Seller';
+      const shouldUseConnectOrderToRFQ = resolvedPoType === 'Seller' || 
+                                          resolvedPoType === 'Ppd';
+      const currentStatus = orderData?.orderStatus;
 
-      const { data: mutationData } = shouldUseConnectOrderToRFQ
+      const shouldUseConnectOrderToRFQStatus = currentStatus === 'READY_FOR_PICKUP_SELLER' || currentStatus === 'READY_FOR_PICKUP_PPD';
+
+      const { data: mutationData } = (shouldUseConnectOrderToRFQ && shouldUseConnectOrderToRFQStatus)
         ? await connectOrderToRFQ({
             variables: {
               input: {
@@ -627,7 +658,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             },
           });
 
-      const mutationResult = shouldUseConnectOrderToRFQ
+      const mutationResult = (shouldUseConnectOrderToRFQ && shouldUseConnectOrderToRFQStatus)
         ? mutationData?.connectOrderToRFQ
         : mutationData?.connectToPPDOrder;
 
@@ -840,9 +871,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       : undefined,
     additionalNotes: orderData.notes,
     pickUpAddress: orderData.pickupAddress,
-    packageDimensions: orderData.packageDimensions
-      ? orderData.packageDimensions
-      : undefined,
+    packageDimensions: resolvePackageDimensions(orderData),
     trackerData: orderData.trackerData,
     buyerData: orderData.buyer,
     sellerData: orderData.seller,
@@ -874,6 +903,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {poType === 'Seller' && (
           <SellerOrder
             orderData={orderData}
+            connectedOrdersData={connectedOrdersData}
             poId={poId}
             rfqType={rfqType}
             vendor={orderData.seller}
@@ -901,6 +931,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             getBoxCount={getBoxCount}
             getVendorName={getVendorName}
             refetchOrderDetails={refetchOrderDetails}
+            refetchConnectedOrders={refetchConnectedOrders}
             poType={poType}
             orderUpdates={previewOrderUpdates}
             orderUpdatesCountLabel={orderUpdatesCountLabel}
@@ -915,6 +946,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {poType === 'Ppd' && (
           <PPDOrder
             orderData={orderData}
+            connectedOrdersData={connectedOrdersData}
             poId={poId}
             rfqType={rfqType}
             vendor={orderData.seller}
@@ -957,6 +989,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {(poType === 'Transx' || poType === 'GOX') && (
           <GoxOrder
             orderData={orderData}
+            connectedOrdersData={connectedOrdersData}
             poId={poId}
             rfqType={rfqType}
             vendor={orderData.transx}

@@ -31,7 +31,6 @@ const formatCurrencyWithDecimals = (value: number, currency: string = 'USD'): st
 
 export default function OrderOverview({ orderData, poType }: OrderOverviewProps) {
   if (!orderData) return null;
-console.log(orderData);
   // Get vendor information
   const vendor = orderData.seller || orderData.ppd || orderData.transx;
   const vendorName = orderData?.farmData?.farmName || 'N/A';
@@ -265,10 +264,10 @@ console.log(orderData);
 
           {/* Payment Summary Section */}
           <div className={styles.paymentSummarySection}>
-            <h5 className={styles.paymentHeading}>Payment Summery</h5>
+            <h5 className={styles.paymentHeading}>Payment Summary</h5>
             <div className={styles.paymentSummaryList}>
               <div className={styles.paymentSummaryItem}>
-                <span className={styles.paymentSummaryLabel}>Item subtotal:</span>
+                <span className={styles.paymentSummaryLabel}>Item Subtotal:</span>
                 <span className={styles.paymentSummaryAmount}>
                   {currency === 'USD' ? '$' : currency}{' '}
                   {formatCurrency(paymentBreakdown.itemSubtotal, currency)}

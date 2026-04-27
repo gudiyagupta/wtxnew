@@ -30,10 +30,10 @@ export default function PaymentSection({ paymentData }: PaymentSectionProps) {
       </div>
 
       <div className={`${styles.paymentSummarySection} mt-4 pt-3 border-top`}>
-        <h6 className={`mb-4 fw-bold ${styles.sectionTitle}`}>Payment Summery</h6>
+        <h6 className={`mb-4 fw-bold ${styles.sectionTitle}`}>Payment Summary</h6>
         <div className={styles.paymentSummaryList}>
           <div className={styles.paymentSummaryItem}>
-            <span className={styles.paymentSummaryLabel}>Item subtotal</span>
+            <span className={styles.paymentSummaryLabel}>Item Subtotal</span>
             <span className={styles.paymentSummaryAmount}>
               {paymentData.currency} {paymentData.itemSubtotal.toFixed(2)}
             </span>

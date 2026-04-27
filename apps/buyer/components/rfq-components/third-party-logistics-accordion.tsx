@@ -1066,11 +1066,11 @@ export default function ThirdPartyLogisticsAccordion({
                       </div>
 
                       <div className={styles.paymentSummarySection}>
-                        <h5 className={styles.paymentHeading}>Payment Summery</h5>
+                        <h5 className={styles.paymentHeading}>Payment Summary</h5>
                         <div className={styles.paymentSummaryList}>
                           <div className={styles.paymentSummaryItem}>
                             <span className={styles.paymentSummaryLabel}>
-                              Item subtotal:
+                              Item Subtotal:
                             </span>
                             <span className={styles.paymentSummaryAmount}>
                               ${formatCurrency(shipment.payment?.amount || paymentBreakdown.itemSubtotal)}

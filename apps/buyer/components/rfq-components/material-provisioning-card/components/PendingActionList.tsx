@@ -120,9 +120,13 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
                     <button
                       className={materialStyles.pendingActionButton}
                       onClick={(e) => {
-                        if(item.sellerPoId){  
+                        if (item.disconnectUsingRfqMutation && item.rfqId) {
+                          window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${item.rfqId}&sourcing=TransxRFQ&type=open`;
+                        } else if (item.pendingActionHref) {
+                          window.location.href = item.pendingActionHref;
+                        } else if (item.sellerPoId) {
                           window.location.href = `/app/active-order/${item.sellerPoId}?PoType=Seller`;
-                        } else if(item.rfqId){
+                        } else if (item.rfqId) {
                           window.location.href = `/app/new-rfq`;
                         }
                       }}

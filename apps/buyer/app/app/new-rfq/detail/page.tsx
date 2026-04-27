@@ -55,6 +55,7 @@ const normalizePreferredLocations = (value: any): string[] => {
 
 type DetailPageRFQDetails = RFQDetailsData & {
   expectedDeliveryDate?: string;
+  transportedBy?: string;
   pickupAddress?: any;
   pickUpAddress?: any;
   deliveryaddress?: BusinessAddress;
@@ -216,9 +217,17 @@ function mapTransxRFQToDetails(
     unit: rfq.unit,
     detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
     integrityTracker: Boolean(rfq.integrityTracker),
+    transportedBy:
+      rfq.transportedBy ||
+      rfq?.quote?.transportType ||
+      rfq?.quote?.transportedBy,
     expectedPrice: rfq.expectedPrice ?? rfq.exceptedAmount ?? rfq?.quote?.overallPrice,
     productUnitPrice: rfq.expectedPrice ?? rfq.exceptedAmount,
+    phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
+    pickupAddress: rfq.pickupAddress || rfq.pickUpAddress,
+    pickUpAddress: rfq.pickUpAddress || rfq.pickupAddress,
     deliveryAddress: businessAddress,
+    deliveryaddress: businessAddress,
   };
 
   const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
