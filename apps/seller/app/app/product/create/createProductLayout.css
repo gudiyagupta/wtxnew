@@ -65,6 +65,7 @@
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
 
+
 .cp-image-tile {
   border: 1px dashed #d4d9e2;
   background: #fbfcff;
@@ -206,6 +207,7 @@
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
 }
 
+
 .pi-select-icon-wrapper {
   position: relative;
 }
@@ -247,6 +249,7 @@
   border-color: #dc2626;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
+
 
 .pi-input-select .pi-select__value-container {
   padding: 8px 12px;
@@ -520,6 +523,7 @@
   border-color: #dc2626;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
+
 
 .trade-input {
   border: none;
@@ -899,6 +903,7 @@
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
 
+
 .logistics-input {
   border: none;
   outline: none;
@@ -1070,6 +1075,7 @@
   border-color: #dc2626 !important;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
 }
+
 
 .product-keyword__value-container {
   padding: 8px 16px !important;
