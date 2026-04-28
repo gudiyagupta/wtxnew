@@ -566,6 +566,15 @@
     font-weight: 600;
   }
 
+  .rfq-textarea-error {
+    border-color: #ff383c !important;
+    background-color: rgba(251, 55, 72, 0.07) !important;
+  }
+
+  .rfq-textarea-error::placeholder {
+    color: #ff383c !important;
+  }
+
   .rfq-upload-row {
     display: flex;
     flex-wrap: wrap;
@@ -998,6 +1007,36 @@
 
 .rfq-inline-input .rfq-specify-divider {
   height: 60%;
+}
+
+.rfq-pill-error {
+  border-color: #ff383c !important;
+  background-color: rgba(251, 55, 72, 0.07) !important;
+}
+
+.rfq-pill-error .rfq-inline-select,
+.rfq-pill-error .rfq-inline-date-input {
+  color: #ff383c !important;
+}
+
+.rfq-pill-error .rfq-inline-date-input::placeholder,
+.rfq-pill-error .rfq-inline-select option:first-child {
+  color: #ff383c !important;
+}
+
+.rfq-error-message {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ff383c;
+}
+
+.rfq-error-icon {
+  color: #ff383c;
+  flex-shrink: 0;
 }
 
 .rfq-address-card {
