@@ -7,6 +7,7 @@ interface Props {
   note?: any;
   btnName: any;
   handleClose?: () => void;
+  image?: string;
 }
 
 const AlertModal = ({
@@ -16,6 +17,7 @@ const AlertModal = ({
   btnName = '',
   note = '',
   handleClose,
+  image,
 }: Props) => {
   return (
     <div>
@@ -47,6 +49,15 @@ const AlertModal = ({
             )}
             <div className="gap-2">
               <h2 className="text-center header-main-success-1">{title}</h2>
+              {image && (
+                <div className="text-center mb-3">
+                  <img
+                    src={image}
+                    alt="modal-illustration"
+                    style={{ maxHeight: '340px', objectFit: 'contain' }}
+                  />
+                </div>
+              )}
               {subtitle && (
                 <h4 className="text-center header-main-success-2 mt-3 fw-semibold">
                   {subtitle}
