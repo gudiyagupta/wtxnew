@@ -680,8 +680,6 @@ export const GET_ORDER_DETAIL = gql`
         endDate
       }
       quoteData
-      fedexChildOrderMeta
-      fedexTranxOrder
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign

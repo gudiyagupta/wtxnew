@@ -54,10 +54,9 @@ export default function ThirdPartyLogisticsAccordion({
   orderData,
   currentStatus,
 }: ThirdPartyLogisticsAccordionProps) {
-  const hasRemainingBoxes = Number(orderData?.remainingBoxes || 0) > 0;
   // State for shipment cards accordion (multiple services)
   const [expandedShipments, setExpandedShipments] = useState<Record<number, boolean>>({
-    0: !hasRemainingBoxes, // Keep partial-shipment lists collapsed by default
+    0: true, // First shipment expanded by default
   });
 
   // State for packages within each shipment
@@ -86,80 +85,6 @@ export default function ThirdPartyLogisticsAccordion({
 
   // Get shipment data - could be from deliveryData or create from packageDimensions
   const shipments = useMemo(() => {
-    const fedexTranxOrders = Array.isArray(orderData?.fedexTranxOrder)
-      ? orderData.fedexTranxOrder
-      : [];
-
-    if (fedexTranxOrders.length > 0) {
-      return fedexTranxOrders.map((childOrder: any, index: number) => {
-        const childDeliveryData = Array.isArray(childOrder?.deliveryData)
-          ? childOrder.deliveryData
-          : [];
-        const firstDelivery = childDeliveryData[0] || null;
-        const packageDimensions = childDeliveryData.length > 0
-          ? childDeliveryData
-              .map((delivery: any) => delivery?.PackageDimesions)
-              .filter(Boolean)
-          : Array.isArray(childOrder?.packageDimensions)
-            ? childOrder.packageDimensions.filter(Boolean)
-            : [];
-
-        return {
-          id: childOrder?.id || childOrder?.childPoId || childOrder?.poId || index,
-          serviceType:
-            childOrder?.thirdPartyServiceType ||
-            childOrder?.serviceType ||
-            firstDelivery?.serviceType ||
-            firstDelivery?.thirdPartyServiceType ||
-            orderData?.thirdPartyServiceType ||
-            orderData?.serviceType ||
-            'FedEx Express',
-          thirdPartyServiceType:
-            childOrder?.thirdPartyServiceType ||
-            firstDelivery?.thirdPartyServiceType ||
-            childOrder?.serviceType ||
-            orderData?.thirdPartyServiceType,
-          packageDimensions,
-          deliveryItems: childDeliveryData,
-          deliveryAddress:
-            firstDelivery?.deliveryAddress ||
-            childOrder?.deliveryAddress ||
-            orderData?.deliveryAddress,
-          masterTrackingNumber:
-            firstDelivery?.masterTrackingNumber || childOrder?.masterTrackingNumber,
-          trackingNumber: firstDelivery?.trackingNumber || childOrder?.trackingNumber,
-          labelData: firstDelivery?.labelData || childOrder?.labelData,
-          packageIndex: firstDelivery?.packageIndex,
-          shippedBoxCount: firstDelivery?.shippedBoxCount,
-          packageBoxCount: firstDelivery?.packageBoxCount,
-          packageAllocatedBoxCount: firstDelivery?.packageAllocatedBoxCount,
-          packageRemainingBoxCount: firstDelivery?.packageRemainingBoxCount,
-          boxType: firstDelivery?.boxType,
-          assignLabel: firstDelivery?.assignLabel,
-          dispatchDate: firstDelivery?.dispatchDate || childOrder?.dispatchDate,
-          expectedPickupTime:
-            firstDelivery?.expectedPickupTime || childOrder?.expectedPickupTime,
-          contactNumber: firstDelivery?.contactNumber || childOrder?.contactNumber,
-          orderNumber:
-            childOrder?.childPoId ||
-            childOrder?.poId ||
-            childOrder?.id ||
-            firstDelivery?.orderNumber ||
-            orderData?.id ||
-            orderData?.poId,
-          payment: firstDelivery?.payment || childOrder?.payment,
-          pickupDate:
-            childOrder?.pickupDate ||
-            childOrder?.pickupAddress?.pickupDate ||
-            orderData?.pickupDate ||
-            orderData?.pickupAddress?.pickupDate,
-          pickupAddress: childOrder?.pickupAddress || orderData?.pickupAddress,
-          buyer: childOrder?.buyer || orderData?.buyer,
-          seller: childOrder?.seller || orderData?.seller,
-        };
-      });
-    }
-
     // If deliveryData exists, use it (multiple shipments)
     if (orderData?.deliveryData && Array.isArray(orderData.deliveryData) && orderData.deliveryData.length > 0) {
       return orderData.deliveryData.map((delivery: any, index: number) => ({
@@ -184,10 +109,8 @@ export default function ThirdPartyLogisticsAccordion({
         contactNumber: delivery.contactNumber,
         orderNumber: delivery.orderNumber,
         payment: delivery.payment,
-        deliveryItems: [delivery],
         // Pickup date comes from orderData, not delivery data
         pickupDate: orderData.pickupDate || orderData.pickupAddress?.pickupDate,
-        pickupAddress: orderData?.pickupAddress,
       }));
     }
     
@@ -203,8 +126,6 @@ export default function ThirdPartyLogisticsAccordion({
         trackingNumber: orderData.trackingNumber,
         labelData: orderData.labelData,
         pickupDate: orderData.pickupDate || orderData.pickupAddress?.pickupDate,
-        pickupAddress: orderData?.pickupAddress,
-        deliveryItems: [],
       }];
     }
     
@@ -318,9 +239,7 @@ export default function ThirdPartyLogisticsAccordion({
 
     try {
       if (action === 'cancelOrder') {
-        const poId = orderData?.ppdPo?.poId || orderData?.poId || null;
-        const storedPickupData = poId ? getPickupDataFromStorage(poId) : null;
-        const orderId = orderData?.childPoId || storedPickupData?.childPoId || orderData?.id || null;
+        const orderId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || null;
         
         if (!orderId) {
           toast.error('Order ID is missing');
@@ -628,18 +547,15 @@ export default function ThirdPartyLogisticsAccordion({
   return (
     <div className={styles.container}>
       {/* Static Header */}
-      {!hasRemainingBoxes && (
-        <div className={styles.header}>
-          <p className={styles.headerText}>All boxes are ready for transport</p>
-        </div>
-      )}
+      <div className={styles.header}>
+        <p className={styles.headerText}>All boxes are ready for transport</p>
+      </div>
 
       {/* Shipment Accordion Items */}
       <div className={styles.shipmentsList}>
         {shipments.map((shipment: any, shipmentIndex: number) => {
           const isShipmentExpanded = expandedShipments[shipmentIndex] || false;
           const totalBoxes = getTotalBoxes(shipment.packageDimensions);
-          const shipmentPickupAddress = shipment.pickupAddress || pickupAddress;
           const serviceTypeLabel = shipment.serviceType === 'FEDEX_GROUND' 
             ? '7-10 days Cost-effective shipping'
             : shipment.serviceType;
@@ -794,10 +710,10 @@ export default function ThirdPartyLogisticsAccordion({
                                 ? (shipment.contactNumber.startsWith('+') 
                                   ? shipment.contactNumber 
                                   : `+${shipment.contactNumber}`)
-                                : shipmentPickupAddress?.phone
-                                ? (shipmentPickupAddress.phone.startsWith('+') 
-                                  ? shipmentPickupAddress.phone 
-                                  : `+${shipmentPickupAddress.phone}`)
+                                : pickupAddress?.phone
+                                ? (pickupAddress.phone.startsWith('+') 
+                                  ? pickupAddress.phone 
+                                  : `+${pickupAddress.phone}`)
                                 : 'N/A'}
                             </span>
                           </div>
@@ -805,8 +721,8 @@ export default function ThirdPartyLogisticsAccordion({
                             <span className={styles.orderDetailLabel}>Dimensions:</span>
                             <span className={styles.orderDetailValue}>
                               <span className={styles.dimensionsLink}>
-                                {shipment?.deliveryItems?.length
-                                  ? getPackageTypesCount(shipment.deliveryItems)
+                                {orderData?.deliveryData 
+                                  ? getPackageTypesCount(orderData.deliveryData) 
                                   : getPackageTypesCount(shipments.map((s: any) => ({ PackageDimesions: s.packageDimensions?.[0] })).filter((d: any) => d.PackageDimesions))} Type
                               </span>
                             </span>
@@ -907,7 +823,7 @@ export default function ThirdPartyLogisticsAccordion({
                   )}
                   
                   {/* Packages Information Table - Show when IN_TRANSIT or DELIVERED */}
-                  {shouldShowOrderDetails && shipment?.deliveryItems && shipment.deliveryItems.length > 0 && (
+                  {shouldShowOrderDetails && orderData?.deliveryData && orderData.deliveryData.length > 0 && (
                     <div className={styles.packagesInfoSection}>
                       <h5 className={styles.packagesInfoTitle}>Packages Information</h5>
                       <div className={styles.packagesTable}>
@@ -919,7 +835,7 @@ export default function ThirdPartyLogisticsAccordion({
                           <div className={styles.packagesTableHeaderCell}>Total Weight</div>
                         </div>
                         <div className={styles.packagesTableBody}>
-                          {shipment.deliveryItems.map((delivery: any, index: number) => {
+                          {orderData.deliveryData.map((delivery: any, index: number) => {
                             const packageDim = delivery.PackageDimesions;
                             const packageDetails = delivery.payment?.packageDetails;
                             const dimension = packageDetails?.dimension || 
@@ -1029,7 +945,7 @@ export default function ThirdPartyLogisticsAccordion({
                       )}
 
                       {/* Pickup Address Section */}
-                      {shipmentPickupAddress && (
+                      {pickupAddress && (
                         <div className={styles.addressSection}>
                           <button
                             className={styles.addressHeader}
@@ -1045,15 +961,14 @@ export default function ThirdPartyLogisticsAccordion({
                               <div className={styles.addressRow}>
                                 <span className={styles.addressLabel}>Address:</span>
                                 <span className={styles.addressValue}>
-                                  {formatAddress(shipmentPickupAddress)}
+                                  {formatAddress(pickupAddress)}
                                 </span>
                               </div>
                               <div className={styles.addressRow}>
                                 <span className={styles.addressLabel}>Contact Person:</span>
                                 <span className={styles.addressValue}>
-                                  {shipment?.seller?.businessName ||
-                                    shipmentPickupAddress.assignedDriverName ||
-                                    shipment?.buyer?.fullName ||
+                                  {orderData?.seller?.businessName ||
+                                    pickupAddress.assignedDriverName ||
                                     orderData?.buyer?.fullName ||
                                     'N/A'}
                                 </span>
@@ -1061,14 +976,14 @@ export default function ThirdPartyLogisticsAccordion({
                               <div className={styles.addressRow}>
                                 <span className={styles.addressLabel}>Phone Number:</span>
                                 <span className={styles.addressValue}>
-                                  {shipment?.seller?.phone
-                                    ? shipment.seller.phone.startsWith('+')
-                                      ? shipment.seller.phone
-                                      : `+${shipment.seller.phone}`
-                                    : shipmentPickupAddress.phone
-                                    ? shipmentPickupAddress.phone.startsWith('+')
-                                      ? shipmentPickupAddress.phone
-                                      : `+${shipmentPickupAddress.phone}`
+                                  {orderData?.seller?.phone
+                                    ? orderData.seller.phone.startsWith('+')
+                                      ? orderData.seller.phone
+                                      : `+${orderData.seller.phone}`
+                                    : pickupAddress.phone
+                                    ? pickupAddress.phone.startsWith('+')
+                                      ? pickupAddress.phone
+                                      : `+${pickupAddress.phone}`
                                     : 'N/A'}
                                 </span>
                               </div>

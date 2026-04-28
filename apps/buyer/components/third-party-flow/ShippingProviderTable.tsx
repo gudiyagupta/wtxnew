@@ -10,7 +10,6 @@ export interface ShippingService {
   cost: string;
   id?: string;
   serviceType?: string;
-  fedexServiceSeparationKey?: string;
 }
 
 interface ShippingProviderTableProps {

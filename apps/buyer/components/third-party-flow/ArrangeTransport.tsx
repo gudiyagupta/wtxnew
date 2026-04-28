@@ -42,8 +42,6 @@ interface Package {
   weightUnit?: string;
   packageIndex?: number; // Index in order's packageDimensions array
   remainingBoxCount?: number; // Max available boxes
-  allocatedBoxCount?: number;
-  boxCount?: number;
 }
 
 interface AddressOption {
@@ -55,7 +53,6 @@ interface AddressOption {
 
 interface OrderData {
   id?: string;
-  childPoId?: string;
   ppdPo?: {
     poId?: string;
   };
@@ -352,7 +349,6 @@ const mapFedExRate = (rate: any, index: number): ShippingService => {
     cost: `$${totalCharge.toFixed(2)}`,
     id: `fedex-${rate.serviceType || rate.serviceDescription?.code || index}`,
     serviceType: rate.serviceType || DEFAULT_SERVICE_TYPE,
-    fedexServiceSeparationKey: rate.fedexServiceSeparationKey,
   };
 };
 
@@ -556,20 +552,13 @@ const ArrangeTransport: React.FC = () => {
               width: pkg.width || 0,
               height: pkg.height || 0,
               weight: pkg.weight || 0,
-              quantity: Math.max(0, Number(pkg.remainingBoxCount ?? 0)),
+              quantity: pkg.remainingBoxCount || 0,
               unit: pkg.unit || pkg.dimensionUnit || 'IN',
               measurementUnit: pkg.measurementUnit || pkg.unit || 'KG',
               dimensionUnit: pkg.dimensionUnit || pkg.unit || 'IN',
               weightUnit: pkg.unit || 'KG',
               packageIndex: index,
-              remainingBoxCount: Math.max(0, Number(pkg.remainingBoxCount ?? 0)),
-              allocatedBoxCount:
-                Number(pkg.allocatedBoxCount) ||
-                Math.max(
-                  Number(pkg.boxCount ?? 0) - Number(pkg.remainingBoxCount ?? 0),
-                  0
-                ),
-              boxCount: Math.max(0, Number(pkg.boxCount ?? 0)),
+              remainingBoxCount: pkg.remainingBoxCount || 0,
             }));
           setPackages(filteredPackages);
         }
@@ -584,17 +573,7 @@ const ArrangeTransport: React.FC = () => {
   // Get rates
   const [getRates, { loading: loadingGetRates }] = useLazyQuery(GET_RATES, {
     onCompleted: (data) => {
-      if (!data?.getRates?.success) {
-        toast.error(
-          data?.getRates?.message
-            ? 'Invalid service and packaging combination. Please update and try again.'
-            : 'Failed to get shipping rates'
-        );
-        setLoadingRates(false);
-        return;
-      }
-
-      if (!data?.getRates?.data) {
+      if (!data?.getRates?.success || !data?.getRates?.data) {
         setLoadingRates(false);
         return;
       }
@@ -792,16 +771,11 @@ const ArrangeTransport: React.FC = () => {
     setPackages((prev) =>
       prev.map((pkg) => {
         if (pkg.id !== packageId) return pkg;
-        const currentQuantity = Number(pkg.quantity ?? 0);
-        const parsedRemainingBoxCount = Number(pkg.remainingBoxCount ?? currentQuantity);
-        const maxQuantity = Number.isFinite(parsedRemainingBoxCount)
-          ? Math.max(0, parsedRemainingBoxCount)
-          : currentQuantity;
-        const minQuantity = maxQuantity > 0 ? 1 : 0;
-        const newQuantity = currentQuantity + delta;
+        const newQuantity = pkg.quantity + delta;
+        const maxQuantity = pkg.remainingBoxCount || pkg.quantity;
         return {
           ...pkg,
-          quantity: Math.max(minQuantity, Math.min(newQuantity, maxQuantity)),
+          quantity: Math.max(0, Math.min(newQuantity, maxQuantity)),
         };
       })
     );
@@ -884,26 +858,6 @@ const ArrangeTransport: React.FC = () => {
     const totalNetFedExCharge = getServiceCharge(provider, service);
     const selectedPackages = packages.filter((pkg) => pkg.quantity > 0);
     const packageCount = selectedPackages.reduce((sum, pkg) => sum + (pkg.quantity || 0), 0);
-    const alreadyAllocatedBoxCount = Array.isArray(orderData?.packageDimensions)
-      ? orderData.packageDimensions.reduce((sum: number, pkg: any) => {
-          const allocatedBoxCount = Number(pkg?.allocatedBoxCount);
-          if (Number.isFinite(allocatedBoxCount) && allocatedBoxCount > 0) {
-            return sum + allocatedBoxCount;
-          }
-
-          return (
-            sum +
-            Math.max(
-              Number(pkg?.boxCount ?? 0) - Number(pkg?.remainingBoxCount ?? 0),
-              0
-            )
-          );
-        }, 0)
-      : 0;
-    const splitBoxNos = Array.from(
-      { length: packageCount },
-      (_, index) => alreadyAllocatedBoxCount + index + 1
-    );
     const totalWeightValue = selectedPackages.reduce(
       (sum, pkg) => sum + ((pkg.weight || 0) * (pkg.quantity || 0)),
       0
@@ -927,10 +881,6 @@ const ArrangeTransport: React.FC = () => {
           input: {
             poId: finalPoId.trim(),
             serviceType: selectedServiceType,
-            ...(splitBoxNos.length > 0 ? { splitBoxNos } : {}),
-            ...(service.fedexServiceSeparationKey
-              ? { fedexServiceSeparationKey: service.fedexServiceSeparationKey }
-              : {}),
             fedexCreatePickupRequest: {
               pickupDate: formattedPickupDate,
               readyTime: formattedReadyTime,
@@ -973,9 +923,8 @@ const ArrangeTransport: React.FC = () => {
         return;
       }
 
-      const childPoId = pickupData?.createPickup?.data?.childPoId || null;
       const saveShipmentInput = {
-        ppdPoId: childPoId || finalPoId.trim(),
+        ppdPoId: finalPoId.trim(),
         quantity: shipmentQuantity,
         deliveryData: selectedPackages.map((pkg) => ({
           deliveryAddress: {
@@ -1027,12 +976,10 @@ const ArrangeTransport: React.FC = () => {
         readyTime: formattedReadyTime,
         closeTime: formattedCloseTime,
         notes: note || null,
-        packageCount,
         totalNetFedExCharge,
         serviceType: selectedServiceType,
         pickupConfirmationCode: pickupData?.createPickup?.data?.pickupConfirmationCode || null,
         location: pickupData?.createPickup?.data?.location || null,
-        childPoId,
       };
 
       const storageKey = `fedexPickupData_${finalPoId.trim()}`;
@@ -1613,7 +1560,7 @@ const ArrangeTransport: React.FC = () => {
                   quantity={pkg.quantity}
                   onDecrease={() => handleQuantityChange(pkg.id, -1)}
                   onIncrease={() => handleQuantityChange(pkg.id, 1)}
-                  min={pkg.remainingBoxCount > 0 ? 1 : 0}
+                  min={0}
                 />
               </div>
               ))

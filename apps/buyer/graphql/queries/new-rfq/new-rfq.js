@@ -537,7 +537,6 @@ export const GET_ACTIVE_ORDERS = gql`
       items {
         createdAt
         id
-        fedexChildOrderMeta
         item {
           categoryName
           id
@@ -999,7 +998,6 @@ export const GET_ACTIVE_ORDER_DETAILS = gql`
         easyPostClaim
         easyPostClaimStatus
         remainingBoxes
-        fedexTranxOrder
         packageDetails
         transxOrders
         transxOrderDetails
@@ -1273,7 +1271,6 @@ export const GET_ORDER_LIST = gql`
       message
       items {
         id
-        fedexChildOrderMeta
         title
         item {
           id
@@ -1811,7 +1808,6 @@ export const GET_ORDER_DETAIL = gql`
         easyPostClaim
         easyPostClaimStatus
         remainingBoxes
-        fedexTranxOrder
         packageDetails
         transxOrders
         transxOrderDetails
