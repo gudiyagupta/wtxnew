@@ -494,33 +494,6 @@ export default function ShipmentTrackingCard({
         title,
       });
   const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
-  const hasFedexThirdPartyShipment =
-    (Array.isArray(orderDetailsData?.fedexTranxOrder) &&
-      orderDetailsData.fedexTranxOrder.length > 0) ||
-    [
-      orderDetailsData?.thirdPartyServiceType,
-      orderDetailsData?.serviceType,
-      orderDetailsData?.transportedBy,
-      ...(Array.isArray(orderDetailsData?.fedexChildOrderMeta)
-        ? orderDetailsData.fedexChildOrderMeta.flatMap((item: any) => [
-            item?.serviceType,
-            item?.thirdPartyServiceType,
-            item?.transportedBy,
-          ])
-        : []),
-      ...(Array.isArray(orderDetailsData?.deliveryData)
-        ? orderDetailsData.deliveryData.flatMap((delivery: any) => [
-            delivery?.serviceType,
-            delivery?.thirdPartyServiceType,
-            delivery?.transportedBy,
-          ])
-        : []),
-    ]
-      .filter(Boolean)
-      .some((value) => String(value).toUpperCase().includes('FEDEX'));
-  const shouldShowThirdPartyAccordion =
-    orderDetailsData?.logisticsBy === 'ThirdParty' || hasFedexThirdPartyShipment;
-
   return (
     <div className={cardClassName}>
       {showHeader && (
@@ -551,7 +524,7 @@ export default function ShipmentTrackingCard({
               timeline={timeline}
             />
           </div>
-          {shouldShowThirdPartyAccordion && (
+          {orderDetailsData?.logisticsBy === 'ThirdParty' && (
             <DynamicThirdPartyLogisticsAccordion
               orderData={orderDetailsData}
               currentStatus={statusToUse}
@@ -563,8 +536,7 @@ export default function ShipmentTrackingCard({
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
           {/* Date Selection Section - Show when status is OPEN */}
-          {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' &&
-            !hasFedexThirdPartyShipment && (
+          {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && (
             <div className={styles.paymentVerifiedSection}>
               <p className={styles.paymentVerifiedMessage}>
                 Please wait while buyer arranges for transport

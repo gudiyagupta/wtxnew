@@ -860,8 +860,6 @@ query GetOrderDetailsById($orderId: String!) {
         endDate
       }
       quoteData
-      fedexChildOrderMeta
-      fedexTranxOrder
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign

@@ -130,31 +130,6 @@ export default function PpdOrder({
   orderUpdatesCountdownDurationMs,
 }: SellerOrderProps) {
   const safeOrderData = orderData || {};
-  const isFedexThirdPartyTransport =
-    (Array.isArray(safeOrderData?.fedexTranxOrder) &&
-      safeOrderData.fedexTranxOrder.length > 0) ||
-    [
-      safeOrderData?.thirdPartyServiceType,
-      safeOrderData?.serviceType,
-      safeOrderData?.transportedBy,
-      ...(Array.isArray(safeOrderData?.fedexChildOrderMeta)
-        ? safeOrderData.fedexChildOrderMeta.flatMap((item: any) => [
-            item?.serviceType,
-            item?.thirdPartyServiceType,
-            item?.transportedBy,
-          ])
-        : []),
-      ...(Array.isArray(safeOrderData?.deliveryData)
-        ? safeOrderData.deliveryData.flatMap((delivery: any) => [
-            delivery?.serviceType,
-            delivery?.thirdPartyServiceType,
-            delivery?.transportedBy,
-            delivery?.fedexData?.serviceType,
-          ])
-        : []),
-    ]
-      .filter(Boolean)
-      .some((value) => String(value).toUpperCase().includes('FEDEX'));
 
   // Ppd-specific data
   const ppd = safeOrderData.ppd || vendor;
@@ -424,13 +399,11 @@ export default function PpdOrder({
       </div>
 
       {/* Order Overview Section */}
-      {!isFedexThirdPartyTransport && (
-        <OrderOverview
-          orderData={{ ...orderData, platformFeeItem, poType: 'Ppd' }}
-          poType={poType}
-          useConnectedPpdServices
-        />
-      )}
+      <OrderOverview
+        orderData={{ ...orderData, platformFeeItem, poType: 'Ppd' }}
+        poType={poType}
+        useConnectedPpdServices
+      />
       <AdditionalProductTable
         additionalRequiredProduct={orderData.additionalRequiredProduct}
       />

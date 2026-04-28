@@ -242,12 +242,8 @@ export default function RFQStatusTracker({
   const shouldHideExtraSummaryCards =
     reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
     !allConnectedReviewsSubmitted;
-  const hasFedexChildShipments =
-    Array.isArray(orderData?.fedexTranxOrder) &&
-    orderData.fedexTranxOrder.length > 0;
   const hasActiveThirdPartyShipment =
-    (Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0) ||
-    hasFedexChildShipments;
+    Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
@@ -376,6 +372,17 @@ export default function RFQStatusTracker({
             </button>
           </div>
         )}
+      {
+        orderData?.logisticsBy === 'ThirdParty' && hasActiveThirdPartyShipment && (
+          <ThirdPartyLogisticsAccordion orderData={orderData}
+            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
+
+            }
+
+          />
+        )
+      }
+
       {/* Box selection UI - show when remainingBoxes !== 0 (user can assign boxes to transport) */}
       {isProcessingStatus && orderData?.remainingBoxes != null && orderData.remainingBoxes > 0 && (
         <ThirdPartySection
@@ -395,17 +402,6 @@ export default function RFQStatusTracker({
 
         />
       )}
-
-      {
-        (orderData?.logisticsBy === 'ThirdParty' || hasFedexChildShipments) && hasActiveThirdPartyShipment && (
-          <ThirdPartyLogisticsAccordion orderData={orderData}
-            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
-
-            }
-
-          />
-        )
-      }
 
       {/* Payment verification / verified section:
           - Seller flow: show pending message at PAYMENT_INITIATED
