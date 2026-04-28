@@ -885,7 +885,7 @@ const ArrangeTransport: React.FC = () => {
     const selectedPackages = packages.filter((pkg) => pkg.quantity > 0);
     const packageCount = selectedPackages.reduce((sum, pkg) => sum + (pkg.quantity || 0), 0);
     const alreadyAllocatedBoxCount = Array.isArray(orderData?.packageDimensions)
-      ? orderData?.packageDimensions.reduce((sum: number, pkg: any) => {
+      ? orderData.packageDimensions.reduce((sum: number, pkg: any) => {
           const allocatedBoxCount = Number(pkg?.allocatedBoxCount);
           if (Number.isFinite(allocatedBoxCount) && allocatedBoxCount > 0) {
             return sum + allocatedBoxCount;
@@ -902,7 +902,7 @@ const ArrangeTransport: React.FC = () => {
       : 0;
     const splitBoxNos = Array.from(
       { length: packageCount },
-      (_, index) => (alreadyAllocatedBoxCount ?? 0) + index + 1
+      (_, index) => alreadyAllocatedBoxCount + index + 1
     );
     const totalWeightValue = selectedPackages.reduce(
       (sum, pkg) => sum + ((pkg.weight || 0) * (pkg.quantity || 0)),
@@ -1613,7 +1613,7 @@ const ArrangeTransport: React.FC = () => {
                   quantity={pkg.quantity}
                   onDecrease={() => handleQuantityChange(pkg.id, -1)}
                   onIncrease={() => handleQuantityChange(pkg.id, 1)}
-                  min={(pkg.remainingBoxCount ?? 0) > 0 ? 1 : 0}
+                  min={pkg.remainingBoxCount > 0 ? 1 : 0}
                 />
               </div>
               ))

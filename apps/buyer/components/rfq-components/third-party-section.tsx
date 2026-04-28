@@ -98,7 +98,7 @@ export const ThirdPartySection = ({
         </div>
       </div>
 
-      {/* Table*/}
+      {/* Table data*/}
       {(rfqs?.length > 0 || searchTerm) && (
         <div className={styles.transportTable}>
           {rfqs?.length > 0 ? (
@@ -157,7 +157,7 @@ export const ThirdPartySection = ({
                             {vendorName}
                           </a>
                         ) : (
-                        <span>--</span>
+                          <span>--</span>
                         )}
                       </td>
                       <td className={styles.boxColumn}>
