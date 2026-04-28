@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useMutation } from '@apollo/client';
+import { useApolloClient, useMutation } from '@apollo/client';
 import { useSearchParams } from 'next/navigation';
 import {
   DISCONNECTED_PPD_ORDERS,
   DISCONNECT_ORDER_FROM_RFQ,
+  GET_ALL_RFQS_LIST,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import toast from 'react-hot-toast';
 import {
@@ -31,6 +32,7 @@ export default function MaterialProvisioningCard({
   orderData,
   refetchOrderDetails,
 }: MaterialProvisioningCardProps) {
+  const apolloClient = useApolloClient();
   const searchParams = useSearchParams();
   const additionalRequiredProducts = useMemo(() => {
     const products = orderData?.additionalRequiredProduct || [];
@@ -45,6 +47,43 @@ export default function MaterialProvisioningCard({
           product?.provider === 'Buyer' || product?.provider === 'buyer'
       );
   }, [orderData]);
+  const pendingTransportMaterials = useMemo(() => {
+    const convertedTransxRfqIds = new Set(
+      (orderData?.transxOrderDetails || [])
+        .map((transxOrder) => transxOrder?.transxPo?.rfqId || transxOrder?.rfqId)
+        .filter((id): id is string => Boolean(id))
+    );
+    const rfqTypeParam =
+      String(orderData?.rfqType || '')
+        .trim()
+        .toLowerCase() === 'invited'
+        ? 'Invited'
+        : 'open';
+
+    return (orderData?.transxRfqDetails || [])
+      .filter((rfq) => {
+        const rfqId = rfq?.id || rfq?.rfqId;
+        return Boolean(rfqId) && !convertedTransxRfqIds.has(rfqId as string);
+      })
+      .map((rfq) => {
+        const rfqId = rfq?.id || rfq?.rfqId || '';
+
+        return {
+          productId: `pending-transx-rfq-${rfqId}`,
+          name: rfq?.title || rfq?.name || 'Transport RFQ',
+          rfqId,
+          provider: 'Buyer',
+          createdAt: rfq?.createdAt || null,
+          connectedAt: rfq?.connectedAt || rfq?.updatedAt || null,
+          disconnectUsingRfqMutation: true,
+          pendingActionHref: `/app/new-rfq/ongoing-rfq/open?id=${rfqId}&sourcing=TransxRFQ&type=${rfqTypeParam}`,
+        };
+      });
+  }, [orderData]);
+  const pendingActionMaterials = useMemo(
+    () => [...pendingTransportMaterials, ...additionalRequiredProducts],
+    [additionalRequiredProducts, pendingTransportMaterials]
+  );
 
   const ppdPoId = useMemo(() => {
     return orderData?.ppdPo?.poId || orderData?.id || '';
@@ -97,9 +136,38 @@ export default function MaterialProvisioningCard({
       }
 
       try {
-        const shouldUseDisconnectFromPPDOrder = resolvedPoType === 'Ppd';
+        const shouldUseDisconnectRFQMutation =
+          item.disconnectUsingRfqMutation === true || resolvedPoType !== 'Ppd';
 
-        if (shouldUseDisconnectFromPPDOrder) {
+        if (shouldUseDisconnectRFQMutation) {
+          if (!rfqId) {
+            toast.error('RFQ ID is missing');
+            return;
+          }
+
+          const { data } = await disconnectRFQFromPPDOrder({
+            variables: {
+              input: {
+                rfqId,
+              },
+            },
+          });
+
+          if (data?.disconnectOrderFromRFQ?.success) {
+            toast.success(
+              data.disconnectOrderFromRFQ.message ||
+                'Order disconnected successfully'
+            );
+            await apolloClient.refetchQueries({
+              include: [GET_ALL_RFQS_LIST],
+            });
+          } else {
+            toast.error(
+              data?.disconnectOrderFromRFQ?.message ||
+              'Failed to disconnect order'
+            );
+          }
+        } else {
           if (!ppdPoId) {
             toast.error('PPD PO ID is missing');
             return;
@@ -129,31 +197,6 @@ export default function MaterialProvisioningCard({
                 'Failed to disconnect order'
             );
           }
-        } else {
-          if (!rfqId) {
-            toast.error('RFQ ID is missing');
-            return;
-          }
-
-          const { data } = await disconnectRFQFromPPDOrder({
-            variables: {
-              input: {
-                rfqId,
-              },
-            },
-          });
-
-          if (data?.disconnectOrderFromRFQ?.success) {
-            toast.success(
-              data.disconnectOrderFromRFQ.message ||
-                'Order disconnected successfully'
-            );
-          } else {
-            toast.error(
-              data?.disconnectOrderFromRFQ?.message ||
-                'Failed to disconnect order'
-            );
-          }
         }
 
         // Refetch order details instead of reloading
@@ -174,6 +217,7 @@ export default function MaterialProvisioningCard({
     [
       disconnectFromPPDOrder,
       disconnectRFQFromPPDOrder,
+      apolloClient,
       ppdPoId,
       resolvedPoType,
       orderData,
@@ -185,7 +229,7 @@ export default function MaterialProvisioningCard({
     <>
       {/* Pending Action List - Above All Product Sections */}
       <PendingActionList
-        materials={additionalRequiredProducts}
+        materials={pendingActionMaterials}
         orderData={orderData}
         onPendingAction={handlePendingAction}
         onChangeOrder={handleChangeOrderFromTable}

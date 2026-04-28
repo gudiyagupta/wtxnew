@@ -1,64 +1,90 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import moment from 'moment';
 import { CheckCircle2 } from 'lucide-react';
 import styles from './order-overview.module.css';
 import NO_IMAGE from '../../assets/noimage.jpg';
-export interface OrderOverviewProps {
-  orderData: {
-    seller?: any;
-    ppd?: any;
-    transx?: any;
-    title?: string;
-    transportedBy?: string;
-    poType?: string;
-    item?: {
-      name?: string;
-      image?: string;
-      HSNCode?: string;
-      categoryName?: string;
-      subCategoryName?: string;
-      price?: number;
-      quantity?: number;
-    };
-    productName?: string;
+
+interface OrderOverviewQuoteData {
+  estimateTime?: number | number[] | string;
+  overallPrice?: number;
+  overAllPrice?: number;
+  productQuotePrice?: number;
+  productName?: string | null;
+  totalEstimatedValue?: number;
+  estimatedPreparationDays?: number;
+  furtherNegotiationPossible?: boolean;
+}
+
+interface OrderOverviewData {
+  seller?: any;
+  ppd?: any;
+  transx?: any;
+  title?: string;
+  transportedBy?: string;
+  poType?: string;
+  rfqId?: string;
+  rfqRaisedDate?: string;
+  item?: {
+    name?: string;
+    image?: string;
+    HSNCode?: string;
     categoryName?: string;
-    subcategoryName?: string;
-    sellerPo?: {
-      rfqId?: string;
-      quoteId?: string;
-    };
-    transxPo?: {
-      rfqId?: string;
-      quoteId?: string;
-    };
-    ppdPo?: {
-      rfqId?: string;
-      quoteId?: string;
-    };
-    createdAt?: string;
-    quoteCreatedAt?: string;
-    updatedAt?: string;
-    pickupDate?: string;
-    averageRating?: number;
-    currency?: string;
-    subTotal?: number;
-    total?: number;
-    paymentMethod?: string;
-    orderStatus?: string;
-    paymentAmount?: number;
-    integrityTracker?: boolean;
-    trackerData?: {
-      trackerCost?: number | string;
-    };
-    rfqType?: string;
-    platformFeeItem?: {
-      feeValue?: number;
-    };
-    transxImage?: string;
-    connectedPpdServices?: any[];
+    subCategoryName?: string;
+    price?: number;
+    quantity?: number;
   };
+  productName?: string;
+  categoryName?: string;
+  subcategoryName?: string;
+  sellerPo?: {
+    rfqId?: string;
+    quoteId?: string;
+  };
+  transxPo?: {
+    rfqId?: string;
+    quoteId?: string;
+  };
+  ppdPo?: {
+    rfqId?: string;
+    quoteId?: string;
+  };
+  createdAt?: string;
+  quoteCreatedAt?: string;
+  updatedAt?: string;
+  pickupDate?: string;
+  quotationDate?: string;
+  buyerAcceptedDate?: string;
+  averageRating?: number;
+  currency?: string;
+  paymentMethod?: string;
+  paymentMode?: string;
+  orderStatus?: string;
+  paymentAmount?: number;
+  integrityTracker?: boolean;
+  trackerData?: {
+    trackerCost?: number | string;
+  };
+  rfqType?: string;
+  platformFeeItem?: {
+    feeValue?: number;
+  };
+  transxImage?: string;
+  connectedPpdServices?: any[];
+  estimateTime?: string | number;
+  estimatedDeliveryTime?: number | number[] | string;
+  productQuotePrice?: number;
+  quoteData?: OrderOverviewQuoteData;
+  paymentFees?: number;
+  subTotal?: number;
+  total?: number;
+  trackerFee?: number;
+  totalEstimatedValue?: number;
+}
+
+export interface OrderOverviewProps {
+  orderData: OrderOverviewData;
   poType?: 'Transx' | 'Ppd' | 'Seller';
   className?: string;
   useConnectedPpdServices?: boolean;
@@ -81,6 +107,24 @@ const formatCurrencyWithoutDecimals = (value: number, currency = 'USD'): string 
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(Math.trunc(value));
+};
+
+const formatCurrencyWithTwoDecimals = (value: number, currency = 'USD'): string => {
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+};
+
+const formatAmountOrPlaceholder = (
+  value?: number | null,
+  currency = 'USD',
+  withSymbol = true
+): string => {
+  if (value == null) return '-- --';
+  const formattedValue = formatCurrencyWithTwoDecimals(value, currency);
+
+  return withSymbol ? `$${formattedValue}` : `${currency} ${formattedValue}`;
 };
 
 export const OrderOverview: React.FC<OrderOverviewProps> = ({
@@ -138,6 +182,12 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
     : (safeOrderData.averageRating || 0);
 
   // Order identifiers
+  const rfqId =
+    safeOrderData.rfqId ??
+    safeOrderData.sellerPo?.rfqId ??
+    safeOrderData.transxPo?.rfqId ??
+    safeOrderData.ppdPo?.rfqId ??
+    'N/A';
   const quoteId =
     safeOrderData.sellerPo?.quoteId ||
     safeOrderData.transxPo?.quoteId ||
@@ -145,29 +195,56 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
     'N/A';
 
   // Dates
-  const quotationDate = safeOrderData.createdAt || safeOrderData.quoteCreatedAt || '';
+  const quotationDate =
+    safeOrderData.rfqRaisedDate ??
+    safeOrderData.quotationDate ??
+    safeOrderData.quoteCreatedAt ??
+    '';
   const formattedQuotationDate = quotationDate
     ? moment(quotationDate).format('DD MMM YYYY h:mm A')
     : 'N/A';
 
   // Buyer accepted date
-  const buyerAcceptedDate = safeOrderData.updatedAt || safeOrderData.createdAt || '';
+  const buyerAcceptedDate =
+    safeOrderData.buyerAcceptedDate ??
+    safeOrderData.updatedAt ??
+    safeOrderData.createdAt ??
+    '';
   const formattedBuyerAcceptedDate = buyerAcceptedDate
     ? moment(buyerAcceptedDate).format('DD MMM YYYY h:mm A')
     : 'N/A';
 
   // Estimated preparation time (pickup date)
-  const estimatedDate = safeOrderData.pickupDate
-    ? moment(safeOrderData.pickupDate).format('DD MMM YYYY')
-    : 'N/A';
+  const normalizedEstimatedDeliveryTime = Array.isArray(
+    safeOrderData.estimatedDeliveryTime
+  )
+    ? safeOrderData.estimatedDeliveryTime[0]
+    : safeOrderData.estimatedDeliveryTime;
+  const estimatedDate =
+    normalizedEstimatedDeliveryTime ??
+    safeOrderData.estimateTime ??
+    (safeOrderData.pickupDate
+      ? moment(safeOrderData.pickupDate).format('DD MMM YYYY')
+      : 'N/A');
 
   // Pricing
   const currency = safeOrderData.currency || 'USD';
-  const productQuotePrice = safeOrderData.item?.price || safeOrderData.subTotal || 0;
-  const totalEstimatedValue = safeOrderData.total || 0;
+  const productQuotePrice =
+    safeOrderData.productQuotePrice ??
+    safeOrderData.item?.price ??
+    safeOrderData.subTotal ??
+    0;
+  const totalEstimatedValue =
+    safeOrderData.totalEstimatedValue ??
+    safeOrderData.quoteData?.overallPrice ??
+    safeOrderData.quoteData?.overAllPrice ??
+    safeOrderData.total ??
+    0;
+  const primaryIdentifierLabel = poType === 'Ppd' ? 'RFQ ID:' : 'Quotation ID:';
+  const primaryIdentifierValue = poType === 'Ppd' ? rfqId : quoteId;
 
   // Payment information
-  const paymentMethod = safeOrderData.paymentMethod || 'Credit/debit card';
+  const paymentMethod = safeOrderData?.paymentMode || safeOrderData?.paymentMethod || 'Direct Bank Transfer';
   const isPaymentCompleted =
     safeOrderData.orderStatus === 'PAYMENT_INITIATED' ||
     safeOrderData.orderStatus === 'PAYMENT_VERIFIED' ||
@@ -181,49 +258,23 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
     ? moment(paymentDate).format('YYYY-MM-DD HH:mm:ss')
     : 'N/A';
 
-  // Platform fee - can be passed as prop or calculated
-  const platformFeeItem = safeOrderData.platformFeeItem || null;
-
-  // Integrity tracker information
-  const integrityTracker = safeOrderData.integrityTracker || false;
-  const trackerCost = safeOrderData.trackerData?.trackerCost
-    ? parseFloat(String(safeOrderData.trackerData.trackerCost))
-    : 0;
-  const actualPaymentAmount = safeOrderData.paymentAmount;
-
-  // Calculate payment breakdown
-  const paymentBreakdown = useMemo(() => {
-    // Item subtotal is the base order amount (product quote price)
-    const itemSubtotal = productQuotePrice;
-
-    // Calculate platform fee
-    const platformFee = platformFeeItem?.feeValue
-      ? (itemSubtotal * platformFeeItem.feeValue) / 100
-      : totalEstimatedValue - itemSubtotal; // Fallback: difference if platform fee API not available
-
-    // Use actual payment amount if available, otherwise calculate
-    const calculatedSubTotal = itemSubtotal + platformFee;
-    const subTotal = actualPaymentAmount || calculatedSubTotal;
-
-    // Total = item subtotal + platform fee + tracker (if integrity tracker is enabled)
-    const total = itemSubtotal + platformFee + (integrityTracker && trackerCost ? trackerCost : 0);
-
-    return {
-      itemSubtotal,
-      platformFee,
-      tracker: integrityTracker && trackerCost ? trackerCost : null,
-      subTotal,
-      total,
-    };
-  }, [productQuotePrice, platformFeeItem, integrityTracker, trackerCost, totalEstimatedValue, actualPaymentAmount]);
+  const paymentSummary = {
+    itemSubtotal: productQuotePrice,
+    platformFee: safeOrderData.paymentFees ?? null,
+    tracker: safeOrderData.trackerFee ?? null,
+    subTotal: safeOrderData.subTotal ?? null,
+    total: safeOrderData.total ?? null,
+  };
 
   // Payment amount and status text
-  const paymentAmount = paymentBreakdown.subTotal;
+  const paymentAmount = paymentSummary.subTotal;
   const formatPaymentAmount = (amount: number): string => {
     return amount.toFixed(2);
   };
   const paymentStatusText = isPaymentCompleted
-    ? `Full payment (${currency} ${formatPaymentAmount(paymentAmount)})`
+    ? paymentAmount != null
+      ? `Full payment (${currency} ${formatPaymentAmount(paymentAmount)})`
+      : 'Full payment (-- --)'
     : 'Pending payment';
 
   if (!hasOrderData) return null;
@@ -272,8 +323,8 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
           {/* Order Identifiers */}
           <div className={styles.orderIdentifiers}>
             <div className={styles.identifierRow}>
-              <span className={styles.identifierLabel}>Quotation ID:</span>
-              <span className={styles.identifierValue}>{quoteId}</span>
+              <span className={styles.identifierLabel}>{primaryIdentifierLabel}</span>
+              <span className={styles.identifierValue}>{primaryIdentifierValue}</span>
             </div>
             <div className={styles.identifierRow}>
               <span className={styles.identifierLabel}>Quotation Date:</span>
@@ -301,7 +352,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
           <div className={styles.pricingSection}>
             <div className={styles.pricingRow}>
               <span className={styles.pricingLabel}>
-                Product Quote Price ($):
+                {poType === "Seller" ? "Product" : "Service" }  Quote Price ($):
               </span>
               <span className={styles.pricingValue}>
                 ${formatCurrency(productQuotePrice, currency)}
@@ -337,40 +388,36 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
 
           {/* Payment Summary Section */}
           <div className={styles.paymentSummarySection}>
-            <h5 className={styles.paymentHeading}>Payment Summery</h5>
+            <h5 className={styles.paymentHeading}>Payment Summary</h5>
             <div className={styles.paymentSummaryList}>
               <div className={styles.paymentSummaryItem}>
-                <span className={styles.paymentSummaryLabel}>Item subtotal:</span>
+                <span className={styles.paymentSummaryLabel}>Item Subtotal:</span>
                 <span className={styles.paymentSummaryAmount}>
-                  ${formatCurrency(paymentBreakdown.itemSubtotal, currency)}
+                  {formatAmountOrPlaceholder(paymentSummary.itemSubtotal, currency)}
                 </span>
               </div>
               <div className={styles.paymentSummaryItem}>
                 <span className={styles.paymentSummaryLabel}>Platform Fee:</span>
                 <span className={styles.paymentSummaryAmount}>
-                  ${formatCurrency(paymentBreakdown.platformFee, currency)}
+                  {formatAmountOrPlaceholder(paymentSummary.platformFee, currency)}
                 </span>
               </div>
               <div className={styles.paymentSummaryItem}>
                 <span className={styles.paymentSummaryLabel}>Tracker:</span>
                 <span className={styles.paymentSummaryAmount}>
-                  {paymentBreakdown.tracker !== null ? (
-                    `$${formatCurrency(paymentBreakdown.tracker, currency)}`
-                  ) : (
-                    '-- --'
-                  )}
+                  {formatAmountOrPlaceholder(paymentSummary.tracker, currency)}
                 </span>
               </div>
               <div className={`${styles.paymentSummaryItem} ${styles.paymentSummarySubtotal}`}>
                 <span className={styles.paymentSummaryLabel}>SubTotal:</span>
                 <span className={styles.paymentSummaryAmount}>
-                  {currency} {formatCurrencyWithoutDecimals(paymentBreakdown.subTotal, currency)}
+                  {formatAmountOrPlaceholder(paymentSummary.subTotal, currency, false)}
                 </span>
               </div>
               <div className={styles.paymentSummaryTotal}>
                 <span className={styles.paymentSummaryTotalLabel}>Total</span>
                 <span className={styles.paymentSummaryTotalAmount}>
-                  ${formatCurrency(paymentBreakdown.total, currency)}
+                  {formatAmountOrPlaceholder(paymentSummary.total, currency)}
                 </span>
               </div>
             </div>

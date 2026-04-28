@@ -682,6 +682,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     expectedPrice: orderData?.expectedPrice,
     productName: orderData.item?.name || orderData.productName || 'N/A',
     createdAt: orderData.createdAt,
+    expectedDeliveryDate:
+      orderData.expectedDeliveryDate ||
+      orderData.deliveryDate ||
+      undefined,
     quantity: orderData.item?.quantity,
     unit: orderData.item?.unit,
     integrityTracker: orderData.integrityTracker || false,
@@ -1358,6 +1362,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             expectedPrice: rfqData?.expectedPrice,
             productName: rfqData.productName,
             createdAt: rfqData.createdAt,
+            expectedDeliveryDate: rfqData.expectedDeliveryDate,
             quantity: rfqData.quantity ? String(rfqData.quantity) : undefined,
             unit: rfqData.unit,
             detailRequirements: rfqData.additionalNotes,

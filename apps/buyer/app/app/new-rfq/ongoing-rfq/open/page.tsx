@@ -42,32 +42,33 @@ const mapQuoteToCardData = (
   // Get rating (use averageRating or productRating)
   const rating = quote?.averageRating || quote?.productRating || 0;
 
+  const formatAddressValue = (addr?: any) => {
+    if (!addr) return 'N/A';
+
+    const parts = [
+      addr.addressLine1,
+      addr.addressLine2,
+      addr.city,
+      addr.state,
+      addr.country,
+      addr.zipCode,
+    ].filter(Boolean);
+
+    return parts.join(', ') || 'N/A';
+  };
+
   // Format address:
   // - For TransxRFQ prefer deliveryAddress from rfqDetails
   // - Otherwise use pickUpAddress from quote
   let address = 'N/A';
-  if (sourcing === 'TransxRFQ' && rfqDetails?.deliveryAddress) {
-    const addr = rfqDetails.deliveryAddress;
-    const parts = [
-      addr.addressLine1,
-      addr.addressLine2,
-      addr.city,
-      addr.state,
-      addr.country,
-      addr.zipCode,
-    ].filter(Boolean);
-    address = parts.join(', ') || 'N/A';
-  } else if (quote?.pickUpAddress) {
-    const addr = quote.pickUpAddress;
-    const parts = [
-      addr.addressLine1,
-      addr.addressLine2,
-      addr.city,
-      addr.state,
-      addr.country,
-      addr.zipCode,
-    ].filter(Boolean);
-    address = parts.join(', ') || 'N/A';
+  const transxDeliveryAddress =
+    rfqDetails?.deliveryAddress || rfqDetails?.deliveryaddress;
+  const quotePickupAddress = quote?.pickUpAddress || quote?.pickupAddress;
+
+  if (sourcing === 'TransxRFQ') {
+    address = formatAddressValue(transxDeliveryAddress);
+  } else if (quotePickupAddress) {
+    address = formatAddressValue(quotePickupAddress);
   }
 
   // Get estimated days (prefer quote, fallback rfq details)
@@ -346,7 +347,18 @@ export default function OpenRfqPage() {
             />
 
             {/* RFQ Details Section */}
-            <RfqDetailsCard rfqDetails={rfqDetails} sourcing={sourcing} />
+            <RfqDetailsCard
+              rfqDetails={{
+                ...rfqDetails,
+                pickupAddress: rfqDetails?.pickupAddress || rfqDetails?.pickUpAddress,
+                pickUpAddress: rfqDetails?.pickUpAddress || rfqDetails?.pickupAddress,
+                deliveryAddress:
+                  rfqDetails?.deliveryAddress || rfqDetails?.deliveryaddress,
+                deliveryaddress:
+                  rfqDetails?.deliveryaddress || rfqDetails?.deliveryAddress,
+              }}
+              sourcing={sourcing}
+            />
 
             {/* Search and Filter Toolbar */}
             <div>

@@ -196,6 +196,27 @@ export default function RFQStatusTracker({
 
     return getUniqueOrderRecords(connectedTransxOrders);
   }, [connectedOrdersData?.transxOrders, orderData?.transxOrderDetails, poType]);
+  const transxRfqDetails = useMemo(
+    () => (Array.isArray(orderData?.transxRfqDetails) ? orderData.transxRfqDetails : []),
+    [orderData?.transxRfqDetails]
+  );
+  const convertedTransxRfqIds = useMemo(
+    () =>
+      new Set(
+        (Array.isArray(orderData?.transxOrderDetails) ? orderData.transxOrderDetails : [])
+          .map((transxOrder: any) => transxOrder?.transxPo?.rfqId || transxOrder?.rfqId || transxOrder?.id)
+          .filter(Boolean)
+      ),
+    [orderData?.transxOrderDetails]
+  );
+  const unconvertedTransxRfqDetails = useMemo(
+    () =>
+      transxRfqDetails.filter(
+        (rfq: { id?: string }) => rfq?.id && !convertedTransxRfqIds.has(rfq.id)
+      ),
+    [convertedTransxRfqIds, transxRfqDetails]
+  );
+  const hasTrackedTransxRfqFlow = transxRfqDetails.length > 0;
   const sellerSummaryOrder = connectedOrdersData?.order || orderData;
   const allConnectedReviewsSubmitted = areAllConnectedOrderReviewsSubmitted(
     connectedOrdersData,
@@ -204,7 +225,10 @@ export default function RFQStatusTracker({
   const shouldShowSellerSummaryCard =
     poType === 'Seller' &&
     orderData?.remainingBoxes === 0 &&
-    transxOrdersToRender.length === 0 &&
+    !allConnectedReviewsSubmitted &&
+    (hasTrackedTransxRfqFlow
+      ? unconvertedTransxRfqDetails.length === 0
+      : transxOrdersToRender.length === 0) &&
     !!sellerSummaryOrder;
   const shouldShowCompletedSellerSummaryCard =
     poType === 'Seller' &&
@@ -454,12 +478,6 @@ export default function RFQStatusTracker({
 
       {/* Unconverted RFQ IDs: transxRfqDetails rfqIds that are NOT yet in any transxOrderDetails[].transxPo.rfqId */}
       {(() => {
-        const convertedRfqIds = new Set(
-          (orderData?.transxOrderDetails || []).map((t: any) => t?.transxPo?.rfqId).filter(Boolean)
-        );
-        const unconvertedRfqDetails = (orderData?.transxRfqDetails || []).filter(
-          (rfq: { id?: string }) => rfq?.id && !convertedRfqIds.has(rfq.id)
-        );
         const hasTransxOrdersWithPendingAction = transxOrdersToRender.some(
           (t: { pendingAction?: boolean }) => t?.pendingAction === true
         );
@@ -467,13 +485,13 @@ export default function RFQStatusTracker({
           (poType === 'Seller' &&
             ((transxOrdersToRender.length > 0 &&
               (orderData?.remainingBoxes === 0 || hasTransxOrdersWithPendingAction)) ||
-              unconvertedRfqDetails.length > 0)) ||
+              unconvertedTransxRfqDetails.length > 0)) ||
           shouldShowSellerSummaryCard;
 
         return showTransxCards ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '24px' }}>
             {/* Pending Action cards for unconverted RFQs (rfqId not yet in transxPo) */}
-            {unconvertedRfqDetails.map((rfq: { id?: string; title?: string }, idx: number) => (
+            {unconvertedTransxRfqDetails.map((rfq: { id?: string; title?: string }, idx: number) => (
               <div key={rfq?.id || `rfq-${idx}`} className={sellerOrderSummaryStyles.pendingActionSection}>
                 <div className={sellerOrderSummaryStyles.pendingActionHeader}>
                   <div className={sellerOrderSummaryStyles.pendingActionInfo}>

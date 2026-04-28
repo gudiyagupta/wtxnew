@@ -269,7 +269,7 @@ console.log(orderData);
             <h5 className={styles.paymentHeading}>Payment Summery</h5>
             <div className={styles.paymentSummaryList}>
               <div className={styles.paymentSummaryItem}>
-                <span className={styles.paymentSummaryLabel}>Item subtotal:</span>
+                <span className={styles.paymentSummaryLabel}>Item Subtotal:</span>
                 <span className={styles.paymentSummaryAmount}>
                   {currency === 'USD' ? '$' : currency}{' '}
                   {formatCurrency(paymentBreakdown.itemSubtotal, currency)}
