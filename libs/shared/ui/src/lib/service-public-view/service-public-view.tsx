@@ -55,6 +55,7 @@ export type ServicePublicViewProps = {
   provider: {
     name: string;
     logoText?: string;
+    logoUrl?: string;
     note?: string;
     ctaLabel?: string;
     onCtaClick?: () => void;
@@ -437,7 +438,26 @@ export const ServicePublicView = ({
             <div className={styles.providerCard}>
               <p className={styles.providerLabel}>Provided by</p>
               <div className={styles.providerRow}>
-                <div className={styles.providerLogo}>{provider.logoText ?? provider.name.slice(0, 3).toUpperCase()}</div>
+                {provider.logoUrl ? (
+                  <a
+                    className={styles.providerLogoLink}
+                    href={provider.logoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Open ${provider.name} logo`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={provider.logoUrl}
+                      alt={provider.name}
+                      className={styles.providerLogoImage}
+                    />
+                  </a>
+                ) : (
+                  <div className={styles.providerLogo}>
+                    {provider.logoText ?? provider.name.slice(0, 3).toUpperCase()}
+                  </div>
+                )}
                 <div>
                   <p className={styles.providerName}>{provider.name}</p>
                   {provider.note && <p className={styles.providerNote}>{provider.note}</p>}

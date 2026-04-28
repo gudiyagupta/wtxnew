@@ -12,8 +12,13 @@ const normalizeActionLogBaseUrl = (value?: string) => {
     : `${trimmedBaseUrl}/api`;
 };
 
+const resolveActionLogBaseUrl = () =>
+  process.env.NODE_ENV === 'development'
+    ? process.env.NEXT_PUBLIC_HELP_ROUTE_URL
+    : process.env.NEXT_PUBLIC_NOTIFICATION_STAGE_URL;
+
 const ACTION_LOG_API_BASE_URL = normalizeActionLogBaseUrl(
-  process.env.NEXT_PUBLIC_HELP_ROUTE_URL
+  resolveActionLogBaseUrl()
 );
 
 export interface OrderActionLogEntry {

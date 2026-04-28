@@ -324,6 +324,20 @@ export const GET_SELLER_DETAIL_FOR_PRODUCT = gql`
           state
           zipCode
         }
+        farmAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          countryCode
+          label
+          latitude
+          longitude
+          postalCode
+          state
+          stateCode
+          zipCode
+        }
         rating
       }
     }

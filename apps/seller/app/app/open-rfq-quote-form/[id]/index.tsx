@@ -1189,13 +1189,13 @@ const RfqOpenSendQuote = (props: any) => {
                         handleBlur,
                         handleChange,
                         handleSubmit,
-                        setFieldTouched,
+                        setFieldTouched
                       }) => (
                         <>
-                          <form
+                          <form 
                             onSubmit={(e) => {
-                              setHasAttemptedSubmit(true);
-                              handleSubmit(e);
+                                setHasAttemptedSubmit(true);
+                                handleSubmit(e);
                             }}
                           >
                             {/* Quotation Form Card */}

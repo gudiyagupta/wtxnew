@@ -84,6 +84,42 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
     isStoreFrontEnabled: rawUserData.isStoreFrontEnabled || false,
   };
 
+  const detailRowStyle: React.CSSProperties = {
+    display: 'grid',
+    gridTemplateColumns: '20px minmax(0, 1fr)',
+    columnGap: '0.5rem',
+    alignItems: 'start',
+  };
+
+  const detailIconStyle: React.CSSProperties = {
+    width: '20px',
+    minWidth: '20px',
+    fontSize: '1.1rem',
+    lineHeight: 1.2,
+    textAlign: 'center',
+  };
+
+  const detailTextStyle: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    minWidth: 0,
+  };
+
+  const detailLabelStyle: React.CSSProperties = {
+    fontSize: '0.75rem',
+    fontWeight: 700,
+    color: '#212529',
+    lineHeight: 1.25,
+    marginBottom: '0.125rem',
+  };
+
+  const detailValueStyle: React.CSSProperties = {
+    fontSize: '0.95rem',
+    fontWeight: 400,
+    color: '#6c757d',
+    lineHeight: 1.4,
+  };
+
   return (
     <RightSidebarModal
       open={isOpen}
@@ -102,10 +138,7 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
         </div>
       ) : (
         <div className="profile-content">
-          {/* User Profile Header */}
-          <div className="d-flex align-items-center mb-4">
-            <h4 className="mb-0 me-3">User Profile</h4>
-          </div>
+
 
           {/* Profile Card */}
           <div className="card bg-light mb-4">
@@ -154,56 +187,56 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
           {/* User Details */}
           <div className="row mb-4">
             <div className="col-md-6">
-              <div className="d-flex align-items-center mb-3">
-                <i className="bi bi-building text-primary me-2"></i>
-                <div>
-                  <small className="text-muted d-block">Registered Business Name</small>
-                  <span>{userInfo.companyName || 'Not specified'}</span>
+              <div className="mb-3" style={detailRowStyle}>
+                <i className="bi bi-building text-primary me-2" style={detailIconStyle}></i>
+                <div style={detailTextStyle}>
+                  <small className="d-block" style={detailLabelStyle}>Registered Business Name</small>
+                  <span className="d-block" style={detailValueStyle}>{userInfo.companyName || 'Not specified'}</span>
                 </div>
               </div>
-              <div className="d-flex align-items-center mb-3">
-                <i className="bi bi-envelope text-primary me-2"></i>
-                <div>
-                  <small className="text-muted d-block">Business Email ID</small>
-                  <span>{userInfo.email || 'Not specified'}</span>
+              <div className="mb-3" style={detailRowStyle}>
+                <i className="bi bi-envelope text-primary me-2" style={detailIconStyle}></i>
+                <div style={detailTextStyle}>
+                  <small className="d-block" style={detailLabelStyle}>Business Email ID</small>
+                  <span className="d-block" style={detailValueStyle}>{userInfo.email || 'Not specified'}</span>
                 </div>
               </div>
-              <div className="d-flex align-items-center mb-3">
-                <i className="bi bi-telephone text-primary me-2"></i>
-                <div>
-                  <small className="text-muted d-block">Business Phone Number</small>
-                  <span>{userInfo.phone || 'Not specified'}</span>
+              <div className="mb-3" style={detailRowStyle}>
+                <i className="bi bi-telephone text-primary me-2" style={detailIconStyle}></i>
+                <div style={detailTextStyle}>
+                  <small className="d-block" style={detailLabelStyle}>Business Phone Number</small>
+                  <span className="d-block" style={detailValueStyle}>{userInfo.phone || 'Not specified'}</span>
                 </div>
               </div>
-              <div className="d-flex align-items-center mb-3">
-                <i className="bi bi-geo-alt-fill text-primary me-2"></i>
-                <div>
-                  <small className="text-muted d-block">Country</small>
-                  <span>{userInfo.location || 'Not specified'}</span>
+              <div className="mb-3" style={detailRowStyle}>
+                <i className="bi bi-geo-alt-fill text-primary me-2" style={detailIconStyle}></i>
+                <div style={detailTextStyle}>
+                  <small className="d-block" style={detailLabelStyle}>Country</small>
+                  <span className="d-block" style={detailValueStyle}>{userInfo.location || 'Not specified'}</span>
                 </div>
               </div>
             </div>
             <div className="col-md-6">
-              <div className="d-flex align-items-center mb-3">
-                <i className="bi bi-geo-alt text-primary me-2"></i>
-                <div>
-                  <small className="text-muted d-block">Registered Business Address</small>
-                  <span>{userInfo.businessAddress || 'Not specified'}</span>
+              <div className="mb-3" style={detailRowStyle}>
+                <i className="bi bi-geo-alt text-primary me-2" style={detailIconStyle}></i>
+                <div style={detailTextStyle}>
+                  <small className="d-block" style={detailLabelStyle}>Registered Business Address</small>
+                  <span className="d-block" style={detailValueStyle}>{userInfo.businessAddress || 'Not specified'}</span>
                 </div>
               </div>
-              <div className="d-flex align-items-center mb-3">
-                <i className="bi bi-shop text-primary me-2"></i>
-                <div>
-                  <small className="text-muted d-block">User Type</small>
-                  <span>{userInfo.businessType || 'Not specified'}</span>
+              <div className="mb-3" style={detailRowStyle}>
+                <i className="bi bi-shop text-primary me-2" style={detailIconStyle}></i>
+                <div style={detailTextStyle}>
+                  <small className="d-block" style={detailLabelStyle}>User Type</small>
+                  <span className="d-block" style={detailValueStyle}>{userInfo.businessType || 'Not specified'}</span>
                 </div>
               </div>
               {userInfo.companyWebsite && userInfo.companyWebsite !== 'Not specified' && (
-                <div className="d-flex align-items-center mb-3">
-                  <i className="bi bi-globe text-primary me-2"></i>
-                  <div>
-                    <small className="text-muted d-block">Company Website</small>
-                    <span>
+                <div className="mb-3" style={detailRowStyle}>
+                  <i className="bi bi-globe text-primary me-2" style={detailIconStyle}></i>
+                  <div style={detailTextStyle}>
+                    <small className="d-block" style={detailLabelStyle}>Company Website</small>
+                    <span className="d-block" style={detailValueStyle}>
                       <a href={`https://${userInfo.companyWebsite}`} target="_blank" rel="noopener noreferrer" className="text-decoration-none">
                         {userInfo.companyWebsite}
                       </a>
@@ -211,11 +244,11 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
                   </div>
                 </div>
               )}
-              <div className="d-flex align-items-center">
-                <i className="bi bi-calendar text-primary me-2"></i>
-                <div>
-                  <small className="text-muted d-block">Joined Date</small>
-                  <span>{userInfo.joinedDate || 'Not specified'}</span>
+              <div style={detailRowStyle}>
+                <i className="bi bi-calendar text-primary me-2" style={detailIconStyle}></i>
+                <div style={detailTextStyle}>
+                  <small className="d-block" style={detailLabelStyle}>Joined Date</small>
+                  <span className="d-block" style={detailValueStyle}>{userInfo.joinedDate || 'Not specified'}</span>
                 </div>
               </div>
             </div>
@@ -226,10 +259,10 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
             <div className="row mb-4">
               {userInfo.mainMarket?.length > 0 && (
                 <div className="col-md-6">
-                  <div className="d-flex align-items-start mb-3">
-                    <i className="bi bi-globe2 text-primary me-2 mt-1"></i>
-                    <div>
-                      <small className="text-muted d-block">Main Market</small>
+                  <div className="mb-3" style={detailRowStyle}>
+                    <i className="bi bi-globe2 text-primary me-2" style={detailIconStyle}></i>
+                    <div style={detailTextStyle}>
+                      <small className="d-block" style={detailLabelStyle}>Main Market</small>
                       <div className="d-flex flex-wrap gap-2 mt-1">
                         {userInfo.mainMarket.map((market: string, index: number) => (
                           <span key={index} className="badge bg-primary">{market}</span>
@@ -241,10 +274,10 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
               )}
               {userInfo.categories?.length > 0 && userInfo.categories[0] !== '' && (
                 <div className="col-md-6">
-                  <div className="d-flex align-items-start mb-3">
-                    <i className="bi bi-tags text-primary me-2 mt-1"></i>
-                    <div>
-                      <small className="text-muted d-block">Categories</small>
+                  <div className="mb-3" style={detailRowStyle}>
+                    <i className="bi bi-tags text-primary me-2" style={detailIconStyle}></i>
+                    <div style={detailTextStyle}>
+                      <small className="d-block" style={detailLabelStyle}>Categories</small>
                       <div className="d-flex flex-wrap gap-2 mt-1">
                         {userInfo.categories.filter((cat: string) => cat).map((category: string, index: number) => (
                           <span key={index} className="badge bg-info">{category}</span>
@@ -261,11 +294,11 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
           <div>
             <h6 className="mb-3">Company Information</h6>
             {userInfo.businessDescription && (
-              <div className="d-flex align-items-start mb-3">
-                <i className="bi bi-building text-primary me-2 mt-1"></i>
-                <div>
-                  <small className="text-muted d-block">About Company</small>
-                  <span>{userInfo.businessDescription}</span>
+              <div className="mb-3" style={detailRowStyle}>
+                <i className="bi bi-building text-primary me-2" style={detailIconStyle}></i>
+                <div style={detailTextStyle}>
+                  <small className="d-block" style={detailLabelStyle}>About Company</small>
+                  <span className="d-block" style={detailValueStyle}>{userInfo.businessDescription}</span>
                 </div>
               </div>
             )}

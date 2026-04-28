@@ -323,6 +323,8 @@ export default function RFQDetailsSection({
   const sellerName = isTransxRFQ
     ? quoteData?.transxName || rfqData?.buyerData?.businessName || rfqData?.buyerData?.fullName || rfqData?.transxName || 'N/A'
     : quoteData?.sellerData?.businessName || quoteData?.sellerName|| quoteData?.ppdName || 'N/A';
+  const shouldShowFallbackSellerName =
+    !isTransxRFQ && !(pickupContactName || pickupContactPhone);
   
   // Resolve package dimensions - Transx can have multiple from deliveryData
   // For PPD RFQ, check rfqData.packageDimensions first, then quote level
@@ -384,7 +386,7 @@ export default function RFQDetailsSection({
               </div>
               <div className={styles.subSectionContent}>
                 {packageList.length > 0 ? (
-                  (isTransxRFQ || (sourcing === 'PpdrRFQ' && packageList.length > 1)) ? (
+                  (isTransxRFQ || (sourcing === 'PpdrRFQ' && packageList.length > 1) || (sourcing === 'SellerRFQ' && packageList.length > 1)) ? (
                     <div className={styles.packageList}>
                       {packageList.map((pkg: any, index: number) => {
                         const isOpen = packageOpenState[index] ?? true;
@@ -556,7 +558,7 @@ export default function RFQDetailsSection({
                 )}
               </div>
             </div>
-            {!(pickupContactName || pickupContactPhone) && (
+            {shouldShowFallbackSellerName && (
                <div
                 className={`${styles.subSectionTitle} notranslate`}
                 translate="no"
@@ -583,7 +585,7 @@ export default function RFQDetailsSection({
                     </div>
                   )}
                 </div>
-                {!(pickupContactName || pickupContactPhone) && (
+                {shouldShowFallbackSellerName && (
                   <div
                     className={`${styles.subSectionTitle} notranslate`}
                     translate="no"

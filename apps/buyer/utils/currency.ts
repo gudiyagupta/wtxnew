@@ -15,30 +15,82 @@ const getCurrencyApiUrl = (params?: Record<string, string>): string => {
 
 export const currencySymbols: Record<string, string> = {
   USD: '$',
-  INR: '₹',
-  EUR: '€',
-  GBP: '£',
-  AED: 'د.إ',
-  JPY: '¥',
+  INR: '\u20B9',
+  EUR: '\u20AC',
+  GBP: '\u00A3',
+  AED: '\u062F.\u0625',
+  JPY: '\u00A5',
   CAD: 'C$',
   AUD: 'A$',
   SGD: 'S$',
 };
 
-// ✅ Get stored currency (defaults to USD)
+const getDisplayNameFormatter = () => {
+  if (typeof Intl === 'undefined' || typeof Intl.DisplayNames !== 'function') {
+    return null;
+  }
+
+  return new Intl.DisplayNames(['en'], { type: 'currency' });
+};
+
+const getLocalCurrencyFallback = (): Record<string, string> => {
+  const formatter = getDisplayNameFormatter();
+  const intlWithSupportedValues = Intl as typeof Intl & {
+    supportedValuesOf?: (key: string) => string[];
+  };
+
+  const supportedCodes =
+    typeof intlWithSupportedValues.supportedValuesOf === 'function'
+      ? intlWithSupportedValues.supportedValuesOf('currency')
+      : [];
+
+  const codes =
+    supportedCodes.length > 0 ? supportedCodes : Object.keys(currencySymbols);
+
+  return codes.reduce(
+    (acc, code) => {
+      const normalizedCode = code.toUpperCase();
+      acc[normalizedCode] = formatter?.of(normalizedCode) || normalizedCode;
+      return acc;
+    },
+    {} as Record<string, string>
+  );
+};
+
+const FALLBACK_CURRENCIES = getLocalCurrencyFallback();
+
+const fetchJson = async (url: string) => {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    let message = `Request failed with status ${response.status}`;
+
+    try {
+      const errorData = await response.json();
+      if (errorData?.message) {
+        message = errorData.message;
+      }
+    } catch {
+      // Keep the default message when the response is not JSON.
+    }
+
+    throw new Error(message);
+  }
+
+  return response.json();
+};
+
 export const getCurrency = (): string => {
   if (typeof window === 'undefined') return 'USD';
   return Cookies.get(CURRENCY_KEY) || 'USD';
 };
 
-// ✅ Get stored conversion rate (defaults to 1)
 export const getConversionRate = (): number => {
   if (typeof window === 'undefined') return 1;
   const rate = Cookies.get(RATE_KEY);
   return rate ? parseFloat(rate) : 1;
 };
 
-// ✅ Fetch conversion rate from Frankfurter API
 export const fetchConversionRate = async (
   currency: string
 ): Promise<number> => {
@@ -48,15 +100,15 @@ export const fetchConversionRate = async (
   }
 
   try {
-    const res = await fetch(
+    const data = await fetchJson(
       getCurrencyApiUrl({
         base_currency: 'USD',
         currencies: currency,
       })
     );
-    const data = await res.json();
     const rate = data?.data?.[currency];
-    if (rate) {
+
+    if (typeof rate === 'number') {
       Cookies.set(RATE_KEY, rate.toString());
       return rate;
     }
@@ -67,65 +119,60 @@ export const fetchConversionRate = async (
   return 1;
 };
 
-// ✅ Set selected currency and fetch rate
 export const setCurrency = async (currency: string): Promise<void> => {
   if (typeof window === 'undefined') return;
   Cookies.set(CURRENCY_KEY, currency);
   await fetchConversionRate(currency);
 };
 
-// ✅ Fetch list of currencies
 export const fetchCurrencies = async (): Promise<Record<string, string>> => {
   try {
-    const res = await fetch(getCurrencyApiUrl({ base_currency: 'USD' }));
-    const data = await res.json();
+    const data = await fetchJson(getCurrencyApiUrl({ base_currency: 'USD' }));
     const rates = data?.data;
 
     if (!rates || typeof rates !== 'object') {
-      return {};
+      throw new Error('Currency list response was empty.');
     }
 
-    const currencyNames =
-      typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function'
-        ? new Intl.DisplayNames(['en'], { type: 'currency' })
-        : null;
+    const currencyNames = getDisplayNameFormatter();
 
     return Object.keys(rates).reduce(
       (acc, code) => {
-        acc[code] = currencyNames?.of(code) || code;
+        const normalizedCode = code.toUpperCase();
+        acc[normalizedCode] =
+          currencyNames?.of(normalizedCode) || normalizedCode;
         return acc;
       },
       {} as Record<string, string>
     );
   } catch (err) {
     console.error('Error fetching currencies:', err);
-    return {};
+    return FALLBACK_CURRENCIES;
   }
 };
 
-// ✅ Convert price using stored rate (non-reactive)
 export const convertPriceInstant = (price: number | string): string => {
   const currency = getCurrency();
   const rate = getConversionRate();
   const amount = parseFloat(price as string);
-  if (isNaN(amount)) return "Invalid price";
+  if (isNaN(amount)) return 'Invalid price';
 
   const converted = amount * rate;
   const formatted =
-    converted % 1 === 0 ? converted.toFixed(0) : converted.toFixed(2); // 👈 smart formatting
+    converted % 1 === 0 ? converted.toFixed(0) : converted.toFixed(2);
   const symbol = currencySymbols[currency] || currency;
 
   return `${symbol} ${formatted}`;
 };
+
 export function useConvertedPrice() {
   const { currency, rate } = useCurrency();
 
   const convertPrice = (price: number | string): string => {
     const amount = parseFloat(price as string);
-    if (isNaN(amount)) return "Invalid price";
+    if (isNaN(amount)) return 'Invalid price';
 
     const converted = amount * rate;
-    // 👇 Only show decimals if needed
     const formatted =
       converted % 1 === 0 ? converted.toFixed(0) : converted.toFixed(2);
 
@@ -135,4 +182,3 @@ export function useConvertedPrice() {
 
   return { convertPrice, currency, rate };
 }
-

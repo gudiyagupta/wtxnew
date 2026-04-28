@@ -57,7 +57,6 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
     color: hasError ? '#dc3545' : undefined,
     borderRadius: '8px',
   });
-
   const handleDimensionChange = (index: number, field: 'length' | 'width' | 'height' | 'unit', value: string) => {
     if (onDimensionChange) {
       onDimensionChange(index, field, value);

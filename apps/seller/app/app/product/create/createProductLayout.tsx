@@ -85,7 +85,7 @@ const LogisticsDateInput = forwardRef<HTMLInputElement, DateInputProps>(
       <div
         className={`logistics-input-shell logistics-input-shell--date ${
           showPlaceholder ? 'is-empty' : ''
-        } ${disabled ? 'is-disabled' : ''} ${invalid ? 'field-invalid' : ''}`}
+         } ${disabled ? 'is-disabled' : ''} ${invalid ? 'field-invalid' : ''}`}
         onClick={disabled ? undefined : onClick}
       >
         <input
@@ -1579,7 +1579,7 @@ setAttributes(updatedAttributes);
                   );
                   return (
                     <form
-                      ref={formRef}
+                     ref={formRef}
                       onSubmit={(event) => {
                         setSubmitAttempted(true);
                         validateManualFields();
@@ -2019,8 +2019,8 @@ setAttributes(updatedAttributes);
                           </div>
                         </div>
 
-                            <div className="mt-2">
-                              <div className="form-group pb-3 mb-0">
+                          <div className="mt-2">
+                            <div className="form-group pb-3 mb-0">
                             <div className="d-flex align-items-center gap-1 mb-2">
                               <span className="form-label-custom me-1">
                                 Product Description
@@ -2203,7 +2203,7 @@ setAttributes(updatedAttributes);
                                   />
                                   <span className="trade-input-label">Minimum Quantity (In above selected unit)</span>
                                 </div>
-                                {((submitAttempted || submitCount > 0) &&
+                                 {((submitAttempted || submitCount > 0) &&
                                   !formData.minQuantity) && (
                                   <p className="text-danger">
                                     Minimum quantity is required
@@ -2695,7 +2695,7 @@ setAttributes(updatedAttributes);
                                         />
                                       </div>
                                     )}
-                                    {item?.label === 'manufacturerDate' && error.manufacturerDate && (
+                                     {item?.label === 'manufacturerDate' && error.manufacturerDate && (
                                       <p className="text-danger mt-2 mb-0">
                                         {error.manufacturerDate}
                                       </p>

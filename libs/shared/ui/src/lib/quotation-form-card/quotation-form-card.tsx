@@ -82,7 +82,8 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const productQuotePriceHasError =
+
+    const productQuotePriceHasError =
     !!productQuotePriceError && !!productQuotePriceTouched;
   const estimatedPreparationTimeHasError =
     !!estimatedPreparationTimeError && !!estimatedPreparationTimeTouched;

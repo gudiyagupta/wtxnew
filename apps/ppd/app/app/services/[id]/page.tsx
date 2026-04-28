@@ -104,8 +104,15 @@ const ServiceDetailPage = () => {
   const viewData = useMemo(() => {
     if (!service) return null;
     const relatedItems = moreServicesData?.getMorePpdServices?.items ?? [];
+    const baseView = mapServiceToPublicViewBase(service);
+
     return {
-      ...mapServiceToPublicViewBase(service),
+      ...baseView,
+      provider: {
+        ...baseView.provider,
+        name: service.ppdInfo?.name || baseView.provider.name,
+        logoUrl: service.ppdInfo?.logoUrl || undefined,
+      },
       showPreviewBar: true,
       backHref: '/app/services',
       backLabel: 'Back to Services',

@@ -402,7 +402,10 @@ export default function RegisterControl() {
                 )}
               </Formik>
             </div>
-            <p className="text-center auth-footer-text mb-0">
+            <p
+              className="text-center auth-footer-text mb-0"
+              style={{ fontSize: '14px', marginTop: '140px' }}
+            >
               Don't have an account?{' '}
               <span
                 className="auth-footer-link"

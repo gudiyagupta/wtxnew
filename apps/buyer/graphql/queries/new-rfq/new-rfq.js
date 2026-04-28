@@ -1373,6 +1373,9 @@ export const GET_ORDER_LIST = gql`
         transxOrders
         transxOrderDetails
         sellerOrderDetails
+        quotationDate
+        acceptedDate
+        productQuotePrice
       }
       pagination {
         lastEvaluatedKey
@@ -1848,6 +1851,11 @@ export const GET_ORDER_DETAIL = gql`
           onHold
           total
         }
+        quotationDate
+        buyerAcceptedDate
+        productQuotePrice
+        estimateTime
+        poType
       }
     }
   }
