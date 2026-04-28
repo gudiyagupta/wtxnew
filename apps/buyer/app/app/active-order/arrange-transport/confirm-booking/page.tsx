@@ -351,6 +351,17 @@ export default function ConfirmBookingPage() {
     return storedPickupData?.pickupConfirmationCode || null;
   }, [order?.pickupConfirmationCode, storedPickupData]);
 
+  const childPoId = useMemo(() => {
+    return order?.childPoId || storedPickupData?.childPoId || null;
+  }, [order?.childPoId, storedPickupData]);
+
+  const requestedBoxCount = useMemo(() => {
+    const parsedPackageCount = Number(storedPickupData?.packageCount);
+    return Number.isFinite(parsedPackageCount) && parsedPackageCount > 0
+      ? parsedPackageCount
+      : null;
+  }, [storedPickupData]);
+
   // Build DeliveryData from order.packageDimensions
   useEffect(() => {
     const packageDimensions = order?.packageDimensions;
@@ -368,7 +379,7 @@ export default function ConfirmBookingPage() {
       const deliveryItem: any = {
         index: packageIndex,
         fedexData: { serviceType },
-        requestedBoxCount: pkg.boxCount || 0,
+        requestedBoxCount: requestedBoxCount || pkg.boxCount || 0,
       };
 
       // Add extraParams only if international and package details exist
@@ -406,7 +417,7 @@ export default function ConfirmBookingPage() {
     });
 
     setDeliveryDataInput(deliveryData);
-  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment, selectedPickupServiceType]);
+  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment, selectedPickupServiceType, requestedBoxCount]);
 
   // PayX Extra Body
   const PayxExtraBody = useMemo(() => buildPayxExtraBody(
@@ -451,7 +462,7 @@ export default function ConfirmBookingPage() {
       // Build payload matching ConfirmShipment structure and user example
       const input: any = {
         paymentId,
-        poId,
+        poId: childPoId || poId,
         pickupConfirmationCode,
         DeliveryData: deliveryDataInput,
         subOrderData: [],
@@ -516,7 +527,7 @@ export default function ConfirmBookingPage() {
       toast.dismiss(toastId);
       toast.error(err.message || 'Booking confirmation failed');
     }
-  }, [order, poId, pickupConfirmationCode, deliveryDataInput, totalAmount, buyerDetails, confirmBooking, dispatch, isBookingSubmitting, isBookingConfirmed]);
+  }, [order, poId, childPoId, pickupConfirmationCode, deliveryDataInput, totalAmount, buyerDetails, confirmBooking, dispatch, isBookingSubmitting, isBookingConfirmed]);
 
   // Direct Bank Transfer API Call
   const makeDirectTransferApiCall = useCallback(async ({
@@ -537,6 +548,7 @@ export default function ConfirmBookingPage() {
           input: {
             paymentBy: 'SHIPMENT',
             accountId: userId,
+            ...(childPoId ? { orderId: childPoId } : {}),
             amount: totalAmount.toFixed(2),
             receipientEmail: ADMIN_EMAIL,
             receipientId: ADMIN_RECIPIENT_ID,
@@ -566,7 +578,7 @@ export default function ConfirmBookingPage() {
       toast.error(err.message || 'Payment failed');
       setTransferLoader(false);
     }
-  }, [order, userId, totalAmount, createPayment, handleConfirmBooking]);
+  }, [order, userId, childPoId, totalAmount, createPayment, handleConfirmBooking]);
 
   // Handle payment mode change
   const handlePaymentModeChange = useCallback((mode: 'bank' | 'payx') => {
