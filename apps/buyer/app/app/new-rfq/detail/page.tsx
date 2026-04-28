@@ -226,7 +226,6 @@ function mapTransxRFQToDetails(
     phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
     pickupAddress: rfq.pickupAddress || rfq.pickUpAddress,
     deliveryAddress: businessAddress,
-    deliveryaddress: businessAddress,
   };
 
   const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
