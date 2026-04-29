@@ -523,8 +523,8 @@ const TrackerManagerPage = () => {
       header: 'Action',
       render: (row) => (
         <div className={styles.actionCell}>
-          {row.currentStatus === 'Connected' && row.trackerId !== '-' ? (
-            <Link href={`/app/active-order/track-order/${row.trackerId}`} className={styles.trackLink}>
+          {row.currentStatus === 'Connected' && row.orderId && row.orderId !== '-' ? (
+            <Link href={`/app/active-order/${row.orderId}?PoType=Seller`} className={styles.trackLink}>
               Track Order
             </Link>
           ) : (

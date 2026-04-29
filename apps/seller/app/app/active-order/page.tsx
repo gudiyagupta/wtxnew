@@ -113,7 +113,7 @@ interface ExpandedOrders {
 
 const formatCountLabel = (count: number) => {
   const padded = count.toString().padStart(2, '0');
-  const suffix = count === 1 ? 'Active Order Found' : 'Active Orders Found';
+  const suffix = count === 1 ? 'Active Order' : 'Active Orders';
   return `${padded} ${suffix}`;
 };
 
@@ -462,7 +462,7 @@ const ActiveOrderPage = () => {
 
         {!loading && orders.length === 0 && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders Found</h2>
+            <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
           </div>
         )}
 

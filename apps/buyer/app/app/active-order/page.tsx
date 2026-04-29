@@ -390,7 +390,7 @@ const ActiveOrderPage = () => {
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-     <TopHeader title="Active Orders Founded" count={totalCount} backoption={false} />
+     <TopHeader title="Active Orders" count={totalCount} backoption={false} />
 
   
         <FilterToolbar
@@ -418,7 +418,7 @@ const ActiveOrderPage = () => {
 
         {!loading && orders.length === 0 && !isSearchTransitioning && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders Found</h2>
+            <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
           </div>
         )}
 

@@ -332,6 +332,31 @@ export default function RFQDetailPage() {
   };
   const expiryLabel = formatExpiryLabel(rfqDetails?.expiryDate);
 
+  // Determine if RFQ is accepted and compute order navigation info
+  const isAccepted = isPpd
+    ? !!(rfq?.sellerPoId || rfq?.paymentDetails?.orderId)
+    : isTransx
+    ? rfq?.status === 'Accepted' || !!rfq?.ppdPoId
+    : isSeller
+    ? rfq?.isSelectedForPayment === true
+    : false;
+
+  const orderNavId = isPpd
+    ? (rfq?.paymentDetails?.orderId || rfq?.sellerPoId || '')
+    : isTransx
+    ? (rfq?.ppdPoId || '')
+    : '';
+
+  const orderPoType = isPpd ? 'Ppd' : isTransx ? 'Transx' : 'Seller';
+
+  const handleManageOrder = () => {
+    if (orderNavId) {
+      router.push(`/app/active-order/${orderNavId}?PoType=${orderPoType}`);
+    } else {
+      router.push('/app/active-order');
+    }
+  };
+
   if (!rfqId || (!isSeller && !isPpd && !isTransx)) {
     return (
       <div style={{ padding: '24px' }}>
@@ -363,7 +388,11 @@ export default function RFQDetailPage() {
             <Badge>{metrics.quotations} New Quotations</Badge>
           </>
         }
-        rightBadges={expiryLabel ? <Badge variant="days">{expiryLabel}</Badge> : undefined}
+        rightBadges={
+          isAccepted
+            ? <button className={styles.manageOrderButton} onClick={handleManageOrder}>Manage Order</button>
+            : expiryLabel ? <Badge variant="days">{expiryLabel}</Badge> : undefined
+        }
       />
       <div className={styles.rfqDetailsWrapper}>
         <RfqDetailsCard
@@ -382,7 +411,7 @@ export default function RFQDetailPage() {
         />
          
       </div>
-        {metrics.quotations === 0 && (
+        {metrics.quotations === 0 && !isAccepted && (
         <div className={styles.reviewedQuotesPlaceholder}>
           <Files size={56} strokeWidth={1.6} className={styles.reviewedQuotesIcon} />
           <p className={styles.reviewedQuotesText}>Received Quotes will appear here</p>
