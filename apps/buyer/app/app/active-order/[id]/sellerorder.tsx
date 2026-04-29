@@ -158,6 +158,31 @@ export default function SellerOrder({
   const platformFeeItem = feedetail?.find(
     (fee: any) => fee.feeType === 'Platform Fee'
   );
+  const isFedexThirdPartyTransport =
+    (Array.isArray(orderData?.fedexTranxOrder) &&
+      orderData.fedexTranxOrder.length > 0) ||
+    [
+      orderData?.thirdPartyServiceType,
+      orderData?.serviceType,
+      orderData?.transportedBy,
+      ...(Array.isArray(orderData?.fedexChildOrderMeta)
+        ? orderData.fedexChildOrderMeta.flatMap((item: any) => [
+            item?.serviceType,
+            item?.thirdPartyServiceType,
+            item?.transportedBy,
+          ])
+        : []),
+      ...(Array.isArray(orderData?.deliveryData)
+        ? orderData.deliveryData.flatMap((delivery: any) => [
+            delivery?.serviceType,
+            delivery?.thirdPartyServiceType,
+            delivery?.transportedBy,
+            delivery?.fedexData?.serviceType,
+          ])
+        : []),
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toUpperCase().includes('FEDEX'));
 
   // State for action buttons
   const [showNft, setShowNft] = useState<boolean>(false);
@@ -397,7 +422,9 @@ export default function SellerOrder({
 
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem }} poType={poType} />
+      {!isFedexThirdPartyTransport && (
+        <OrderOverview orderData={{ ...orderData, platformFeeItem }} poType={poType} />
+      )}
       {/* <OrderOverview orderData={orderData} /> */}
       {(quoteData.packageDimensions?.length > 0 ||
         quoteData.pickUpAddress ||

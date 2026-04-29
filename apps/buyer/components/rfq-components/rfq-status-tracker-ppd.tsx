@@ -493,8 +493,12 @@ export default function RFQStatusTrackerPpd({
   const shouldHideExtraSummaryCards =
     reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
     !allConnectedReviewsSubmitted;
+  const hasFedexChildShipments =
+    Array.isArray(orderData?.fedexTranxOrder) &&
+    orderData.fedexTranxOrder.length > 0;
   const hasActiveThirdPartyShipment =
-    Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0;
+    (Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0) ||
+    hasFedexChildShipments;
   const visibleSummaryCards = shouldHideExtraSummaryCards
     ? orderedSummaryCards.filter((item) => item.showReviewSection)
     : orderedSummaryCards;
@@ -578,14 +582,6 @@ export default function RFQStatusTrackerPpd({
           </div>
         </div>
       )}
-      {
-        orderData?.logisticsBy === 'ThirdParty' && hasActiveThirdPartyShipment && (
-          <ThirdPartyLogisticsAccordion orderData={orderData}
-            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
-            }
-          />
-        )
-      }
       {/* Transport Arrangement Section */}
       {isProcessingStatus && orderData?.remainingBoxes > 0 && (
         <ThirdPartySection
@@ -603,6 +599,15 @@ export default function RFQStatusTrackerPpd({
           orderData={orderData}
         />
       )}
+
+      {
+        (orderData?.logisticsBy === 'ThirdParty' || hasFedexChildShipments) && hasActiveThirdPartyShipment && (
+          <ThirdPartyLogisticsAccordion orderData={orderData}
+            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
+            }
+          />
+        )
+      }
 
       {/* PPD RFQ Material Provisioning Sections */}
       {shouldShowMaterialProvisioningCard && (

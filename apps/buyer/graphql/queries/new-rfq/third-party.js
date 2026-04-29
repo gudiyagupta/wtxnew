@@ -35,6 +35,7 @@ query GetOrder($getOrderId: String!) {
       subTotal
       serviceType
       remainingBoxes
+      fedexTranxOrder
       pickupDate
       pickupConfirmationCode
       pickupAddress {
@@ -238,6 +239,7 @@ mutation CreatePickup($input: CreatePickupInput!) {
       pickupDate
       readyTime
       closeTime
+      childPoId
     }
   }
 }
