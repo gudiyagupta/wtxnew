@@ -210,11 +210,6 @@ const ActiveOrderPage = () => {
     },
     fetchPolicy: 'network-only',
     skip: !userId,
-    onCompleted: (data) => {
-      if (data?.searchOrders?.items) {
-        setOrders(data.searchOrders.items);
-      }
-    },
   });
 
   const totalCount = data?.searchOrders?.pagination?.totalCount || 0;
@@ -250,6 +245,9 @@ const ActiveOrderPage = () => {
   }, [searchTerm, debouncedSearch, statusFilter, datePreset, amountSort, ratingFilter]);
 
   const handlePageChange = (selectedPage: number) => {
+    setOrders([]);
+    setExpandedOrders({});
+    setSubOrdersData({});
     setCurrentPage(selectedPage);
   };
 
@@ -361,21 +359,23 @@ const ActiveOrderPage = () => {
   }, [orders]);
 
   useEffect(() => {
-    if (isSearchTransitioning) return;
+    if (isSearchTransitioning || orders.length === 0) return;
+    const toExpand: ExpandedOrders = {};
+    const toAddSubs: Record<string, OrderItem[]> = {};
     orders.forEach((order) => {
-      if (!order?.id) return;
-      const hasPrefetchedSubs = subOrdersData[order.id]?.length;
-      const hasSubs = getSubOrdersFromOrder(order).length > 0;
-      if (
-        order.poType === 'Transx' &&
-        (hasSubs || hasPrefetchedSubs) &&
-        !expandedOrders[order.id]
-      ) {
-        toggleSubOrders(order, true);
+      if (!order?.id || order.poType !== 'Transx') return;
+      const subs = getSubOrdersFromOrder(order);
+      if (subs.length > 0) {
+        toExpand[order.id] = true;
+        toAddSubs[order.id] = subs;
       }
     });
+    if (Object.keys(toExpand).length) {
+      setExpandedOrders((prev) => ({ ...prev, ...toExpand }));
+      setSubOrdersData((prev) => ({ ...prev, ...toAddSubs }));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orders, expandedOrders, subOrdersData, isSearchTransitioning]);
+  }, [orders, isSearchTransitioning]);
 
   if (loading && orders.length === 0) {
     return (

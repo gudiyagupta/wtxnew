@@ -104,14 +104,14 @@ export default function LanguageDropdown() {
 
     if (!googleCombo) return;
 
-    const googleLanguageValue = languageCode === 'en' ? '' : languageCode;
-
-    if (googleCombo.value !== googleLanguageValue) {
-      googleCombo.value = googleLanguageValue;
-      googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
     Cookies.set('googtrans', `/en/${languageCode}`);
+
+    // Pass 'en' directly instead of '' — Google's combo may have an actual
+    // 'en' option that triggers its internal restore path. If 'en' is not in
+    // the combo options the browser resets the value to '' automatically, so
+    // the change event still fires and Google Translate processes it.
+    googleCombo.value = languageCode;
+    googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
     setSelectedLanguage(languageCode);
   };
 
@@ -133,10 +133,13 @@ export default function LanguageDropdown() {
         setLanguageOptions(options);
       }
 
+      // Combo is '' when Google Translate hasn't re-applied the translation
+      // yet after a page navigation — fall back to the cookie (our source of
+      // truth) instead of assuming English.
       const activeLanguage =
-        googleCombo.value?.trim() === ''
-          ? 'en'
-          : googleCombo.value || getLanguageFromCookie();
+        googleCombo.value?.trim() !== ''
+          ? googleCombo.value
+          : getLanguageFromCookie();
 
       if (activeLanguage) {
         setSelectedLanguage(activeLanguage);
@@ -147,7 +150,9 @@ export default function LanguageDropdown() {
 
       if (!isChangeHandlerAttached) {
         changeHandler = () => {
-          const changedLanguage = googleCombo.value || getLanguageFromCookie();
+          const rawValue = googleCombo.value?.trim();
+          const changedLanguage =
+            rawValue === '' ? 'en' : rawValue || getLanguageFromCookie();
           setSelectedLanguage(changedLanguage || 'en');
         };
         googleCombo.addEventListener('change', changeHandler);
