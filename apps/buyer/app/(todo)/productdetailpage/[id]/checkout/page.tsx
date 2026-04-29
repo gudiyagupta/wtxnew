@@ -13,6 +13,7 @@ import UploadReceiptModal from 'apps/buyer/components/modal/upload-receipt-modal
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 import { Building2, CreditCard, ChevronDown } from 'lucide-react';
 import { BANK_ICON } from 'apps/buyer/assets';
+import Image from 'next/image';
 import styles from './checkout.module.css';
 import toast from 'react-hot-toast';
 import parse from 'html-react-parser';
@@ -89,7 +90,7 @@ export default function CheckoutPage() {
         toast.dismiss();
         setDirectOpen(false);
         setTimeout(() => {
-          router.push('/secondary-market');
+          router.push('/app/active-order');
         }, 1500);
       } else {
         toast.error(confirm?.confirmOrder?.message);
@@ -367,7 +368,7 @@ export default function CheckoutPage() {
                   onChange={() => setPaymentMode('bank')}
                   className={styles.radioInput}
                 />
-                <img src={BANK_ICON.src} alt="Bank Icon" className={styles.optionIcon} />
+                <Image src={BANK_ICON} alt="Bank Icon" className={styles.optionIcon} width={20} height={20} />
                 <span>Direct Bank Transfer</span>
               </label>
               

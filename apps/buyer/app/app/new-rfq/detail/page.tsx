@@ -351,9 +351,9 @@ export default function RFQDetailPage() {
 
   const handleManageOrder = () => {
     if (orderNavId) {
-      window.location.href = `/app/active-order/${orderNavId}?PoType=${orderPoType}`;
+      router.push(`/app/active-order/${orderNavId}?PoType=${orderPoType}`);
     } else {
-      window.location.href = '/app/active-order';
+      router.push('/app/active-order');
     }
   };
 

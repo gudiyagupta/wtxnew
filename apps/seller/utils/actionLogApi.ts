@@ -12,6 +12,7 @@ const normalizeActionLogBaseUrl = (value?: string) => {
     : `${trimmedBaseUrl}/api`;
 };
 
+//development and staging notification url
 const resolveActionLogBaseUrl = () =>
   process.env.NODE_ENV === 'development'
     ? process.env.NEXT_PUBLIC_HELP_ROUTE_URL
