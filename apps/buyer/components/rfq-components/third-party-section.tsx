@@ -102,10 +102,10 @@ export const ThirdPartySection = ({
             <table className={styles.table}>
               <thead>
                 <tr>
+                  <th>Vendor</th>
                   <th>ID</th>
                   <th>Project Heading</th>
                   <th>Posted Date</th>
-                  <th>Vendor</th>
                   <th>No. of Box</th>
                  
                 </tr>
@@ -138,9 +138,6 @@ export const ThirdPartySection = ({
 
                   return (
                     <tr key={rfqId}>
-                      <td className={styles.idColumn}>{displayId}</td>
-                      <td className={styles.headingColumn}>{rfqTitle}</td>
-                      <td className={styles.dateColumn}>{postedDate}</td>
                       <td className={styles.vendorColumn}>
                         {vendorName !== '--' ? (
                           <a
@@ -157,6 +154,9 @@ export const ThirdPartySection = ({
                           <span>--</span>
                         )}
                       </td>
+                      <td className={styles.idColumn}>{displayId}</td>
+                      <td className={styles.headingColumn}>{rfqTitle}</td>
+                      <td className={styles.dateColumn}>{postedDate}</td>
                       <td className={styles.boxColumn}>
                         <div className={styles.boxCountWrapper}>
                           <span>{boxCount}</span>

@@ -69,6 +69,7 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
     pendingActions: rfq?.currentBids || 0,
     createdFor: rfq?.createdFor || '',
     typename: rfq?.typename || rfq?.__typename || '',
+    poId: rfq?.poId || rfq?.ppdPoId || '',
   };
 };
 
@@ -250,8 +251,9 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   const handleCardClick = useCallback((id: string, typename: any, type: 'open' | 'invited') => {
     window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}&sourcing=${typename}&type=${type}`;
   }, []);
-  const handlerfqclick = useCallback((rfqId: string, typename: any, type: 'open' | 'invited') => {
-    window.location.href = `/app/new-rfq/detail?rfqId=${rfqId}&typename=${encodeURIComponent(typename || '')}&type=${type}`;
+  const handlerfqclick = useCallback((rfqId: string, typename: any, type: 'open' | 'invited', rfqStatus?: string, poId?: string) => {
+    const extra = rfqStatus ? `&rfqStatus=${encodeURIComponent(rfqStatus)}&poId=${encodeURIComponent(poId || '')}` : '';
+    window.location.href = `/app/new-rfq/detail?rfqId=${rfqId}&typename=${encodeURIComponent(typename || '')}&type=${type}${extra}`;
   }, []);
 
   const handleBrowse = useCallback(() => {

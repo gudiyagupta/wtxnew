@@ -480,7 +480,7 @@ export default function ShipmentTrackingCard({
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
           {/* Date Selection Section - Show when status is OPEN */}
-          {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && (
+          {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && !isAllItemsAdded && (
             <div className={styles.paymentVerifiedSection}>
               <p className={styles.paymentVerifiedMessage}>
                 Please wait while buyer arranges for transport

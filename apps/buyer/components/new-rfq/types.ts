@@ -24,5 +24,6 @@ export interface RfqItem {
   highlight?: boolean;
   createdFor?: string; // 'Seller', 'PPD', 'Transx', etc.
   typename?: string; // 'SellerRFQ', 'PpdrRFQ', 'TransxRFQ'
+  poId?: string;
 }
 

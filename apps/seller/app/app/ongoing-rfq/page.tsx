@@ -178,8 +178,8 @@ const mapOngoingGraphQLRfqToRfqItem = (
 const formatCountLabel = (count: number) => {
   const suffix =
     count === 1
-      ? `${count} Ongoing Discussion Found for You`
-      : `${count} Ongoing Discussions Found for You`;
+      ? `${count} Ongoing Discussion`
+      : `${count} Ongoing Discussions`;
   return ` ${suffix} `;
 };
 

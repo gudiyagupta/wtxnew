@@ -136,7 +136,7 @@ export const RfqCard = ({
   rfq: RfqItem;
   variant?: CardVariant;
   handleCardClick?: (id: string, typename: any, type: 'open' | 'invited') => void;
-  handlerfqclick?: (rfqId: string, typename: any, type: 'open' | 'invited') => void;
+  handlerfqclick?: (rfqId: string, typename: any, type: 'open' | 'invited', rfqStatus?: string, poId?: string) => void;
   showPostButton?: boolean;
   onPostClick?: (rfqId: string, typename: string) => void;
   responsiveMode?: 'default' | 'new-rfq';
@@ -165,7 +165,7 @@ export const RfqCard = ({
           handleCardClick(rfq?.id, rfq?.typename, rfq?.rfqType as 'open' | 'invited');
         }
         else {
-          handlerfqclick?.(rfq?.id, rfq?.typename, rfq?.rfqType as 'open' | 'invited');
+          handlerfqclick?.(rfq?.id, rfq?.typename, rfq?.rfqType as 'open' | 'invited', rfq?.rfqStatus, rfq?.poId);
         }
       }}
     >

@@ -135,7 +135,7 @@ const sortOptions: FilterOption<SortKey>[] = [
 ];
 
 const formatCountLabel = (totalItems: number) => {
-  return totalItems > 0 ? `${totalItems} New Request for Quotation Found for You` : '';
+  return totalItems > 0 ? `${totalItems} New Request for Quotation` : '';
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
@@ -363,6 +363,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
+        {/* <h1 className={styles.sectionHeading}>{totalItems} Request for Quotation</h1> */}
         <header className={styles.header}>
           <div>
             <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
@@ -432,7 +433,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
               <>
                 <div className={styles.emptyResult}>
                   <h2 className={styles.emptyResultTitle}>
-                    No active RFQ found
+                    No active RFQ
                   </h2>
                 </div>
               </>

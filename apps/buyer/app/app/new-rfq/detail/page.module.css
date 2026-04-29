@@ -35,6 +35,25 @@
   color: #5a6b84;
 }
 
+.manageOrderButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  background-color: #00b555;
+  color: #ffffff;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.manageOrderButton:hover {
+  background-color: #009944;
+}
+
 @media (max-width: 768px) {
   .pageContainer {
     padding: 16px;

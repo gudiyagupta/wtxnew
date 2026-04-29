@@ -287,8 +287,8 @@ const mapOngoingGraphQLRfqToRfqItem = (
 const formatCountLabel = (count: number) => {
   const suffix =
     count === 1
-      ? 'Ongoing Discussion Found for You'
-      : 'Ongoing Discussions Found for You';
+      ? 'Ongoing Discussion'
+      : 'Ongoing Discussions';
   return `${count} ${suffix}`;
 };
 
@@ -495,7 +495,7 @@ const OngoingRfqPage = () => {
 
         {!loading && noResults && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Ongoing RFQs Found</h2>
+            <h2 className={styles.emptyResultTitle}>No Ongoing RFQs</h2>
           </div>
         )}
 

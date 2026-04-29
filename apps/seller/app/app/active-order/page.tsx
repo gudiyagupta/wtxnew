@@ -105,6 +105,7 @@ interface OrderItem {
     boxCount?: number;
   }>;
   additionalRequiredProduct?: Array<any>;
+  unreadNotificationCount?: number;
 }
 
 interface ExpandedOrders {
@@ -113,7 +114,7 @@ interface ExpandedOrders {
 
 const formatCountLabel = (count: number) => {
   const padded = count.toString().padStart(2, '0');
-  const suffix = count === 1 ? 'Active Order Found' : 'Active Orders Found';
+  const suffix = count === 1 ? 'Active Order' : 'Active Orders';
   return `${padded} ${suffix}`;
 };
 
@@ -297,6 +298,11 @@ const ActiveOrderPage = () => {
       if (data?.getOrderListBySellerId?.data) {
         setOrders(data.getOrderListBySellerId.data);
       }
+      const unreadCount = data?.getOrderListBySellerId?.hasUnreadOrderNotifications;
+      if (typeof window !== 'undefined' && typeof unreadCount === 'number') {
+        window.sessionStorage.setItem('sellerActiveOrderUnreadCount', String(unreadCount));
+        window.dispatchEvent(new CustomEvent('seller-active-order-unread-updated', { detail: unreadCount }));
+      }
     },
   });
 
@@ -462,7 +468,7 @@ const ActiveOrderPage = () => {
 
         {!loading && orders.length === 0 && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders Found</h2>
+            <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
           </div>
         )}
 
@@ -507,6 +513,7 @@ const ActiveOrderPage = () => {
                     customMetricColumns={customMetricColumns}
                     prefix="PO"
                     hideBadges={true}
+                    notificationCount={order.unreadNotificationCount || 0}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMessageClick={() => handleMessageClick(order)}
                     onMenuClick={() => { }}
