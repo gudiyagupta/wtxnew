@@ -500,9 +500,8 @@ export default function Id(props: Props) {
                           {attributeRows?.map((row, rowIndex) => (
                             <tr key={rowIndex}>
                               {row.map((data: any, idx: any) => (
-                                 <td key={idx} className={idx === 1 ? 'divider-left' : ''}>
-                                  <span className="attr-name">{data?.name}</span>
-                                  <span className="attr-value">{getAttributeValue(data)}</span>
+                                <td key={idx} className={idx === 1 ? 'divider-left' : ''}>
+                                  <span className="attr-cell">{data?.name}{': '}{getAttributeValue(data)}</span>
                                 </td>
                               ))}
                               {/* Filler for odd numbered items */}
