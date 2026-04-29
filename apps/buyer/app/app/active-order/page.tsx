@@ -250,6 +250,9 @@ const ActiveOrderPage = () => {
   }, [searchTerm, debouncedSearch, statusFilter, datePreset, amountSort, ratingFilter]);
 
   const handlePageChange = (selectedPage: number) => {
+    setOrders([]);
+    setExpandedOrders({});
+    setSubOrdersData({});
     setCurrentPage(selectedPage);
   };
 
@@ -431,7 +434,7 @@ const ActiveOrderPage = () => {
         {orders.length > 0 && !isSearchTransitioning && (
           <>
             <div
-              key={`list-${debouncedSearch}-${currentPage}-${statusFilter}`}
+              key={`list-${debouncedSearch}-${statusFilter}`}
               className={styles.orderList + ' cursor-pointer'}
             >
               {orders.map((order, index) => {
