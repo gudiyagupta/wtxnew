@@ -1506,19 +1506,23 @@ button:disabled {
 
 /* Label Styling - Slightly muted but clear */
 .attr-name {
+    display: inline-block;
     color: #3f3f3f;
     font-weight: 500;
     font-size: 16px;
-    width: 25%;
+    width: 40%;
+    vertical-align: top;
   }
 
 /* Value Styling - Darker and bolder */
 .attr-value {
+    display: inline-block;
     color: #1a1a1a;
     font-weight: 500;
     font-size: 16px;
-    width: 25%;
+    width: 60%;
     text-align: left;
+    vertical-align: top;
   }
 
 
