@@ -1500,29 +1500,23 @@ button:disabled {
   }
   
 .quotation-table td {
-    padding: 6px 12px;
-    vertical-align: top;
+    padding: 10px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
   }
 
 /* Label Styling - Slightly muted but clear */
-.attr-name {
-    display: inline-block;
-    color: #3f3f3f;
-    font-weight: 500;
-    font-size: 16px;
-    width: 40%;
-    vertical-align: top;
+.quotation-table tr:last-child td {
+    border-bottom: none;
   }
 
 /* Value Styling - Darker and bolder */
-.attr-value {
-    display: inline-block;
+.attr-cell {
+    display: block;
+    font-size: 14px;
+    line-height: 1.6;
     color: #1a1a1a;
     font-weight: 500;
-    font-size: 16px;
-    width: 60%;
-    text-align: left;
-    vertical-align: top;
   }
 
 
