@@ -215,6 +215,9 @@ const ActiveOrderPage = () => {
       if (data?.searchOrders?.items) {
         setOrders(data.searchOrders.items);
       }
+      if (typeof data?.searchOrders?.hasUnreadOrderNotifications === 'number') {
+        window.dispatchEvent(new CustomEvent('buyerActiveOrderUnreadCount', { detail: data.searchOrders.hasUnreadOrderNotifications }));
+      }
     },
   });
 

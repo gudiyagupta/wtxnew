@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
+import { usePathname } from 'next/navigation';
 import { GET_MSG_UNREAD_COUNT } from '../../graphql/queries';
 import { GET_PROFILE_INFO } from '../../graphql/queries';
 import { GET_ALL_RFQS_LIST, GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
@@ -20,6 +21,8 @@ import './admin.css';
 import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, DISPUTE_ICON, LISTED_ORDER_ICON, MANAGE_RFQ_ICON, MESSAGE_ICON, MYSTORE_ICON, NEW_RFQ_ICON, ONGOING_ICON, PRODUCT_ICON, PROFILE_ICON, REVIEW_ICON, TRACKER_ICON, TRAINING_ICON, TRANSACTION_ICON } from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
+  const pathname = usePathname();
+  const isActiveOrderPage = pathname === '/app/active-order' || pathname?.startsWith('/app/active-order/');
   const [unreadCount, setUnreadCount] = useState(0);
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [newRfqCount, setNewRfqCount] = useState(0);
@@ -78,7 +81,7 @@ export function AdminMenu() {
         asc: false,
       },
     },
-    skip: !sellerId,
+    skip: !sellerId || isActiveOrderPage,
     fetchPolicy: 'no-cache',
   });
 
@@ -115,6 +118,20 @@ export function AdminMenu() {
       }
     }
   }, [activeOrderData]);
+
+  // On the active-order page the query above is skipped to avoid a duplicate API call.
+  // The active-order page dispatches this event after its own searchOrders completes.
+  useEffect(() => {
+    if (!isActiveOrderPage) return;
+    const handler = (e: Event) => {
+      const count = (e as CustomEvent<number>).detail;
+      if (typeof count === 'number') {
+        setActiveOrderUnreadCount(count);
+      }
+    };
+    window.addEventListener('buyerActiveOrderUnreadCount', handler);
+    return () => window.removeEventListener('buyerActiveOrderUnreadCount', handler);
+  }, [isActiveOrderPage]);
 
   // Extract seller data
   const seller = sellerData?.getBuyer?.data || null;

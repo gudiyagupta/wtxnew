@@ -104,14 +104,9 @@ export default function LanguageDropdown() {
 
     if (!googleCombo) return;
 
-    const googleLanguageValue = languageCode === 'en' ? '' : languageCode;
-
-    if (googleCombo.value !== googleLanguageValue) {
-      googleCombo.value = googleLanguageValue;
-      googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
     Cookies.set('googtrans', `/en/${languageCode}`);
+    googleCombo.value = languageCode;
+    googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
     setSelectedLanguage(languageCode);
   };
 
@@ -134,9 +129,9 @@ export default function LanguageDropdown() {
       }
 
       const activeLanguage =
-        googleCombo.value?.trim() === ''
-          ? 'en'
-          : googleCombo.value || getLanguageFromCookie();
+        googleCombo.value?.trim() !== ''
+          ? googleCombo.value
+          : getLanguageFromCookie();
 
       if (activeLanguage) {
         setSelectedLanguage(activeLanguage);
@@ -147,7 +142,9 @@ export default function LanguageDropdown() {
 
       if (!isChangeHandlerAttached) {
         changeHandler = () => {
-          const changedLanguage = googleCombo.value || getLanguageFromCookie();
+          const rawValue = googleCombo.value?.trim();
+          const changedLanguage =
+            rawValue === '' ? 'en' : rawValue || getLanguageFromCookie();
           setSelectedLanguage(changedLanguage || 'en');
         };
         googleCombo.addEventListener('change', changeHandler);
@@ -232,8 +229,8 @@ export default function LanguageDropdown() {
   };
 
   const selectedLanguageLabel =
-    languageOptions.find((option) => option.value === selectedLanguage)?.label ||
-    'English';
+    languageOptions.find((option) => option.value === selectedLanguage)
+      ?.label || 'English';
   const selectedCurrencyCode = currency || 'USD';
   const selectedCurrencyLabel = currencies[currency]
     ? `${currency} - ${currencies[currency]}`
@@ -274,9 +271,7 @@ export default function LanguageDropdown() {
               <span className="buyer-google-translate-toggle-label">
                 {selectedLanguageLabel}
               </span>
-              <span className="buyer-google-translate-toggle-separator">
-                -
-              </span>
+              <span className="buyer-google-translate-toggle-separator">-</span>
               <span className="buyer-google-translate-toggle-currency">
                 {selectedCurrencyCode}
               </span>

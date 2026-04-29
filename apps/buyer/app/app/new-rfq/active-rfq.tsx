@@ -1,6 +1,7 @@
 'use client';
 
 import { ChangeEvent, useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import styles from './active-rfq.module.css';
 import { EmptyState } from 'apps/buyer/components/new-rfq/ui component/empty-rfq';
@@ -126,6 +127,7 @@ const sortOptions: FilterOption<SortKey>[] = [
 ];
 
 const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
+  const router = useRouter();
   const [buyerId, setBuyerId] = useState<string>('');
   const [rfqs, setRfqs] = useState<RfqItem[]>(initialRfqs || []);
   const [totalCount, setTotalCount] = useState<number>(0);
@@ -245,20 +247,20 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   }, []);
 
   const handleCreateRequirement = useCallback(() => {
-    window.location.href = '/app/new-rfq/rfq-selection';
-  }, []);
+    router.push('/app/new-rfq/rfq-selection');
+  }, [router]);
 
   const handleCardClick = useCallback((id: string, typename: any, type: 'open' | 'invited') => {
-    window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}&sourcing=${typename}&type=${type}`;
-  }, []);
+    router.push(`/app/new-rfq/ongoing-rfq/open?id=${id}&sourcing=${typename}&type=${type}`);
+  }, [router]);
   const handlerfqclick = useCallback((rfqId: string, typename: any, type: 'open' | 'invited', rfqStatus?: string, poId?: string) => {
     const extra = rfqStatus ? `&rfqStatus=${encodeURIComponent(rfqStatus)}&poId=${encodeURIComponent(poId || '')}` : '';
-    window.location.href = `/app/new-rfq/detail?rfqId=${rfqId}&typename=${encodeURIComponent(typename || '')}&type=${type}${extra}`;
-  }, []);
+    router.push(`/app/new-rfq/detail?rfqId=${rfqId}&typename=${encodeURIComponent(typename || '')}&type=${type}${extra}`);
+  }, [router]);
 
   const handleBrowse = useCallback(() => {
-    window.location.href = '/search-page';
-  }, []);
+    router.push('/search-page');
+  }, [router]);
   // Render loading state
   if (showLoading) {
     return (
