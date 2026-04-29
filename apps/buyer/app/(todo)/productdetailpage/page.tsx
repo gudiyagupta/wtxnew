@@ -26,7 +26,6 @@ import {
   formatDate,
   formattedAddress,
   getKycStatus,
-  GetVerificationStatus,
   handleRequestKyc,
 } from 'apps/buyer/utils/functions';
 import { socket } from 'apps/buyer/utils/socket';
@@ -47,6 +46,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
+import kycStartIllustration from '../../../assets/kyc-symbol.jpg';
 import Cookies from 'js-cookie';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import { ImageGallery } from '../../../components/image-gallery';
@@ -60,11 +60,6 @@ import styles from './productdetailpage.module.css';
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
 
-interface Profile {
-  verified: boolean;
-  isAccountAdded: boolean;
-  businessType: string;
-}
 
 export default function ProductDetailsPage() {
   const router = useRouter();
@@ -87,7 +82,6 @@ export default function ProductDetailsPage() {
   const [SecondaryProductDetail, setSecondaryListProductDetail] =
     useState<any>();
   const [showModal, setShowModal] = useState<boolean>(false);
-  const [profile, setProfile] = useState<Profile | null>(null);
   const [modalType, setModalType] = useState<'kyc' | 'bank' | null>(null);
   const [sendamount, setsendamount] = useState('');
   const [platformfeeamount, setplatformamount] = useState('')
@@ -135,7 +129,6 @@ export default function ProductDetailsPage() {
     if (storedProfile) {
       try {
         const parsed = JSON.parse(storedProfile);
-        setProfile(parsed);
 
         if (getKycStatus(parsed?.kyc)) {
           setModalType('kyc');
@@ -1041,13 +1034,11 @@ export default function ProductDetailsPage() {
               }
               subtitle={
                 modalType === 'kyc'
-                  ? `Please complete your ${GetVerificationStatus(
-                    profile?.businessType
-                  )} verification
-                                    to access all features.`
+                  ? `Please complete your KYC/KYB verification to access all features.`
                   : 'Add your bank account to start with payments.'
               }
               btnName={modalType === 'kyc' ? 'Verify Now' : 'Add Bank Account'}
+              image={modalType === 'kyc' ? kycStartIllustration.src : undefined}
             />
           )}
           <BuyerProfileModal

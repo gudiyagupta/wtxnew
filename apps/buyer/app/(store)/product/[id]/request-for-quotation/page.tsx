@@ -25,6 +25,7 @@ import requestProductQuoteValidationSchema from 'apps/buyer/validations/requestP
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
 import { ArrowLeft } from 'lucide-react';
+import { IoWarning } from 'react-icons/io5';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
@@ -378,8 +379,8 @@ const RequestForQuotation = (props: any) => {
           touched,
           handleChange,
           setFieldValue,
+          setFieldTouched,
           handleSubmit,
-          /* and other goodies */
         }) => (
           <>
             <Spinner show={productloading}>
@@ -459,12 +460,13 @@ const RequestForQuotation = (props: any) => {
                         <div className="rfq-requirement-input">
                           <textarea
                             name="details"
-                            className="rfq-requirement-textarea"
+                            className={`rfq-requirement-textarea${errors?.details && touched?.details ? ' rfq-textarea-error' : ''}`}
                             id="textarea-input"
                             rows={6}
                             placeholder={`Example\nI'm looking for Sandhar salt suppliers in my region (Australia). I'm building a brand and need a reliable source who can provide high-quality Sandhar salt - approximately 1 ton per month - for product development and scaling.`}
                             value={values.details}
                             onChange={handleChange}
+                            onBlur={() => setFieldTouched('details', true)}
                           />
                         </div>
 
@@ -532,9 +534,12 @@ const RequestForQuotation = (props: any) => {
                           </div>
                         )}
                       </div>
-                      <span className="text-danger">
-                        {errors && errors?.details}
-                      </span>
+                      {errors?.details && touched?.details && (
+                        <div className="rfq-error-message">
+                          <IoWarning className="rfq-error-icon" size={15} />
+                          <span>{errors?.details}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -544,7 +549,7 @@ const RequestForQuotation = (props: any) => {
                     </div>
                     <div className="rfq-specify-body">
                       <div className="rfq-specify-field">
-                        <div className="rfq-specify-input rfq-inline-input">
+                        <div className={`rfq-specify-input rfq-inline-input${errors?.pickupDays && touched?.pickupDays ? ' rfq-pill-error' : ''}`}>
                           <span className="rfq-inline-label">
                             Expected Delivery Date
                           </span>
@@ -566,6 +571,7 @@ const RequestForQuotation = (props: any) => {
                               }
                               selected={getPickupDateFromDays(values.pickupDays)}
                               className="rfq-inline-date-input"
+                              onBlur={() => setFieldTouched('pickupDays', true)}
                               onChange={(date: any) => {
                                 if (!date) {
                                   setFieldValue('pickupDays', '');
@@ -587,9 +593,15 @@ const RequestForQuotation = (props: any) => {
                             />
                           </div>
                         </div>
+                        {errors?.pickupDays && touched?.pickupDays && (
+                          <div className="rfq-error-message">
+                            <IoWarning className="rfq-error-icon" size={15} />
+                            <span>{errors?.pickupDays as string}</span>
+                          </div>
+                        )}
                       </div>
                       <div className="rfq-specify-field">
-                        <div className="rfq-specify-input rfq-inline-input">
+                        <div className={`rfq-specify-input rfq-inline-input${errors?.integrity_tracker && touched?.integrity_tracker ? ' rfq-pill-error' : ''}`}>
                           <div className="rfq-inline-label">
                             <span>Integrity Tracker required?</span>
                             <span
@@ -658,12 +670,19 @@ const RequestForQuotation = (props: any) => {
                               setFieldValue('integrity_tracker', val);
                               setOpenTracker(val === 'No');
                             }}
+                            onBlur={() => setFieldTouched('integrity_tracker', true)}
                           >
                             <option value="">Select</option>
                             <option value="Yes">Yes</option>
                             <option value="No">No</option>
                           </select>
                         </div>
+                        {errors?.integrity_tracker && touched?.integrity_tracker && (
+                          <div className="rfq-error-message">
+                            <IoWarning className="rfq-error-icon" size={15} />
+                            <span>{errors?.integrity_tracker}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -779,7 +798,10 @@ const RequestForQuotation = (props: any) => {
                         }}
                       />
                       {errors?.date && touched?.date && (
-                        <p className="text-danger">{errors?.date}</p>
+                        <div className="rfq-error-message">
+                          <IoWarning className="rfq-error-icon" size={15} />
+                          <span>{errors?.date as string}</span>
+                        </div>
                       )}
                     </div>
                     <div className="rfq-actions">
