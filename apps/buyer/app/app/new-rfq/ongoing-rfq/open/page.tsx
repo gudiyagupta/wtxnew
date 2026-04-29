@@ -391,7 +391,7 @@ export default function OpenRfqPage() {
                     minRating: ratingValue,
                   }));
                 }}
-                showAiFilter={true}
+                showAiFilter={type === 'invited' ? false : true}
                 sortOptions={sortOptions}
               />
             </div>
@@ -410,6 +410,7 @@ export default function OpenRfqPage() {
                     onViewProduct={handleViewProduct}
                     handleMore={handleMore}
                     showpay={true}
+                    showAiMatch={type === 'invited' ? false : true}
                   />
                 ))
               ) : (

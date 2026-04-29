@@ -5,6 +5,7 @@
 'use client';
 // third party
 import React from 'react';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
@@ -572,7 +573,18 @@ export default function Id(props: Props) {
                           {/* Seller Detail */}
                           <div className="d-flex justify-content-between align-items-start mb-4">
                             <div>
-                              <h6 className="fw-bold mb-1">Seller Detail</h6>
+                              <div className="d-flex align-items-center gap-2 mb-1">
+                                <h6 className="fw-bold mb-0">Seller Detail</h6>
+                                <div className="verified-badge-wrapper">
+                                  <div className="shield-container">
+                                    <svg viewBox="0 0 24 24" className="shield-svg">
+                                      <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" fill="black" />
+                                      <path d="M9 12l2 2 4-4" fill="none" stroke="#26c976" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                  </div>
+                                  <div className="verified-pill">Verified Profile</div>
+                                </div>
+                              </div>
                               {(product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName) && (
                                 <div className="text-dark mb-1">
                                   {product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName}
@@ -594,21 +606,20 @@ export default function Id(props: Props) {
                               )}
                             </div>
 
-                            {/* Seller Initial Avatar (Box Style) */}
-                            <div className="seller-initial-box">
-                              {(product?.seller?.fullName?.[0] || 'P').toUpperCase()}
+                            {/* Seller Image */}
+                            <div className="seller-initial-box" style={{ overflow: 'hidden', padding: 0 }}>
+                              {product?.seller?.image ? (
+                                <Image
+                                  src={product.seller.image}
+                                  alt="Seller"
+                                  width={48}
+                                  height={48}
+                                  style={{ objectFit: 'cover', width: '100%', height: '100%' }}
+                                />
+                              ) : (
+                                (product?.seller?.fullName?.[0] || 'P').toUpperCase()
+                              )}
                             </div>
-                          </div>
-
-                          {/* EXACT Verified Profile Badge UI */}
-                          <div className="verified-badge-wrapper">
-                            <div className="shield-container">
-                              <svg viewBox="0 0 24 24" className="shield-svg">
-                                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" fill="black" />
-                                <path d="M9 12l2 2 4-4" fill="none" stroke="#26c976" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                              </svg>
-                            </div>
-                            <div className="verified-pill">Verified Profile</div>
                           </div>
                         </>
                       ) : (
