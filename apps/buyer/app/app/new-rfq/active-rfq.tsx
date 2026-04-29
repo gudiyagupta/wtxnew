@@ -102,7 +102,7 @@ const mapStatusToAPI = (status: StatusFilter): string[] => {
   // Map UI status to API status values
   const statusMap: Record<string, string> = {
     Raised: 'Raised',
-    Ongoing: 'OngoingDiscussion',
+    Ongoing: 'Ongoing_Discussion',
     Cancelled: 'Cancelled',
     Accepted: 'Accepted',
   };

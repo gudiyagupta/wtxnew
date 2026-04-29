@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Tabs from '../../../components/custom-tab/index';
 import RfqTabData from '.';
 import OrderList from './OrderList';
@@ -76,7 +76,9 @@ const OrderHistoryTab = () => {
       )}
       {(options[1]?.status || selectedMainTabIndex === '1') && (
         <> */}
-          <SecondaryList onCountChange={setSecondaryCount} />
+          <Suspense fallback={null}>
+            <SecondaryList onCountChange={setSecondaryCount} />
+          </Suspense>
         {/* </> */}
       {/* )} */}
       {showSecondarySuccess && (
