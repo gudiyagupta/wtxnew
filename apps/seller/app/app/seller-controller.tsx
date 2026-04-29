@@ -51,8 +51,6 @@ const FALLBACK_LANGUAGE_OPTIONS: LanguageOption[] = [
   { value: 'es', label: 'Spanish' },
 ];
 
-const SELLER_LANG_KEY = 'seller_preferred_lang';
-
 const SellerController = () => {
   const router = useRouter();
   const client = useApolloClient();
@@ -225,8 +223,6 @@ const SellerController = () => {
     }
   };
   const getLanguageFromCookie = () => {
-    const storedLang = localStorage.getItem(SELLER_LANG_KEY);
-    if (storedLang) return storedLang;
     const googTransCookie = Cookies.get('googtrans');
     if (!googTransCookie) return 'en';
     const cookieParts = googTransCookie.split('/');
@@ -273,15 +269,17 @@ const SellerController = () => {
   };
 
   const googleTranslateElementInit = () => {
-    const storedLang = localStorage.getItem(SELLER_LANG_KEY) || 'en';
-    Cookies.set('googtrans', `/en/${storedLang}`);
+    const isLangCookie = Cookies.get('googtrans');
+    if (!isLangCookie) {
+      Cookies.set('googtrans', '/en/en');
+    }
 
     const container = document.getElementById('google_translate_element');
     if (container) {
       container.innerHTML = '';
     }
 
-    setSelectedLanguage(storedLang);
+    setSelectedLanguage(getLanguageFromCookie());
     trackMixpanelEvent(TRACK_PREFERRED_LANGUAGE);
     // @ts-ignore
     new window.google.translate.TranslateElement(
@@ -300,12 +298,7 @@ const SellerController = () => {
 
     if (!googleCombo) return;
 
-    localStorage.setItem(SELLER_LANG_KEY, languageCode);
     Cookies.set('googtrans', `/en/${languageCode}`);
-    // Pass 'en' directly instead of '' — Google's combo may have an actual
-    // 'en' option that triggers its internal restore path. If 'en' is not in
-    // the combo options the browser resets the value to '' automatically, so
-    // the change event still fires and Google Translate processes it.
     googleCombo.value = languageCode;
     googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
     setSelectedLanguage(languageCode);

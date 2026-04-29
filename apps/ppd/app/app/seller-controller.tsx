@@ -50,8 +50,6 @@ const FALLBACK_LANGUAGE_OPTIONS: LanguageOption[] = [
   { value: 'es', label: 'Spanish' },
 ];
 
-const PPD_LANG_KEY = 'ppd_preferred_lang';
-
 const SellerController = () => {
   const pathname = usePathname();
   const router = useRouter();
@@ -175,8 +173,6 @@ const SellerController = () => {
   }, []);
 
   const getLanguageFromCookie = () => {
-    const storedLang = localStorage.getItem(PPD_LANG_KEY);
-    if (storedLang) return storedLang;
     const googTransCookie = Cookies.get('googtrans');
     if (!googTransCookie) return 'en';
     const cookieParts = googTransCookie.split('/');
@@ -227,10 +223,9 @@ const SellerController = () => {
 
     if (!googleCombo) return;
 
-    localStorage.setItem(PPD_LANG_KEY, languageCode);
+    Cookies.set('googtrans', `/en/${languageCode}`);
     googleCombo.value = languageCode;
     googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
-    Cookies.set('googtrans', `/en/${languageCode}`);
     setSelectedLanguage(languageCode);
   };
 
@@ -288,17 +283,19 @@ const SellerController = () => {
     }
   };
   const googleTranslateElementInit = () => {
-    const storedLang = localStorage.getItem(PPD_LANG_KEY) || 'en';
-    Cookies.set('googtrans', `/en/${storedLang}`);
-
+    const isLangCookie = Cookies.get('googtrans');
+    if (!isLangCookie) {
+      Cookies.set('googtrans', '/en/en');
+    }
     const container = document.getElementById('google_translate_element');
     if (container) {
       container.innerHTML = '';
     }
-    setSelectedLanguage(storedLang);
+    setSelectedLanguage(getLanguageFromCookie());
     // @ts-ignore
     new window.google.translate.TranslateElement(
       {
+        // pageLanguage: "en",
         autoDisplay: false,
       },
       'google_translate_element'
