@@ -32,6 +32,7 @@ export interface TransportPickupAddress {
   name?: string;
   phoneNumber?: string;
   phone?: string;
+  farmName?: string;
 }
 
 export interface TransportDetailsCardProps {
@@ -40,6 +41,7 @@ export interface TransportDetailsCardProps {
   pickupAddress?: TransportPickupAddress | null;
   deliveryAddress?: TransportPickupAddress | null;
   hidePreparationAddress?: boolean;
+  hideDeliveryAddress?: boolean;
   pickupAddressTitle?: string;
   integrityTracker?: boolean;
   farmName?: string;
@@ -71,6 +73,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   pickupAddress,
   deliveryAddress,
   hidePreparationAddress = false,
+  hideDeliveryAddress = false,
   pickupAddressTitle = 'Pickup Address',
   integrityTracker,
   farmName,
@@ -221,6 +224,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     );
     const contactName = cleanValue(primaryContactName || fallbackContactName);
     const phone = cleanValue(primaryPhone || fallbackPhone);
+    const farmName = cleanValue(resolvedAddress?.farmName);
 
     return {
       firmName,
@@ -228,8 +232,9 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       addressLine2,
       contactName,
       phone,
+      farmName,
       hasData: Boolean(
-        firmName || addressLine1 || addressLine2 || contactName || phone
+        firmName || addressLine1 || addressLine2 || contactName || phone || farmName
       ),
     };
   };
@@ -368,7 +373,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         <div className={styles.rightColumn}>
           {hasMappedAddressData && (
             <>
-              {!hidePreparationAddress && (
+              {!hidePreparationAddress && !hideDeliveryAddress && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>
                     Delivery Address
@@ -404,6 +409,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                 <div className={styles.addressSectionTitle}>
                   {pickupAddressTitle}
                 </div>
+                {pickupSectionData.farmName && (
+                  <div className={styles.addressMeta}>
+                    {pickupSectionData.farmName}
+                  </div>
+                )}
                 {pickupSectionData.firmName && (
                   <div className={styles.addressMeta}>
                     {pickupSectionData.firmName}

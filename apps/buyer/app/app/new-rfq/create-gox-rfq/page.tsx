@@ -690,7 +690,7 @@ const CreateGoxPage = () => {
       .nullable()
       .required('RFQ expiry date is required')
       .typeError('Please select a valid expiry date')
-      .min(new Date(), 'RFQ expiry date must be in the future'),
+      .min(new Date(new Date().setHours(0, 0, 0, 0)), 'RFQ expiry date must be today or in the future'),
   });
 
   const initialValues: FormValues = {
@@ -2519,7 +2519,7 @@ const CreateGoxPage = () => {
                         if (!isDetailMode) setFieldValue('rfqExpiryDate', date);
                       }}
                       placeholder="RFQ Expiry Date"
-                      minDate={new Date()}
+                      minDate={new Date(new Date().setHours(0, 0, 0, 0))}
                       error={
                         touched.rfqExpiryDate && errors.rfqExpiryDate
                           ? String(errors.rfqExpiryDate)
