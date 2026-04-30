@@ -3,9 +3,10 @@ import Image from 'next/image';
 import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
+import { usePathname } from 'next/navigation';
 import { GET_MSG_UNREAD_COUNT } from '../../graphql/queries';
 import { GET_PROFILE_INFO } from '../../graphql/queries';
-import { GET_ALL_RFQS_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GET_ALL_RFQS_LIST, GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
 import SellerProfileSection from './SellerProfileSection';
@@ -20,9 +21,12 @@ import './admin.css';
 import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, DISPUTE_ICON, LISTED_ORDER_ICON, MANAGE_RFQ_ICON, MESSAGE_ICON, MYSTORE_ICON, NEW_RFQ_ICON, ONGOING_ICON, PRODUCT_ICON, PROFILE_ICON, REVIEW_ICON, TRACKER_ICON, TRAINING_ICON, TRANSACTION_ICON } from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
+  const pathname = usePathname();
+  const isActiveOrderPage = pathname === '/app/active-order' || pathname?.startsWith('/app/active-order/');
   const [unreadCount, setUnreadCount] = useState(0);
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [newRfqCount, setNewRfqCount] = useState(0);
+  const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
 
   // Get seller ID from cookies
@@ -59,11 +63,26 @@ export function AdminMenu() {
         status: ["Raised"], // Always pass status array (all statuses or single status)
         size: 10,
         from: 0,
-       
+
       },
     },
     skip: !sellerId,
     fetchPolicy: 'network-only',
+  });
+
+  // Get active order unread notification count for sidebar badge
+  const { data: activeOrderData } = useQuery(GET_ORDER_LIST, {
+    variables: {
+      input: {
+        buyerId: sellerId,
+        isCompleted: false,
+        limit: 1,
+        skip: 0,
+        asc: false,
+      },
+    },
+    skip: !sellerId || isActiveOrderPage,
+    fetchPolicy: 'no-cache',
   });
 
   // Update unread message count
@@ -87,6 +106,32 @@ export function AdminMenu() {
       setNewRfqCount(total);
     }
   }, [rfqData]);
+
+  // Update active order unread notification badge
+  useEffect(() => {
+    if (activeOrderData?.searchOrders) {
+      const count = activeOrderData.searchOrders.hasUnreadOrderNotifications;
+      if (typeof count === 'number') {
+        setActiveOrderUnreadCount(count);
+      } else if (count === true) {
+        setActiveOrderUnreadCount(1);
+      }
+    }
+  }, [activeOrderData]);
+
+  // On the active-order page the query above is skipped to avoid a duplicate API call.
+  // The active-order page dispatches this event after its own searchOrders completes.
+  useEffect(() => {
+    if (!isActiveOrderPage) return;
+    const handler = (e: Event) => {
+      const count = (e as CustomEvent<number>).detail;
+      if (typeof count === 'number') {
+        setActiveOrderUnreadCount(count);
+      }
+    };
+    window.addEventListener('buyerActiveOrderUnreadCount', handler);
+    return () => window.removeEventListener('buyerActiveOrderUnreadCount', handler);
+  }, [isActiveOrderPage]);
 
   // Extract seller data
   const seller = sellerData?.getBuyer?.data || null;
@@ -123,11 +168,11 @@ export function AdminMenu() {
   const orderItems = useMemo(() => {
     const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
     return [
-      { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon:ACTIVE_ORDER_ICON},
+      { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: ACTIVE_ORDER_ICON, badge: activeOrderUnreadCount > 0 ? activeOrderUnreadCount : null },
       { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON},
       { name: 'Transaction History', href: '/app/transactions', icon: TRANSACTION_ICON }
     ];
-  }, []);
+  }, [activeOrderUnreadCount]);
 
 
 

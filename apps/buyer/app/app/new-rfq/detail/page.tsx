@@ -243,6 +243,8 @@ export default function RFQDetailPage() {
   const rfqId = searchParams?.get('rfqId') || '';
   const typename = searchParams?.get('typename') || searchParams?.get('sourcing') || '';
   const type = searchParams?.get('type') || 'open';
+  const rfqStatusParam = searchParams?.get('rfqStatus') || '';
+  const poIdParam = searchParams?.get('poId') || '';
 
   const isSeller = typename === 'SellerRFQ';
   const isPpd = typename === 'PpdrRFQ';
@@ -340,19 +342,32 @@ export default function RFQDetailPage() {
   const expiryStatus = getExpiryStatus();
 
   // Determine if RFQ is accepted and compute order navigation info
-  const isAccepted = isPpd
-    ? !!(rfq?.sellerPoId || rfq?.paymentDetails?.orderId)
-    : isTransx
-    ? rfq?.status === 'Accepted' || !!rfq?.ppdPoId
-    : isSeller
-    ? rfq?.status === 'Accepted' || rfq?.isSelectedForPayment === true
-    : false;
+  const normalizedRfqStatusParam = rfqStatusParam.trim().toLowerCase();
+  const normalizedRfqStatus = (rfq?.status || '').trim().toLowerCase();
 
-  const orderNavId = isPpd
-    ? (rfq?.paymentDetails?.orderId || rfq?.sellerPoId || '')
-    : isTransx
-    ? (rfq?.ppdPoId || '')
-    : '';
+  const isAccepted = normalizedRfqStatusParam === 'accepted' ||
+    (isPpd
+      ? !!(rfq?.sellerPoId || rfq?.paymentDetails?.orderId)
+      : isTransx
+      ? rfq?.status === 'Accepted' || !!rfq?.ppdPoId
+      : isSeller
+      ? normalizedRfqStatus === 'accepted' || rfq?.isSelectedForPayment === true
+      : false);
+
+  const orderNavId = poIdParam ||
+    (isPpd
+      ? (rfq?.paymentDetails?.orderId || rfq?.sellerPoId || rfq?.poId || '')
+      : isTransx
+      ? (rfq?.ppdPoId || rfq?.poId || '')
+      : isSeller
+      ? (
+          rfq?.poId ||
+          rfq?.sellerPoId ||
+          rfq?.paymentDetails?.orderId ||
+          rfq?.quote?.poId ||
+          ''
+        )
+      : '');
 
   const statusBadge = (() => {
     if (isAccepted) return { label: 'Active', variant: 'active' as const };

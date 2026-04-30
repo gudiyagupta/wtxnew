@@ -105,6 +105,7 @@ interface OrderItem {
     boxCount?: number;
   }>;
   additionalRequiredProduct?: Array<any>;
+  unreadNotificationCount?: number;
 }
 
 interface ExpandedOrders {
@@ -296,6 +297,11 @@ const ActiveOrderPage = () => {
     onCompleted: (data) => {
       if (data?.getOrderListBySellerId?.data) {
         setOrders(data.getOrderListBySellerId.data);
+      }
+      const unreadCount = data?.getOrderListBySellerId?.hasUnreadOrderNotifications;
+      if (typeof window !== 'undefined' && typeof unreadCount === 'number') {
+        window.sessionStorage.setItem('sellerActiveOrderUnreadCount', String(unreadCount));
+        window.dispatchEvent(new CustomEvent('seller-active-order-unread-updated', { detail: unreadCount }));
       }
     },
   });
@@ -507,6 +513,7 @@ const ActiveOrderPage = () => {
                     customMetricColumns={customMetricColumns}
                     prefix="PO"
                     hideBadges={true}
+                    notificationCount={order.unreadNotificationCount || 0}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMessageClick={() => handleMessageClick(order)}
                     onMenuClick={() => { }}
