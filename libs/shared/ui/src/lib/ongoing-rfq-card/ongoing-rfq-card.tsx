@@ -85,6 +85,7 @@ export interface OngoingRfqCardProps {
   showHeaderActionGroup?: boolean;
   showHeaderMessageButton?: boolean;
   showHeaderChangeRequestButton?: boolean;
+  notificationCount?: number;
 }
 
 export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
@@ -102,6 +103,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   showHeaderActionGroup = true,
   showHeaderMessageButton = true,
   showHeaderChangeRequestButton = true,
+  notificationCount = 0,
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
   const orderId = rfq.id; // Order ID for title
@@ -253,6 +255,11 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
               >
                 <Image src={messageIcon} alt="Messages" width={26} height={26} />
               </button>
+            )}
+            {notificationCount > 0 && (
+              <div className={styles.notificationBadge}>
+                {String(notificationCount).padStart(2, '0')}
+              </div>
             )}
             {showHeaderChangeRequestButton && rfq.hasChangeRequest && (
               <button

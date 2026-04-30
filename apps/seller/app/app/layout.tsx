@@ -20,7 +20,19 @@ export default function RootLayout({
   const pathname = usePathname();
   const [showSearch, setShowSearch] = useState(false);
   const [open, setOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(true);
   const offcanvasRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const updateViewportMode = () => {
+      setIsDesktop(window.innerWidth >= 1200);
+    };
+
+    updateViewportMode();
+    window.addEventListener('resize', updateViewportMode);
+    return () => {
+      window.removeEventListener('resize', updateViewportMode);
+    };
+  }, []);
   useEffect(() => {
     if (!open) return;
 
@@ -106,7 +118,7 @@ export default function RootLayout({
                       role="region"
                       aria-label="scrollable content"
                     >
-                      <AdminMenu />
+                      {isDesktop && <AdminMenu />}
                     </div>
                   </div>
                 </div>
@@ -190,7 +202,7 @@ export default function RootLayout({
                         style={{ height: '100%', overflow: 'hidden' }}
                         onClick={() => setOpen(false)}  
                       >
-                        <AdminMenu />
+                        {!isDesktop && <AdminMenu />}
                       </div>
                     </div>
                   </div>

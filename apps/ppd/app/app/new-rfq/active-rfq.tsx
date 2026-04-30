@@ -130,11 +130,11 @@ const hiddenAmountOptions: FilterOption<HiddenAmountFilterKey>[] = [
 
 const formatCountLabel = (count: number) => {
   if (count === 0) {
-    return 'New Request for Quotation Found for You';
+    return 'New Request for Quotation';
   }
   return `${count} New Request${
     count === 1 ? '' : 's'
-  } for Quotation Found for You`;
+  } for Quotation`;
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
@@ -348,7 +348,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
         {!loading && noResults && !propRfqs && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No active RFQ found</h2>
+            <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
           </div>
         )}
 
