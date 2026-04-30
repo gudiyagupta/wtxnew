@@ -260,7 +260,7 @@ export default function OpenRfqPage() {
         // Set highlights for top AI matched quotes
         for (let i = 0; i < highlightCount && i < sortedByAiMatch.length; i++) {
           const quoteId = sortedByAiMatch[i].id;
-          const quote = mapped.find(q => q.id === quoteId);
+          const quote = mapped.find((q:any) => q.id === quoteId);
           if (quote) {
             quote.isHighlighted = true;
           }
