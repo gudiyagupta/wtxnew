@@ -479,14 +479,14 @@ export default function SellerRatingSection({
           { label: 'Expected Delivery Date', value: deliveryDateValue },
         ],
         right: [
-          { label: 'Qty for quote', value: orderDetailsData?.quantity || 'N/A' },
+          { label: 'Qty for quote', value: orderDetailsData?.quantity || '-' },
           {
             label: 'Integrity Tracker Required',
             value: orderDetailsData?.integrityTracker ? 'Yes' : 'No',
           },
           {
             label: 'Expected Price ($)',
-            value: orderDetailsData?.expectedPrice || buyerOrder?.expectedPrice || 'N/A',
+            value: orderDetailsData?.expectedPrice || buyerOrder?.expectedPrice || '-',
           },
         ],
       };
