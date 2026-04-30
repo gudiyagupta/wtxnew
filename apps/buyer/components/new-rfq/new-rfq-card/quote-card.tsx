@@ -70,6 +70,7 @@ interface QuoteCardProps {
   handlequoteclick?: any;
   onPayClick?: any;
   showpay?: boolean;
+  isExpired?: boolean;
   onViewProduct?: any;
   handleMore?: any;
   sourcing?: string; // 'SellerRFQ' | 'TransxRFQ' | 'PpdrRFQ'
@@ -104,6 +105,7 @@ export const QuoteCard = ({
   onPayClick,
   quoteId,
   showpay,
+  isExpired,
   onViewProduct,
   handleMore,
   sourcing,
@@ -353,11 +355,12 @@ export const QuoteCard = ({
 
             {(showAllTopButtons || showViewQuotationButton) && (
               <button
-                className={styles.actionButton}
+                className={`${styles.actionButton} ${isExpired ? styles.actionButtonDisabled : ''}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  handlequoteclick?.(quote);
+                  if (!isExpired) handlequoteclick?.(quote);
                 }}
+                disabled={isExpired}
               >
                 View Quotation
               </button>
@@ -560,10 +563,11 @@ export const QuoteCard = ({
       {quote.isSelectedForPayment && showpay && (
         <div className={styles.payButtonSection}>
           <button
-            className={styles.payButton}
+            className={`${styles.payButton} ${isExpired ? styles.payButtonDisabled : ''}`}
+            disabled={isExpired}
             onClick={(e) => {
               e.stopPropagation();
-              handlequoteclick?.(quote);
+              if (!isExpired) handlequoteclick?.(quote);
             }}
           >
             Pay
