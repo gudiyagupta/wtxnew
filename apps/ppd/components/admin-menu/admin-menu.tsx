@@ -3,7 +3,9 @@ import Image from 'next/image';
 import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
+import { usePathname } from 'next/navigation';
 import { GET_MSG_UNREAD_COUNT, GET_USER_DATA } from '../../graphql/queries';
+import { GET_ORDER_LIST } from '../../graphql/queries/new-rfq';
 import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
 import SellerProfileSection from './SellerProfileSection';
@@ -32,8 +34,11 @@ import {
 } from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
+  const pathname = usePathname();
+  const isActiveOrderPage = pathname === '/app/active-order' || pathname?.startsWith('/app/active-order/');
   const [unreadCount, setUnreadCount] = useState(0);
   const [ppdId, setPpdId] = useState<string | null>(null);
+  const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
 
   // Get PPD ID from cookies
@@ -60,12 +65,48 @@ export function AdminMenu() {
     fetchPolicy: 'network-only',
   });
 
+  // Get active order unread notification count
+  const { data: activeOrderData } = useQuery(GET_ORDER_LIST, {
+    variables: {
+      skip: 0,
+      limit: 1,
+    },
+    skip: !ppdId || isActiveOrderPage,
+    fetchPolicy: 'no-cache',
+  });
+
   // Update unread message count
   useEffect(() => {
     if (messageData?.unreadCount) {
       setUnreadCount(messageData.unreadCount.total || 0);
     }
   }, [messageData]);
+
+  // Update active order unread notification count
+  useEffect(() => {
+    if (activeOrderData?.getOrderHistory) {
+      const count = activeOrderData.getOrderHistory.hasUnreadOrderNotifications;
+      if (typeof count === 'number') {
+        setActiveOrderUnreadCount(count);
+      } else if (count === true) {
+        setActiveOrderUnreadCount(1);
+      }
+    }
+  }, [activeOrderData]);
+
+  // On the active-order page the query above is skipped to avoid a duplicate API call.
+  // The active-order page dispatches this event after its own getOrderHistory completes.
+  useEffect(() => {
+    if (!isActiveOrderPage) return;
+    const handler = (e: Event) => {
+      const count = (e as CustomEvent<number>).detail;
+      if (typeof count === 'number') {
+        setActiveOrderUnreadCount(count);
+      }
+    };
+    window.addEventListener('activeOrderUnreadCount', handler);
+    return () => window.removeEventListener('activeOrderUnreadCount', handler);
+  }, [isActiveOrderPage]);
 
   // Listen for real-time message updates
   useEffect(() => {
@@ -101,14 +142,14 @@ export function AdminMenu() {
   const orderItems = useMemo(() => {
     const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
     const orderItem = items.find((item: any) => item.name === 'Orders');
-    
+
     return [
-      { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: ACTIVE_ORDER_ICON },
+      { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: ACTIVE_ORDER_ICON, badge: activeOrderUnreadCount > 0 ? activeOrderUnreadCount : null },
       // { name: 'Orders', href: orderItem?.href || '/app/order', icon: ACTIVE_ORDER_ICON },
       { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON },
       { name: 'Tracker Manager', href: '/app/tracker-manager', icon: TRACKER_ICON },
     ];
-  }, []);
+  }, [activeOrderUnreadCount]);
 
   const otherItems = useMemo(() => {
     const trainingItem = items.find((item: any) => item.name === 'Training Resources');

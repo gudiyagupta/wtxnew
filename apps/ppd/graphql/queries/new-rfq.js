@@ -390,7 +390,9 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
       date
       totalAmount
       code
+      unreadNotificationCount
     }
+    hasUnreadOrderNotifications
     success
     message
     pagination {

@@ -222,15 +222,9 @@ const SellerController = () => {
     ) as HTMLSelectElement | null;
 
     if (!googleCombo) return;
-
-    const googleLanguageValue = languageCode === 'en' ? '' : languageCode;
-
-    if (googleCombo.value !== googleLanguageValue) {
-      googleCombo.value = googleLanguageValue;
-      googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
     Cookies.set('googtrans', `/en/${languageCode}`);
+    googleCombo.value = languageCode;
+    googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
     setSelectedLanguage(languageCode);
   };
 
@@ -352,9 +346,9 @@ const SellerController = () => {
       }
 
       const activeLanguage =
-        googleCombo.value?.trim() === ''
-          ? 'en'
-          : googleCombo.value || getLanguageFromCookie();
+        googleCombo.value?.trim() !== ''
+          ? googleCombo.value
+          : getLanguageFromCookie();
 
       if (activeLanguage) {
         setSelectedLanguage(activeLanguage);
@@ -365,7 +359,9 @@ const SellerController = () => {
 
       if (!isChangeHandlerAttached) {
         changeHandler = () => {
-          const changedLanguage = googleCombo.value || getLanguageFromCookie();
+          const rawValue = googleCombo.value?.trim();
+          const changedLanguage =
+            rawValue === '' ? 'en' : rawValue || getLanguageFromCookie();          
           setSelectedLanguage(changedLanguage || 'en');
         };
         googleCombo.addEventListener('change', changeHandler);

@@ -65,6 +65,7 @@ interface OrderItem {
   updatedAt?: string;
   total: number;
   poType?: string;
+  unreadNotificationCount?: number;
   estimateTime?: number | string;
   transxOrderDetail?: any[];
   transxOrders?: any[];
@@ -212,6 +213,9 @@ const ActiveOrderPage = () => {
     onCompleted: (data) => {
       if (data?.searchOrders?.items) {
         setOrders(data.searchOrders.items.filter((o: any) => o.orderStatus !== 'DELIVERED'));
+      }
+      if (typeof data?.searchOrders?.hasUnreadOrderNotifications === 'number') {
+        window.dispatchEvent(new CustomEvent('buyerActiveOrderUnreadCount', { detail: data.searchOrders.hasUnreadOrderNotifications }));
       }
     },
   });
@@ -451,7 +455,7 @@ const ActiveOrderPage = () => {
                     onToggleSubOrders={() => toggleSubOrders(order)}
                     onViewOrder={handleViewOrder}
                     showMoreOptions={false}
-                    // notificationCount={3}
+                    notificationCount={order.unreadNotificationCount || 0}
                   />
                 );
               })}

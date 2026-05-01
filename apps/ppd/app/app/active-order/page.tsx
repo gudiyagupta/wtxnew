@@ -102,6 +102,7 @@ interface OrderItem {
     boxCount?: number;
   }>;
   additionalRequiredProduct?: Array<any>;
+  unreadNotificationCount?: number;
 }
 
 interface ExpandedOrders {
@@ -331,7 +332,7 @@ const ActiveOrderPage = () => {
     return null; // default "Sort By" case
   }, [sortBy]);
 
-  // Build API input parameters - matching exact API structure
+  // Build API input parameters-matching exact API structure
   const productInput = useMemo(() => {
     return {
       search: debouncedSearch.trim() || null,
@@ -348,6 +349,9 @@ const ActiveOrderPage = () => {
     onCompleted: (data) => {
       if (data?.getOrderHistory?.data) {
         setOrders(data.getOrderHistory.data.filter((o: any) => o.orderStatus !== 'DELIVERED'));
+      }
+      if (typeof data?.getOrderHistory?.hasUnreadOrderNotifications === 'number') {
+        window.dispatchEvent(new CustomEvent('activeOrderUnreadCount', { detail: data.getOrderHistory.hasUnreadOrderNotifications }));
       }
     },
   });
@@ -547,9 +551,10 @@ const ActiveOrderPage = () => {
                     customMetricColumns={customMetricColumns}
                     showTitleMessageButton={false}
                     showHeaderActionGroup={true}
-                    showHeaderMessageButton={true}
+                    showHeaderMessageButton={false}
                     showHeaderChangeRequestButton={false}
                     showMoreOptions={false}
+                    notificationCount={order.unreadNotificationCount || 0}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMessageClick={() => handleMessageClick(order)}
                   />

@@ -428,7 +428,12 @@ export default function Id(props: Props) {
                   <div className="price-container">
                     {product?.discountedPrice && (
                       <span className="old-price-text">
-                        <del>{convertPrice(product?.unitPrice || '400')}</del> Per {product?.unitType || 'Ton'}
+                        <span>
+                            <span style={{ textDecoration: 'line-through' }}>
+                              {convertPrice(product?.unitPrice || '400')}
+                            </span>{' '}
+                            {product?.unitType || 'Ton'}
+                        </span>
                       </span>
                     )}
                     <div className="current-price-wrapper">
@@ -548,22 +553,13 @@ export default function Id(props: Props) {
                           {attributeRows?.map((row, rowIndex) => (
                             <tr key={rowIndex}>
                               {row.map((data: any, idx: any) => (
-                                <React.Fragment key={idx}>
-                                  {/* Apply divider only to the second label in the row */}
-                                  <td className={`attr-name ${idx === 1 ? 'divider-left' : ''}`}>
-                                    {data?.name}
-                                  </td>
-                                  <td className="attr-value">
-                                    {getAttributeValue(data)}
-                                  </td>
-                                </React.Fragment>
+                                <td key={idx} className={idx === 1 ? 'divider-left' : ''}>
+                                  <span className="attr-cell">{data?.name}{': '}{getAttributeValue(data)}</span>
+                                </td>
                               ))}
                               {/* Filler for odd numbered items */}
                               {row.length === 1 && (
-                                <>
-                                  <td className="attr-name divider-left"></td>
-                                  <td className="attr-value"></td>
-                                </>
+                                <td className="divider-left"></td>  
                               )}
                             </tr>
                           ))}
