@@ -913,6 +913,13 @@ export default function ShipmentTrackingCard({
                     refetchConnectedOrders?.();
                     refetchOrderStatus();
                   }}
+                  onViewProfile={() => {
+                    const buyerId = orderDetailsData?.buyer?.id || orderDetailsData?.buyerId;
+                    if (buyerId && typeof window !== 'undefined') {
+                      window.location.href = `/app/buyer-profile/${buyerId}`;
+                    }
+                  }}
+                  packageDetails={packageDetails}
                 />
               </>
             )}

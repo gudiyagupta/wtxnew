@@ -1692,3 +1692,40 @@
   }
 }
 
+/* Required Packages Button */
+.required-packages-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #183B59;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.required-packages-button:hover {
+  background: #152f4a;
+  box-shadow: 0 2px 8px rgba(24, 59, 89, 0.3);
+}
+
+.required-packages-button:active {
+  background: #0f1f2e;
+}
+
+.required-packages-button i {
+  font-size: 16px;
+}
+
+@media (max-width: 576px) {
+  .package-order-dropdown-wrap .required-packages-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
