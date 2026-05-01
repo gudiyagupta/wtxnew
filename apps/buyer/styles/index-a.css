@@ -1580,16 +1580,16 @@ button:disabled {
     position: relative;
     display: flex;
     align-items: center;
-    margin-top: 10px;
-    height: 32px;
+    margin-top: 0;
+    height: 20px;
 }
 
 .shield-container {
     position: absolute;
     left: 0;
     z-index: 2;
-    width: 44px;
-    height: 48px;
+    width: 26px;
+    height: 28px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1602,13 +1602,13 @@ button:disabled {
 }
 
 .verified-pill {
-    background-color: #26c976; /* Exact Green */
+    background-color: #26c976;
     color: white;
-    padding: 4px 18px 4px 40px; /* Large left padding to make room for shield */
-    border-radius:  50px ; /* Rounded right side */
-    font-size: 14px;
+    padding: 2px 10px 2px 24px;
+    border-radius: 50px;
+    font-size: 11px;
     font-weight: 600;
-    margin-left: 8px; /* Offset to allow shield to sit 'over' it */
+    margin-left: 5px;
 }
 
 /* Typography Utility */

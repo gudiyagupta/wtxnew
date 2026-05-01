@@ -1054,7 +1054,7 @@ export default function QuoteDetailPage({
               >
                 Active
               </button>
-              <button className={styles.statusButton}>Open RFQ</button>
+              <button className={styles.statusButton}>{type === 'invited' ? 'Invited RFQ' : 'Open RFQ'}</button>
               <button className={styles.statusButton}>For {sourcing === 'TransxRFQ' ? 'GOX' : sourcing === 'PpdrRFQ' ? 'PPD' : 'SELLER'}</button>
 
 

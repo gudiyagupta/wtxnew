@@ -1,4 +1,4 @@
-export type RfqStatus = 'active'| 'draft' | 'pending' | 'awarded' | 'expired';
+export type RfqStatus = 'active'| 'draft' | 'pending' | 'awarded' | 'expired' ;
 
 export interface RfqMetrics {
   views: number;

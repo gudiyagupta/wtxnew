@@ -33,13 +33,13 @@
 }
 
 .quoteCardHighlighted {
-  border: 1px solid #D7D7D7;
-  background: transparent;
+  border: 1px solid #00B555;
+  background: #00B5550A;
 }
 
 .quoteCardHighlighted:hover {
   border: 1px solid #00B555;
-  background: #00B5550A;
+  background: #00B55515;
 }
 
 /* Verified Badge - Outside Top Left Corner of Card */
@@ -264,6 +264,16 @@
   background: #f0f7ff;
   border-color: #0088ff;
   color: #0088ff;
+}
+
+.actionButtonDisabled {
+  color: #9ca3af !important;
+  border: 1px solid #d7d7d7;
+  cursor: not-allowed;
+}
+
+.actionButtonDisabled:hover {
+  border: 1px solid #d7d7d7;
 }
 
 .ppdRow {
@@ -554,6 +564,18 @@
 .payButton:active {
   transform: translateY(0);
   box-shadow: 0 2px 4px rgba(34, 197, 94, 0.2);
+}
+
+.payButtonDisabled {
+  background: #9ca3af;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.payButtonDisabled:hover {
+  background: #9ca3af;
+  transform: none;
+  box-shadow: none;
 }
 
 /* Responsive Design */

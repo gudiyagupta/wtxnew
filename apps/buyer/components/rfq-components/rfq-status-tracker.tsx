@@ -399,7 +399,6 @@ export default function RFQStatusTracker({
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
           orderData={orderData}
-
         />
       )}
 
@@ -523,7 +522,7 @@ export default function RFQStatusTracker({
                 </div>
               </div>
             ))}
-            {shouldShowSellerSummaryCard && (
+            {/* {shouldShowSellerSummaryCard && (
               <SellerOrderSummary
                 orderData={sellerSummaryOrder}
                 connectedOrdersData={connectedOrdersData}
@@ -540,7 +539,7 @@ export default function RFQStatusTracker({
                 summaryOnly
                 showReviewSection={transxOrdersToRender.length === 0}
               />
-            )}
+            )} */}
             {/* Transx order cards */}
             {transxOrdersToRender.map((transxOrder: any, index: number) => {
               if (shouldHideExtraSummaryCards && index > 0) {
