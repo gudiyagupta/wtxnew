@@ -217,9 +217,7 @@ function mapTransxRFQToDetails(
     productUnitPrice: rfq.expectedPrice ?? rfq.exceptedAmount,
     phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
     pickupAddress: rfq.pickupAddress || rfq.pickUpAddress,
-    pickUpAddress: rfq.pickUpAddress || rfq.pickupAddress,
     deliveryAddress: businessAddress,
-    deliveryaddress: businessAddress,
   };
 
   const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({

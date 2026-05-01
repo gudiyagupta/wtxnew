@@ -23,6 +23,9 @@ export const ThirdPartySection = ({
 }: any) => {
   const [showIoTModal, setShowIoTModal] = useState(false);
   const ppdPoId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || '';
+  const hasExistingThirdPartyTransport =
+    (Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0) ||
+    (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0);
 
   const handleThirdPartyClick = () => {
     setShowIoTModal(true);
@@ -75,7 +78,7 @@ export const ThirdPartySection = ({
             className={styles.transportButton}
             onClick={handleThirdPartyClick}
           >
-            3rd Party Transport
+            {hasExistingThirdPartyTransport ? 'Add More Transport' : '3rd Party Transport'}
           </button>
           <button
             className={styles.transportButton}
@@ -95,7 +98,7 @@ export const ThirdPartySection = ({
         </div>
       </div>
 
-      {/* Table */}
+      {/* Table*/}
       {(rfqs?.length > 0 || searchTerm) && (
         <div className={styles.transportTable}>
           {rfqs?.length > 0 ? (
@@ -151,7 +154,7 @@ export const ThirdPartySection = ({
                             {vendorName}
                           </a>
                         ) : (
-                          <span>--</span>
+                        <span>--</span>
                         )}
                       </td>
                       <td className={styles.idColumn}>{displayId}</td>

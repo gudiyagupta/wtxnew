@@ -222,6 +222,10 @@ const SellerController = () => {
     ) as HTMLSelectElement | null;
 
     if (!googleCombo) return;
+<<<<<<< HEAD
+=======
+
+>>>>>>> b639a184c13633e09f212dc16bc91c5f80130482
     Cookies.set('googtrans', `/en/${languageCode}`);
     googleCombo.value = languageCode;
     googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
@@ -318,7 +322,7 @@ const SellerController = () => {
       const skipTranslateDiv =
         document?.getElementsByClassName('skiptranslate')?.[0];
       if (skipTranslateDiv) {
-        // @ts-ignore
+        // @ts-ignore...
         skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
       }
     }, 2000);

@@ -28,7 +28,6 @@ const STATUS_OPTIONS = [
   { label: 'Process', value: 'PROCESS' },
   { label: 'Processing', value: 'PROCESSING' },
   { label: 'Ready for Pickup (PPD)', value: 'READY_FOR_PICKUP_PPD' },
-  { label: 'Delivered', value: 'DELIVERED' },
   { label: 'Returned', value: 'RETURNED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ];
@@ -213,7 +212,7 @@ const ActiveOrderPage = () => {
     skip: !userId,
     onCompleted: (data) => {
       if (data?.searchOrders?.items) {
-        setOrders(data.searchOrders.items);
+        setOrders(data.searchOrders.items.filter((o: any) => o.orderStatus !== 'DELIVERED'));
       }
       if (typeof data?.searchOrders?.hasUnreadOrderNotifications === 'number') {
         window.dispatchEvent(new CustomEvent('buyerActiveOrderUnreadCount', { detail: data.searchOrders.hasUnreadOrderNotifications }));
@@ -225,7 +224,9 @@ const ActiveOrderPage = () => {
 
   useEffect(() => {
     if (data?.searchOrders?.items) {
-      const processedOrders = [...data.searchOrders.items];
+      const processedOrders = data.searchOrders.items.filter(
+        (o: OrderItem) => o.orderStatus !== 'DELIVERED'
+      );
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
@@ -368,21 +369,23 @@ const ActiveOrderPage = () => {
   }, [orders]);
 
   useEffect(() => {
-    if (isSearchTransitioning) return;
+    if (isSearchTransitioning || orders.length === 0) return;
+    const toExpand: ExpandedOrders = {};
+    const toAddSubs: Record<string, OrderItem[]> = {};
     orders.forEach((order) => {
-      if (!order?.id) return;
-      const hasPrefetchedSubs = subOrdersData[order.id]?.length;
-      const hasSubs = getSubOrdersFromOrder(order).length > 0;
-      if (
-        order.poType === 'Transx' &&
-        (hasSubs || hasPrefetchedSubs) &&
-        !expandedOrders[order.id]
-      ) {
-        toggleSubOrders(order, true);
+      if (!order?.id || order.poType !== 'Transx') return;
+      const subs = getSubOrdersFromOrder(order);
+      if (subs.length > 0) {
+        toExpand[order.id] = true;
+        toAddSubs[order.id] = subs;
       }
     });
+    if (Object.keys(toExpand).length) {
+      setExpandedOrders((prev) => ({ ...prev, ...toExpand }));
+      setSubOrdersData((prev) => ({ ...prev, ...toAddSubs }));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orders, expandedOrders, subOrdersData, isSearchTransitioning]);
+  }, [orders, isSearchTransitioning]);
 
   if (loading && orders.length === 0) {
     return (

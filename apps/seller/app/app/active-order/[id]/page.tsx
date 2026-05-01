@@ -43,6 +43,7 @@ import styles from './page.module.css';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../order/OrderDetailModal';
+import SellerDsrCustodyModal from './seller-dsr-custody-modal';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import MessageDropdown from '../../../../components/message/message-dropdown';
 import { ChevronDown } from 'lucide-react';
@@ -336,6 +337,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [showNft, setShowNft] = useState<boolean>(false);
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [isMessageDropdownOpen, setIsMessageDropdownOpen] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [hasSeenOrderUpdates, setHasSeenOrderUpdates] = useState(false);
@@ -1205,6 +1207,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 rfqType={rfqType}
                 refetchConnectedOrders={refetchConnectedOrders}
                 renderMode="headerAndStepperOnly"
+                onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
               />
               {transxOrderDetails.map((transxDetail: any, index: number) => {
                 const detailPoId =
@@ -1249,6 +1252,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     deliveryDate={transxDetail.expectedDeliveryDate}
                     productImage={productImageUrl}
                     renderMode="contentOnly"
+                    onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
                     onPostSecondaryMarket={() => {
                       window.location.href = '/app/secondary-market';
                     }}
@@ -1313,6 +1317,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
                   deliveryDate={transxDetail.expectedDeliveryDate}
                   productImage={productImageUrl}
+                  onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
                   onPostSecondaryMarket={() => {
                     window.location.href = '/app/secondary-market';
                   }}
@@ -1357,6 +1362,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               orderData.item?.image ||
               null
             }
+            onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
             trackerList={orderData.trackerList}
             pickupDate={orderData.pickupDate}
             deliveryDate={orderData.deliveryDate}
@@ -1613,6 +1619,19 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
+      <SellerDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        buyerName={
+          orderData?.buyer?.fullName ||
+          orderData?.buyer?.name ||
+          orderData?.buyer?.businessName ||
+          null
+        }
+        orderData={orderData}
+        connectedOrdersData={connectedOrdersData}
+      />
     </div>
   );
 }

@@ -29,7 +29,6 @@ const STATUS_OPTIONS = [
   { label: 'Process', value: 'PROCESS' },
   { label: 'Processing', value: 'PROCESSING' },
   { label: 'Ready for Pickup (PPD)', value: 'READY_FOR_PICKUP_PPD' },
-  { label: 'Delivered', value: 'DELIVERED' },
   { label: 'Returned', value: 'RETURNED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ];
@@ -255,10 +254,6 @@ const ActiveOrderPage = () => {
       filter.status = statusFilter;
     }
 
-    if (filter.status === 'DELIVERED') {
-      filter.isCompleted = false;
-    }
-
     // Date filtering - map to appropriate filter structure if needed
     if (datePreset !== 'all' && datePreset !== 'custom') {
       if (datePreset === 'today') {
@@ -296,7 +291,7 @@ const ActiveOrderPage = () => {
     skip: !sellerId,
     onCompleted: (data) => {
       if (data?.getOrderListBySellerId?.data) {
-        setOrders(data.getOrderListBySellerId.data);
+        setOrders(data.getOrderListBySellerId.data.filter((o: any) => o.orderStatus !== 'DELIVERED'));
       }
       const unreadCount = data?.getOrderListBySellerId?.hasUnreadOrderNotifications;
       if (typeof window !== 'undefined' && typeof unreadCount === 'number') {
@@ -320,7 +315,9 @@ const ActiveOrderPage = () => {
 
   useEffect(() => {
     if (data?.getOrderListBySellerId?.data) {
-      let processedOrders = [...data.getOrderListBySellerId.data];
+      let processedOrders = data.getOrderListBySellerId.data.filter(
+        (o: OrderItem) => o.orderStatus !== 'DELIVERED'
+      );
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {

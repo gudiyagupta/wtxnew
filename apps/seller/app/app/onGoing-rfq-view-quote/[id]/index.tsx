@@ -995,6 +995,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           pickupAddressTitle="Pick up address"
                           pickupAddress={matchedItem?.pickUpAddress}
                           integrityTracker={matchedItem?.integrityTracker}
+                          hideDeliveryAddress={true}
                           poType="Seller"
                           seller={{
                             businessName: rfqDetails?.sellerName,

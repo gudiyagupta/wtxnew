@@ -1505,12 +1505,10 @@ button:disabled {
     border-bottom: 1px solid #f0f0f0;
   }
 
-/* Label Styling - Slightly muted but clear */
 .quotation-table tr:last-child td {
     border-bottom: none;
   }
 
-/* Value Styling - Darker and bolder */
 .attr-cell {
     display: block;
     font-size: 14px;

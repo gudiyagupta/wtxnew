@@ -1,4 +1,3 @@
-import CloseIcon from '../../assets/Close.png';
 import kycIllustration from '../../assets/auth/kycstart.png';
 import styles from './AlertWarningModal.module.css';
 
@@ -29,29 +28,21 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
       <div className={styles.backdrop} role="dialog" aria-modal="true">
         <div className={styles.card}>
           <div className={styles.headerRow}>
-            <h3 className={styles.title}>{title || 'KYB Verification'}</h3>
             <button
               type="button"
-              className={styles.closeButton}
+              className={styles.backButton}
               onClick={handleClose}
-              aria-label="Close"
+              aria-label="Go back"
             >
-              X
+              &#8592;
             </button>
+            <h3 className={styles.title}>{title || 'KYB Verification'}</h3>
           </div>
-          <div className={styles.titleDivider} />
           <div className={styles.illustration}>
             <img src={kycIllustration?.src} alt="KYB verification" />
           </div>
           {description && <p className={styles.subtitle}>{description}</p>}
           <div className={styles.actionRow}>
-            <button
-              type="button"
-              className={styles.secondaryButton}
-              onClick={handleClose}
-            >
-              No
-            </button>
             <button
               type="button"
               className={styles.primaryButton}
@@ -68,69 +59,85 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
   const primaryLabel = primaryCtaLabel || 'Yes';
 
   return (
-    <div>
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: 'rgba(0,0,0,0.45)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '18px',
+        zIndex: 1055,
+      }}
+      role="dialog"
+      aria-labelledby="alertWarningTitle"
+    >
       <div
-        className="modal show d-block"
-        style={{ background: ' #00000080' }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
+        style={{
+          background: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: '12px',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.14)',
+          maxWidth: '700px',
+          width: '100%',
+          padding: '20px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '24px',
+          flexWrap: 'wrap',
+        }}
       >
-        <div
-          className="modal-dialog filter-modal modal-dialog-centered"
-          role="document"
-        >
-          <div
-            className="modal-content position-relative"
+        {/* Text */}
+        <div style={{ flex: '1 1 0', minWidth: 0 }}>
+          <p
+            id="alertWarningTitle"
+            style={{ fontSize: '15px', color: '#1e293b', fontWeight: 500, margin: 0, lineHeight: '1.5' }}
+          >
+            {textLine1}
+          </p>
+          {textLine2 && (
+            <p style={{ fontSize: '15px', color: '#1e293b', margin: '2px 0 0', lineHeight: '1.5' }}>
+              {textLine2}
+            </p>
+          )}
+        </div>
+
+        {/* Buttons */}
+        <div style={{ display: 'flex', gap: '12px', flexShrink: 0 }}>
+          <button
+            type="button"
+            onClick={handleClose}
             style={{
-              height: '170px',
-              width: '550px',
+              padding: '9px 28px',
+              border: '1px solid #cbd5e1',
+              borderRadius: '8px',
+              background: '#ffffff',
+              color: '#475569',
+              fontSize: '14px',
+              fontWeight: 500,
+              cursor: 'pointer',
             }}
           >
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
-            >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={handleClose}
-              />
-            </div>
-
-            <>
-              <p className="text-center mt-5">
-                {textLine1}
-                <br />
-                {textLine2}
-              </p>
-            </>
-
-            <div
-              className="modal-body mb-9 mt-3"
-              style={{ marginTop: '', padding: '0px 30px' }}
-            >
-              <div
-                className="w-100 d-flex gap-4 mt-3"
-                style={{ justifyContent: 'center' }}
-              >
-                <button
-                  className="btn-internal-4 mb-2 w-25"
-                  onClick={handleClose}
-                >
-                  No
-                </button>
-                <button
-                  className="btn-internal-5 mb-2 w-25"
-                  onClick={handleAlert}
-                >
-                  {primaryLabel}
-                </button>
-              </div>
-            </div>
-          </div>
+            No
+          </button>
+          <button
+            type="button"
+            onClick={handleAlert}
+            style={{
+              padding: '9px 28px',
+              border: 'none',
+              borderRadius: '8px',
+              background: '#183b59',
+              color: '#ffffff',
+              fontSize: '14px',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {primaryLabel}
+          </button>
         </div>
       </div>
     </div>
