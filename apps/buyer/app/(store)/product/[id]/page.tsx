@@ -559,7 +559,7 @@ export default function Id(props: Props) {
                               ))}
                               {/* Filler for odd numbered items */}
                               {row.length === 1 && (
-                                <td className="divider-left"></td>  
+                                <td className="divider-left"></td>
                               )}
                             </tr>
                           ))}
