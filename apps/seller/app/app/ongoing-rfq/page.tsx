@@ -238,9 +238,15 @@ const OngoingRfqPage = () => {
       postedTimeRange.startDate &&
       postedTimeRange.endDate
     ) {
-      input.postedTime = {
+      const endOfDay = new Date(
+        postedTimeRange.endDate.getFullYear(),
+        postedTimeRange.endDate.getMonth(),
+        postedTimeRange.endDate.getDate(),
+        23, 59, 59, 999
+      );
+      input.createdAt = {
         gte: postedTimeRange.startDate.toISOString(),
-        lte: postedTimeRange.endDate.toISOString(),
+        lte: endOfDay.toISOString(),
       };
     }
 

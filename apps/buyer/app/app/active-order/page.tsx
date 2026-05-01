@@ -28,7 +28,6 @@ const STATUS_OPTIONS = [
   { label: 'Process', value: 'PROCESS' },
   { label: 'Processing', value: 'PROCESSING' },
   { label: 'Ready for Pickup (PPD)', value: 'READY_FOR_PICKUP_PPD' },
-  { label: 'Delivered', value: 'DELIVERED' },
   { label: 'Returned', value: 'RETURNED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ];
@@ -213,7 +212,7 @@ const ActiveOrderPage = () => {
     skip: !userId,
     onCompleted: (data) => {
       if (data?.searchOrders?.items) {
-        setOrders(data.searchOrders.items);
+        setOrders(data.searchOrders.items.filter((o: any) => o.orderStatus !== 'DELIVERED'));
       }
       if (typeof data?.searchOrders?.hasUnreadOrderNotifications === 'number') {
         window.dispatchEvent(new CustomEvent('buyerActiveOrderUnreadCount', { detail: data.searchOrders.hasUnreadOrderNotifications }));
@@ -225,7 +224,9 @@ const ActiveOrderPage = () => {
 
   useEffect(() => {
     if (data?.searchOrders?.items) {
-      const processedOrders = [...data.searchOrders.items];
+      const processedOrders = data.searchOrders.items.filter(
+        (o: OrderItem) => o.orderStatus !== 'DELIVERED'
+      );
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {

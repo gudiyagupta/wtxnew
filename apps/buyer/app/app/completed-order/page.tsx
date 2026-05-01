@@ -321,7 +321,7 @@ const ActiveOrderPage = () => {
   };
 
   const handleViewOrder = (orderId: string, poType?: string) => {
-    window.location.href = `/app/active-order/${orderId}?PoType=${poType || ''}`;
+    window.location.href = `/app/completed-order/${orderId}?PoType=${poType || ''}`;
   };
 
   const handlePostedOnChange = (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => {
@@ -391,6 +391,7 @@ const ActiveOrderPage = () => {
           statusValue={statusFilter}
           onStatusChange={setStatusFilter}
           statusOptions={STATUS_OPTIONS}
+          showStatusFilter={false}
           amountValue={amountSort}
           onAmountChange={setAmountSort}
           amountOptions={AMOUNT_OPTIONS}

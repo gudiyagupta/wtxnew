@@ -65,6 +65,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   totalAmount,
 }) => {
   const [paymentMethod, setPaymentMethod] = useState<'direct' | 'payx'>('direct');
+  const [directStep, setDirectStep] = useState<'summary' | 'upload'>('summary');
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState<string>('');
 
@@ -79,6 +80,50 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   const accountRows = useMemo(() => extractAccountRows(accountDetails), [accountDetails]);
   const formatAmount = (value?: number) =>
     typeof value === 'number' ? `$ ${value.toFixed(2)}` : '--';
+
+  const renderPriceBreakdown = (
+    buttonLabel: string,
+    buttonAction?: () => void,
+    showTerms = false
+  ) => (
+    <>
+      <div className={styles.payxCard}>
+        <div className={styles.payxHeader}>Price breakdown</div>
+        <div className={styles.payxDivider} />
+        <div className={styles.payxRow}>
+          <span>
+            Tracker Cost{typeof trackerCount === 'number' ? ` (${trackerCount})` : ''}
+          </span>
+          <span>{formatAmount(trackerCost)}</span>
+        </div>
+        <div className={styles.payxRow}>
+          <span>
+            Platform Fee{typeof platformFeePercent === 'number' ? ` (${platformFeePercent}%)` : ''}
+          </span>
+          <span>{formatAmount(platformFeeAmount)}</span>
+        </div>
+        <div className={styles.payxDivider} />
+        <div className={`${styles.payxRow} ${styles.payxTotalRow}`}>
+          <span>To Pay</span>
+          <span>{formatAmount(totalAmount)}</span>
+        </div>
+      </div>
+
+      <div className={styles.actions}>
+        <button className={styles.primaryButton} type="button" onClick={buttonAction}>
+          {buttonLabel}
+        </button>
+      </div>
+
+      {showTerms && (
+        <p className={styles.termsText}>
+          By completing this payment, you agree to our{' '}
+          <span className={styles.termsLink}>Terms & Services</span> and{' '}
+          <span className={styles.termsLink}>Privacy Policy</span>.
+        </p>
+      )}
+    </>
+  );
 
   const handleFileUpload = async (file: File, setFieldValue: any) => {
     const toastId = toast.loading('Uploading in progress...');
@@ -124,7 +169,10 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                     name="paymentMethod"
                     value="direct"
                     checked={paymentMethod === 'direct'}
-                    onChange={() => setPaymentMethod('direct')}
+                    onChange={() => {
+                      setPaymentMethod('direct');
+                      setDirectStep('summary');
+                    }}
                   />
                   <img src={BankIcon.src} alt="" className={styles.tabIconImage} aria-hidden />
                   Direct Bank Transfer
@@ -144,80 +192,58 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
               </div>
 
               {paymentMethod === 'direct' ? (
-                dataLoader ? (
-                  <div className={styles.loader}>
-                    <div className="spinner-border text-primary" role="status"></div>
-                  </div>
+                directStep === 'summary' ? (
+                  renderPriceBreakdown(
+                    typeof totalAmount === 'number' ? `Pay ${formatAmount(totalAmount)}` : 'Pay',
+                    () => setDirectStep('upload'),
+                    true
+                  )
                 ) : (
-                  <>
-                    <div className={styles.detailsCard}>
-                      {accountRows.length > 0 ? (
-                        accountRows.map((row, index) => (
-                          <div key={`${row.label}-${index}`} className={styles.detailRow}>
-                            <span className={styles.detailLabel}>{row.label}</span>
-                            <span className={styles.detailValue}>{row.value}</span>
+                  dataLoader ? (
+                    <div className={styles.loader}>
+                      <div className="spinner-border text-primary" role="status"></div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className={styles.detailsCard}>
+                        {accountRows.length > 0 ? (
+                          accountRows.map((row, index) => (
+                            <div key={`${row.label}-${index}`} className={styles.detailRow}>
+                              <span className={styles.detailLabel}>{row.label}</span>
+                              <span className={styles.detailValue}>{row.value}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className={styles.detailsFallback}>
+                            {accountDetails ? parse(accountDetails) : null}
                           </div>
-                        ))
-                      ) : (
-                        <div className={styles.detailsFallback}>
-                          {accountDetails ? parse(accountDetails) : null}
-                        </div>
-                      )}
-                    </div>
+                        )}
+                      </div>
 
-                    <p className={styles.helperText}>
-                      Please ensure you mention your RFQ or Invoice Number in the payment reference. Once payment is
-                      completed, kindly Upload the transaction id or payment receipt for confirmation.
-                    </p>
+                      <p className={styles.helperText}>
+                        Please ensure you mention your RFQ or Invoice Number in the payment reference. Once payment is
+                        completed, kindly Upload the transaction id or payment receipt for confirmation.
+                      </p>
 
-                    <div className={styles.actions}>
-                      <button
-                        className={styles.primaryButton}
-                        onClick={() => {
-                          setShowReceipt(true);
-                        }}
-                      >
-                        I had made the payment
-                      </button>
-                    </div>
-                  </>
+                      <div className={styles.actions}>
+                        <button
+                          className={styles.primaryButton}
+                          onClick={() => {
+                            setShowReceipt(true);
+                          }}
+                        >
+                          I have made the payment
+                        </button>
+                      </div>
+                    </>
+                  )
                 )
               ) : (
-                <>
-                  <div className={styles.payxCard}>
-                    <div className={styles.payxHeader}>Price breakdown</div>
-                    <div className={styles.payxDivider} />
-                    <div className={styles.payxRow}>
-                      <span>
-                        Tracker Cost{typeof trackerCount === 'number' ? ` (${trackerCount})` : ''}
-                      </span>
-                      <span>{formatAmount(trackerCost)}</span>
-                    </div>
-                    <div className={styles.payxRow}>
-                      <span>
-                        Platform Fee{typeof platformFeePercent === 'number' ? ` (${platformFeePercent}%)` : ''}
-                      </span>
-                      <span>{formatAmount(platformFeeAmount)}</span>
-                    </div>
-                    <div className={styles.payxDivider} />
-                    <div className={`${styles.payxRow} ${styles.payxTotalRow}`}>
-                      <span>To Pay</span>
-                      <span>{formatAmount(totalAmount)}</span>
-                    </div>
-                  </div>
-
-                  <div className={styles.actions}>
-                    <button className={styles.primaryButton} type="button" onClick={onPayx}>
-                      {typeof totalAmount === 'number' ? `Pay ${formatAmount(totalAmount)}` : 'Pay'}
-                    </button>
-                  </div>
-
-                  <p className={styles.termsText}>
-                    By completing this payment, you agree to our{' '}
-                    <span className={styles.termsLink}>Terms & Services</span> and{' '}
-                    <span className={styles.termsLink}>Privacy Policy</span>.
-                  </p>
-                </>
+                renderPriceBreakdown(
+                  typeof totalAmount === 'number' ? `Pay ${formatAmount(totalAmount)}` : 'Pay',
+                  onPayx,
+                  true
+                )
               )}
             </div>
           </div>

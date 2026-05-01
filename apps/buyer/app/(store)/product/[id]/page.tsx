@@ -37,7 +37,7 @@ import Cookies from 'js-cookie';
 import CountTimer from 'apps/buyer/components/timer/timer';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import AlbyData from 'apps/buyer/components/alby/alby';
-import { formattedAddress } from 'apps/buyer/utils/functions';
+import { formattedAddress, slugify } from 'apps/buyer/utils/functions';
 import "../styles.css"
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import verifiedFarmBadge from '../../../../assets/verified_farm_badge.png';
@@ -69,9 +69,10 @@ export default function Id(props: Props) {
   const { convertPrice } = useConvertedPrice();
 
   // api - get product details
-  const { data, loading } = useQuery(GET_PRODUCT, {
+  const { data, loading, error } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
     skip: !id,
+    errorPolicy: 'all',
   });
 
   const product = data?.getProduct?.data;
@@ -274,12 +275,64 @@ export default function Id(props: Props) {
     return formattedAddress(rawSellerAddress);
   })();
 
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
+  const storefrontUrl = product?.seller?.step1Data?.registeredBusinessName
+    ? `${baseUrl}/seller-storefront/${slugify(product.seller.step1Data.registeredBusinessName)}?userType=SELLER`
+    : '';
+
   useEffect(() => {
     const baseTitle = 'World TradeX';
     document.title = product?.name
       ? `${product.name} | ${baseTitle}`
       : `Product | ${baseTitle}`;
   }, [product?.name]);
+
+  if (!loading && (!product || error)) {
+    return (
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '60vh',
+        padding: '48px 24px',
+        textAlign: 'center',
+      }}>
+        <svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginBottom: '24px', opacity: 0.85 }}>
+          <circle cx="80" cy="80" r="78" fill="#F5F5F5" stroke="#E0E0E0" strokeWidth="2"/>
+          <rect x="42" y="50" width="76" height="68" rx="8" fill="#E8E8E8" stroke="#BDBDBD" strokeWidth="2"/>
+          <rect x="55" y="65" width="50" height="6" rx="3" fill="#BDBDBD"/>
+          <rect x="55" y="78" width="36" height="6" rx="3" fill="#BDBDBD"/>
+          <rect x="55" y="91" width="44" height="6" rx="3" fill="#BDBDBD"/>
+          <circle cx="118" cy="118" r="24" fill="#fff" stroke="#E0E0E0" strokeWidth="2"/>
+          <line x1="109" y1="109" x2="127" y2="127" stroke="#BDBDBD" strokeWidth="3" strokeLinecap="round"/>
+          <line x1="127" y1="109" x2="109" y2="127" stroke="#BDBDBD" strokeWidth="3" strokeLinecap="round"/>
+        </svg>
+        <h2 style={{ fontSize: '24px', fontWeight: 700, color: '#1a1a1a', marginBottom: '12px' }}>
+          Product Not Found
+        </h2>
+        <p style={{ fontSize: '15px', color: '#6b7280', marginBottom: '28px', maxWidth: '380px' }}>
+          The product you&apos;re looking for is unavailable or may have been removed. Please check the link or browse other products.
+        </p>
+        <button
+          onClick={() => router.back()}
+          style={{
+            background: '#111827',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '8px',
+            padding: '12px 28px',
+            fontSize: '15px',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          Go Back
+        </button>
+      </div>
+    );
+  }
+
   return (
     <>
       {!loading ? (
@@ -520,8 +573,19 @@ export default function Id(props: Props) {
                 <div className="mt-4">
                   <div className="card border rounded-3 shadow-sm w-100 farm-seller-info-card" style={{ maxWidth: '100%' }}>
                     {/* Header */}
-                    <div className="card-header bg-white py-3 border-bottom-0">
+                    <div className="card-header bg-white py-3 border-bottom-0 d-flex justify-content-between align-items-center">
                       <h5 className="mb-0 fw-bold text-dark opacity-75">Farm & Seller Info</h5>
+                      {storefrontUrl && (
+                        <a
+                          href={storefrontUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-dark btn-sm px-3"
+                          style={{ whiteSpace: 'nowrap' }}
+                        >
+                          View Storefront
+                        </a>
+                      )}
                     </div>
 
                     <div className="border-top mx-3"></div>

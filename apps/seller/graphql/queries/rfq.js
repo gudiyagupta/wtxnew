@@ -711,6 +711,10 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
         country
         state
         zipCode
+        farmName
+        farmAddress
+        sellerName
+        phone
       }
       productId
       productName
