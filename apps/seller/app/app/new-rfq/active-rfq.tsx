@@ -206,9 +206,15 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       postedTimeRange.startDate &&
       postedTimeRange.endDate
     ) {
-      input.postedTime = {
+      const endOfDay = new Date(
+        postedTimeRange.endDate.getFullYear(),
+        postedTimeRange.endDate.getMonth(),
+        postedTimeRange.endDate.getDate(),
+        23, 59, 59, 999
+      );
+      input.createdAt = {
         gte: postedTimeRange.startDate.toISOString(),
-        lte: postedTimeRange.endDate.toISOString(),
+        lte: endOfDay.toISOString(),
       };
     }
 
@@ -268,8 +274,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       setAlertText({
         title: 'Add Bank Account',
         line1: 'Please add your bank account before sending a quote.',
-        line2: 'Click Add to continue.',
-        ctaLabel: 'Add',
+        line2: 'Click on proceed to continue.',
+        ctaLabel: 'Proceed',
       })
       return false
     }
@@ -442,8 +448,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         )}
         {showOnboardingAlert && (
           <AlertWarningModal
-            // variant="kyc"
-
             title={alertText.title}
             primaryCtaLabel={alertText.ctaLabel || 'Start'}
             handleAlert={() => {

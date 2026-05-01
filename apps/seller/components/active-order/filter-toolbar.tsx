@@ -26,6 +26,7 @@ export interface FilterToolbarProps {
   placeholder?: string;
   onStatusChange: (value: string) => void;
   statusOptions: FilterOption[];
+  showStatusFilter?: boolean;
   amountValue?: string;
   onAmountChange?: (value: string) => void;
   amountOptions?: FilterOption[];
@@ -70,6 +71,7 @@ export const FilterToolbar = ({
   ratingOptions,
   showPostedOn = false,
   showUpdateTime = false,
+  showStatusFilter = true,
   postedOnValue,
   onPostedOnChange,
   updateTimeValue,
@@ -288,7 +290,10 @@ export const FilterToolbar = ({
           />
         </div>
 
-        <label className={styles.selectWrapper}>
+        <label
+          className={styles.selectWrapper}
+          style={!showStatusFilter ? { flex: '0 0 200px' } : undefined}
+        >
           <select
             value={sortValue}
             onChange={(e) => onSortChange(e.target.value as SortKey)}
@@ -302,19 +307,22 @@ export const FilterToolbar = ({
           </select>
         </label>
 
-        <label className={styles.selectWrapper}>
-          <select
-            value={statusValue}
-            onChange={(e) => onStatusChange(e.target.value)}
-            className={styles.select}
-          >
-            {statusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {/* showStatusFilter */}
+        {showStatusFilter && (
+          <label className={styles.selectWrapper}>
+            <select
+              value={statusValue}
+              onChange={(e) => onStatusChange(e.target.value)}
+              className={styles.select}
+            >
+              {statusOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
     </div>
   );

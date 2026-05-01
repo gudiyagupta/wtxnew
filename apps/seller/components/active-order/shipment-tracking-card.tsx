@@ -819,6 +819,17 @@ export default function ShipmentTrackingCard({
                         Generate QR
                       </button>
                     )}
+                  {/* Show Track Order button when order is IN_TRANSIT */}
+                  {statusToUse === 'IN_TRANSIT' && (
+                    <button
+                      className={styles.actionButton}
+                      onClick={() => {
+                        window.location.href = `/app/active-order/track-order?id=${orderId}`;
+                      }}
+                    >
+                      Track Order
+                    </button>
+                  )}
                   {statusToUse === 'DELIVERED' &&
                     isReviewAlreadySubmitted && (
                       <button
