@@ -535,16 +535,20 @@ height: 56px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
 
 .spec-label {
   font-size: 14px;
   color: #666;
+  flex-shrink: 0;
 }
 
 .spec-value {
   font-weight: 600;
   color: #333;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .view-details-btn {
