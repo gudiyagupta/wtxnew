@@ -249,6 +249,8 @@ export default function RFQDetailPage() {
   const rfqId = searchParams?.get('rfqId') || '';
   const typename = searchParams?.get('typename') || searchParams?.get('sourcing') || '';
   const type = searchParams?.get('type') || 'open';
+  const rfqStatusParam = searchParams?.get('rfqStatus') || '';
+  const poIdParam = searchParams?.get('poId') || '';
 
   const isSeller = typename === 'SellerRFQ';
   const isPpd = typename === 'PpdrRFQ';
@@ -330,6 +332,44 @@ export default function RFQDetailPage() {
   };
   const expiryLabel = formatExpiryLabel(rfqDetails?.expiryDate);
 
+  // Determine if RFQ is accepted and compute order navigation info
+  const normalizedRfqStatusParam = rfqStatusParam.trim().toLowerCase();
+  const normalizedRfqStatus = (rfq?.status || '').trim().toLowerCase();
+
+  const isAccepted = normalizedRfqStatusParam === 'accepted' ||
+    (isPpd
+      ? !!(rfq?.sellerPoId || rfq?.paymentDetails?.orderId)
+      : isTransx
+      ? rfq?.status === 'Accepted' || !!rfq?.ppdPoId
+      : isSeller
+      ? rfq?.isSelectedForPayment === true || normalizedRfqStatus === 'accepted'
+      : false);
+
+  const orderNavId = poIdParam ||
+    (isPpd
+      ? (rfq?.paymentDetails?.orderId || rfq?.sellerPoId || rfq?.poId || '')
+      : isTransx
+      ? (rfq?.ppdPoId || rfq?.poId || '')
+      : isSeller
+      ? (
+          rfq?.poId ||
+          rfq?.sellerPoId ||
+          rfq?.paymentDetails?.orderId ||
+          rfq?.quote?.poId ||
+          ''
+        )
+      : '');
+
+  const orderPoType = isPpd ? 'Ppd' : isTransx ? 'Transx' : 'Seller';
+
+  const handleManageOrder = () => {
+    if (orderNavId) {
+      router.push(`/app/active-order/${orderNavId}?PoType=${orderPoType}`);
+    } else {
+      router.push('/app/active-order');
+    }
+  };
+
   if (!rfqId || (!isSeller && !isPpd && !isTransx)) {
     return (
       <div style={{ padding: '24px' }}>
@@ -361,7 +401,11 @@ export default function RFQDetailPage() {
             <Badge>{metrics.quotations} New Quotations</Badge>
           </>
         }
-        rightBadges={expiryLabel ? <Badge variant="days">{expiryLabel}</Badge> : undefined}
+        rightBadges={
+          isAccepted
+            ? <button className={styles.manageOrderButton} onClick={handleManageOrder}>Manage Order</button>
+            : expiryLabel ? <Badge variant="days">{expiryLabel}</Badge> : undefined
+        }
       />
       <div className={styles.rfqDetailsWrapper}>
         <RfqDetailsCard
@@ -380,7 +424,7 @@ export default function RFQDetailPage() {
         />
          
       </div>
-        {metrics.quotations === 0 && (
+        {metrics.quotations === 0 && !isAccepted && (
         <div className={styles.reviewedQuotesPlaceholder}>
           <Files size={56} strokeWidth={1.6} className={styles.reviewedQuotesIcon} />
           <p className={styles.reviewedQuotesText}>Received Quotes will appear here</p>

@@ -3,7 +3,9 @@ import Image from 'next/image';
 import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
+import { usePathname } from 'next/navigation';
 import { GET_MSG_UNREAD_COUNT } from '../../graphql/queries';
+import { GET_ORDER_LIST } from '../../graphql/queries/new-rfq';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
 import { GET_COMBINED_RFQS } from '../../graphql/queries/rfq';
 import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
@@ -19,9 +21,12 @@ import './admin.css';
 import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, DISPUTE_ICON, MESSAGE_ICON, MYSTORE_ICON, NEW_RFQ_ICON, ONGOING_ICON, PRODUCT_ICON, PROFILE_ICON, REVIEW_ICON, TRACKER_ICON, TRAINING_ICON, TRANSACTION_ICON } from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
+  const pathname = usePathname();
+  const isActiveOrderPage = pathname === '/app/active-order' || pathname?.startsWith('/app/active-order/');
   const [unreadCount, setUnreadCount] = useState(0);
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [newRfqCount, setNewRfqCount] = useState(0);
+  const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
   const [currentSeller, setcurrentSeller] = useState<any>(null)
   const [sellerDetails, setSellerDetails] = useState<any>(null)
@@ -47,6 +52,17 @@ export function AdminMenu() {
   // Get unread message count
   const { data: messageData } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
+  });
+
+  // Get active order unread notification count
+  const { data: activeOrderData } = useQuery(GET_ORDER_LIST, {
+    variables: {
+      sellerId: sellerId,
+      page: 1,
+      limit: 1,
+    },
+    skip: !sellerId || isActiveOrderPage,
+    fetchPolicy: 'no-cache',
   });
 
   // Get new RFQ count
@@ -84,6 +100,57 @@ export function AdminMenu() {
     const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
     return cleanup;
   }, [Messagesocket]);
+
+  // Update active order unread notification count
+  useEffect(() => {
+    if (activeOrderData?.getOrderListBySellerId) {
+      const response = activeOrderData.getOrderListBySellerId;
+      const rawCount = response.hasUnreadOrderNotifications;
+      const parsedCount = Number(rawCount);
+
+      if (Number.isFinite(parsedCount) && parsedCount > 0) {
+        setActiveOrderUnreadCount(parsedCount);
+      } else if (rawCount === true) {
+        setActiveOrderUnreadCount(1);
+      } else {
+        // Fallback to list-level unread counts if summary field is absent.
+        const listCount = Array.isArray(response.data)
+          ? response.data.reduce((sum: number, order: any) => sum + (Number(order?.unreadNotificationCount) || 0), 0)
+          : 0;
+        setActiveOrderUnreadCount(listCount);
+      }
+    }
+  }, [activeOrderData]);
+
+  // Keep active-order badge synced from active-order page response
+  // so no extra order-list call is required on active-order route.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const updateFromStorage = () => {
+      const stored = window.sessionStorage.getItem('sellerActiveOrderUnreadCount');
+      if (stored !== null && !Number.isNaN(Number(stored))) {
+        setActiveOrderUnreadCount(Number(stored));
+      }
+    };
+
+    const handleActiveOrderUnreadUpdate = (event: Event) => {
+      const customEvent = event as CustomEvent<number>;
+      if (typeof customEvent.detail === 'number' && !Number.isNaN(customEvent.detail)) {
+        setActiveOrderUnreadCount(customEvent.detail);
+      } else {
+        updateFromStorage();
+      }
+    };
+
+    updateFromStorage();
+    window.addEventListener('seller-active-order-unread-updated', handleActiveOrderUnreadUpdate);
+    window.addEventListener('storage', updateFromStorage);
+    return () => {
+      window.removeEventListener('seller-active-order-unread-updated', handleActiveOrderUnreadUpdate);
+      window.removeEventListener('storage', updateFromStorage);
+    };
+  }, []);
 
   // Update new RFQ count
   useEffect(() => {
@@ -136,12 +203,12 @@ export function AdminMenu() {
   const orderItems = useMemo(() => {
     const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
     return [
-      { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon:ACTIVE_ORDER_ICON},
+      { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: ACTIVE_ORDER_ICON, badge: activeOrderUnreadCount > 0 ? activeOrderUnreadCount : null },
       { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON},
       { name: 'Tracker Manager', href: '/app/tracker-manager', icon: TRACKER_ICON },
       { name: 'Transaction History', href:'/app/payment', icon: TRANSACTION_ICON }
     ];
-  }, []);
+  }, [activeOrderUnreadCount]);
 
   // const transactionItem = useMemo(() => {
   //   const item = items.find((item: any) => item.name === 'Payments');

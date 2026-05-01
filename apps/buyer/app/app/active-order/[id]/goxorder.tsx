@@ -469,15 +469,31 @@ export default function GoxOrder({
   };
   if (!orderData) return null;
 
-  const normalizedOrderStatus = String(orderData?.orderStatus || '')
+  const normalizedOrderStatusKey = String(orderData?.orderStatus || '')
     .toUpperCase()
     .replace(/[^A-Z]/g, '');
-  const isInTransitStatus = normalizedOrderStatus === 'INTRANSIT';
-  const hasMainOrderId = Boolean(orderData?.mainOrderId);
+  const assignedPoId =
+    orderData?.mainOrderId ||
+    orderData?.transxPo?.transxOrderId ||
+    orderData?.transxOrderId ||
+    '';
+  const isB2BFlow = Boolean(orderData?.isBuyerToBuyerDelivery);
+  const isTransportAssignedStage = [
+    'PROCESS',
+    'PROCESSING',
+    'READYFORPICKUP',
+    'READYFORPICKUPBUYER',
+    'READYFORPICKUPSELLER',
+    'READYFORPICKUPPPD',
+    'INTRANSIT',
+    'INTRANSITPPD',
+  ].includes(normalizedOrderStatusKey);
+  const shouldShowMainPoNotice =
+    Boolean(assignedPoId) && isTransportAssignedStage && !isB2BFlow;
 
   const handleMainOrderRedirect = () => {
-    if (!orderData?.mainOrderId) return;
-    window.location.href = `/app/active-order/${orderData.mainOrderId}?PoType=Seller`;
+    if (!assignedPoId) return;
+    window.location.href = `/app/active-order/${assignedPoId}?PoType=Seller`;
   };
 
   return (
@@ -580,7 +596,7 @@ export default function GoxOrder({
           </div>
         </div>
 
-        {isInTransitStatus && hasMainOrderId && (
+        {shouldShowMainPoNotice && (
           <div className={styles.mainPoNotice}>
             <span>This PO has been assigned to PO ID: </span>
             <button
@@ -588,7 +604,7 @@ export default function GoxOrder({
               className={styles.mainPoLink}
               onClick={handleMainOrderRedirect}
             >
-              {orderData.mainOrderId}
+              {assignedPoId}
             </button>
           </div>
         )}

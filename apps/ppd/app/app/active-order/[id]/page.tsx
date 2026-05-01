@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import moment from 'moment';
 import toast from 'react-hot-toast';
@@ -9,7 +9,7 @@ import Cookies from 'js-cookie';
 import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
 import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL } from 'apps/ppd/graphql/queries/new-rfq';
-import { GENERATE_LABEL, GENERATE_QR_PPD, CHECK_ORDER_STATUS } from 'apps/ppd/graphql/queries/new-rfq';
+import { GENERATE_LABEL, GENERATE_QR_PPD, CHECK_ORDER_STATUS, GET_MATCHING_BOXES_FOR_TRANSX_RFQ, ASSIGN_BOXES_TO_TRANSX_RFQ } from 'apps/ppd/graphql/queries/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
 import {
@@ -337,6 +337,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   const [GenerateQRDataPPD] = useMutation(GENERATE_QR_PPD);
   const [GenerateLabel] = useMutation(GENERATE_LABEL);
+  const autoAssignAttemptedRef = useRef(false);
+  const [fetchMatchingBoxes, { data: matchingBoxesData }] = useLazyQuery(
+    GET_MATCHING_BOXES_FOR_TRANSX_RFQ,
+    { fetchPolicy: 'network-only' }
+  );
+  const [autoAssignBoxes] = useMutation(ASSIGN_BOXES_TO_TRANSX_RFQ);
 
   const { data, loading, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
     variables: {
@@ -623,6 +629,45 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       window.clearTimeout(timeoutId);
     };
   }, [orderId, orderUpdatesVisibilityKey, shouldShowOrderUpdatesCard, unreadActionLogEntries.length]);
+
+  // Auto-connect: when order is ready and items not yet assigned, fetch available boxes
+  useEffect(() => {
+    const firstDetail = transxOrderDetails[0];
+    const rfqId = firstDetail?.transxPo?.rfqId;
+    const effectiveStatus = firstDetail?.orderStatus || orderData?.orderStatus;
+    if (
+      !autoAssignAttemptedRef.current &&
+      orderData &&
+      effectiveStatus === 'READY_FOR_PICKUP_PPD' &&
+      transxOrderDetails.length > 0 &&
+      rfqId &&
+      !firstDetail?.isAllItemsAdded
+    ) {
+      autoAssignAttemptedRef.current = true;
+      fetchMatchingBoxes({ variables: { orderId, rfqId } });
+    }
+  }, [orderData]);
+
+  // If exactly one box is available, assign it automatically without opening modal
+  useEffect(() => {
+    const boxes = matchingBoxesData?.getMatchingBoxesForTransxRFQ?.boxes || [];
+    const firstDetail = transxOrderDetails[0];
+    const rfqId = firstDetail?.transxPo?.rfqId;
+    if (boxes.length === 1 && rfqId) {
+      autoAssignBoxes({
+        variables: {
+          input: { orderId, rfqId, packageNames: [boxes[0].packageName] },
+        },
+      }).then(({ data }: any) => {
+        if (data?.assignBoxesToTransxRFQ?.success) {
+          toast.success(data.assignBoxesToTransxRFQ.message || 'Box connected automatically');
+          refetchOrderDetails();
+        }
+      }).catch((err: any) => {
+        console.error('Auto-assign box failed:', err);
+      });
+    }
+  }, [matchingBoxesData]);
 
   // Now safe to do conditional returns after all hooks
   if (loading && !orderData) {

@@ -446,7 +446,9 @@ export const GET_ORDER_LIST = gql`
       estimatedPreparationTime
       productQuotePrice
       expectedPrice
+      unreadNotificationCount
     }
+    hasUnreadOrderNotifications
     lastKey
     success
     message

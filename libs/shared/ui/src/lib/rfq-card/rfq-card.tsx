@@ -5,6 +5,7 @@ import styles from './rfq-card.module.css';
 import { RfqCardProps, RfqStatus } from './types';
 import Image from 'next/image';
 import maskGroupIcon from '../../assets/Mask group.svg';
+import { getCalendarDayDifference } from '@wtx/helper';
 
 type ToneKey = 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
 
@@ -28,12 +29,9 @@ const formatExpiryLabel = (expiresOn?: string) => {
     return 'No expiry date';
   }
 
-  const now = new Date();
-  const expiry = new Date(expiresOn);
-  const diffInMs = expiry.getTime() - now.getTime();
-  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+  const diffInDays = getCalendarDayDifference(expiresOn);
 
-  if (Number.isNaN(diffInDays)) {
+  if (diffInDays === null) {
     return 'No expiry date';
   }
 
@@ -62,12 +60,8 @@ const isExpired = (expiresOn?: string): boolean => {
     return false;
   }
 
-  const now = new Date();
-  const expiry = new Date(expiresOn);
-  const diffInMs = expiry.getTime() - now.getTime();
-  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
-
-  return diffInDays < 0 && !Number.isNaN(diffInDays);
+  const diffInDays = getCalendarDayDifference(expiresOn);
+  return diffInDays !== null && diffInDays < 0;
 };
 
 const getExpiryTone = (expiresOn?: string): 'expired' | 'expiring' | 'neutral' => {
@@ -75,10 +69,10 @@ const getExpiryTone = (expiresOn?: string): 'expired' | 'expiring' | 'neutral' =
     return 'neutral';
   }
 
-  const now = new Date();
-  const expiry = new Date(expiresOn);
-  const diffInMs = expiry.getTime() - now.getTime();
-  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+  const diffInDays = getCalendarDayDifference(expiresOn);
+  if (diffInDays === null) {
+    return 'neutral';
+  }
 
   if (diffInDays < 0) {
     return 'expired';

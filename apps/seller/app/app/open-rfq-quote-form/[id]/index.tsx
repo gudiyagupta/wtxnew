@@ -53,6 +53,7 @@ import moment from 'moment';
 import { Edit3, MessageCircle } from 'lucide-react';
 import { PackageDimensionsCard } from '../package-dimensions-card';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
+import { getCalendarDayDifference } from '@wtx/helper';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -446,13 +447,8 @@ const RfqOpenSendQuote = (props: any) => {
   const getExpiryStatus = () => {
     if (!rfqDetails?.expiryDate) return null;
 
-    const expiryDate = new Date(rfqDetails.expiryDate);
-    const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0);
-    expiryDate.setHours(0, 0, 0, 0);
-
-    const diffTime = expiryDate.getTime() - currentDate.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = getCalendarDayDifference(rfqDetails.expiryDate);
+    if (diffDays === null) return null;
     const isExpired = diffDays < 0;
 
     return {
@@ -1113,10 +1109,12 @@ const RfqOpenSendQuote = (props: any) => {
                     )
                   }
                   rightBadges={
-                    expiryStatus && !expiryStatus.isExpired && expiryStatus.daysLeft > 0 ? (
+                    expiryStatus && !expiryStatus.isExpired && expiryStatus.daysLeft >= 0 ? (
                       <Badge variant="days">
-                        {expiryStatus.daysLeft === 1
-                          ? 'Expiring in 1 More Day'
+                        {expiryStatus.daysLeft === 0
+                          ? 'Expiring today'
+                          : expiryStatus.daysLeft === 1
+                          ? 'Expiring tomorrow'
                           : `Expiring in ${expiryStatus.daysLeft} More Days`}
                       </Badge>
                     ) : expiryStatus && expiryStatus.isExpired ? (

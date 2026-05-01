@@ -105,11 +105,6 @@ export default function LanguageDropdown() {
     if (!googleCombo) return;
 
     Cookies.set('googtrans', `/en/${languageCode}`);
-
-    // Pass 'en' directly instead of '' — Google's combo may have an actual
-    // 'en' option that triggers its internal restore path. If 'en' is not in
-    // the combo options the browser resets the value to '' automatically, so
-    // the change event still fires and Google Translate processes it.
     googleCombo.value = languageCode;
     googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
     setSelectedLanguage(languageCode);
@@ -237,8 +232,8 @@ export default function LanguageDropdown() {
   };
 
   const selectedLanguageLabel =
-    languageOptions.find((option) => option.value === selectedLanguage)?.label ||
-    'English';
+    languageOptions.find((option) => option.value === selectedLanguage)
+      ?.label || 'English';
   const selectedCurrencyCode = currency || 'USD';
   const selectedCurrencyLabel = currencies[currency]
     ? `${currency} - ${currencies[currency]}`
@@ -279,9 +274,7 @@ export default function LanguageDropdown() {
               <span className="buyer-google-translate-toggle-label">
                 {selectedLanguageLabel}
               </span>
-              <span className="buyer-google-translate-toggle-separator">
-                -
-              </span>
+              <span className="buyer-google-translate-toggle-separator">-</span>
               <span className="buyer-google-translate-toggle-currency">
                 {selectedCurrencyCode}
               </span>

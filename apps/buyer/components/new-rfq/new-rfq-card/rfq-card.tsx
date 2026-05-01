@@ -1,4 +1,4 @@
-import { EllipsisVertical } from 'lucide-react';
+// import { EllipsisVertical } from 'lucide-react';
 import { RfqItem, RfqStatus } from '../types';
 import parse from 'html-react-parser';
 import moment from 'moment';
@@ -112,6 +112,14 @@ const getCreatedForLabel = (createdFor?: string, typename?: string): string => {
   return 'Seller'; // Default fallback
 };
 
+const formatRfqStatusLabel = (status?: string): string => {
+  if (!status) {
+    return 'N/A';
+  }
+
+  return status.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+};
+
 type CardVariant = 'default' | 'ongoing';
 
 export const RfqCard = ({
@@ -122,14 +130,18 @@ export const RfqCard = ({
   showPostButton = false,
   onPostClick,
   responsiveMode = 'default',
+  hideViewAndQuotationBadges = false,
+  hideNoExpiryBadge = false,
 }: {
   rfq: RfqItem;
   variant?: CardVariant;
   handleCardClick?: (id: string, typename: any, type: 'open' | 'invited') => void;
-  handlerfqclick?: (rfqId: string, typename: any, type: 'open' | 'invited') => void;
+  handlerfqclick?: (rfqId: string, typename: any, type: 'open' | 'invited', rfqStatus?: string, poId?: string) => void;
   showPostButton?: boolean;
   onPostClick?: (rfqId: string, typename: string) => void;
   responsiveMode?: 'default' | 'new-rfq';
+  hideViewAndQuotationBadges?: boolean;
+  hideNoExpiryBadge?: boolean;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -153,7 +165,7 @@ export const RfqCard = ({
           handleCardClick(rfq?.id, rfq?.typename, rfq?.rfqType as 'open' | 'invited');
         }
         else {
-          handlerfqclick?.(rfq?.id, rfq?.typename, rfq?.rfqType as 'open' | 'invited');
+          handlerfqclick?.(rfq?.id, rfq?.typename, rfq?.rfqType as 'open' | 'invited', rfq?.rfqStatus, rfq?.poId);
         }
       }}
     >
@@ -181,12 +193,7 @@ export const RfqCard = ({
                   </span>
                 )}
             </div>
-            {!isNewRfqMode && (
-              <button className={styles.menuButton} aria-label="RFQ options">
-                {/* <MoreIcon /> */}
-                <EllipsisVertical size={20} />
-              </button>
-            )}
+            {/* Three-dot options icon hidden as requested */}
           </div>
         </header>
 
@@ -224,14 +231,17 @@ export const RfqCard = ({
               </span>
             )}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className={styles.badge}>{rfq.rfqStatus === 'Ongoing_Discussion' ? 'Ongoing Discussion' : rfq.rfqStatus}</span>
+              <span className={styles.badge}>
+                {formatRfqStatusLabel(rfq.rfqStatus)}
+              </span>
               {/* Notification badge for Ongoing status */}
             </div>
-            <span className={styles.badge}>
-              <span>
-                {rfq?.metrics?.views}
+            {!hideViewAndQuotationBadges && (
+              <span className={styles.badge}>
+                <span>{rfq?.metrics?.views}</span>
+                Viewed
               </span>
-              Viewed</span>
+            )}
 
             {rfq.pendingActions !== undefined && rfq.pendingActions > 0 && (
               <span className={styles.badge}>
@@ -243,16 +253,18 @@ export const RfqCard = ({
               {/* <span className={styles.badge}>
               {rfq?.metrics?.replies} Replies
             </span> */}
-              <span className={styles.badge}>
-                {rfq?.metrics?.quotations}  New Quotations
-              </span>
+              {!hideViewAndQuotationBadges && (
+                <span className={styles.badge}>
+                  {rfq?.metrics?.quotations} New Quotations
+                </span>
+              )}
               {rfq?.isSampleOrder && (
                 <span className={styles.badge}>Sample Order</span>
               )}
             </>
           </div>
           <div>
-            {variant !== 'ongoing' && (
+            {variant !== 'ongoing' && !(hideNoExpiryBadge && !rfq?.expiresOn) && (
               <div
                 className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]} ${isNewRfqMode ? styles.expiryBadgeTag : ''}`}
               >

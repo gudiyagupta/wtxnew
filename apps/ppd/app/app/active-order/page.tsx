@@ -29,7 +29,6 @@ const STATUS_OPTIONS = [
   { label: 'Process', value: 'PROCESS' },
   { label: 'Processing', value: 'PROCESSING' },
   { label: 'Ready for Pickup (PPD)', value: 'READY_FOR_PICKUP_PPD' },
-  { label: 'Delivered', value: 'DELIVERED' },
   { label: 'Returned', value: 'RETURNED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ];
@@ -103,6 +102,7 @@ interface OrderItem {
     boxCount?: number;
   }>;
   additionalRequiredProduct?: Array<any>;
+  unreadNotificationCount?: number;
 }
 
 interface ExpandedOrders {
@@ -302,14 +302,6 @@ const ActiveOrderPage = () => {
       filter.orderStatus = [statusFilter];
     }
 
-    if (
-      Array.isArray(filter.orderStatus) &&
-      filter.orderStatus.length === 1 &&
-      filter.orderStatus[0] === 'DELIVERED'
-    ) {
-      filter.isCompleted = false;
-    }
-
     // Map date filtering - using postedOn and customPostedOn structure
     if (datePreset !== 'all' && datePreset !== 'custom') {
       // Map date presets to API format
@@ -340,7 +332,7 @@ const ActiveOrderPage = () => {
     return null; // default "Sort By" case
   }, [sortBy]);
 
-  // Build API input parameters - matching exact API structure
+  // Build API input parameters-matching exact API structure
   const productInput = useMemo(() => {
     return {
       search: debouncedSearch.trim() || null,
@@ -356,7 +348,10 @@ const ActiveOrderPage = () => {
     fetchPolicy: 'network-only',
     onCompleted: (data) => {
       if (data?.getOrderHistory?.data) {
-        setOrders(data.getOrderHistory.data);
+        setOrders(data.getOrderHistory.data.filter((o: any) => o.orderStatus !== 'DELIVERED'));
+      }
+      if (typeof data?.getOrderHistory?.hasUnreadOrderNotifications === 'number') {
+        window.dispatchEvent(new CustomEvent('activeOrderUnreadCount', { detail: data.getOrderHistory.hasUnreadOrderNotifications }));
       }
     },
   });
@@ -374,7 +369,9 @@ const ActiveOrderPage = () => {
 
   useEffect(() => {
     if (data?.getOrderHistory?.data) {
-      let processedOrders = [...data.getOrderHistory.data];
+      let processedOrders = data.getOrderHistory.data.filter(
+        (o: OrderItem) => o.orderStatus !== 'DELIVERED'
+      );
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
@@ -534,7 +531,7 @@ const ActiveOrderPage = () => {
 
         {!loading && orders.length === 0 && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders Found</h2>
+            <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
           </div>
         )}
 
@@ -554,9 +551,10 @@ const ActiveOrderPage = () => {
                     customMetricColumns={customMetricColumns}
                     showTitleMessageButton={false}
                     showHeaderActionGroup={true}
-                    showHeaderMessageButton={true}
+                    showHeaderMessageButton={false}
                     showHeaderChangeRequestButton={false}
                     showMoreOptions={false}
+                    notificationCount={order.unreadNotificationCount || 0}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMessageClick={() => handleMessageClick(order)}
                   />

@@ -135,7 +135,7 @@ const sortOptions: FilterOption<SortKey>[] = [
 ];
 
 const formatCountLabel = (totalItems: number) => {
-  return totalItems > 0 ? `${totalItems} New Request for Quotation Found for You` : '';
+  return totalItems > 0 ? `${totalItems} New Request for Quotation` : '';
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
@@ -206,9 +206,15 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       postedTimeRange.startDate &&
       postedTimeRange.endDate
     ) {
-      input.postedTime = {
+      const endOfDay = new Date(
+        postedTimeRange.endDate.getFullYear(),
+        postedTimeRange.endDate.getMonth(),
+        postedTimeRange.endDate.getDate(),
+        23, 59, 59, 999
+      );
+      input.createdAt = {
         gte: postedTimeRange.startDate.toISOString(),
-        lte: postedTimeRange.endDate.toISOString(),
+        lte: endOfDay.toISOString(),
       };
     }
 
@@ -268,8 +274,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       setAlertText({
         title: 'Add Bank Account',
         line1: 'Please add your bank account before sending a quote.',
-        line2: 'Click Add to continue.',
-        ctaLabel: 'Add',
+        line2: 'Click on proceed to continue.',
+        ctaLabel: 'Proceed',
       })
       return false
     }
@@ -363,6 +369,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
+        {/* <h1 className={styles.sectionHeading}>{totalItems} Request for Quotation</h1> */}
         <header className={styles.header}>
           <div>
             <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
@@ -432,7 +439,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
               <>
                 <div className={styles.emptyResult}>
                   <h2 className={styles.emptyResultTitle}>
-                    No active RFQ found
+                    No active RFQ
                   </h2>
                 </div>
               </>
@@ -441,8 +448,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         )}
         {showOnboardingAlert && (
           <AlertWarningModal
-            // variant="kyc"
-
             title={alertText.title}
             primaryCtaLabel={alertText.ctaLabel || 'Start'}
             handleAlert={() => {

@@ -517,10 +517,11 @@ export default function ShipmentTrackingCard({
     ? transxOrderDetails.length > 0
     : Boolean(transxOrderDetails);
   const shouldShowBuyerTransportWaitingText =
-    showBuyerTransportWaitingMessage ||
+    (showBuyerTransportWaitingMessage && !isAllItemsAdded) ||
     (variant === 'full' &&
       statusToUse === 'READY_FOR_PICKUP_PPD' &&
-      !hasTransportDetails);
+      !hasTransportDetails &&
+      !isAllItemsAdded);
   const cardClassName = isContentOnly
     ? styles.shipmentCardContentOnly
     : isHeaderOnly
@@ -787,8 +788,8 @@ export default function ShipmentTrackingCard({
         </div>
       )}
 
-      {/* Carrier Information Section - Only show when transxOrderDetails has data (full card only) */}
-      {variant === 'full' && transxOrderDetails && statusToUse !== 'DELIVERED' && (
+      {/* Carrier Information Section - Only show when transxOrderDetails has data and driver is assigned (full card only) */}
+      {variant === 'full' && transxOrderDetails && statusToUse !== 'DELIVERED' && displayDriverName !== 'Not Assigned' && (
         <>
           <div className={styles.carrierSection}>
             <div className={styles.carrierInfo}>

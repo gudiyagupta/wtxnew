@@ -2,79 +2,44 @@ import React from 'react';
 import { handleRequestKyc } from 'apps/seller/utils/functions';
 import { useMutation } from '@apollo/client';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
+import kycIllustration from 'apps/seller/assets/auth/kycstart.png';
+import styles from '../modal/AlertWarningModal.module.css';
 
 const AddressModal = (props: any) => {
   const [RequestKYC] = useMutation(REQUEST_KYC);
   const { text, onClose } = props;
+
+  const description = 'KYB verification is required to activate your profile.';
+
   return (
-    <div>
-      <div
-        className="modal show d-block"
-        style={{ background: ' #00000080' }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
-      >
-        <div
-          className="modal-dialog filter-modal modal-dialog-centered"
-          role="document"
-        >
-          <div
-            className="modal-content position-relative"
-            style={{
-              height: '210px',
-              width: '550px',
+    <div className={styles.backdrop} role="dialog" aria-modal="true">
+      <div className={styles.card}>
+        <div className={styles.headerRow}>
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={onClose}
+            aria-label="Go back"
+          >
+            &#8592;
+          </button>
+          <h3 className={styles.title}>KYB Verification</h3>
+        </div>
+        <div className={styles.illustration}>
+          <img src={kycIllustration?.src} alt="KYB verification" />
+        </div>
+        <p className={styles.subtitle}>{description}</p>
+        <div className={styles.actionRow}>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            onClick={() => {
+              handleRequestKyc(RequestKYC);
+              onClose();
             }}
           >
-          
-
-            {props?.title ? (
-              <>
-                <p className="text-center mt-8">
-                  Please complete your KYB verification to access all features.
-                  <br />
-                  To Complete KYB, please click yes.
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-center mt-5">
-                  {' '}
-                  {text
-                    ? text
-                    : 'Please complete your KYB before creating any product.'}
-                  <br />
-                  To complete KYB, please click yes.
-                </p>
-              </>
-            )}
-            <div
-              className="modal-body mb-9 mt-3"
-              style={{ marginTop: '', padding: '0px 30px' }}
-            >
-              <div
-                className="w-100 d-flex gap-4 mt-3"
-                style={{ justifyContent: 'center' }}
-              >
-                <button
-                  className="btn-internal-4 mb-2 w-25"
-                  onClick={props.onClose}
-                >
-                  No
-                </button>
-                <button
-                  className="btn-internal-5 mb-2 w-25"
-                  onClick={() => {
-                    handleRequestKyc(RequestKYC);
-                    onClose();
-                  }}
-                >
-                  Yes
-                </button>
-              </div>
-            </div>
-          </div>
+            Start
+          </button>
         </div>
       </div>
     </div>

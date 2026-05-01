@@ -96,8 +96,19 @@ export default function ListSecondaryPage() {
   const sellerName = orderData?.seller?.businessName || 'N/A';
   const sellerRating = orderData?.averageRating || 0;
   const sellerImage = orderData?.item?.image || NO_IMG_ICON;
-  const joinedDate = orderData?.seller?.createdAt || '';
-  const businessType = orderData?.seller?.businessType || 'N/A';
+  const joinedDate =
+    orderData?.seller?.joinedWorldtradexDate ||
+    orderData?.seller?.createdAt ||
+    orderData?.buyer?.joinedWorldtradexDate ||
+    orderData?.buyer?.createdAt ||
+    '';
+  const joinedDateLabel = joinedDate && moment(joinedDate).isValid()
+    ? moment(joinedDate).format('DD MMM YYYY')
+    : 'N/A';
+  const businessType =
+    orderData?.seller?.businessType ||
+    orderData?.buyer?.businessType ||
+    'N/A';
 
   // Check if order is active based on expiry date
   const isActive = parseInt(expiresIn) > 0;
@@ -365,7 +376,7 @@ export default function ListSecondaryPage() {
               </div>
               <div className={styles.sellerMeta}>
                 <span className={styles.metaText}>
-                  Joined World TradeX {moment(joinedDate).format('DD MMM YYYY')}
+                  Joined World TradeX {joinedDateLabel}
                 </span>
                 <span className={styles.metaText}>Business Type: {businessType}</span>
               </div>
@@ -417,6 +428,7 @@ export default function ListSecondaryPage() {
             trackerData={trackerData}
             pickupAddress={pickupAddress}
             deliveryAddress={deliveryAddress}
+            hidePreparationAddress={true}
             integrityTracker={orderData?.integrityTracker}
             farmName={orderData?.farmData?.farmName}
           />

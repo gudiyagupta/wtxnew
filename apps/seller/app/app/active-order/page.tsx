@@ -29,7 +29,6 @@ const STATUS_OPTIONS = [
   { label: 'Process', value: 'PROCESS' },
   { label: 'Processing', value: 'PROCESSING' },
   { label: 'Ready for Pickup (PPD)', value: 'READY_FOR_PICKUP_PPD' },
-  { label: 'Delivered', value: 'DELIVERED' },
   { label: 'Returned', value: 'RETURNED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ];
@@ -105,6 +104,7 @@ interface OrderItem {
     boxCount?: number;
   }>;
   additionalRequiredProduct?: Array<any>;
+  unreadNotificationCount?: number;
 }
 
 interface ExpandedOrders {
@@ -113,7 +113,7 @@ interface ExpandedOrders {
 
 const formatCountLabel = (count: number) => {
   const padded = count.toString().padStart(2, '0');
-  const suffix = count === 1 ? 'Active Order Found' : 'Active Orders Found';
+  const suffix = count === 1 ? 'Active Order' : 'Active Orders';
   return `${padded} ${suffix}`;
 };
 
@@ -254,10 +254,6 @@ const ActiveOrderPage = () => {
       filter.status = statusFilter;
     }
 
-    if (filter.status === 'DELIVERED') {
-      filter.isCompleted = false;
-    }
-
     // Date filtering - map to appropriate filter structure if needed
     if (datePreset !== 'all' && datePreset !== 'custom') {
       if (datePreset === 'today') {
@@ -295,7 +291,12 @@ const ActiveOrderPage = () => {
     skip: !sellerId,
     onCompleted: (data) => {
       if (data?.getOrderListBySellerId?.data) {
-        setOrders(data.getOrderListBySellerId.data);
+        setOrders(data.getOrderListBySellerId.data.filter((o: any) => o.orderStatus !== 'DELIVERED'));
+      }
+      const unreadCount = data?.getOrderListBySellerId?.hasUnreadOrderNotifications;
+      if (typeof window !== 'undefined' && typeof unreadCount === 'number') {
+        window.sessionStorage.setItem('sellerActiveOrderUnreadCount', String(unreadCount));
+        window.dispatchEvent(new CustomEvent('seller-active-order-unread-updated', { detail: unreadCount }));
       }
     },
   });
@@ -314,7 +315,9 @@ const ActiveOrderPage = () => {
 
   useEffect(() => {
     if (data?.getOrderListBySellerId?.data) {
-      let processedOrders = [...data.getOrderListBySellerId.data];
+      let processedOrders = data.getOrderListBySellerId.data.filter(
+        (o: OrderItem) => o.orderStatus !== 'DELIVERED'
+      );
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
@@ -462,7 +465,7 @@ const ActiveOrderPage = () => {
 
         {!loading && orders.length === 0 && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders Found</h2>
+            <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
           </div>
         )}
 
@@ -507,6 +510,7 @@ const ActiveOrderPage = () => {
                     customMetricColumns={customMetricColumns}
                     prefix="PO"
                     hideBadges={true}
+                    notificationCount={order.unreadNotificationCount || 0}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMessageClick={() => handleMessageClick(order)}
                     onMenuClick={() => { }}

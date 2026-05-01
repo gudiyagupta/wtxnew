@@ -1271,6 +1271,7 @@ export const GET_ORDER_LIST = gql`
     searchOrders(input: $input) {
       success
       message
+      hasUnreadOrderNotifications
       items {
         id
         fedexChildOrderMeta
@@ -1376,6 +1377,7 @@ export const GET_ORDER_LIST = gql`
         quotationDate
         acceptedDate
         productQuotePrice
+        unreadNotificationCount
       }
       pagination {
         lastEvaluatedKey

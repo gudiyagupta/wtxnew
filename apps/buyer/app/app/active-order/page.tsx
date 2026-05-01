@@ -28,7 +28,6 @@ const STATUS_OPTIONS = [
   { label: 'Process', value: 'PROCESS' },
   { label: 'Processing', value: 'PROCESSING' },
   { label: 'Ready for Pickup (PPD)', value: 'READY_FOR_PICKUP_PPD' },
-  { label: 'Delivered', value: 'DELIVERED' },
   { label: 'Returned', value: 'RETURNED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ];
@@ -66,6 +65,7 @@ interface OrderItem {
   updatedAt?: string;
   total: number;
   poType?: string;
+  unreadNotificationCount?: number;
   estimateTime?: number | string;
   transxOrderDetail?: any[];
   transxOrders?: any[];
@@ -210,13 +210,23 @@ const ActiveOrderPage = () => {
     },
     fetchPolicy: 'network-only',
     skip: !userId,
+    onCompleted: (data) => {
+      if (data?.searchOrders?.items) {
+        setOrders(data.searchOrders.items.filter((o: any) => o.orderStatus !== 'DELIVERED'));
+      }
+      if (typeof data?.searchOrders?.hasUnreadOrderNotifications === 'number') {
+        window.dispatchEvent(new CustomEvent('buyerActiveOrderUnreadCount', { detail: data.searchOrders.hasUnreadOrderNotifications }));
+      }
+    },
   });
 
   const totalCount = data?.searchOrders?.pagination?.totalCount || 0;
 
   useEffect(() => {
     if (data?.searchOrders?.items) {
-      const processedOrders = [...data.searchOrders.items];
+      const processedOrders = data.searchOrders.items.filter(
+        (o: OrderItem) => o.orderStatus !== 'DELIVERED'
+      );
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
@@ -390,7 +400,7 @@ const ActiveOrderPage = () => {
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-     <TopHeader title="Active Orders Founded" count={totalCount} backoption={false} />
+     <TopHeader title="Active Orders" count={totalCount} backoption={false} />
 
   
         <FilterToolbar
@@ -418,7 +428,7 @@ const ActiveOrderPage = () => {
 
         {!loading && orders.length === 0 && !isSearchTransitioning && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders Found</h2>
+            <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
           </div>
         )}
 
@@ -450,7 +460,7 @@ const ActiveOrderPage = () => {
                     onToggleSubOrders={() => toggleSubOrders(order)}
                     onViewOrder={handleViewOrder}
                     showMoreOptions={false}
-                    // notificationCount={3}
+                    notificationCount={order.unreadNotificationCount || 0}
                   />
                 );
               })}
