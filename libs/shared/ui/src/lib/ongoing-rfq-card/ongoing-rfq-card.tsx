@@ -226,15 +226,6 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
                   />
                 </button>
               )}
-              {rfq.hasChangeRequest && (
-                <button
-                  type="button"
-                  className={styles.changeRequestButton}
-                  onClick={handleChangeRequestClick}
-                >
-                  Change Request
-                </button>
-              )}
             </div>
           </div>
           <p className={styles.rfqSubtitle}>

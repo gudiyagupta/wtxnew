@@ -78,7 +78,7 @@ export const ThirdPartySection = ({
             className={styles.transportButton}
             onClick={handleThirdPartyClick}
           >
-            {hasExistingThirdPartyTransport ? 'Add More Transport' : '3rd Party Transport'}
+            3rd Party Transport
           </button>
           <button
             className={styles.transportButton}
