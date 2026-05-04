@@ -1,5 +1,5 @@
-export { StatusTimeline } from './status-timeline';
-export { OrderOverviewCard } from './order-overview-card';
-export { ActionsPanel } from './actions-panel';
-export { TransactionInfoPanel } from './transaction-info-panel';
-export { DocumentsSection } from './documents-section';
+export { StatusTimeline } from '@wtx/shared/ui';
+export { OrderOverviewCard } from '@wtx/shared/ui';
+export { ActionsPanel } from '@wtx/shared/ui';
+export { TransactionInfoPanel } from '@wtx/shared/ui';
+export { DocumentsSection } from '@wtx/shared/ui';
