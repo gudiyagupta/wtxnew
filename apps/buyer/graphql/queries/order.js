@@ -105,3 +105,61 @@ export const DOWNLOAD_PO = gql`
     }
   }
 `;
+
+export const GET_ORDER_PACKAGE_ASSIGNMENTS = gql`
+  query GetOrderPackageAssignments($poId: String!) {
+    getOrderPackageAssignments(poId: $poId) {
+      success
+      message
+      title
+      assignedPackages {
+        packageName
+        length
+        width
+        height
+        weight
+        unit
+        measurementUnit
+        isDeliveredToBuyer
+        transxId
+        transxOrderId
+        rfqId
+        deliveryAddress
+        expectedPickupDate
+        expectedDeliveryDate
+        transportedBy
+      }
+      unassignedPackages {
+        packageName
+        length
+        width
+        height
+        weight
+        unit
+        measurementUnit
+        isDeliveredToBuyer
+      }
+      assignedByDimension {
+        length
+        width
+        height
+        weight
+        unit
+        measurementUnit
+        count
+      }
+      unassignedByDimension {
+        length
+        width
+        height
+        weight
+        unit
+        measurementUnit
+        count
+      }
+      totalPackages
+      assignedCount
+      unassignedCount
+    }
+  }
+`;

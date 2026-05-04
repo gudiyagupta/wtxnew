@@ -8,8 +8,12 @@ export { default as AddressSelector } from './AddressSelector'
 export { default as AddressFormModal } from './AddressFormModal'
 export { default as TransportTypeSelect } from './TransportTypeSelect'
 export { default as OrderDropdown } from './OrderDropdown'
+export { default as RequiredPackagesModal } from './RequiredPackagesModal'
+export { default as RequiredPackageItem } from './RequiredPackageItem'
+export { fetchRequiredPackages, convertToPackageFormData } from './requiredPackagesData'
 
 export type { Package } from './PackageDimensionsForm'
 export type { Address } from './AddressSelector'
 export type { Order } from './OrderDropdown'
+export type { RequiredPackageData } from './RequiredPackageItem'
 
