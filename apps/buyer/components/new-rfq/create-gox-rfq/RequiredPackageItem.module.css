@@ -1,0 +1,101 @@
+.packageItem {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  gap: 16px;
+}
+
+.packageItem.available:hover {
+  border-color: #183b59;
+  background: #f8fafc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.packageItem.disabled {
+  background: #f9fafb;
+  cursor: not-allowed;
+  opacity: 0.7;
+  border-color: #e5e7eb;
+}
+
+.packageItem.assigned {
+  background: #f9fafb;
+  cursor: default;
+  opacity: 0.7;
+}
+
+.packageInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.packageName {
+  font-family: DM Sans;
+  font-weight: 600;
+  font-size: 15px;
+  color: #111827;
+}
+
+.packageDimensions {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.packageWeight {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.packageCount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 50px;
+}
+
+.boxCount {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 20px;
+  color: #183b59;
+}
+
+.boxLabel {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 11px;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.packageAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #183b59;
+  font-size: 24px;
+}
+
+.usedBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #10b981;
+  font-size: 20px;
+}
+
+.packageItem.assigned .packageAction {
+  display: none;
+}
