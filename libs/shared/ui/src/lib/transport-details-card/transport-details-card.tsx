@@ -85,8 +85,6 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
-  const hasAddress = Boolean(pickupAddress);
-  const hasDeliveryAddress = Boolean(deliveryAddress);
 
   // State to track which package is open (only one at a time)
   const [openPackageIndex, setOpenPackageIndex] = useState<number | null>(

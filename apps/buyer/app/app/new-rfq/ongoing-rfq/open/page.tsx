@@ -18,6 +18,7 @@ import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { TopStatusSection } from 'apps/buyer/components/new-rfq/common/top-status-section';
 import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
 import { getMatchBreakdownTooltip } from 'apps/buyer/utils/functions';
+import { getCalendarDayDifference } from '@wtx/helper';
 
 type StatusValue = 'all' | 'active' | 'pending' | 'closed';
 type SortKey = 'Sort By' | 'asc' | 'desc';
@@ -227,7 +228,8 @@ export default function OpenRfqPage() {
       }
     });
 
-    return filteredQuotes.map((quote: any) =>
+    // Apply AI recommendation highlighting logic
+    const mapped = filteredQuotes.map((quote: any) =>
       mapQuoteToCardData(
         quote,
         quotes.length,
@@ -236,6 +238,37 @@ export default function OpenRfqPage() {
         rfqDetails
       )
     );
+
+    // Always reset all highlights first (ignore backend's newQuote/quoteUpdated flags)
+    mapped.forEach((q: any) => q.isHighlighted = false);
+
+    // Apply AI recommendation highlighting when rankSort is true
+    if (filterInput?.rankSort) {
+      const totalQuotes = mapped.length;
+
+      if (totalQuotes >= 2) {
+        // Sort by AI match score (descending)
+        const sortedByAiMatch = [...mapped].sort((a, b) => (b.aiMatch || 0) - (a.aiMatch || 0));
+
+        let highlightCount = 0;
+        if (totalQuotes >= 5) {
+          highlightCount = 3; // Top 3 highlighted
+        } else if (totalQuotes >= 2) {
+          highlightCount = 1; // Best one highlighted
+        }
+
+        // Set highlights for top AI matched quotes
+        for (let i = 0; i < highlightCount && i < sortedByAiMatch.length; i++) {
+          const quoteId = sortedByAiMatch[i].id;
+          const quote = mapped.find((q:any) => q.id === quoteId);
+          if (quote) {
+            quote.isHighlighted = true;
+          }
+        }
+      }
+    }
+
+    return mapped;
   }, [
     quotes,
     filterInput?.rankSort,
@@ -310,16 +343,21 @@ export default function OpenRfqPage() {
     window.location.href = `/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId}&sourcing=${sourcing}&type=${type}`;
   };
 
-  // Calculate expiry days
-  const getExpiryDays = () => {
-    if (!rfqDetails?.expiryDate) return 'N/A';
-    const expiry = moment(rfqDetails.expiryDate);
-    const now = moment();
-    const days = expiry.diff(now, 'days');
-    return days > 0 ? `${days} Days` : 'Expired';
+  const getExpiryStatus = () => {
+    const dateToCheck = rfqDetails?.expiryDate || rfqDetails?.expectedDeliveryDate;
+    if (!dateToCheck) return null;
+
+    const diffDays = getCalendarDayDifference(dateToCheck);
+    if (diffDays === null) return null;
+
+    return {
+      isExpired: diffDays < 0,
+      daysLeft: Math.max(0, diffDays),
+      daysExpired: diffDays < 0 ? Math.abs(diffDays) : 0,
+    };
   };
 
-  const loading = quotesLoading;
+  const expiryStatus = getExpiryStatus();
   const handleViewProduct = (quote: QuoteCardData) => {
     if (sourcing === 'TransxRFQ') {
       // window.location.href = `/app/vehicles`;
@@ -332,7 +370,7 @@ export default function OpenRfqPage() {
   };
   return (
     <div className={styles.container}>
-      {loading ? (
+      {quotesLoading ? (
         <CenteredLoader />
       ) : (
         <>
@@ -343,7 +381,8 @@ export default function OpenRfqPage() {
               type={type}
               totalView={rfqDetails?.totalView}
               currentBids={rfqDetails?.currentBids}
-              getExpiryDays={getExpiryDays}
+              getExpiryDays={() => 'N/A'}
+              expiryStatus={expiryStatus}
             />
 
             {/* RFQ Details Section */}
@@ -388,7 +427,7 @@ export default function OpenRfqPage() {
                     minRating: ratingValue,
                   }));
                 }}
-                showAiFilter={true}
+                showAiFilter={type === 'invited' ? false : true}
                 sortOptions={sortOptions}
               />
             </div>
@@ -407,6 +446,8 @@ export default function OpenRfqPage() {
                     onViewProduct={handleViewProduct}
                     handleMore={handleMore}
                     showpay={true}
+                    showAiMatch={type !== 'invited'}
+                    isExpired={expiryStatus?.isExpired ?? false}
                   />
                 ))
               ) : (

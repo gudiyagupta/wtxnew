@@ -264,7 +264,7 @@ export const RfqCard = ({
             </>
           </div>
           <div>
-            {variant !== 'ongoing' && !(hideNoExpiryBadge && !rfq?.expiresOn) && (
+            {variant !== 'ongoing' && rfq.rfqStatus !== 'Accepted' && !(hideNoExpiryBadge && !rfq?.expiresOn) && (
               <div
                 className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]} ${isNewRfqMode ? styles.expiryBadgeTag : ''}`}
               >

@@ -536,6 +536,7 @@ export const GET_SELLER_RFQ_DETAIL = gql`
           reason
           sellerId
           sellerName
+          phone
           sellerPoId
           orderStatus
           stage
