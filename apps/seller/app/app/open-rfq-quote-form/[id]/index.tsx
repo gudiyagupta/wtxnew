@@ -297,7 +297,7 @@ const RfqOpenSendQuote = (props: any) => {
     state: '',
     zipCode: '',
     additionalNotes: '',
-    furtherNegotiationPossible: '',
+    furtherNegotiationPossible: 'Yes',
     TrackersRequired: '',
     trackerCost: '',
   });

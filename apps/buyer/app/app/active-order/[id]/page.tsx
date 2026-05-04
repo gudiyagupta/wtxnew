@@ -715,12 +715,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     return 0;
   };
 
-  // Get vendor name from RFQ
+  // Get vendor name from RFQ - use transxBusinessInfo.businessName first, show "-" if null
   const getVendorName = (rfq: any): string => {
+    if (rfq?.transxBusinessInfo?.businessName) return rfq.transxBusinessInfo.businessName;
     if (rfq.quote?.transxName) return rfq.quote.transxName;
     if (rfq.tranxName) return rfq.tranxName;
-    if (rfq.transportedBy) return rfq.transportedBy;
-    return '--';
+    return '-';
   };
   // Get PO ID for status tracker - moved before conditional returns
   const poId =

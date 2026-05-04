@@ -280,7 +280,7 @@ const ActiveOrderPage = () => {
     if (data?.getOrderListBySellerId?.data) {
       let processedOrders = [...data.getOrderListBySellerId.data];
 
-      // Apply amount sort if needed
+      // Apply amount sort if need
       if (amountSort !== 'all') {
         processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
