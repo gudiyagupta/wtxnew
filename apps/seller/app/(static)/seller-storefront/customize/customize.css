@@ -92,11 +92,7 @@
   min-width: 0;
   box-sizing: border-box;
 }
-.sidebar-products-container{
-  max-height: 800px;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
+
 
 .layout-1{
   grid-template-areas:
