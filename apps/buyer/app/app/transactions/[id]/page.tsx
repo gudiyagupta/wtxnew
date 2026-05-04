@@ -1,13 +1,10 @@
 'use client';
 
-import React from 'react';
-import { useQuery } from '@apollo/client';
-import moment from 'moment';
-import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
-import { GET_TRANSACTIONS_DETAIL } from 'apps/buyer/graphql/queries';
-import { GET_BANK_ACCOUNT_DETAIL } from 'apps/buyer/graphql/mutation/payx';
-import { GET_ADMIN_BANK_DETAIL } from 'apps/buyer/graphql/queries/direct-bank';
+import { useRouter } from 'next/navigation';
+import moment from 'moment';
 import Cookies from 'js-cookie';
 import {
   StatusTimeline,
@@ -15,9 +12,26 @@ import {
   ActionsPanel,
   TransactionInfoPanel,
   DocumentsSection,
-} from 'apps/buyer/components/transaction-detail';
-import { handleDownload } from 'apps/buyer/utils/functions';
+} from '@wtx/shared/ui';
+import {
+  GET_TRANSACTIONS_DETAIL,
+  GET_ORDER_DETAILS,
+  VIEW_RFQ_ORDER_HISTORY,
+  GET_ORDER_DOCUMENTS_LIST,
+  GENERATE_INVOICE_PDF,
+  GET_DOWNLOAD_PO,
+} from 'apps/buyer/graphql/queries';
 import styles from './transaction-detail.module.css';
+
+interface DocumentItem {
+  type: 'invoice' | 'purchase-order' | 'receipt';
+  name: string;
+  date?: string;
+  metadata?: string;
+  poId?: string;
+  orderId?: string;
+  paymentId?: string;
+}
 
 type Props = {
   params: { id: string };
@@ -26,20 +40,17 @@ type Props = {
 
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const TransactionId = params.id;
+  const [downloadingIndex, setDownloadingIndex] = useState<number>(-1);
 
-  const getUserCountry = () => {
-    const profile = window.localStorage.getItem('profile') || '';
-    const ProfileData = JSON.parse(profile);
-    return ProfileData;
-  };
+  const [generateInvoicePDF] = useMutation(GENERATE_INVOICE_PDF);
+  const [downloadPo] = useLazyQuery(GET_DOWNLOAD_PO);
 
   const getUserId = () => {
     return Cookies.get('userId') || '';
   };
 
-  const BuyerProfile = getUserCountry();
   const UserId = getUserId();
-  const TransactionId: any = params.id;
 
   const { data, loading: transactionLoader } = useQuery(
     GET_TRANSACTIONS_DETAIL,
@@ -50,55 +61,98 @@ export default function Id({ params }: Props) {
     }
   );
 
-  const { data: BankDetailData } = useQuery(GET_BANK_ACCOUNT_DETAIL, {});
+  const transactionDetail = data?.getTransactionById?.items;
+  const orderId = transactionDetail?.orderId;
 
-  const { data: BankData } = useQuery(GET_ADMIN_BANK_DETAIL, {
+  const { data: orderDetailsData } = useQuery(GET_ORDER_DETAILS, {
     variables: {
-      country: BuyerProfile?.country,
+      getOrderId: orderId,
     },
+    skip: !orderId,
   });
 
-  const transactionDetail = data?.getTransactionById?.items;
-  const bankData = BankData?.adminBankDetails?.bankList;
-  const AccountData = BankDetailData?.getBankAccount?.data;
+  const orderDetails = orderDetailsData?.getOrder?.data;
 
-  const getTransactionStatus = (value: any) => {
-    switch (value) {
-      case 'INITIATED':
-        return { name: 'Initiated', className: 'status_open' };
-      case 'PENDING':
-        return { name: 'pending', className: 'status_open' };
-      case 'FAILED':
-        return { name: 'Failed', className: 'status_open' };
-      case 'REJECTED':
-        return { name: 'Rejected', className: 'status_open' };
-      case 'CANCELLED':
-        return { name: 'Cancelled', className: 'status_open' };
-      case 'IN_ESCROW':
-        return { name: 'In Escrow', className: 'status_pickup' };
-      case 'PROCESSING':
-        return { name: 'Processing', className: 'status_transnit' };
-      case 'PAID':
-        return { name: 'Paid', className: 'badge bg-success' };
-      case 'REFUNDED':
-        return { name: 'Refunded', className: 'status_pickup' };
-      default:
-        return { name: value || 'Unknown', className: 'status_open' };
+  const { data: orderHistoryData } = useQuery(VIEW_RFQ_ORDER_HISTORY, {
+    variables: {
+      viewOrderHistoryId: orderId,
+    },
+    skip: !orderId,
+  });
+
+  const orderHistory = orderHistoryData?.viewOrderHistory?.data;
+
+  const { data: documentsData } = useQuery(GET_ORDER_DOCUMENTS_LIST, {
+    variables: {
+      mainOrderId: orderId,
+    },
+    skip: !orderId,
+  });
+
+  const allPurchaseOrders: Array<{
+    poId: string;
+    displayId?: string;
+    createdAt?: string;
+    poType: string;
+    orderId: string;
+  }> = documentsData?.getOrderDocumentsList?.purchaseOrders || [];
+
+  const allPaymentReceipts: Array<{
+    paymentId: string;
+    displayId?: string;
+    createdAt?: string;
+    poType: string;
+    orderId: string;
+    amount?: number;
+  }> = documentsData?.getOrderDocumentsList?.paymentReceipts || [];
+
+  // Filter for Buyer documents only - poType === 'Buyer' and matching orderId
+  const filteredPurchaseOrders = allPurchaseOrders.filter(
+    (po) => po.poId === orderId
+  );
+
+  const filteredPaymentReceipts = allPaymentReceipts.filter(
+    (pr) => pr.orderId === orderId
+  );
+
+  const handleDownloadDocument = async (doc: DocumentItem, index: number) => {
+    setDownloadingIndex(index);
+    try {
+      if (doc.type === 'purchase-order' && doc.poId) {
+        const { data: poData } = await downloadPo({
+          variables: { poId: doc.poId },
+        });
+        if (poData?.downloadPo?.pdfUrl) {
+          window.open(poData.downloadPo.pdfUrl, '_blank');
+        }
+      } else if (doc.type === 'receipt' && doc.orderId) {
+        const { data: receiptData } = await generateInvoicePDF({
+          variables: { orderId: doc.orderId },
+        });
+        if (receiptData?.generateInvoicePDF?.invoiceUrl) {
+          window.open(receiptData.generateInvoicePDF.invoiceUrl, '_blank');
+        }
+      }
+    } catch (error) {
+      console.error('Download failed:', error);
+    } finally {
+      setDownloadingIndex(-1);
     }
   };
 
-  const transactionStatus = transactionDetail?.transactionStatus;
-  const statusInfo = getTransactionStatus(transactionStatus);
-
   // Build timeline steps based on transaction status
+  const transactionStatus = transactionDetail?.transactionStatus;
   const timelineSteps = [
     {
       label: 'Payment Initiated',
       date: transactionDetail?.createdAt
         ? moment(transactionDetail.createdAt).format('MMM D, h:mm A')
         : undefined,
-      completed: ['IN_ESCROW', 'PAID', 'PROCESSING', 'REFUNDED'].includes(transactionStatus),
-      active: transactionStatus === 'INITIATED' || transactionStatus === 'PENDING',
+      completed: ['IN_ESCROW', 'PAID', 'PROCESSING', 'REFUNDED'].includes(
+        transactionStatus
+      ),
+      active:
+        transactionStatus === 'INITIATED' || transactionStatus === 'PENDING',
     },
     {
       label: 'In Escrow',
@@ -106,29 +160,44 @@ export default function Id({ params }: Props) {
         ? moment(transactionDetail.updatedAt).format('MMM D, h:mm A')
         : undefined,
       completed: ['PAID', 'PROCESSING', 'REFUNDED'].includes(transactionStatus),
-      active: transactionStatus === 'IN_ESCROW' || transactionStatus === 'PROCESSING',
+      active:
+        transactionStatus === 'IN_ESCROW' || transactionStatus === 'PROCESSING',
     },
     {
       label: 'Paid',
       date: 'Pending release',
       completed: transactionStatus === 'PAID',
-      active: ['IN_ESCROW', 'PROCESSING'].includes(transactionStatus) && transactionStatus !== 'PAID',
+      active:
+        ['IN_ESCROW', 'PROCESSING'].includes(transactionStatus) &&
+        transactionStatus !== 'PAID',
     },
   ];
 
-  // Documents (these would come from the API in a real implementation)
-  const documents = transactionDetail?.image
-    ? [
-        {
-          type: 'receipt' as const,
-          name: 'Payment Receipt',
-          date: transactionDetail?.createdAt
-            ? moment(transactionDetail.createdAt).format('MMM D, h:mm A')
-            : 'Sep 26, 12:35 PM',
-          onClick: () => handleDownload(transactionDetail.image),
-        },
-      ]
-    : [];
+  // Build documents from API
+  const documents: DocumentItem[] = [
+    ...filteredPurchaseOrders.map((po) => ({
+      type: 'purchase-order' as const,
+      name: 'Purchase Order',
+      date: po.createdAt
+        ? moment(po.createdAt).format('MMM D, YYYY')
+        : undefined,
+      metadata: `PDF · ${po.displayId || po.poId}`,
+      poId: po.poId,
+      orderId: po.orderId,
+    })),
+    ...filteredPaymentReceipts.map((pr) => ({
+      type: 'receipt' as const,
+      name: 'Payment Receipt',
+      date: pr.createdAt
+        ? moment(pr.createdAt).format('MMM D, h:mm A')
+        : undefined,
+      metadata: `PDF · ${
+        pr.createdAt ? moment(pr.createdAt).format('MMM D, h:mm A') : 'N/A'
+      }`,
+      orderId: pr.orderId,
+      paymentId: pr.paymentId,
+    })),
+  ];
 
   return (
     <Spinner show={transactionLoader}>
@@ -159,34 +228,88 @@ export default function Id({ params }: Props) {
           {/* Left Column - Order Overview */}
           <div className={styles.leftColumn}>
             <OrderOverviewCard
-              title="Seafood Bulk Order – USA"
-              category="Bulk Seafood - International Trade"
-              rating={4.7}
-              buyerId={transactionDetail?.senderId === UserId ? 'Buyer124555' : undefined}
-              vendorName="World TradeX"
-              isVendorVerified={true}
+              title={
+                orderHistory?.item?.name ||
+                orderDetails?.productData?.productName ||
+                orderDetails?.item?.name ||
+                'Seafood Bulk Order'
+              }
+              category={
+                orderHistory?.categoryName
+                  ? `${orderHistory.categoryName}${
+                      orderHistory.subcategoryName
+                        ? ` - ${orderHistory.subcategoryName}`
+                        : ''
+                    }`
+                  : orderDetails?.categoryName
+                  ? `${orderDetails.categoryName}${
+                      orderDetails.subcategoryName
+                        ? ` - ${orderDetails.subcategoryName}`
+                        : ''
+                    }`
+                  : undefined
+              }
+              rating={0}
+              buyerId={UserId}
+              vendorName={
+                orderHistory?.seller?.businessName ||
+                orderDetails?.seller?.businessName ||
+                'N/A'
+              }
+              isVendorVerified={false}
               transactionId={transactionDetail?.referenceId || 'N/A'}
               poId={transactionDetail?.orderId || 'N/A'}
               transactionDate={
                 transactionDetail?.createdAt
-                  ? moment(transactionDetail.createdAt).format('MMM D, YYYY h:mm A')
+                  ? moment(transactionDetail.createdAt).format(
+                      'MMM D, YYYY h:mm A'
+                    )
                   : undefined
               }
               paymentConfirmedDate={
-                transactionDetail?.updatedAt
-                  ? moment(transactionDetail.updatedAt).format('MMM D, YYYY h:mm A')
+                transactionDetail?.paymentConfirmedAt
+                  ? moment(transactionDetail.paymentConfirmedAt).format(
+                      'MMM D, YYYY h:mm A'
+                    )
                   : undefined
               }
-              escrowReleaseDate="30 Sep 2025"
-              productQuotePrice={15.61}
-              totalEstimatedValue={15.92}
-              paymentStatus={`Full payment (USD ${(transactionDetail?.amount || 0).toFixed(2)}), via PayX, paid on ${moment(transactionDetail?.createdAt).format('YYYY-MM-DD HH:mm')}`}
-              itemSubtotal={15.61}
-              platformFee={transactionDetail?.fees || 0.31}
+              escrowReleaseDate={
+                transactionDetail?.escrowAutoReleaseDate
+                  ? moment(transactionDetail.escrowAutoReleaseDate).format(
+                      'MMM D, YYYY'
+                    )
+                  : undefined
+              }
+              productQuotePrice={
+                orderHistory?.subTotal ||
+                orderDetails?.subTotal ||
+                transactionDetail?.amount ||
+                0
+              }
+              totalEstimatedValue={
+                orderHistory?.deliveryTotal ||
+                orderDetails?.deliveryTotal ||
+                transactionDetail?.amount ||
+                0
+              }
+              paymentStatus={`Full payment (USD ${(
+                transactionDetail?.amount || 0
+              ).toFixed(2)}), via ${transactionDetail?.paymentBy || 'PayX'}`}
+              itemSubtotal={
+                orderHistory?.subTotal ||
+                orderDetails?.subTotal ||
+                transactionDetail?.amount ||
+                0
+              }
+              platformFee={transactionDetail?.fees || 0}
               trackerFee={transactionDetail?.trackerFee}
-              subTotal={15.92}
-              total={transactionDetail?.amount || 15.92}
-              matchPercentage={80}
+              subTotal={
+                orderHistory?.deliveryTotal ||
+                orderDetails?.deliveryTotal ||
+                transactionDetail?.amount ||
+                0
+              }
+              total={transactionDetail?.amount || 0}
             />
           </div>
 
@@ -211,67 +334,12 @@ export default function Id({ params }: Props) {
         </div>
 
         {/* Documents Section */}
-        <DocumentsSection documents={documents} />
-
-        {/* Bank Transfer Details (Legacy Section - Can be removed later) */}
-        <section className={styles.summaryCard}>
-          <div className={styles.summaryHeader}>
-            <h2 className={styles.summaryTitle}>
-              Transaction ID : {transactionDetail?.referenceId}
-            </h2>
-          </div>
-
-          <div className={styles.summaryBody}>
-            <div className={`${styles.summaryCell} ${styles.summaryCellDivider}`}>
-              <h3 className={styles.summaryHeading}>From</h3>
-              <div className={styles.summaryList}>
-                {transactionDetail?.senderId === UserId && AccountData?.paymentDetails ? (
-                  <div dangerouslySetInnerHTML={{ __html: AccountData.paymentDetails }} />
-                ) : (
-                  transactionDetail?.payOutData?.accountDetails ? (
-                    <div dangerouslySetInnerHTML={{ __html: transactionDetail.payOutData.accountDetails }} />
-                  ) : (
-                    <div className={styles.summaryRow}>
-                      <span className={styles.summaryLabel}>Details</span>
-                      <span className={styles.summaryValue}>Not available</span>
-                    </div>
-                  )
-                )}
-              </div>
-            </div>
-            <div className={styles.summaryCell}>
-              <h3 className={styles.summaryHeading}>To</h3>
-              <div className={styles.summaryList}>
-                {transactionDetail?.senderId === UserId ? (
-                  bankData?.length > 0 ? (
-                    <div dangerouslySetInnerHTML={{ __html: bankData[0].accountDetails }} />
-                  ) : (
-                    <div className={styles.summaryRow}>
-                      <span className={styles.summaryLabel}>Details</span>
-                      <span className={styles.summaryValue}>Not available</span>
-                    </div>
-                  )
-                ) : (
-                  [
-                    { label: 'Account Number', value: transactionDetail?.payOutData?.accountNumber },
-                    { label: 'Account Holder Name', value: transactionDetail?.payOutData?.fullName },
-                    { label: 'Bank Name', value: transactionDetail?.payOutData?.bankName },
-                    { label: 'IFSC Code', value: transactionDetail?.payOutData?.ifscCode },
-                    { label: 'Bank Type', value: transactionDetail?.payOutData?.bankType },
-                    { label: 'Account type', value: transactionDetail?.payOutData?.accountType },
-                  ].map((item, index) => (
-                    <div className={styles.summaryRow} key={index}>
-                      <span className={styles.summaryLabel}>{item.label}</span>
-                      <span className={styles.summaryValue}>
-                        {item.value ?? '—'}
-                      </span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
+        <DocumentsSection
+          documents={documents}
+          onDownloadDocument={handleDownloadDocument}
+          isDownloading={downloadingIndex >= 0}
+          downloadingIndex={downloadingIndex}
+        />
       </div>
     </Spinner>
   );
