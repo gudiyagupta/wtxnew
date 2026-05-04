@@ -29,7 +29,6 @@ const STATUS_OPTIONS = [
   { label: 'Process', value: 'PROCESS' },
   { label: 'Processing', value: 'PROCESSING' },
   { label: 'Ready for Pickup (PPD)', value: 'READY_FOR_PICKUP_PPD' },
-  { label: 'Delivered', value: 'DELIVERED' },
   { label: 'Returned', value: 'RETURNED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ];
@@ -303,14 +302,6 @@ const ActiveOrderPage = () => {
       filter.orderStatus = [statusFilter];
     }
 
-    if (
-      Array.isArray(filter.orderStatus) &&
-      filter.orderStatus.length === 1 &&
-      filter.orderStatus[0] === 'DELIVERED'
-    ) {
-      filter.isCompleted = false;
-    }
-
     // Map date filtering - using postedOn and customPostedOn structure
     if (datePreset !== 'all' && datePreset !== 'custom') {
       // Map date presets to API format
@@ -357,7 +348,7 @@ const ActiveOrderPage = () => {
     fetchPolicy: 'network-only',
     onCompleted: (data) => {
       if (data?.getOrderHistory?.data) {
-        setOrders(data.getOrderHistory.data);
+        setOrders(data.getOrderHistory.data.filter((o: any) => o.orderStatus !== 'DELIVERED'));
       }
       if (typeof data?.getOrderHistory?.hasUnreadOrderNotifications === 'number') {
         window.dispatchEvent(new CustomEvent('activeOrderUnreadCount', { detail: data.getOrderHistory.hasUnreadOrderNotifications }));
@@ -378,11 +369,13 @@ const ActiveOrderPage = () => {
 
   useEffect(() => {
     if (data?.getOrderHistory?.data) {
-      let processedOrders = [...data.getOrderHistory.data];
+      let processedOrders = data.getOrderHistory.data.filter(
+        (o: OrderItem) => o.orderStatus !== 'DELIVERED'
+      );
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
-        processedOrders.sort((a, b) => {
+        processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;

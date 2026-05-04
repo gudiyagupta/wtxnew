@@ -1553,6 +1553,7 @@ export const SEARCH_ORDER = gql`
         orderStatus
         buyerId
         id
+        fedexChildOrderMeta
         createdAt
         items
       }
@@ -1622,6 +1623,7 @@ export const GET_ORDER = gql`
       message
       items {
         id
+        fedexChildOrderMeta
         title
         notes
         item {
@@ -2348,6 +2350,7 @@ export const GET_ORDERS = gql`
       message
       items {
         id
+        fedexChildOrderMeta
         title
         notes
         item {
@@ -2774,6 +2777,8 @@ export const GET_ORDER_DETAILS = gql`
         sellerId
         transxId
         mainOrderId
+        remainingBoxes
+        fedexTranxOrder
       }
     }
   }

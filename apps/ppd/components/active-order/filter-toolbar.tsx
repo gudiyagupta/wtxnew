@@ -40,6 +40,7 @@ export interface FilterToolbarProps {
   customUpdateTimeRange?: { startDate: Date | null; endDate: Date | null };
   showPostedOnFilter?: boolean;
   showUpdateTimeFilter?: boolean;
+  showStatusFilter?: boolean;
 }
 
 const datePresets = [
@@ -74,6 +75,7 @@ export const FilterToolbar = ({
   customUpdateTimeRange = { startDate: null, endDate: null },
   showPostedOnFilter = true,
   showUpdateTimeFilter = true,
+  showStatusFilter = true,
 }: FilterToolbarProps) => {
   const [isPostedDropdownOpen, setIsPostedDropdownOpen] = useState(false);
   const [isUpdateDropdownOpen, setIsUpdateDropdownOpen] = useState(false);
@@ -306,6 +308,7 @@ export const FilterToolbar = ({
           ]
             .filter(Boolean)
             .join(' ')}
+          style={!showStatusFilter ? { flex: '1 1 190px' } : undefined}
         >
           <select
             value={sortValue}
@@ -544,26 +547,29 @@ export const FilterToolbar = ({
           </select>
         </label> */}
 
-        <label
-          className={[
-            styles.selectWrapper,
-            useSingleRowLayout ? styles.selectWrapperSingleRow : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          <select
-            value={statusValue}
-            onChange={(e) => onStatusChange(e.target.value)}
-            className={styles.select}
+        {/* showStatusFilter */}
+        {showStatusFilter && (
+          <label
+            className={[
+              styles.selectWrapper,
+              useSingleRowLayout ? styles.selectWrapperSingleRow : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
-            {statusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+            <select
+              value={statusValue}
+              onChange={(e) => onStatusChange(e.target.value)}
+              className={styles.select}
+            >
+              {statusOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
     </div>
   );

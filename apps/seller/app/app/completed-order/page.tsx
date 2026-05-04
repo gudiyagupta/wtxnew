@@ -282,7 +282,7 @@ const ActiveOrderPage = () => {
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
-        processedOrders.sort((a, b) => {
+        processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;
@@ -361,7 +361,7 @@ const ActiveOrderPage = () => {
   };
 
   const handleViewOrder = (orderId: string, poType?: string) => {
-    window.location.href = `/app/active-order/${orderId}?PoType=${poType || ''}`;
+    window.location.href = `/app/completed-order/${orderId}?PoType=${poType || ''}`;
   };
 
   const handleMessageClick = (order: OrderItem) => {
@@ -432,6 +432,7 @@ const ActiveOrderPage = () => {
           statusValue={statusFilter}
           onStatusChange={setStatusFilter}
           statusOptions={STATUS_OPTIONS}
+          showStatusFilter={false}
           amountValue={amountSort}
           onAmountChange={setAmountSort}
           amountOptions={AMOUNT_OPTIONS}
