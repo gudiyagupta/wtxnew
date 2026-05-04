@@ -302,7 +302,7 @@ const RfqSubmit = () => {
       cost: 0,
     },
     additionalNotes: '',
-    furtherNegotiation: false,
+    furtherNegotiation: true,
     supportingDocs: [],
     };
   }, [isUpdateMode, rfqData]);

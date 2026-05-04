@@ -20,6 +20,7 @@ import { LocationTagsInput } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import { AddressSelector } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { TransportTypeSelect } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { OrderDropdown } from 'apps/buyer/components/new-rfq/create-gox-rfq';
+import { RequiredPackagesModal } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import type { Package } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import type { Address } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import type { Order } from 'apps/buyer/components/new-rfq/create-gox-rfq';
@@ -104,6 +105,7 @@ const CreateGoxPage = () => {
   const [hasMoreOrders, setHasMoreOrders] = useState(true);
   const [isOrderDropdownOpen, setIsOrderDropdownOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [isRequiredPackagesModalOpen, setIsRequiredPackagesModalOpen] = useState(false);
   const [boxCountError, setBoxCountError] = useState<{
     available: number;
     selected: number;
@@ -1242,6 +1244,47 @@ const CreateGoxPage = () => {
     setIsOrderDropdownOpen(!isOrderDropdownOpen);
   };
 
+  // Handle package selection from Required Packages modal
+  const handleRequiredPackageSelect = (packageData: {
+    dimensionUnit: string;
+    length: string;
+    width: string;
+    height: string;
+    weightUnit: string;
+    weight: string;
+    numberOfBoxes: string;
+  }) => {
+    // Check if the first package is the empty initial one (all fields empty)
+    const firstPackageIsEmpty =
+      packages.length === 1 &&
+      !packages[0].length &&
+      !packages[0].width &&
+      !packages[0].height &&
+      !packages[0].weight &&
+      !packages[0].numberOfBoxes;
+
+    // Create a new package with the selected data
+    const newPackage: Package = {
+      id: packages.length > 0 ? Math.max(...packages.map(p => p.id)) + 1 : 1,
+      dimensionUnit: packageData.dimensionUnit,
+      length: packageData.length,
+      width: packageData.width,
+      height: packageData.height,
+      weightUnit: packageData.weightUnit,
+      weight: packageData.weight,
+      numberOfBoxes: packageData.numberOfBoxes,
+    };
+
+    if (firstPackageIsEmpty) {
+      // Replace the empty initial package with the first required package
+      setPackages([newPackage]);
+    } else {
+      // Append the new package to the existing list
+      setPackages([...packages, newPackage]);
+    }
+    toast.success('Package added from Required Packages');
+  };
+
   const matchTopRfq = async (values: FormValues, rfqId: any) => {
     try {
       await axios.post(
@@ -1944,23 +1987,34 @@ const CreateGoxPage = () => {
                     packageErrors={packageErrors}
                     orderDropdown={
                       !isDetailMode ? (
-                        <OrderDropdown
-                          orders={orders}
-                          loading={ordersLoading}
-                          hasMore={hasMoreOrders}
-                          onSearch={handleOrderSearch}
-                          onLoadMore={handleLoadMoreOrders}
-                          onSelect={(order) =>
-                            handleOrderSelect(
-                              order,
-                              setFieldValue,
-                              setFieldTouched,
-                              setFieldError
-                            )
-                          }
-                          isOpen={isOrderDropdownOpen}
-                          onToggle={toggleOrderDropdown}
-                        />
+                        ppdPoId ? (
+                          <button
+                            type="button"
+                            className="required-packages-button"
+                            onClick={() => setIsRequiredPackagesModalOpen(true)}
+                          >
+                            <i className="bi bi-box-seam"></i>
+                            Required Packages
+                          </button>
+                        ) : (
+                          <OrderDropdown
+                            orders={orders}
+                            loading={ordersLoading}
+                            hasMore={hasMoreOrders}
+                            onSearch={handleOrderSearch}
+                            onLoadMore={handleLoadMoreOrders}
+                            onSelect={(order) =>
+                              handleOrderSelect(
+                                order,
+                                setFieldValue,
+                                setFieldTouched,
+                                setFieldError
+                              )
+                            }
+                            isOpen={isOrderDropdownOpen}
+                            onToggle={toggleOrderDropdown}
+                          />
+                        )
                       ) : undefined
                     }
                   />
@@ -2608,6 +2662,15 @@ const CreateGoxPage = () => {
           </div>
         </div>
       )}
+
+      {/* Required Packages Modal */}
+      <RequiredPackagesModal
+        open={isRequiredPackagesModalOpen}
+        onClose={() => setIsRequiredPackagesModalOpen(false)}
+        poId={ppdPoId}
+        currentPackages={packages}
+        onSelectPackage={handleRequiredPackageSelect}
+      />
     </div>
   );
 };

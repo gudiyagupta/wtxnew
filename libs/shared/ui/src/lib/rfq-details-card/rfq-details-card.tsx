@@ -75,6 +75,9 @@ export interface RFQDetailsCardProps {
   className?: string;
   disableExpectedPriceFallbacks?: boolean;
   expectedPriceFallbackPlaceholder?: string;
+  // Buyer rating and feedback status for BSG flow
+  buyerAverageRating?: number;
+  isFeedbackSubmitted?: boolean;
 
   // Direct props (for backward compatibility or direct usage)
   avatarUrl?: string;
@@ -194,6 +197,9 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   preferredVendorLocationDisplay = 'list',
   requirementTitle: directRequirementTitle,
   requirementDetails: directRequirementDetails,
+  // Buyer rating and feedback status for BSG flow
+  buyerAverageRating,
+  isFeedbackSubmitted,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -245,6 +251,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
 
   const ratingValue = isRawDataMode
     ? Number(
+      buyerAverageRating ??
       (businessDetails as any)?.rating ??
       (businessDetails as any)?.ratingValue ??
       (rfqDetails as any)?.buyerRating ??
@@ -442,27 +449,30 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
           <div className={styles.identityCopy}>
             <div className={styles.titleRow}>
               <p className={styles.title}>{companyName}</p>
-              {roundedRating > 0 && (
-                <div className={styles.starRow} aria-label="company rating">
-                  {Array.from({ length: 5 }).map((_, idx) => (
-                    <span
-                      key={idx}
-                      className={`${styles.star} ${idx < roundedRating ? styles.starFull : ''
-                        }`}
-                    >
-                      ★
-                    </span>
-                  ))}
-                </div>
-              )}
+              <div className={styles.starRow} aria-label="company rating">
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`${styles.star} ${idx < roundedRating ? styles.starFull : ''
+                      }`}
+                  >
+                    ★
+                  </span>
+                ))}
+              </div>
             </div>
             {address && <p className={styles.address}>{address}</p>}
           </div>
         </div>
         {(onViewProfile || isRawDataMode) && (
-          <button className={styles.viewProfileButton} onClick={handleViewProfileClick}>
-            View Profile
-          </button>
+          <div className={styles.headerRightSection}>
+            {isFeedbackSubmitted && (
+              <span className={styles.feedbackSubmittedBadge}>Feedback Submitted</span>
+            )}
+            <button className={styles.viewProfileButton} onClick={handleViewProfileClick}>
+              View Profile
+            </button>
+          </div>
         )}
       </div>
 

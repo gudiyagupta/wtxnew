@@ -61,6 +61,17 @@ interface SellerRatingSectionProps {
   onSuccess?: () => void;
   connectedOrdersData?: any;
   refetchConnectedOrders?: () => Promise<any>;
+  onViewProfile?: () => void;
+  packageDetails?: Array<{
+    packageName?: string;
+    transxId?: string;
+    unit?: string;
+    length?: number;
+    width?: number;
+    weight?: number;
+    height?: number;
+    measurementUnit?: string;
+  }>;
 }
 
 const EMPTY_RATING: RatingData = {
@@ -133,6 +144,8 @@ export default function SellerRatingSection({
   onSuccess,
   connectedOrdersData,
   refetchConnectedOrders,
+  onViewProfile,
+  packageDetails = [],
 }: SellerRatingSectionProps) {
   const resolvedOrderId = orderId || transxOrderDetails?.id || orderDetailsData?.id || '';
   const flowSignal = [
@@ -479,14 +492,14 @@ export default function SellerRatingSection({
           { label: 'Expected Delivery Date', value: deliveryDateValue },
         ],
         right: [
-          { label: 'Qty for quote', value: orderDetailsData?.quantity || 'N/A' },
+          { label: 'Qty for quote', value: orderDetailsData?.quantity || '-' },
           {
             label: 'Integrity Tracker Required',
             value: orderDetailsData?.integrityTracker ? 'Yes' : 'No',
           },
           {
             label: 'Expected Price ($)',
-            value: orderDetailsData?.expectedPrice || buyerOrder?.expectedPrice || 'N/A',
+            value: orderDetailsData?.expectedPrice || buyerOrder?.expectedPrice || '-',
           },
         ],
       };
@@ -898,6 +911,9 @@ export default function SellerRatingSection({
     steps.forEach((step) => {
       // Transx/delivery details are already shown in the shipment details card above.
       if (hasTransxDetailsCard && step === 'delivery') return;
+      // In BSG flow, buyer card is shown in RFQDetailsCard with rating and feedback status
+      // So we skip the buyer step here to avoid duplicate display
+      if (step === 'buyer') return;
       const target = getStepTarget(step);
       if (!unique.some((existing) => getStepTarget(existing) === target)) {
         unique.push(step);
@@ -912,6 +928,11 @@ export default function SellerRatingSection({
         {submittedDisplaySteps.map((step) => {
           const company = getCompanyMeta(step);
           const details = getSubmittedDetails(step);
+          const isBuyerStep = step === 'buyer';
+          const parsedRating = Number(company.averageRating ?? NaN);
+          const filledStars = Number.isFinite(parsedRating)
+            ? Math.max(0, Math.min(5, Math.floor(parsedRating)))
+            : 0;
           return (
             <div className={styles.ratingSection} key={`submitted-${step}`}>
               <div className={styles.companyHeader}>
@@ -926,35 +947,63 @@ export default function SellerRatingSection({
                   <div className={styles.companyText}>
                     <div className={styles.submittedTitleRow}>
                       <div className={styles.submittedCompanyName}>{company.name}</div>
-                      <div className={styles.submittedRatingStars}>
-                        {[...Array(5)].map((_, i) => (
-                          <svg
-                            key={`submitted-star-${step}-${i}`}
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill={
-                              i <
-                                Math.max(
-                                  0,
-                                  Math.min(5, Math.floor(Number(company.averageRating || 0)))
-                                )
-                                ? '#FFB800'
-                                : '#E5E7EB'
-                            }
-                          >
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                          </svg>
-                        ))}
-                      </div>
+                      {/* Show stars for buyer step when feedback submitted */}
+                      {isBuyerStep && filledStars > 0 && (
+                        <div className={styles.submittedRatingStars}>
+                          {[...Array(5)].map((_, i) => (
+                            <svg
+                              key={`submitted-star-${step}-${i}`}
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill={i < filledStars ? '#FFB800' : '#E5E7EB'}
+                            >
+                              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                            </svg>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <div className={styles.submittedCompanyAddress}>{company.address}</div>
                   </div>
                 </div>
                 <div className={styles.ratingButtons}>
-                  <button className={styles.noThanksButton} disabled>
-                    Feedback Submitted
-                  </button>
+                  {isBuyerStep && onViewProfile && (
+                    <>
+                      <button
+                        onClick={onViewProfile}
+                        style={{
+                          padding: '6px 12px',
+                          border: '1px solid #3b82f6',
+                          borderRadius: '6px',
+                          backgroundColor: '#fff',
+                          color: '#3b82f6',
+                          cursor: 'pointer',
+                          fontSize: '14px',
+                          fontWeight: 500,
+                        }}
+                      >
+                        View Profile
+                      </button>
+                      <span
+                        style={{
+                          background: '#ecf9f2',
+                          color: '#00b555',
+                          padding: '4px 12px',
+                          borderRadius: '16px',
+                          fontSize: '12px',
+                          fontWeight: 500,
+                        }}
+                      >
+                        Feedback Submitted
+                      </span>
+                    </>
+                  )}
+                  {!isBuyerStep && (
+                    <button className={styles.noThanksButton} disabled>
+                      Feedback Submitted
+                    </button>
+                  )}
                 </div>
               </div>
               <div className={styles.submittedDetails}>
@@ -975,6 +1024,34 @@ export default function SellerRatingSection({
                   ))}
                 </div>
               </div>
+              {/* Box Details Section - Only show for delivery step */}
+              {!isBuyerStep && packageDetails && packageDetails.length > 0 && (
+                <div className={styles.boxDetailsSection}>
+                  <div className={styles.boxDetailsTitle}>Box Details</div>
+                  <table className={styles.boxDetailsTable}>
+                    <thead>
+                      <tr>
+                        <th>Box</th>
+                        <th>Tracker Info</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {packageDetails.map((pkg, index) => (
+                        <tr key={`box-${index}`}>
+                          <td>{pkg.packageName || '--'}</td>
+                          <td>{pkg.transxId || '--'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {/* Feedback Submitted label below card - only for buyer step */}
+              {isBuyerStep && (
+                <div className={styles.feedbackSubmittedLabel}>
+                  <span className={styles.feedbackSubmittedText}>Feedback Submitted</span>
+                </div>
+              )}
             </div>
           );
         })}

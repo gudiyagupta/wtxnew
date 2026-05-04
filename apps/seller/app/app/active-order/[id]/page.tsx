@@ -56,6 +56,7 @@ import {
   markOrderActionLogAsRead,
   type OrderActionLogEntry,
 } from 'apps/seller/utils/actionLogApi';
+import { isReviewSubmittedForStep } from 'apps/seller/components/active-order/review-utils';
 
 interface OrderDetailsPageProps {
   params: { id: string };
@@ -1452,6 +1453,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             }
             setIsProfileModalOpen(true);
           }}
+          buyerAverageRating={orderData?.buyer?.averageRating}
+          isFeedbackSubmitted={isReviewSubmittedForStep(orderData, 'buyer')}
         />
         {/* Order Overview Section */}
         <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
