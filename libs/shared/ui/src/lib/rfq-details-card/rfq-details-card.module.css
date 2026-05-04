@@ -125,6 +125,29 @@
   transform: translateY(0);
 }
 
+.headerRightSection {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.feedbackSubmittedContainer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.feedbackSubmittedBadge {
+  background: #ecf9f2;
+  color: #00b555;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .rfqDetailsSection {
   /* padding: 14px 28px; */
   background: #fff;

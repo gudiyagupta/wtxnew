@@ -135,6 +135,11 @@ export const GET_ALL_RFQS_LIST = gql`
           title
           bstPOId
           openRFQ
+          transxBusinessInfo {
+            businessName
+            fullName
+            phone
+          }
           attachments {
             id
             name

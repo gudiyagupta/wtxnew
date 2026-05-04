@@ -31,7 +31,7 @@
   background: #ffffff;
   border: 1px solid #e6e6e8;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Shipment Header (Accordion Toggle) */
@@ -128,6 +128,7 @@
 
 .actionDropdownWrapper {
   position: relative;
+  overflow: visible;
 }
 
 .actionButton {
