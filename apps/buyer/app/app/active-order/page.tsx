@@ -230,7 +230,7 @@ const ActiveOrderPage = () => {
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
-        processedOrders.sort((a, b) => {
+        processedOrders.sort((a: OrderItem, b: OrderItem) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;
