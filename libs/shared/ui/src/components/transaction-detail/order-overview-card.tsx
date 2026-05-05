@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { CheckCircle2, Box, Star } from 'lucide-react';
 import styles from './order-overview-card.module.css';
 
@@ -8,6 +9,7 @@ interface OrderOverviewCardProps {
   title: string;
   category?: string;
   rating?: number;
+  buyerName?: string;
   buyerId?: string;
   vendorName: string;
   isVendorVerified?: boolean;
@@ -27,6 +29,7 @@ interface OrderOverviewCardProps {
   subTotal?: number;
   total?: number;
   matchPercentage?: number;
+  image?: string;
   className?: string;
 }
 
@@ -34,6 +37,7 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
   title,
   category,
   rating = 0,
+  buyerName,
   buyerId,
   vendorName,
   isVendorVerified = false,
@@ -53,6 +57,7 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
   subTotal,
   total = 0,
   matchPercentage,
+  image,
   className = '',
 }) => {
   return (
@@ -62,7 +67,9 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
         {matchPercentage !== undefined && (
           <div className={styles.matchBadge}>
             <div className={styles.aiTag}>AI</div>
-            <span className={styles.matchText}>Good match {matchPercentage}%</span>
+            <span className={styles.matchText}>
+              Good match {matchPercentage}%
+            </span>
             <div className={styles.matchRing}>
               <svg viewBox="0 0 36 36" className={styles.matchRingSvg}>
                 <path
@@ -89,14 +96,24 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
       <div className={styles.cardBody}>
         {/* Product Header */}
         <div className={styles.productHeader}>
-          <div className={styles.productIcon}>
-            <Box size={20} />
-          </div>
+          {image ? (
+            <Image
+              src={image}
+              alt={title}
+              width={48}
+              height={48}
+              className={styles.productImage}
+              placeholder="blur"
+              blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+            />
+          ) : (
+            <div className={styles.productIcon}>
+              <Box size={20} />
+            </div>
+          )}
           <div className={styles.productInfo}>
             <h3 className={styles.productName}>{title}</h3>
-            {category && (
-              <p className={styles.productCategory}>{category}</p>
-            )}
+            {category && <p className={styles.productCategory}>{category}</p>}
           </div>
           {rating > 0 && (
             <div className={styles.ratingContainer}>
@@ -111,7 +128,9 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
           <div className={styles.partyInfo}>
             <div className={styles.partyRow}>
               <span className={styles.partyLabel}>Buyer:</span>
-              <span className={styles.partyValue}>{buyerId || 'N/A'}</span>
+              <span className={styles.partyValue}>
+                {buyerName ?? buyerId ?? 'N/A'}
+              </span>
             </div>
             <div className={styles.partyRow}>
               <span className={styles.partyLabel}>Vendor:</span>
@@ -130,7 +149,9 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
           <div className={styles.detailsGrid}>
             <div className={styles.detailItem}>
               <span className={styles.detailLabel}>Transaction ID:</span>
-              <span className={styles.detailValue}>{transactionId || 'N/A'}</span>
+              <span className={styles.detailValue}>
+                {transactionId || 'N/A'}
+              </span>
             </div>
             <div className={styles.detailItem}>
               <span className={styles.detailLabel}>PO ID:</span>
@@ -145,7 +166,9 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
             {paymentConfirmedDate && (
               <div className={styles.detailItem}>
                 <span className={styles.detailLabel}>Payment Confirmed:</span>
-                <span className={styles.detailValue}>{paymentConfirmedDate}</span>
+                <span className={styles.detailValue}>
+                  {paymentConfirmedDate}
+                </span>
               </div>
             )}
             {escrowReleaseDate && (
@@ -162,7 +185,9 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
             </div>
             {totalEstimatedValue > 0 && (
               <div className={styles.detailItem}>
-                <span className={styles.detailLabel}>Total Estimated Value:</span>
+                <span className={styles.detailLabel}>
+                  Total Estimated Value:
+                </span>
                 <span className={styles.detailValue}>
                   ${totalEstimatedValue.toFixed(2)}
                 </span>
@@ -180,10 +205,14 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
                 {paymentStatus || 'Pending'}
               </span>
               {paymentMethod && (
-                <span className={styles.paymentMethod}>via {paymentMethod}</span>
+                <span className={styles.paymentMethod}>
+                  via {paymentMethod}
+                </span>
               )}
               {paymentDate && (
-                <span className={styles.paymentDate}>Paid on {paymentDate}</span>
+                <span className={styles.paymentDate}>
+                  Paid on {paymentDate}
+                </span>
               )}
             </div>
           </div>
@@ -217,7 +246,9 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
               {subTotal !== undefined && (
                 <div className={`${styles.summaryItem} ${styles.subTotal}`}>
                   <span className={styles.summaryLabel}>SubTotal</span>
-                  <span className={styles.summaryValue}>USD {subTotal.toFixed(2)}</span>
+                  <span className={styles.summaryValue}>
+                    USD {subTotal.toFixed(2)}
+                  </span>
                 </div>
               )}
               <div className={styles.totalRow}>
