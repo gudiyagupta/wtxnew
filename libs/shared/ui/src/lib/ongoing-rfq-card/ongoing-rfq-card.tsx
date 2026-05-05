@@ -178,7 +178,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
       ? `${rfq.estimatedPreparationTimeDays} days`
       : 'N/A';
 
-  // Use custom metric columns if provided, otherwise use default
+  // Use custom metric columns if provided otherwise use default
   const metricColumns = customMetricColumns || [
     [
       { label: 'Quotation Date', value: formatDateTime(rfq.createdAt) },
@@ -224,15 +224,6 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
                     width={26}
                     height={26}
                   />
-                </button>
-              )}
-              {rfq.hasChangeRequest && (
-                <button
-                  type="button"
-                  className={styles.changeRequestButton}
-                  onClick={handleChangeRequestClick}
-                >
-                  Change Request
                 </button>
               )}
             </div>
