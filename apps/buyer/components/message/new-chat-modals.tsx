@@ -291,7 +291,9 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             items: [
               {
                 key: 'Quantity: ',
-                value: `${rfq.quantity || 'N/A'} ${rfq.unit || 'N/A'}`,
+                value: rfq.quantity
+                  ? `${rfq.quantity} ${rfq.unit || 'N/A'}`
+                  : 'N/A',
                 index: 0,
               },
               {
