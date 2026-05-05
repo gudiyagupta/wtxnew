@@ -2168,9 +2168,13 @@ export const PPD_SEARCH = gql`
 export const PPD_SEARCH_SUGGESTION = gql`
   query PpdSearchSuggestion($prefix: String!) {
     ppdSearchSuggestion(prefix: $prefix) {
-      success
-      message
-      data
+      data {
+        value
+        ppdId
+        totalRatingCount
+        averageRating
+        rating
+      }
     }
   }
 `;
