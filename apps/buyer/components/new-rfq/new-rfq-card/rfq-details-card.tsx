@@ -18,6 +18,7 @@ interface RfqDetailsCardProps {
     unit?: string;
     totalNewQuote?: number;
     integrityTracker?: boolean;
+    requiredTracker?: boolean;
     transportedBy?: string; // Preferred transport type for TransxRFQ
     address?: {
       addressLine1?: string;
@@ -274,7 +275,7 @@ const price =
                   Integrity Tracker Required
                 </span>
                 <span className={styles.rfqDetailLabel}>
-                  {rfqDetails?.integrityTracker ? 'Yes' : 'No'}
+                  {rfqDetails?.integrityTracker ?? rfqDetails?.requiredTracker ? 'Yes' : 'No'}
                 </span>
               </div>
             )}

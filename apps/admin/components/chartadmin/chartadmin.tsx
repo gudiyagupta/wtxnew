@@ -164,7 +164,7 @@ export function Chartadmin(props: ChartProps) {
           date: dateStr,
           count: ordersByDay[dateStr],
         }));
-        let x = ordersByDayArr.sort((a, b) => {
+        let x = ordersByDayArr.sort((a: any, b: any) => {
           const dateA: any = new Date(`20${a.date.split("-").reverse().join("-")}`);
           const dateB: any = new Date(`20${b.date.split("-").reverse().join("-")}`);
           return dateA - dateB;
