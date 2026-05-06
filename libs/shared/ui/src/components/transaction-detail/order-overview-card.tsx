@@ -96,16 +96,17 @@ export const OrderOverviewCard: React.FC<OrderOverviewCardProps> = ({
       <div className={styles.cardBody}>
         {/* Product Header */}
         <div className={styles.productHeader}>
-          {image ? (
-            <Image
-              src={image}
-              alt={title}
-              width={48}
-              height={48}
-              className={styles.productImage}
-              placeholder="blur"
-              blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-            />
+          {image && image.trim() !== '' ? (
+            <div className={styles.imageContainer}>
+              <Image
+                src={image}
+                alt={title}
+                fill
+                className={styles.productImage}
+                placeholder="blur"
+                blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+P+/HgAFhAJ/wlseKgAAAABJRU5ErkJggg=="
+              />
+            </div>
           ) : (
             <div className={styles.productIcon}>
               <Box size={20} />

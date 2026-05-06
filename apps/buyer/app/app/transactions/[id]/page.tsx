@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
-import Cookies from 'js-cookie';
 import {
   StatusTimeline,
   OrderOverviewCard,
@@ -16,7 +15,6 @@ import {
 import {
   GET_TRANSACTIONS_DETAIL,
   GET_ORDER_DETAILS,
-  VIEW_RFQ_ORDER_HISTORY,
   GET_ORDER_DOCUMENTS_LIST,
   GENERATE_INVOICE_PDF,
   GET_DOWNLOAD_PO,
@@ -38,6 +36,103 @@ type Props = {
   searchParams: { [key: string]: string | string[] | undefined };
 };
 
+function mapPPDToOrderDetails(orderDetails: any, transaction: any) {
+  return {
+    title: orderDetails?.item?.name,
+    image:
+      orderDetails.connectedPpdServices[0]?.snapshot?.serviceMedia?.[0]?.url,
+    category: orderDetails?.item?.categoryName ?? orderDetails?.category,
+    buyerName: orderDetails?.buyer?.fullName,
+    vendorName: orderDetails?.ppd?.businessName,
+    isVendorVerified: false,
+    transactionId: transaction.id,
+    poId: orderDetails.id,
+    transactionDate: transaction.createdAt
+      ? moment(transaction.createdAt).format('MMM D, YYYY h:mm A')
+      : undefined,
+    paymentConfirmedDate: transaction.paymentConfirmedAt
+      ? moment(transaction.paymentConfirmedAt).format('MMM D, YYYY h:mm A')
+      : undefined,
+    escrowReleaseDate: transaction.escrowAutoReleaseDate
+      ? moment(transaction.escrowAutoReleaseDate).format('MMM D, YYYY')
+      : undefined,
+    productQuotePrice: orderDetails?.quoteData?.productQuotePrice,
+    totalEstimatedValue: transaction.amount,
+    paymentStatus: `Full payment (USD ${(transaction?.amount || 0).toFixed(
+      2
+    )}), via ${transaction?.paymentFlow || 'MANUAL'}`,
+    itemSubtotal: orderDetails?.quoteData?.productQuotePrice,
+    platformFee: transaction.fees,
+    trackerFee: transaction.trackerFee,
+    subTotal: orderDetails.subTotal,
+    total: transaction.amount,
+  };
+}
+
+function mapSellerToOrderDetails(orderDetails: any, transaction: any) {
+  return {
+    title: orderDetails?.item?.name,
+    image: orderDetails?.item?.image,
+    category: orderDetails?.item?.categoryName ?? orderDetails?.category,
+    buyerName: orderDetails?.buyer?.fullName,
+    vendorName: orderDetails?.seller?.businessName,
+    isVendorVerified: false,
+    transactionId: transaction.id,
+    poId: orderDetails.id,
+    transactionDate: transaction.createdAt
+      ? moment(transaction.createdAt).format('MMM D, YYYY h:mm A')
+      : undefined,
+    paymentConfirmedDate: transaction.paymentConfirmedAt
+      ? moment(transaction.paymentConfirmedAt).format('MMM D, YYYY h:mm A')
+      : undefined,
+    escrowReleaseDate: transaction.escrowAutoReleaseDate
+      ? moment(transaction.escrowAutoReleaseDate).format('MMM D, YYYY')
+      : undefined,
+    productQuotePrice: orderDetails?.quoteData?.productQuotePrice,
+    totalEstimatedValue: transaction.amount,
+    paymentStatus: `Full payment (USD ${(transaction?.amount || 0).toFixed(
+      2
+    )}), via ${transaction?.paymentFlow || 'MANUAL'}`,
+    itemSubtotal: orderDetails?.quoteData?.productQuotePrice,
+    platformFee: transaction.fees,
+    trackerFee: transaction.trackerFee,
+    subTotal: orderDetails.subTotal,
+    total: transaction.amount,
+  };
+}
+
+function mapGoXToOrderDetails(orderDetails: any, transaction: any) {
+  return {
+    title: orderDetails.title,
+    image: orderDetails?.item?.image,
+    category: orderDetails?.item?.categoryName ?? orderDetails?.category,
+    buyerName: orderDetails?.buyer?.fullName,
+    vendorName: orderDetails?.transx?.businessName,
+    isVendorVerified: false,
+    transactionId: transaction.id,
+    poId: orderDetails.id,
+    transactionDate: transaction.createdAt
+      ? moment(transaction.createdAt).format('MMM D, YYYY h:mm A')
+      : undefined,
+    paymentConfirmedDate: transaction.paymentConfirmedAt
+      ? moment(transaction.paymentConfirmedAt).format('MMM D, YYYY h:mm A')
+      : undefined,
+    escrowReleaseDate: transaction.escrowAutoReleaseDate
+      ? moment(transaction.escrowAutoReleaseDate).format('MMM D, YYYY')
+      : undefined,
+    productQuotePrice: orderDetails?.productQuotePrice,
+    totalEstimatedValue: transaction.amount,
+    paymentStatus: `Full payment (USD ${(transaction?.amount || 0).toFixed(
+      2
+    )}), via ${transaction?.paymentFlow || 'MANUAL'}`,
+    itemSubtotal: orderDetails?.subTotal,
+    platformFee: transaction.fees,
+    trackerFee: transaction.trackerFee,
+    subTotal: orderDetails.subTotal,
+    total: transaction.amount,
+  };
+}
+
 export default function Id({ params }: Props) {
   const router = useRouter();
   const TransactionId = params.id;
@@ -45,12 +140,6 @@ export default function Id({ params }: Props) {
 
   const [generateInvoicePDF] = useMutation(GENERATE_INVOICE_PDF);
   const [downloadPo] = useLazyQuery(GET_DOWNLOAD_PO);
-
-  const getUserId = () => {
-    return Cookies.get('userId') || '';
-  };
-
-  const UserId = getUserId();
 
   const { data, loading: transactionLoader } = useQuery(
     GET_TRANSACTIONS_DETAIL,
@@ -72,15 +161,17 @@ export default function Id({ params }: Props) {
   });
 
   const orderDetails = orderDetailsData?.getOrder?.data;
+  const poType = orderDetails?.poType;
 
-  const { data: orderHistoryData } = useQuery(VIEW_RFQ_ORDER_HISTORY, {
-    variables: {
-      viewOrderHistoryId: orderId,
-    },
-    skip: !orderId,
-  });
-
-  const orderHistory = orderHistoryData?.viewOrderHistory?.data;
+  const mappedOrder =
+    poType === 'Ppd'
+      ? mapPPDToOrderDetails(orderDetails, transactionDetail)
+      : poType === 'Seller'
+      ? mapSellerToOrderDetails(orderDetails, transactionDetail)
+      : poType === 'Transx'
+      ? mapGoXToOrderDetails(orderDetails, transactionDetail)
+      : undefined;
+  console.log('🚀 ~ Id ~ mappedOrder:', mappedOrder);
 
   const { data: documentsData } = useQuery(GET_ORDER_DOCUMENTS_LIST, {
     variables: {
@@ -227,90 +318,7 @@ export default function Id({ params }: Props) {
         <div className={styles.mainContent}>
           {/* Left Column - Order Overview */}
           <div className={styles.leftColumn}>
-            <OrderOverviewCard
-              title={
-                orderHistory?.item?.name ||
-                orderDetails?.productData?.productName ||
-                orderDetails?.item?.name ||
-                'Seafood Bulk Order'
-              }
-              category={
-                orderHistory?.categoryName
-                  ? `${orderHistory.categoryName}${
-                      orderHistory.subcategoryName
-                        ? ` - ${orderHistory.subcategoryName}`
-                        : ''
-                    }`
-                  : orderDetails?.categoryName
-                  ? `${orderDetails.categoryName}${
-                      orderDetails.subcategoryName
-                        ? ` - ${orderDetails.subcategoryName}`
-                        : ''
-                    }`
-                  : undefined
-              }
-              rating={0}
-              buyerId={UserId}
-              vendorName={
-                orderHistory?.seller?.businessName ||
-                orderDetails?.seller?.businessName ||
-                'N/A'
-              }
-              isVendorVerified={false}
-              transactionId={transactionDetail?.referenceId || 'N/A'}
-              poId={transactionDetail?.orderId || 'N/A'}
-              transactionDate={
-                transactionDetail?.createdAt
-                  ? moment(transactionDetail.createdAt).format(
-                      'MMM D, YYYY h:mm A'
-                    )
-                  : undefined
-              }
-              paymentConfirmedDate={
-                transactionDetail?.paymentConfirmedAt
-                  ? moment(transactionDetail.paymentConfirmedAt).format(
-                      'MMM D, YYYY h:mm A'
-                    )
-                  : undefined
-              }
-              escrowReleaseDate={
-                transactionDetail?.escrowAutoReleaseDate
-                  ? moment(transactionDetail.escrowAutoReleaseDate).format(
-                      'MMM D, YYYY'
-                    )
-                  : undefined
-              }
-              productQuotePrice={
-                orderHistory?.subTotal ||
-                orderDetails?.subTotal ||
-                transactionDetail?.amount ||
-                0
-              }
-              totalEstimatedValue={
-                orderHistory?.deliveryTotal ||
-                orderDetails?.deliveryTotal ||
-                transactionDetail?.amount ||
-                0
-              }
-              paymentStatus={`Full payment (USD ${(
-                transactionDetail?.amount || 0
-              ).toFixed(2)}), via ${transactionDetail?.paymentBy || 'PayX'}`}
-              itemSubtotal={
-                orderHistory?.subTotal ||
-                orderDetails?.subTotal ||
-                transactionDetail?.amount ||
-                0
-              }
-              platformFee={transactionDetail?.fees || 0}
-              trackerFee={transactionDetail?.trackerFee}
-              subTotal={
-                orderHistory?.deliveryTotal ||
-                orderDetails?.deliveryTotal ||
-                transactionDetail?.amount ||
-                0
-              }
-              total={transactionDetail?.amount || 0}
-            />
+            {mappedOrder ? <OrderOverviewCard {...mappedOrder} /> : null}
           </div>
 
           {/* Right Column - Actions & Info */}
@@ -321,7 +329,7 @@ export default function Id({ params }: Props) {
               onViewProfile={() => console.log('View profile clicked')}
             />
             <TransactionInfoPanel
-              transactionId={transactionDetail?.referenceId || 'N/A'}
+              transactionId={transactionDetail?.id || 'N/A'}
               poId={transactionDetail?.orderId || 'N/A'}
               date={
                 transactionDetail?.createdAt
