@@ -709,28 +709,30 @@ export default function ProductDetailsPage() {
                       trackerCost: SecondaryProductDetail?.poDetails?.trackerFee?.toString(),
                     } : null}
                     pickupAddress={SecondaryProductDetail?.poDetails?.pickupAddress ? {
-                      firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
+                      firmName: SecondaryProductDetail?.sellerDetails?.businessName || SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
                       addressLine1: SecondaryProductDetail.poDetails.pickupAddress.addressLine1,
                       addressLine2: SecondaryProductDetail.poDetails.pickupAddress.addressLine2,
                       city: SecondaryProductDetail.poDetails.pickupAddress.city,
                       state: SecondaryProductDetail.poDetails.pickupAddress.state,
                       country: SecondaryProductDetail.poDetails.pickupAddress.country,
                       zipCode: SecondaryProductDetail.poDetails.pickupAddress.postalCode || SecondaryProductDetail.poDetails.pickupAddress.zipCode,
-                      contactPerson: SecondaryProductDetail.poDetails.seller?.fullName,
+                      contactPerson: '',
                       phoneNumber: SecondaryProductDetail.poDetails.pickupAddress.phone,
                     } : (SecondaryProductDetail?.poDetails?.seller?.address ? {
-                      firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
+                      firmName: SecondaryProductDetail?.sellerDetails?.businessName || SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
                       addressLine1: SecondaryProductDetail.poDetails.seller.address.addressLine1,
                       addressLine2: SecondaryProductDetail.poDetails.seller.address.addressLine2,
                       city: SecondaryProductDetail.poDetails.seller.address.city,
                       state: SecondaryProductDetail.poDetails.seller.address.state,
                       country: SecondaryProductDetail.poDetails.seller.address.country,
                       zipCode: SecondaryProductDetail.poDetails.seller.address.zipCode,
-                      contactPerson: SecondaryProductDetail.poDetails.seller?.businessName,
+                      contactPerson: '',
                       phoneNumber: SecondaryProductDetail.poDetails.seller?.phone,
                     } : null)}
                     integrityTracker={SecondaryProductDetail?.poDetails?.integrityTracker}
                     farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}
+                    seller={SecondaryProductDetail?.poDetails?.seller || null}
+                    sellerDetails={SecondaryProductDetail?.sellerDetails || null}
                   />
                 </div>
 

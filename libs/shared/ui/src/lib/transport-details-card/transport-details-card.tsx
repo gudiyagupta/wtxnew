@@ -218,7 +218,13 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         .filter(Boolean)
         .join(' ')
     );
-    const contactName = cleanValue(primaryContactName || fallbackContactName);
+    const contactNameValue = cleanValue(primaryContactName || fallbackContactName);
+    const contactName =
+      contactNameValue &&
+      firmName &&
+      contactNameValue.toLowerCase() === firmName.toLowerCase()
+        ? ''
+        : contactNameValue;
     const phone = cleanValue(primaryPhone || fallbackPhone);
     const farmName = cleanValue(resolvedAddress?.farmName);
 
