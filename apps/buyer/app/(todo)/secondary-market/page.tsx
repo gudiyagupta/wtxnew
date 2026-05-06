@@ -2,20 +2,16 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useLazyQuery } from '@apollo/client';
 import { SECONDARY_PRODUCT_LIST } from '../../../graphql/queries';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import moment from 'moment';
 import { useDebounce } from '../../../hooks/useDebounce';
-import NoDataFound from '../../../components/no-data-found';
 import CenteredLoader from '../../../components/loader/CenteredLoader';
-import { SecondaryMarketCard } from 'apps/buyer/components/cards/secondaryMarket-card';
 import { ProductListingCard } from 'apps/buyer/components/cards/ProductListingCard';
 import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import {
-  BUYER_LIST_YOUR_SECONDARY_ORDER,
-  BUYER_SECONDARY_ORDER_FILTER,
   BUYER_SECONDARY_ORDER_SEARCH,
   BUYER_SECONDARY_ORDER_VIEWDETAIL,
 } from 'apps/buyer/constants/mix_panel_constant';
@@ -24,6 +20,10 @@ import { CategorySection } from '../../../components/secondary-market/CategorySe
 import FilterToolbar from '../../../components/table-header/filter-toolbar';
 import { Breadcrumb } from '../../../components/breadcrumb/breadcrumb';
 import styles from './secondary-market.module.css';
+import {
+  getModeFromSearchParam,
+} from '../../../components/secondary-market/market-data';
+import { SecondaryMarketItem } from '../../../components/secondary-market/types';
 
 const SORT_OPTIONS = [
   // { label: 'Sort By', value: 'Sort By' },
@@ -32,15 +32,43 @@ const SORT_OPTIONS = [
 ];
 const DEFAULT_SORT = 'desc';
 
-export default function SecondaryProductData(props: any) {
-  const router = useRouter();
+interface SecondaryProductDataProps {
+  limit?: number;
+}
+
+interface SecondaryProductFilter {
+  skip: number | null;
+  asc: boolean | null;
+  limit: number | null;
+  categoryId: string | null;
+  search: string | null;
+  productType?: string;
+}
+
+export default function SecondaryProductData(props: SecondaryProductDataProps) {
   const pathName = usePathname();
+  const searchParams = useSearchParams();
+  const marketMode = getModeFromSearchParam(searchParams.get('market'));
+  const requestedProductType = searchParams.get('productType')?.trim();
+  const isLivestockProductType =
+    (requestedProductType || '').toLowerCase() === 'livestock';
+  const normalizedProductType =
+    requestedProductType && requestedProductType.length > 0
+      ? requestedProductType
+      : marketMode === 'livestock'
+      ? 'Livestock'
+      : marketMode === 'resale'
+      ? 'Agricultural'
+      : undefined;
+  const isLivestockMode = isLivestockProductType || marketMode === 'livestock';
+  const effectiveMarketMode = isLivestockMode ? 'livestock' : marketMode;
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [listData, setListData] = useState<any[]>([]);
   const [sortBy, setSortBy] = useState<string>(DEFAULT_SORT);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>();
   const [selectedCategoryName, setSelectedCategoryName] = useState<string | undefined>();
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | undefined>();
+  const [selectedSubcategoryName, setSelectedSubcategoryName] = useState<string | undefined>();
   const [totalCount, setTotalCount] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
@@ -48,7 +76,7 @@ export default function SecondaryProductData(props: any) {
   // Debounce search with 2 seconds delay
   const debouncedSearch = useDebounce(searchTerm, 2000);
 
-  const [fetchTrainingList, { data, loading, refetch }] = useLazyQuery(
+  const [fetchTrainingList, { data, loading }] = useLazyQuery(
     SECONDARY_PRODUCT_LIST,
     { fetchPolicy: 'network-only' }
   );
@@ -58,7 +86,7 @@ export default function SecondaryProductData(props: any) {
 
   // Build filter object for API call - matches the exact structure provided
   const buildFilter = useCallback(() => {
-    const filter: any = {
+    const filter: SecondaryProductFilter = {
       skip: null,
       asc: null,
       limit: null,
@@ -91,8 +119,20 @@ export default function SecondaryProductData(props: any) {
       filter.asc = false;
     }
 
+    if (normalizedProductType) {
+      filter.productType = normalizedProductType;
+    }
+
     return filter;
-  }, [debouncedSearch, selectedCategoryId, selectedSubcategoryId, currentPage, itemsPerPage, sortBy]);
+  }, [
+    debouncedSearch,
+    selectedCategoryId,
+    selectedSubcategoryId,
+    currentPage,
+    itemsPerPage,
+    sortBy,
+    normalizedProductType,
+  ]);
 
   // Setting the API data based on search and filter
   useEffect(() => {
@@ -114,12 +154,15 @@ export default function SecondaryProductData(props: any) {
   
   // Called Socket connection and update api data based on different events listener
   useEffect(() => {
+    if (isLivestockMode) {
+      return;
+    }
     // Initialize socket listeners
     const cleanup = initializeSocketListeners(socket, 'List', setListData);
 
     // Cleanup listeners on unmount or socket change
     return cleanup;
-  }, [socket]);
+  }, [isLivestockMode]);
 
   const handlePageChange = (selectedPage: number) => {
     setCurrentPage(selectedPage);
@@ -128,10 +171,12 @@ export default function SecondaryProductData(props: any) {
   const handleCategoryClick = useCallback((categoryName: string, categoryId: string, subcategoryName?: string, subcategoryId?: string) => {
     if (subcategoryId) {
       setSelectedSubcategoryId(subcategoryId);
+      setSelectedSubcategoryName(subcategoryName);
       setSelectedCategoryId(categoryId);
       setSelectedCategoryName(subcategoryName || categoryName);
     } else {
       setSelectedCategoryId(categoryId);
+      setSelectedSubcategoryName(undefined);
       setSelectedSubcategoryId(undefined);
       setSelectedCategoryName(categoryName);
     }
@@ -164,8 +209,187 @@ export default function SecondaryProductData(props: any) {
     }
   }, []);
 
-  // Use data directly from API (filtering and sorting handled server-side)
   const displayItems = listData;
+  const displayTotalCount = totalCount;
+
+  const getCurrentLocationLabel = useCallback((item: SecondaryMarketItem) => {
+    if (item?.locationLabel) return item.locationLabel;
+
+    const locationSources = [
+      item?.poDetails?.pickupAddress,
+      item?.poDetails?.farmData?.location,
+      item?.buyerDetails?.address,
+      item?.poDetails?.buyer?.address,
+    ];
+
+    for (const location of locationSources) {
+      if (!location) continue;
+      const parts = [location.city, location.state, location.country].filter(Boolean);
+      if (parts.length > 0) return parts.join(', ');
+    }
+
+    if (
+      Array.isArray(item?.preferredVendorLocations) &&
+      item.preferredVendorLocations.length > 0
+    ) {
+      return item.preferredVendorLocations[0] as string;
+    }
+
+    return undefined;
+  }, []);
+
+  const getRouteLabel = useCallback((item: SecondaryMarketItem) => {
+    const pickupStateOrCity =
+      item?.poDetails?.pickupAddress?.state ||
+      item?.poDetails?.pickupAddress?.city ||
+      item?.poDetails?.farmData?.location?.state ||
+      item?.poDetails?.farmData?.location?.city;
+
+    const deliveryAddress = Array.isArray((item?.poDetails as any)?.deliveryAddress)
+      ? (item?.poDetails as any)?.deliveryAddress?.[0]
+      : (item?.poDetails as any)?.deliveryAddress;
+    const deliveryStateOrCity =
+      deliveryAddress?.state ||
+      deliveryAddress?.city ||
+      item?.buyerDetails?.address?.state ||
+      item?.buyerDetails?.address?.city ||
+      item?.poDetails?.buyer?.address?.state ||
+      item?.poDetails?.buyer?.address?.city;
+
+    if (pickupStateOrCity && deliveryStateOrCity) {
+      return `${pickupStateOrCity} -> ${deliveryStateOrCity}`;
+    }
+    if (pickupStateOrCity || deliveryStateOrCity) {
+      return pickupStateOrCity || deliveryStateOrCity;
+    }
+
+    return undefined;
+  }, []);
+
+  const getEtaLabel = useCallback((item: SecondaryMarketItem) => {
+    if (item?.etaLabel) return item.etaLabel;
+
+    const expectedDeliveryDate = item?.poDetails?.expectedDeliveryDate;
+    if (expectedDeliveryDate) {
+      const deliveryDate = moment(expectedDeliveryDate);
+      if (deliveryDate.isValid()) {
+        const diffInDays = Math.max(
+          deliveryDate.startOf('day').diff(moment().startOf('day'), 'days'),
+          0
+        );
+        return `${diffInDays} ${diffInDays === 1 ? 'Day' : 'Days'}`;
+      }
+    }
+
+    const estimatedPreparationTime = item?.estimatedPreparationTime;
+    if (typeof estimatedPreparationTime === 'number') {
+      return `${estimatedPreparationTime} ${
+        estimatedPreparationTime === 1 ? 'Day' : 'Days'
+      }`;
+    }
+    if (
+      typeof estimatedPreparationTime === 'string' &&
+      estimatedPreparationTime.trim()
+    ) {
+      const numericPrepTime = Number(estimatedPreparationTime);
+      if (!Number.isNaN(numericPrepTime)) {
+        return `${numericPrepTime} ${numericPrepTime === 1 ? 'Day' : 'Days'}`;
+      }
+    }
+
+    return undefined;
+  }, []);
+
+  const getRerouteRadiusLabel = useCallback((item: SecondaryMarketItem) => {
+    const rerouteRadiusValue =
+      (item as any)?.poDetails?.rerouteRadius ??
+      (item as any)?.poDetails?.livestockTransportDetails?.rerouteRadius ??
+      (item as any)?.poDetails?.shipmentDetails?.rerouteRadius;
+
+    if (typeof rerouteRadiusValue === 'number') {
+      return `${rerouteRadiusValue} Miles`;
+    }
+    if (typeof rerouteRadiusValue === 'string' && rerouteRadiusValue.trim()) {
+      return rerouteRadiusValue;
+    }
+
+    return '150 Miles';
+  }, []);
+
+  const mapItemToListingCardProps = useCallback((item: SecondaryMarketItem, index: number) => {
+    const poDetails = item?.poDetails;
+    const itemData = poDetails?.item;
+
+    const productName =
+      item?.productName || itemData?.name || poDetails?.productData?.productName || 'Product';
+    const quantity = item?.quantity || itemData?.quantity || 0;
+    const unit = itemData?.unit || item?.unit || '';
+    const description = item?.description || poDetails?.notes || 'No description available';
+    const productImage = itemData?.image || itemData?.extraImage?.[0]?.url || item?.image || null;
+    const categoryName = poDetails?.categoryName || itemData?.categoryName || null;
+    const subcategoryName = poDetails?.subcategoryName || itemData?.subCategoryName || null;
+    const listedPrice =
+      item?.listedPrice || item?.fixedPriceDetails?.price || item?.price || itemData?.price || 0;
+    const createdAt = item?.createdAt || poDetails?.createdAt;
+    const expiryDate =
+      item?.expiryDate || item?.fixedPriceDetails?.availableUntil || item?.auctionDetails?.endTime;
+
+    let expiresInDays = 0;
+    if (typeof item?.expiresIn === 'number' && item.expiresIn >= 0) {
+      expiresInDays = item.expiresIn;
+    } else if (expiryDate) {
+      expiresInDays = calculateExpiresInDays(expiryDate);
+    }
+
+    const preparationTime = Number(item?.estimatedPreparationTime || 0);
+    const orderType = (item?.orderType || 'FIXED_PRICE') as 'AUCTION' | 'FIXED_PRICE';
+    const isExpired =
+      expiresInDays === 0 &&
+      Boolean(expiryDate && (item?.expiryDate || item?.fixedPriceDetails?.availableUntil || item?.auctionDetails?.endTime));
+    const status = isExpired ? 'expired' : 'active';
+    const viewCount = item?.totalView || 0;
+    const showLivestockMetrics = isLivestockMode;
+    const currentLocationLabel = getCurrentLocationLabel(item);
+    const routeLabel = getRouteLabel(item);
+    const etaLabel = getEtaLabel(item);
+    const rerouteRadiusLabel = getRerouteRadiusLabel(item);
+    const orderStatus =
+      poDetails?.orderStatus || item?.statusLabel || poDetails?.currentLocationStatus;
+
+    return {
+      key: item.id || item.key || index,
+      id: item?.id || `secondary-item-${index}`,
+      productName,
+      productId: item?.id,
+      quantity,
+      unit,
+      productImage,
+      description,
+      categoryName,
+      subcategoryName,
+      listedPrice,
+      createdAt,
+      expiresIn: expiresInDays,
+      expiryDate: expiryDate || undefined,
+      preparationTime,
+      status,
+      orderType,
+      viewCount,
+      showLivestockMetrics,
+      currentLocationLabel: showLivestockMetrics ? currentLocationLabel : undefined,
+      routeLabel: showLivestockMetrics ? routeLabel : undefined,
+      etaLabel: showLivestockMetrics ? etaLabel : undefined,
+      rerouteRadiusLabel: showLivestockMetrics ? rerouteRadiusLabel : undefined,
+      orderStatus: showLivestockMetrics ? orderStatus : undefined,
+    };
+  }, [
+    calculateExpiresInDays,
+    getCurrentLocationLabel,
+    getRouteLabel,
+    getEtaLabel,
+    getRerouteRadiusLabel,
+    isLivestockMode,
+  ]);
 
   return (
     <>
@@ -214,6 +438,8 @@ export default function SecondaryProductData(props: any) {
               onCategoryClick={handleCategoryClick}
               selectedCategoryId={selectedCategoryId}
               selectedSubcategoryId={selectedSubcategoryId}
+              marketMode={effectiveMarketMode}
+              productTypeFilter={normalizedProductType}
             />
           </aside>
 
@@ -223,7 +449,7 @@ export default function SecondaryProductData(props: any) {
              {/* Results Count */}
              <div className={styles.resultsHeader}>
               <span className={styles.resultsCount}>
-                {totalCount} {totalCount === 1 ? 'Result' : 'Results'} Found
+                {displayTotalCount} {displayTotalCount === 1 ? 'Result' : 'Results'} Found
               </span>
             </div>
             
@@ -253,85 +479,55 @@ export default function SecondaryProductData(props: any) {
            
 
             {/* Products Grid */}
-            {!loading && listData.length > 0 && (
+            {!loading && displayItems.length > 0 && (
               <div className={styles.productsGrid}>
-                {displayItems?.map((item: any, index: number) => {
-                const poDetails = item?.poDetails;
-                const itemData = poDetails?.item;
-                
-                // Map all available data properly based on the provided JSON structure
-                const productName = item?.productName || itemData?.name || poDetails?.productData?.productName || 'Product';
-                const quantity = item?.quantity || itemData?.quantity || 0;
-                const unit = itemData?.unit || item?.unit || '';
-                const description = item?.description || poDetails?.notes || 'No description available';
-                
-                // Product image - get from item image or extraImage
-                const productImage = itemData?.image || itemData?.extraImage?.[0]?.url || null;
-                
-                // Only show category/subcategory if they are not null
-                const categoryName = poDetails?.categoryName || itemData?.categoryName || null;
-                const subcategoryName = poDetails?.subcategoryName || itemData?.subCategoryName || null;
-                
-                // Price mapping - prioritize listedPrice, then fixedPriceDetails, then price
-                const listedPrice = item?.listedPrice || item?.fixedPriceDetails?.price || item?.price || itemData?.price || 0;
-                const createdAt = item?.createdAt || poDetails?.createdAt;
-                
-                // Get expiry date - prioritize expiryDate field from root level
-                const expiryDate = item?.expiryDate || item?.fixedPriceDetails?.availableUntil || item?.auctionDetails?.endTime;
-                // Calculate days until expiry from expiryDate
-                // If expiresIn is already provided by API and is a number, use it; otherwise calculate from expiryDate
-                let expiresInDays = 0;
-                if (typeof item?.expiresIn === 'number' && item.expiresIn >= 0) {
-                  // Use the expiresIn value from API if available
-                  expiresInDays = item.expiresIn;
-                } else if (expiryDate) {
-                  // Calculate from expiryDate if expiresIn is not available
-                  expiresInDays = calculateExpiresInDays(expiryDate);
-                }
-                // Pass the calculated days to component
-                const expiresIn = expiresInDays;
-                
-                // Preparation time
-                const preparationTime = item?.estimatedPreparationTime || 0;
-                
-                // Highest bid for auctions
-                const highestBid = item?.highestBid;
-                const orderType = item?.orderType || 'FIXED_PRICE';
-                
-                // Determine status - check if expired (expiresInDays is 0 and expiryDate exists, meaning date has passed)
-                const isExpired = expiresInDays === 0 && expiryDate && (item?.expiryDate || item?.fixedPriceDetails?.availableUntil || item?.auctionDetails?.endTime);
-                const status = isExpired ? 'expired' : 'active';
-                
-                // View count
-                const viewCount = item?.totalView || 0;
-
+                {displayItems.map((item, index) => {
+                const mappedItem = mapItemToListingCardProps(item, index);
                 return (
                   <ProductListingCard
-                    key={item.id || item.key || index}
-                    id={item?.id}
-                    productName={productName}
-                    productId={item?.id}
-                    quantity={quantity}
-                    unit={unit}
-                    productImage={productImage}
-                    description={description}
+                    key={mappedItem.key}
+                    id={mappedItem.id}
+                    productName={mappedItem.productName}
+                    productId={mappedItem.productId}
+                    quantity={mappedItem.quantity}
+                    unit={mappedItem.unit}
+                    productImage={mappedItem.productImage || undefined}
+                    description={mappedItem.description}
                     enableDescriptionToggle={true}
                     descriptionPreviewLimit={200}
-                    categoryName={categoryName}
-                    subcategoryName={subcategoryName}
-                    listedPrice={listedPrice}
-                    createdAt={createdAt}
-                    expiresIn={expiresIn}
-                    expiryDate={expiryDate}
-                    preparationTime={preparationTime}
-                    status={status}
-                    orderType={orderType}
-                    viewCount={viewCount}
+                    categoryName={mappedItem.categoryName || undefined}
+                    subcategoryName={mappedItem.subcategoryName || undefined}
+                    listedPrice={mappedItem.listedPrice}
+                    createdAt={mappedItem.createdAt}
+                    expiresIn={mappedItem.expiresIn}
+                    expiryDate={mappedItem.expiryDate}
+                    preparationTime={mappedItem.preparationTime}
+                    status={mappedItem.status}
+                    orderType={mappedItem.orderType}
+                    viewCount={mappedItem.viewCount}
+                    showLivestockMetrics={mappedItem.showLivestockMetrics}
+                    currentLocationLabel={mappedItem.currentLocationLabel}
+                    routeLabel={mappedItem.routeLabel}
+                    etaLabel={mappedItem.etaLabel}
+                    rerouteRadiusLabel={mappedItem.rerouteRadiusLabel}
+                    orderStatus={mappedItem.orderStatus}
                     onClick={() => {
-                      trackMixpanelEvent(BUYER_SECONDARY_ORDER_VIEWDETAIL, {
-                        orderId: item?.id,
+                      if (!item?.id) {
+                        return;
+                      }
+
+                      if (!item?.isDummy) {
+                        trackMixpanelEvent(BUYER_SECONDARY_ORDER_VIEWDETAIL, {
+                          orderId: item?.id,
+                        });
+                      }
+                      const detailPageParams = new URLSearchParams({
+                        id: item.id,
                       });
-                      window.location.href = `/productdetailpage?id=${item?.id}`;
+                      if (normalizedProductType) {
+                        detailPageParams.set('productType', normalizedProductType);
+                      }
+                      window.location.href = `/productdetailpage?${detailPageParams.toString()}`;
                     }}
                   />
                 );
@@ -341,7 +537,7 @@ export default function SecondaryProductData(props: any) {
 
             {/* Loading and Empty States */}
             {loading && <CenteredLoader size="md" minHeight="300px" />}
-            {!loading && listData.length === 0 && (
+            {!loading && displayItems.length === 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '300px', width: '100%', gap: '20px' }}>
                 <p className='text-center fs-5 fw-bold'>No results found</p>
                 {(selectedCategoryId || selectedSubcategoryId || searchTerm || sortBy !== DEFAULT_SORT) && (
@@ -351,6 +547,7 @@ export default function SecondaryProductData(props: any) {
                       setSelectedCategoryId(undefined);
                       setSelectedCategoryName(undefined);
                       setSelectedSubcategoryId(undefined);
+                      setSelectedSubcategoryName(undefined);
                       setSortBy(DEFAULT_SORT);
                       setCurrentPage(0);
                     }}
@@ -363,11 +560,11 @@ export default function SecondaryProductData(props: any) {
             )}
 
             {/* Pagination */}
-            {totalCount > 0 && (
+            {displayTotalCount > 0 && (
               <div className={styles.paginationSection}>
                 <PaginatedItems
                   itemsPerPage={itemsPerPage}
-                  items={Array(totalCount).fill(null)}
+                  items={Array(displayTotalCount).fill(null)}
                   setItemOffset={handlePageChange}
                 />
               </div>

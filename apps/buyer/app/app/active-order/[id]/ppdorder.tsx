@@ -48,6 +48,9 @@ interface QuoteData {
   pickUpAddress?: any;
   packageDimensions?: any;
   trackerData?: any;
+  livestockData?: any;
+  livestockDetails?: any;
+  isLivestockProduct?: boolean;
 }
 
 interface RFQData {
@@ -414,6 +417,7 @@ export default function PpdOrder({
           connectedOrdersData={connectedOrdersData}
           refetchOrderDetails={refetchOrderDetails}
           refetchConnectedOrders={refetchConnectedOrders}
+          isLivestockProduct={quoteData.isLivestockProduct}
           onPostSecondaryMarket={() => {
             window.location.href = '/app/secondary-market';
           }}
@@ -437,12 +441,16 @@ export default function PpdOrder({
 
       {(quoteData.packageDimensions?.length > 0 ||
         quoteData.pickUpAddress ||
-        quoteData.trackerData) && (
+        quoteData.trackerData ||
+        quoteData.isLivestockProduct) && (
           <TransportDetailsCard
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
             farmName={orderData?.farmData?.farmName}
+            isLivestockProduct={quoteData.isLivestockProduct}
+            livestockDetails={quoteData.livestockDetails}
+            livestockData={quoteData.livestockData}
           />
         )}
 

@@ -156,11 +156,21 @@ export function AdminMenu() {
       { name: 'Manage RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: MANAGE_RFQ_ICON, badge: newRfqCount > 0 ? newRfqCount : null },
       { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadCount > 0 ? unreadCount : null },
     ];
-  }, [unreadCount]);
+  }, [unreadCount, newRfqCount]);
 
   const rfqItems = useMemo(() => {
     return [
-      { name: 'My Listed Orders', href: '/app/orders', icon: LISTED_ORDER_ICON},
+      { name: 'Order Resale', href: '/app/orders?marketplace=resale', icon: LISTED_ORDER_ICON },
+      {
+        name: 'Livestock In-Transit Marketplace',
+        href: '/app/orders/livestock-intransit',
+        icon: LISTED_ORDER_ICON,
+      },
+      {
+        name: 'Manage Livestock AIT RFQs',
+        href: '/app/new-rfq/ait-reroute-rfq',
+        icon: LISTED_ORDER_ICON,
+      },
       // { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON},
     ];
   }, [newRfqCount]);

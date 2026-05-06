@@ -1,8 +1,8 @@
 'use client';
 
-import { useRouter, useSearchParams, useParams } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ChevronDown, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_ORDER_DETAIL } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
@@ -25,7 +25,6 @@ export default function ListSecondaryPage() {
   const [listedPrice, setListedPrice] = useState('');
   const [description, setDescription] = useState('');
   const [agreeToTerms, setAgreeToTerms] = useState(false);
-  const [showExpiresDropdown, setShowExpiresDropdown] = useState(false);
 
   // Fetch order details
   const { data, loading } = useQuery(GET_ORDER_DETAIL, {
@@ -91,7 +90,83 @@ export default function ListSecondaryPage() {
   const rfqRaisedDate = orderData?.createdAt || '';
   const qtyForQuote = `${quantity} ${unit}`;
   const integrityTrackerRequired = orderData?.integrityTracker ? 'Yes' : 'No';
-  
+
+  const isLivestockProduct =
+    String(
+      orderData?.productData?.attributes?.productType ||
+      orderData?.livestockData?.productSummary?.productType ||
+      orderData?.livestockData?.attributes?.productType ||
+      ''
+    )
+      .trim()
+      .toLowerCase() === 'livestock';
+  const secondaryProductType = isLivestockProduct
+    ? 'Livestock'
+    : 'Agricultural';
+  const postPublishRedirectPath =
+    secondaryProductType === 'Livestock'
+      ? '/app/orders/livestock-intransit'
+      : '/app/orders?marketplace=resale';
+
+  const inTransitOrder =
+    Array.isArray(orderData?.transxOrderDetails) &&
+    orderData.transxOrderDetails.length > 0
+      ? orderData.transxOrderDetails.find(
+        (detail: any) =>
+          String(detail?.orderStatus || '').toUpperCase() === 'IN_TRANSIT'
+      ) || orderData.transxOrderDetails[0]
+      : null;
+  const isInTransitOrder =
+    String(inTransitOrder?.orderStatus || orderData?.orderStatus || '')
+      .trim()
+      .toUpperCase() === 'IN_TRANSIT';
+
+  const livestockHeadcount =
+    orderData?.livestockData?.shipmentDetails?.headcount ??
+    orderData?.livestockData?.attributes?.headcount ??
+    orderData?.item?.quantity ??
+    null;
+  const livestockBreed =
+    orderData?.livestockData?.shipmentDetails?.breed ||
+    orderData?.livestockData?.attributes?.breed ||
+    orderData?.subcategoryName ||
+    orderData?.item?.subCategoryName ||
+    'N/A';
+  const livestockHeadcountText =
+    livestockHeadcount === null || livestockHeadcount === undefined || livestockHeadcount === ''
+      ? 'N/A'
+      : `${livestockHeadcount} Head`;
+  const livestockDetailsSummary = `${livestockHeadcountText} | ${livestockBreed}`;
+  const livestockType =
+    orderData?.livestockData?.shipmentDetails?.animalType ||
+    orderData?.livestockData?.attributes?.animalType ||
+    orderData?.livestockData?.attributes?.species ||
+    productName ||
+    'N/A';
+  const livestockAverageWeight =
+    orderData?.livestockData?.productSummary?.averageWeightKg ??
+    orderData?.livestockData?.attributes?.averageWeightKg ??
+    'N/A';
+  const livestockAverageWeightText =
+    livestockAverageWeight === 'N/A'
+      ? 'N/A'
+      : `${livestockAverageWeight} kg`;
+  const livestockAgeValue =
+    orderData?.livestockData?.attributes?.age ||
+    orderData?.livestockData?.productSummary?.age ||
+    '';
+  const livestockAgeUnit =
+    orderData?.livestockData?.attributes?.ageUnit ||
+    orderData?.livestockData?.productSummary?.ageUnit ||
+    '';
+  const livestockAge =
+    livestockAgeValue && livestockAgeUnit
+      ? `${livestockAgeValue} ${livestockAgeUnit}`
+      : livestockAgeValue || 'N/A';
+  const livestockGender =
+    orderData?.livestockData?.attributes?.gender ||
+    orderData?.livestockData?.productSummary?.gender ||
+    'N/A';  
   // Seller data
   const sellerName = orderData?.seller?.businessName || 'N/A';
   const sellerRating = orderData?.averageRating || 0;
@@ -113,17 +188,9 @@ export default function ListSecondaryPage() {
   // Check if order is active based on expiry date
   const isActive = parseInt(expiresIn) > 0;
 
-  // Get location from pickupAddress
-  const locationParts = [];
-  if (orderData?.pickupAddress?.country) {
-    locationParts.push(orderData.pickupAddress.country);
-  }
-  if (orderData?.pickupAddress?.state) {
-    locationParts.push(orderData.pickupAddress.state);
-  }
-  if (orderData?.pickupAddress?.city) {
-    locationParts.push(orderData.pickupAddress.city);
-  }
+  // Get location from current in-transit pickup if available
+  const locationSource = inTransitOrder?.pickupAddress || orderData?.pickupAddress;
+  const locationParts = [locationSource?.country, locationSource?.state].filter(Boolean);
   const locationText = locationParts.length > 0 ? locationParts.join(' ') : null;
 
   // Package dimensions for TransportDetailsCard
@@ -156,18 +223,107 @@ export default function ListSecondaryPage() {
     phoneNumber: orderData.pickupAddress.phone || '',
   } : null;
 
-  // Delivery address (materialsDeliveryAddress)
-  const deliveryAddress = orderData?.materialsDeliveryAddress ? {
-    firmName: orderData.buyer?.fullName || '',
-    addressLine1: orderData.materialsDeliveryAddress.addressLine1 || '',
-    addressLine2: orderData.materialsDeliveryAddress.addressLine2 || '',
-    city: orderData.materialsDeliveryAddress.city || '',
-    state: orderData.materialsDeliveryAddress.state || '',
-    country: orderData.materialsDeliveryAddress.country || '',
-    zipCode: orderData.materialsDeliveryAddress.zipCode || '',
-    contactPerson: orderData.buyer?.fullName || '',
-    phoneNumber: orderData.buyer?.phone || '',
-  } : null;
+  // Delivery address (prefer materialsDeliveryAddress, fallback to first deliveryAddress entry)
+  const deliveryAddressSource =
+    orderData?.materialsDeliveryAddress ||
+    (Array.isArray(orderData?.deliveryAddress) ? orderData.deliveryAddress[0] : null) ||
+    (Array.isArray(inTransitOrder?.deliveryAddress) ? inTransitOrder.deliveryAddress[0] : null);
+
+  const deliveryAddress = deliveryAddressSource
+    ? {
+      firmName: orderData.buyer?.fullName || '',
+      addressLine1: deliveryAddressSource.addressLine1 || '',
+      addressLine2: deliveryAddressSource.addressLine2 || '',
+      city: deliveryAddressSource.city || '',
+      state: deliveryAddressSource.state || '',
+      country: deliveryAddressSource.country || '',
+      zipCode:
+        deliveryAddressSource.zipCode ||
+        deliveryAddressSource.postalCode ||
+        deliveryAddressSource.pincode ||
+        '',
+      contactPerson: orderData.buyer?.fullName || deliveryAddressSource.contactName || '',
+      phoneNumber: orderData.buyer?.phone || deliveryAddressSource.contactPhone || '',
+    }
+    : null;
+
+  const transitPickupAddress = inTransitOrder?.pickupAddress || orderData?.pickupAddress;
+  const transitDeliveryAddress =
+    (Array.isArray(inTransitOrder?.deliveryAddress) ? inTransitOrder.deliveryAddress[0] : null) ||
+    (Array.isArray(orderData?.deliveryAddress) ? orderData.deliveryAddress[0] : null);
+
+  const currentLocationLabel = [
+    transitPickupAddress?.city,
+    transitPickupAddress?.state,
+    transitPickupAddress?.country,
+  ]
+    .filter(Boolean)
+    .join(', ') || 'N/A';
+
+  const originalRouteLabel = (() => {
+    const source = transitPickupAddress?.state || transitPickupAddress?.city;
+    const destination =
+      transitDeliveryAddress?.state || transitDeliveryAddress?.city;
+    if (source && destination) return `${source} -> ${destination}`;
+    return source || destination || 'N/A';
+  })();
+
+  const estimatedArrivalLabel = (() => {
+    const expected = inTransitOrder?.expectedDeliveryDate || orderData?.expectedDeliveryDate;
+    if (!expected) return 'N/A';
+    const expectedMoment = moment(expected);
+    if (!expectedMoment.isValid()) return 'N/A';
+    const diff = Math.max(expectedMoment.startOf('day').diff(moment().startOf('day'), 'days'), 0);
+    return `${diff} ${diff === 1 ? 'Day' : 'Days'}`;
+  })();
+
+  const allowedRouteRadiusLabel = (() => {
+    const radius =
+      inTransitOrder?.allowedRerouteRadius ||
+      inTransitOrder?.rerouteRadius ||
+      orderData?.livestockData?.shipmentDetails?.allowedRerouteRadius ||
+      orderData?.livestockData?.attributes?.allowedRerouteRadius ||
+      orderData?.livestockData?.attributes?.rerouteRadius;
+    if (radius === undefined || radius === null || radius === '') return '150 Miles';
+    return `${radius} Miles`;
+  })();
+
+  const originFarmName =
+    orderData?.farmData?.farmName ||
+    orderData?.livestockData?.productSummary?.farmName ||
+    'N/A';
+  const originFarmAddress = [
+    orderData?.farmData?.location?.addressLine1,
+    orderData?.farmData?.location?.city,
+    orderData?.farmData?.location?.state,
+    orderData?.farmData?.location?.zipCode,
+    orderData?.farmData?.location?.country,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  const transitContactName =
+    inTransitOrder?.assignedDriver ||
+    inTransitOrder?.transx?.businessName ||
+    orderData?.transxOrders?.[0]?.transx?.businessName ||
+    'N/A';
+  const transitContactPhone =
+    inTransitOrder?.assignedDriverContactNumber ||
+    inTransitOrder?.transx?.phone ||
+    orderData?.transxOrders?.[0]?.transx?.phone ||
+    '';
+
+  const shipmentView = {
+    currentLocation: currentLocationLabel !== 'N/A' ? currentLocationLabel : 'Location pending',
+    originalRoute: originalRouteLabel !== 'N/A' ? originalRouteLabel : 'Route pending',
+    estimatedArrival: estimatedArrivalLabel !== 'N/A' ? estimatedArrivalLabel : 'ETA pending',
+    allowedRouteRadius: allowedRouteRadiusLabel || '150 Miles',
+    originFarmName: originFarmName !== 'N/A' ? originFarmName : 'Farm Name pending',
+    originFarmAddress: originFarmAddress || 'Address pending',
+    contactName: transitContactName !== 'N/A' ? transitContactName : 'Contact pending',
+    contactPhone: transitContactPhone || 'Phone pending',
+    mapLabel: currentLocationLabel !== 'N/A' ? currentLocationLabel : 'Location pending',
+  };
 
   // Additional notes
   const notes = orderData?.notes || '';
@@ -198,6 +354,7 @@ export default function ListSecondaryPage() {
         orderType: 'FIXED_PRICE',
         orderId: orderId,
         productName: productName,
+        productType: secondaryProductType,
         fixedPriceDetails: {
           price: parseFloat(listedPrice),
         },
@@ -210,8 +367,9 @@ export default function ListSecondaryPage() {
 
       if (response.data?.createSecondaryOrder?.success) {
         toast.success(response.data?.createSecondaryOrder?.message || 'Listing published successfully!', { id: toastId });
+        window.localStorage.setItem('showSecondaryOrderSuccess', '1');
         setTimeout(() => {
-          router.push('/app/orders');
+          router.push(postPublishRedirectPath);
         }, 1500);
       } else {
         toast.error(response.data?.createSecondaryOrder?.message || 'Failed to publish listing', { id: toastId });
@@ -415,22 +573,119 @@ export default function ListSecondaryPage() {
                 </div>
                 <div className={styles.orderDetailItem}></div>
               </div>
+              {isLivestockProduct && (
+                <div className={styles.orderDetailRow}>
+                  <div className={styles.orderDetailItem}>
+                    <span className={styles.orderDetailLabel}>Livestock Details</span>
+                    <span className={styles.orderDetailValue}>{livestockDetailsSummary}</span>
+                  </div>
+                  <div className={styles.orderDetailItem}></div>
+                </div>
+              )}
+              {isLivestockProduct && (
+                <>
+                  <div className={styles.orderDetailRow}>
+                    <div className={styles.orderDetailItem}>
+                      <span className={styles.orderDetailLabel}>Livestock Type</span>
+                      <span className={styles.orderDetailValue}>{livestockType}</span>
+                    </div>
+                    <div className={styles.orderDetailItem}>
+                      <span className={styles.orderDetailLabel}>Average Weight</span>
+                      <span className={styles.orderDetailValue}>{livestockAverageWeightText}</span>
+                    </div>
+                  </div>
+                  <div className={styles.orderDetailRow}>
+                    <div className={styles.orderDetailItem}>
+                      <span className={styles.orderDetailLabel}>Breed</span>
+                      <span className={styles.orderDetailValue}>{livestockBreed}</span>
+                    </div>
+                    <div className={styles.orderDetailItem}>
+                      <span className={styles.orderDetailLabel}>Age</span>
+                      <span className={styles.orderDetailValue}>{livestockAge}</span>
+                    </div>
+                  </div>
+                  <div className={styles.orderDetailRow}>
+                    <div className={styles.orderDetailItem}>
+                      <span className={styles.orderDetailLabel}>Headcount</span>
+                      <span className={styles.orderDetailValue}>{livestockHeadcountText}</span>
+                    </div>
+                    <div className={styles.orderDetailItem}>
+                      <span className={styles.orderDetailLabel}>Gender</span>
+                      <span className={styles.orderDetailValue}>{livestockGender}</span>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
       </div>
 
       {/* Transport Details Card */}
-      {(packages.length > 0 || pickupAddress || trackerData) && (
+      {isLivestockProduct && (
+        <div className={styles.shipmentCard}>
+          <div className={styles.shipmentHeader}>
+            <span>Livestock Shipment Details</span>
+            <span className={styles.shipmentAitBadge}>AIT Enabled - In-Transit Resale Allowed</span>
+          </div>
+          <div className={styles.shipmentBody}>
+            <div className={styles.shipmentColumn}>
+              <div className={styles.shipmentRow}>
+                <span className={styles.shipmentLabel}>Current Location</span>
+                <span className={styles.shipmentValue}>{shipmentView.currentLocation}</span>
+              </div>
+              <div className={styles.shipmentRow}>
+                <span className={styles.shipmentLabel}>Original Route</span>
+                <span className={styles.shipmentValue}>{shipmentView.originalRoute}</span>
+              </div>
+              <div className={styles.shipmentRow}>
+                <span className={styles.shipmentLabel}>Estimated Arrival</span>
+                <span className={styles.shipmentValue}>{shipmentView.estimatedArrival}</span>
+              </div>
+              <div className={styles.shipmentRow}>
+                <span className={styles.shipmentLabel}>Allowed Route Radius</span>
+                <span className={styles.shipmentValue}>{shipmentView.allowedRouteRadius}</span>
+              </div>
+              <div className={styles.shipmentMapSection}>
+                <div className={styles.shipmentMapTitle}>Current Shipment Location</div>
+                <div className={styles.shipmentMapPlaceholder}>
+                  <span className={styles.shipmentMapChip}>{shipmentView.mapLabel}</span>
+                </div>
+              </div>
+            </div>
+            <div className={styles.shipmentColumn}>
+              <div className={styles.shipmentRow}>
+                <span className={styles.shipmentLabel}>Origin Farm</span>
+                <span className={styles.shipmentValue}>{shipmentView.originFarmName}</span>
+              </div>
+              <div className={styles.shipmentAddress}>{shipmentView.originFarmAddress}</div>
+              <div className={styles.shipmentContact}>{shipmentView.contactName}</div>
+              <div className={styles.shipmentPhone}>{shipmentView.contactPhone}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Transport Details Card */}
+      {(packages.length > 0 || pickupAddress || trackerData) &&
+        !(isLivestockProduct && isInTransitOrder) && (
         <div className="mt-4">
           <TransportDetailsCard
             packages={packages}
             trackerData={trackerData}
             pickupAddress={pickupAddress}
             deliveryAddress={deliveryAddress}
+            pickupAddressTitle={
+              isLivestockProduct
+                ? 'Delivery Address'
+                : 'Pickup Address for final delivery'
+            }
             hidePreparationAddress={true}
             integrityTracker={orderData?.integrityTracker}
             farmName={orderData?.farmData?.farmName}
+            hidePreparationAddress={isLivestockProduct}
+            isLivestockProduct={isLivestockProduct}
+            livestockData={orderData?.livestockData}
           />
         </div>
       )}
@@ -447,4 +702,5 @@ export default function ListSecondaryPage() {
     </div>
   );
 }
+
 

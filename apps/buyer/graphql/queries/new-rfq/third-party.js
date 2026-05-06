@@ -129,6 +129,7 @@ query GetOrder($getOrderId: String!) {
       }
       id
       integrityTracker
+      livestockData
       fedexReadyTime
       fedexPickupDate
       fedexCloseTime

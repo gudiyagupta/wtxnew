@@ -11,6 +11,7 @@ export interface GetAllRFQsInput {
   from?: number;
   search?: string | null;
   isConnected?: boolean;
+  isLivestockRFQ?: boolean;
   createdAt?: {
     gte?: string | null;
     lte?: string | null;

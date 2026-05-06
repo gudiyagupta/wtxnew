@@ -224,13 +224,24 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   }
  
   if (filters.unitType) {
+    const normalizedUnitType = filters.unitType.toLowerCase();
     filterTerms.push(
-      filters.unitType.toLowerCase() === "liters" || filters.unitType.toLowerCase() === "litres"
+      normalizedUnitType === "liters" || normalizedUnitType === "litres"
         ? {
             bool: {
               should: [
                 { term: { "unitType": "liters" } },
                 { term: { "unitType": "litres" } },
+              ],
+              minimum_should_match: 1,
+            },
+          }
+        : normalizedUnitType === "head" || normalizedUnitType === "heads"
+        ? {
+            bool: {
+              should: [
+                { term: { "unitType": "head" } },
+                { term: { "unitType": "heads" } },
               ],
               minimum_should_match: 1,
             },
@@ -271,6 +282,24 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
         "futureHarvestStatus.status":
           filters.productType === 'harvested' ? 'harvested' : 'pending'
       }
+    });
+  }
+
+  // Add product category filter
+  if (filters.productCategory && filters.productCategory !== 'all') {
+    const selectedProductType =
+      filters.productCategory === 'agricultural' ? 'Agricultural' : 'Livestock';
+
+    filterTerms.push({
+      bool: {
+        should: [
+          { term: { "productType.keyword": selectedProductType } },
+          { term: { "productType": selectedProductType } },
+          { term: { "productType": selectedProductType.toLowerCase() } },
+          { match_phrase: { productType: selectedProductType } }
+        ],
+        minimum_should_match: 1,
+      },
     });
   }
 

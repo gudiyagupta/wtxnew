@@ -34,6 +34,24 @@ const mapQuoteToCardData = (
   rfqDetails?: any
 ): QuoteCardData => {
   const isTransxRFQ = sourcing === 'TransxRFQ';
+  const isLivestock = (() => {
+    const shipmentType = String(
+      rfqDetails?.shipmentType || quote?.shipmentType || ''
+    )
+      .trim()
+      .toLowerCase()
+      .replace(/[_\s-]+/g, '');
+    if (shipmentType.includes('livestock')) return true;
+    if (rfqDetails?.livestockTransportDetails || quote?.livestockTransportDetails) {
+      return true;
+    }
+    return Boolean(
+      rfqDetails?.headcount ||
+        rfqDetails?.avgWeightPerAnimal ||
+        rfqDetails?.species ||
+        rfqDetails?.breed
+    );
+  })();
   // Calculate AI match score from totalScore
   const aiMatch = quote?.totalScore ? Math.round(quote.totalScore) : 0;
 
@@ -143,6 +161,8 @@ const mapQuoteToCardData = (
     vehicleType: undefined,
     transxName: transxName,
     ppdName: quote?.ppdName || 'N/A',
+    shipmentType: rfqDetails?.shipmentType || quote?.shipmentType,
+    isLivestock: isLivestock,
     // PPD Services
     connectedPpdServices: Array.isArray(quote?.connectedPpdServices)
       ? quote.connectedPpdServices

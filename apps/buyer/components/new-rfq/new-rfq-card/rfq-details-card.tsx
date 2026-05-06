@@ -16,6 +16,11 @@ interface RfqDetailsCardProps {
     exceptedAmount?: number | string;
     quantity?: number;
     unit?: string;
+    shipmentType?: string;
+    headcount?: number | string;
+    avgWeightPerAnimal?: number | string;
+    species?: string;
+    breed?: string;
     totalNewQuote?: number;
     integrityTracker?: boolean;
     requiredTracker?: boolean;
@@ -36,6 +41,8 @@ interface RfqDetailsCardProps {
       zipCode?: string;
       country?: string;
       phone?: string;
+      contactName?: string;
+      contactPhone?: string;
     };
     pickUpAddress?: {
       addressLine1?: string;
@@ -45,6 +52,8 @@ interface RfqDetailsCardProps {
       zipCode?: string;
       country?: string;
       phone?: string;
+      contactName?: string;
+      contactPhone?: string;
     };
     deliveryaddress?: {
       addressLine1?: string;
@@ -53,6 +62,8 @@ interface RfqDetailsCardProps {
       state?: string;
       zipCode?: string;
       country?: string;
+      contactName?: string;
+      contactPhone?: string;
     };
     deliveryAddress?: {
       addressLine1?: string;
@@ -61,8 +72,13 @@ interface RfqDetailsCardProps {
       state?: string;
       zipCode?: string;
       country?: string;
+      contactName?: string;
+      contactPhone?: string;
     };
+    additionalNotes?:string;
     buyerName?: string;
+    sellerName?: string;
+    transxName?: string;
     phoneNumber?: string;
     preferredLocation?: string;
     productName?: string;
@@ -86,6 +102,18 @@ export default function RfqDetailsCard({
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const { convertPrice } = useConvertedPrice();
   const isTransxRFQ = sourcing === 'TransxRFQ';
+  const isHeadUnit = rfqDetails?.unit?.trim().toLowerCase() === 'head';
+  const isLivestockShipment = (() => {
+    const normalizedShipmentType = String(rfqDetails?.shipmentType || '')
+      .toLowerCase()
+      .replace(/[_\s-]+/g, '');
+    if (normalizedShipmentType.includes('livestock')) return true;
+
+    // Fallback for older payloads where livestock details are appended in notes.
+    const normalizedDetails = String(rfqDetails?.detailRequirements || '').toLowerCase();
+    return normalizedDetails.includes('livestock transport details');
+  })();
+  const isPpdrRFQ = sourcing === 'PpdrRFQ';
   const isSellerRFQ = sourcing === 'SellerRFQ';
   const pickupAddress = rfqDetails?.pickupAddress || rfqDetails?.pickUpAddress;
   const deliveryAddress =
@@ -195,6 +223,90 @@ export default function RfqDetailsCard({
     return rfqDetails.transportedBy;
   };
 
+  const formatHeadcount = () => {
+    const value = rfqDetails?.headcount;
+    if (value === null || value === undefined || value === '') return 'N/A';
+    return `${value} Head`;
+  };
+
+  const formatAverageWeight = () => {
+    const value = rfqDetails?.avgWeightPerAnimal;
+    if (value === null || value === undefined || value === '') return 'N/A';
+    const normalized = String(value).trim();
+    if (/kg$/i.test(normalized)) return normalized;
+    return `${normalized} kg`;
+  };
+
+  const getPickupAddress = () =>
+    rfqDetails?.pickupAddress || rfqDetails?.pickUpAddress;
+
+  const getDeliveryAddress = () =>
+    rfqDetails?.deliveryaddress || rfqDetails?.deliveryAddress;
+  const hasLivestockAddresses = Boolean(getPickupAddress() || getDeliveryAddress());
+
+  const getAddressFirmName = (address?: any) =>
+    address?.firmName ||
+    address?.companyName ||
+    address?.businessName ||
+    address?.name ||
+    rfqDetails?.transxName ||
+    rfqDetails?.sellerName ||
+    rfqDetails?.buyerName ||
+    'N/A';
+
+  const getAddressContactPerson = (address?: any) =>
+    address?.contactName ||
+    address?.contactPerson ||
+    address?.name ||
+    rfqDetails?.buyerName ||
+    'N/A';
+
+  const getAddressPhone = (address?: any) => {
+    const phone =
+      address?.contactPhone ||
+      address?.contactNumber ||
+      address?.mobileNumber ||
+      address?.phone ||
+      rfqDetails?.phoneNumber ||
+      '';
+    if (!phone) return 'N/A';
+    return phone.startsWith('+') ? phone : `+${phone}`;
+  };
+
+  const getAddressPrimaryLine = (address?: any) => {
+    if (!address) return 'N/A';
+    const line = [address.addressLine1, address.addressLine2]
+      .filter(Boolean)
+      .join(' ');
+    return line || 'N/A';
+  };
+
+  const getAddressSecondaryLine = (address?: any) => {
+    if (!address) return 'N/A';
+    const line = [
+      address.country,
+      address.city,
+      address.state,
+      address.zipCode || address.postalCode,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    return line || 'N/A';
+  };
+
+  const getRequirementText = () => {
+    const raw = String(
+      rfqDetails?.detailRequirements || rfqDetails?.additionalNotes || ''
+    );
+    if (!raw) return '';
+    if (!isLivestockShipment) return raw;
+
+    // Older payloads can append livestock detail metadata in the same notes block.
+    // Keep only buyer requirement instructions in this section.
+    return raw
+      .replace(/\s*livestock\s+transport\s+details\s*[:\-][\s\S]*$/i, '')
+      .trim() || 'N/A';
+  };
   const formatExpectedPrice = () => {
 const price =
         rfqDetails?.expectedPrice ??
@@ -219,7 +331,11 @@ const price =
     <div className={styles.rfqDetailsSection}>
       {/* Main Card Container */}
       <div
-        className={`${styles.rfqDetailsCard} ${showMoreDetails ? styles.rfqDetailsCardExpanded : ''}`}
+        className={`${styles.rfqDetailsCard} ${showMoreDetails ? styles.rfqDetailsCardExpanded : ''} ${
+          isLivestockShipment && hasLivestockAddresses
+            ? styles.rfqDetailsCardLivestock
+            : ''
+        }`}
       >
         {/* Header */}
         <div className={styles.rfqDetailsHeader}>
@@ -269,7 +385,7 @@ const price =
               </span>
             </div>
 
-            {!isTransxRFQ && (
+            {!isTransxRFQ && !isHeadUnit && !isLivestockShipment && (
               <div className={styles.rfqDetailRow}>
                 <span className={styles.rfqDetailLabel}>
                   Integrity Tracker Required
@@ -279,8 +395,29 @@ const price =
                 </span>
               </div>
             )}
+          </div>
 
-            {isTransxRFQ && (
+          {/* Right Column - Conditional layout */}
+          {isTransxRFQ ? (
+            <div className={styles.rfqDetailsRight}>
+              <div className={styles.rfqDetailRow}>
+                <span className={styles.rfqDetailLabel}>Qty for quote</span>
+                <span className={styles.rfqDetailValue}>
+                  {formatQuoteQuantity()}
+                </span>
+              </div>
+
+              {!isHeadUnit && !isLivestockShipment && (
+                <div className={styles.rfqDetailRow}>
+                  <span className={styles.rfqDetailLabel}>
+                    Integrity Tracker Required
+                  </span>
+                  <span className={styles.rfqDetailValue}>
+                    {rfqDetails?.integrityTracker ? 'Yes' : 'No'}
+                  </span>
+                </div>
+              )}
+
               <div className={styles.rfqDetailRow}>
                 <span className={styles.rfqDetailLabel}>
                   Preferred Transport Type
@@ -289,11 +426,8 @@ const price =
                   {formatTransportType()}
                 </span>
               </div>
-            )}
-          </div>
-
-          {/* Right Column - Conditional layout */}
-          {showTransxAddresses ? (
+            </div>
+          ) : showTransxAddresses ? (
             <div className={styles.rfqDetailsRight}>
               {hasPickupAddress && (
                 <div className={styles.addressSection}>
@@ -345,6 +479,114 @@ const price =
           ) : null}
         </div>
 
+        {isLivestockShipment && (
+          <div className={styles.livestockSection}>
+            <h3 className={styles.sectionTitle}>Livestock Transport Details</h3>
+            <div className={styles.livestockGrid}>
+              <div className={styles.rfqDetailRow}>
+                <span className={styles.rfqDetailLabel}>Transport Type</span>
+                <span className={styles.rfqDetailValue}>{formatTransportType()}</span>
+              </div>
+              <div className={styles.rfqDetailRow}>
+                <span className={styles.rfqDetailLabel}>Species</span>
+                <span className={styles.rfqDetailValue}>{rfqDetails?.species || 'N/A'}</span>
+              </div>
+              <div className={styles.rfqDetailRow}>
+                <span className={styles.rfqDetailLabel}>Breed</span>
+                <span className={styles.rfqDetailValue}>{rfqDetails?.breed || 'N/A'}</span>
+              </div>
+              <div className={styles.rfqDetailRow}>
+                <span className={styles.rfqDetailLabel}>Total Animals</span>
+                <span className={styles.rfqDetailValue}>{formatHeadcount()}</span>
+              </div>
+              <div className={styles.rfqDetailRow}>
+                <span className={styles.rfqDetailLabel}>Average Weight per Animal</span>
+                <span className={styles.rfqDetailValue}>{formatAverageWeight()}</span>
+              </div>
+            </div>
+
+            {(getPickupAddress() || getDeliveryAddress()) && (
+              <div className={styles.livestockAddressSection}>
+                <div className={styles.livestockAddressGrid}>
+                  <div className={styles.livestockAddressCard}>
+                    <div className={styles.livestockAddressHeading}>
+                      Pickup Address
+                    </div>
+                    <div className={styles.livestockAddressRow}>
+                      <span className={styles.livestockAddressKey}>Firm Name:</span>
+                      <span className={styles.livestockAddressVal}>
+                        {getAddressFirmName(getPickupAddress())}
+                      </span>
+                    </div>
+                    <div className={styles.livestockAddressRow}>
+                      <span className={styles.livestockAddressKey}>Address:</span>
+                      <span className={styles.livestockAddressVal}>
+                        <span className={styles.livestockAddressValueLine}>
+                          {getAddressPrimaryLine(getPickupAddress())}
+                        </span>
+                        <span className={styles.livestockAddressValueLine}>
+                          {getAddressSecondaryLine(getPickupAddress())}
+                        </span>
+                      </span>
+                    </div>
+                    <div className={styles.livestockAddressRow}>
+                      <span className={styles.livestockAddressKey}>
+                        Contact Person:
+                      </span>
+                      <span className={styles.livestockAddressVal}>
+                        {getAddressContactPerson(getPickupAddress())}
+                      </span>
+                    </div>
+                    <div className={styles.livestockAddressRow}>
+                      <span className={styles.livestockAddressKey}>Phone Number:</span>
+                      <span className={styles.livestockAddressVal}>
+                        {getAddressPhone(getPickupAddress())}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className={styles.livestockAddressCard}>
+                    <div className={styles.livestockAddressHeading}>
+                      Delivery Address
+                    </div>
+                    <div className={styles.livestockAddressRow}>
+                      <span className={styles.livestockAddressKey}>Firm Name:</span>
+                      <span className={styles.livestockAddressVal}>
+                        {getAddressFirmName(getDeliveryAddress())}
+                      </span>
+                    </div>
+                    <div className={styles.livestockAddressRow}>
+                      <span className={styles.livestockAddressKey}>Address:</span>
+                      <span className={styles.livestockAddressVal}>
+                        <span className={styles.livestockAddressValueLine}>
+                          {getAddressPrimaryLine(getDeliveryAddress())}
+                        </span>
+                        <span className={styles.livestockAddressValueLine}>
+                          {getAddressSecondaryLine(getDeliveryAddress())}
+                        </span>
+                      </span>
+                    </div>
+                    <div className={styles.livestockAddressRow}>
+                      <span className={styles.livestockAddressKey}>
+                        Contact Person:
+                      </span>
+                      <span className={styles.livestockAddressVal}>
+                        {getAddressContactPerson(getDeliveryAddress())}
+                      </span>
+                    </div>
+                    <div className={styles.livestockAddressRow}>
+                      <span className={styles.livestockAddressKey}>Phone Number:</span>
+                      <span className={styles.livestockAddressVal}>
+                        {getAddressPhone(getDeliveryAddress())}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Expanded Details (Hidden by default) */}
         <div className={styles.expandedDetails}>
           {/* Preferred Vendor Location */}
@@ -361,13 +603,11 @@ const price =
           )}
 
           {/* Product/Procurement Details */}
-          {rfqDetails?.detailRequirements && (
+          {(rfqDetails?.detailRequirements || rfqDetails?.additionalNotes) && (
             <div className={styles.procurementSection}>
-              <h3 className={styles.sectionTitle}>
-                {rfqDetails?.productName || 'Product Procurement'}
-              </h3>
+              <h3 className={styles.sectionTitle}>Requirement Details</h3>
               <p className={styles.procurementDescription}>
-                {rfqDetails.detailRequirements}
+                {getRequirementText()}
               </p>
             </div>
           )}
@@ -381,6 +621,7 @@ const price =
         {/* Show More Button - Always at bottom */}
         {(rfqDetails?.preferredLocation ||
           rfqDetails?.detailRequirements ||
+          rfqDetails?.additionalNotes ||
           (rfqDetails?.attachments && rfqDetails.attachments.length > 0)) && (
             <button
               className={styles.showMoreButton}

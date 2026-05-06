@@ -29,9 +29,17 @@ interface Timeline {
   TransxReadyForPickUp?: number;
 }
 
+interface AitTimeline {
+  requestCreated?: boolean;
+  intentFeePaid?: boolean;
+  goxReview?: boolean;
+  escrowPayment?: boolean;
+  orderCreated?: boolean;
+}
+
 interface OrderStatusStepperProps {
   currentStatus?: string;
-  timeline?: Timeline;
+  timeline?: Timeline | AitTimeline;
   steps?: string[];
   communicationStageCount?: number;
   className?: string;
@@ -47,6 +55,16 @@ const mapApiStatusToStep = (apiStatus: string, steps: string[]): string => {
   const statusToStepMap: Record<string, string[]> = {
     ACCEPTED: ['Accepted'],
     COMMISSIONING_STAGE: ['Accepted'],
+    REQUEST_CREATED: ['Request Created'],
+    INTENT_FEE_PAID: ['Intent Fee Paid'],
+    GOX_REVIEW: ['GoX Review'],
+    PENDING_GOX_REVIEW: ['GoX Review'],
+    'UNDER GOX REVIEW': ['GoX Review'],
+    ESCROW_PAYMENT: ['Escrow Payment'],
+    PAYMENT_PENDING: ['Escrow Payment'],
+    GOX_APPROVED_AWAITING_PAYMENT: ['Escrow Payment'],
+    ORDER_CREATED: ['Order Created'],
+    TRANSFERRED: ['Order Created'],
     PAYMENT_INITIATED: ['Payment Initiated'],
     PAYMENT_PROCESSING: ['Payment Verified'],
     PAYMENT_VERIFIED: ['Payment Verified'],
@@ -136,6 +154,43 @@ export function PpdStepper({
   // Map timeline keys to step names, then find index in steps array
   const getStepIndexFromTimeline = useMemo((): number => {
     if (!timeline) return -1;
+
+    // Check if this is an AIT timeline (has requestCreated/intentFeePaid/goxReview/escrowPayment/orderCreated)
+    const aitTimeline = timeline as AitTimeline;
+    if ('requestCreated' in timeline || 'intentFeePaid' in timeline) {
+      // AIT-specific timeline mapping
+      if (aitTimeline.orderCreated === true) {
+        const index = steps.findIndex((s) =>
+          s.toLowerCase().includes('order created')
+        );
+        if (index >= 0) return index;
+      }
+      if (aitTimeline.escrowPayment === true) {
+        const index = steps.findIndex((s) =>
+          s.toLowerCase().includes('escrow payment')
+        );
+        if (index >= 0) return index;
+      }
+      if (aitTimeline.goxReview === true) {
+        const index = steps.findIndex((s) =>
+          s.toLowerCase().includes('gox review')
+        );
+        if (index >= 0) return index;
+      }
+      if (aitTimeline.intentFeePaid === true) {
+        const index = steps.findIndex((s) =>
+          s.toLowerCase().includes('intent fee paid')
+        );
+        if (index >= 0) return index;
+      }
+      if (aitTimeline.requestCreated === true) {
+        const index = steps.findIndex((s) =>
+          s.toLowerCase().includes('request created')
+        );
+        if (index >= 0) return index;
+      }
+      return -1;
+    }
 
     // Map timeline keys to step names (in priority order - check most advanced first)
     if (timeline.DELIVERED === true) {
@@ -359,7 +414,29 @@ export function PpdStepper({
     if (timeline && index < steps.length) {
       const stepName = steps[index].toLowerCase();
 
-      // Check completed steps based on timeline and step name
+      // Check if this is an AIT timeline (has requestCreated/intentFeePaid/goxReview/escrowPayment/orderCreated)
+      const aitTimeline = timeline as AitTimeline;
+      if ('requestCreated' in timeline || 'intentFeePaid' in timeline) {
+        // AIT-specific step completion
+        if (stepName.includes('request created')) {
+          return aitTimeline.requestCreated === true;
+        }
+        if (stepName.includes('intent fee paid')) {
+          return aitTimeline.intentFeePaid === true;
+        }
+        if (stepName.includes('gox review')) {
+          return aitTimeline.goxReview === true;
+        }
+        if (stepName.includes('escrow payment')) {
+          return aitTimeline.escrowPayment === true;
+        }
+        if (stepName.includes('order created')) {
+          return aitTimeline.orderCreated === true;
+        }
+        return false;
+      }
+
+      // PPD/Transx timeline checks
       if (stepName.includes('accepted')) {
         return timeline.ACCEPTED === true;
       }

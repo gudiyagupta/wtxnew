@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React ,{useMemo} from 'react';
 import moment from 'moment';
 import { CheckCircle2 } from 'lucide-react';
 import styles from './order-overview.module.css';
@@ -258,6 +258,62 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
     ? moment(paymentDate).format('YYYY-MM-DD HH:mm:ss')
     : 'N/A';
 
+  // Platform fee - can be passed as prop or calculated
+  const platformFeeItem = safeOrderData.platformFeeItem || null;
+
+  // Integrity tracker information
+  const integrityTracker = safeOrderData.integrityTracker || false;
+  const trackerCost = safeOrderData.trackerData?.trackerCost
+    ? parseFloat(String(safeOrderData.trackerData.trackerCost))
+    : 0;
+  const actualPaymentAmount = safeOrderData.paymentAmount;
+  const isLivestockOrder =
+    String(safeOrderData?.livestockData?.shipmentDetails?.shipmentType || '')
+      .toLowerCase()
+      .trim() === 'livestock' ||
+    String(safeOrderData?.item?.unit || '').toLowerCase().trim() === 'head' ||
+    String(safeOrderData?.productData?.attributes?.productType || '')
+      .toLowerCase()
+      .trim() === 'livestock';
+
+  // Calculate payment breakdown
+  const paymentBreakdown = useMemo(() => {
+    // Item subtotal is the base order amount (product quote price)
+    const itemSubtotal = productQuotePrice;
+
+    // Calculate platform fee
+    const platformFee = platformFeeItem?.feeValue
+      ? (itemSubtotal * platformFeeItem.feeValue) / 100
+      : totalEstimatedValue - itemSubtotal; // Fallback: difference if platform fee API not available
+
+    // Use actual payment amount if available, otherwise calculate
+    const calculatedSubTotal = itemSubtotal + platformFee;
+    const subTotal = actualPaymentAmount || calculatedSubTotal;
+
+    const shouldShowTracker = !isLivestockOrder;
+    // Total = item subtotal + platform fee + tracker (only for non-livestock)
+    const total =
+      itemSubtotal +
+      platformFee +
+      (shouldShowTracker && integrityTracker && trackerCost ? trackerCost : 0);
+
+    return {
+      itemSubtotal,
+      platformFee,
+      tracker:
+        shouldShowTracker && integrityTracker && trackerCost ? trackerCost : null,
+      subTotal,
+      total,
+    };
+  }, [
+    productQuotePrice,
+    platformFeeItem,
+    integrityTracker,
+    trackerCost,
+    totalEstimatedValue,
+    actualPaymentAmount,
+    isLivestockOrder,
+  ]);
   const paymentSummary = {
     itemSubtotal: productQuotePrice,
     platformFee: safeOrderData.paymentFees ?? null,
@@ -402,12 +458,13 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
                   {formatAmountOrPlaceholder(paymentSummary.platformFee, currency)}
                 </span>
               </div>
-              <div className={styles.paymentSummaryItem}>
+               {!isLivestockOrder && (
+                <div className={styles.paymentSummaryItem}>
                 <span className={styles.paymentSummaryLabel}>Tracker:</span>
                 <span className={styles.paymentSummaryAmount}>
                   {formatAmountOrPlaceholder(paymentSummary.tracker, currency)}
                 </span>
-              </div>
+              </div>)}
               <div className={`${styles.paymentSummaryItem} ${styles.paymentSummarySubtotal}`}>
                 <span className={styles.paymentSummaryLabel}>SubTotal:</span>
                 <span className={styles.paymentSummaryAmount}>
