@@ -58,6 +58,9 @@ interface QuoteData {
   pickUpAddress?: any;
   packageDimensions?: any;
   trackerData?: any;
+  livestockData?: any;
+  livestockDetails?: any;
+  isLivestockProduct?: boolean;
 }
 
 interface RFQData {
@@ -651,7 +654,8 @@ export default function GoxOrder({
       {/* <OrderOverview orderData={orderData} /> */}
       {(quoteData.packageDimensions?.length > 0 ||
         quoteData.pickUpAddress ||
-        quoteData.trackerData) && (
+        quoteData.trackerData ||
+        quoteData.isLivestockProduct) && (
           <TransportDetailsCard
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
@@ -659,6 +663,9 @@ export default function GoxOrder({
             deliveryAddress={orderData?.deliveryAddress?.[0]}
             transx={orderData?.transx}
             buyer={orderData?.buyer}
+            isLivestockProduct={quoteData.isLivestockProduct}
+            livestockDetails={quoteData.livestockDetails}
+            livestockData={quoteData.livestockData}
             seller={orderData?.seller}
           />
         )}

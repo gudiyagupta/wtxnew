@@ -402,6 +402,7 @@ const OngoingRfqPage = () => {
                       rfq={rfq}
                       showMoreOptions={false}
                       showTitleMessageButton={false}
+                      hideIntegrityTrackerForHeadUnit
                     />
                   ))}
                 </div>

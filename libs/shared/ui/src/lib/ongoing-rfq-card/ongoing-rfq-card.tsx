@@ -85,6 +85,7 @@ export interface OngoingRfqCardProps {
   showHeaderActionGroup?: boolean;
   showHeaderMessageButton?: boolean;
   showHeaderChangeRequestButton?: boolean;
+  hideIntegrityTrackerForHeadUnit?: boolean;
   notificationCount?: number;
 }
 
@@ -103,6 +104,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   showHeaderActionGroup = true,
   showHeaderMessageButton = true,
   showHeaderChangeRequestButton = true,
+  hideIntegrityTrackerForHeadUnit = false,
   notificationCount = 0,
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
@@ -178,7 +180,12 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
       ? `${rfq.estimatedPreparationTimeDays} days`
       : 'N/A';
 
-  // Use custom metric columns if provided otherwise use default
+  const hideIntegrityTrackerMetric =
+    hideIntegrityTrackerForHeadUnit &&
+    typeof rfq.unit === 'string' &&
+    rfq.unit.trim().toLowerCase() === 'head';
+
+  // Use custom metric columns if provided, otherwise use default
   const metricColumns = customMetricColumns || [
     [
       { label: 'Quotation Date', value: formatDateTime(rfq.createdAt) },
@@ -189,7 +196,9 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
     [
       { label: 'RFQ ID', value: rfqIdFromSellerPo || 'N/A' },
       { label: 'Qty for quote', value: quantityLabel },
-      { label: 'Integrity Tracker Required', value: integrityLabel },
+      ...(!hideIntegrityTrackerMetric
+        ? [{ label: 'Integrity Tracker Required', value: integrityLabel }]
+        : []),
       { label: 'Expiring in', value: formatDateTime(rfq.expiresOn) },
     ],
   ];

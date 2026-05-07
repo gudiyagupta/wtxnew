@@ -1,11 +1,16 @@
 'use client';
 import Image from 'next/image';
 import clsx from 'clsx';
+import { useState } from 'react';
 import styles from './rfq-selection.module.css';
 import sellerIcon from '../../../../assets/rfq/seller.png';
 import ppdIcon from '../../../../assets/rfq/ppd.png';
 import goxIcon from '../../../../assets/rfq/gox.png';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
+import {
+  ShipmentTypeSelectModal,
+  type ShipmentTypeOption,
+} from 'apps/buyer/components/new-rfq/common/shipment-type-select-modal';
 
 const rfqSections = [
   {
@@ -50,6 +55,33 @@ const rfqSections = [
 ];
 
 const RfqSelectionPage = () => {
+  const [isShipmentTypeModalOpen, setIsShipmentTypeModalOpen] = useState(false);
+  const [goxRedirectBase, setGoxRedirectBase] = useState('/app/new-rfq/create-gox-rfq');
+
+  const buildShipmentTypeRedirectUrl = (baseHref: string, shipmentTypeId: string) => {
+    const [pathname, queryString = ''] = baseHref.split('?');
+    const searchParams = new URLSearchParams(queryString);
+    searchParams.set('shipmentType', shipmentTypeId);
+    return `${pathname}?${searchParams.toString()}`;
+  };
+
+  const handleRfqSelect = (optionId: string, href: string) => {
+    if (optionId === 'logistics') {
+      setGoxRedirectBase(href);
+      setIsShipmentTypeModalOpen(true);
+      return;
+    }
+    window.location.href = href;
+  };
+
+  const handleShipmentTypeSelect = (shipmentType: ShipmentTypeOption) => {
+    setIsShipmentTypeModalOpen(false);
+    window.location.href = buildShipmentTypeRedirectUrl(
+      goxRedirectBase,
+      shipmentType.id
+    );
+  };
+
   return (
     <div className={styles.pageBackground}>
       <div className={styles.pageWrapper}>
@@ -62,7 +94,7 @@ const RfqSelectionPage = () => {
             <div key={section.id} className={styles.section}>
               <h2 className={styles.sectionHeader}>{section.title}</h2>
               <div className={styles.groupedCardContainer}>
-                {section.options.map((option, index) => (
+                {section.options.map((option) => (
                   <div key={option.id} className={styles.rfqCard}>
                     <div className={styles.rfqIcon}>
                       <Image
@@ -82,7 +114,7 @@ const RfqSelectionPage = () => {
                     <div className={styles.rfqAction}>
                       <button
                         className={styles.actionButton}
-                        onClick={() => (window.location.href = option.href)}
+                        onClick={() => handleRfqSelect(option.id, option.href)}
                       >
                         Select
                       </button>
@@ -93,6 +125,12 @@ const RfqSelectionPage = () => {
             </div>
           ))}
         </div>
+
+        <ShipmentTypeSelectModal
+          isOpen={isShipmentTypeModalOpen}
+          onClose={() => setIsShipmentTypeModalOpen(false)}
+          onSelect={handleShipmentTypeSelect}
+        />
       </div>
     </div>
   );

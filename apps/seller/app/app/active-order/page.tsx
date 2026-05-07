@@ -510,6 +510,7 @@ const ActiveOrderPage = () => {
                     customMetricColumns={customMetricColumns}
                     prefix="PO"
                     hideBadges={true}
+                    hideIntegrityTrackerForHeadUnit={true}
                     notificationCount={order.unreadNotificationCount || 0}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
                     onMessageClick={() => handleMessageClick(order)}

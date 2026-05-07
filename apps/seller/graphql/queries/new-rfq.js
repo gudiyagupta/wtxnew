@@ -321,6 +321,7 @@ export const GET_ORDER_LIST = gql`
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
@@ -449,7 +450,6 @@ export const GET_ORDER_LIST = gql`
       unreadNotificationCount
       hasUnreadOrderNotifications
     }
-    
     lastKey
     success
     message
@@ -829,6 +829,7 @@ query GetOrderDetailsById($orderId: String!) {
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
