@@ -1760,7 +1760,7 @@ const CreateGoxPage = () => {
         //   await matchTopRfq(values, rfqId)
         // }
 
-        // window.location.href = '/app/new-rfq';
+        window.location.href = '/app/new-rfq';
       } else {
         const errorMessage = data?.createTransxRFQ?.message;
         if (isBoxCountExceededMessage(errorMessage)) {

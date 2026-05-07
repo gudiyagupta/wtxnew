@@ -304,7 +304,7 @@ export default function CheckoutPage() {
           );
           setDirectOpen(false);
           setTimeout(() => {
-            router.push('/secondary-market?productType=Livestock');
+            router.push('/app/new-rfq/ait-reroute-rfq');
           }, 1200);
           return;
         }

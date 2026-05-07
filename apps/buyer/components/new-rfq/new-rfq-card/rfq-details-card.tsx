@@ -225,13 +225,13 @@ export default function RfqDetailsCard({
 
   const formatHeadcount = () => {
     const value = rfqDetails?.headcount;
-    if (value === null || value === undefined || value === '') return 'N/A';
+    if (value === null || value === undefined || value === '') return '-';
     return `${value} Head`;
   };
 
   const formatAverageWeight = () => {
     const value = rfqDetails?.avgWeightPerAnimal;
-    if (value === null || value === undefined || value === '') return 'N/A';
+    if (value === null || value === undefined || value === '') return '-';
     const normalized = String(value).trim();
     if (/kg$/i.test(normalized)) return normalized;
     return `${normalized} kg`;
