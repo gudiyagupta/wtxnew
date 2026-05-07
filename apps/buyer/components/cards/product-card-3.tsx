@@ -2,6 +2,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import ReactCountryFlag from 'react-country-flag';
 import { Galleria } from 'primereact/galleria';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
@@ -15,6 +17,7 @@ import WTXLogo from '../../assets/blackLogo.png';
 const ProductCard3 = (props: any) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { convertPrice } = useConvertedPrice();
+  const router = useRouter();
 
   // --- Logic for Images ---
   const rawImages = props?.items?.itemImageSrc?.map((item: any) => item?.url) || [];
@@ -33,7 +36,7 @@ const ProductCard3 = (props: any) => {
     trackMixpanelEvent(BUYER_PRODUCT_VIEWED, {
       product_id: props?.items?.Id,
     });
-    window.location.href = `/product/${props?.items?.Id}`;
+    router.push(`/product/${props?.items?.Id}`);
   };
 
   const onItemChange = (event: any) => {
@@ -63,29 +66,37 @@ const ProductCard3 = (props: any) => {
         style={{ cursor: 'pointer' }}
       >
         {item ? (
-        <img
+        <Image
           src={item}
           alt={props?.items?.title ? `${props?.items?.title} image` : 'Product image'}
+          fill
+          sizes="(max-width: 576px) 50vw, (max-width: 992px) 33vw, 25vw"
           className="product-card3__image"
+          style={{ objectFit: 'cover' }}
+          loading="eager"
         />
         ):(
-          <img src={WTXLogo.src} alt="Logo" style={{width:"100%", height:"100%", objectFit:"contain"}}/>
+          <Image src={WTXLogo.src} alt="Logo" fill sizes="80px" style={{ objectFit: 'contain' }} />
         )}
 
         {showFarmBadge && (
           <div className="product-card3__verified-badge" style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 2 }}>
-            <img
-              src={verifiedFarmBadge?.src}
+            <Image
+              src={verifiedFarmBadge}
               alt="Verified Farm"
+              width={32}
+              height={32}
               style={{ height: '32px', width: 'auto' }}
             />
           </div>
         )}
         {showSellerBadge && (
           <div className="product-card3__verified-badge" style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 2 }}>
-            <img
-              src={verifiedSellerBadge.src}
+            <Image
+              src={verifiedSellerBadge}
               alt="Verified Seller"
+              width={32}
+              height={32}
               style={{ height: '32px', width: 'auto' }}
             />
           </div>
@@ -110,7 +121,6 @@ const ProductCard3 = (props: any) => {
       <Galleria
         value={images}
         className="product-card3__galleria "
-        
         circular
         showItemNavigators={images.length > 1}
         showIndicators={images.length > 1}
