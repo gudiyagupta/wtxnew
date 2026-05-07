@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './ongoing-rfq-card.module.css';
 import { RfqItem, RfqStatus } from '../rfq-card/types';
 import messageIcon from '../../assets/message-icon.png';
@@ -76,6 +76,7 @@ export interface OngoingRfqCardProps {
   onChangeRequestClick?: (rfqId: string) => void;
   onMessageClick?: (rfqId: string) => void;
   onMenuClick?: (rfqId: string, event: React.MouseEvent) => void;
+  onCancelOrder?: (rfqId: string) => void;
   className?: string;
   hideBadges?: boolean;
   prefix?: string;
@@ -95,6 +96,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   onChangeRequestClick,
   onMessageClick,
   onMenuClick,
+  onCancelOrder,
   className = '',
   hideBadges = false,
   prefix = 'RFQ',
@@ -113,6 +115,19 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   const isNew = isNewRfq(rfq.createdAt);
   // const isUpdated = isRecentlyUpdated(rfq.updatedAt);
   const dateTime = formatDateTimeDisplay(rfq.createdAt);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    if (menuOpen) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [menuOpen]);
 
   const handleCardClick = useCallback(() => {
     if (onCardClick) {
@@ -271,14 +286,59 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
               </button>
             )}
             {showMoreOptions && (
-              <button
-                type="button"
-                className={styles.rfqMenuButton}
-                onClick={handleMenuClick}
-                aria-label="More options"
-              >
-                <i className="bi bi-three-dots-vertical" />
-              </button>
+              <div ref={menuRef} style={{ position: 'relative', flexShrink: 0 }}>
+                <button
+                  type="button"
+                  className={styles.rfqMenuButton}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (onMenuClick) onMenuClick(rfq.id, e);
+                    setMenuOpen((prev) => !prev);
+                  }}
+                  aria-label="More options"
+                >
+                  <i className="bi bi-three-dots-vertical" />
+                </button>
+                {menuOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '100%',
+                      right: 0,
+                      zIndex: 200,
+                      background: '#ffffff',
+                      border: '1px solid #e4e7ec',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+                      minWidth: '150px',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      style={{
+                        display: 'block',
+                        width: '100%',
+                        padding: '10px 16px',
+                        background: 'transparent',
+                        border: 'none',
+                        textAlign: 'left',
+                        fontSize: '14px',
+                        color: '#b42318',
+                        cursor: 'pointer',
+                        fontWeight: 500,
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMenuOpen(false);
+                        if (onCancelOrder) onCancelOrder(rfq.id);
+                      }}
+                    >
+                      Cancel Order
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         )}
