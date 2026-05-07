@@ -270,7 +270,7 @@ const NftList = () => {
   return (
     <>
       <AdminPageHeader
-        name="NFT Details"
+        name="DSR Details"
         buttonName={
           currentSeller?.seller?.verified && currentSeller?.seller?.active
             ? 'Create Product'
