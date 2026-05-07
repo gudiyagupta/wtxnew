@@ -477,19 +477,19 @@ export default function RFQDetailsSection({
     const normalized = String(value || '')
       .trim()
       .toLowerCase();
-    if (!normalized) return 'N/A';
+    if (!normalized) return '-';
     if (normalized === 'road') return 'Road Transport';
     if (normalized === 'air') return 'Air Transport';
     if (normalized === 'sea') return 'Sea Transport';
     if (normalized === 'rail') return 'Rail Transport';
-    return value || 'N/A';
+    return value || '-';
   };
   const formatLivestockHeadcount = (value?: number | string | null) =>
     value === null || value === undefined || value === ''
-      ? 'N/A'
+      ? '-'
       : `${value} Head`;
   const formatLivestockWeight = (value?: number | string | null) => {
-    if (value === null || value === undefined || value === '') return 'N/A';
+    if (value === null || value === undefined || value === '') return '-';
     const normalized = String(value).trim();
     return /kg$/i.test(normalized) ? normalized : `${normalized} kg`;
   };
