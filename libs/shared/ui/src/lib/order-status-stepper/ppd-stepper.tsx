@@ -39,7 +39,7 @@ interface AitTimeline {
 
 interface OrderStatusStepperProps {
   currentStatus?: string;
-  timeline?: Timeline | AitTimeline;
+  timeline?: any;
   steps?: string[];
   communicationStageCount?: number;
   className?: string;

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import styles from './transport-details-card.module.css';
-import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
+// import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
 
 export interface TransportPackage {
   length?: number | string;
@@ -994,12 +994,12 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
           )}
         </div>
       </div>
-      <AttachmentViewer
+      {/* <AttachmentViewer
         isOpen={isHealthViewerOpen}
         onClose={() => setIsHealthViewerOpen(false)}
         attachments={healthViewerItems}
         initialIndex={0}
-      />
+      /> */}
     </div>
   );
 };

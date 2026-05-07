@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import styles from './new-rfq.module.css';
 import parse from 'html-react-parser';
-import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
+import AttachmentViewer from '../../components/message/attachment-viewer';
 
 interface RFQDetailsSectionProps {
   rfqData?: {

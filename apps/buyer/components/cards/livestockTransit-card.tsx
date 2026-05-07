@@ -104,7 +104,13 @@ export const LivestockTransitCard = ({ item }: { item: SecondaryMarketItem }) =>
 
       <div className={styles.content}>
         <span className={styles.badge}>
-          {formatStatus(item?.statusLabel || item?.poDetails?.currentLocationStatus || item?.poDetails?.orderStatus)}
+         formatStatus(
+                          (
+                            item?.statusLabel ||
+                            item?.poDetails?.currentLocationStatus ||
+                            item?.poDetails?.orderStatus
+                          ) ?? undefined
+                        )
         </span>
 
         <div>

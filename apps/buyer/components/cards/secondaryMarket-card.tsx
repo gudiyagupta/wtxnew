@@ -26,9 +26,9 @@ export const SecondaryMarketCard = (props: SecondaryMarketCardProps) => {
   const isStatusBadge = isLivestockInTransitCard || Boolean(item?.statusLabel);
 
   const { days, hours, minutes, seconds } = useCountdownTimer(
-    endTime,
-    startTime,
-    item?.orderType
+    endTime ?? "",
+    startTime ?? "",
+    item?.orderType ??""
   );
   const { convertPrice } = useConvertedPrice();
   const formatLocation = () => {
@@ -153,8 +153,9 @@ export const SecondaryMarketCard = (props: SecondaryMarketCardProps) => {
                   )}
                   <div className="overlay-price-section">
                     <div className="overlay-price">
-                      {convertPrice(item?.fixedPriceDetails?.price)}
-                      {/* ${item?.fixedPriceDetails?.price || '5'} */}
+                      {convertPrice(item?.fixedPriceDetails?.price ?? '0')}
+                      {/* ${item?.fixedPriceDetails?.
+                      price || '5'} */}
                     </div>
                     <div className="overlay-expand-icon">
                       <i className="bi bi-arrow-up-right"></i>

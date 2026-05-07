@@ -683,7 +683,6 @@ export default function ListSecondaryPage() {
             hidePreparationAddress={true}
             integrityTracker={orderData?.integrityTracker}
             farmName={orderData?.farmData?.farmName}
-            hidePreparationAddress={isLivestockProduct}
             isLivestockProduct={isLivestockProduct}
             livestockData={orderData?.livestockData}
           />

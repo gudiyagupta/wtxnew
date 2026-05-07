@@ -25,7 +25,7 @@ export interface SecondaryMarketItem {
   preferredVendorLocations?: string[] | null;
   locationLabel?: string | null;
   etaLabel?: string | null;
-  statusLabel?: string | null;
+  statusLabel?: string | null| undefined;
   auctionDetails?: {
     endTime?: string | null;
   } | null;
@@ -38,11 +38,13 @@ export interface SecondaryMarketItem {
     logo?: string | null;
   } | null;
   poDetails?: {
+    createdAt?:string;
     categoryName?: string | null;
     subcategoryName?: string | null;
     currentLocationStatus?: string | null;
     orderStatus?: string | null;
     expectedDeliveryDate?: string | null;
+    notes?:string;
     pickupAddress?: SecondaryMarketLocation | null;
     buyer?: {
       address?: SecondaryMarketLocation | null;
@@ -51,6 +53,7 @@ export interface SecondaryMarketItem {
       location?: SecondaryMarketLocation | null;
     } | null;
     item?: {
+      name?:string,
       categoryName?: string | null;
       subCategoryName?: string | null;
       unit?: string | null;

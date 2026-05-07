@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import moment from 'moment';
-import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
+import AttachmentViewer from '../../../../components/message/attachment-viewer'
 
 type ProductShape = {
   name?: string;

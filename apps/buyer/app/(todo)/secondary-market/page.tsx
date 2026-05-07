@@ -318,7 +318,7 @@ export default function SecondaryProductData(props: SecondaryProductDataProps) {
 
   const mapItemToListingCardProps = useCallback((item: SecondaryMarketItem, index: number) => {
     const poDetails = item?.poDetails;
-    const itemData = poDetails?.item;
+    const itemData:any = poDetails?.item;
 
     const productName =
       item?.productName || itemData?.name || poDetails?.productData?.productName || 'Product';
@@ -482,7 +482,7 @@ export default function SecondaryProductData(props: SecondaryProductDataProps) {
             {!loading && displayItems.length > 0 && (
               <div className={styles.productsGrid}>
                 {displayItems.map((item, index) => {
-                const mappedItem = mapItemToListingCardProps(item, index);
+                const mappedItem:any = mapItemToListingCardProps(item, index);
                 return (
                   <ProductListingCard
                     key={mappedItem.key}

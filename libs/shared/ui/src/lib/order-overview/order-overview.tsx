@@ -34,6 +34,7 @@ interface OrderOverviewData {
     subCategoryName?: string;
     price?: number;
     quantity?: number;
+    unit?: string;
   };
   productName?: string;
   categoryName?: string;
@@ -81,6 +82,16 @@ interface OrderOverviewData {
   total?: number;
   trackerFee?: number;
   totalEstimatedValue?: number;
+  livestockData?: {
+    shipmentDetails?: {
+      shipmentType?: string;
+    };
+  };
+  productData?: {
+    attributes?: {
+      productType?: string;
+    };
+  };
 }
 
 export interface OrderOverviewProps {

@@ -675,7 +675,7 @@ export default function ProductDetailsPage() {
   ]
     .filter(Boolean)
     .join(', ') || '-';
-  const healthComplianceDocs = (() => {
+  const healthComplianceDocs:any = (() => {
     const docsFromLivestock =
       resolvedLivestockData?.productSummary?.healthCertificates ||
       resolvedLivestockData?.attributes?.healthCertificates ||
