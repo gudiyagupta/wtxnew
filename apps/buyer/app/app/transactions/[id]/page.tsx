@@ -80,17 +80,23 @@ export default function TransactionDetailPage({ params }: Props) {
   }, [orderDetails, transactionDetail, poType]);
 
   const { filteredPurchaseOrders, filteredPaymentReceipts } = useMemo(() => {
-    const purchaseOrders = (documentsData?.getOrderDocumentsList?.purchaseOrders ?? []) as PurchaseOrderEntry[];
-    const paymentReceipts = (documentsData?.getOrderDocumentsList?.paymentReceipts ?? []) as PaymentReceiptEntry[];
+    const purchaseOrders = (documentsData?.getOrderDocumentsList
+      ?.purchaseOrders ?? []) as PurchaseOrderEntry[];
+    const paymentReceipts = (documentsData?.getOrderDocumentsList
+      ?.paymentReceipts ?? []) as PaymentReceiptEntry[];
 
     return {
-      filteredPurchaseOrders: purchaseOrders.filter((po) => po.poId === orderId),
-      filteredPaymentReceipts: paymentReceipts.filter((pr) => pr.orderId === orderId),
+      filteredPurchaseOrders: purchaseOrders.filter(
+        (po) => po.poId === orderId
+      ),
+      filteredPaymentReceipts: paymentReceipts.filter(
+        (pr) => pr.orderId === orderId
+      ),
     };
   }, [documentsData, orderId]);
 
   const timelineSteps = useMemo(
-    () => buildTimelineSteps(transactionDetail?.changeLog ?? []),
+    () => buildTimelineSteps(transactionDetail?.transactionStatus),
     [transactionDetail?.changeLog]
   );
 
@@ -107,12 +113,16 @@ export default function TransactionDetailPage({ params }: Props) {
     setDownloadingIndex(index);
     try {
       if (doc.type === 'purchase-order' && doc.poId) {
-        const { data: poData } = await downloadPo({ variables: { poId: doc.poId } });
+        const { data: poData } = await downloadPo({
+          variables: { poId: doc.poId },
+        });
         if (poData?.downloadPo?.pdfUrl) {
           window.open(poData.downloadPo.pdfUrl, '_blank');
         }
       } else if (doc.type === 'receipt' && doc.orderId) {
-        const { data: receiptData } = await generateInvoicePDF({ variables: { orderId: doc.orderId } });
+        const { data: receiptData } = await generateInvoicePDF({
+          variables: { orderId: doc.orderId },
+        });
         if (receiptData?.generateInvoicePDF?.invoiceUrl) {
           window.open(receiptData.generateInvoicePDF.invoiceUrl, '_blank');
         }
@@ -142,11 +152,19 @@ export default function TransactionDetailPage({ params }: Props) {
     <Spinner show={transactionLoader}>
       <div className={styles.pageWrapper}>
         <header className={styles.header}>
-          <button type="button" className={styles.backButton} onClick={() => router.back()}>
-            <span className={styles.backIcon} aria-hidden="true">←</span>
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={() => router.back()}
+          >
+            <span className={styles.backIcon} aria-hidden="true">
+              ←
+            </span>
             <span className={styles.headerText}>
               Transaction Detail
-              <span className={styles.poId}>PO ID: {transactionDetail?.orderId ?? 'N/A'}</span>
+              <span className={styles.poId}>
+                PO ID: {transactionDetail?.orderId ?? 'N/A'}
+              </span>
             </span>
           </button>
         </header>
@@ -168,7 +186,7 @@ export default function TransactionDetailPage({ params }: Props) {
               transactionId={transactionDetail?.id ?? 'N/A'}
               poId={transactionDetail?.orderId ?? 'N/A'}
               date={formatDate(transactionDetail?.createdAt, 'MMM D, YYYY')}
-              totalPaid={transactionDetail?.amount ?? 0}
+              totalPaid={Number(transactionDetail?.amount) ?? 0}
             />
           </div>
         </div>

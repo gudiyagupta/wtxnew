@@ -85,7 +85,9 @@ export const formatDate = (
 ): string | undefined => (date ? moment(date).format(format) : undefined);
 
 export const formatCurrency = (amount: number, currency = 'USD'): string =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
+  new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(
+    amount
+  );
 
 export const getVendorBusinessName = (
   orderDetails: AnyRecord,
@@ -103,9 +105,13 @@ export const getVendorBusinessName = (
   );
 };
 
-export const getOrderImage = (orderDetails: AnyRecord, poType: PoType): string | undefined => {
+export const getOrderImage = (
+  orderDetails: AnyRecord,
+  poType: PoType
+): string | undefined => {
   if (poType === 'Ppd') {
-    return orderDetails.connectedPpdServices?.[0]?.snapshot?.serviceMedia?.[0]?.url;
+    return orderDetails.connectedPpdServices?.[0]?.snapshot?.serviceMedia?.[0]
+      ?.url;
   }
   return orderDetails?.item?.image;
 };
@@ -131,12 +137,23 @@ export const mapOrderToDetails = (
     transactionId: transaction.id ?? 'N/A',
     poId: orderDetails.id ?? 'N/A',
     transactionDate: formatDate(transaction.createdAt, 'MMM D, YYYY h:mm A'),
-    paymentConfirmedDate: formatDate(transaction.paymentConfirmedAt, 'MMM D, YYYY h:mm A'),
-    escrowReleaseDate: formatDate(transaction.escrowAutoReleaseDate, 'MMM D, YYYY'),
-    productQuotePrice: orderDetails?.quoteData?.productQuotePrice ?? orderDetails?.productQuotePrice,
+    paymentConfirmedDate: formatDate(
+      transaction.paymentConfirmedAt,
+      'MMM D, YYYY h:mm A'
+    ),
+    escrowReleaseDate: formatDate(
+      transaction.escrowAutoReleaseDate,
+      'MMM D, YYYY'
+    ),
+    productQuotePrice:
+      orderDetails?.quoteData?.productQuotePrice ??
+      orderDetails?.productQuotePrice,
     totalEstimatedValue: transaction.amount ?? 0,
-    paymentStatus: `Full payment (${formatCurrency(transaction?.amount ?? 0)}), via ${transaction?.paymentFlow ?? 'MANUAL'}`,
-    itemSubtotal: orderDetails?.quoteData?.productQuotePrice ?? orderDetails?.subTotal,
+    paymentStatus: `Full payment (${formatCurrency(
+      transaction?.amount ?? 0
+    )}), via ${transaction?.paymentFlow ?? 'MANUAL'}`,
+    itemSubtotal:
+      orderDetails?.quoteData?.productQuotePrice ?? orderDetails?.subTotal,
     platformFee: transaction.fees,
     trackerFee: transaction.trackerFee,
     subTotal: orderDetails.subTotal,
@@ -148,14 +165,17 @@ export const mapOrderToDetails = (
 // Timeline Helpers
 // ============================================================================
 
-export const buildTimestampMap = (changeLog: ChangeLogEntry[]): Record<string, string> =>
+export const buildTimestampMap = (
+  changeLog: ChangeLogEntry[]
+): Record<string, string> =>
   changeLog.reduce<Record<string, string>>((acc, entry) => {
-    acc[entry.status.toUpperCase()] = moment(entry.createdAt).format('MMM D, h:mm A');
+    acc[entry.status.toUpperCase()] = moment(entry.createdAt).format(
+      'MMM D, h:mm A'
+    );
     return acc;
   }, {});
 
 export const buildTimelineSteps = (
-  changeLog: ChangeLogEntry[],
   currentStatus?: string
 ): Array<{
   label: string;
@@ -164,14 +184,15 @@ export const buildTimelineSteps = (
   completed: boolean;
   active: boolean;
 }> => {
-  const timestampMap = buildTimestampMap(changeLog);
-  const lastStatus = changeLog[changeLog.length - 1]?.status?.toUpperCase();
-  const lastCompletedIndex = ALL_TIMELINE_STEPS.findIndex((step) => step.status === lastStatus);
+  const effectiveStatus = currentStatus?.toUpperCase();
+  const lastCompletedIndex = ALL_TIMELINE_STEPS.findIndex(
+    (step) => step.status === effectiveStatus
+  );
 
   return ALL_TIMELINE_STEPS.map((step, index) => ({
     label: step.label,
     icon: step.icon,
-    date: timestampMap[step.status],
+    date: undefined,
     completed: lastCompletedIndex >= 0 ? index <= lastCompletedIndex : false,
     active: lastCompletedIndex >= 0 && index === lastCompletedIndex + 1,
   }));

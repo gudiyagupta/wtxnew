@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
-import moment from 'moment';
 import Cookies from 'js-cookie';
 import {
   StatusTimeline,
@@ -21,91 +20,95 @@ import {
 import { GET_ORDER_DETAIL } from 'apps/seller/graphql/queries/order';
 import { GET_ORDER_DOCUMENTS_LIST } from 'apps/seller/graphql/queries/order-documents';
 import styles from './transaction-detail.module.css';
+import {
+  type DocumentItem,
+  type PurchaseOrderEntry,
+  type PaymentReceiptEntry,
+  mapOrderToDetails,
+  buildTimelineSteps,
+  buildDocumentItems,
+  formatDate,
+} from './transaction-config';
 
-interface DocumentItem {
-  type: 'invoice' | 'purchase-order' | 'receipt';
-  name: string;
-  date?: string;
-  metadata?: string;
-  poId?: string;
-  orderId?: string;
-  paymentId?: string;
-}
+// ============================================================================
+// Component
+// ============================================================================
 
 type Props = {
   params: { id: string };
   searchParams: { [key: string]: string | string[] | undefined };
 };
 
-export default function Id({ params }: Props) {
+export default function SellerPaymentDetailPage({ params }: Props) {
   const router = useRouter();
-  const TransactionId = params.id;
-  const [downloadingIndex, setDownloadingIndex] = useState<number>(-1);
+  const [downloadingIndex, setDownloadingIndex] = useState(-1);
 
-  const getUserId = () => {
-    const UserId = Cookies.get('userId') || '';
-    return UserId;
-  };
-  const sellerID = getUserId();
+  const sellerID = Cookies.get('userId') || '';
 
   const [generateInvoicePDF] = useMutation(GENERATE_INVOICE_PDF);
   const [downloadPo] = useLazyQuery(DOWNLOAD_PO);
 
+  // Payment query
   const { data: paymentData, loading: transactionLoader } = useQuery(
     GET_PAYMENT_DETAILS_BY_ID,
-    {
-      variables: {
-        sellerId: sellerID,
-        paymentId: TransactionId,
-      },
-    }
+    { variables: { sellerId: sellerID, paymentId: params.id } }
   );
 
-  const paymentDetail = paymentData?.getPaymentDetailsById?.data?.[0]?.payment;  
+  const paymentDetail = paymentData?.getPaymentDetailsById?.data?.[0]?.payment;
   const orderId = paymentDetail?.orderNumber;
-  
+
+  // Order details query
   const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
-    variables: {
-      orderId: orderId,
-    },
+    variables: { orderId: orderId },
     skip: !orderId,
   });
-  
-  const buyerData = orderDetailData?.getOrderDetailsById?.data?.buyer;
+
   const orderDetail = orderDetailData?.getOrderDetailsById?.data;
 
+  // Documents query
   const { data: documentsData } = useQuery(GET_ORDER_DOCUMENTS_LIST, {
-    variables: {
-      mainOrderId: orderId,
-    },
+    variables: { mainOrderId: orderId },
     skip: !orderId,
   });
 
-  const allPurchaseOrders: Array<{
-    poId: string;
-    displayId?: string;
-    createdAt?: string;
-    poType: string;
-    orderId: string;
-  }> = documentsData?.getOrderDocumentsList?.purchaseOrders || [];
+  // ============================================================================
+  // Memoized derived state
+  // ============================================================================
 
-  const allPaymentReceipts: Array<{
-    paymentId: string;
-    displayId?: string;
-    createdAt?: string;
-    poType: string;
-    orderId: string;
-    amount?: number;
-  }> = documentsData?.getOrderDocumentsList?.paymentReceipts || [];
+  const mappedOrder = useMemo(() => {
+    if (!orderDetail || !paymentDetail) return null;
+    return mapOrderToDetails(orderDetail, paymentDetail);
+  }, [orderDetail, paymentDetail]);
 
-  // Filter for Seller documents only - poType === 'Seller' and matching orderId
-  const filteredPurchaseOrders = allPurchaseOrders.filter(
-    (po) => po.poType === 'Seller' && po.poId === orderId
+  const { filteredPurchaseOrders, filteredPaymentReceipts } = useMemo(() => {
+    const purchaseOrders = (documentsData?.getOrderDocumentsList
+      ?.purchaseOrders ?? []) as PurchaseOrderEntry[];
+    const paymentReceipts = (documentsData?.getOrderDocumentsList
+      ?.paymentReceipts ?? []) as PaymentReceiptEntry[];
+
+    return {
+      filteredPurchaseOrders: purchaseOrders.filter(
+        (po) => po.poType === 'Seller' && po.poId === orderId
+      ),
+      filteredPaymentReceipts: paymentReceipts.filter(
+        (pr) => pr.poType === 'Seller' && pr.orderId === orderId
+      ),
+    };
+  }, [documentsData, orderId]);
+
+  const timelineSteps = useMemo(
+    () => buildTimelineSteps(paymentDetail?.transactionStatus),
+    [paymentDetail?.transactionStatus]
   );
 
-  const filteredPaymentReceipts = allPaymentReceipts.filter(
-    (pr) => pr.poType === 'Seller' && pr.orderId === orderId
+  const documents = useMemo<DocumentItem[]>(
+    () => buildDocumentItems(filteredPurchaseOrders, filteredPaymentReceipts),
+    [filteredPurchaseOrders, filteredPaymentReceipts]
   );
+
+  // ============================================================================
+  // Handlers
+  // ============================================================================
 
   const handleDownloadDocument = async (doc: DocumentItem, index: number) => {
     setDownloadingIndex(index);
@@ -125,59 +128,26 @@ export default function Id({ params }: Props) {
           window.open(receiptData.generateInvoicePDF.invoiceUrl, '_blank');
         }
       }
-    } catch (error) {
-      console.error('Download failed:', error);
     } finally {
       setDownloadingIndex(-1);
     }
   };
 
-  // Build timeline steps
-  const transactionStatus = paymentDetail?.transactionStatus;
-  const timelineSteps = [
-    {
-      label: 'Payment Initiated',
-      date: paymentDetail?.createdAt
-        ? moment(paymentDetail.createdAt).format('MMM D, h:mm A')
-        : undefined,
-      completed: ['IN_ESCROW', 'PAID', 'PROCESSING', 'REFUNDED'].includes(transactionStatus),
-      active: transactionStatus === 'INITIATED' || transactionStatus === 'PENDING',
-    },
-    {
-      label: 'In Escrow',
-      date: paymentDetail?.updatedAt
-        ? moment(paymentDetail.updatedAt).format('MMM D, h:mm A')
-        : undefined,
-      completed: ['PAID', 'PROCESSING', 'REFUNDED'].includes(transactionStatus),
-      active: transactionStatus === 'IN_ESCROW' || transactionStatus === 'PROCESSING',
-    },
-    {
-      label: 'Paid',
-      date: 'Pending release',
-      completed: transactionStatus === 'PAID',
-      active: ['IN_ESCROW', 'PROCESSING'].includes(transactionStatus) && transactionStatus !== 'PAID',
-    },
-  ];
+  const handleRaiseDispute = () => {
+    // TODO: Implement dispute flow
+  };
 
-  // Build filtered documents from API (Seller only)
-  const documents: DocumentItem[] = [
-    ...filteredPurchaseOrders.map((po) => ({
-      type: 'purchase-order' as const,
-      name: 'Purchase Order',
-      date: po.createdAt ? moment(po.createdAt).format('MMM D, YYYY') : undefined,
-      metadata: `PDF · ${po.displayId || po.poId}`,
-      poId: po.poId,
-      orderId: po.orderId,
-    })),
-    ...filteredPaymentReceipts.map((pr) => ({
-      type: 'receipt' as const,
-      name: 'Payment Receipt',
-      date: pr.createdAt ? moment(pr.createdAt).format('MMM D, h:mm A') : undefined,
-      metadata: `PDF · ${pr.createdAt ? moment(pr.createdAt).format('MMM D, h:mm A') : 'N/A'}`,
-      orderId: pr.orderId,
-      paymentId: pr.paymentId,
-    })),
-  ];
+  const handleMessageVendor = () => {
+    // TODO: Implement messaging flow
+  };
+
+  const handleViewProfile = () => {
+    // TODO: Implement profile view
+  };
+
+  // ============================================================================
+  // Render
+  // ============================================================================
 
   return (
     <Spinner show={transactionLoader}>
@@ -193,78 +163,35 @@ export default function Id({ params }: Props) {
             </span>
             <span className={styles.headerText}>
               Transaction Detail
-              <span className={styles.poId}>
-                PO ID: {orderId || 'N/A'}
-              </span>
+              <span className={styles.poId}>PO ID: {orderId ?? 'N/A'}</span>
             </span>
           </button>
         </header>
 
-        {/* Status Timeline */}
         <StatusTimeline steps={timelineSteps} />
 
-        {/* Main Content Grid */}
         <div className={styles.mainContent}>
-          {/* Left Column - Order Overview */}
           <div className={styles.leftColumn}>
-            <OrderOverviewCard
-              title={orderDetail?.title || 'Order'}
-              category={orderDetail?.categoryName ? `${orderDetail.categoryName}${orderDetail.subcategoryName ? ` - ${orderDetail.subcategoryName}` : ''}` : undefined}
-              image={orderDetail?.item?.image}
-              rating={orderDetail?.productRating || 0}
-              buyerName={buyerData?.fullName || 'N/A'}
-              buyerId={buyerData?.id}
-              vendorName={buyerData?.businessName || buyerData?.fullName || 'N/A'}
-              isVendorVerified={false}
-              transactionId={paymentDetail?.referenceId || 'N/A'}
-              poId={orderDetail?.id || 'N/A'}
-              transactionDate={
-                paymentDetail?.createdAt
-                  ? moment(paymentDetail.createdAt).format('MMM D, YYYY h:mm A')
-                  : undefined
-              }
-              paymentConfirmedDate={
-                paymentDetail?.paymentConfirmedAt
-                  ? moment(paymentDetail.paymentConfirmedAt).format('MMM D, YYYY h:mm A')
-                  : undefined
-              }
-              escrowReleaseDate={
-                paymentDetail?.escrowAutoReleaseDate
-                  ? moment(paymentDetail.escrowAutoReleaseDate).format('MMM D, YYYY')
-                  : undefined
-              }
-              productQuotePrice={Number(orderDetail?.subTotal || paymentDetail?.amount || 0)}
-              totalEstimatedValue={Number(orderDetail?.deliveryTotal || paymentDetail?.amount || 0)}
-              paymentStatus={`Full payment (USD ${Number(paymentDetail?.amount || 0).toFixed(2)}), via ${paymentDetail?.paymentBy || 'PayX'}`}
-              itemSubtotal={Number(orderDetail?.subTotal || paymentDetail?.amount || 0)}
-              platformFee={Number(paymentDetail?.fees || 0)}
-              trackerFee={Number(orderDetail?.trackerFee)}
-              subTotal={Number(orderDetail?.deliveryTotal || paymentDetail?.amount || 0)}
-              total={Number(paymentDetail?.amount || 0)}
-            />
+            {mappedOrder ? <OrderOverviewCard {...mappedOrder} /> : null}
           </div>
 
-          {/* Right Column - Actions & Info */}
           <div className={styles.rightColumn}>
             <ActionsPanel
-              onRaiseDispute={() => console.log('Raise dispute clicked')}
-              onMessageVendor={() => console.log('Message vendor clicked')}
-              onViewProfile={() => console.log('View profile clicked')}
+              onRaiseDispute={handleRaiseDispute}
+              onMessageVendor={handleMessageVendor}
+              onViewProfile={handleViewProfile}
             />
             <TransactionInfoPanel
-              transactionId={paymentDetail?.referenceId || 'N/A'}
-              poId={orderId || 'N/A'}
-              date={
-                paymentDetail?.createdAt
-                  ? moment(paymentDetail.createdAt).format('MMM D, YYYY')
-                  : undefined
+              transactionId={
+                paymentDetail?.referenceId ?? paymentDetail?.id ?? 'N/A'
               }
-              totalPaid={Number(paymentDetail?.amount || 0)}
+              poId={orderId ?? 'N/A'}
+              date={formatDate(paymentDetail?.createdAt, 'MMM D, YYYY')}
+              totalPaid={Number(paymentDetail?.amount) ?? 0}
             />
           </div>
         </div>
 
-        {/* Documents Section */}
         <DocumentsSection
           documents={documents}
           onDownloadDocument={handleDownloadDocument}

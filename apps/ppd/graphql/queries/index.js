@@ -344,6 +344,22 @@ export const VIEW_RFQ_ORDER_HISTORY = gql`
   query ViewOrderHistory($viewOrderHistoryId: String!) {
     viewOrderHistory(id: $viewOrderHistoryId) {
       data {
+        connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            shortDescription
+            detailedDescription
+            slug
+            useCases
+            serviceMedia
+            complianceDocuments
+            snapshotCreatedAt
+          }
+        }
         additionalRequiredProduct {
           productId
           name
@@ -453,6 +469,7 @@ export const VIEW_RFQ_ORDER_HISTORY = gql`
           email
           phone
           registeredBusinessName
+          businessName
         }
         paymentId
         pickupAddress {
