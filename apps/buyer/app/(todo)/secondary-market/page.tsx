@@ -32,20 +32,17 @@ const SORT_OPTIONS = [
 ];
 const DEFAULT_SORT = 'desc';
 
-interface SecondaryProductDataProps {
-  limit?: number;
-}
 
 interface SecondaryProductFilter {
   skip: number | null;
   asc: boolean | null;
-  limit: number | null;
+  limit: any;
   categoryId: string | null;
   search: string | null;
   productType?: string;
 }
 
-export default function SecondaryProductData(props: SecondaryProductDataProps) {
+export default function SecondaryProductData(props: any) {
   const pathName = usePathname();
   const searchParams = useSearchParams();
   const marketMode = getModeFromSearchParam(searchParams.get('market'));
