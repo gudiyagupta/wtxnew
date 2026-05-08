@@ -54,7 +54,8 @@ import { RFQDetailsCard, TransportDetailsCard, ContentCard, PageHeader, Badge } 
 import { AdditionalNotesBySeller } from '../../../components/additional-notes-by-seller';
 import { Breadcrumb } from '../../../components/breadcrumb';
 import BuyerProfileModal from '../../../components/new-rfq/BuyerProfileModal';
-import { Download, ChevronDown } from 'lucide-react';
+import AttachmentViewer from '../../../components/message/attachment-viewer';
+import { Download, ChevronDown, FileText } from 'lucide-react';
 import styles from './productdetailpage.module.css';
 
 const endTime = new Date();
@@ -64,6 +65,7 @@ endTime.setHours(endTime.getHours() + 2);
 export default function ProductDetailsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const id: any = searchParams.get('id');
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
@@ -80,7 +82,7 @@ export default function ProductDetailsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bidAmount, setBidAmount] = useState('');
   const [SecondaryProductDetail, setSecondaryListProductDetail] =
-    useState<any>();
+    useState<any>(undefined);
   const [showModal, setShowModal] = useState<boolean>(false);
   const [modalType, setModalType] = useState<'kyc' | 'bank' | null>(null);
   const [sendamount, setsendamount] = useState('');
@@ -90,6 +92,7 @@ export default function ProductDetailsPage() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [profileUserId, setProfileUserId] = useState<string>('');
   const [profileUserType, setProfileUserType] = useState<string>('buyer');
+  const [isHealthViewerOpen, setIsHealthViewerOpen] = useState(false);
   const currentTime = new Date();
   const pathName = usePathname();
   const getUserId = () => {
@@ -103,8 +106,6 @@ export default function ProductDetailsPage() {
   };
   // Called custom socket connection Hook based on path
   useSocketHook(pathName);
-
-  const id: any = searchParams.get('id');
   let toastId: any;
 
   const {
@@ -423,6 +424,10 @@ export default function ProductDetailsPage() {
     }
   };
   useEffect(() => {
+    if (!SecondaryProductDetail) {
+      return;
+    }
+
     if (PayxOpen) {
       const price =
         SecondaryProductDetail?.orderType === 'AUCTION'
@@ -447,7 +452,7 @@ export default function ProductDetailsPage() {
       // Cleanup listeners on unmount or socket change
       return cleanup;
     }
-  }, [socket, PayxOpen, SecondaryProductDetail]);
+  }, [socket, PayxOpen, SecondaryProductDetail, PayxExtraBody, id]);
   // Using Socket Function and Update APi Data based on different Event
   useEffect(() => {
     // Initialize socket listeners
@@ -534,12 +539,178 @@ export default function ProductDetailsPage() {
   const daysUntilExpiry = SecondaryProductDetail?.expiresIn;
   const expiryDate = SecondaryProductDetail?.expiryDate || SecondaryProductDetail?.fixedPriceDetails?.availableUntil || SecondaryProductDetail?.auctionDetails?.endTime;
   const isExpired = daysUntilExpiry === 0 && expiryDate ? true : false;
+  const resolvedLivestockData =
+    SecondaryProductDetail?.livestockData ||
+    SecondaryProductDetail?.poDetails?.livestockData ||
+    null;
+  const isLivestockProduct =
+    String(
+      SecondaryProductDetail?.productType ||
+      resolvedLivestockData?.productSummary?.productType ||
+      resolvedLivestockData?.shipmentDetails?.shipmentType ||
+      SecondaryProductDetail?.poDetails?.item?.categoryName ||
+      ''
+    )
+      .trim()
+      .toLowerCase() === 'livestock';
+  const livestockShipmentDetails = resolvedLivestockData?.shipmentDetails || {};
+  const livestockProductSummary = resolvedLivestockData?.productSummary || {};
+  const livestockHeadcount =
+    livestockShipmentDetails?.headcount ??
+    SecondaryProductDetail?.quantity ??
+    SecondaryProductDetail?.poDetails?.item?.quantity ??
+    '-';
+  const livestockBreed = livestockShipmentDetails?.breed || '-';
+  const livestockAverageWeight =
+    livestockProductSummary?.averageWeightKg !== undefined &&
+    livestockProductSummary?.averageWeightKg !== null &&
+    `${livestockProductSummary?.averageWeightKg}`.trim() !== ''
+      ? `${livestockProductSummary.averageWeightKg} kg`
+      : '-';
+  const livestockCategoryBadge =
+    SecondaryProductDetail?.productType ||
+    livestockProductSummary?.productType ||
+    SecondaryProductDetail?.poDetails?.item?.categoryName ||
+    'N/A';
+  const livestockSubcategoryBadge = livestockBreed !== '-' ? livestockBreed : 'N/A';
+  const orderStatusRaw =
+    SecondaryProductDetail?.poDetails?.orderStatus ||
+    SecondaryProductDetail?.poDetails?.changeLog?.[
+      (SecondaryProductDetail?.poDetails?.changeLog?.length || 1) - 1
+    ]?.orderStatus ||
+    '';
+  const isInTransitOrder =
+    String(orderStatusRaw).trim().toUpperCase() === 'IN_TRANSIT';
+  const unitPriceForShipment =
+    Number(
+      SecondaryProductDetail?.listedPrice ||
+      SecondaryProductDetail?.fixedPriceDetails?.price ||
+      0
+    ) || 0;
+  const numericHeadcount = Number(livestockHeadcount);
+  const hasValidHeadcount =
+    livestockHeadcount !== '-' && Number.isFinite(numericHeadcount) && numericHeadcount > 0;
+  const totalShipmentPrice = hasValidHeadcount ? unitPriceForShipment * numericHeadcount : null;
+  const totalShipmentPriceText =
+    totalShipmentPrice !== null && Number.isFinite(totalShipmentPrice)
+      ? convertPrice(totalShipmentPrice)
+      : '-';
+  const pickupAddressSource = SecondaryProductDetail?.poDetails?.pickupAddress || {};
+  const deliveryAddressSource =
+    (Array.isArray(SecondaryProductDetail?.poDetails?.deliveryAddress) &&
+      SecondaryProductDetail?.poDetails?.deliveryAddress?.[0]) ||
+    {};
+  const currentLocation = [
+    pickupAddressSource?.city,
+    pickupAddressSource?.state,
+    pickupAddressSource?.country,
+  ]
+    .filter(Boolean)
+    .join(', ') || '-';
+  const routeStart = pickupAddressSource?.state || pickupAddressSource?.city || '-';
+  const routeEnd = deliveryAddressSource?.state || deliveryAddressSource?.city || '-';
+  const originalRoute =
+    routeStart !== '-' && routeEnd !== '-' ? `${routeStart} -> ${routeEnd}` : '-';
+  const estimatedArrival = (() => {
+    const fromExpectedDelivery = SecondaryProductDetail?.poDetails?.expectedDeliveryDate;
+    if (fromExpectedDelivery) {
+      const expectedDate = moment(fromExpectedDelivery);
+      if (expectedDate.isValid()) {
+        const diff = Math.max(
+          expectedDate.startOf('day').diff(moment().startOf('day'), 'days'),
+          0
+        );
+        return `${diff} ${diff === 1 ? 'Day' : 'Days'}`;
+      }
+    }
+    const pickupWindow = livestockShipmentDetails?.pickupWindow;
+    if (pickupWindow && typeof pickupWindow === 'string' && pickupWindow.includes('to')) {
+      const windowEnd = pickupWindow.split('to')[1]?.trim();
+      const endDate = moment(windowEnd);
+      if (endDate.isValid()) {
+        const diff = Math.max(
+          endDate.startOf('day').diff(moment().startOf('day'), 'days'),
+          0
+        );
+        return `${diff} ${diff === 1 ? 'Day' : 'Days'}`;
+      }
+    }
+    return '-';
+  })();
+  const allowedRerouteRadius = (() => {
+    const radius =
+      livestockShipmentDetails?.allowedRerouteRadius ??
+      livestockShipmentDetails?.rerouteRadius ??
+      150;
+    if (radius === null || radius === undefined || `${radius}`.trim() === '') return '-';
+    return `${radius} miles`;
+  })();
+  const rerouteDistanceFromBuyer =
+    SecondaryProductDetail?.aitPurchaseFlow?.rerouteDistanceMiles ??
+    SecondaryProductDetail?.poDetails?.aitPurchaseFlow?.rerouteDistanceMiles ??
+    92;
+  const shipmentOriginTitle =
+    livestockProductSummary?.farmName ||
+    SecondaryProductDetail?.poDetails?.seller?.businessName ||
+    SecondaryProductDetail?.sellerDetails?.businessName ||
+    '-';
+  const shipmentOriginAddress = [
+    pickupAddressSource?.addressLine1,
+    pickupAddressSource?.addressLine2,
+    pickupAddressSource?.city,
+    pickupAddressSource?.state,
+    pickupAddressSource?.postalCode || pickupAddressSource?.zipCode || pickupAddressSource?.pincode,
+    pickupAddressSource?.country,
+  ]
+    .filter(Boolean)
+    .join(', ') || '-';
+  const originalDeliveryTitle = SecondaryProductDetail?.buyerDetails?.businessName || 'Destination';
+  const originalDeliveryAddress = [
+    deliveryAddressSource?.addressLine1,
+    deliveryAddressSource?.addressLine2,
+    deliveryAddressSource?.city,
+    deliveryAddressSource?.state,
+    deliveryAddressSource?.postalCode || deliveryAddressSource?.zipCode || deliveryAddressSource?.pincode,
+    deliveryAddressSource?.country,
+  ]
+    .filter(Boolean)
+    .join(', ') || '-';
+  const healthComplianceDocs:any = (() => {
+    const docsFromLivestock =
+      resolvedLivestockData?.productSummary?.healthCertificates ||
+      resolvedLivestockData?.attributes?.healthCertificates ||
+      [];
+
+    // Filter to only include docs with valid URLs
+    const normalized = (docsFromLivestock as any[])
+      .filter(Boolean)
+      .map((doc: any, index: number) => {
+        if (!doc) return null;
+        const url = typeof doc === 'string' ? doc : doc?.url;
+        if (!url) return null;
+        return {
+          id: doc?.id || `health-doc-${index + 1}`,
+          url: url,
+          name: doc?.name || `Health Document ${index + 1}`,
+          type: doc?.type || 'document',
+        };
+      })
+      .filter(Boolean);
+
+    return normalized;
+  })();
   const
 
 
     preparationTime = SecondaryProductDetail?.preparationTime || SecondaryProductDetail?.estimatedPreparationTime || 0;
-  const price = SecondaryProductDetail?.listedPrice || SecondaryProductDetail?.fixedPriceDetails?.price || 0;
-
+  const price = unitPriceForShipment;
+  const livestockExpiresInText = (() => {
+    if (daysUntilExpiry !== null && daysUntilExpiry !== undefined && `${daysUntilExpiry}`.trim() !== '') {
+      return `${daysUntilExpiry} ${Number(daysUntilExpiry) === 1 ? 'Day' : 'Days'}`;
+    }
+    if (estimatedArrival !== '-') return estimatedArrival;
+    return `${preparationTime || 0} ${Number(preparationTime) === 1 ? 'Day' : 'Days'}`;
+  })();
   // Description with character limit
   const description = SecondaryProductDetail?.description ||
     `N/A`;
@@ -571,10 +742,14 @@ export default function ProductDetailsPage() {
             leftBadges={
               <>
                 <Badge>
-                  {SecondaryProductDetail?.poDetails?.item?.categoryName || 'N/A'}
+                  {isLivestockProduct
+                    ? `Category: ${livestockCategoryBadge}`
+                    : SecondaryProductDetail?.poDetails?.item?.categoryName || 'N/A'}
                 </Badge>
                 <Badge>
-                  {SecondaryProductDetail?.poDetails?.item?.subCategoryName || 'N/A'}
+                  {isLivestockProduct
+                    ? `Subcategory: ${livestockSubcategoryBadge}`
+                    : SecondaryProductDetail?.poDetails?.item?.subCategoryName || 'N/A'}
                 </Badge>
               </>
             }
@@ -679,6 +854,7 @@ export default function ProductDetailsPage() {
                   }}
                   businessAddress={SecondaryProductDetail?.buyerDetails?.address || SecondaryProductDetail?.poDetails?.buyer?.address}
                   attachments={SecondaryProductDetail?.poDetails?.item?.extraImage || []}
+                  hideIntegrityTrackerRow={isLivestockProduct}
                   formatDate={formatDate}
                   onViewProfile={() => {
                     const buyerId = SecondaryProductDetail?.buyerDetails?.id || SecondaryProductDetail?.poDetails?.buyerId;
@@ -690,49 +866,143 @@ export default function ProductDetailsPage() {
                   }}
                 />
 
-                {/* Transport Details Card */}
-                <div className="mt-4">
-                  <TransportDetailsCard
-                    packages={SecondaryProductDetail?.poDetails?.packageDimensions && Array.isArray(SecondaryProductDetail.poDetails.packageDimensions) && SecondaryProductDetail.poDetails.packageDimensions.length > 0
-                      ? SecondaryProductDetail.poDetails.packageDimensions.map((pkg: any) => ({
-                        length: pkg.length,
-                        width: pkg.width,
-                        height: pkg.height,
-                        measurementUnit: pkg.measurementUnit,
-                        weight: pkg.weight,
-                        unit: pkg.unit,
-                        boxCount: pkg.boxCount,
-                      }))
-                      : []}
-                    trackerData={SecondaryProductDetail?.poDetails?.integrityTracker ? {
-                      trackerRequired: SecondaryProductDetail?.poDetails?.trackerFee ? '1' : '0',
-                      trackerCost: SecondaryProductDetail?.poDetails?.trackerFee?.toString(),
-                    } : null}
-                    pickupAddress={SecondaryProductDetail?.poDetails?.pickupAddress ? {
-                      firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
-                      addressLine1: SecondaryProductDetail.poDetails.pickupAddress.addressLine1,
-                      addressLine2: SecondaryProductDetail.poDetails.pickupAddress.addressLine2,
-                      city: SecondaryProductDetail.poDetails.pickupAddress.city,
-                      state: SecondaryProductDetail.poDetails.pickupAddress.state,
-                      country: SecondaryProductDetail.poDetails.pickupAddress.country,
-                      zipCode: SecondaryProductDetail.poDetails.pickupAddress.postalCode || SecondaryProductDetail.poDetails.pickupAddress.zipCode,
-                      contactPerson: SecondaryProductDetail.poDetails.seller?.fullName,
-                      phoneNumber: SecondaryProductDetail.poDetails.pickupAddress.phone,
-                    } : (SecondaryProductDetail?.poDetails?.seller?.address ? {
-                      firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
-                      addressLine1: SecondaryProductDetail.poDetails.seller.address.addressLine1,
-                      addressLine2: SecondaryProductDetail.poDetails.seller.address.addressLine2,
-                      city: SecondaryProductDetail.poDetails.seller.address.city,
-                      state: SecondaryProductDetail.poDetails.seller.address.state,
-                      country: SecondaryProductDetail.poDetails.seller.address.country,
-                      zipCode: SecondaryProductDetail.poDetails.seller.address.zipCode,
-                      contactPerson: SecondaryProductDetail.poDetails.seller?.businessName,
-                      phoneNumber: SecondaryProductDetail.poDetails.seller?.phone,
-                    } : null)}
-                    integrityTracker={SecondaryProductDetail?.poDetails?.integrityTracker}
-                    farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}
-                  />
-                </div>
+                {isLivestockProduct ? (
+                  <>
+                    <div className={styles.livestockSectionCard}>
+                      <div className={styles.livestockSectionTitle}>Shipment Details</div>
+                      <div className={styles.livestockMetricsGrid}>
+                        <div className={styles.livestockMetricItem}>
+                          <span className={styles.livestockMetricLabel}>Headcount</span>
+                          <span className={styles.livestockMetricValue}>
+                            {livestockHeadcount !== '-' ? `${livestockHeadcount} Head` : '-'}
+                          </span>
+                        </div>
+                        <div className={styles.livestockMetricItem}>
+                          <span className={styles.livestockMetricLabel}>Breed</span>
+                          <span className={styles.livestockMetricValue}>{livestockBreed}</span>
+                        </div>
+                        <div className={styles.livestockMetricItem}>
+                          <span className={styles.livestockMetricLabel}>Average Weight</span>
+                          <span className={styles.livestockMetricValue}>{livestockAverageWeight}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={styles.livestockSectionCard}>
+                      <div className={styles.livestockSectionTitle}>Health & Compliance</div>
+                      {healthComplianceDocs.length > 0 ? (
+                        <div className={styles.healthComplianceGrid}>
+                          {healthComplianceDocs.map((doc: any, index: number) => (
+                            <div key={doc.id} className={styles.healthComplianceItem}>
+                              <div className={styles.healthComplianceContent}>
+                                <FileText size={16} className={styles.healthComplianceIcon} />
+                                <span className={styles.healthComplianceName}>{doc.name}</span>
+                              </div>
+                              <button
+                                type="button"
+                                className={styles.healthComplianceViewBtn}
+                                onClick={() => {
+                                  setIsHealthViewerOpen(true);
+                                }}
+                              >
+                                View
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className={styles.noCertificatesText}>
+                          No Health Certificate Available
+                        </div>
+                      )}
+                    </div>
+
+                    <div className={styles.livestockSectionCard}>
+                      <div className={styles.livestockTransportHeader}>
+                        <span className={styles.livestockSectionTitle}>Transport Details</span>
+                        <span className={styles.aitEnabledBadge}>AIT Enabled</span>
+                      </div>
+                      <div className={styles.livestockTransportGrid}>
+                        <div className={styles.livestockTransportColumn}>
+                          <div className={styles.livestockTransportSubTitle}>Current Transit Status</div>
+                          <div className={styles.livestockTransportRow}>
+                            <span>Current Location</span>
+                            <strong>{currentLocation}</strong>
+                          </div>
+                          <div className={styles.livestockTransportRow}>
+                            <span>Original Route</span>
+                            <strong>{originalRoute}</strong>
+                          </div>
+                          <div className={styles.livestockTransportRow}>
+                            <span>Estimated Arrival</span>
+                            <strong>{estimatedArrival}</strong>
+                          </div>
+                          <div className={styles.livestockTransportRow}>
+                            <span>Allowed Reroute Radius</span>
+                            <strong>{allowedRerouteRadius}</strong>
+                          </div>
+                        </div>
+                        <div className={styles.livestockTransportColumn}>
+                          <div className={styles.livestockTransportSubTitle}>Shipment Origin</div>
+                          <div className={styles.livestockAddressTitle}>{shipmentOriginTitle}</div>
+                          <div className={styles.livestockAddressText}>{shipmentOriginAddress}</div>
+                          <div className={styles.livestockTransportSubTitle}>Original Delivery Destination</div>
+                          <div className={styles.livestockAddressTitle}>{originalDeliveryTitle}</div>
+                          <div className={styles.livestockAddressText}>{originalDeliveryAddress}</div>
+                        </div>
+                      </div>
+                      <div className={styles.rerouteNotice}>
+                        <div className={styles.rerouteNoticeTitle}>Reroute Rule Notice</div>
+                        <div className={styles.rerouteNoticeText}>
+                          Shipment reroute allowed within {allowedRerouteRadius}. Distance from your registered location: {rerouteDistanceFromBuyer} miles.
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="mt-4">
+                    <TransportDetailsCard
+                      packages={SecondaryProductDetail?.poDetails?.packageDimensions && Array.isArray(SecondaryProductDetail.poDetails.packageDimensions) && SecondaryProductDetail.poDetails.packageDimensions.length > 0
+                        ? SecondaryProductDetail.poDetails.packageDimensions.map((pkg: any) => ({
+                          length: pkg.length,
+                          width: pkg.width,
+                          height: pkg.height,
+                          measurementUnit: pkg.measurementUnit,
+                          weight: pkg.weight,
+                          unit: pkg.unit,
+                          boxCount: pkg.boxCount,
+                        }))
+                        : []}
+                      trackerData={SecondaryProductDetail?.poDetails?.integrityTracker ? {
+                        trackerRequired: SecondaryProductDetail?.poDetails?.trackerFee ? '1' : '0',
+                        trackerCost: SecondaryProductDetail?.poDetails?.trackerFee?.toString(),
+                      } : null}
+                      pickupAddress={SecondaryProductDetail?.poDetails?.pickupAddress ? {
+                        firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
+                        addressLine1: SecondaryProductDetail.poDetails.pickupAddress.addressLine1,
+                        addressLine2: SecondaryProductDetail.poDetails.pickupAddress.addressLine2,
+                        city: SecondaryProductDetail.poDetails.pickupAddress.city,
+                        state: SecondaryProductDetail.poDetails.pickupAddress.state,
+                        country: SecondaryProductDetail.poDetails.pickupAddress.country,
+                        zipCode: SecondaryProductDetail.poDetails.pickupAddress.postalCode || SecondaryProductDetail.poDetails.pickupAddress.zipCode,
+                        contactPerson: SecondaryProductDetail.poDetails.seller?.fullName,
+                        phoneNumber: SecondaryProductDetail.poDetails.pickupAddress.phone,
+                      } : (SecondaryProductDetail?.poDetails?.seller?.address ? {
+                        firmName: SecondaryProductDetail.poDetails.seller?.businessName || SecondaryProductDetail.poDetails.farmData?.farmName,
+                        addressLine1: SecondaryProductDetail.poDetails.seller.address.addressLine1,
+                        addressLine2: SecondaryProductDetail.poDetails.seller.address.addressLine2,
+                        city: SecondaryProductDetail.poDetails.seller.address.city,
+                        state: SecondaryProductDetail.poDetails.seller.address.state,
+                        country: SecondaryProductDetail.poDetails.seller.address.country,
+                        zipCode: SecondaryProductDetail.poDetails.seller.address.zipCode,
+                        contactPerson: SecondaryProductDetail.poDetails.seller?.businessName,
+                        phoneNumber: SecondaryProductDetail.poDetails.seller?.phone,
+                      } : null)}
+                      integrityTracker={SecondaryProductDetail?.poDetails?.integrityTracker}
+                      farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}
+                    />
+                  </div>
+                )}
 
                 {/* Additional Notes by Seller Card */}
                 <div className="mt-4">
@@ -819,26 +1089,55 @@ export default function ProductDetailsPage() {
                   ) : (
                     // Fixed Price Product Layout
                     <>
-                      <div className={styles.priceSection}>
-                        <p className={styles.price}>{convertPrice(price) || 'N/A'}</p>
-                      </div>
-                      <div className={styles.quantitySection}>
-                        <span className={styles.quantityText}>Quantity: {formatQuantity()}</span>
-                      </div>
-                      <div className={styles.detailsGrid}>
-                        <div className={styles.detailItem}>
-                          <span className={styles.detailLabel}>Est. Preparation Time</span>
-                          <span className={styles.detailValue}>
-                            {preparationTime} {preparationTime === 1 ? 'Day' : 'Days'}
-                          </span>
-                        </div>
-                        <div className={styles.detailItem}>
-                          <span className={styles.detailLabel}>Expires In</span>
-                          <span className={styles.detailValue}>
-                            {daysUntilExpiry} {daysUntilExpiry === 1 ? 'Day' : 'Days'}
-                          </span>
-                        </div>
-                      </div>
+                      {isLivestockProduct ? (
+                        <>
+                          {isInTransitOrder && (
+                            <span className={styles.purchaseStatusTag}>IN TRANSIT</span>
+                          )}
+                          <div className={styles.priceSection}>
+                            <p className={styles.price}>{convertPrice(price) || 'N/A'}</p>
+                            <span className={styles.perUnitText}>Per Head</span>
+                          </div>
+                          <div className={styles.totalShipmentPriceText}>
+                            Total Shipment Price: <strong>{totalShipmentPriceText}</strong>
+                          </div>
+                          <div className={styles.detailsGrid}>
+                            <div className={styles.detailItem}>
+                              <span className={styles.detailLabel}>Headcount</span>
+                              <span className={styles.detailValue}>
+                                {hasValidHeadcount ? `${livestockHeadcount} Animals` : '-'}
+                              </span>
+                            </div>
+                            <div className={styles.detailItem}>
+                              <span className={styles.detailLabel}>Expires In</span>
+                              <span className={styles.detailValue}>{livestockExpiresInText}</span>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className={styles.priceSection}>
+                            <p className={styles.price}>{convertPrice(price) || 'N/A'}</p>
+                          </div>
+                          <div className={styles.quantitySection}>
+                            <span className={styles.quantityText}>Quantity: {formatQuantity()}</span>
+                          </div>
+                          <div className={styles.detailsGrid}>
+                            <div className={styles.detailItem}>
+                              <span className={styles.detailLabel}>Est. Preparation Time</span>
+                              <span className={styles.detailValue}>
+                                {preparationTime} {preparationTime === 1 ? 'Day' : 'Days'}
+                              </span>
+                            </div>
+                            <div className={styles.detailItem}>
+                              <span className={styles.detailLabel}>Expires In</span>
+                              <span className={styles.detailValue}>
+                                {daysUntilExpiry} {daysUntilExpiry === 1 ? 'Day' : 'Days'}
+                              </span>
+                            </div>
+                          </div>
+                        </>
+                      )}
                       <button
                         onClick={() => {
                           trackMixpanelEvent(BUYER_SECONDARY_ORDER_BUYNOW, {
@@ -847,9 +1146,9 @@ export default function ProductDetailsPage() {
                           router.push(`/productdetailpage/${id}/checkout`);
                         }}
                         disabled={transferLoader || isExpired}
-                        className={styles.buyButton}
+                        className={`${styles.buyButton} ${isLivestockProduct ? styles.buyButtonLivestock : ''}`}
                       >
-                        Buy Now
+                        {isLivestockProduct ? 'Submit Purchase Offer' : 'Buy Now'}
                       </button>
                     </>
                   )}
@@ -861,25 +1160,37 @@ export default function ProductDetailsPage() {
                     <div className={styles.stepsContainer}>
                       <div className={styles.stepItem}>
                         <div className={styles.stepContent}>
-                          <h6 className={styles.stepTitle}>Buy & Order Creation</h6>
+                          <h6 className={styles.stepTitle}>
+                            {isLivestockProduct ? '1. Submit Purchase Offer' : 'Buy & Order Creation'}
+                          </h6>
                           <p className={styles.stepDescription}>
-                            Purchase the order, and it will be automatically added to your Orders page.
+                            {isLivestockProduct
+                              ? 'Place an offer and lock funds in escrow. Reroute logistics will be validated automatically.'
+                              : 'Purchase the order, and it will be automatically added to your Orders page.'}
                           </p>
                         </div>
                       </div>
                       <div className={styles.stepItem}>
                         <div className={styles.stepContent}>
-                          <h6 className={styles.stepTitle}>Arrange Transport & Assign Seller</h6>
+                          <h6 className={styles.stepTitle}>
+                            {isLivestockProduct ? '2. Confirm Reroute & GoX' : 'Arrange Transport & Assign Seller'}
+                          </h6>
                           <p className={styles.stepDescription}>
-                            Arrange transport, and the seller will ship the product to the assigned transport provider.
+                            {isLivestockProduct
+                              ? 'Once accepted, GoX assigns the new destination and updates the transit ETA.'
+                              : 'Arrange transport, and the seller will ship the product to the assigned transport provider.'}
                           </p>
                         </div>
                       </div>
                       <div className={styles.stepItem}>
                         <div className={styles.stepContent}>
-                          <h6 className={styles.stepTitle}>Final Pickup & Completion</h6>
+                          <h6 className={styles.stepTitle}>
+                            {isLivestockProduct ? '3. Final Delivery' : 'Final Pickup & Completion'}
+                          </h6>
                           <p className={styles.stepDescription}>
-                            The transport provider picks up the product from the seller, delivers it to the specified delivery address, and the order is marked as completed.
+                            {isLivestockProduct
+                              ? 'The livestock is delivered to your new location. Escrow releases funds upon completion.'
+                              : 'The transport provider picks up the product from the seller, delivers it to the specified delivery address, and the order is marked as completed.'}
                           </p>
                         </div>
                       </div>
@@ -1046,6 +1357,12 @@ export default function ProductDetailsPage() {
             onClose={() => setIsProfileModalOpen(false)}
             userId={profileUserId}
             userType={profileUserType}
+          />
+          <AttachmentViewer
+            isOpen={isHealthViewerOpen}
+            onClose={() => setIsHealthViewerOpen(false)}
+            attachments={healthComplianceDocs}
+            initialIndex={0}
           />
         </div>
       )}

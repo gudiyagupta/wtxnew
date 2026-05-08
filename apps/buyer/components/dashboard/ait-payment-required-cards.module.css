@@ -1,0 +1,270 @@
+.section {
+  margin-top: 16px;
+  border: 1px solid #d7d7d7;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 14px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.title {
+  margin: 0;
+  font-family: DM Sans;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2b49;
+}
+
+.pendingBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fde7e7;
+  color: #d03131;
+  font-family: DM Sans;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card {
+  border-radius: 10px;
+  border: 1px solid #d7d7d7;
+  background: #ffffff;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 500px;
+}
+
+.warningCard {
+  border-color: #f0bc55;
+  box-shadow: inset 3px 0 0 #f59e0b;
+}
+
+.urgentCard {
+  border-color: #f7b8b8;
+  box-shadow: inset 3px 0 0 #ef4444;
+}
+
+.topLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusText {
+  margin: 0;
+  font-family: DM Sans;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #d97706;
+}
+
+.statusTextUrgent {
+  color: #dc2626;
+}
+
+.remaining {
+  margin: 0;
+  font-family: DM Sans;
+  font-size: 11px;
+  color: #98a2b3;
+}
+
+.timerBox {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fef3c7;
+  border: 1px solid #fbbf24;
+  text-align: center;
+  min-width: 100px;
+}
+
+.timerBoxUrgent {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+
+.timerLabel {
+  margin: 0;
+  font-family: DM Sans;
+  font-size: 10px;
+  color: #92400e;
+  text-transform: uppercase;
+}
+
+.timerValue {
+  margin: 4px 0 0;
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: #92400e;
+  letter-spacing: 0.05em;
+}
+
+.timerBoxUrgent .timerLabel {
+  color: #991b1b;
+}
+
+.timerValueUrgent {
+  color: #991b1b;
+}
+
+.remainingValue {
+  margin: 4px 0 0;
+  font-family: DM Sans;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2b49;
+}
+
+.remainingValueUrgent {
+  color: #dc2626;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: DM Sans;
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #1f2b49;
+}
+
+.metricWrap {
+  border-radius: 6px;
+  background: #f8fafc;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.metricLabel {
+  margin: 0;
+  font-family: DM Sans;
+  font-size: 10px;
+  color: #98a2b3;
+}
+
+.metricValue {
+  margin: 4px 0 0;
+  font-family: DM Sans;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2b49;
+}
+
+.adjustment {
+  border: 1px solid #d7d7d7;
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.adjustmentLabel {
+  margin: 0;
+  font-family: DM Sans;
+  font-size: 13px;
+  color: #495266;
+}
+
+.adjustmentValue {
+  margin: 0;
+  font-family: DM Sans;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2b49;
+}
+
+.urgentAdjustment {
+  border-color: #f7b8b8;
+  background: #fff7f7;
+}
+
+.urgentNote {
+  margin: 0;
+  font-family: DM Sans;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #dc2626;
+}
+
+.actionStack {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.actionRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.btnPrimary,
+.btnSecondary,
+.btnDanger {
+  border-radius: 6px;
+  font-family: DM Sans;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 6px;
+}
+
+.btnPrimaryWide {
+  border-radius: 6px;
+  font-family: DM Sans;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 6px;
+  border: 1px solid #1f2b49;
+  background: #1f2b49;
+  color: #ffffff;
+  width: 100%;
+}
+
+.btnPrimary {
+  border: 1px solid #1f2b49;
+  background: #1f2b49;
+  color: #ffffff;
+}
+
+.btnSecondary {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1f2b49;
+}
+
+.btnDanger {
+  border: 1px solid #fecaca;
+  background: #fff5f5;
+  color: #dc2626;
+}
+
+@media (max-width: 1200px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -127,10 +127,17 @@ const ListOrder = () => {
         });
 
         if (response.data?.createSecondaryOrder?.success) {
+          const isLivestockProduct =
+            String(input?.productType || '')
+              .trim()
+              .toLowerCase() === 'livestock';
+          const postPublishRedirectPath = isLivestockProduct
+            ? '/app/orders/livestock-intransit'
+            : '/app/orders?marketplace=resale';
           setIsModalOpen(false);
           setShowModal(false);
           window.localStorage.setItem('showSecondaryOrderSuccess', '1');
-          router.push('/app/orders');
+          router.push(postPublishRedirectPath);
         } else {
           toast.error(response.data?.createSecondaryOrder?.message);
         }
