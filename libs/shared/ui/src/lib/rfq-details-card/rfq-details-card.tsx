@@ -541,35 +541,17 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
           {preferredVendorLocations.length > 0 && (
             <div className={styles.expandedSectionItem}>
               <h6 className={styles.expandedSectionTitle}>Preferred Vendor Location</h6>
-              {preferredVendorLocationDisplay === 'inline' ||
-              preferredVendorLocations.length === 1 ? (
-                <p className={styles.expandedSectionContent}>{preferredVendorLocation}</p>
-              ) : (
-                <ul className={styles.preferredLocationList} style={{
-                  margin: 0,
-                  paddingLeft: '20px',
-                  listStyle: 'disc'
-                }}>
-                  {preferredVendorLocations.map((location, index) => (
-                    <li key={index} className={styles.expandedSectionContent} style={{
-                      marginBottom: '8px',
-                      paddingLeft: '4px'
-                    }}>
-                      {location}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <p className={styles.expandedSectionContent}>{preferredVendorLocation}</p>
             </div>
           )}
 
           {/* Delivery Address */}
-          {deliveryAddress && (
+          {/* {deliveryAddress && (
             <div className={styles.expandedSectionItem}>
               <h6 className={styles.expandedSectionTitle}>Delivery Address</h6>
               <p className={styles.expandedSectionContent}>{deliveryAddress}</p>
             </div>
-          )}
+          )} */}
 
           {/* Requirement Details */}
           {requirementDetails && (

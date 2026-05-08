@@ -143,7 +143,6 @@ export default function CheckoutPage() {
     [id, fetchPreview]
   );
   const Feedetail = platformFeeData?.getPlatFormFee?.data;
-  const platformFeeItem = Feedetail?.find((fee: any) => fee.feeType === 'Platform Fee');
   const dsrFeeItem = Feedetail?.find((fee: any) => fee.feeType === 'dsrFee');
 
   // Direct payment mutation
@@ -482,7 +481,7 @@ export default function CheckoutPage() {
         items={[
           { label: 'Home', href: '/' },
           { label: 'Secondary Markets', href: '/secondary-market' },
-          { label: SecondaryProductDetail?.productName || 'Product', href: `/productdetailpage/${id}` },
+          { label: SecondaryProductDetail?.productName || 'Product', href: `/productdetailpage?id=${id}` },
           { label: 'Checkout' },
         ]}
       />

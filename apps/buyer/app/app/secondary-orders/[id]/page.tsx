@@ -348,14 +348,14 @@ export default function SecondaryOrderDetailsPage() {
               trackerCost: orderData.poDetails.trackerFee?.toString(),
             } : null}
             pickupAddress={orderData?.poDetails?.pickupAddress ? {
-              firmName: orderData.poDetails.seller?.businessName || orderData.poDetails.farmData?.farmName,
+              firmName: orderData?.sellerDetails?.businessName || '',
               addressLine1: orderData.poDetails.pickupAddress.addressLine1,
               addressLine2: orderData.poDetails.pickupAddress.addressLine2,
               city: orderData.poDetails.pickupAddress.city,
               state: orderData.poDetails.pickupAddress.state,
               country: orderData.poDetails.pickupAddress.country,
               zipCode: orderData.poDetails.pickupAddress.postalCode || orderData.poDetails.pickupAddress.zipCode || orderData.poDetails.pickupAddress.pincode,
-              contactPerson: orderData.poDetails.pickupAddress.assignedDriverName || orderData.poDetails.seller?.businessName,
+              contactPerson: orderData.poDetails.pickupAddress.assignedDriverName || orderData?.sellerDetails?.businessName || '',
               phoneNumber: orderData.poDetails.pickupAddress.phone,
             } : null}
             deliveryAddress={shouldHideDeliveryAddress ? null : orderData?.poDetails?.deliveryAddress ? {

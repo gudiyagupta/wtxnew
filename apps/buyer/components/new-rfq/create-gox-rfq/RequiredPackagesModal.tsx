@@ -46,14 +46,17 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
   // Track which packages have been selected in this session (persisted until modal closes)
   // Also includes packages that were pre-existing in currentPackages
   const [usedPackageIds, setUsedPackageIds] = useState<Set<string>>(new Set());
+  // Track which packages are checked (selected via checkbox) but not yet submitted
+  const [checkedPackageIds, setCheckedPackageIds] = useState<Set<string>>(new Set());
 
   // Use Apollo Client hook for GraphQL query
   const { data: apiData, loading, error } = useOrderPackageAssignments(poId);
 
-  // Reset used packages when modal opens (fresh session)
+  // Reset used and checked packages when modal opens (fresh session)
   useEffect(() => {
     if (open) {
       setUsedPackageIds(new Set());
+      setCheckedPackageIds(new Set());
     }
   }, [open]);
 
@@ -112,18 +115,39 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
     };
   }, [open]);
 
-  // Get available packages (not yet selected in this session)
+  // Get available packages (not yet used/submitted in this session)
   const availablePackages = data?.packagesLeftToAssign.filter(pkg => !usedPackageIds.has(pkg.id)) || [];
 
-  // Get packages that were selected in this session (shown as disabled)
+  // Get packages that were submitted in this session (shown as disabled)
   const selectedPackages = data?.packagesLeftToAssign.filter(pkg => usedPackageIds.has(pkg.id)) || [];
 
-  const handlePackageSelect = (pkg: RequiredPackageData) => {
-    // Mark package as used (persisted for this session)
-    setUsedPackageIds(prev => new Set([...prev, pkg.id]));
+  // Toggle checkbox selection for a package
+  const handlePackageToggle = (pkg: RequiredPackageData) => {
+    setCheckedPackageIds(prev => {
+      const next = new Set(prev);
+      if (next.has(pkg.id)) {
+        next.delete(pkg.id);
+      } else {
+        next.add(pkg.id);
+      }
+      return next;
+    });
+  };
 
-    const packageFormData = convertToPackageFormData(pkg);
-    onSelectPackage(packageFormData);
+  // Submit all checked packages when button is clicked
+  const handleAddSelected = () => {
+    if (checkedPackageIds.size === 0) {
+      onClose();
+      return;
+    }
+    const pkgsToAdd = availablePackages.filter(pkg => checkedPackageIds.has(pkg.id));
+    pkgsToAdd.forEach(pkg => {
+      setUsedPackageIds(prev => new Set([...prev, pkg.id]));
+      const packageFormData = convertToPackageFormData(pkg);
+      onSelectPackage(packageFormData);
+    });
+    setCheckedPackageIds(new Set());
+    onClose();
   };
 
   const handleOverlayClick = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -185,16 +209,17 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
                 <div className={styles.section}>
                   <h3 className={styles.sectionTitle}>
                     <i className="bi bi-box-seam"></i>
-                    Packages left to assign
+                    Packages left to assign ({data.unassignedCount > 0 ? data.unassignedCount : availablePackages.length})
                   </h3>
                   <div className={styles.packageList}>
                     {availablePackages.map((pkg) => (
                       <RequiredPackageItem
                         key={pkg.id}
                         package={pkg}
-                        onClick={handlePackageSelect}
+                        onClick={handlePackageToggle}
                         isUsed={false}
                         isAssigned={false}
+                        isChecked={checkedPackageIds.has(pkg.id)}
                       />
                     ))}
                   </div>
@@ -217,6 +242,7 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
                           onClick={() => {}}
                           isUsed={true}
                           isAssigned={false}
+                          isChecked={false}
                         />
                       ))}
                     </div>
@@ -245,6 +271,7 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
                         package={pkg}
                         onClick={() => {}}
                         isAssigned={true}
+                        isChecked={false}
                       />
                     ))}
                   </div>
@@ -273,9 +300,9 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
           <button
             type="button"
             className={styles.doneButton}
-            onClick={onClose}
+            onClick={handleAddSelected}
           >
-            Done
+            Add Selected Packages ({checkedPackageIds.size})
           </button>
         </footer>
       </div>

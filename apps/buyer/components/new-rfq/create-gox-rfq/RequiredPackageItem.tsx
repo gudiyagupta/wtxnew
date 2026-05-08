@@ -20,6 +20,7 @@ interface RequiredPackageItemProps {
   onClick: (pkg: RequiredPackageData) => void;
   isUsed?: boolean;
   isAssigned?: boolean;
+  isChecked?: boolean;
 }
 
 const RequiredPackageItem: React.FC<RequiredPackageItemProps> = ({
@@ -27,6 +28,7 @@ const RequiredPackageItem: React.FC<RequiredPackageItemProps> = ({
   onClick,
   isUsed = false,
   isAssigned = false,
+  isChecked = false,
 }) => {
   const handleClick = () => {
     if (!isUsed && !isAssigned) {
@@ -35,10 +37,11 @@ const RequiredPackageItem: React.FC<RequiredPackageItemProps> = ({
   };
 
   const isDisabled = isUsed || isAssigned;
+  const boxLabel = pkg.boxCount === 1 ? 'Box' : 'Boxes';
 
   return (
     <div
-      className={`${styles.packageItem} ${isDisabled ? styles.disabled : styles.available}`}
+      className={`${styles.packageItem} ${isDisabled ? styles.disabled : styles.available} ${isChecked ? styles.checked : ''}`}
       onClick={handleClick}
       role="button"
       tabIndex={isDisabled ? -1 : 0}
@@ -48,31 +51,29 @@ const RequiredPackageItem: React.FC<RequiredPackageItemProps> = ({
           onClick(pkg);
         }
       }}
-      title={isUsed ? 'Already added to your package list' : isAssigned ? 'Already assigned to this order' : 'Click to add to your package list'}
+      title={isUsed ? 'Already added to your package list' : isAssigned ? 'Already assigned to this order' : 'Click to select'}
     >
-      <div className={styles.packageInfo}>
+      <div className={styles.packageHeader}>
         <span className={styles.packageName}>{pkg.packageName}</span>
-        <span className={styles.packageDimensions}>
-          {pkg.length} x {pkg.width} x {pkg.height} {pkg.dimensionUnit}
-        </span>
-        <span className={styles.packageWeight}>
-          {pkg.weight} {pkg.weightUnit}
-        </span>
+        <span className={styles.boxCountLabel}>{pkg.boxCount} {boxLabel}</span>
       </div>
-      <div className={styles.packageCount}>
-        <span className={styles.boxCount}>{pkg.boxCount}</span>
-        <span className={styles.boxLabel}>Boxes</span>
+      <div className={styles.packageDetails}>
+        <div className={styles.checkboxCol}>
+          <div className={`${styles.checkbox} ${(isChecked || isDisabled) ? styles.checkboxChecked : ''}`}>
+            {(isChecked || isDisabled) && <i className="bi bi-check"></i>}
+          </div>
+        </div>
+        <div className={styles.packageInfo}>
+          <span className={styles.packageDimensions}>
+            <i className="bi bi-box"></i>
+            {pkg.length} x {pkg.width} x {pkg.height} {pkg.dimensionUnit}
+          </span>
+          <span className={styles.packageWeight}>
+            <i className="bi bi-clipboard"></i>
+            {pkg.weight} {pkg.weightUnit}
+          </span>
+        </div>
       </div>
-      {!isDisabled && (
-        <div className={styles.packageAction}>
-          <i className="bi bi-arrow-right-circle"></i>
-        </div>
-      )}
-      {isUsed && (
-        <div className={styles.usedBadge}>
-          <i className="bi bi-check-circle"></i>
-        </div>
-      )}
     </div>
   );
 };

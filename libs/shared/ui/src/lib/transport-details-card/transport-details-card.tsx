@@ -97,6 +97,9 @@ export interface TransportDetailsCardProps {
     registeredBusinessName?: string;
     phone?: string;
   } | null;
+  sellerDetails?: {
+    businessName?: string;
+  } | null;
   isLivestockProduct?: boolean;
   livestockDetails?: LivestockDetailsData | null;
   livestockData?: LivestockRawData | null;
@@ -118,6 +121,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   seller,
   ppd,
   poType,
+  sellerDetails,
   isLivestockProduct = false,
   livestockDetails,
   livestockData,
@@ -126,6 +130,8 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
 
+  // All packages are always expanded by default
+  const isPackageExpanded = true;
   // State to track which package is open (only one at a time)
   const [openPackageIndex, setOpenPackageIndex] = useState<number | null>(
     hasPackages && packages.length > 0 ? 0 : null
@@ -177,9 +183,10 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   // Pickup contact based on poType
   const getPickupContact = () => {
-    if (seller?.businessName || seller?.phone) {
+    // Use sellerDetails.businessName directly, no fallback
+    if (sellerDetails?.businessName || seller?.phone) {
       return {
-        name: seller?.businessName || '',
+        name: sellerDetails?.businessName || '',
         phone: seller?.phone || '',
       };
     }
@@ -827,22 +834,17 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
           {!hasLivestockDetails &&
             hasPackages &&
             packages.map((pkg, index) => {
-              const isOpen = openPackageIndex === index;
               return (
                 <div key={index} className={styles.packageAccordion}>
-                  <button
-                    className={styles.packageHeader}
-                    onClick={() => togglePackage(index)}
-                    aria-expanded={isOpen}
-                  >
+                  <div className={styles.packageHeader}>
                     <span className={styles.packageTitle}>
                       Package {index + 1}
                     </span>
                     <span className={styles.packageIcon}>
-                      {isOpen ? '−' : '+'}
+                      {isPackageExpanded ? '−' : '+'}
                     </span>
-                  </button>
-                  {isOpen && (
+                  </div>
+                  {isPackageExpanded && (
                     <div className={styles.packageContent}>
                       <div className={styles.section}>
                         <div className={styles.sectionTitle}>
