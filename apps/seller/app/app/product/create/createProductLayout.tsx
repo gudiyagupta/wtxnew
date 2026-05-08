@@ -990,7 +990,7 @@ const CreateProductLayout = () => {
       return;
     }
 
-    if (uploadedImagesCount === 0) {
+    if (uploadedImagesCount === 0 && !formData?.productImage) {
       toast.error('Please upload at least one product image.');
       return;
     }

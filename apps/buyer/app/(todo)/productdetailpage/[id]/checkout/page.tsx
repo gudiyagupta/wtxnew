@@ -320,7 +320,7 @@ export default function CheckoutPage() {
   };
 
   const handlePayClick = (paymentMode: 'bank' | 'payx') => {
-    // Only support Direct Bank Transfer for now - PayX flow not implemented
+    // Only support Direct Bank Transfer for now - PayX flow not implemented.
     if (paymentMode === 'bank') {
       setDirectOpen(true);
     }
