@@ -68,6 +68,7 @@ type GraphQLOngoingRfqItem = {
     } | null;
   } | null;
   changeRequest?: { message?: string | null; read?: boolean | null }[] | null;
+  quoteId?: string | null;
 };
 
 const normalizeOngoingStatus = (
