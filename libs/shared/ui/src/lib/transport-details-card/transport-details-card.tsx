@@ -17,6 +17,7 @@ export interface TransportPackage {
 export interface TransportTrackerData {
   trackerRequired?: number | string;
   trackerCost?: number | string;
+  trackerOn?: string;
 }
 
 export interface TransportPickupAddress {
@@ -360,7 +361,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               <div className={styles.rowItem}>
                 <span className={styles.label}>Total Cost</span>
                 <span className={styles.value}>
-                  {formatCurrency(trackerData?.trackerCost)}
+                  {formatCurrency(trackerData?.trackerCost)} {trackerData?.trackerOn}
                 </span>
               </div>
             </div>

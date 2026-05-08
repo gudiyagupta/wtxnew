@@ -237,6 +237,9 @@ query GetRfqViewDetail($input: GetRfqDetail!) {
       expectedPrice
       expectedDeliveryDate
       integrityTracker
+      trackerRequired
+      trackerCost
+      trackerOn
       preferredLocation
       pickUpAddress
       deliveryAddress

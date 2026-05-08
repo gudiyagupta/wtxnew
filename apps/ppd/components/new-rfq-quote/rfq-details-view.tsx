@@ -180,6 +180,7 @@ const RfqDetailsView: React.FC = () => {
       categoryName: rfqData.category,
       createdAt: rfqData.createdAt,
       expiryDate: rfqData.expiryDate,
+      expectedDeliveryDate: rfqData.expectedDeliveryDate,
       quantity: String(rfqData.quantity || ''),
       unit: rfqData.unit,
       detailRequirements: rfqData.detailRequirements,
@@ -558,56 +559,35 @@ const RfqDetailsView: React.FC = () => {
                 boxCount: p.boxCount,
               }))}
               trackerData={
-                rfqData.integrityTracker && rfqData.trackerRequired
+                rfqData.integrityTracker
                   ? {
                       trackerRequired: rfqData.trackerRequired,
                       trackerCost: rfqData.trackerCost,
+                      trackerOn: rfqData.trackerOn ? rfqData.trackerOn : undefined,
                     }
                   : null
               }
               pickupAddress={
                 rfqData.pickUpAddress || rfqData.pickupAddress
                   ? {
-                      firmName: rfqData.businessName || rfqData.buyerName,
-                      addressLine1:
-                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.addressLine1 ||
-                        (typeof (rfqData.pickUpAddress || rfqData.pickupAddress) === 'string'
-                          ? ''
-                          : ''),
-                      addressLine2:
-                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.addressLine2 || '',
-                      city: (rfqData.pickUpAddress || rfqData.pickupAddress)?.city || '',
-                      state: (rfqData.pickUpAddress || rfqData.pickupAddress)?.state || '',
-                      country: (rfqData.pickUpAddress || rfqData.pickupAddress)?.country || '',
+                      ...(rfqData.pickUpAddress || rfqData.pickupAddress),
                       zipCode:
                         (rfqData.pickUpAddress || rfqData.pickupAddress)?.zipCode ||
                         (rfqData.pickUpAddress || rfqData.pickupAddress)?.pincode ||
                         '',
-                      contactPerson: rfqData.businessName || rfqData.buyerName || '',
-                      phoneNumber: rfqData.phoneNo || '',
+                      phoneNumber: (rfqData.pickUpAddress || rfqData.pickupAddress)?.phone || '',
                     }
                   : null
               }
               deliveryAddress={
                 rfqData.materialsDeliveryAddress || rfqData.deliveryAddress
                   ? {
-                      firmName: rfqData.businessName || rfqData.buyerName,
-                      addressLine1:
-                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.addressLine1 ||
-                        (typeof (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress) === 'string'
-                          ? ''
-                          : ''),
-                      addressLine2:
-                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.addressLine2 || '',
-                      city: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.city || '',
-                      state: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.state || '',
-                      country: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.country || '',
+                      ...(rfqData.materialsDeliveryAddress || rfqData.deliveryAddress),
                       zipCode:
                         (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.zipCode ||
                         (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.pincode ||
                         '',
-                      contactPerson: rfqData.businessName || rfqData.buyerName || '',
-                      phoneNumber: rfqData.phoneNo || '',
+                      phoneNumber: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.phone || '',
                     }
                   : null
               }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { ContentCard } from '../content-card';
 import DynamicInput from '../dynamic-form-fields/DynamicInput';
 import DynamicFormFields from '../dynamic-form-fields/DynamicFormFields';
@@ -247,6 +248,35 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                 )}
                 {productError && productTouched && (
                   <p className="text-danger mt-1 mb-0">{productError}</p>
+                )}
+                {productList.length === 0 && (
+                  <div className="text-center py-3">
+                    <div style={{ marginBottom: '8px' }}>
+                      <svg
+                        width="40"
+                        height="40"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#9ca3af"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{ margin: '0 auto' }}
+                      >
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                      </svg>
+                    </div>
+                    <p style={{ color: '#6b7280', marginBottom: '0' }}>
+                      No PPD Services are created.{' '}
+                      <Link
+                        href="/app/services"
+                        style={{ color: '#2563eb', textDecoration: 'none', fontWeight: '500' }}
+                      >
+                        Create New Service
+                      </Link>
+                    </p>
+                  </div>
                 )}
               </div>
             </div>

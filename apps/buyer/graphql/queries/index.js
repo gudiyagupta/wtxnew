@@ -2070,6 +2070,7 @@ export const GET_PRODUCT = gql`
         }
         wtxApprovedFarm
         wtxApprovedSeller
+        pickupTime
       }
       success
       message
