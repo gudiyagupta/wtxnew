@@ -124,7 +124,7 @@ const AnimatedCard = () => {
             //
           }}
         >
-          NFT Sent
+          DSR Sent
         </div>
       )}
     </div>

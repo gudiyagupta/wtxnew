@@ -693,7 +693,7 @@ export default function OrderDetails({ params }: any) {
                     <div className="card_link col-4">
                       {/* NFT Card */}
                       <h6>
-                        NFT Card -{' '}
+                        DSR Card -{' '}
                         <span
                           className="link_button view-link mt-1 cursor-pointer"
                           onClick={handleViewCardClick}

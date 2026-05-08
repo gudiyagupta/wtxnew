@@ -7,7 +7,7 @@ const BankConfirmationModal = (props: any) => {
     <div
       className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
       style={{
-        zIndex: 1055,
+        zIndex: 100001,
         padding: '18px',
         overflowY: 'auto',
         backgroundColor: 'rgba(0, 0, 0, 0.35)',

@@ -60,7 +60,6 @@ export default function CheckoutPage() {
   // Fetch platform fee
   const { loading: platformFeeLoading, data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const Feedetail = platformFeeData?.getPlatFormFee?.data;
-  const platformFeeItem = Feedetail?.find((fee: any) => fee.feeType === 'Platform Fee');
   const dsrFeeItem = Feedetail?.find((fee: any) => fee.feeType === 'dsrFee');
 
   // Direct payment mutation
@@ -223,7 +222,7 @@ export default function CheckoutPage() {
         items={[
           { label: 'Home', href: '/' },
           { label: 'Secondary Markets', href: '/secondary-market' },
-          { label: SecondaryProductDetail?.productName || 'Product', href: `/productdetailpage/${id}` },
+          { label: SecondaryProductDetail?.productName || 'Product', href: `/productdetailpage?id=${id}` },
           { label: 'Checkout' },
         ]}
       />
@@ -308,7 +307,7 @@ export default function CheckoutPage() {
                 <>
                   <div className={styles.priceList}>
                     <div className={styles.priceItem}>
-                      <span className={styles.priceLabel}>item subtotal:</span>
+                      <span className={styles.priceLabel}>Item Subtotal:</span>
                       <span className={styles.priceValue}>
                         ${integrityTracker && trackerCost 
                           ? (parseFloat(String(orderAmount || 0)) - parseFloat(String(trackerCost))).toFixed(2)
@@ -325,7 +324,7 @@ export default function CheckoutPage() {
                     )}
                     {dsrFeeItem && dsrFeeItem.feeValue > 0 && (
                       <div className={styles.priceItem}>
-                        <span className={styles.priceLabel}>Platform Fee:</span>
+                        <span className={styles.priceLabel}>DSR Fee ({dsrFeeItem.feeValue}%):</span>
                         <span className={styles.priceValue}>
                           ${paymentBreakdown.platformCharge.toFixed(2)}
                         </span>

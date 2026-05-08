@@ -13,6 +13,7 @@ import { Spinner } from '@wtx/shared/ui';
 import {
   ASSIGN_VEHICLE_FOR_ORDER,
   CANCEL_ORDER,
+
   CHANGE_ORDER_STATUS,
   GENERATE_QR_FOR_PPD,
 } from '../../../../graphql/mutation/query/index';
@@ -401,7 +402,7 @@ const page = (props: any) => {
             </div>
 
             <div className="col-md-4 col-xs-12">
-              <h5>NFT Card Details</h5>
+              <h5>DSR Card Details</h5>
               <div className="mt-1 d-flex align-items-center">
                 <div style={{ width: 150 }}>Current Owner:</div>
                 <div>
@@ -412,7 +413,7 @@ const page = (props: any) => {
                 </div>
               </div>
               <div className="mt-1 d-flex align-items-center">
-                <div style={{ width: 150 }}>NFT Card:</div>
+                <div style={{ width: 150 }}>DSR Card:</div>
                 <div
                   className="link_button view-link mt-1 cursor-pointer"
                   onClick={() => {
