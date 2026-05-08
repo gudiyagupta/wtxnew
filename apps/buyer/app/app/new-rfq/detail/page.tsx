@@ -205,10 +205,18 @@ function mapTransxRFQToDetails(
     expiryDate: rfq.expiryDate,
     expectedDeliveryDate: rfq.expectedDeliveryDate || rfq?.quote?.expectedDeliveryDate,
     quoteStatus: rfq?.quoteStatus || rfq?.quote?.quoteStatus || rfq?.status,
-    quantity: rfq.packageCount?.toString() || rfq.quantity?.toString(),
-    unit: rfq.unit,
+    quantity:
+      rfq.packageCount?.toString() ||
+      rfq.quantity?.toString() ||
+      rfq.headcount?.toString(),
+    unit: rfq.unit || (rfq.headcount ? 'Head' : undefined),
     detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
     integrityTracker: Boolean(rfq.integrityTracker),
+    shipmentType: rfq.shipmentType,
+    headcount: rfq.headcount,
+    avgWeightPerAnimal: rfq.avgWeightPerAnimal,
+    species: rfq.species,
+    breed: rfq.breed,
     transportedBy:
       rfq.transportedBy ||
       rfq?.quote?.transportType ||
@@ -217,9 +225,7 @@ function mapTransxRFQToDetails(
     productUnitPrice: rfq.expectedPrice ?? rfq.exceptedAmount,
     phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
     pickupAddress: rfq.pickupAddress || rfq.pickUpAddress,
-    pickUpAddress: rfq.pickUpAddress || rfq.pickupAddress,
     deliveryAddress: businessAddress,
-    deliveryaddress: businessAddress,
   };
 
   const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({

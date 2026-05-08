@@ -114,7 +114,7 @@ const MockDashboard = () => {
     {
       title: 'Secondary Market',
       items: [
-        { label: 'My Listed Orders', icon: LISTED_ORDER_ICON },
+        { label: 'Order Resale', icon: LISTED_ORDER_ICON },
         { label: 'Ongoing', icon: ONGOING_ICON, badge: ongoingBadge },
       ],
     },

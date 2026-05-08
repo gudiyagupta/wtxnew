@@ -1,43 +1,65 @@
 'use client';
 
 import { useQuery } from '@apollo/client';
-import Loader from '../../components/Loader';
 import { SECONDARY_PRODUCT_LIST } from '../../graphql/queries/index';
 import { SecondaryMarketCard } from '../cards/secondaryMarket-card';
-import { socket } from 'apps/buyer/utils/socket';
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_LIST_YOUR_SECONDARY_ORDER } from 'apps/buyer/constants/mix_panel_constant';
 import AuthModal from '../integrityTracker/authModal';
 import { FiArrowUpRight } from "react-icons/fi";
 import { LIST_ORDER_LEFT, LIST_ORDER_RIGHT } from '../../assets';
 import styles from '../home-sections-mobile.module.css';
+import sectionStyles from './secondary-market-home.module.css';
+import { SecondaryMarketItem } from './types';
 
-export default function SecondaryMarket(props: any) {
-  const pathName = usePathname();
-  const { data: listSecondaryProduct, loading } = useQuery(
-    SECONDARY_PRODUCT_LIST
-  );
-  const [SecondaryList, setSecondaryList] = useState<any[]>([]);
-  const [openAuthModal, setOpenAuthModal] = useState(false);
-  // Calling the Socket Connection Hook Here
-  useSocketHook(pathName);
-  useEffect(() => {
-    if (listSecondaryProduct?.secondaryProductList?.data) {
-      setSecondaryList(listSecondaryProduct?.secondaryProductList?.data);
+interface SecondaryMarketProps {
+  limit?: number;
+  buyertoken?: string;
+}
+
+export default function SecondaryMarket(props: SecondaryMarketProps) {
+  const { data: resaleSecondaryProducts, loading: resaleLoading } = useQuery(
+    SECONDARY_PRODUCT_LIST,
+    {
+      variables: {
+        filter: {
+          productType: 'Agricultural',
+        },
+      },
+      fetchPolicy: 'network-only',
     }
-  }, [listSecondaryProduct]);
-  // Using Socket Function and Update APi Data based on different Event
-  useEffect(() => {
-    // Initialize socket listeners
-    const cleanup = initializeSocketListeners(socket, 'List', setSecondaryList);
+    );
+  const { data: livestockSecondaryProducts, loading: livestockLoading } =
+    useQuery(SECONDARY_PRODUCT_LIST, {
+      variables: {
+        filter: {
+          productType: 'Livestock',
+        },
+      },
+      fetchPolicy: 'network-only',
+    });
 
-    // Cleanup listeners on unmount or socket change
-    return cleanup;
-  }, [socket]);
+  const [orderResaleItems, setOrderResaleItems] = useState<SecondaryMarketItem[]>([]);
+  const [livestockItems, setLivestockItems] = useState<SecondaryMarketItem[]>([]);
+  const [openAuthModal, setOpenAuthModal] = useState(false);
+
+  useEffect(() => {
+    const items = resaleSecondaryProducts?.secondaryProductList?.data;
+    setOrderResaleItems(Array.isArray(items) ? items : []);
+  }, [resaleSecondaryProducts]);
+
+  useEffect(() => {
+    const items = livestockSecondaryProducts?.secondaryProductList?.data;
+    setLivestockItems(Array.isArray(items) ? items : []);
+  }, [livestockSecondaryProducts]);
+
+  const totalSecondaryItems = orderResaleItems.length + livestockItems.length;
+  const sectionLimit =
+    props?.limit ||
+    Math.max(orderResaleItems.length, livestockItems.length, 0);
+  const loading = resaleLoading || livestockLoading;
+
   return (
     <>
       {loading ? (
@@ -57,32 +79,57 @@ export default function SecondaryMarket(props: any) {
           ))}
         </div>
       ) : (
-        SecondaryList?.length > 0 ? (
+        totalSecondaryItems > 0 ? (
           <>
-            <div className={`mx-3 ${styles.sectionHeader}`}>
-              <h2 className={`p-0 mb-5 ${styles.sectionTitle}`}>Secondary Marketplace</h2>
-              <a className={`text-primary mb-4 ${styles.viewAllLink}`} href="/secondary-market">
-                <span className="fw-bold py-1 py-md-3">View All</span>
-                <FiArrowUpRight size={20} className={styles.viewAllIcon} />
-              </a>
-            </div>
-            <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
-              {!props?.limit && <h3 className="mb-4">Secondary Marketplace</h3>}
-              <div className="d-flex gap-5 flex-wrap justify-content-center justify-content-md-start">
-                {SecondaryList?.slice(
-                  0,
-                  !props?.limit ? SecondaryList?.length : props?.limit
-                )?.map((item: any, index: any) => {
-                  const endTime = item?.auctionDetails?.endTime;
-                  return (
-                    <SecondaryMarketCard
-                      key={item.id}
-                      item={item}
-                      endTime={endTime}
-                    />
-                  );
-                })}
+            <div className={`container-fluid ${!props?.limit && 'my-5'} ${sectionStyles.section}`}>
+              <div className={`mx-3 ${styles.sectionHeader} ${sectionStyles.mainHeader}`}>
+                <h2 className={`p-0 m-0 ${styles.sectionTitle}`}>Secondary Marketplace</h2>
               </div>
+
+              {orderResaleItems.length > 0 && (
+                <section className={sectionStyles.subsection}>
+                  <div className={sectionStyles.subsectionHeader}>
+                    <h3 className={sectionStyles.subsectionTitle}>Order Resale</h3>
+                    <a className={`text-primary ${styles.viewAllLink}`} href="/secondary-market?market=resale">
+                      <span className="fw-bold py-1 py-md-3">View All</span>
+                      <FiArrowUpRight size={20} className={styles.viewAllIcon} />
+                    </a>
+                  </div>
+                  <div className={sectionStyles.cardsRow}>
+                    {orderResaleItems.slice(0, sectionLimit).map((item) => {
+                      const endTime = item?.auctionDetails?.endTime;
+                      return (
+                        <SecondaryMarketCard
+                          key={item.id}
+                          item={item}
+                          endTime={endTime}
+                        />
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {livestockItems.length > 0 && (
+                <section className={sectionStyles.subsection}>
+                  <div className={sectionStyles.subsectionHeader}>
+                    <h3 className={sectionStyles.subsectionTitle}>Livestock In-Transit</h3>
+                    <a className={`text-primary ${styles.viewAllLink}`} href="/secondary-market?productType=Livestock">
+                      <span className="fw-bold py-1 py-md-3">View All</span>
+                      <FiArrowUpRight size={20} className={styles.viewAllIcon} />
+                    </a>
+                  </div>
+                  <div className={sectionStyles.livestockGrid}>
+                    {livestockItems.slice(0, sectionLimit).map((item) => (
+                      <SecondaryMarketCard
+                        key={item.id}
+                        item={item}
+                        cardVariant="livestock-in-transit"
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           </>
         )
