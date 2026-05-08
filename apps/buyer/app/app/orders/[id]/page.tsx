@@ -732,7 +732,7 @@ export default function Id({ params }: Props) {
                     <div className="col-lg-4">
                       <div className="w-100">
                         <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                          NFT Card Details
+                          DSR Card Details
                         </h2>
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
@@ -756,7 +756,7 @@ export default function Id({ params }: Props) {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100 ">
                             <div className="col-4">
-                              <p className="tit-8">NFT card</p>
+                              <p className="tit-8">DSR card</p>
                             </div>
                             <div className="col-8">
                               <p
@@ -1725,7 +1725,7 @@ export default function Id({ params }: Props) {
                     <div className="col-lg-4">
                       <div className="w-100">
                         <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                          NFT Card Details
+                          DSR Card Details
                         </h2>
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
@@ -1748,7 +1748,7 @@ export default function Id({ params }: Props) {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100 ">
                             <div className="col-4">
-                              <p className="tit-8">NFT card</p>
+                              <p className="tit-8">DSR card</p>
                             </div>
                             <div className="col-8">
                               <p

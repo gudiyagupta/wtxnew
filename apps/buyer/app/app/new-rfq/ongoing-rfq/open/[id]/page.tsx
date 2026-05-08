@@ -255,7 +255,7 @@ export default function QuoteDetailPage({
   const handleMissingBankAccount = () => {
     const UserId = getUserId();
     const returnPath = {
-      path: window.location.pathname,
+      path: window.location.pathname + window.location.search,
       userId: UserId,
     };
     sessionStorage.setItem('pendingBankQuote', JSON.stringify(returnPath));
@@ -988,7 +988,7 @@ export default function QuoteDetailPage({
                     if (!Rfq_Quote_Detail?.isBankAdded) {
                       const UserId = getUserId();
                       const returnPath = {
-                        path: window.location.pathname,
+                        path: window.location.pathname + window.location.search,
                         userId: UserId,
                       };
                       sessionStorage.setItem(

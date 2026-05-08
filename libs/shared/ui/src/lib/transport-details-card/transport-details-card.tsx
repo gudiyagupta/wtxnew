@@ -66,6 +66,9 @@ export interface TransportDetailsCardProps {
     registeredBusinessName?: string;
     phone?: string;
   } | null;
+  sellerDetails?: {
+    businessName?: string;
+  } | null;
 }
 
 export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
@@ -83,19 +86,13 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   seller,
   ppd,
   poType,
+  sellerDetails,
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
 
-  // State to track which package is open (only one at a time)
-  const [openPackageIndex, setOpenPackageIndex] = useState<number | null>(
-    hasPackages && packages.length > 0 ? 0 : null
-  );
-
-  const togglePackage = (index: number) => {
-    // If clicking the same package, close it; otherwise open the clicked one
-    setOpenPackageIndex(openPackageIndex === index ? null : index);
-  };
+  // All packages are always expanded by default
+  const isPackageExpanded = true;
 
   const formatUnit = (unit?: string, fallback = '') =>
     unit ? unit.toUpperCase() : fallback;
@@ -148,9 +145,10 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   // Pickup contact based on poType
   const getPickupContact = () => {
-    if (seller?.businessName || seller?.phone) {
+    // Use sellerDetails.businessName directly, no fallback
+    if (sellerDetails?.businessName || seller?.phone) {
       return {
-        name: seller?.businessName || '',
+        name: sellerDetails?.businessName || '',
         phone: seller?.phone || '',
       };
     }
@@ -221,7 +219,13 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         .filter(Boolean)
         .join(' ')
     );
-    const contactName = cleanValue(primaryContactName || fallbackContactName);
+    const contactNameValue = cleanValue(primaryContactName || fallbackContactName);
+    const contactName =
+      contactNameValue &&
+      firmName &&
+      contactNameValue.toLowerCase() === firmName.toLowerCase()
+        ? ''
+        : contactNameValue;
     const phone = cleanValue(primaryPhone || fallbackPhone);
     const farmName = cleanValue(resolvedAddress?.farmName);
 
@@ -271,22 +275,17 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         <div className={styles.leftColumn}>
           {hasPackages &&
             packages.map((pkg, index) => {
-              const isOpen = openPackageIndex === index;
               return (
                 <div key={index} className={styles.packageAccordion}>
-                  <button
-                    className={styles.packageHeader}
-                    onClick={() => togglePackage(index)}
-                    aria-expanded={isOpen}
-                  >
+                  <div className={styles.packageHeader}>
                     <span className={styles.packageTitle}>
                       Package {index + 1}
                     </span>
                     <span className={styles.packageIcon}>
-                      {isOpen ? '−' : '+'}
+                      {isPackageExpanded ? '−' : '+'}
                     </span>
-                  </button>
-                  {isOpen && (
+                  </div>
+                  {isPackageExpanded && (
                     <div className={styles.packageContent}>
                       <div className={styles.section}>
                         <div className={styles.sectionTitle}>
@@ -372,7 +371,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         <div className={styles.rightColumn}>
           {hasMappedAddressData && (
             <>
-              {!hidePreparationAddress && !hideDeliveryAddress && (
+              {/* {!hidePreparationAddress && !hideDeliveryAddress && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>
                     Delivery Address
@@ -403,7 +402,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                     </div>
                   )}
                 </div>
-              )}
+              )} */}
               <div className={styles.addressSection}>
                 <div className={styles.addressSectionTitle}>
                   {pickupAddressTitle}
