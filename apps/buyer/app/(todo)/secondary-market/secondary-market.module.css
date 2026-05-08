@@ -44,6 +44,12 @@
   width: 100%;
 }
 
+.livestockCardGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
 .paginationSection {
   display: flex;
   justify-content: center;
@@ -61,6 +67,10 @@
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 20px;
   }
+
+  .livestockCardGrid {
+    gap: 24px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -75,6 +85,11 @@
 
   .productsGrid {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+  }
+
+  .livestockCardGrid {
+    justify-content: center;
     gap: 20px;
   }
 

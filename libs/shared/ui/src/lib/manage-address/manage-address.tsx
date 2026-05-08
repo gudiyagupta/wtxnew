@@ -16,6 +16,15 @@ type CountryOption = LocationOption & {
   }>;
 };
 
+type ParsedAddress = {
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  country: string;
+  zipCode: string;
+};
+
 const ensureSelectedOption = (
   options: LocationOption[],
   selectedValue?: string
@@ -40,6 +49,8 @@ export interface ManageAddressItem {
   contactName?: string;
   contactEmail?: string;
   contactPhone?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 interface ManageAddressProps {
@@ -49,6 +60,8 @@ interface ManageAddressProps {
   title?: string;
   addButtonLabel?: string;
   isLoading?: boolean;
+  enableAddressAutocomplete?: boolean;
+  allowContactNameEdit?: boolean;
   onSaveAddress?: (
     item: ManageAddressItem,
     mode: 'add' | 'edit'
@@ -68,6 +81,61 @@ const toAddressString = (item: ManageAddressItem) => {
   return values.length ? values.join(', ') : 'N/A';
 };
 
+const parseAddressComponents = (addressComponents: any[]): ParsedAddress => {
+  let country = '';
+  let state = '';
+  let city = '';
+  let postalCode = '';
+  const addressLineParts: string[] = [];
+  const addressLine2Parts: string[] = [];
+
+  for (const item of addressComponents) {
+    const type = item.types?.[0];
+    switch (type) {
+      case 'street_number':
+      case 'route':
+        addressLineParts.push(item.long_name);
+        break;
+      case 'floor':
+      case 'neighborhood':
+      case 'premise':
+      case 'room':
+      case 'subpremise':
+      case 'intersection':
+      case 'landmark':
+      case 'sublocality':
+      case 'sublocality_level_1':
+      case 'sublocality_level_2':
+      case 'sublocality_level_3':
+      case 'sublocality_level_4':
+      case 'sublocality_level_5':
+        addressLine2Parts.push(item.long_name);
+        break;
+      case 'administrative_area_level_1':
+        state = item.long_name || '';
+        break;
+      case 'country':
+        country = item.long_name || '';
+        break;
+      case 'locality':
+        city = item.long_name || '';
+        break;
+      case 'postal_code':
+        postalCode = item.long_name || '';
+        break;
+    }
+  }
+
+  return {
+    addressLine1: addressLineParts.join(' ') || '',
+    addressLine2: addressLine2Parts.join(' '),
+    city,
+    state,
+    country,
+    zipCode: postalCode,
+  };
+};
+
 const normalizeItems = (items: ManageAddressItem[]) =>
   items.map((item, index) => ({
     ...item,
@@ -83,6 +151,8 @@ const normalizeItems = (items: ManageAddressItem[]) =>
     contactName: item.contactName || '',
     contactEmail: item.contactEmail || '',
     contactPhone: item.contactPhone || '',
+    latitude: item.latitude ?? null,
+    longitude: item.longitude ?? null,
   }));
 
 const blankDraft = (): ManageAddressItem => ({
@@ -97,6 +167,8 @@ const blankDraft = (): ManageAddressItem => ({
   contactName: '',
   contactEmail: '',
   contactPhone: '',
+  latitude: null,
+  longitude: null,
 });
 
 export const ManageAddress: React.FC<ManageAddressProps> = ({
@@ -106,6 +178,8 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
   title = 'Address',
   addButtonLabel = 'Add new address',
   isLoading = false,
+  enableAddressAutocomplete = false,
+  allowContactNameEdit = false,
   onSaveAddress,
   onDeleteAddress,
 }) => {
@@ -124,6 +198,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
   const [stateOptions, setStateOptions] = React.useState<LocationOption[]>([]);
   const [cityOptions, setCityOptions] = React.useState<LocationOption[]>([]);
   const wrapperRef = React.useRef<HTMLElement | null>(null);
+  const addressLine1Ref = React.useRef<HTMLInputElement | null>(null);
 
   React.useEffect(() => {
     setAddressList(normalizeItems(items));
@@ -158,6 +233,17 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     setDraft((prev) => ({
       ...prev,
       [field]: value,
+      ...(enableAddressAutocomplete &&
+      (field === 'addressLine1' ||
+      field === 'city' ||
+      field === 'state' ||
+      field === 'country' ||
+      field === 'zipCode')
+        ? {
+            latitude: null,
+            longitude: null,
+          }
+        : {}),
     }));
   };
 
@@ -221,6 +307,12 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       country: selectedCountry,
       state: '',
       city: '',
+      ...(enableAddressAutocomplete
+        ? {
+            latitude: null,
+            longitude: null,
+          }
+        : {}),
     }));
   };
 
@@ -230,6 +322,12 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       ...prev,
       state: selectedState,
       city: '',
+      ...(enableAddressAutocomplete
+        ? {
+            latitude: null,
+            longitude: null,
+          }
+        : {}),
     }));
     await fetchCitiesByState(selectedCountry, selectedState);
   };
@@ -273,6 +371,62 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     }
     fetchCitiesByState(draft.country, draft.state);
   }, [draft.country, draft.state, fetchCitiesByState]);
+
+  React.useEffect(() => {
+    if (!enableAddressAutocomplete || !isEditingAny || !addressLine1Ref.current)
+      return;
+
+    let clearAutocomplete: (() => void) | null = null;
+    const checkGoogle = window.setInterval(() => {
+      const googlePlaces = (window as any).google?.maps?.places;
+      if (!googlePlaces || !addressLine1Ref.current) return;
+
+      window.clearInterval(checkGoogle);
+      const autocomplete = new googlePlaces.Autocomplete(addressLine1Ref.current, {
+        fields: ['address_components', 'formatted_address', 'geometry'],
+      });
+
+      autocomplete.addListener('place_changed', () => {
+        const place = autocomplete.getPlace();
+        if (!place?.address_components) return;
+
+        const parsedAddress = parseAddressComponents(place.address_components);
+        const nextAddressLine1 =
+          parsedAddress.addressLine1 || place.formatted_address || '';
+        const latitude =
+          typeof place?.geometry?.location?.lat === 'function'
+            ? place.geometry.location.lat()
+            : null;
+        const longitude =
+          typeof place?.geometry?.location?.lng === 'function'
+            ? place.geometry.location.lng()
+            : null;
+
+        setDraft((prev) => ({
+          ...prev,
+          addressLine1: nextAddressLine1,
+          addressLine2: parsedAddress.addressLine2,
+          city: parsedAddress.city,
+          state: parsedAddress.state,
+          country: parsedAddress.country,
+          zipCode: parsedAddress.zipCode,
+          latitude,
+          longitude,
+        }));
+      });
+
+      clearAutocomplete = () => {
+        if ((window as any).google?.maps?.event) {
+          (window as any).google.maps.event.clearInstanceListeners(autocomplete);
+        }
+      };
+    }, 100);
+
+    return () => {
+      window.clearInterval(checkGoogle);
+      clearAutocomplete?.();
+    };
+  }, [enableAddressAutocomplete, isEditingAny]);
 
   const handleStartCreate = () => {
     if (isLoading) return;
@@ -366,6 +520,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       <div className={styles.editorContent}>
         <div className={styles.fieldGrid}>
           <input
+            ref={addressLine1Ref}
             className={styles.input}
             value={draft.addressLine1 || ''}
             onChange={(event) =>
@@ -430,14 +585,18 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
             placeholder="Zip code"
           />
           <input
-            className={`${styles.input} ${styles.readonlyInput}`}
+            className={
+              allowContactNameEdit
+                ? styles.input
+                : `${styles.input} ${styles.readonlyInput}`
+            }
             value={draft.contactName || ''}
             onChange={(event) =>
               handleFieldChange('contactName', event.target.value)
             }
             placeholder="Contact name"
-            disabled
-            readOnly
+            disabled={!allowContactNameEdit}
+            readOnly={!allowContactNameEdit}
           />
           <input
             className={`${styles.input} ${styles.readonlyInput}`}
