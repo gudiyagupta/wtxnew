@@ -34,7 +34,7 @@ import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_panel_constant';
 import Cookies from 'js-cookie';
-import CountTimer from 'apps/buyer/components/timer/timer';
+import HarvestTimer from 'apps/buyer/components/timer/harvest-timer';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import AlbyData from 'apps/buyer/components/alby/alby';
 import { formattedAddress, slugify } from 'apps/buyer/utils/functions';
@@ -531,11 +531,13 @@ export default function Id(props: Props) {
               </div>
 
               {product?.isFutureHarvest && (
-                <CountTimer
-                  productype="main"
-                  endTime={product?.futureHarvestDateRange?.endDate}
-                  startTime={product?.futureHarvestDateRange?.startDate}
-                />
+                <div className='mt-3'>
+                  <HarvestTimer
+                    productype="main"
+                    endTime={product?.futureHarvestDateRange?.endDate}
+                    startTime={product?.futureHarvestDateRange?.startDate}
+                  />
+                </div>
               )}
 
               <section className="mt-4">
