@@ -321,6 +321,7 @@ export const GET_ORDER_LIST = gql`
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
@@ -447,14 +448,16 @@ export const GET_ORDER_LIST = gql`
       productQuotePrice
       expectedPrice
       unreadNotificationCount
+      hasUnreadOrderNotifications
     }
-    hasUnreadOrderNotifications
     lastKey
     success
     message
   }
 }
 `;
+
+
 export const CONFIRM_PICKUP_DATE=gql`
 mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
   updatePickupDate(poId: $poId, pickupDate: $pickupDate) {
@@ -826,6 +829,7 @@ query GetOrderDetailsById($orderId: String!) {
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {

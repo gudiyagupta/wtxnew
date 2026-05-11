@@ -58,7 +58,7 @@ const formatMintedOn = (value?: string | null) => {
   const normalizedValue = String(value || '').trim();
 
   if (!normalizedValue) {
-    return 'N/A';
+    return '-';
   }
 
   const parsedDate = new Date(normalizedValue);
@@ -75,7 +75,7 @@ const formatMintedOn = (value?: string | null) => {
 
 const formatOwnerName = (value?: string | null) => {
   const normalizedValue = String(value || '').trim();
-  return normalizedValue ? `${normalizedValue} (Buyer)` : 'N/A';
+  return normalizedValue ? `${normalizedValue} (Buyer)` : '-';
 };
 
 const getCustodianLabel = (record?: any) => {
@@ -98,7 +98,7 @@ const getCustodianLabel = (record?: any) => {
     case 'GOX':
       return 'GoX';
     default:
-      return 'N/A';
+      return '-';
   }
 };
 
@@ -135,7 +135,7 @@ const getPoId = (record?: any) => {
     record?.sellerPo?.poId ||
     record?.ppdPo?.poId ||
     record?.transxOrderId ||
-    'N/A'
+    '-'
   );
 };
 
@@ -238,7 +238,7 @@ export const buildBuyerDsrCustodyPreview = (
 
   return {
     owner: formatOwnerName(ownerName),
-    dsrId: nftDetails?.nftHash || 'N/A',
+    dsrId: nftDetails?.nftHash || '-',
     mintedOn: formatMintedOn(
       nftDetails?.mintedupdate || nftDetails?.mintedUpdate
     ),

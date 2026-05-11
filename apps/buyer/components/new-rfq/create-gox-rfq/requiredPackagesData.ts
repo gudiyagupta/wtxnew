@@ -72,6 +72,7 @@ export interface RequiredPackagesResponse {
     poId: string;
     packagesLeftToAssign: RequiredPackageData[];
     packagesAlreadyAssigned: RequiredPackageData[];
+    unassignedCount: number;
   };
 }
 
@@ -147,6 +148,7 @@ export const useOrderPackageAssignments = (poId: string | null) => {
           poId: poId || '',
           packagesLeftToAssign: [],
           packagesAlreadyAssigned: [],
+          unassignedCount: 0,
         },
       };
     }
@@ -161,29 +163,34 @@ export const useOrderPackageAssignments = (poId: string | null) => {
           poId: poId || '',
           packagesLeftToAssign: [],
           packagesAlreadyAssigned: [],
+          unassignedCount: 0,
         },
       };
     }
 
     // Transform unassigned packages → packages that can be assigned
-    const packagesLeftToAssign: RequiredPackageData[] = [
-      ...apiData.unassignedPackages.map((pkg: UnassignedPackage, index: number) =>
-        unassignedToRequiredPackageData(pkg, index)
-      ),
-      ...(apiData.unassignedByDimension || []).map((dim: DimensionPackage, index: number) =>
-        dimensionToRequiredPackageData(dim, 'unassigned-dim', index)
-      ),
-    ];
+    // Use unassignedByDimension (grouped) when available, otherwise fall back to individual packages
+    const unassignedDims: DimensionPackage[] = apiData.unassignedByDimension || [];
+    const packagesLeftToAssign: RequiredPackageData[] = unassignedDims.length > 0
+      ? unassignedDims.map((dim: DimensionPackage, index: number) => ({
+          ...dimensionToRequiredPackageData(dim, 'unassigned-dim', index),
+          packageName: `Package ${index + 1}`,
+        }))
+      : apiData.unassignedPackages.map((pkg: UnassignedPackage, index: number) =>
+          unassignedToRequiredPackageData(pkg, index)
+        );
 
     // Transform assigned packages → packages already assigned to an order
-    const packagesAlreadyAssigned: RequiredPackageData[] = [
-      ...apiData.assignedPackages.map((pkg: AssignedPackage, index: number) =>
-        assignedToRequiredPackageData(pkg, index)
-      ),
-      ...(apiData.assignedByDimension || []).map((dim: DimensionPackage, index: number) =>
-        dimensionToRequiredPackageData(dim, 'assigned-dim', index)
-      ),
-    ];
+    // Use assignedByDimension (grouped) when available, otherwise fall back to individual packages
+    const assignedDims: DimensionPackage[] = apiData.assignedByDimension || [];
+    const packagesAlreadyAssigned: RequiredPackageData[] = assignedDims.length > 0
+      ? assignedDims.map((dim: DimensionPackage, index: number) => ({
+          ...dimensionToRequiredPackageData(dim, 'assigned-dim', index),
+          packageName: `Package ${index + 1}`,
+        }))
+      : apiData.assignedPackages.map((pkg: AssignedPackage, index: number) =>
+          assignedToRequiredPackageData(pkg, index)
+        );
 
     return {
       success: true,
@@ -192,6 +199,7 @@ export const useOrderPackageAssignments = (poId: string | null) => {
         poId: poId || '',
         packagesLeftToAssign,
         packagesAlreadyAssigned,
+        unassignedCount: apiData.unassignedCount ?? 0,
       },
     };
   };
@@ -216,6 +224,7 @@ export const fetchRequiredPackages = async (
         poId: '',
         packagesLeftToAssign: [],
         packagesAlreadyAssigned: [],
+        unassignedCount: 0,
       },
     };
   }
@@ -228,6 +237,7 @@ export const fetchRequiredPackages = async (
       poId: poId,
       packagesLeftToAssign: [],
       packagesAlreadyAssigned: [],
+      unassignedCount: 0,
     },
   };
 };

@@ -50,9 +50,10 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
 
   // Determine status based on expiry date
   const expiryDate = rfq?.expiryDate;
-  const status: RfqStatus = isPastCalendarDate(expiryDate)
-    ? 'expired'
-    : 'active';
+  const status: RfqStatus = rfq?.status === 'Accepted' ? 'active' : 
+      isPastCalendarDate(expiryDate)
+        ? 'expired'
+        : 'active';
 
   return {
     id: rfq?.id || '',
@@ -326,9 +327,12 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
             <div className={styles.rfqGrid}>
               {rfqs.map((rfq) => (
                 <div key={rfq.id}>
-                  <RfqCard rfq={rfq} handleCardClick={handleCardClick}
+                  <RfqCard 
+                    rfq={rfq} 
+                    handleCardClick={handleCardClick}
                     handlerfqclick={handlerfqclick}
                     responsiveMode="new-rfq"
+                    hideNoExpiryBadge={rfq.rfqStatus === 'Accepted'}
                   />
                 </div>
               ))}

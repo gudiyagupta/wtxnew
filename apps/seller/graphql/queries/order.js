@@ -338,6 +338,7 @@ export const GET_ORDER_LIST = gql`
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
@@ -645,6 +646,7 @@ export const GET_ORDER_DETAIL = gql`
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {

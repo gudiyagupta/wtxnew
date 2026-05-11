@@ -83,6 +83,12 @@ const RequestForQuotation = (props: any) => {
 
   // product details
   const product = data ? data.getProduct.data : {};
+  const isLivestockProduct = useMemo(() => {
+    const productType = String(
+      product?.productType || product?.attributes?.productType || ''
+    ).toLowerCase();
+    return productType === 'livestock';
+  }, [product?.productType, product?.attributes?.productType]);
   const pricePerUnit = isSampleProduct
     ? product?.samplePricePerPiece
     : product?.discountedPrice ?? product?.unitPrice;
@@ -263,7 +269,9 @@ const RequestForQuotation = (props: any) => {
             productId: id,
             quantity: quantityToSend,
             integrityTracker:
-              values?.integrity_tracker === 'Yes' ? true : false,
+              !isLivestockProduct && values?.integrity_tracker === 'Yes'
+                ? true
+                : false,
             isSampleOrder: isSampleProduct,
             ...(isSampleProduct && {
               customizationDetails: files,
@@ -600,7 +608,7 @@ const RequestForQuotation = (props: any) => {
                           </div>
                         )}
                       </div>
-                      <div className="rfq-specify-field">
+                      {!isLivestockProduct && (<div className="rfq-specify-field">
                         <div className={`rfq-specify-input rfq-inline-input${errors?.integrity_tracker && touched?.integrity_tracker ? ' rfq-pill-error' : ''}`}>
                           <div className="rfq-inline-label">
                             <span>Integrity Tracker required?</span>
@@ -683,7 +691,7 @@ const RequestForQuotation = (props: any) => {
                             <span>{errors?.integrity_tracker}</span>
                           </div>
                         )}
-                      </div>
+                      </div>)}
                     </div>
                   </div>
                   {/* <div className="rfq-address-card mt-4">

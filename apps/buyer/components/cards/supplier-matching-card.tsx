@@ -3,7 +3,7 @@ import { Eye, MessageCircle, Store } from 'lucide-react';
 import { slugify } from 'apps/buyer/utils/functions';
 import Star from 'apps/buyer/components/star/star';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
-import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { convertPriceInstant } from 'apps/buyer/utils/currency';
 import { useRouter } from 'next/navigation';
 
 interface SupplierMatchingCardProps {
@@ -38,25 +38,25 @@ interface SupplierMatchingCardProps {
 
 const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, index }) => {
   const router = useRouter();
-  // Helper function to safely convert to number
+
   const safeNumber = (value: string | number | null | undefined): number => {
     if (value === null || value === undefined) return 0;
     if (typeof value === 'number') return value;
     const parsed = parseFloat(String(value));
     return isNaN(parsed) ? 0 : parsed;
   };
-  const { convertPrice } = useConvertedPrice();
 
-  // Helper function to format price
-  const formatPrice = (price: string | number | null | undefined): string => {
-    const numPrice = safeNumber(price);
-    return numPrice > 0 ? `$${numPrice.toFixed(2)}` : 'N/A';
-  };
 
   // Helper function to format stock
   const formatStock = (stock: string | number | null | undefined): string => {
     const numStock = safeNumber(stock);
     return numStock > 0 ? numStock.toLocaleString() : 'N/A';
+  };
+
+  // Helper function to safely display price
+  const displayPrice = (price: string | number | null | undefined): string => {
+    const result = convertPriceInstant(price ?? 0);
+    return result === 'Invalid price' ? 'N/A' : result;
   };
 
   // Calculate if there's a discount
@@ -185,19 +185,19 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
             <span className="spec-value">
               {hasDiscount ? (
                 <>
-                  <span style={{ textDecoration: 'line-through', color: '#666' }}>
-                    {convertPrice(formatPrice(supplier.unitPrice))}
+                  <span style={{ textDecoration: 'line-through', color: '#666', marginLeft: '5px' }}>
+                    {displayPrice(supplier.unitPrice)}
                   </span>
                   <span style={{ color: '#28a745', marginLeft: '8px', fontWeight: 'bold' }}>
-                    {convertPrice(formatPrice(supplier.discountedPrice))}
+                    {displayPrice(supplier.discountedPrice)}
                   </span>
                 </>
               ) : (
-                convertPrice(formatPrice(supplier.unitPrice))
+                displayPrice(supplier.unitPrice)
               )}
               {supplier.unitType && (
-                <span style={{ marginLeft: '4px', color: '#666', fontSize: '0.9em' }}>
-                  / {supplier.unitType}
+                <span style={{ marginLeft: '2px', color: '#666', fontSize: '0.9em' }}>
+                  /{supplier.unitType}
                 </span>
               )}
             </span>

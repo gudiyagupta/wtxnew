@@ -100,6 +100,7 @@ interface RFQStatusTrackerProps {
   getBoxCount?: any;
   rfqloading?: any;
   handleToggleSelect?: any;
+  isLivestockProduct?: boolean;
 }
 
 // Map API status values to display steps
@@ -169,7 +170,30 @@ export default function RFQStatusTracker({
   getVendorName,
   getBoxCount,
   rfqloading,
+  isLivestockProduct = false,
 }: RFQStatusTrackerProps) {
+  const isLivestockOrder = useMemo(() => {
+    // Use the prop if provided, otherwise detect from orderData
+    if (isLivestockProduct !== undefined) {
+      return isLivestockProduct;
+    }
+
+    const productType = String(
+      orderData?.productType ||
+        orderData?.productData?.attributes?.productType ||
+        orderData?.livestockData?.productSummary?.productType ||
+        orderData?.livestockData?.attributes?.productType ||
+        orderData?.livestockData?.shipmentDetails?.shipmentType ||
+        ''
+    )
+      .toLowerCase()
+      .trim();
+
+    return (
+      productType === 'livestock' ||
+      String(orderData?.item?.unit || '').toLowerCase().trim() === 'head'
+    );
+  }, [orderData]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedOrders, setSelectedOrders] = useState<Record<number, any[]>>({}); // Track multiple selected orders for each material
   const [orderInChangeMode, setOrderInChangeMode] = useState<string | null>(null); // Track which transxOrder is in change mode
@@ -280,6 +304,9 @@ export default function RFQStatusTracker({
       orderData.orderStatus === 'READY_FOR_PICKUP_BUYER'
     );
   }, [orderData]);
+  const shouldShowTransportArrangement =
+    isProcessingStatus &&
+    (Number(orderData?.remainingBoxes ?? 0) > 0 || isLivestockOrder);
 
   // Use the appropriate data based on which query was called
   const orderStatusData = orderId ? orderStatusDataByOrderId : orderStatusDataByRfqId;
@@ -376,36 +403,38 @@ export default function RFQStatusTracker({
             </button>
           </div>
         )}
-      {/* Box selection UI - show when remainingBoxes !== 0 (user can assign boxes to transport) */}
-      {isProcessingStatus && orderData?.remainingBoxes != null && orderData.remainingBoxes > 0 && (
-        <ThirdPartySection
-          readyItems={readyItems}
-          rfqs={rfqs}
-          getVendorName={getVendorName}
-          getBoxCount={getBoxCount}
-          pickupDate={orderData?.pickupDate}
-          rfqloading={rfqloading}
-          handleToggleSelect={handleToggleSelect}
-          handleAssign={handleassign || handleAssign}
-          selectedRFQ={selectedRFQ}
-          isassigning={isassigning}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          orderData={orderData}
 
-        />
+      {/* Transport selection UI - show for remaining boxes or livestock orders */}
+      {shouldShowTransportArrangement && (
+        <>
+          {/* Box selection UI - show when remainingBoxes !== 0 (user can assign boxes to transport) */}
+          {isProcessingStatus && orderData?.remainingBoxes != null && orderData.remainingBoxes > 0 && (
+            <ThirdPartySection
+              readyItems={readyItems}
+              rfqs={rfqs}
+              getVendorName={getVendorName}
+              getBoxCount={getBoxCount}
+              pickupDate={orderData?.pickupDate}
+              rfqloading={rfqloading}
+              handleToggleSelect={handleToggleSelect}
+              handleAssign={handleassign || handleAssign}
+              selectedRFQ={selectedRFQ}
+              isassigning={isassigning}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              orderData={orderData}
+            />
+          )}
+
+          {
+            (orderData?.logisticsBy === 'ThirdParty' || hasFedexChildShipments) && hasActiveThirdPartyShipment && (
+              <ThirdPartyLogisticsAccordion orderData={orderData}
+                currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus}
+              />
+            )
+          }
+        </>
       )}
-
-      {
-        (orderData?.logisticsBy === 'ThirdParty' || hasFedexChildShipments) && hasActiveThirdPartyShipment && (
-          <ThirdPartyLogisticsAccordion orderData={orderData}
-            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
-
-            }
-
-          />
-        )
-      }
 
       {/* Payment verification / verified section:
           - Seller flow: show pending message at PAYMENT_INITIATED
@@ -423,13 +452,15 @@ export default function RFQStatusTracker({
               'Pending'
             ) : (
               <>
-                <button
-                  className={styles.postSecondaryButton}
-                  onClick={onPostSecondaryMarket}
-                  disabled={isProcessing}
-                >
-                  Post on Secondary Market
-                </button>
+                {!isLivestockOrder && (
+                  <button
+                    className={styles.postSecondaryButton}
+                    onClick={onPostSecondaryMarket}
+                    disabled={isProcessing}
+                  >
+                    Post on Secondary Market
+                  </button>
+                )}
                 <button
                   className={styles.startProcessingButton}
                   onClick={async () => {
@@ -527,7 +558,7 @@ export default function RFQStatusTracker({
                 </div>
               </div>
             ))}
-            {shouldShowSellerSummaryCard && (
+            {/* {shouldShowSellerSummaryCard && (
               <SellerOrderSummary
                 orderData={sellerSummaryOrder}
                 connectedOrdersData={connectedOrdersData}
@@ -544,7 +575,7 @@ export default function RFQStatusTracker({
                 summaryOnly
                 showReviewSection={transxOrdersToRender.length === 0}
               />
-            )}
+            )} */}
             {/* Transx order cards */}
             {transxOrdersToRender.map((transxOrder: any, index: number) => {
               if (shouldHideExtraSummaryCards && index > 0) {

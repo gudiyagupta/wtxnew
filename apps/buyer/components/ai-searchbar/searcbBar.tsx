@@ -112,7 +112,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           if (activeTab === 'ppd') {
             const result = await fetchPpdSuggestions({ variables: { prefix: query } });
             const values = result?.data?.ppdSearchSuggestion?.data || [];
-            setSuggestions(values.map((text: string) => ({ text })));
+            setSuggestions(values.map((item: { value: string }) => ({ text: item.value })));
             setRecentSearches([]);
           } else {
             const { suggestions: fetchedSuggestions, recentSearches: fetchedRecent } = await getAutocompleteSuggestions(query);

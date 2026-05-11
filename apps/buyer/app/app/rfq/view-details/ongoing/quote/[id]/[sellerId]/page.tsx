@@ -564,8 +564,8 @@ export default function Id({ params }: Props) {
                   if (!Rfq_Quote_Detail?.isBankAdded) {
                     const UserId = getUserId();
                     const returnPath = {
-                      path: window.location.pathname, // current path
-                      userId: UserId, // assuming you have this
+                      path: window.location.pathname + window.location.search,
+                      userId: UserId,
                     };
                     sessionStorage.setItem(
                       'pendingBankQuote',

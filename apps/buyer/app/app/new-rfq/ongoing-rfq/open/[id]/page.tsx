@@ -68,6 +68,20 @@ import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/add
 const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): QuoteCardData => {
   const quote = quoteData || {};
   const rfq = rfqData || {};
+  const isLivestock = (() => {
+    const shipmentType = String(rfq?.shipmentType || quote?.shipmentType || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[_\s-]+/g, '');
+    if (shipmentType.includes('livestock')) return true;
+    if (rfq?.livestockTransportDetails || quote?.livestockTransportDetails) return true;
+    return Boolean(
+      rfq?.headcount ||
+        rfq?.avgWeightPerAnimal ||
+        rfq?.species ||
+        rfq?.breed
+    );
+  })();
   const connectedService =
     (Array.isArray(quote?.connectedPpdServices) && quote.connectedPpdServices[0]) ||
     (Array.isArray(rfq?.connectedPpdServices) && rfq.connectedPpdServices[0]) ||
@@ -168,6 +182,8 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     unit: rfq?.unit,
     ppdName: quote?.ppdName || rfq?.ppdName || 'N/A',
     integrityTracker: rfq?.integrityTracker,
+    shipmentType: rfq?.shipmentType,
+    isLivestock: isLivestock,
     transportType:
       sourcing === 'TransxRFQ'
         ? quote?.transportType || quote?.transportedBy || rfq?.transportedBy || ''
@@ -255,7 +271,7 @@ export default function QuoteDetailPage({
   const handleMissingBankAccount = () => {
     const UserId = getUserId();
     const returnPath = {
-      path: window.location.pathname,
+      path: window.location.pathname + window.location.search,
       userId: UserId,
     };
     sessionStorage.setItem('pendingBankQuote', JSON.stringify(returnPath));
@@ -988,7 +1004,7 @@ export default function QuoteDetailPage({
                     if (!Rfq_Quote_Detail?.isBankAdded) {
                       const UserId = getUserId();
                       const returnPath = {
-                        path: window.location.pathname,
+                        path: window.location.pathname + window.location.search,
                         userId: UserId,
                       };
                       sessionStorage.setItem(
@@ -1054,7 +1070,7 @@ export default function QuoteDetailPage({
               >
                 Active
               </button>
-              <button className={styles.statusButton}>Open RFQ</button>
+              <button className={styles.statusButton}>{type === 'invited' ? 'Invited RFQ' : 'Open RFQ'}</button>
               <button className={styles.statusButton}>For {sourcing === 'TransxRFQ' ? 'GOX' : sourcing === 'PpdrRFQ' ? 'PPD' : 'SELLER'}</button>
 
 

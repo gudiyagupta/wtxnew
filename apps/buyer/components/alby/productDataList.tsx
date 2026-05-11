@@ -39,23 +39,39 @@ const ProductDetailsWithFaq: React.FC<ProductDetailsWithFaqProps> = ({
   useEffect(() => {
     if (chatHistory.length > 0) {
       setLocalChat((prev) => {
-        const lastLocal = prev[prev.length - 1];
         const lastExternal = chatHistory[chatHistory.length - 1];
 
-        if (
-          lastLocal &&
-          lastExternal &&
-          lastLocal.question === lastExternal.question &&
-          lastLocal.answer === lastExternal.answer
-        ) {
-          return prev;
-        }
-
-        return [...prev, ...chatHistory.filter(
-          (item) => !prev.some(
+        // Replace a pending (empty-answer) placeholder for the same question,
+        // or skip if an identical entry already exists.
+        const newItems = chatHistory.filter((item) => {
+          const exactMatch = prev.some(
             (p) => p.question === item.question && p.answer === item.answer
-          )
-        )];
+          );
+          if (exactMatch) return false;
+
+          // If we have a placeholder with empty answer for this question, we
+          // will replace it below instead of appending.
+          return true;
+        });
+
+        if (newItems.length === 0) return prev;
+
+        // Replace placeholder entries (answer === '') with the real answer.
+        const updated = prev.map((p) => {
+          if (p.answer === '') {
+            const match = newItems.find((item) => item.question === p.question);
+            if (match) return match;
+          }
+          return p;
+        });
+
+        // Append any items that didn't replace a placeholder.
+        const replacedQuestions = new Set(
+          prev.filter((p) => p.answer === '').map((p) => p.question)
+        );
+        const toAppend = newItems.filter((item) => !replacedQuestions.has(item.question));
+
+        return [...updated, ...toAppend];
       });
     }
   }, [chatHistory]);
@@ -77,7 +93,10 @@ const ProductDetailsWithFaq: React.FC<ProductDetailsWithFaqProps> = ({
     e.preventDefault();
     if (!inputValue.trim()) return;
 
-    handleSendQuestion(inputValue.trim(), false);
+    const question = inputValue.trim();
+    // Show the question immediately while the answer loads.
+    setLocalChat((prev) => [...prev, { question, answer: '' }]);
+    handleSendQuestion(question, false);
     setInputValue('');
     setIsBadgeQuestion(false);
   };
@@ -113,9 +132,11 @@ const ProductDetailsWithFaq: React.FC<ProductDetailsWithFaqProps> = ({
             <div className="chat-bubble question">
               {chat.question}
             </div>
-            <div className="chat-bubble answer">
-              {chat.answer}
-            </div>
+            {chat.answer && (
+              <div className="chat-bubble answer">
+                {chat.answer}
+              </div>
+            )}
           </div>
         ))}
         

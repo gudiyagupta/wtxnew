@@ -56,6 +56,13 @@ export default function RegisterControl() {
     password: '',
   });
 
+  useEffect(() => {
+    const savedEmail = localStorage.getItem('rememberedEmail');
+    if (savedEmail) {
+      setInitialValues((prev) => ({ ...prev, email: savedEmail }));
+    }
+  }, []);
+
 
   // function to handle social login
   const verifySignInWithSocials = async (token: any) => {
@@ -159,6 +166,11 @@ export default function RegisterControl() {
         toast.success('Logged in Successfully');
         localStorage.setItem('userName', data?.buyerSignin?.userName);
         localStorage.setItem('email', data?.buyerSignin?.email);
+        if (rememberMe) {
+          localStorage.setItem('rememberedEmail', email);
+        } else {
+          localStorage.removeItem('rememberedEmail');
+        }
         Cookies.set('userName', data?.buyerSignin?.userName, {
           expires: 1,
           secure: true,
@@ -244,7 +256,7 @@ export default function RegisterControl() {
     }
   };
 
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(!!localStorage.getItem('rememberedEmail'));
 
   return (
     <>
@@ -330,7 +342,13 @@ export default function RegisterControl() {
                           type="checkbox"
                           id="rememberMe"
                           checked={rememberMe}
-                          onChange={(e) => setRememberMe(e.target.checked)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setRememberMe(checked);
+                            if (!checked) {
+                              localStorage.removeItem('rememberedEmail');
+                            }
+                          }}
                         />
                         <label htmlFor="rememberMe">Remember me</label>
                       </div>

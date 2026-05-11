@@ -506,8 +506,8 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
                   if (!OngoingInviteDetail?.isBankAdded) {
                     const UserId = getUserId();
                     const returnPath = {
-                      path: window.location.pathname, // current path
-                      userId: UserId, // assuming you have this
+                      path: window.location.pathname + window.location.search,
+                      userId: UserId,
                     };
                     sessionStorage.setItem(
                       'pendingBankQuote',

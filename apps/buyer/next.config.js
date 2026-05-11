@@ -23,12 +23,8 @@ const nextConfig = {
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'picsum.photos' },
-      {
-        protocol: 'https',
-        hostname: 'wtx101702-prod.s3.us-east-1.amazonaws.com',
-        pathname: '/public/**',
-      },
-    ],
+      { protocol: 'https', hostname: '*.amazonaws.com' },
+    ]
   },
 };
 

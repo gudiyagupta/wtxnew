@@ -60,6 +60,8 @@ export interface QuoteCardData {
   unit?: string;
   businessInfo?: any;
   integrityTracker?: boolean;
+  shipmentType?: string;
+  isLivestock?: boolean;
   transportQuotePrice?: number;
   // PPD Services
   connectedPpdServices?: ConnectedPpdService[];
@@ -70,6 +72,7 @@ interface QuoteCardProps {
   handlequoteclick?: any;
   onPayClick?: any;
   showpay?: boolean;
+  isExpired?: boolean;
   onViewProduct?: any;
   handleMore?: any;
   sourcing?: string; // 'SellerRFQ' | 'TransxRFQ' | 'PpdrRFQ'
@@ -104,6 +107,7 @@ export const QuoteCard = ({
   onPayClick,
   quoteId,
   showpay,
+  isExpired,
   onViewProduct,
   handleMore,
   sourcing,
@@ -136,6 +140,16 @@ export const QuoteCard = ({
   // Sourcing flag
   const isTransxRFQ = sourcing === 'TransxRFQ';
   const isPpdrRFQ = sourcing === 'PpdrRFQ';
+  const isLivestockRFQ = (() => {
+    if (quote.isLivestock === true) return true;
+    const shipmentType = String(quote.shipmentType || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[_\s-]+/g, '');
+    if (shipmentType.includes('livestock')) return true;
+    const unit = String(quote.unit || '').trim().toLowerCase();
+    return unit === 'head';
+  })();
   // Calculate star fill
   const fullStars = Math.floor(quote.averageRating);
   const hasHalfStar = quote.averageRating % 1 >= 0.5;
@@ -353,11 +367,12 @@ export const QuoteCard = ({
 
             {(showAllTopButtons || showViewQuotationButton) && (
               <button
-                className={styles.actionButton}
+                className={`${styles.actionButton} ${isExpired ? styles.actionButtonDisabled : ''}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  handlequoteclick?.(quote);
+                  if (!isExpired) handlequoteclick?.(quote);
                 }}
+                disabled={isExpired}
               >
                 View Quotation
               </button>
@@ -544,7 +559,7 @@ export const QuoteCard = ({
                 </span>
               </div>
             )}
-            {isTransxRFQ && quote.integrityTracker !== undefined && (
+            {isTransxRFQ && !isLivestockRFQ && quote.integrityTracker !== undefined && (
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Integrity tracker</span>
                 <span className={styles.detailValue}>
@@ -560,10 +575,11 @@ export const QuoteCard = ({
       {quote.isSelectedForPayment && showpay && (
         <div className={styles.payButtonSection}>
           <button
-            className={styles.payButton}
+            className={`${styles.payButton} ${isExpired ? styles.payButtonDisabled : ''}`}
+            disabled={isExpired}
             onClick={(e) => {
               e.stopPropagation();
-              handlequoteclick?.(quote);
+              if (!isExpired) handlequoteclick?.(quote);
             }}
           >
             Pay

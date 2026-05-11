@@ -1024,8 +1024,8 @@ const RfqOpenSendQuote = (props: any) => {
             state: matchedFarm?.location?.state || '',
             country: matchedFarm?.location?.country || '',
             zipCode: matchedFarm?.location?.zipCode || '',
-            contactName: businessDetails?.name || businessDetails?.fullName || '',
-            phone: businessDetails?.phone || '',
+            contactName: (rfqDetails as any)?.sellerName || businessDetails?.name || businessDetails?.fullName || '',
+            phone: (rfqDetails as any)?.phone || businessDetails?.phone || '',
             email: (businessDetails as any)?.email || '',
           };
           setAddresses([defaultAddress]);

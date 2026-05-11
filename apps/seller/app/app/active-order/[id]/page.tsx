@@ -760,6 +760,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     trackerData: orderData.trackerData,
   };
 
+  const isLivestockProduct =
+    (typeof orderData?.item?.unit === 'string' &&
+      orderData.item.unit.trim().toLowerCase() === 'head') ||
+    Boolean(orderData?.livestockData);
   const buyerAddress = Array.isArray(orderData.buyer?.address)
     ? orderData.buyer.address[0]
     : orderData.buyer?.address;
@@ -1444,6 +1448,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 }
               : undefined
           }
+          hideIntegrityTrackerRow={isLivestockProduct}
           formatDate={formatDate}
           onViewProfile={() => {
             const buyerId = orderData?.buyer?.id || orderData?.buyerId;
@@ -1460,7 +1465,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
 
         {/* Transport Details Card */}
-        {(quoteData.packageDimensions?.length > 0 ||
+        {(isLivestockProduct ||
+          quoteData.packageDimensions?.length > 0 ||
           quoteData.pickUpAddress ||
           quoteData.trackerData) && (
             <TransportDetailsCard
@@ -1474,6 +1480,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               buyer={orderData?.buyer}
               ppd={orderData?.ppd}
               transx={orderData?.transx}
+              isLivestockProduct={isLivestockProduct}
+              livestockData={orderData?.livestockData}
             />
           )}
 

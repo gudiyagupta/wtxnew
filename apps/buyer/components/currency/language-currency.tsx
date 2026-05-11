@@ -41,6 +41,7 @@ export default function LanguageDropdown() {
     useState<boolean>(false);
   const { currency, setCurrencyValue } = useCurrency();
   const languageDropdownRef = useRef<HTMLDivElement | null>(null);
+  const currencyMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -223,6 +224,7 @@ export default function LanguageDropdown() {
         setLanguageOptions(options);
       }
     }
+    setIsCurrencyDropdownOpen(false);
     setIsLanguageDropdownOpen((prevState) => !prevState);
   };
 
@@ -287,41 +289,45 @@ export default function LanguageDropdown() {
           </button>
           {isLanguageDropdownOpen && (
             <div className="buyer-google-translate-menu">
-              <div className="buyer-google-translate-search-wrapper">
-                <i className="bi bi-search buyer-google-translate-search-icon" />
-                <input
-                  type="text"
-                  className="buyer-google-translate-search"
-                  placeholder="Search language"
-                  value={languageSearchTerm}
-                  onChange={(event) =>
-                    setLanguageSearchTerm(event.target.value)
-                  }
-                />
-              </div>
-              <div className="buyer-google-translate-options">
-                {filteredLanguageOptions.length > 0 ? (
-                  filteredLanguageOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      className={`buyer-google-translate-option ${
-                        selectedLanguage === option.value
-                          ? 'buyer-google-translate-option--active'
-                          : ''
-                      }`}
-                      onClick={() => handleLanguageSelect(option.value)}
-                    >
-                      {option.label}
-                    </button>
-                  ))
-                ) : (
-                  <div className="buyer-google-translate-empty">
-                    No language found
+              {!isCurrencyDropdownOpen && (
+                <>
+                  <div className="buyer-google-translate-search-wrapper">
+                    <i className="bi bi-search buyer-google-translate-search-icon" />
+                    <input
+                      type="text"
+                      className="buyer-google-translate-search"
+                      placeholder="Search language"
+                      value={languageSearchTerm}
+                      onChange={(event) =>
+                        setLanguageSearchTerm(event.target.value)
+                      }
+                    />
                   </div>
-                )}
-              </div>
-              <div className="buyer-google-translate-divider" />
+                  <div className="buyer-google-translate-options">
+                    {filteredLanguageOptions.length > 0 ? (
+                      filteredLanguageOptions.map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          className={`buyer-google-translate-option ${
+                            selectedLanguage === option.value
+                              ? 'buyer-google-translate-option--active'
+                              : ''
+                          }`}
+                          onClick={() => handleLanguageSelect(option.value)}
+                        >
+                          {option.label}
+                        </button>
+                      ))
+                    ) : (
+                      <div className="buyer-google-translate-empty">
+                        No language found
+                      </div>
+                    )}
+                  </div>
+                  <div className="buyer-google-translate-divider" />
+                </>
+              )}
               <div className="buyer-google-translate-section">
                 <label
                   htmlFor="buyer-currency-toggle"
@@ -329,14 +335,15 @@ export default function LanguageDropdown() {
                 >
                   Currency
                 </label>
-                <div className="buyer-google-translate-currency-wrap">
+                <div className="buyer-google-translate-currency-wrap" ref={currencyMenuRef}>
                   <button
                     id="buyer-currency-toggle"
                     type="button"
                     className="buyer-google-translate-currency"
-                    onClick={() =>
-                      setIsCurrencyDropdownOpen((prevState) => !prevState)
-                    }
+                    onClick={() => {
+                      setLanguageSearchTerm('');
+                      setIsCurrencyDropdownOpen((prevState) => !prevState);
+                    }}
                     aria-expanded={isCurrencyDropdownOpen}
                   >
                     <span className="buyer-google-translate-currency-label">
@@ -362,6 +369,7 @@ export default function LanguageDropdown() {
                           onChange={(event) =>
                             setCurrencySearchTerm(event.target.value)
                           }
+                          autoFocus
                         />
                       </div>
                       <div className="buyer-google-translate-currency-options">

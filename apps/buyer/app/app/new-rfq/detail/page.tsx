@@ -15,6 +15,7 @@ import {
   GET_ALL_OPEN_QUOTE,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from './page.module.css';
+import { getCalendarDayDifference } from '@wtx/helper';
 
 const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY'): string => {
   if (!dateValue) return 'N/A';
@@ -33,19 +34,6 @@ const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY'): strin
   }
 };
 
-const formatExpiryLabel = (expiresOn?: string): string => {
-  if (!expiresOn) return '';
-  const expiry = new Date(expiresOn);
-  if (Number.isNaN(expiry.getTime())) return '';
-  const now = new Date();
-  const diffInMs = expiry.getTime() - now.getTime();
-  const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
-  if (diffInDays > 1) return `Expiring in ${diffInDays} days`;
-  if (diffInDays === 1) return 'Expiring tomorrow';
-  if (diffInDays === 0) return 'Expiring today';
-  return '';
-};
-
 const normalizePreferredLocations = (value: any): string[] => {
   if (!value) return [];
   if (Array.isArray(value)) return value.map((loc) => String(loc).trim()).filter(Boolean);
@@ -55,6 +43,7 @@ const normalizePreferredLocations = (value: any): string[] => {
 
 type DetailPageRFQDetails = RFQDetailsData & {
   expectedDeliveryDate?: string;
+  quoteStatus?: string;
   transportedBy?: string;
   pickupAddress?: any;
   pickUpAddress?: any;
@@ -98,10 +87,11 @@ function mapSellerRFQToDetails(
   const rfqDetails: DetailPageRFQDetails = {
     id: rfq.id || rfqId,
     productName: rfq.productName || rfq.title,
-    categoryName: rfq.category?.name || rfq.categoryName,
+    categoryName: rfq.category?.name,
     createdAt: rfq.createdAt,
     expiryDate: rfq.expiryDate,
     expectedDeliveryDate: rfq.expectedDeliveryDate || rfq?.quote?.expectedDeliveryDate,
+    quoteStatus: rfq?.quoteStatus || rfq?.quote?.quoteStatus || rfq?.status,
     quantity: rfq.quantity?.toString(),
     unit: rfq.unit,
     detailRequirements: rfq.detailRequirements || rfq.additionalNotes,
@@ -160,6 +150,7 @@ function mapPPDRFQToDetails(
     createdAt: rfq.createdAt,
     expiryDate: rfq.expiryDate,
     expectedDeliveryDate: rfq.expectedDeliveryDate || rfq?.quote?.expectedDeliveryDate,
+    quoteStatus: rfq.quoteStatus || rfq?.quote?.quoteStatus,
     quantity: rfq.quantity?.toString(),
     unit: rfq.unit,
     detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
@@ -213,10 +204,19 @@ function mapTransxRFQToDetails(
     createdAt: rfq.createdAt,
     expiryDate: rfq.expiryDate,
     expectedDeliveryDate: rfq.expectedDeliveryDate || rfq?.quote?.expectedDeliveryDate,
-    quantity: rfq.packageCount?.toString() || rfq.quantity?.toString(),
-    unit: rfq.unit,
+    quoteStatus: rfq?.quoteStatus || rfq?.quote?.quoteStatus || rfq?.status,
+    quantity:
+      rfq.packageCount?.toString() ||
+      rfq.quantity?.toString() ||
+      rfq.headcount?.toString(),
+    unit: rfq.unit || (rfq.headcount ? 'Head' : undefined),
     detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
     integrityTracker: Boolean(rfq.integrityTracker),
+    shipmentType: rfq.shipmentType,
+    headcount: rfq.headcount,
+    avgWeightPerAnimal: rfq.avgWeightPerAnimal,
+    species: rfq.species,
+    breed: rfq.breed,
     transportedBy:
       rfq.transportedBy ||
       rfq?.quote?.transportType ||
@@ -330,7 +330,22 @@ export default function RFQDetailPage() {
       ? sellerQuotesData?.getQuotesRFQ?.totalCount ?? 0
       : rfq?.totalNewQuote ?? 0,
   };
-  const expiryLabel = formatExpiryLabel(rfqDetails?.expiryDate);
+
+  const getExpiryStatus = () => {
+    const dateToCheck = rfqDetails?.expiryDate || rfqDetails?.expectedDeliveryDate;
+    if (!dateToCheck) return null;
+
+    const diffDays = getCalendarDayDifference(dateToCheck);
+    if (diffDays === null) return null;
+
+    return {
+      isExpired: diffDays < 0,
+      daysLeft: Math.max(0, diffDays),
+      daysExpired: diffDays < 0 ? Math.abs(diffDays) : 0,
+    };
+  };
+
+  const expiryStatus = getExpiryStatus();
 
   // Determine if RFQ is accepted and compute order navigation info
   const normalizedRfqStatusParam = rfqStatusParam.trim().toLowerCase();
@@ -342,7 +357,7 @@ export default function RFQDetailPage() {
       : isTransx
       ? rfq?.status === 'Accepted' || !!rfq?.ppdPoId
       : isSeller
-      ? rfq?.isSelectedForPayment === true || normalizedRfqStatus === 'accepted'
+      ? normalizedRfqStatus === 'accepted' || rfq?.isSelectedForPayment === true
       : false);
 
   const orderNavId = poIdParam ||
@@ -359,6 +374,14 @@ export default function RFQDetailPage() {
           ''
         )
       : '');
+
+  const statusBadge = (() => {
+    if (isAccepted) return { label: 'Active', variant: 'active' as const };
+    const isExpired = expiryStatus?.isExpired;
+    const label = rfqDetails.quoteStatus === 'Accepted' ? 'Active' : (isExpired ? 'Expired' : 'Active');
+    const variant = isExpired ? 'expired' as const : 'active' as const;
+    return { label, variant };
+  })();
 
   const orderPoType = isPpd ? 'Ppd' : isTransx ? 'Transx' : 'Seller';
 
@@ -395,7 +418,7 @@ export default function RFQDetailPage() {
         onBack={handleBack}
         leftBadges={
           <>
-            <Badge variant="active">Active</Badge>
+            <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
             <Badge>{metrics.views} Viewed</Badge>
             <Badge>{metrics.replies} Replies</Badge>
             <Badge>{metrics.quotations} New Quotations</Badge>
@@ -404,7 +427,17 @@ export default function RFQDetailPage() {
         rightBadges={
           isAccepted
             ? <button className={styles.manageOrderButton} onClick={handleManageOrder}>Manage Order</button>
-            : expiryLabel ? <Badge variant="days">{expiryLabel}</Badge> : undefined
+            : rfqDetails.quoteStatus !== 'Expired' && expiryStatus && expiryStatus.daysLeft >= 0 ? (
+              <Badge variant={expiryStatus.isExpired ? 'expired' : 'days'}>
+                {expiryStatus.isExpired
+                  ? `Expired ${expiryStatus.daysExpired} days ago`
+                  : expiryStatus.daysLeft === 0
+                    ? 'Expiring today'
+                    : expiryStatus.daysLeft === 1
+                      ? 'Expiring tomorrow'
+                      : `Expiring in ${expiryStatus.daysLeft} More Days`}
+              </Badge>
+            ) : null
         }
       />
       <div className={styles.rfqDetailsWrapper}>

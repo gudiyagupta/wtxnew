@@ -80,6 +80,7 @@ interface RFQStatusTrackerProps {
   getBoxCount?: any;
   rfqloading?: any;
   handleToggleSelect?: any;
+  isLivestockProduct?: boolean;
 }
 
 // Map API status values to display steps
@@ -139,7 +140,30 @@ export default function RFQStatusTrackerPpd({
   getVendorName,
   getBoxCount,
   rfqloading,
+  isLivestockProduct = false,
 }: RFQStatusTrackerProps) {
+  const isLivestockOrder = useMemo(() => {
+    // Use the prop if provided, otherwise detect from orderData
+    if (isLivestockProduct !== undefined) {
+      return isLivestockProduct;
+    }
+
+    const productType = String(
+      orderData?.productType ||
+        orderData?.productData?.attributes?.productType ||
+        orderData?.livestockData?.productSummary?.productType ||
+        orderData?.livestockData?.attributes?.productType ||
+        orderData?.livestockData?.shipmentDetails?.shipmentType ||
+        ''
+    )
+      .toLowerCase()
+      .trim();
+
+    return (
+      productType === 'livestock' ||
+      String(orderData?.item?.unit || '').toLowerCase().trim() === 'head'
+    );
+  }, [orderData]);
   const [isProcessing, setIsProcessing] = useState(false);// Track multiple selected orders for each material
   const sellerOrdersToRender = useMemo(() => {
     const orderSellerOrders = Array.isArray(orderData?.sellerOrderDetails)
@@ -237,6 +261,9 @@ export default function RFQStatusTrackerPpd({
       orderData.orderStatus === 'READY_FOR_PICKUP_PPD'
     );
   }, [orderData]);
+  const shouldShowTransportArrangement =
+    isProcessingStatus &&
+    (Number(orderData?.remainingBoxes ?? 0) > 0 || isLivestockOrder);
 
   // Use the appropriate data based on which query was called
   const orderStatusData = orderStatusDataByOrderId;
@@ -583,7 +610,7 @@ export default function RFQStatusTrackerPpd({
         </div>
       )}
       {/* Transport Arrangement Section */}
-      {isProcessingStatus && orderData?.remainingBoxes > 0 && (
+      {shouldShowTransportArrangement && (
         <ThirdPartySection
           readyItems={readyItems}
           rfqs={rfqs}
