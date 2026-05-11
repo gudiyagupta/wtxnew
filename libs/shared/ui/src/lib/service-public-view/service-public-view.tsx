@@ -479,7 +479,7 @@ export const ServicePublicView = ({
             {relatedServices.length > 0 && (
               <div className={styles.relatedSection}>
                 <h3 className={styles.relatedTitle}>More Services from PPD</h3>
-                <div className={clsx(styles.relatedList, relatedServices.length > 5 && styles.relatedListScroll)}>
+                <div className={clsx(styles.relatedList, relatedServices.length > 10 && styles.relatedListScroll)}>
                   {relatedServices.map((serviceItem) => {
                     const content = (
                       <>
