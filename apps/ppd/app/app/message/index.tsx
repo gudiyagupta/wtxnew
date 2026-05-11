@@ -26,6 +26,8 @@ import {
   clearGroupChat,
   transformGroupData,
   transformMessageData,
+  getDirectChats,
+  transformDirectChatData,
 } from 'apps/ppd/utils/groupChatApi';
 import OrderStatusBanner from 'apps/ppd/components/message/order-status-banner';
 import GroupDetailsModal from 'apps/ppd/components/message/group-details-modal';
@@ -39,6 +41,7 @@ import ChatComponent from 'apps/ppd/components/message/chat-message';
 import ChatNotFound from 'apps/ppd/components/message/chat-not-found';
 import Cookies from 'js-cookie';
 import { RFQOrdersSelectionModal, UserTypeSelectionModal } from 'apps/ppd/components/message/new-chat-modals';
+import CustomPaginatedItems from 'apps/ppd/components/pagination/customPagination';
 
 const Message = () => {
   const router = useRouter();
@@ -150,6 +153,10 @@ const Message = () => {
     name: string;
     index: number;
   } | null>(null);
+  const [directChats, setDirectChats] = useState<any[]>([]);
+  const [directChatsLoading, setDirectChatsLoading] = useState<boolean>(false);
+  const [directChatsTotal, setDirectChatsTotal] = useState<number>(0);
+  const [directChatsCurrentPage, setDirectChatsCurrentPage] = useState<number>(0);
 
   const { data: poData } = useQuery(MENTION_PO, {
     variables: {
@@ -168,8 +175,28 @@ const Message = () => {
     if (activeTab === 'groups' && !loadingGroups) {
       setLoadingGroups(true);
       getGroupsTab().then((data) => setGroupsTabData(data || [])).catch(() => setGroupsTabData([])).finally(() => setLoadingGroups(false));
+    } else if (activeTab === 'direct') {
+      fetchDirectChatsFromAPI(1, searchChat);
     }
   }, [activeTab]);
+
+  const fetchDirectChatsFromAPI = async (page = 1, search = '') => {
+    setDirectChatsLoading(true);
+    try {
+      const response = await getDirectChats({ page, limit: 10, search });
+      const transformedChats = (response.items || []).map(transformDirectChatData);
+
+      setDirectChats(transformedChats);
+      setDirectChatsTotal(response.total);
+      setDirectChatsCurrentPage(page - 1);
+    } catch (error) {
+      console.error('Failed to fetch direct chats:', error);
+      setDirectChats([]);
+      setDirectChatsTotal(0);
+    } finally {
+      setDirectChatsLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (isGroupChat && (selectedUser?.groupChatId || selectedUser?.id)) {
@@ -1081,16 +1108,31 @@ const Message = () => {
                             onNewChat={handleNewChat}
                             activeTab={activeTab}
                             onTabChange={setActiveTab}
+                            onDirectSearch={(query) => fetchDirectChatsFromAPI(1, query)}
+                            directChatsUnread={directChats.reduce((total, chat) => total + (chat.unreadCount?.ppd || 0), 0)}
                           />
                           {activeTab === 'direct' ? (
-                            <ChatSidebar
-                              mainChatList={mainChatList}
-                              selectedUser={selectedUser}
-                              hoveredUser={hoveredUser}
-                              setHoveredUser={setHoveredUser}
-                              handleUserClick={handleUserClick}
-                              formatDate={formatDate}
-                            />
+                            <>
+                              <ChatSidebar
+                                mainChatList={directChats}
+                                selectedUser={selectedUser}
+                                hoveredUser={hoveredUser}
+                                setHoveredUser={setHoveredUser}
+                                handleUserClick={handleUserClick}
+                                formatDate={formatDate}
+                                loading={directChatsLoading}
+                              />
+                              {directChatsTotal > 10 && (
+                                <div className="pagination-container p-3">
+                                  <CustomPaginatedItems
+                                    totalItems={directChatsTotal}
+                                    currentPage={directChatsCurrentPage}
+                                    pageSize={10}
+                                    onPageChange={(page) => fetchDirectChatsFromAPI(page + 1, searchChat)}
+                                  />
+                                </div>
+                              )}
+                            </>
                           ) : (
                             <GroupsSidebar
                               groupsByPO={groupsByPO}

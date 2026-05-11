@@ -25,6 +25,7 @@ import GroupDetailsModal from 'apps/buyer/components/message/group-details-modal
 import GroupsSidebar from 'apps/buyer/components/message/groups-sidebar';
 // Import new chat modals
 import { RFQOrdersSelectionModal, UserTypeSelectionModal } from 'apps/buyer/components/message/new-chat-modals';
+import CustomPagination from 'apps/buyer/components/pagination/CustomPagination';
 import Cookies from 'js-cookie';
 import { createMessageStatus } from 'apps/buyer/utils/messageStatus';
 import { socketEventHandler } from 'apps/buyer/utils/socketEvents';
@@ -38,6 +39,8 @@ import {
   clearGroupChat,
   transformGroupData,
   transformMessageData,
+  getDirectChats,
+  transformDirectChatData,
 } from 'apps/buyer/utils/groupChatApi';
 
 const Message = () => {
@@ -64,6 +67,10 @@ const Message = () => {
   const [groupDetails, setGroupDetails] = useState<any>(null);
   const [loadingGroups, setLoadingGroups] = useState<boolean>(false);
   const [groupChatOnlineCount, setGroupChatOnlineCount] = useState<number>(0);
+  const [directChats, setDirectChats] = useState<any[]>([]);
+  const [directChatsLoading, setDirectChatsLoading] = useState<boolean>(false);
+  const [directChatsTotal, setDirectChatsTotal] = useState<number>(0);
+  const [directChatsCurrentPage, setDirectChatsCurrentPage] = useState<number>(0);
   const [openRFD, setOpenRFD] = useState<boolean>(false);
   const [openMessageOrder, setOpenMessageOrder] = useState<boolean>(false);
   const [value, setValue] = useState<string>('');
@@ -71,15 +78,7 @@ const Message = () => {
   const [messageList, setMessageList] = useState<any>([]);
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const typingTimerRef = useRef<any>(null);
-  const mainChatList = searchChat?.length > 0 ? searchChatList : chatList;
-  
-  // Separate direct chats and group chats
-  const directChats = mainChatList.filter((chat: any) => {
-    // Group chats have GoX partner (transxId) AND (sellerId OR ppdId)
-    const isGroup = chat.transxId && (chat.sellerId || chat.ppdId);
-    return !isGroup;
-  });
-  
+
   // Get group chats from API data only (no dummy fallback)
   const getGroupChatsFromAPI = () => {
     const allGroups: any[] = [];
@@ -369,6 +368,24 @@ const Message = () => {
     }
   }, []);
 
+  const fetchDirectChatsFromAPI = useCallback(async (page = 1, search = '') => {
+    setDirectChatsLoading(true);
+    try {
+      const response = await getDirectChats({ page, limit: 10, search });
+      const transformedChats = (response.items || []).map(transformDirectChatData);
+
+      setDirectChats(transformedChats);
+      setDirectChatsTotal(response.total);
+      setDirectChatsCurrentPage(page - 1);
+    } catch (error) {
+      console.error('Failed to fetch direct chats:', error);
+      setDirectChats([]);
+      setDirectChatsTotal(0);
+    } finally {
+      setDirectChatsLoading(false);
+    }
+  }, []);
+
   const fetchDirectChats = useCallback(() => {
     if (!Messagesocket) return;
     setloading(true);
@@ -393,8 +410,12 @@ const Message = () => {
   useEffect(() => {
     if (activeTab === 'groups') {
       fetchGroupsTabData();
+    } else if (activeTab === 'direct') {
+      fetchDirectChatsFromAPI(1, searchChat);
     }
-  }, [activeTab, fetchGroupsTabData]);
+  }, [activeTab, fetchGroupsTabData, fetchDirectChatsFromAPI]);
+
+  // Note: Direct chat search is handled in ChatSidebarSearch component with debounce
 
   // Fetch group details and order status when group chat is selected
   useEffect(() => {
@@ -1273,7 +1294,7 @@ const Message = () => {
       fetchGroupsTabData();
     }
     if (shouldRefreshDirectChats) {
-      fetchDirectChats();
+      fetchDirectChatsFromAPI(1, searchChat);
     }
   };
 
@@ -1948,17 +1969,32 @@ const Message = () => {
                             onNewChat={handleNewChat}
                             activeTab={activeTab}
                             onTabChange={setActiveTab}
+                            onDirectSearch={(query) => fetchDirectChatsFromAPI(1, query)}
+                            directChatsUnread={directChats.reduce((total, chat) => total + (chat.unreadCount?.buyer || 0), 0)}
                           />
                           {/* Chat side bar */}
                           {activeTab === 'direct' ? (
-                            <ChatSidebar
-                              mainChatList={directChats}
-                              selectedUser={selectedUser}
-                              hoveredUser={hoveredUser}
-                              setHoveredUser={setHoveredUser}
-                              handleUserClick={handleUserClick}
-                              formatDate={formatDate}
-                            />
+                            <>
+                              <ChatSidebar
+                                mainChatList={directChats}
+                                selectedUser={selectedUser}
+                                hoveredUser={hoveredUser}
+                                setHoveredUser={setHoveredUser}
+                                handleUserClick={handleUserClick}
+                                formatDate={formatDate}
+                                loading={directChatsLoading}
+                              />
+                              {directChatsTotal > 10 && (
+                                <div className="pagination-container p-3">
+                                  <CustomPagination
+                                    totalItems={directChatsTotal}
+                                    currentPage={directChatsCurrentPage}
+                                    pageSize={10}
+                                    onPageChange={(page) => fetchDirectChatsFromAPI(page + 1, searchChat)}
+                                  />
+                                </div>
+                              )}
+                            </>
                           ) : (
                             <GroupsSidebar
                               groupsByPO={filteredGroupsByPO}
