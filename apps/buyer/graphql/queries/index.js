@@ -2269,6 +2269,7 @@ export const GET_PRODUCT = gql`
         }
         wtxApprovedFarm
         wtxApprovedSeller
+        pickupTime
         livestockWeight
         livestockAge
         livestockGender

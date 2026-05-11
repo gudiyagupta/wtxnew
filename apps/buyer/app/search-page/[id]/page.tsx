@@ -5,31 +5,23 @@ import {
   useCallback,
   useEffect,
   useState,
-  type ChangeEvent,
 } from 'react';
-import ReactCountryFlag from 'react-country-flag';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 
-// Styles & Assets
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import '../spell-correction.css';
-import arrowDown from '../../../assets/arrow-down.png';
-import arrowUp from '../../../assets/arrow-up.png';
 import WTXLogo from '../../../assets/wtx-logo.png';
 
-// Components
 import ProductCard3 from '../../../components/cards/product-card-3';
 import { Spinner } from '@wtx/shared/ui';
 import { CustomPagination } from 'apps/buyer/components';
-
-// Utils
 import { searchProducts } from 'apps/buyer/utils/elasticsearch';
+import FiltersSection, { FilterValues } from './FiltersSection';
 
-// --- Types ---
 type SearchPageProps = {
   params: { id?: string };
 };
@@ -102,14 +94,25 @@ type SearchResult = {
   suggestions?: unknown;
 };
 
+const getInitialFilterValues = (): FilterValues => ({
+  minRating: '',
+  minPrice: '',
+  maxPrice: '',
+  minOrder: '',
+  unitType: '',
+  selectedCountries: [],
+  listingType: 'all',
+  productType: 'all',
+  productCategory: 'all',
+  wtxApprovedSeller: false,
+  wtxApprovedFarm: false,
+});
+
 const SearchPage = ({ params }: SearchPageProps) => {
   const router = useRouter();
   const decodedId = params.id ? decodeURIComponent(params.id) : '';
-
-  // --- Theme Color ---
   const navyBlue = '#183B59';
 
-  // --- States ---
   const [loading, setLoading] = useState<boolean>(true);
   const [initialLoad, setInitialLoad] = useState<boolean>(true);
   const [productListData, setProductListData] = useState<ProductCardItem[]>([]);
@@ -122,41 +125,25 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const [showSpellCorrection, setShowSpellCorrection] =
     useState<boolean>(false);
 
-  const [minRating, setMinRating] = useState('');
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
-  const [minOrder, setMinOrder] = useState('');
-  const [unitType, setUnitType] = useState('');
-  const [listingType, setListingType] = useState<ListingType>('all');
-  const [productType, setProductType] = useState<ProductType>('all');
-  const [productCategory, setProductCategory] =
-    useState<ProductCategory>('all');
-  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
-  const [wtxApprovedSeller, setWtxApprovedSeller] = useState<boolean>(false);
-  const [wtxApprovedFarm, setWtxApprovedFarm] = useState<boolean>(false);
-  const [resetToggle, setResetToggle] = useState<boolean>(false);
+  const [appliedFilters, setAppliedFilters] = useState<FilterValues>(getInitialFilterValues());
 
   const [countryArray, setCountryArray] = useState<Country[]>([]);
-  const [countryData, setCountryData] = useState<Country[]>([]);
-  const [countrySearch, setCountrySearch] = useState('');
-  const [expand, setExpand] = useState(true);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
-  /** Zero Product Result Mode: when search returns 0 results, we show all active products with a message */
   const [zeroResultMode, setZeroResultMode] = useState<boolean>(false);
 
   const hasActiveFilters =
-    minRating !== '' ||
-    minPrice !== '' ||
-    maxPrice !== '' ||
-    minOrder !== '' ||
-    unitType !== '' ||
-    selectedCountries.length > 0 ||
-    listingType !== 'all' ||
-    productType !== 'all' ||
-    productCategory !== 'all' ||
-    wtxApprovedSeller ||
-    wtxApprovedFarm;
+    appliedFilters.minRating !== '' ||
+    appliedFilters.minPrice !== '' ||
+    appliedFilters.maxPrice !== '' ||
+    appliedFilters.minOrder !== '' ||
+    appliedFilters.unitType !== '' ||
+    appliedFilters.selectedCountries.length > 0 ||
+    appliedFilters.listingType !== 'all' ||
+    appliedFilters.productType !== 'all' ||
+    appliedFilters.productCategory !== 'all' ||
+    appliedFilters.wtxApprovedSeller ||
+    appliedFilters.wtxApprovedFarm;
 
   const formatProducts = (products: SearchProduct[] = []): ProductCardItem[] =>
     products.map((item) => ({
@@ -178,152 +165,83 @@ const SearchPage = ({ params }: SearchPageProps) => {
       wtxApprovedFarm: item?.wtxApprovedFarm,
     }));
 
-  useEffect(() => {
-    fetch('https://countriesnow.space/api/v0.1/countries/states')
-      .then((res) => res.json())
-      .then((result) => {
-        const transformed = result?.data.map(
-          (c: { name: string; iso2: string }) => ({
-            name: c.name,
-            countryCode: c.iso2,
-            value: c.iso2.toLowerCase(),
-          })
-        );
-        setCountryArray(transformed);
-        setCountryData(transformed);
-      })
-      .catch((err) => console.error('Country Fetch Error:', err));
-  }, []);
+  const fetchProducts = useCallback(async (customSearchValue?: string) => {
+    setLoading(true);
+    const searchTarget = customSearchValue ?? searchValue;
 
-  useEffect(() => {
-    if (!countrySearch) {
-      setCountryData(countryArray);
-    } else {
-      const filtered = countryArray.filter((c) =>
-        c.name.toLowerCase().includes(countrySearch.toLowerCase())
+    try {
+      const normalizedMinOrder = appliedFilters.minOrder ? Number(appliedFilters.minOrder) : undefined;
+      const normalizedMinRating = appliedFilters.minRating ? Number(appliedFilters.minRating) : undefined;
+
+      const filters: SearchFilters = {
+        minPrice: appliedFilters.minPrice,
+        maxPrice: appliedFilters.maxPrice,
+        minOrder: normalizedMinOrder !== undefined && isNaN(normalizedMinOrder) ? undefined : normalizedMinOrder,
+        unitType: appliedFilters.unitType,
+        averageRating: normalizedMinRating !== undefined && isNaN(normalizedMinRating) ? undefined : normalizedMinRating,
+        countries: appliedFilters.selectedCountries,
+        listingType: appliedFilters.listingType,
+        productType: appliedFilters.productType,
+        productCategory: appliedFilters.productCategory === 'all' ? undefined : appliedFilters.productCategory,
+        wtxApprovedSeller: appliedFilters.wtxApprovedSeller || undefined,
+        wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
+        from: currentPage * pageSize,
+        size: pageSize,
+      };
+
+      const result: SearchResult = await searchProducts(
+        searchTarget,
+        filters
       );
-      setCountryData(filtered);
-    }
-  }, [countrySearch, countryArray]);
+      const hadSearchTerm = (searchTarget ?? '').trim().length > 0;
+      const zeroResults =
+        (result.products?.length ?? 0) === 0 && (result.totalHits ?? 0) === 0;
 
-  const fetchProducts = useCallback(
-    async (customSearchValue?: string) => {
-      setLoading(true);
-      const searchTarget = customSearchValue ?? searchValue;
-
-      try {
-        const normalizedMinOrder = minOrder ? Number(minOrder) : undefined;
-        const normalizedMinRating = minRating ? Number(minRating) : undefined;
-
-        const filters: SearchFilters = {
-          minPrice,
-          maxPrice,
-          minOrder:
-            normalizedMinOrder !== undefined && isNaN(normalizedMinOrder)
-              ? undefined
-              : normalizedMinOrder,
-          unitType,
-          averageRating:
-            normalizedMinRating !== undefined && isNaN(normalizedMinRating)
-              ? undefined
-              : normalizedMinRating,
-          countries: selectedCountries,
-          listingType,
-          productType,
-          productCategory:
-            productCategory === 'all' ? undefined : productCategory,
-          wtxApprovedSeller: wtxApprovedSeller || undefined,
-          wtxApprovedFarm: wtxApprovedFarm || undefined,
-          from: currentPage * pageSize,
-          size: pageSize,
-        };
-
-        const result: SearchResult = await searchProducts(
-          searchTarget,
-          filters
-        );
-        const hadSearchTerm = (searchTarget ?? '').trim().length > 0;
-        const zeroResults =
-          (result.products?.length ?? 0) === 0 && (result.totalHits ?? 0) === 0;
-
-        if (hadSearchTerm && zeroResults) {
-          // Zero Product Result Mode: pivot to platform-level abundance — show all active products (empty-string search)
-          const fallbackResult: SearchResult = await searchProducts(
-            '',
-            filters
-          );
-          setProductListData(formatProducts(fallbackResult.products || []));
-          setTotalResults(fallbackResult.totalHits || 0);
-          setZeroResultMode(true);
-        } else {
-          setProductListData(formatProducts(result.products || []));
-          setTotalResults(result.totalHits || 0);
-          setZeroResultMode(false);
-        }
-
-        if (
-          result.spellCorrection &&
-          result.spellCorrection.toLowerCase() !== searchTarget.toLowerCase()
-        ) {
-          setSpellCorrection(result.spellCorrection);
-          setShowSpellCorrection(true);
-        } else {
-          setShowSpellCorrection(false);
-        }
-      } catch (error) {
-        console.error('Search Error:', error);
-        setProductListData([]);
-      } finally {
-        setLoading(false);
-        setInitialLoad(false);
+      if (hadSearchTerm && zeroResults) {
+        const fallbackResult: SearchResult = await searchProducts('', filters);
+        setProductListData(formatProducts(fallbackResult.products || []));
+        setTotalResults(fallbackResult.totalHits || 0);
+        setZeroResultMode(true);
+      } else {
+        setProductListData(formatProducts(result.products || []));
+        setTotalResults(result.totalHits || 0);
+        setZeroResultMode(false);
       }
-    },
-    [
-      searchValue,
-      minRating,
-      minPrice,
-      maxPrice,
-      minOrder,
-      unitType,
-      selectedCountries,
-      listingType,
-      productType,
-      productCategory,
-      wtxApprovedSeller,
-      wtxApprovedFarm,
-      currentPage,
-      pageSize,
-    ]
-  );
+
+      if (result.spellCorrection && result.spellCorrection.toLowerCase() !== searchTarget.toLowerCase()) {
+        setSpellCorrection(result.spellCorrection);
+        setShowSpellCorrection(true);
+      } else {
+        setShowSpellCorrection(false);
+      }
+    } catch (error) {
+      console.error('Search Error:', error);
+      setProductListData([]);
+    } finally {
+      setLoading(false);
+      setInitialLoad(false);
+    }
+  }, [searchValue, appliedFilters, currentPage, pageSize]);
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       fetchProducts();
     }, 300);
     return () => clearTimeout(delayDebounce);
-  }, [fetchProducts, resetToggle]);
+  }, [fetchProducts]);
 
-  const handleCountryChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value || e.target.id;
-    setSelectedCountries((prev) =>
-      prev.includes(value) ? prev.filter((c) => c !== value) : [...prev, value]
-    );
+  const handleFilterApply = (values: FilterValues) => {
+    setAppliedFilters(values);
+    setCurrentPage(0);
   };
 
-  const handleReset = () => {
-    setMinRating('');
-    setMinPrice('');
-    setMaxPrice('');
-    setMinOrder('');
-    setUnitType('');
-    setSelectedCountries([]);
-    setProductType('all');
-    setListingType('all');
-    setProductCategory('all');
-    setWtxApprovedSeller(false);
-    setWtxApprovedFarm(false);
+  const handleFilterReset = () => {
+    setAppliedFilters(getInitialFilterValues());
     setCurrentPage(0);
-    setResetToggle(!resetToggle);
+  };
+
+  const handleCountryArrayFetched = (countries: Country[]) => {
+    setCountryArray(countries);
   };
 
   useEffect(() => {
@@ -334,328 +252,64 @@ const SearchPage = ({ params }: SearchPageProps) => {
     };
   }, [showMobileFilters]);
 
-  const FiltersSection = ({
-    onClose,
-    isMobile = false,
-  }: {
-    onClose?: () => void;
-    isMobile?: boolean;
-  }) => {
-    const applyAndClose = () => {
-      fetchProducts();
-      if (onClose) onClose();
-    };
+  const handleSpellCorrectionSearch = async (correction: string) => {
+    setLoading(true);
+    setSpellCorrection(null);
+    setShowSpellCorrection(false);
 
-    return (
-      <div className={isMobile ? 'search-filter-panel' : ''}>
-        {!isMobile && (
-          <div
-            className="d-flex align-items-center gap-2 cursor-pointer mb-4"
-            onClick={() => router.back()}
-          >
-            <ArrowLeft size={20} color="black" />
-            <span className="font-bold text-[16px] text-black">Back</span>
-          </div>
-        )}
+    try {
+      const filters: SearchFilters = {
+        minPrice: appliedFilters.minPrice,
+        maxPrice: appliedFilters.maxPrice,
+        minOrder: appliedFilters.minOrder,
+        unitType: appliedFilters.unitType,
+        averageRating: appliedFilters.minRating ? Number(appliedFilters.minRating) : undefined,
+        countries: appliedFilters.selectedCountries,
+        listingType: appliedFilters.listingType,
+        productType: appliedFilters.productType,
+        productCategory: appliedFilters.productCategory === 'all' ? undefined : appliedFilters.productCategory,
+        wtxApprovedSeller: appliedFilters.wtxApprovedSeller || undefined,
+        wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
+        from: 0,
+        size: pageSize,
+      };
 
-        <h3
-          className="mb-4 fw-bold"
-          style={{ fontSize: '24px', color: navyBlue }}
-        >
-          Filters
-        </h3>
+      const result = await searchProducts(correction, filters);
 
-        <section className="mb-4">
-          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>
-            Product Reviews
-          </h5>
-          {['All', '1.0 & up', '2.0 & up', '3.0 & up', '4.0 & up', '5.0'].map(
-            (label, idx) => {
-              const val = idx === 0 ? '' : idx.toString();
-              return (
-                <div key={label} className="form-check mb-1">
-                  <input
-                    className="form-check-input"
-                    type="radio"
-                    name={`rating-${isMobile ? 'mobile' : 'desktop'}`}
-                    id={`rating-${isMobile ? 'm' : 'd'}-${idx}`}
-                    checked={minRating === val}
-                    onChange={() => setMinRating(val)}
-                  />
-                  <label
-                    className="form-check-label fw-medium"
-                    htmlFor={`rating-${isMobile ? 'm' : 'd'}-${idx}`}
-                    style={{ color: navyBlue }}
-                  >
-                    {label}
-                  </label>
-                </div>
-              );
-            }
-          )}
-        </section>
+      const list = result.products?.map((item: SearchProduct) => {
+        return {
+          title: item?.name,
+          price: `${item?.unitPrice}`,
+          quantity: item?.minQuantity,
+          unit: item?.unitType,
+          discount: `${item?.discountedPrice}`,
+          rating: item?.rating,
+          country: item?.country,
+          Id: item?.id,
+          thumbnailImageSrc: item?.image || WTXLogo.src,
+          itemImageSrc: item?.images,
+          isHarvest: item?.isFutureHarvest,
+          type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
+          status:
+            item?.isFutureHarvest === false || item?.isFutureHarvest === null
+              ? 'Harvested'
+              : 'Not Harvested',
+          wtxApprovedSeller: item?.wtxApprovedSeller,
+          wtxApprovedFarm: item?.wtxApprovedFarm,
+        };
+      });
 
-        <section className="mb-4">
-          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>
-            Product Category
-          </h5>
-          {(['all', 'agricultural', 'livestock'] as ProductCategory[]).map(
-            (category) => (
-              <div key={category} className="form-check mb-1">
-                <input
-                  className="form-check-input"
-                  type="radio"
-                  name={`productCategory-${isMobile ? 'mobile' : 'desktop'}`}
-                  id={`${category}-${isMobile ? 'm' : 'd'}-category`}
-                  checked={productCategory === category}
-                  onChange={() => setProductCategory(category)}
-                />
-                <label
-                  className="form-check-label fw-medium"
-                  htmlFor={`${category}-${isMobile ? 'm' : 'd'}-category`}
-                  style={{ color: navyBlue }}
-                >
-                  {category === 'all'
-                    ? 'All'
-                    : category.charAt(0).toUpperCase() + category.slice(1)}
-                </label>
-              </div>
-            )
-          )}
-        </section>
-
-        <section className="mb-4">
-          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>
-            Product Type
-          </h5>
-          {(['all', 'current', 'future'] as ListingType[]).map((type) => (
-            <div key={type} className="form-check mb-1">
-              <input
-                className="form-check-input"
-                type="radio"
-                name={`listingType-${isMobile ? 'mobile' : 'desktop'}`}
-                id={`${type}-${isMobile ? 'm' : 'd'}`}
-                checked={listingType === type}
-                onChange={() => setListingType(type)}
-              />
-              <label
-                className="form-check-label fw-medium"
-                htmlFor={`${type}-${isMobile ? 'm' : 'd'}`}
-                style={{ color: navyBlue }}
-              >
-                {type.charAt(0).toUpperCase() + type.slice(1)} Listing
-              </label>
-            </div>
-          ))}
-        </section>
-
-        <section className="mb-4">
-          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>
-            Harvest Status
-          </h5>
-          {(['all', 'harvested', 'not-harvested'] as ProductType[]).map(
-            (status) => (
-              <div key={status} className="form-check mb-1">
-                <input
-                  className="form-check-input"
-                  type="radio"
-                  name={`productType-${isMobile ? 'mobile' : 'desktop'}`}
-                  id={`${status}-${isMobile ? 'm' : 'd'}`}
-                  checked={productType === status}
-                  onChange={() => setProductType(status)}
-                />
-                <label
-                  className="form-check-label fw-medium"
-                  htmlFor={`${status}-${isMobile ? 'm' : 'd'}`}
-                  style={{ color: navyBlue }}
-                >
-                  {status.replace('-', ' ').toUpperCase()}
-                </label>
-              </div>
-            )
-          )}
-        </section>
-
-        <section className="mb-4">
-          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>
-            Price Range
-          </h5>
-          <div className="filter-inline-row">
-            <input
-              type="number"
-              placeholder="Min"
-              className="form-control"
-              value={minPrice}
-              onChange={(e) => setMinPrice(e.target.value)}
-            />
-            <span className="filter-inline-dash" style={{ color: navyBlue }}>
-              -
-            </span>
-            <input
-              type="number"
-              placeholder="Max"
-              className="form-control"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-            />
-          </div>
-        </section>
-
-        <section className="mb-4">
-          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>
-            Min. Order
-          </h5>
-          <div className="filter-inline-row">
-            <input
-              type="number"
-              placeholder="Quantity"
-              className="form-control"
-              value={minOrder}
-              onChange={(e) => setMinOrder(e.target.value)}
-            />
-            <span className="filter-inline-dash" style={{ color: navyBlue }}>
-              -
-            </span>
-            <select
-              className="form-select"
-              value={unitType}
-              onChange={(e) => setUnitType(e.target.value)}
-            >
-              <option value="">Unit</option>
-              <option value="tons">Tons</option>
-              <option value="kilograms">KG</option>
-              <option value="units">Units</option>
-              <option value="head">Head</option>
-              <option value="liters">Liters</option>
-            </select>
-          </div>
-        </section>
-
-        <section className="mb-4">
-          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>
-            Supplier Feature
-          </h5>
-          {/*
-          <div className="form-check mb-1">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              name={`supplierFeature-${isMobile ? 'mobile' : 'desktop'}`}
-              id={`verified-seller-${isMobile ? 'm' : 'd'}`}
-              checked={wtxApprovedSeller}
-              onChange={(e) => setWtxApprovedSeller(e.target.checked)}
-            />
-            <label className="form-check-label fw-medium" htmlFor={`verified-seller-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
-              Verified Seller
-            </label>
-          </div>
-          */}
-          <div className="form-check mb-1">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              name={`supplierFeature-${isMobile ? 'mobile' : 'desktop'}`}
-              id={`verified-farm-${isMobile ? 'm' : 'd'}`}
-              checked={wtxApprovedFarm}
-              onChange={(e) => setWtxApprovedFarm(e.target.checked)}
-            />
-            <label
-              className="form-check-label fw-medium"
-              htmlFor={`verified-farm-${isMobile ? 'm' : 'd'}`}
-              style={{ color: navyBlue }}
-            >
-              Verified Farm
-            </label>
-          </div>
-        </section>
-
-        <section className="mb-4">
-          <div
-            className="d-flex justify-content-between align-items-center cursor-pointer mb-2"
-            onClick={() => setExpand(!expand)}
-          >
-            <h5
-              className="fw-bold text-[16px] mb-0"
-              style={{ color: navyBlue }}
-            >
-              Seller Country
-            </h5>
-            <img
-              src={expand ? arrowUp.src : arrowDown.src}
-              alt="toggle"
-              width={12}
-            />
-          </div>
-          {expand && (
-            <div className="mt-2">
-              <input
-                type="search"
-                className="form-control mb-2"
-                placeholder="Search countries..."
-                value={countrySearch}
-                onChange={(e) => setCountrySearch(e.target.value)}
-              />
-              <div
-                className="pe-2"
-                style={{ maxHeight: '200px', overflowY: 'auto' }}
-              >
-                {countryData.length > 0 ? (
-                  countryData.map((c) => (
-                    <div key={c.name} className="form-check mb-1">
-                      <input
-                        className="form-check-input"
-                        type="checkbox"
-                        id={`${c.name}-${isMobile ? 'm' : 'd'}`}
-                        value={c.name}
-                        checked={selectedCountries.includes(c.name)}
-                        onChange={handleCountryChange}
-                      />
-                      <label
-                        className="form-check-label d-flex align-items-center gap-2 fw-medium"
-                        htmlFor={`${c.name}-${isMobile ? 'm' : 'd'}`}
-                        style={{ color: navyBlue }}
-                      >
-                        <ReactCountryFlag countryCode={c.countryCode} svg />
-                        <span
-                          className="text-truncate"
-                          style={{ maxWidth: '150px' }}
-                        >
-                          {c.name}
-                        </span>
-                      </label>
-                    </div>
-                  ))
-                ) : (
-                  <p className="small text-muted">No countries found</p>
-                )}
-              </div>
-            </div>
-          )}
-        </section>
-
-        <div className="d-flex gap-2 mt-4 mb-5 mb-md-0 flex-column flex-sm-row">
-          <button
-            className=" w-100 fw-bold"
-            style={{
-              backgroundColor: navyBlue,
-              color: 'white',
-              borderRadius: '10px',
-              height: '46px',
-            }}
-            onClick={applyAndClose}
-          >
-            Apply
-          </button>
-          <button
-            className=" btn-outline-secondary w-100 fw-bold"
-            style={{ borderRadius: '10px', height: '46px', border: 'none' }}
-            onClick={handleReset}
-          >
-            Reset
-          </button>
-        </div>
-      </div>
-    );
+      setProductListData(list || []);
+      setTotalResults(result.totalHits || 0);
+      setSearchValue(correction);
+      setCurrentPage(0);
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      setProductListData([]);
+      setTotalResults(0);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -669,7 +323,6 @@ const SearchPage = ({ params }: SearchPageProps) => {
       }}
       className="d-flex flex-column flex-md-row gap-4 pl-2 pr-5"
     >
-      {/* Dynamic Styling for Radio and Checkboxes */}
       <style jsx global>{`
         .form-check-input:checked {
           background-color: ${navyBlue} !important;
@@ -692,7 +345,13 @@ const SearchPage = ({ params }: SearchPageProps) => {
             overflowY: 'auto',
           }}
         >
-          <FiltersSection />
+          <FiltersSection
+            initialValues={appliedFilters}
+            onApply={handleFilterApply}
+            onReset={handleFilterReset}
+            onCountryArrayFetched={handleCountryArrayFetched}
+            onBack={() => router.back()}
+          />
         </div>
 
         {/* --- Product Listing Section --- */}
@@ -738,7 +397,6 @@ const SearchPage = ({ params }: SearchPageProps) => {
               </button>
             </div>
 
-            {/* Did You Mean Banner */}
             {showSpellCorrection && spellCorrection && (
               <div className="spell-correction-banner my-4">
                 <div className="alert alert-info d-flex align-items-center justify-content-between">
@@ -749,99 +407,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
                       &apos;. Search instead for &apos;
                       <button
                         className="btn btn-link p-0 text-decoration-none fw-bold"
-                        onClick={() => {
-                          setSearchValue(spellCorrection);
-                          setShowSpellCorrection(false);
-                          setCurrentPage(0); // Reset pagination
-
-                          // Trigger new search with corrected term
-                          const filters = {
-                            minRating,
-                            minPrice,
-                            maxPrice,
-                            minOrder,
-                            unitType,
-                            countries: selectedCountries,
-                            listingType,
-                            productType,
-                            productCategory:
-                              productCategory === 'all'
-                                ? undefined
-                                : productCategory,
-                            wtxApprovedSeller: wtxApprovedSeller || undefined,
-                            wtxApprovedFarm: wtxApprovedFarm || undefined,
-                          };
-
-                          // Update search value and fetch products in one go
-                          const searchWithCorrection = async () => {
-                            setLoading(true);
-                            setSpellCorrection(null);
-                            setShowSpellCorrection(false);
-
-                            try {
-                              const searchFilters = {
-                                ...filters,
-                                minPrice: filters?.minPrice,
-                                maxPrice: filters?.maxPrice,
-                                minOrder: filters?.minOrder,
-                                unitType: filters?.unitType,
-                                averageRating: filters?.minRating,
-                                countries:
-                                  filters?.countries || selectedCountries,
-                                from: 0, // Reset to first page
-                                size: pageSize,
-                              };
-
-                              const result = await searchProducts(
-                                spellCorrection,
-                                searchFilters
-                              );
-
-                              // Process products
-                              const list = result.products?.map(
-                                (item: SearchProduct) => {
-                                  return {
-                                    title: item?.name,
-                                    price: `${item?.unitPrice}`,
-                                    quantity: item?.minQuantity,
-                                    unit: item?.unitType,
-                                    discount: `${item?.discountedPrice}`,
-                                    rating: item?.rating,
-                                    country: item?.country,
-                                    Id: item?.id,
-                                    thumbnailImageSrc:
-                                      item?.image || WTXLogo.src,
-                                    itemImageSrc: item?.images,
-                                    isHarvest: item?.isFutureHarvest,
-                                    type:
-                                      item?.isFutureHarvest === false ||
-                                      item?.isFutureHarvest === null
-                                        ? 'Current Listing'
-                                        : 'Future Listing',
-                                    status:
-                                      item?.isFutureHarvest === false ||
-                                      item?.isFutureHarvest === null
-                                        ? 'Harvested'
-                                        : 'Not Harvested',
-                                    wtxApprovedSeller: item?.wtxApprovedSeller,
-                                    wtxApprovedFarm: item?.wtxApprovedFarm,
-                                  };
-                                }
-                              );
-
-                              setProductListData(list || []);
-                              setTotalResults(result.totalHits || 0);
-                            } catch (error) {
-                              console.error('Error fetching products:', error);
-                              setProductListData([]);
-                              setTotalResults(0);
-                            } finally {
-                              setLoading(false);
-                            }
-                          };
-
-                          searchWithCorrection();
-                        }}
+                        onClick={() => handleSpellCorrectionSearch(spellCorrection)}
                         style={{
                           color: '#0066cc',
                           textDecoration: 'underline',
@@ -863,7 +429,6 @@ const SearchPage = ({ params }: SearchPageProps) => {
               </div>
             )}
 
-            {/* Zero Product Result Mode: message when search had 0 results and we show all products */}
             {zeroResultMode && !loading && !hasActiveFilters && (
               <div
                 className="alert alert-light border my-4 py-3 px-4"
@@ -879,7 +444,6 @@ const SearchPage = ({ params }: SearchPageProps) => {
           <Spinner show={loading}>
             {productListData.length > 0 ? (
               <>
-                {/* --- Row-Cols-LG-3 forces exactly 3 per row on Desktop --- */}
                 <div className="search-results-grid">
                   {productListData.map((item, index) => (
                     <Fragment key={item.Id + index}>
@@ -903,21 +467,18 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   />
                 </div>
               </>
-            ) : (
-              !loading &&
-              !initialLoad && (
-                <div className="text-center py-5 my-5">
-                  <Search size={64} className="text-muted mb-3" />
-                  <h3 className="text-muted fw-bold">No Products Found</h3>
-                  <button
-                    className="btn btn-primary mt-3"
-                    style={{ backgroundColor: navyBlue, border: 'none' }}
-                    onClick={handleReset}
-                  >
-                    Clear all filters
-                  </button>
-                </div>
-              )
+            ) : !loading && !initialLoad && (
+              <div className="text-center py-5 my-5">
+                <Search size={64} className="text-muted mb-3" />
+                <h3 className="text-muted fw-bold">No Products Found</h3>
+                <button
+                  className="btn btn-primary mt-3"
+                  style={{ backgroundColor: navyBlue, border: 'none' }}
+                  onClick={handleFilterReset}
+                >
+                  Clear all filters
+                </button>
+              </div>
             )}
           </Spinner>
         </div>
@@ -925,14 +486,16 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
       {/* --- Mobile Filters Drawer --- */}
       {showMobileFilters && (
-        <div className="mobile-filters-overlay d-md-none">
-          <div className="mobile-filters-sheet">
+        <div
+          className="mobile-filters-overlay d-md-none"
+          onClick={() => setShowMobileFilters(false)}
+        >
+          <div
+            className="mobile-filters-sheet"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="d-flex align-items-center justify-content-between mb-4">
-              <div
-                className="d-flex align-items-center gap-2 cursor-pointer"
-                onClick={() => setShowMobileFilters(false)}
-              >
-                <ArrowLeft size={20} color="black" />
+              <div className="d-flex align-items-center gap-2">
                 <span className="fw-bold" style={{ color: navyBlue }}>
                   Filters
                 </span>
@@ -945,6 +508,16 @@ const SearchPage = ({ params }: SearchPageProps) => {
               </button>
             </div>
             <FiltersSection
+              initialValues={appliedFilters}
+              onApply={(values) => {
+                handleFilterApply(values);
+                setShowMobileFilters(false);
+              }}
+              onReset={() => {
+                handleFilterReset();
+                setShowMobileFilters(false);
+              }}
+              onCountryArrayFetched={handleCountryArrayFetched}
               isMobile
               onClose={() => setShowMobileFilters(false)}
             />

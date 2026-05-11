@@ -372,6 +372,7 @@ export default function SecondaryOrderDetailsPage() {
             hidePreparationAddress={shouldHideDeliveryAddress}
             integrityTracker={orderData?.poDetails?.integrityTracker}
             farmName={orderData?.poDetails?.farmData?.farmName}
+            sellerDetails={orderData?.sellerDetails}
             isLivestockProduct={isLivestockProduct}
             livestockData={livestockData}
           />
