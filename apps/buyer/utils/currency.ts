@@ -13,17 +13,21 @@ const getCurrencyApiUrl = (params?: Record<string, string>): string => {
     : FREE_CURRENCY_API_URL;
 };
 
-export const currencySymbols: Record<string, string> = {
-  USD: '$',
-  INR: '\u20B9',
-  EUR: '\u20AC',
-  GBP: '\u00A3',
-  AED: '\u062F.\u0625',
-  JPY: '\u00A5',
-  CAD: 'C$',
-  AUD: 'A$',
-  SGD: 'S$',
-};
+// Hardcoded currency symbols commented out — symbols are now derived from the API response
+// export const currencySymbols: Record<string, string> = {
+//   USD: '$',
+//   INR: '₹',
+//   EUR: '€',
+//   GBP: '£',
+//   AED: 'د.إ',
+//   JPY: '¥',
+//   CAD: 'C$',
+//   AUD: 'A$',
+//   SGD: 'S$',
+// };
+
+// Runtime currency symbol map populated from API data
+export const currencySymbols: Record<string, string> = {};
 
 const getDisplayNameFormatter = () => {
   if (typeof Intl === 'undefined' || typeof Intl.DisplayNames !== 'function') {
@@ -33,37 +37,44 @@ const getDisplayNameFormatter = () => {
   return new Intl.DisplayNames(['en'], { type: 'currency' });
 };
 
-const getLocalCurrencyFallback = (): Record<string, string> => {
-  const formatter = getDisplayNameFormatter();
-  const intlWithSupportedValues = Intl as typeof Intl & {
-    supportedValuesOf?: (key: string) => string[];
-  };
+// Hardcoded local fallback commented out — currency list is fully handled by the API
+// const getLocalCurrencyFallback = (): Record<string, string> => {
+//   const formatter = getDisplayNameFormatter();
+//   const intlWithSupportedValues = Intl as typeof Intl & {
+//     supportedValuesOf?: (key: string) => string[];
+//   };
+//
+//   const supportedCodes =
+//     typeof intlWithSupportedValues.supportedValuesOf === 'function'
+//       ? intlWithSupportedValues.supportedValuesOf('currency')
+//       : [];
+//
+//   const codes =
+//     supportedCodes.length > 0 ? supportedCodes : Object.keys(currencySymbols);
+//
+//   return codes.reduce(
+//     (acc, code) => {
+//       const normalizedCode = code.toUpperCase();
+//       acc[normalizedCode] = formatter?.of(normalizedCode) || normalizedCode;
+//       return acc;
+//     },
+//     {} as Record<string, string>
+//   );
+// };
 
-  const supportedCodes =
-    typeof intlWithSupportedValues.supportedValuesOf === 'function'
-      ? intlWithSupportedValues.supportedValuesOf('currency')
-      : [];
-
-  const codes =
-    supportedCodes.length > 0 ? supportedCodes : Object.keys(currencySymbols);
-
-  return codes.reduce(
-    (acc, code) => {
-      const normalizedCode = code.toUpperCase();
-      acc[normalizedCode] = formatter?.of(normalizedCode) || normalizedCode;
-      return acc;
-    },
-    {} as Record<string, string>
-  );
-};
-
-const FALLBACK_CURRENCIES = getLocalCurrencyFallback();
+// const FALLBACK_CURRENCIES = getLocalCurrencyFallback();
 
 const fetchJson = async (url: string) => {
-  const response = await fetch(url);
+  let response: Response;
+
+  try {
+    response = await fetch(url);
+  } catch (networkErr) {
+    throw new Error('Network error: unable to reach the currency API. Please check your connection.');
+  }
 
   if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
+    let message = `Currency API request failed (HTTP ${response.status})`;
 
     try {
       const errorData = await response.json();
@@ -72,6 +83,14 @@ const fetchJson = async (url: string) => {
       }
     } catch {
       // Keep the default message when the response is not JSON.
+    }
+
+    if (response.status === 429) {
+      throw new Error(`Rate limit exceeded: ${message}`);
+    }
+
+    if (response.status === 401 || response.status === 403) {
+      throw new Error(`API authentication failed: ${message}`);
     }
 
     throw new Error(message);
@@ -113,7 +132,7 @@ export const fetchConversionRate = async (
       return rate;
     }
   } catch (err) {
-    console.error('Error fetching conversion rate:', err);
+    console.error('Error fetching conversion rate:', err instanceof Error ? err.message : err);
   }
 
   return 1;
@@ -141,13 +160,30 @@ export const fetchCurrencies = async (): Promise<Record<string, string>> => {
         const normalizedCode = code.toUpperCase();
         acc[normalizedCode] =
           currencyNames?.of(normalizedCode) || normalizedCode;
+
+        // Populate the runtime symbol map using Intl.NumberFormat
+        if (!currencySymbols[normalizedCode]) {
+          try {
+            const formatted = new Intl.NumberFormat('en', {
+              style: 'currency',
+              currency: normalizedCode,
+              maximumFractionDigits: 0,
+            }).format(0);
+            const symbol = formatted.replace(/[\d,.\s]/g, '').trim();
+            currencySymbols[normalizedCode] = symbol || normalizedCode;
+          } catch {
+            currencySymbols[normalizedCode] = normalizedCode;
+          }
+        }
+
         return acc;
       },
       {} as Record<string, string>
     );
   } catch (err) {
-    console.error('Error fetching currencies:', err);
-    return FALLBACK_CURRENCIES;
+    console.error('Error fetching currencies:', err instanceof Error ? err.message : err);
+    // Return empty object so UI can handle the error state gracefully
+    return {};
   }
 };
 
