@@ -391,6 +391,7 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
       totalAmount
       code
       unreadNotificationCount
+      hasUnreadOrderNotifications
     }
     hasUnreadOrderNotifications
     success

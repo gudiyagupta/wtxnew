@@ -1,0 +1,337 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useFormik } from 'formik';
+import ReactCountryFlag from 'react-country-flag';
+import { ArrowLeft } from 'lucide-react';
+
+import arrowDown from '../../../assets/arrow-down.png';
+import arrowUp from '../../../assets/arrow-up.png';
+
+type ListingType = 'all' | 'future' | 'current';
+type ProductType = 'all' | 'harvested' | 'not-harvested';
+type ProductCategory = 'all' | 'agricultural' | 'livestock';
+
+export type FilterValues = {
+  minRating: string;
+  minPrice: string;
+  maxPrice: string;
+  minOrder: string;
+  unitType: string;
+  selectedCountries: string[];
+  listingType: ListingType;
+  productType: ProductType;
+  productCategory: ProductCategory;
+  wtxApprovedSeller: boolean;
+  wtxApprovedFarm: boolean;
+};
+
+type Country = {
+  name: string;
+  countryCode: string;
+  value: string;
+};
+
+type FiltersSectionProps = {
+  initialValues: FilterValues;
+  onApply: (values: FilterValues) => void;
+  onReset: () => void;
+  onCountryArrayFetched?: (countries: Country[]) => void;
+  isMobile?: boolean;
+  onClose?: () => void;
+  onBack?: () => void;
+};
+
+const FiltersSection: React.FC<FiltersSectionProps> = ({
+  initialValues,
+  onApply,
+  onReset,
+  onCountryArrayFetched,
+  isMobile = false,
+  onClose,
+  onBack,
+}) => {
+  const navyBlue = "#183B59";
+
+  const [countryArray, setCountryArray] = useState<Country[]>([]);
+  const [countrySearch, setCountrySearch] = useState('');
+  const [countryData, setCountryData] = useState<Country[]>([]);
+  const [expand, setExpand] = useState(true);
+
+  useEffect(() => {
+    fetch('https://countriesnow.space/api/v0.1/countries/states')
+      .then((res) => res.json())
+      .then((result) => {
+        const transformed = result?.data.map((c: { name: string; iso2: string }) => ({
+          name: c.name,
+          countryCode: c.iso2,
+          value: c.iso2.toLowerCase(),
+        }));
+        setCountryArray(transformed);
+        setCountryData(transformed);
+        if (onCountryArrayFetched) {
+          onCountryArrayFetched(transformed);
+        }
+      })
+      .catch((err) => console.error('Country Fetch Error:', err));
+  }, [onCountryArrayFetched]);
+
+  const formik = useFormik<FilterValues>({
+    initialValues,
+    enableReinitialize: true,
+    onSubmit: () => {
+      // We handle apply/reset via handleApply/handleReset, not form submission
+    },
+  });
+
+  const handleCountryChange = (countryName: string) => {
+    const current = formik.values.selectedCountries;
+    const updated = current.includes(countryName)
+      ? current.filter((c) => c !== countryName)
+      : [...current, countryName];
+    formik.setFieldValue('selectedCountries', updated);
+  };
+
+  useEffect(() => {
+    if (!countrySearch) {
+      setCountryData(countryArray);
+    } else {
+      const filtered = countryArray.filter((c) =>
+        c.name.toLowerCase().includes(countrySearch.toLowerCase())
+      );
+      setCountryData(filtered);
+    }
+  }, [countrySearch, countryArray]);
+
+  const handleApply = () => {
+    onApply(formik.values);
+    if (onClose) onClose();
+  };
+
+  const handleReset = () => {
+    formik.resetForm();
+    onReset();
+  };
+
+  return (
+    <div className={`filters-section-wrapper ${isMobile ? 'filters-section-mobile' : ''}`}>
+      <div className="filters-section-header">
+        {!isMobile && onBack && (
+          <div
+            className="d-flex align-items-center gap-2 cursor-pointer mb-3"
+            onClick={onBack}
+          >
+            <ArrowLeft size={20} color="black" />
+            <span className="font-bold text-[16px] text-black">Back</span>
+          </div>
+        )}
+        <h3 className="fw-bold" style={{ fontSize: '24px', color: navyBlue }}>Filters</h3>
+      </div>
+
+      <div className="filters-section-content">
+        <section className="mb-4">
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Product Reviews</h5>
+          {['All', '1.0 & up', '2.0 & up', '3.0 & up', '4.0 & up', '5.0'].map((label, idx) => {
+            const val = idx === 0 ? '' : idx.toString();
+            return (
+              <div key={label} className="form-check mb-1">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name={`rating-${isMobile ? 'mobile' : 'desktop'}`}
+                  id={`rating-${isMobile ? 'm' : 'd'}-${idx}`}
+                  checked={formik.values.minRating === val}
+                  onChange={() => formik.setFieldValue('minRating', val)}
+                />
+                <label className="form-check-label fw-medium" htmlFor={`rating-${isMobile ? 'm' : 'd'}-${idx}`} style={{ color: navyBlue }}>
+                  {label}
+                </label>
+              </div>
+            );
+          })}
+        </section>
+
+        <section className="mb-4">
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Product Category</h5>
+          {(['all', 'agricultural', 'livestock'] as ProductCategory[]).map((category) => (
+            <div key={category} className="form-check mb-1">
+              <input
+                className="form-check-input"
+                type="radio"
+                name={`productCategory-${isMobile ? 'mobile' : 'desktop'}`}
+                id={`${category}-${isMobile ? 'm' : 'd'}-category`}
+                checked={formik.values.productCategory === category}
+                onChange={() => formik.setFieldValue('productCategory', category)}
+              />
+              <label className="form-check-label fw-medium" htmlFor={`${category}-${isMobile ? 'm' : 'd'}-category`} style={{ color: navyBlue }}>
+                {category === 'all' ? 'All' : category.charAt(0).toUpperCase() + category.slice(1)}
+              </label>
+            </div>
+          ))}
+        </section>
+
+        <section className="mb-4">
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Product Type</h5>
+          {(['all', 'current', 'future'] as ListingType[]).map((type) => (
+            <div key={type} className="form-check mb-1">
+              <input
+                className="form-check-input"
+                type="radio"
+                name={`listingType-${isMobile ? 'mobile' : 'desktop'}`}
+                id={`${type}-${isMobile ? 'm' : 'd'}`}
+                checked={formik.values.listingType === type}
+                onChange={() => formik.setFieldValue('listingType', type)}
+              />
+              <label className="form-check-label fw-medium" htmlFor={`${type}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
+                {type.charAt(0).toUpperCase() + type.slice(1)} Listing
+              </label>
+            </div>
+          ))}
+        </section>
+
+        <section className="mb-4">
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Harvest Status</h5>
+          {(['all', 'harvested', 'not-harvested'] as ProductType[]).map((status) => (
+            <div key={status} className="form-check mb-1">
+              <input
+                className="form-check-input"
+                type="radio"
+                name={`productType-${isMobile ? 'mobile' : 'desktop'}`}
+                id={`${status}-${isMobile ? 'm' : 'd'}`}
+                checked={formik.values.productType === status}
+                onChange={() => formik.setFieldValue('productType', status)}
+              />
+              <label className="form-check-label fw-medium" htmlFor={`${status}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
+                {status.replace('-', ' ').toUpperCase()}
+              </label>
+            </div>
+          ))}
+        </section>
+
+        <section className="mb-4">
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Price Range</h5>
+          <div className="filter-inline-row">
+            <input
+              type="number"
+              placeholder="Min"
+              className="form-control"
+              value={formik.values.minPrice}
+              onChange={(e) => formik.setFieldValue('minPrice', e.target.value)}
+            />
+            <span className="filter-inline-dash" style={{ color: navyBlue }}>-</span>
+            <input
+              type="number"
+              placeholder="Max"
+              className="form-control"
+              value={formik.values.maxPrice}
+              onChange={(e) => formik.setFieldValue('maxPrice', e.target.value)}
+            />
+          </div>
+        </section>
+
+        <section className="mb-4">
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Min. Order</h5>
+          <div className="filter-inline-row">
+            <input
+              type="number"
+              placeholder="Quantity"
+              className="form-control"
+              value={formik.values.minOrder}
+              onChange={(e) => formik.setFieldValue('minOrder', e.target.value)}
+            />
+            <span className="filter-inline-dash" style={{ color: navyBlue }}>-</span>
+            <select
+              className="form-select"
+              value={formik.values.unitType}
+              onChange={(e) => formik.setFieldValue('unitType', e.target.value)}
+            >
+              <option value="">Unit</option>
+              <option value="tons">Tons</option>
+              <option value="kilograms">KG</option>
+              <option value="units">Units</option>
+              <option value="head">Head</option>
+              <option value="liters">Liters</option>
+            </select>
+          </div>
+        </section>
+
+        <section className="mb-4">
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Supplier Feature</h5>
+          <div className="form-check mb-1">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              name={`supplierFeature-${isMobile ? 'mobile' : 'desktop'}`}
+              id={`verified-farm-${isMobile ? 'm' : 'd'}`}
+              checked={formik.values.wtxApprovedFarm}
+              onChange={(e) => formik.setFieldValue('wtxApprovedFarm', e.target.checked)}
+            />
+            <label className="form-check-label fw-medium" htmlFor={`verified-farm-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
+              Verified Farm
+            </label>
+          </div>
+        </section>
+
+        <section className="mb-4">
+          <div
+            className="d-flex justify-content-between align-items-center cursor-pointer mb-2"
+            onClick={() => setExpand(!expand)}
+          >
+            <h5 className="fw-bold text-[16px] mb-0" style={{ color: navyBlue }}>Seller Country</h5>
+            <img src={expand ? arrowUp.src : arrowDown.src} alt="toggle" width={12} />
+          </div>
+          {expand && (
+            <div className="mt-2">
+              <input
+                type="search"
+                className="form-control mb-2"
+                placeholder="Search countries..."
+                value={countrySearch}
+                onChange={(e) => setCountrySearch(e.target.value)}
+              />
+              <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                {countryData.length > 0 ? countryData.map((c) => (
+                  <div key={c.name} className="form-check mb-1">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id={`${c.name}-${isMobile ? 'm' : 'd'}`}
+                      value={c.name}
+                      checked={formik.values.selectedCountries.includes(c.name)}
+                      onChange={() => handleCountryChange(c.name)}
+                    />
+                    <label className="form-check-label d-flex align-items-center gap-2 fw-medium" htmlFor={`${c.name}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
+                      <ReactCountryFlag countryCode={c.countryCode} svg />
+                      <span className="text-truncate" style={{ maxWidth: '150px' }}>{c.name}</span>
+                    </label>
+                  </div>
+                )) : <p className="small text-muted">No countries found</p>}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <div className="filters-section-footer">
+        <div className="d-flex gap-2 flex-column flex-sm-row">
+          <button
+            className="w-100 fw-bold"
+            style={{ backgroundColor: navyBlue, color: "white", borderRadius: "10px", height: "46px" }}
+            onClick={handleApply}
+          >
+            Apply
+          </button>
+          <button
+            className="btn-outline-secondary w-100 fw-bold"
+            style={{ borderRadius: "10px", height: "46px", border: "none" }}
+            onClick={handleReset}
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default FiltersSection;

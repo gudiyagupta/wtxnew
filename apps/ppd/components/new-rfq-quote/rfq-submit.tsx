@@ -178,6 +178,7 @@ const RfqSubmit = () => {
   });
 
   const rfqData = data?.getRfqViewDetail?.data;
+  console.log("🚀 ~ RfqSubmit ~ rfqData:", rfqData)
   const userId = Cookies.get('userId');
 
   const { data: servicesData } = useQuery(GET_PPD_SERVICES, {
@@ -818,6 +819,7 @@ const RfqSubmit = () => {
       categoryName: rfqData.categoryName,
       createdAt: rfqData.createdAt,
       expiryDate: rfqData.expiryDate || rfqData.expectedDeliveryDate,
+      expectedDeliveryDate: rfqData.expectedDeliveryDate,
       quantity: rfqData.quantity,
       unit: rfqData.unit,
       detailRequirements: rfqData.detailRequirements,
@@ -947,6 +949,7 @@ const RfqSubmit = () => {
             onViewProfile={handleViewProfile}
             preferredVendorLocation={preferredVendorLocationForCard}
             preferredVendorLocationDisplay="inline"
+            expectedDeliveryDate={rfqData?.expectedDeliveryDate}
           />
         )}
         <Formik

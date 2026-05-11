@@ -357,6 +357,8 @@ export function MaterialProvisioningCardContent({
   const isConnectTab = activeTab === 'Connect PO/RFQ';
   const isTransportTab = activeTab === 'Arrange Transport';
   const showBoxCount = isTransportTab;
+  const shouldShowThirdPartyTransportButton =
+    isTransportTab && resolvedPoType !== 'Ppd';
 
   const proceedButtonText = useMemo(() => {
     if (connecting) return 'Connecting...';
@@ -453,7 +455,7 @@ export function MaterialProvisioningCardContent({
                   onDatePresetChange={setDatePreset}
                   actionButtons={
                     <>
-                      {isTransportTab && (
+                      {shouldShowThirdPartyTransportButton && (
                         <button className={materialStyles.materialActionButton}>
                           3rd Party Transport
                         </button>

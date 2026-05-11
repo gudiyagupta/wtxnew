@@ -94,6 +94,13 @@
   margin-bottom: 10px;
 }
 
+.sectionTitleMuted {
+  font-size: 14px;
+  font-weight: 700;
+  color: #374151;
+  margin: 2px 0 10px;
+}
+
 .rowItem {
   display: flex;
   justify-content: space-between;
@@ -158,6 +165,137 @@
   margin-top: 2px;
 }
 
+.healthSection {
+  margin-top: 10px;
+}
+
+.healthTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #404040;
+  margin-bottom: 6px;
+}
+
+.healthDescription {
+  font-size: 14px;
+  color: #4b5563;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.healthDescriptionClamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.toggleHealthButton {
+  margin-top: 6px;
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+
+.certificateList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.certificateItem {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #d7d7d7;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #111827;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.healthViewerButton {
+  border: 1px solid #d7d7d7;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.healthViewerButton:hover {
+  background: #f8fafc;
+}
+
+.shipmentMetricsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shipmentMetric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #f9fafb;
+}
+
+.shipmentMetricLabel {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.shipmentMetricValue {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 700;
+}
+
+.healthComplianceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.healthComplianceCard {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px;
+  background: #ffffff;
+}
+
+.healthComplianceName {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.healthComplianceSize {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 600;
+}
+
 @media (max-width: 768px) {
   .body {
     grid-template-columns: 1fr;
@@ -166,6 +304,14 @@
   .leftColumn {
     border-right: none;
     border-bottom: 1px solid #D7D7D7;
+  }
+
+  .shipmentMetricsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .healthComplianceGrid {
+    grid-template-columns: 1fr;
   }
 }
 
