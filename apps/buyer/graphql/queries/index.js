@@ -2688,26 +2688,82 @@ export const GET_ORDER_DETAILS = gql`
       success
       message
       data {
-        isFutureHarvest
-        futureHarvestStatus
-        futureHarvestDateRange {
-          startDate
-          endDate
-        }
         id
         createdAt
+        title
         notes
         currency
         total
+        assignedDriverId
+        assignedDriverName
+        assignedDriverContactNumber
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleNo
+        assignedVehicleType
+        transxImage
+        averageRating
+        attachments {
+          url
+          name
+          desc
+          type
+        }
         subTotal
         taxTotal
         deliveryTotal
+        deliveryData {
+          PackageDimesions {
+            unit
+            boxCount
+            length
+            width
+            weight
+            measurementUnit
+            height
+          }
+          deliveryAddress {
+            addressLine1
+            country
+            zipCode
+            addressLine2
+            state
+            city
+            phone
+            contactName
+            contactPhone
+          }
+          masterTrackingNumber
+          serviceType
+          thirdPartyServiceType
+          trackingNumber
+          labelData
+          packageIndex
+          shippedBoxCount
+          packageBoxCount
+          packageAllocatedBoxCount
+          packageRemainingBoxCount
+          boxType
+          assignLabel
+          dispatchDate
+          expectedPickupTime
+          contactNumber
+          orderNumber
+          transportStatus
+          payment {
+            paymentStatus
+            paymentMethod
+            paidDate
+            amount
+          }
+        }
         changeLog {
           userId
           message
           timestamp
           orderStatus
         }
+        transxRfqIds
         rfqType
         item {
           id
@@ -2717,6 +2773,7 @@ export const GET_ORDER_DETAILS = gql`
           extraImage {
             url
             name
+            desc
             type
           }
           price
@@ -2726,6 +2783,7 @@ export const GET_ORDER_DETAILS = gql`
           subCategoryName
         }
         buyer {
+          id
           fullName
           email
           phone
@@ -2740,21 +2798,29 @@ export const GET_ORDER_DETAILS = gql`
             longitude
             latitude
           }
+          logo
+          joinedWorldtradexDate
+          businessType
+          rating
         }
         seller {
           businessName
           email
           phone
+          kyc
         }
         transx {
           businessName
           email
           phone
+          kyc
         }
+        transxRfqDetails
         ppd {
           businessName
           email
           phone
+          kyc
         }
         transportedBy
         orderStatus
@@ -2829,6 +2895,8 @@ export const GET_ORDER_DETAILS = gql`
           nftHolder
           tokenId
           nftHash
+          mintedAt
+          holderId
         }
         packageDimensions {
           boxCount
@@ -2839,10 +2907,17 @@ export const GET_ORDER_DETAILS = gql`
           measurementUnit
           unit
           dimensionUnit
+          allocatedBoxCount
+          remainingBoxCount
         }
         integrityTracker
         livestockData
         pickupDate
+        pickupConfirmationCode
+        pickupLocation
+        fedexPickupDate
+        fedexReadyTime
+        fedexCloseTime
         shipmentDetails {
           trackingNumber
           trackingLink
@@ -2873,9 +2948,9 @@ export const GET_ORDER_DETAILS = gql`
             }
           }
         }
+        isReviewAdded
         isPPDReviewAdded
         isTransxReviewAdded
-        isReviewAdded
         reviewAt
         farmData {
           farmNumber
@@ -2940,7 +3015,17 @@ export const GET_ORDER_DETAILS = gql`
           thirdPartyOrderType
           logisticsBy
           labelData
+          provider
+          mandatory
+          title
+          createdAt
+          rfqId
+          connectedAt
+          isPending
+          hubName
+          connectedOrder
         }
+        sellerPoIds
         transxOrderId
         transXOrderType
         transxNotes
@@ -2995,13 +3080,90 @@ export const GET_ORDER_DETAILS = gql`
         paymentFees
         trackerFee
         isSampleOrder
+        isFutureHarvest
+        futureHarvestStatus
+        futureHarvestDateRange {
+          startDate
+          endDate
+        }
         buyerId
         ppdId
         sellerId
         transxId
-        mainOrderId
+        quoteData
+        easyPostShipment
+        easyPostShipmentStatus
+        easyPostClaim
+        easyPostClaimStatus
         remainingBoxes
+        packageDetails
+        transxOrders
+        transxOrderDetails
+        sellerOrderDetails
+        materialsDeliveryAddress
+        expectedDeliveryDate
+        estimatedPreparationTime
+        estimateTime
+        quotationDate
+        acceptedDate
+        buyerAcceptedDate
+        productQuotePrice
+        ppdImage
+        paymentMode
+        paymentDate
+        furtherNegotiationPossible
+        transportStatus
+        payment {
+          contact {
+            personName
+            emailAddress
+            phoneNumber
+            companyName
+            phone
+            email
+          }
+          packageDetails {
+            boxType
+            assignLabel
+            noOfBoxes
+            dimension
+            totalWeight
+            estimatedPreparationTime
+          }
+          paymentStatus
+          paymentMethod
+          paidDate
+          amount
+        }
+        statusCounts {
+          processing
+          readyForPickup
+          inTransit
+          outForDelivery
+          delivered
+          onHold
+          total
+        }
+        poType
+        connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            shortDescription
+            detailedDescription
+            slug
+            useCases
+            serviceMedia
+            complianceDocuments
+            snapshotCreatedAt
+          }
+        }
+        fedexChildOrderMeta
         fedexTranxOrder
+        mainOrderId
       }
     }
   }
@@ -5287,8 +5449,6 @@ export const GET_TRANSACTIONS_DETAIL = gql`
       message
       items {
         id
-        fees
-        trackerFee
         senderId
         receipientId
         amount
@@ -5301,10 +5461,17 @@ export const GET_TRANSACTIONS_DETAIL = gql`
         updatedAt
         account_id
         isPayOut
+        changeLog {
+          createdAt
+          status
+        }
         orderId
         type
         referenceId
         image
+        receiptUrl
+        paymentConfirmedAt
+        escrowAutoReleaseDate
         paymentFlow
         paymentBy
         payoutStatus
@@ -5315,6 +5482,8 @@ export const GET_TRANSACTIONS_DETAIL = gql`
           email
           payoutTransactionId
         }
+        fees
+        trackerFee
       }
     }
   }
@@ -6083,3 +6252,49 @@ export const GET_PPD_REVIEW = gql`
   }
 `;
 
+export const GET_ORDER_DOCUMENTS_LIST = gql`
+  query GetOrderDocumentsList($mainOrderId: String!) {
+    getOrderDocumentsList(mainOrderId: $mainOrderId) {
+      success
+      message
+      purchaseOrders {
+        poId
+        displayId
+        poType
+        label
+        createdAt
+        sellerName
+      }
+      paymentReceipts {
+        paymentId
+        displayId
+        orderId
+        poType
+        label
+        createdAt
+        amount
+        currency
+      }
+    }
+  }
+`;
+
+export const GENERATE_INVOICE_PDF = gql`
+  mutation GenerateInvoicePDF($orderId: String!) {
+    generateInvoicePDF(orderId: $orderId) {
+      success
+      message
+      invoiceUrl
+    }
+  }
+`;
+
+export const GET_DOWNLOAD_PO = gql`
+  query DownloadPo($poId: String!) {
+    downloadPo(poId: $poId) {
+      success
+      message
+      pdfUrl
+    }
+  }
+`;
