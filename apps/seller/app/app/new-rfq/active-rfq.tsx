@@ -240,11 +240,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   ]);
 
   // Fetch RFQs from GraphQL
-  const { data, loading, error } = useQuery(GET_COMBINED_RFQS, {
+  const { data, loading, error, startPolling, stopPolling } = useQuery(GET_COMBINED_RFQS, {
     variables: {
       input: queryInput,
     },
+    skip: !queryInput,
+    fetchPolicy: 'network-only',
   });
+
+  // Poll every 30 seconds; stop on unmount to avoid memory leaks
+  useEffect(() => {
+    if (!queryInput) return;
+    startPolling(30000);
+    return () => {
+      stopPolling();
+    };
+  }, [queryInput, startPolling, stopPolling]);
   // api - get user details
   const { data: sellerData } = useQuery(GET_USER_DETAILS, {
     variables: {
