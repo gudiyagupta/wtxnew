@@ -69,6 +69,7 @@ export const GET_MY_REVIEWS = gql`
         reviewerBusinessName
         reviewerAddress
         revieweeImage
+        reviewerImage
         media {
           url
           desc
