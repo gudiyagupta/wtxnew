@@ -16,7 +16,10 @@ export const UploadCSVInfocolumns = [
   { name: 'Shelf Life (Days)', note: 'Integer (e.g. 30)' },
   { name: 'SKU', note: 'Alphanumeric (e.g. SKU12345)' },
   { name: 'Brand', note: 'Text' },
-  { name: 'Product Type', note: 'Text (e.g. Vegetable, Dairy)' },
+  {
+    name: 'Product Type',
+    note: 'Text (Allowed: Livestock or Agricultural)',
+  },
   { name: 'Pickup Time MIN', note: 'Integer (e.g. 4)' },
   { name: 'Pickup Time MAX', note: 'Integer (e.g. 8)' },
   { name: 'Product Description', note: 'Text' },

@@ -25,6 +25,10 @@
   margin: 0;
 }
 
+.categorySectionTitle {
+  font-size: 1.25rem;
+}
+
 .filterSubtitle {
   font-size: 1rem;
   font-weight: 500;
@@ -71,7 +75,7 @@
   width: 18px;
   height: 18px;
   cursor: pointer;
-  accent-color: #183B59;
+  accent-color: #183b59;
 }
 
 .radioLabel {
@@ -110,7 +114,7 @@
 }
 
 .searchInput:focus {
-  border-color: #183B59;
+  border-color: #183b59;
 }
 
 .countryList {
@@ -148,7 +152,7 @@
   width: 16px;
   height: 16px;
   cursor: pointer;
-  accent-color: #183B59;
+  accent-color: #183b59;
 }
 
 .checkboxLabel {
@@ -192,7 +196,7 @@
 }
 
 .applyBtn {
-  background: #183B59;
+  background: #183b59;
   color: #ffffff;
 }
 
@@ -219,6 +223,10 @@
   gap: 0;
 }
 
+.productTypeCategoriesList {
+  margin-left: 14px;
+}
+
 .categoryItem {
   margin-bottom: 0;
 }
@@ -227,7 +235,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 0;
+  padding: 6px 0;
   cursor: pointer;
   user-select: none;
 }
@@ -239,15 +247,20 @@
 }
 
 .categoryName {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.84rem;
+  font-weight: 500;
   color: #404040;
   cursor: pointer;
   flex: 1;
 }
 
+.productTypeName {
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
 .categoryName:hover {
-  color: #183B59;
+  color: #183b59;
 }
 
 .subcategoriesList {
@@ -258,16 +271,16 @@
 }
 
 .subcategoryItem {
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  color: #393939;
-  padding: 6px 0;
+  color: #4b5563;
+  padding: 5px 0;
   cursor: pointer;
   transition: color 0.2s ease;
 }
 
 .subcategoryItem:hover {
-  color: #183B59;
+  color: #183b59;
 }
 
 .loadingText {
@@ -276,4 +289,3 @@
   color: #6b7280;
   font-size: 0.875rem;
 }
-

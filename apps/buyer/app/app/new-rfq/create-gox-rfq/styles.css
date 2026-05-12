@@ -35,6 +35,137 @@
 .create-gox-card-content{
   padding:5px 10px 10px 14px;
 }
+
+.gox-shipment-row {
+  border: 1px solid #d7d7d7;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.gox-shipment-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.gox-shipment-icon {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d7d7d7;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #404040;
+  flex-shrink: 0;
+}
+
+.gox-shipment-texts {
+  min-width: 0;
+}
+
+.gox-shipment-title {
+  margin: 0;
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 26px;
+  color: #1f2937;
+}
+
+.gox-shipment-description {
+  margin: 3px 0 0;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: #64748b;
+}
+
+.gox-shipment-change-btn {
+  border: 1px solid #404040;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f2937;
+  padding: 8px 22px;
+  font-family: DM Sans;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.gox-shipment-change-btn:hover {
+  background-color: #111827;
+  color: #ffffff;
+  border-color: #111827;
+}
+
+.livestock-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.livestock-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.livestock-label {
+  font-family: DM Sans;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  color: #64748b;
+  margin: 0 0 6px;
+}
+
+.livestock-input {
+  width: 100%;
+  height: 42px;
+  border: 1px solid #d7d7d7;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 20px;
+  color: #1f2937;
+  background: #ffffff;
+  outline: none;
+}
+
+.livestock-input::placeholder {
+  color: #9ca3af;
+}
+
+.livestock-input:focus {
+  border-color: #8b95a1;
+}
+
+.livestock-input-error {
+  border-color: #ff383c !important;
+  background: #fff5f5;
+}
+
+.livestock-error {
+  min-height: 16px;
+  margin: 6px 0 0;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: #ff383c;
+}
 /* Specify Needs Section Styles */
 
 
@@ -1343,6 +1474,11 @@
   cursor: not-allowed;
 }
 
+/* Google Places autocomplete must sit above the modal overlay (z-index: 2000) */
+.pac-container {
+  z-index: 9999 !important;
+}
+
 /* Form Actions Styles - Sticky Footer */
 .create-gox-form-actions {
   margin-top: 24px;
@@ -1637,6 +1773,20 @@
   .create-gox-cancel-button,
   .create-gox-submit-button {
     width: 100%;
+  }
+
+  .gox-shipment-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gox-shipment-change-btn {
+    width: 100%;
+  }
+
+  .livestock-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 
