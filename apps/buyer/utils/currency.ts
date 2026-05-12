@@ -4,7 +4,34 @@ import { useCurrency } from '../hooks/currencycontext';
 const CURRENCY_KEY = 'currency';
 const RATE_KEY = 'conversionRate';
 const FREE_CURRENCY_API_URL =
-  'https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_LFluW8RDrfJRpJt1ZRyHdpEziXqKskIWxMYin7wQ';
+  'https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_I2ZKN7AbcHmqY25W6FTCehl9DOXjMykzqXkuQQs6';
+
+// Cache keys for localStorage — one entry per calendar day
+const CACHE_PREFIX = 'wtx_currency_cache_';
+
+const getTodayKey = (suffix: string) => {
+  const today = new Date().toISOString().slice(0, 10); // "YYYY-MM-DD"
+  return `${CACHE_PREFIX}${suffix}_${today}`;
+};
+
+const readCache = <T>(suffix: string): T | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(getTodayKey(suffix));
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeCache = (suffix: string, value: unknown): void => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(getTodayKey(suffix), JSON.stringify(value));
+  } catch {
+    // localStorage may be unavailable (private browsing quota, etc.)
+  }
+};
 
 const getCurrencyApiUrl = (params?: Record<string, string>): string => {
   const searchParams = new URLSearchParams(params);
@@ -118,6 +145,13 @@ export const fetchConversionRate = async (
     return 1;
   }
 
+  // Return today's cached rate if available
+  const cached = readCache<number>(`rate_${currency}`);
+  if (cached !== null) {
+    Cookies.set(RATE_KEY, cached.toString());
+    return cached;
+  }
+
   try {
     const data = await fetchJson(
       getCurrencyApiUrl({
@@ -128,6 +162,7 @@ export const fetchConversionRate = async (
     const rate = data?.data?.[currency];
 
     if (typeof rate === 'number') {
+      writeCache(`rate_${currency}`, rate);
       Cookies.set(RATE_KEY, rate.toString());
       return rate;
     }
@@ -145,6 +180,32 @@ export const setCurrency = async (currency: string): Promise<void> => {
 };
 
 export const fetchCurrencies = async (): Promise<Record<string, string>> => {
+  // Return today's cached currency list if available
+  const cached = readCache<Record<string, string>>('currencies');
+  if (cached !== null) {
+    // Repopulate the runtime symbol map from cache so it is ready without an API call
+    const currencyNames = getDisplayNameFormatter();
+    Object.keys(cached).forEach((code) => {
+      if (!currencySymbols[code]) {
+        try {
+          const formatted = new Intl.NumberFormat('en', {
+            style: 'currency',
+            currency: code,
+            maximumFractionDigits: 0,
+          }).format(0);
+          const symbol = formatted.replace(/[\d,.\s]/g, '').trim();
+          currencySymbols[code] = symbol || code;
+        } catch {
+          currencySymbols[code] = code;
+        }
+        if (!cached[code] && currencyNames) {
+          cached[code] = currencyNames.of(code) || code;
+        }
+      }
+    });
+    return cached;
+  }
+
   try {
     const data = await fetchJson(getCurrencyApiUrl({ base_currency: 'USD' }));
     const rates = data?.data;
@@ -155,7 +216,7 @@ export const fetchCurrencies = async (): Promise<Record<string, string>> => {
 
     const currencyNames = getDisplayNameFormatter();
 
-    return Object.keys(rates).reduce(
+    const result = Object.keys(rates).reduce(
       (acc, code) => {
         const normalizedCode = code.toUpperCase();
         acc[normalizedCode] =
@@ -180,6 +241,9 @@ export const fetchCurrencies = async (): Promise<Record<string, string>> => {
       },
       {} as Record<string, string>
     );
+
+    writeCache('currencies', result);
+    return result;
   } catch (err) {
     console.error('Error fetching currencies:', err instanceof Error ? err.message : err);
     // Return empty object so UI can handle the error state gracefully
