@@ -743,7 +743,7 @@ export default function Id(props: Props) {
                             <div className="stars-wrapper">
                               <Star rating={item?.rating} maxRating={5} allowHalf />
                             </div>
-                            <span className="rating-number">{item?.rating || '4.7'} Stars</span>
+                            <span className="rating-number">{item?.rating ? Number(item.rating).toFixed(1) : '0'} Stars</span>
                           </div>
 
                           <p className="review-text">{item?.comment}</p>
