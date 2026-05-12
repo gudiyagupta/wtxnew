@@ -1274,60 +1274,80 @@ const RfqOpenSendQuote = (props: any) => {
                               productSelectComponent={
                                 <div className="row mb-3" key={productId || 'empty'}>
                                   <div className="col-md-12">
-                                    <Select
-                                      name="product"
-                                      placeholder="Select Product"
-                                      options={productList}
-                                      isDisabled={type === 'invited'} value={productId ? productList?.find(
-                                        (item: any) => item?.id === productId
-                                      ) : null}
-                                      onChange={(e: any) => {
-                                        if (e) {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            product: e?.id,
-                                          }));
-                                          setProductId(e?.id);
-                                        } else {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            product: '',
-                                          }));
-                                          setProductId('');
-                                        }
-                                      }}
-                                      onBlur={() => setFieldTouched('product', true)}
-                                      styles={{
-                                        control: (provided, state) => ({
-                                          ...provided,
-                                          borderColor:
-                                            errors.product &&
-                                            (touched.product || hasAttemptedSubmit)
-                                              ? '#dc3545'
-                                              : provided.borderColor,
-                                          backgroundColor:
-                                            errors.product &&
-                                            (touched.product || hasAttemptedSubmit)
-                                              ? '#fff5f5'
-                                              : provided.backgroundColor,
-                                          boxShadow:
-                                            errors.product &&
-                                            (touched.product || hasAttemptedSubmit)
-                                              ? state.isFocused
-                                                ? '0 0 0 1px #dc3545'
-                                                : 'none'
-                                              : provided.boxShadow,
-                                          '&:hover': {
+                                    {(!productList || productList.length === 0) ? (
+                                      <div className="text-center py-4">
+                                        <p className="mb-2" style={{ color: '#6c757d' }}>
+                                          No products are created.
+                                        </p>
+                                        <a
+                                          href="/app/product/create"
+                                          style={{
+                                            color: '#007bff',
+                                            fontSize: '14px',
+                                            fontWeight: 500,
+                                            cursor: 'pointer',
+                                            textDecoration: 'none'
+                                          }}
+                                        >
+                                          Create New Product
+                                        </a>
+                                      </div>
+                                    ) : (
+                                      <Select
+                                        name="product"
+                                        placeholder="Select Product"
+                                        options={productList}
+                                        isDisabled={type === 'invited'} value={productId ? productList?.find(
+                                          (item: any) => item?.id === productId
+                                        ) : null}
+                                        onChange={(e: any) => {
+                                          if (e) {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              product: e?.id,
+                                            }));
+                                            setProductId(e?.id);
+                                          } else {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              product: '',
+                                            }));
+                                            setProductId('');
+                                          }
+                                        }}
+                                        onBlur={() => setFieldTouched('product', true)}
+                                        styles={{
+                                          control: (provided, state) => ({
+                                            ...provided,
                                             borderColor:
                                               errors.product &&
                                               (touched.product || hasAttemptedSubmit)
                                                 ? '#dc3545'
                                                 : provided.borderColor,
-                                          },
-                                        }),
-                                      }}
-                                      isClearable
-                                    />
+                                            backgroundColor:
+                                              errors.product &&
+                                              (touched.product || hasAttemptedSubmit)
+                                                ? '#fff5f5'
+                                                : provided.backgroundColor,
+                                            boxShadow:
+                                              errors.product &&
+                                              (touched.product || hasAttemptedSubmit)
+                                                ? state.isFocused
+                                                  ? '0 0 0 1px #dc3545'
+                                                  : 'none'
+                                                : provided.boxShadow,
+                                            '&:hover': {
+                                              borderColor:
+                                                errors.product &&
+                                                (touched.product || hasAttemptedSubmit)
+                                                  ? '#dc3545'
+                                                  : provided.borderColor,
+                                            },
+                                          }),
+                                        }}
+                                        isClearable
+                                      />
+                                    )}
                                   </div>
                                 </div>
                               }

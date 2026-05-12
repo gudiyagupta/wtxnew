@@ -285,7 +285,7 @@ export const QuoteCard = ({
         {/* Right: Action Buttons */}
         {showTopRight && (
           <div className={styles.topRight}>
-            {showAiMatch && quote.aiMatch !== undefined && quote.aiMatch !== null && (
+            {showAiMatch && quote.aiMatch !== undefined && quote.aiMatch !== null && sourcing !== 'SellerRFQ' && (
               <Tooltip customTrigger={
                 <div className={styles.aiMatchContainer}>
                   <div className={styles.aiSquare}>AI</div>
