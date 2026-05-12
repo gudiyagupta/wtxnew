@@ -145,7 +145,7 @@ export const fetchConversionRate = async (
     return 1;
   }
 
-  // Return today's cached rate if available
+  // Return today's cached rate if available.
   const cached = readCache<number>(`rate_${currency}`);
   if (cached !== null) {
     Cookies.set(RATE_KEY, cached.toString());
