@@ -133,6 +133,13 @@ const RfqOpenSendQuote = (props: any) => {
   });
 
   // Tracker inventory (for banner visibility)
+  // fetch seller profile to get step1Data addresses
+  const { data: sellerDetailsData } = useQuery(GET_USER_DETAILS, {
+    variables: { sellerId: currentSeller },
+    skip: !currentSeller,
+    fetchPolicy: 'network-only',
+  });
+
   const { data: trackerInventoryData } = useQuery(GET_TRACKER_INVENTORY, {
     fetchPolicy: 'network-only',
     skip: !currentSeller,
@@ -171,6 +178,32 @@ const RfqOpenSendQuote = (props: any) => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
+
+  // Populate all farm addresses on initial load (before any product is selected)
+  useEffect(() => {
+    const allFarms: any[] = _farmData?.getFarmDetails?.data || [];
+    if (!allFarms.length) return;
+    // Only set if no product selected yet — product selection will re-set with correct ordering
+    if (selectedProduct) return;
+    const farmAddresses = allFarms
+      .filter((farm: any) => farm.location)
+      .map((farm: any) => ({
+        id: 'default-' + farm.id,
+        companyName: farm?.farmName || businessDetails?.businessName || '',
+        addressLine1: farm?.location?.addressLine1 || '',
+        addressLine2: farm?.location?.addressLine2 || '',
+        city: farm?.location?.city || '',
+        state: farm?.location?.state || '',
+        country: farm?.location?.country || '',
+        zipCode: farm?.location?.zipCode || '',
+        contactName: businessDetails?.name || (businessDetails as any)?.fullName || '',
+        phone: businessDetails?.phone || '',
+        email: (businessDetails as any)?.email || '',
+      }));
+    if (farmAddresses.length > 0) {
+      setAddresses(farmAddresses);
+    }
+  }, [_farmData]);
 
   useEffect(() => {
     if (matchedItem) {
@@ -1013,23 +1046,46 @@ const RfqOpenSendQuote = (props: any) => {
           hsnCode: res?.attributes?.hsnCode,
         }));
 
-        // Initialize default address from farm
+        // Build address list: product farm address first, then all step1Data seller addresses
+        const step1Addresses: any[] = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.addresses || [];
+        const registeredBusinessName = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.registeredBusinessName || '';
+        const sellerAddresses = step1Addresses.map((addr: any, index: number) => ({
+          id: `seller-addr-${index}`,
+          companyName: registeredBusinessName || businessDetails?.businessName || '',
+          addressLine1: addr?.addressLine1 || '',
+          addressLine2: addr?.addressLine2 || '',
+          city: addr?.city || '',
+          state: addr?.provinceState || '',
+          country: addr?.country || '',
+          zipCode: addr?.zipPostalCode || '',
+          contactName: (rfqDetails as any)?.sellerName || businessDetails?.name || (businessDetails as any)?.fullName || '',
+          phone: (rfqDetails as any)?.phone || businessDetails?.phone || '',
+          email: (businessDetails as any)?.email || '',
+        }));
+
         if (matchedFarm?.location) {
           const defaultAddress = {
             id: 'default-' + matchedFarm.id,
-            companyName: matchedFarm?.farmName || businessDetails?.businessName || '',
+            companyName: matchedFarm?.farmName || registeredBusinessName || businessDetails?.businessName || '',
             addressLine1: matchedFarm?.location?.addressLine1 || '',
             addressLine2: matchedFarm?.location?.addressLine2 || '',
             city: matchedFarm?.location?.city || '',
             state: matchedFarm?.location?.state || '',
             country: matchedFarm?.location?.country || '',
             zipCode: matchedFarm?.location?.zipCode || '',
-            contactName: (rfqDetails as any)?.sellerName || businessDetails?.name || businessDetails?.fullName || '',
+            contactName: (rfqDetails as any)?.sellerName || businessDetails?.name || (businessDetails as any)?.fullName || '',
             phone: (rfqDetails as any)?.phone || businessDetails?.phone || '',
             email: (businessDetails as any)?.email || '',
           };
-          setAddresses([defaultAddress]);
+          // Farm address first, then seller step1Data addresses (excluding duplicates by addressLine1)
+          const remainingSellerAddresses = sellerAddresses.filter(
+            (addr) => addr.addressLine1 !== defaultAddress.addressLine1
+          );
+          setAddresses([defaultAddress, ...remainingSellerAddresses]);
           setSelectedAddressId(defaultAddress.id);
+        } else if (sellerAddresses.length > 0) {
+          setAddresses(sellerAddresses);
+          setSelectedAddressId(sellerAddresses[0].id);
         }
       }
 
