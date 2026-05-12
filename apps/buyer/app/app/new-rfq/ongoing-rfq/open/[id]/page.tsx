@@ -1434,6 +1434,8 @@ export default function QuoteDetailPage({
                           : undefined
                   }
                   sourcing={sourcing}
+                  // Hide AI Match for livestock seller RFQs (invited RFQs with livestock)
+                  showAiMatch={!(sourcing === 'SellerRFQ' && quoteCardData?.isLivestock)}
                   handlequoteclick={(quote: any) => {
                     router.push(
                       `/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId || quoteId}&sourcing=${encodeURIComponent(

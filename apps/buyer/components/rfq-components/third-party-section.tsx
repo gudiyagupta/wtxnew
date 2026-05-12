@@ -99,7 +99,6 @@ export const ThirdPartySection = ({
     // Add your proceed logic here
     // For example, navigate to a page or trigger an action
   };
-
   return (
     <div className={styles.transportSection}>
       {/* Header */}
@@ -168,17 +167,16 @@ export const ThirdPartySection = ({
                   <th>ID</th>
                   <th>Project Heading</th>
                   <th>Posted Date</th>
-                  <th>Vendor</th>
-                  <th>{isLivestockOrder ? 'Species' : 'No. of Box'}</th>
+                  <th>No. of Box</th>
+                  {isLivestockOrder && <th>Species</th>}
                   {isLivestockOrder && <th>Headcount</th>}
-                 
                 </tr>
               </thead>
               <tbody>
                 {rfqs.map((rfq: any) => {
                   const rfqId = rfq?.id || '';
                   const isSelected = selectedRFQ === rfqId;
-                  const rfqTitle =  rfq?.title ||rfq?.productName || 'N/A';
+                  const rfqTitle = rfq?.title || rfq?.productName || 'N/A';
                   const postedDate = rfq?.createdAt
                     ? moment(rfq.createdAt).format('DD MMM YYYY')
                     : 'N/A';
@@ -209,35 +207,30 @@ export const ThirdPartySection = ({
                             href="#"
                             onClick={(e) => {
                               e.preventDefault();
-                              // Handle vendor click if needed
                             }}
                             className={styles.vendorLink}
                           >
                             {vendorName}
                           </a>
                         ) : (
-                        <span>--</span>
+                          <span>--</span>
                         )}
                       </td>
-                      {isLivestockOrder ? (
-                        <>
-                          <td className={styles.boxColumn}>{species}</td>
-                          <td className={styles.boxColumn}>
-                            <div className={styles.boxCountWrapper}>
-                              <span>{headcount}</span>
-                              <input
-                                type="checkbox"
-                                checked={isSelected}
-                                onChange={() => handleToggleSelect(rfqId)}
-                                className={styles.checkbox}
-                              />
-                            </div>
-                          </td>
-                        </>
-                      ) : (
+                      <td className={styles.boxColumn}>{displayId}</td>
+                      <td className={styles.boxColumn}>{rfqTitle}</td>
+                      <td className={styles.boxColumn}>{postedDate}</td>
+                      <td className={styles.boxColumn}>
+                        <div className={styles.boxCountWrapper}>
+                          <span>{isLivestockOrder ? '--' : boxCount}</span>
+                        </div>
+                      </td>
+                      {isLivestockOrder && (
+                        <td className={styles.boxColumn}>{species}</td>
+                      )}
+                      {isLivestockOrder && (
                         <td className={styles.boxColumn}>
                           <div className={styles.boxCountWrapper}>
-                            <span>{boxCount}</span>
+                            <span>{headcount}</span>
                             <input
                               type="checkbox"
                               checked={isSelected}
@@ -245,6 +238,16 @@ export const ThirdPartySection = ({
                               className={styles.checkbox}
                             />
                           </div>
+                        </td>
+                      )}
+                      {!isLivestockOrder && (
+                        <td className={styles.boxColumn}>
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => handleToggleSelect(rfqId)}
+                            className={styles.checkbox}
+                          />
                         </td>
                       )}
                     </tr>

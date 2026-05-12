@@ -70,9 +70,8 @@ function mapSellerRFQToDetails(
   const preferredLocations = normalizePreferredLocations(preferredLoc);
 
   const deliveryAddr =
-    rfq.deliveryAddress ||
-    rfq.deliveryaddress ||
-    rfq.address;
+      rfq.address || rfq.deliveryAddress ||
+    rfq.deliveryaddress ;
   const businessAddress: BusinessAddress | undefined = deliveryAddr
     ? {
         addressLine1: deliveryAddr.addressLine1 || deliveryAddr.address_line1,
@@ -224,8 +223,10 @@ function mapTransxRFQToDetails(
     expectedPrice: rfq.expectedPrice ?? rfq.exceptedAmount ?? rfq?.quote?.overallPrice,
     productUnitPrice: rfq.expectedPrice ?? rfq.exceptedAmount,
     phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
-    pickupAddress: rfq.pickupAddress || rfq.pickUpAddress,
-    deliveryAddress: businessAddress,
+    pickupAddress: rfq.pickupAddress,
+    pickUpAddress: rfq.pickUpAddress || rfq.pickupAddress,
+    deliveryAddress: rfq.deliveryAddress,
+    deliveryaddress: rfq.deliveryAddress,
   };
 
   const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
@@ -447,7 +448,6 @@ export default function RFQDetailPage() {
             totalNewQuote: rfq?.totalNewQuote != null ? Number(rfq.totalNewQuote) : undefined,
             quantity: rfqDetails?.quantity != null ? Number(rfqDetails.quantity) : undefined,
             address: businessAddress,
-            deliveryaddress: businessAddress,
             preferredLocation: preferredVendorLocation,
             attachments,
             expectedDeliveryDate: rfqDetails?.expectedDeliveryDate || rfqDetails?.expiryDate,

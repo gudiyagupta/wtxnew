@@ -395,37 +395,64 @@ const price =
                 </span>
               </div>
             )}
-          </div>
 
-          {/* Right Column - Conditional layout */}
-          {isTransxRFQ ? (
-            <div className={styles.rfqDetailsRight}>
-              <div className={styles.rfqDetailRow}>
-                <span className={styles.rfqDetailLabel}>Qty for quote</span>
-                <span className={styles.rfqDetailValue}>
-                  {formatQuoteQuantity()}
-                </span>
-              </div>
-
-              {!isHeadUnit && !isLivestockShipment && (
+            {isTransxRFQ && !isLivestockShipment && !isHeadUnit && (
+              <>
                 <div className={styles.rfqDetailRow}>
                   <span className={styles.rfqDetailLabel}>
                     Integrity Tracker Required
                   </span>
-                  <span className={styles.rfqDetailValue}>
+                  <span className={styles.rfqDetailLabel}>
                     {rfqDetails?.integrityTracker ? 'Yes' : 'No'}
                   </span>
                 </div>
+
+                <div className={styles.rfqDetailRow}>
+                  <span className={styles.rfqDetailLabel}>
+                    Preferred Transport Type
+                  </span>
+                  <span className={styles.rfqDetailLabel}>
+                    {formatTransportType()}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Right Column - Conditional layout */}
+          {isTransxRFQ && !isLivestockShipment && !isHeadUnit ? (
+            <div className={styles.rfqDetailsRight}>
+              {hasPickupAddress && (
+                <div className={styles.addressSection}>
+                  <h2 className={styles.deliveryAddressTitle}>Pickup Address</h2>
+                  <div className={styles.addressLines}>
+                    <div className={styles.rfqDetailValue}>
+                      {pickupAddressLines.line1}
+                    </div>
+                    {pickupAddressLines.line2 && (
+                      <div className={styles.rfqDetailValue}>
+                        {pickupAddressLines.line2}
+                      </div>
+                    )}
+                  </div>
+                </div>
               )}
 
-              <div className={styles.rfqDetailRow}>
-                <span className={styles.rfqDetailLabel}>
-                  Preferred Transport Type
-                </span>
-                <span className={styles.rfqDetailLabel}>
-                  {formatTransportType()}
-                </span>
-              </div>
+              {hasDeliveryAddress && (
+                <div className={styles.addressSection}>
+                  <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+                  <div className={styles.addressLines}>
+                    <div className={styles.rfqDetailValue}>
+                      {deliveryAddressLines.line1}
+                    </div>
+                    {deliveryAddressLines.line2 && (
+                      <div className={styles.rfqDetailValue}>
+                        {deliveryAddressLines.line2}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           ) : showTransxAddresses ? (
             <div className={styles.rfqDetailsRight}>
