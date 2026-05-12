@@ -70,9 +70,7 @@ function mapSellerRFQToDetails(
   const preferredLocations = normalizePreferredLocations(preferredLoc);
 
   const deliveryAddr =
-    rfq.deliveryAddress ||
-    rfq.deliveryaddress ||
-    rfq.address;
+    rfq.address; // Use rfq.address (ref details address) for SellerRFQ instead of deliveryaddress
   const businessAddress: BusinessAddress | undefined = deliveryAddr
     ? {
         addressLine1: deliveryAddr.addressLine1 || deliveryAddr.address_line1,

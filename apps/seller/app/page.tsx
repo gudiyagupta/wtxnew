@@ -5,10 +5,12 @@ import { ModulePassword } from '@wtx/shared/ui';
 import { SELLER_MODULE_PASSWORD } from '../constants/env';
 import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
+import { useSearchParams } from 'next/navigation';
 
 export default function Index() {
   const [isVerified, setIsVerified] = useState<boolean | null>(null);
-
+ const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
   useEffect(() => {
     // Check if password is verified
     const verified = Cookies.get('wtxRedirectToDashboard') === 'true';
@@ -16,7 +18,7 @@ export default function Index() {
   }, []);
 
   // Show password form if not verified
-  if (isVerified === false) {
+ if (isVerified === false && platform !== 'flutter') {
     return (
       <ModulePassword
         cookieName="wtxRedirectToDashboard"
