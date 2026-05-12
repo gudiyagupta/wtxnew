@@ -247,19 +247,10 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
       const result = await rfqProfileQuery.fetchAllRFQsForNewChat(buyerId, tabType, pageSize, page, searchTerm);
 
       if (result.success) {
-        // Filter RFQs based on current sub-tab and transform data
-        const filteredRFQs = result.data.filter((rfq: any) => {
-          if (tabType === 'seller') {
-            return rfq.sellerId && rfq.acceptedQuote?.quoteDetails?.sellerId;
-          } else if (tabType === 'ppd') {
-            return rfq.acceptedQuote?.quoteDetails?.ppdId;
-          } else if (tabType === 'transx') {
-            return rfq.acceptedQuote?.quoteDetails?.transxId;
-          }
-          return false;
-        });
+        // Use all RFQs for the tab without filtering by acceptedQuote
+        const allRFQs = result.data;
 
-        const transformedRFQs = filteredRFQs.map((rfq: any) => {
+        const transformedRFQs = allRFQs.map((rfq: any) => {
           // Use the provided data structure to get user info
           let userInfo:any = null;
           let userType = tabType;
@@ -291,9 +282,11 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             items: [
               {
                 key: 'Quantity: ',
-                value: rfq.quantity
-                  ? `${rfq.quantity} ${rfq.unit || 'N/A'}`
-                  : 'N/A',
+                value: rfq.quantity && rfq.unit
+                        ? `${rfq.quantity} ${rfq.unit}`
+                        : rfq.deliveryData?.length > 0
+                        ? `${rfq.deliveryData.reduce((sum: number, d: any) => sum + (d.PackageDimesions?.boxCount || 0), 0)} boxes`
+                        : '0 boxes',
                 index: 0,
               },
               {
