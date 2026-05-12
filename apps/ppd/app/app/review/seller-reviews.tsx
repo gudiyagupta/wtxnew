@@ -23,6 +23,7 @@ type ReviewItem = {
   reviewerBusinessName: string | null;
   reviewerAddress: string | null;
   revieweeImage?: string | null;
+  reviewerImage?: string | null;  
   media?: Array<{
     id?: string | null;
     name?: string | null;
@@ -250,7 +251,7 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
 
         return {
           id: `${review.reviewerBusinessName ?? 'review'}-${idx}`,
-          logoSrc: review.revieweeImage ?? null,
+          logoSrc: review.reviewerImage ?? null,
           logoAlt: review.reviewerBusinessName ?? 'Reviewer',
           companyName: review.reviewerBusinessName ?? 'N/A',
           secondaryText: review.reviewerAddress ?? null,
