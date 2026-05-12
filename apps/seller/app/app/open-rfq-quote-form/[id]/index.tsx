@@ -16,7 +16,7 @@ import {
   AdditionalNotesCard,
   ContentCard,
 } from '@wtx/shared/ui';
-import { useQuery, useLazyQuery } from '@apollo/client';
+import { useQuery, useLazyQuery, useMutation } from '@apollo/client';
 import Select from 'react-select';
 // custom
 import backButton from '../../../../assets/Chevron-left.png';
@@ -44,6 +44,7 @@ import { RecommendedDimensions } from 'apps/seller/components';
 // api
 import { GET_SELLER_RFQ_DETAIL, GET_ONGOING_ACCEPRED_QUOTE_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { ADD_STEP1_ADDRESS } from 'apps/seller/graphql/mutation';
 import Cookies from 'js-cookie';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 import { CHECK_PRODUCT_STOCK } from 'apps/seller/graphql/queries';
@@ -132,13 +133,16 @@ const RfqOpenSendQuote = (props: any) => {
     email: '',
   });
 
-  // Tracker inventory (for banner visibility)
   // fetch seller profile to get step1Data addresses
-  const { data: sellerDetailsData } = useQuery(GET_USER_DETAILS, {
+  const { data: sellerDetailsData, refetch: refetchSellerDetails } = useQuery(GET_USER_DETAILS, {
     variables: { sellerId: currentSeller },
     skip: !currentSeller,
     fetchPolicy: 'network-only',
   });
+
+  const [addStep1Address] = useMutation(ADD_STEP1_ADDRESS);
+
+  // Tracker inventory (for banner visibility)
 
   const { data: trackerInventoryData } = useQuery(GET_TRACKER_INVENTORY, {
     fetchPolicy: 'network-only',
@@ -1447,7 +1451,7 @@ const RfqOpenSendQuote = (props: any) => {
                                           <button
                                             type="button"
                                             className="btn btn-primary"
-                                            onClick={() => {
+                                            onClick={async () => {
                                               // Validate required fields
                                               if (
                                                 newAddressData.addressLine1 &&
@@ -1469,6 +1473,29 @@ const RfqOpenSendQuote = (props: any) => {
                                                   phone: newAddressData.phone || '',
                                                   email: newAddressData.email || '',
                                                 };
+                                                // Save address to step1Data via API
+                                                try {
+                                                  const { data: addAddrData } = await addStep1Address({
+                                                    variables: {
+                                                      input: {
+                                                        addressLine1: newAddressData.addressLine1,
+                                                        addressLine2: newAddressData.addressLine2 || null,
+                                                        city: newAddressData.city,
+                                                        country: newAddressData.country,
+                                                        provinceState: newAddressData.state,
+                                                        zipPostalCode: newAddressData.zipCode,
+                                                      },
+                                                    },
+                                                  });
+                                                  if (!addAddrData?.addStep1Address?.success) {
+                                                    toast.error(addAddrData?.addStep1Address?.message || 'Failed to save address');
+                                                    return;
+                                                  }
+                                                  refetchSellerDetails();
+                                                } catch (err: any) {
+                                                  toast.error(err?.message || 'Failed to save address');
+                                                  return;
+                                                }
                                                 setAddresses((prev) => [...prev, newAddress]);
                                                 setSelectedAddressId(newAddress.id);
                                                 // Update formData with new address
