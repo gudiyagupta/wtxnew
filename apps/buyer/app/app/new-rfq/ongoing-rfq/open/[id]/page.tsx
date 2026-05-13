@@ -1422,7 +1422,7 @@ export default function QuoteDetailPage({
               <div className={styles.quoteCardWrapper}>
                 <QuoteCard
                   quote={quoteCardData}
-                  type="rfq-payment"
+                  type={type}
                   quoteId={quoteId}
                   businessInfo={
                     sourcing === 'PpdrRFQ'

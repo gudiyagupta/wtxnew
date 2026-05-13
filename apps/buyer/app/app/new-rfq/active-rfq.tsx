@@ -75,7 +75,7 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
   };
 };
 
-type SortKey = 'Sort By' | 'desc' | 'asc';
+type SortKey = 'desc' | 'asc';
 type StatusFilter = 'all' | 'Raised' | 'Ongoing' | 'Cancelled' | 'Accepted';
 
 interface ActiveRfqProps {
@@ -87,7 +87,7 @@ interface ActiveRfqProps {
 const mapSortToGraphQL = (
   sort: SortKey
 ): 'NEW_TO_OLD' | 'OLD_TO_NEW' | undefined => {
-  if (sort === 'Sort By' || sort === 'asc') {
+  if (sort === 'asc') {
     return 'NEW_TO_OLD';
   }
   if (sort === 'desc') {
@@ -122,9 +122,8 @@ const statusOptions: FilterOption<StatusFilter>[] = [
 ];
 
 const sortOptions: FilterOption<SortKey>[] = [
-  { label: 'Sort By', value: 'Sort By' },
-  { label: 'Oldest To Latest', value: 'desc' },
   { label: 'Latest To Oldest', value: 'asc' },
+  { label: 'Oldest To Latest', value: 'desc' },
 ];
 
 const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
@@ -137,7 +136,7 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [sortBy, setSortBy] = useState<SortKey>('Sort By');
+  const [sortBy, setSortBy] = useState<SortKey>('asc');
 
   const { fetchRFQs } = useGetAllRFQs();
 

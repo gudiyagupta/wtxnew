@@ -977,9 +977,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         businessDetails={businessDetails}
                         formatDate={formatDate}
                         preferredVendorLocation={
-                          (rfqDetails as any)?.preferredLocation
+                          rfqDetails?.openRFQ === true
+                            ? (rfqDetails as any)?.preferredLocation
+                            : undefined
                         }
-                        preferredVendorLocationDisplay="inline"
+                        preferredVendorLocationDisplay={
+                          rfqDetails?.openRFQ === true ? 'inline' : 'none'
+                        }
                         hideIntegrityTrackerRow={isLivestockProduct}
                         onViewProfile={() => {
                           const buyerId =

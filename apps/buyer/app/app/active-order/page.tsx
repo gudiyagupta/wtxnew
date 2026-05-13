@@ -33,9 +33,8 @@ const STATUS_OPTIONS = [
 ];
 
 const SORT_OPTIONS: FilterOption[] = [
-  { label: 'Sort By', value: 'Sort By' },
-  { label: 'Latest to Oldest', value: 'desc' },
-  { label: 'Oldest to Latest', value: 'asc' },
+  { label: 'Latest To Oldest', value: 'desc' },
+  { label: 'Oldest To Latest', value: 'asc' },
 ];
 
 const AMOUNT_OPTIONS: FilterOption[] = [
@@ -136,7 +135,7 @@ const ActiveOrderPage = () => {
   
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [sortBy, setSortBy] = useState<SortKey>('Sort By');
+  const [sortBy, setSortBy] = useState<SortKey>('desc');
   const [amountSort, setAmountSort] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
   

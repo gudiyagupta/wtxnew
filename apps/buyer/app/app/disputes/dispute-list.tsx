@@ -33,7 +33,7 @@ const columns = [
 const summaryConfig = [
   { label: 'New', keys: ['new'] },
   { label: 'Open', keys: ['open'] },
-  { label: 'In Progress', keys: ['in_progress', 'pending'] },
+  { label: 'Pending', keys: ['in_progress', 'pending'] },
   { label: 'Closed', keys: ['closed'] },
   { label: 'Resolved', keys: ['solved', 'resolved'] },
 ];
