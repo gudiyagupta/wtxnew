@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import moment from 'moment';
 import { GET_PPD_SERVICES, GET_RFQ_VIEW_DETAIL, GET_USER_DATA } from '../../graphql/queries/index';
 import { SEND_QUOTE_BY_PPD, UPDATE_QUOTE_BY_PPD, ADD_STEP1_ADDRESS, GET_TOTAL_COST } from '../../graphql/mutation/query/index';
+import { AddPpdQuoteRecommendation } from 'apps/ppd/utils/axiosClient';
 import Cookies from 'js-cookie';
 import { getCalendarDayDifference } from '@wtx/helper';
 import { 
@@ -499,7 +500,11 @@ const RfqSubmit = () => {
 
         if (result?.sendQuotation?.success) {
           toast.success(result.sendQuotation.message || 'Quote submitted successfully!');
-          router.push(`/app/ongoing-rfq`);
+            AddPpdQuoteRecommendation({
+                      rfqId: data?.getRfqViewDetail?.data?.id,
+                      quoteId: result?.sendQuotation?.quoteId,
+                      rfqType: 'Ppd',
+                    });
         } else {
           toast.error(result?.sendQuotation?.message || 'Failed to submit quote');
         }

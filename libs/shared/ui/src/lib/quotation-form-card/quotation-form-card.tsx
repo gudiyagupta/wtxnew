@@ -249,7 +249,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                 {productError && productTouched && (
                   <p className="text-danger mt-1 mb-0">{productError}</p>
                 )}
-                {productList.length === 0 && (
+                {productList.length === 0 && !productSelectComponent && (
                   <div className="text-center py-3">
                     <div style={{ marginBottom: '8px' }}>
                       <svg

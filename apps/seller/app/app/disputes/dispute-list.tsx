@@ -39,7 +39,7 @@ const summaryConfig = [
     icon: <ArrowUpRight size={22} strokeWidth={1.8} />,
   },
   {
-    label: 'In Progress',
+    label: 'Pending',
     keys: ['in_progress', 'pending'],
     icon: <img src={progressIcon.src} alt="progress Icon" width={24} height={24}/>,
   },
