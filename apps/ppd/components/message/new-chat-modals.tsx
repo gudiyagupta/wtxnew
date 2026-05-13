@@ -279,7 +279,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             ],
             labels: [
               {
-                name: rfq.status || 'RFQ',
+                name: (rfq.status || 'RFQ').replace(/_/g, ' ') || 'RFQ',
                 type: rfq.status === 'Accepted' ? 'success' : 'basic',
               },
               {

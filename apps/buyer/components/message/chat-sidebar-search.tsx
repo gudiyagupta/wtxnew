@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import './chat-sidebar.css';
 
 interface ChatSearchProps {
@@ -28,24 +28,18 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
 }) => {
   const [searchChatLocal, setSearchChatLocal] = useState('');
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const onDirectSearchRef = useRef(onDirectSearch);
-
-  // Keep ref updated with latest callback
-  useEffect(() => {
-    onDirectSearchRef.current = onDirectSearch;
-  }, [onDirectSearch]);
 
   const handleSearch = (query: string) => {
-    // Clear previous timeout
+    console.log('[DEBOUNCE] handleSearch called with:', query);
     if (searchTimeoutRef.current) {
+      console.log('[DEBOUNCE] Clearing existing timeout');
       clearTimeout(searchTimeoutRef.current);
     }
 
-    // Set new debounced timeout
+    console.log('[DEBOUNCE] Setting new timeout for 300ms');
     searchTimeoutRef.current = setTimeout(() => {
-      if (onDirectSearchRef.current) {
-        onDirectSearchRef.current(query);
-      }
+      console.log('[DEBOUNCE] Timeout fired, calling onDirectSearch with:', query);
+      onDirectSearch?.(query);
     }, 300);
   };
 
@@ -53,18 +47,8 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
     const query = event.target.value;
     setSearchChatLocal(query);
     setSearchChat(query);
-    // Trigger debounced search
     handleSearch(query);
   };
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (searchTimeoutRef.current) {
-        clearTimeout(searchTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const handleGroupSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const query = event.target.value;

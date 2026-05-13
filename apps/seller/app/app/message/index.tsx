@@ -357,6 +357,48 @@ const Message = () => {
     return cleanup;
   }, [Messagesocket]);
 
+  // Handle NEW_MESSAGE events for directChats (API-based paginated list)
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    const handleNewMessage = (data: any) => {
+      console.log('[Seller] newMessage event:', data);
+      const newMsg = data?.data;
+      const isCurrentChat = selectedUser?.id === newMsg?.chatId;
+
+      setDirectChats((prevChats: any[]) => {
+        const existingChatIndex = prevChats.findIndex((chat) => chat.id === newMsg?.chatId);
+
+        if (existingChatIndex !== -1) {
+          // Update existing chat
+          const chat = prevChats[existingChatIndex];
+          const isMuted = chat?.muted?.buyer || chat?.muted?.ppd || chat?.muted?.transx || false;
+          const newUnreadCount = isCurrentChat || isMuted ? 0 : (chat.unreadCount?.seller || 0) + 1;
+
+          const updatedChat = {
+            ...chat,
+            lastMessage: {
+              content: { text: newMsg?.content?.text || '' },
+              createdAt: newMsg?.createdAt,
+              sender: newMsg?.sender,
+              senderRole: newMsg?.senderRole,
+            },
+            unreadCount: { ...chat.unreadCount, seller: newUnreadCount },
+          };
+
+          const otherChats = prevChats.filter((_, idx) => idx !== existingChatIndex);
+          return [updatedChat, ...otherChats];
+        }
+        return prevChats;
+      });
+    };
+
+    Messagesocket.on('newMessage', handleNewMessage);
+    return () => {
+      Messagesocket.off('newMessage', handleNewMessage);
+    };
+  }, [Messagesocket, selectedUser?.id]);
+
   // Socket listeners for message delivery, read status, and user online/offline
   useEffect(() => {
     if (!Messagesocket) return;
@@ -827,6 +869,7 @@ const Message = () => {
   // Join Group Chat Socket Emit
   const joinGroupHandler = async (Id: any) => {
     try {
+      // Clear unread count in chatList (socket-based)
       setChatList((prev: any[]) =>
         prev.map((chat) =>
           chat.id === Id
@@ -840,6 +883,22 @@ const Message = () => {
             : chat
         )
       );
+
+      // Clear unread count in directChats (API-based)
+      setDirectChats((prev: any[]) =>
+        prev.map((chat) =>
+          chat.id === Id
+            ? {
+                ...chat,
+                unreadCount: {
+                  ...chat.unreadCount,
+                  seller: 0,
+                },
+              }
+            : chat
+        )
+      );
+
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
         chatId: Id,
       });
@@ -914,101 +973,35 @@ const Message = () => {
   const handleChatSelect = async (userData: any) => {
     try {
       // Extract user data based on user type
-      const { 
-        buyerId, buyerName, buyerImage, 
-        ppdId, ppdName, ppdImage,
-        transxId, transxName, transxImage,
-        fullName, image, userType, rfqData 
+      const {
+        buyerId, buyerName,
+        ppdId, ppdName,
+        transxId, transxName,
+        fullName
       } = userData;
-      
+
       // Determine the actual user ID and name based on user type
       let userId = buyerId || ppdId || transxId;
       let userName = buyerName || ppdName || transxName || fullName || 'User';
-      let userImage = buyerImage || ppdImage || transxImage || image || null;
-      
+
       // Validate required fields
       if (!userId) {
         toast.error('Missing user information');
         return;
       }
-      
+
       // Get current Seller user ID
       const currentSellerId = Cookies.get('userId');
-      
-      // Create chat user object for Seller panel
-      const chatUser: any = {
-        id: '', // Temporary ID for new chat
-        sellerId: currentSellerId,
-        receiverUser: {
-          fullName: userName,
-          image: userImage
-        }
-      };
-      
-      // Add the appropriate user ID field
-      if (buyerId) {
-        chatUser.buyerId = buyerId;
-      } else if (ppdId) {
-        chatUser.ppdId = ppdId;
-      } else if (transxId) {
-        chatUser.transxId = transxId;
-      }
 
-      // Check if chat already exists
-      const existingChat = chatList.find((chat: any) => {
-        // Check for buyer chat
-        if (buyerId && chat.buyerId === buyerId && chat.sellerId === currentSellerId) {
-          return true;
-        }
-        // Check for PPD chat
-        if (ppdId && chat.ppdId === ppdId && chat.sellerId === currentSellerId) {
-          return true;
-        }
-        // Check for transx chat
-        if (transxId && chat.transxId === transxId && chat.sellerId === currentSellerId) {
-          return true;
-        }
-        return false;
-      });
+      // Close modal immediately
+      handleCloseModals();
 
-      if (existingChat) {
-        // Select existing chat
-        setSelectedUser(existingChat);
-        setActiveChatIndex(chatList.indexOf(existingChat));
-        setUserName({ name: userName, index: chatList.indexOf(existingChat) });
-        setIsChatOpen(true);
-        setMessageList([]); // Clear existing messages
-        
-        // Join the chat group to load messages
-        joinGroupHandler(existingChat.id);
-        
-        // Close modal
-        handleCloseModals();
-        toast.success(`Chat opened with ${userName}`);
-      } else {
-        // Create new chat entry locally first
-        const newChat = {
-          ...chatUser,
-          lastMessage: null,
-          unreadCount: 0,
-          isOnline: false,
-          lastSeen: null,
-        };
-        
-        // Set as selected user
-        setSelectedUser(newChat);
-        setUserName({ name: userName, index: -1 });
-        setMessageList([]); // Clear any existing messages
-        
-        // Close modal
-        handleCloseModals();
-        
-        // Create chat in backend
+      // Emit createChat and wait for response
+      const createdChat = await new Promise<any>((resolve, reject) => {
         const CreateChatBody: any = {
           sellerId: currentSellerId,
         };
-        
-        // Add the appropriate user ID field to create chat body
+
         if (buyerId) {
           CreateChatBody.buyerId = buyerId;
         } else if (ppdId) {
@@ -1016,48 +1009,59 @@ const Message = () => {
         } else if (transxId) {
           CreateChatBody.transxId = transxId;
         }
-        
-        Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
-        
-        // Listen for chat creation success
-        const handleChatCreated = (data: any) => {
-          if (data?.success && data?.data?.id) {
-            const createdChatId = data.data.id;
-            
-            // Update the chat with real ID
-            const updatedChat = {
-              ...newChat,
-              id: createdChatId,
-              ...data.data
-            };
-            
-            // Add to chat list
-            const updatedChatList = [updatedChat, ...chatList];
-            setChatList(updatedChatList);
-            setSelectedUser(updatedChat);
-            setActiveChatIndex(0);
-            setUserName({ name: userName, index: 0 });
-            
-            toast.success(`Chat created with ${userName}`);
-            
-            // Clean up listeners
-            Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
-            Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleChatError);
+
+        console.log('[handleChatSelect] Emitting createChat:', CreateChatBody);
+
+        const successHandler = (data: any) => {
+          console.log('[handleChatSelect] Received success:', data);
+          if (data?.success && data?.data) {
+            resolve(data.data);
+          } else {
+            reject(new Error(data?.message || 'Failed to create chat'));
           }
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
         };
-        
-        const handleChatError = (err: any) => {
-          toast.error(err?.message || 'Failed to create chat');
-          
-          // Clean up listeners
-          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
-          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleChatError);
+
+        const errorHandler = (err: any) => {
+          console.error('[handleChatSelect] Received error:', err);
+          reject(new Error(err?.message || 'Failed to create chat'));
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
         };
-        
-        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
-        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleChatError);
-      }
-      
+
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+        Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
+      });
+
+      console.log('[handleChatSelect] Chat created/exists:', createdChat);
+
+      // Ensure receiverUser has the fullName from our selection
+      const chatWithName = {
+        ...createdChat,
+        receiverUser: {
+          ...createdChat.receiverUser,
+          fullName: userName
+        }
+      };
+
+      // Add to chat list
+      setChatList((prev: any[]) => {
+        const exists = prev.some((chat: any) => chat.id === chatWithName.id);
+        if (exists) return prev;
+        return [chatWithName, ...prev];
+      });
+
+      // Navigate to the chat
+      setSelectedUser(chatWithName);
+      setActiveChatIndex(0);
+      setUserName({ name: userName, index: 0 });
+      setIsChatOpen(true);
+      setMessageList([]);
+
+      toast.success(`Chat opened with ${userName}`);
+
     } catch (error) {
       console.error('Error handling chat selection:', error);
       toast.error('Failed to open chat');
