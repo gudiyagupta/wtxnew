@@ -240,7 +240,7 @@ export const buildBuyerDsrCustodyPreview = (
     owner: formatOwnerName(ownerName),
     dsrId: nftDetails?.nftHash || '-',
     mintedOn: formatMintedOn(
-      nftDetails?.mintedupdate || nftDetails?.mintedUpdate
+      nftDetails?.mintedAt || '-'
     ),
     transferable: 'Yes',
     macroStatus: getDsrCustodyStatus({
