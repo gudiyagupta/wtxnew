@@ -1274,60 +1274,92 @@ const RfqOpenSendQuote = (props: any) => {
                               productSelectComponent={
                                 <div className="row mb-3" key={productId || 'empty'}>
                                   <div className="col-md-12">
-                                    <Select
-                                      name="product"
-                                      placeholder="Select Product"
-                                      options={productList}
-                                      isDisabled={type === 'invited'} value={productId ? productList?.find(
-                                        (item: any) => item?.id === productId
-                                      ) : null}
-                                      onChange={(e: any) => {
-                                        if (e) {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            product: e?.id,
-                                          }));
-                                          setProductId(e?.id);
-                                        } else {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            product: '',
-                                          }));
-                                          setProductId('');
-                                        }
-                                      }}
-                                      onBlur={() => setFieldTouched('product', true)}
-                                      styles={{
-                                        control: (provided, state) => ({
-                                          ...provided,
-                                          borderColor:
-                                            errors.product &&
-                                            (touched.product || hasAttemptedSubmit)
-                                              ? '#dc3545'
-                                              : provided.borderColor,
-                                          backgroundColor:
-                                            errors.product &&
-                                            (touched.product || hasAttemptedSubmit)
-                                              ? '#fff5f5'
-                                              : provided.backgroundColor,
-                                          boxShadow:
-                                            errors.product &&
-                                            (touched.product || hasAttemptedSubmit)
-                                              ? state.isFocused
-                                                ? '0 0 0 1px #dc3545'
-                                                : 'none'
-                                              : provided.boxShadow,
-                                          '&:hover': {
+                                      {(!productList || productList.length === 0) ? (
+                                      <div className="text-center py-4" style={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        gap: '12px'
+                                      }}>
+                                        <img
+                                          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/%3E%3Crect x='9' y='3' width='6' height='4' rx='2'/%3E%3Cpath d='M9 12h6'/%3E%3Cpath d='M9 16h6'/%3E%3C/svg%3E"
+                                          alt="No products"
+                                          style={{ width: '64px', height: '64px', opacity: 0.6 }}
+                                        />
+                                        <div>
+                                          <p className="mb-0" style={{ color: '#64748b', fontSize: '14px', fontWeight: 500 }}>
+                                            No products are created.
+                                          </p>
+                                          <a
+                                            href="/app/product/create"
+                                            style={{
+                                              color: '#2563eb',
+                                              fontSize: '14px',
+                                              fontWeight: 500,
+                                              cursor: 'pointer',
+                                              textDecoration: 'none'
+                                            }}
+                                          >
+                                            Create New Product
+                                          </a>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <Select
+                                        name="product"
+                                        placeholder="Select Product"
+                                        options={productList}
+                                        isDisabled={type === 'invited'} value={productId ? productList?.find(
+                                          (item: any) => item?.id === productId
+                                        ) : null}
+                                        onChange={(e: any) => {
+                                          if (e) {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              product: e?.id,
+                                            }));
+                                            setProductId(e?.id);
+                                          } else {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              product: '',
+                                            }));
+                                            setProductId('');
+                                          }
+                                        }}
+                                        onBlur={() => setFieldTouched('product', true)}
+                                        styles={{
+                                          control: (provided, state) => ({
+                                            ...provided,
                                             borderColor:
                                               errors.product &&
                                               (touched.product || hasAttemptedSubmit)
                                                 ? '#dc3545'
-                                                : provided.borderColor,
-                                          },
-                                        }),
-                                      }}
-                                      isClearable
-                                    />
+                                                : provided.borderColor, backgroundColor:
+                                              errors.product &&
+                                              (touched.product || hasAttemptedSubmit)
+                                                ? '#fff5f5'
+                                                : provided.backgroundColor,
+                                            boxShadow:
+                                              errors.product &&
+                                              (touched.product || hasAttemptedSubmit)
+                                                ? state.isFocused
+                                                  ? '0 0 0 1px #dc3545'
+                                                  : 'none'
+                                                : provided.boxShadow,
+                                            '&:hover': {
+                                              borderColor:
+                                                errors.product &&
+                                                (touched.product || hasAttemptedSubmit)
+                                                  ? '#dc3545'
+                                                  : provided.borderColor,
+                                            },
+                                          }),
+                                        }}
+                                        isClearable
+                                      />
+                                    )}
+
                                   </div>
                                 </div>
                               }
