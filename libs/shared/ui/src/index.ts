@@ -49,4 +49,5 @@ export * from './lib/download-documents-popover';
 export * from './lib/manage-address';
 export * from './lib/confirmation-dialog';
 export * from './components/module-password';
+export * from './components/transaction-detail';
 export * from './lib/third-party-logistics/Dynamic-third-party-accordian';

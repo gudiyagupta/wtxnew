@@ -69,6 +69,7 @@ export const GET_PAYMENT_DETAILS_BY_ID = gql`
           fullName
           phone
           image
+          businessName
           id
           name
         }
@@ -89,6 +90,9 @@ export const GET_PAYMENT_DETAILS_BY_ID = gql`
           userId
           referenceId
           image
+          receiptUrl
+          paymentConfirmedAt
+          escrowAutoReleaseDate
           orderNumber
           payoutStatus
           payOutData {
@@ -98,6 +102,7 @@ export const GET_PAYMENT_DETAILS_BY_ID = gql`
             email
             payoutTransactionId
           }
+          fees
         }
         product {
           name
@@ -121,6 +126,26 @@ export const GET_PLATFORM_FEE = gql`
         feeType
         feeValue
       }
+    }
+  }
+`;
+
+export const GENERATE_INVOICE_PDF = gql`
+  mutation GenerateInvoicePDF($orderId: String!) {
+    generateInvoicePDF(orderId: $orderId) {
+      success
+      message
+      invoiceUrl
+    }
+  }
+`;
+
+export const DOWNLOAD_PO = gql`
+  query DownloadPo($poId: String!) {
+    downloadPo(poId: $poId) {
+      success
+      message
+      pdfUrl
     }
   }
 `;

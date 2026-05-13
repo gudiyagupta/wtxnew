@@ -1,215 +1,206 @@
 'use client';
 
-import { useQuery } from '@apollo/client';
+import { useState, useMemo } from 'react';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
-import { GET_TRANSACTION_DETAIL } from 'apps/ppd/graphql/queries';
-import { formatDate } from 'apps/ppd/utils';
+import {
+  StatusTimeline,
+  OrderOverviewCard,
+  ActionsPanel,
+  TransactionInfoPanel,
+  DocumentsSection,
+} from '@wtx/shared/ui';
+import {
+  GET_TRANSACTION_DETAIL,
+  GET_ORDER_DOCUMENTS_LIST,
+  VIEW_RFQ_ORDER_HISTORY,
+  GET_DOWNLOAD_PO,
+  GENERATE_INVOICE_PDF,
+} from 'apps/ppd/graphql/queries';
 import styles from './transaction-detail.module.css';
+import {
+  type DocumentItem,
+  type PurchaseOrderEntry,
+  type PaymentReceiptEntry,
+  mapOrderToDetails,
+  buildTimelineSteps,
+  buildDocumentItems,
+  formatDate,
+} from './transaction-config';
+
+// ============================================================================
+// Component
+// ============================================================================
 
 type Props = {
   params: { id: string };
   searchParams: { [key: string]: string | string[] | undefined };
 };
 
-export default function Id({ params }: Props) {
+export default function PPDTransactionDetailPage({ params }: Props) {
   const router = useRouter();
-  const TransactionId: any = params.id;
-  const { data, loading: transactionLoader } = useQuery(
+  const [downloadingIndex, setDownloadingIndex] = useState(-1);
+
+  const [generateInvoicePDF] = useMutation(GENERATE_INVOICE_PDF);
+  const [downloadPo] = useLazyQuery(GET_DOWNLOAD_PO);
+
+  // Transaction query
+  const { data: transactionData, loading: transactionLoader } = useQuery(
     GET_TRANSACTION_DETAIL,
-    {
-      variables: {
-        transactionId: TransactionId,
-      },
-    }
+    { variables: { transactionId: params.id } }
   );
 
-  const transactionDetail = data?.getTransactionById?.items;
+  const transactionDetail = transactionData?.getTransactionById?.items;
+  const orderId = transactionDetail?.orderId;
 
-  const getDisplayValue = (value?: string | number | null) =>
-    value || value === 0 ? String(value) : 'N/A';
+  // Order history query
+  const { data: orderHistoryData } = useQuery(VIEW_RFQ_ORDER_HISTORY, {
+    variables: { viewOrderHistoryId: orderId },
+    skip: !orderId,
+  });
 
-  const formattedAmount =
-    transactionDetail?.amount || transactionDetail?.amount === 0
-      ? `$ ${transactionDetail.amount}`
-      : 'N/A';
+  const orderHistory = orderHistoryData?.viewOrderHistory?.data;
 
-  const formattedDate =
-    transactionDetail?.createdAt && transactionDetail.createdAt !== ''
-      ? formatDate(transactionDetail.createdAt) || 'N/A'
-      : 'N/A';
+  // Documents query
+  const { data: documentsData } = useQuery(GET_ORDER_DOCUMENTS_LIST, {
+    variables: { mainOrderId: orderId },
+    skip: !orderId,
+  });
 
-  const fromDetails = [
-    { label: 'Acc', value: getDisplayValue(transactionDetail?.senderId) },
-    {
-      label: 'Payment By',
-      value: getDisplayValue(transactionDetail?.paymentBy),
-    },
-  ];
+  // ============================================================================
+  // Memoized derived state
+  // ============================================================================
 
-  const toDetails = [
-    {
-      label: 'Account Holder Name',
-      value: getDisplayValue(transactionDetail?.payOutData?.fullName),
-    },
-    {
-      label: 'Account Number',
-      value: getDisplayValue(transactionDetail?.payOutData?.accountNumber),
-    },
-    {
-      label: 'Account Type',
-      value: getDisplayValue(transactionDetail?.payOutData?.accountType),
-    },
-    {
-      label: 'Bank Name',
-      value: getDisplayValue(transactionDetail?.payOutData?.bankName),
-    },
-    {
-      label: 'Routing Number',
-      value: getDisplayValue(transactionDetail?.payOutData?.routingNumber),
-    },
-  ];
-  const statusInfo = getTransactionStatus(transactionDetail?.transactionStatus);
-  const badgeClassName = [styles.statusBadge, statusInfo?.className]
-    .filter(Boolean)
-    .join(' ');
-  const priceRows = [
-    {
-      label: 'Platform fee',
-      value:
-        transactionDetail?.fees || transactionDetail?.fee
-          ? `$ ${transactionDetail?.fees ?? transactionDetail?.fee}`
-          : 'N/A',
-    },
-    {
-      label: 'To Pay',
-      value: formattedAmount,
-    },
-    {
-      label: 'Date',
-      value: formattedDate,
-    },
-  ];
-  const receiptUrl = transactionDetail?.image;
-  const downloadReceipt = () => {
-    if (!receiptUrl) return;
-    window.open(receiptUrl, '_blank');
+  const mappedOrder = useMemo(() => {
+    if (!orderHistory || !transactionDetail) return null;
+    return mapOrderToDetails(orderHistory, transactionDetail);
+  }, [orderHistory, transactionDetail]);
+
+  const { filteredPurchaseOrders, filteredPaymentReceipts } = useMemo(() => {
+    const purchaseOrders = (documentsData?.getOrderDocumentsList
+      ?.purchaseOrders ?? []) as PurchaseOrderEntry[];
+    const paymentReceipts = (documentsData?.getOrderDocumentsList
+      ?.paymentReceipts ?? []) as PaymentReceiptEntry[];
+
+    return {
+      filteredPurchaseOrders: purchaseOrders.filter(
+        (po) => po.poType === 'Ppd' && po.poId === orderId
+      ),
+      filteredPaymentReceipts: paymentReceipts.filter(
+        (pr) => pr.poType === 'Ppd' && pr.orderId === orderId
+      ),
+    };
+  }, [documentsData, orderId]);
+
+  const timelineSteps = useMemo(
+    () =>
+      buildTimelineSteps(
+        transactionDetail?.changeLog ?? [],
+        transactionDetail?.transactionStatus
+      ),
+    [transactionDetail?.changeLog, transactionDetail?.transactionStatus]
+  );
+
+  const documents = useMemo<DocumentItem[]>(
+    () => buildDocumentItems(filteredPurchaseOrders, filteredPaymentReceipts),
+    [filteredPurchaseOrders, filteredPaymentReceipts]
+  );
+
+  // ============================================================================
+  // Handlers
+  // ============================================================================
+
+  const handleDownloadDocument = async (doc: DocumentItem, index: number) => {
+    setDownloadingIndex(index);
+    try {
+      if (doc.type === 'purchase-order' && doc.poId) {
+        const { data: poData } = await downloadPo({
+          variables: { poId: doc.poId },
+        });
+        if (poData?.downloadPo?.pdfUrl) {
+          window.open(poData.downloadPo.pdfUrl, '_blank');
+        }
+      } else if (doc.type === 'receipt' && doc.orderId) {
+        const { data: receiptData } = await generateInvoicePDF({
+          variables: { orderId: doc.orderId },
+        });
+        if (receiptData?.generateInvoicePDF?.invoiceUrl) {
+          window.open(receiptData.generateInvoicePDF.invoiceUrl, '_blank');
+        }
+      }
+    } finally {
+      setDownloadingIndex(-1);
+    }
   };
 
-  function getTransactionStatus(value: any) {
-    switch (value) {
-      case 'INITIATED':
-        return { name: 'Initiated', className: 'status_open' };
-      case 'PENDING':
-        return { name: 'pending', className: 'status_open' };
-      case 'FAILED':
-        return { name: 'Failed', className: 'status_open' };
-      case 'REJECTED':
-        return { name: 'Rejected', className: 'status_open' };
-      case 'CANCELLED':
-        return { name: 'Cancelled', className: 'status_open' };
-      case 'IN_ESCROW':
-        return { name: 'In Escrow', className: 'status_pickup' };
-      case 'PROCESSING':
-        return { name: 'Processing', className: 'status_transnit' };
-      case 'PAID':
-        return { name: 'Paid', className: 'badge bg-success' };
-      case 'REFUNDED':
-        return { name: 'Refunded', className: 'status_pickup' };
-      default:
-        return;
-    }
-  }
+  const handleRaiseDispute = () => {
+    // TODO: Implement dispute flow
+  };
+
+  const handleMessageVendor = () => {
+    // TODO: Implement messaging flow
+  };
+
+  const handleViewProfile = () => {
+    // TODO: Implement profile view
+  };
+
+  // ============================================================================
+  // Render
+  // ============================================================================
 
   return (
     <Spinner show={transactionLoader}>
-      <div className="container mt-4 mb-4">
-        <div className={styles.pageWrapper}>
-          <div className={styles.detailHeader}>
-            <div className={styles.headerLeft}>
-              <button
-                type="button"
-                className={styles.backButton}
-                onClick={() => router.back()}
-              >
-                <i className="fa fa-angle-left" aria-hidden="true"></i>
-              </button>
-              <div className={styles.titleBlock}>
-                <h1 className={styles.pageTitle}>Transaction Detail</h1>
-                <p className={styles.poId}>
-                  PO ID: {transactionDetail?.orderId ?? 'N/A'}
-                </p>
-              </div>
-            </div>
+      <div className={styles.pageWrapper}>
+        <header className={styles.header}>
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={() => router.back()}
+          >
+            <span className={styles.backIcon} aria-hidden="true">
+              ←
+            </span>
+            <span className={styles.headerText}>
+              Transaction Detail
+              <span className={styles.poId}>
+                PO ID: {transactionDetail?.orderId ?? 'N/A'}
+              </span>
+            </span>
+          </button>
+        </header>
+
+        <StatusTimeline steps={timelineSteps} />
+
+        <div className={styles.mainContent}>
+          <div className={styles.leftColumn}>
+            {mappedOrder ? <OrderOverviewCard {...mappedOrder} /> : null}
           </div>
 
-          <section className={styles.detailCard}>
-            <div className={styles.cardTitle}>
-              <h2>
-                Transaction ID : {transactionDetail?.referenceId ?? 'N/A'}
-              </h2>
-            </div>
-            <div className={styles.cardBody}>
-              <div className={styles.detailColumn}>
-                <h3 className={styles.detailColumnTitle}>From</h3>
-                <div className={styles.detailsList}>
-                  {fromDetails.map((detail) => (
-                    <div className={styles.detailRow} key={detail.label}>
-                      <span className={styles.detailLabel}>{detail.label}</span>
-                      <span className={styles.detailValue}>{detail.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className={styles.detailColumn}>
-                <h3 className={styles.detailColumnTitle}>To</h3>
-                <div className={styles.detailsList}>
-                  <div className={styles.toGrid}>
-                    {toDetails.map((detail) => (
-                      <div className={styles.toGridRow} key={detail.label}>
-                        <span className={styles.toGridLabel}>{detail.label}</span>
-                        <span className={styles.toGridValue}>{detail.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className={styles.priceCard}>
-            <div className={styles.priceHeader}>
-              <h3 className={styles.priceTitle}>Price Breakdown</h3>
-            </div>
-            <div className={styles.priceBody}>
-              {priceRows.map((row) => (
-                <div className={styles.breakdownRow} key={row.label}>
-                  <span className={styles.breakdownLabel}>{row.label}</span>
-                  <span className={styles.breakdownValue}>{row.value}</span>
-                </div>
-              ))}
-              <div className={styles.breakdownRow}>
-                <span className={styles.breakdownLabel}>Status</span>
-                <span className={styles.breakdownValue}>
-                  <span className={badgeClassName}>
-                    {statusInfo?.name ?? 'N/A'}
-                  </span>
-                </span>
-              </div>
-            </div>
-            <div className={styles.receiptRow}>
-              <span className={styles.receiptLabel}>Payment Receipt</span>
-              <button
-                type="button"
-                className={styles.receiptButton}
-                onClick={downloadReceipt}
-                disabled={!receiptUrl}
-              >
-                Download Receipt
-              </button>
-            </div>
-          </section>
+          <div className={styles.rightColumn}>
+            <ActionsPanel
+              onRaiseDispute={handleRaiseDispute}
+              onMessageVendor={handleMessageVendor}
+              onViewProfile={handleViewProfile}
+            />
+            <TransactionInfoPanel
+              transactionId={
+                transactionDetail?.id ?? transactionDetail?.referenceId ?? 'N/A'
+              }
+              poId={transactionDetail?.orderId ?? 'N/A'}
+              date={formatDate(transactionDetail?.createdAt, 'MMM D, YYYY')}
+              totalPaid={Number(transactionDetail?.amount) ?? 0}
+            />
+          </div>
         </div>
+
+        <DocumentsSection
+          documents={documents}
+          onDownloadDocument={handleDownloadDocument}
+          isDownloading={downloadingIndex >= 0}
+          downloadingIndex={downloadingIndex}
+        />
       </div>
     </Spinner>
   );

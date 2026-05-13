@@ -402,6 +402,7 @@ export const GET_ORDER_DETAIL = gql`
         }
         email
         fullName
+        businessName
         phone
         image
         id

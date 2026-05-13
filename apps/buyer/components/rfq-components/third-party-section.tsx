@@ -113,7 +113,6 @@ export const ThirdPartySection = ({
     // Add your proceed logic here
     // For example, navigate to a page or trigger an action
   };
-
   return (
     <div className={styles.transportSection}>
       {/* Header */}
