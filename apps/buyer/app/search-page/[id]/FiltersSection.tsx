@@ -10,6 +10,7 @@ import arrowUp from '../../../assets/arrow-up.png';
 
 type ListingType = 'all' | 'future' | 'current';
 type ProductType = 'all' | 'harvested' | 'not-harvested';
+type ProductCategory = 'all' | 'agricultural' | 'livestock';
 
 export type FilterValues = {
   minRating: string;
@@ -20,6 +21,7 @@ export type FilterValues = {
   selectedCountries: string[];
   listingType: ListingType;
   productType: ProductType;
+  productCategory: ProductCategory;
   wtxApprovedSeller: boolean;
   wtxApprovedFarm: boolean;
 };
@@ -150,6 +152,25 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
         </section>
 
         <section className="mb-4">
+          <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Product Category</h5>
+          {(['all', 'agricultural', 'livestock'] as ProductCategory[]).map((category) => (
+            <div key={category} className="form-check mb-1">
+              <input
+                className="form-check-input"
+                type="radio"
+                name={`productCategory-${isMobile ? 'mobile' : 'desktop'}`}
+                id={`${category}-${isMobile ? 'm' : 'd'}-category`}
+                checked={formik.values.productCategory === category}
+                onChange={() => formik.setFieldValue('productCategory', category)}
+              />
+              <label className="form-check-label fw-medium" htmlFor={`${category}-${isMobile ? 'm' : 'd'}-category`} style={{ color: navyBlue }}>
+                {category === 'all' ? 'All' : category.charAt(0).toUpperCase() + category.slice(1)}
+              </label>
+            </div>
+          ))}
+        </section>
+
+        <section className="mb-4">
           <h5 className="mb-2 fw-bold text-[16px]" style={{ color: navyBlue }}>Product Type</h5>
           {(['all', 'current', 'future'] as ListingType[]).map((type) => (
             <div key={type} className="form-check mb-1">
@@ -228,6 +249,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
               <option value="tons">Tons</option>
               <option value="kilograms">KG</option>
               <option value="units">Units</option>
+              <option value="head">Head</option>
               <option value="liters">Liters</option>
             </select>
           </div>

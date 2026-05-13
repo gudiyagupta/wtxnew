@@ -1,6 +1,11 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 
@@ -23,6 +28,7 @@ type SearchPageProps = {
 
 type ListingType = 'all' | 'future' | 'current';
 type ProductType = 'all' | 'harvested' | 'not-harvested';
+type ProductCategory = 'all' | 'agricultural' | 'livestock';
 
 type SearchFilters = {
   minRating?: string;
@@ -33,6 +39,7 @@ type SearchFilters = {
   countries?: string[];
   listingType?: ListingType;
   productType?: ProductType;
+  productCategory?: ProductCategory;
   averageRating?: number;
   from?: number;
   size?: number;
@@ -96,6 +103,7 @@ const getInitialFilterValues = (): FilterValues => ({
   selectedCountries: [],
   listingType: 'all',
   productType: 'all',
+  productCategory: 'all',
   wtxApprovedSeller: false,
   wtxApprovedFarm: false,
 });
@@ -103,7 +111,7 @@ const getInitialFilterValues = (): FilterValues => ({
 const SearchPage = ({ params }: SearchPageProps) => {
   const router = useRouter();
   const decodedId = params.id ? decodeURIComponent(params.id) : '';
-  const navyBlue = "#183B59";
+  const navyBlue = '#183B59';
 
   const [loading, setLoading] = useState<boolean>(true);
   const [initialLoad, setInitialLoad] = useState<boolean>(true);
@@ -114,9 +122,11 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   const [searchValue, setSearchValue] = useState<string>(decodedId);
   const [spellCorrection, setSpellCorrection] = useState<string | null>(null);
-  const [showSpellCorrection, setShowSpellCorrection] = useState<boolean>(false);
+  const [showSpellCorrection, setShowSpellCorrection] =
+    useState<boolean>(false);
 
   const [appliedFilters, setAppliedFilters] = useState<FilterValues>(getInitialFilterValues());
+
   const [countryArray, setCountryArray] = useState<Country[]>([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
@@ -131,6 +141,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
     appliedFilters.selectedCountries.length > 0 ||
     appliedFilters.listingType !== 'all' ||
     appliedFilters.productType !== 'all' ||
+    appliedFilters.productCategory !== 'all' ||
     appliedFilters.wtxApprovedSeller ||
     appliedFilters.wtxApprovedFarm;
 
@@ -144,7 +155,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
       rating: item?.rating,
       country: item?.country,
       Id: item?.id,
-      thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
+      thumbnailImageSrc:
+        item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
       itemImageSrc: item?.images,
       isHarvest: item?.isFutureHarvest,
       type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
@@ -170,15 +182,20 @@ const SearchPage = ({ params }: SearchPageProps) => {
         countries: appliedFilters.selectedCountries,
         listingType: appliedFilters.listingType,
         productType: appliedFilters.productType,
+        productCategory: appliedFilters.productCategory === 'all' ? undefined : appliedFilters.productCategory,
         wtxApprovedSeller: appliedFilters.wtxApprovedSeller || undefined,
         wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
         from: currentPage * pageSize,
         size: pageSize,
       };
 
-      const result: SearchResult = await searchProducts(searchTarget, filters);
+      const result: SearchResult = await searchProducts(
+        searchTarget,
+        filters
+      );
       const hadSearchTerm = (searchTarget ?? '').trim().length > 0;
-      const zeroResults = (result.products?.length ?? 0) === 0 && (result.totalHits ?? 0) === 0;
+      const zeroResults =
+        (result.products?.length ?? 0) === 0 && (result.totalHits ?? 0) === 0;
 
       if (hadSearchTerm && zeroResults) {
         const fallbackResult: SearchResult = await searchProducts('', filters);
@@ -235,8 +252,77 @@ const SearchPage = ({ params }: SearchPageProps) => {
     };
   }, [showMobileFilters]);
 
+  const handleSpellCorrectionSearch = async (correction: string) => {
+    setLoading(true);
+    setSpellCorrection(null);
+    setShowSpellCorrection(false);
+
+    try {
+      const filters: SearchFilters = {
+        minPrice: appliedFilters.minPrice,
+        maxPrice: appliedFilters.maxPrice,
+        minOrder: appliedFilters.minOrder,
+        unitType: appliedFilters.unitType,
+        averageRating: appliedFilters.minRating ? Number(appliedFilters.minRating) : undefined,
+        countries: appliedFilters.selectedCountries,
+        listingType: appliedFilters.listingType,
+        productType: appliedFilters.productType,
+        productCategory: appliedFilters.productCategory === 'all' ? undefined : appliedFilters.productCategory,
+        wtxApprovedSeller: appliedFilters.wtxApprovedSeller || undefined,
+        wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
+        from: 0,
+        size: pageSize,
+      };
+
+      const result = await searchProducts(correction, filters);
+
+      const list = result.products?.map((item: SearchProduct) => {
+        return {
+          title: item?.name,
+          price: `${item?.unitPrice}`,
+          quantity: item?.minQuantity,
+          unit: item?.unitType,
+          discount: `${item?.discountedPrice}`,
+          rating: item?.rating,
+          country: item?.country,
+          Id: item?.id,
+          thumbnailImageSrc: item?.image || WTXLogo.src,
+          itemImageSrc: item?.images,
+          isHarvest: item?.isFutureHarvest,
+          type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
+          status:
+            item?.isFutureHarvest === false || item?.isFutureHarvest === null
+              ? 'Harvested'
+              : 'Not Harvested',
+          wtxApprovedSeller: item?.wtxApprovedSeller,
+          wtxApprovedFarm: item?.wtxApprovedFarm,
+        };
+      });
+
+      setProductListData(list || []);
+      setTotalResults(result.totalHits || 0);
+      setSearchValue(correction);
+      setCurrentPage(0);
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      setProductListData([]);
+      setTotalResults(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div style={{ width: "100vw", height: "calc(100vh - 90px)", marginTop: "90px", overflowY: "auto", scrollbarWidth: "none" }} className="d-flex flex-column flex-md-row gap-4 pl-2 pr-5">
+    <div
+      style={{
+        width: '100vw',
+        height: 'calc(100vh - 90px)',
+        marginTop: '90px',
+        overflowY: 'auto',
+        scrollbarWidth: 'none',
+      }}
+      className="d-flex flex-column flex-md-row gap-4 pl-2 pr-5"
+    >
       <style jsx global>{`
         .form-check-input:checked {
           background-color: ${navyBlue} !important;
@@ -250,7 +336,15 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
       <Fragment>
         {/* --- Sidebar Filters (Desktop) --- */}
-        <div className="col-12 col-md-4 col-lg-3 col-xl-2 border-end d-none d-md-block" style={{ position: "sticky", top: "0", height: "100%", overflowY: "auto" }}>
+        <div
+          className="col-12 col-md-4 col-lg-3 col-xl-2 border-end d-none d-md-block"
+          style={{
+            position: 'sticky',
+            top: '0',
+            height: '100%',
+            overflowY: 'auto',
+          }}
+        >
           <FiltersSection
             initialValues={appliedFilters}
             onApply={handleFilterApply}
@@ -264,7 +358,12 @@ const SearchPage = ({ params }: SearchPageProps) => {
         <div className="col-12 col-md-8 col-lg-9 col-xl-10">
           <div className="mb-4">
             <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
-              <h1 className="fw-bold display-6 mb-0" style={{ color: navyBlue }}>Find new products</h1>
+              <h1
+                className="fw-bold display-6 mb-0"
+                style={{ color: navyBlue }}
+              >
+                Find new products
+              </h1>
               <button
                 className="btn btn-outline-secondary d-md-none search-filter-btn"
                 onClick={() => setShowMobileFilters(true)}
@@ -283,7 +382,10 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 type="search"
                 value={searchValue}
                 placeholder="Search by product name"
-                onChange={(e) => { setSearchValue(e.target.value); setCurrentPage(0); }}
+                onChange={(e) => {
+                  setSearchValue(e.target.value);
+                  setCurrentPage(0);
+                }}
               />
               <button
                 className="btn btn-outline-secondary d-md-none search-filter-inline"
@@ -301,70 +403,15 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   <div className="d-flex align-items-center">
                     <i className="fa fa-lightbulb-o me-2"></i>
                     <span>
-                      Showing products for &apos;<strong>{searchValue}</strong>&apos;. Search instead for &apos;
+                      Showing products for &apos;<strong>{searchValue}</strong>
+                      &apos;. Search instead for &apos;
                       <button
                         className="btn btn-link p-0 text-decoration-none fw-bold"
-                        onClick={() => {
-                          setSearchValue(spellCorrection);
-                          setShowSpellCorrection(false);
-                          setCurrentPage(0);
-
-                          const searchWithCorrection = async () => {
-                            setLoading(true);
-                            setSpellCorrection(null);
-                            setShowSpellCorrection(false);
-
-                            try {
-                              const searchFilters = {
-                                minPrice: appliedFilters.minPrice,
-                                maxPrice: appliedFilters.maxPrice,
-                                minOrder: appliedFilters.minOrder,
-                                unitType: appliedFilters.unitType,
-                                averageRating: appliedFilters.minRating,
-                                countries: appliedFilters.selectedCountries,
-                                from: 0,
-                                size: pageSize
-                              };
-
-                              const result = await searchProducts(spellCorrection, searchFilters);
-
-                              const list = result.products?.map((item: SearchProduct) => {
-                                return {
-                                  title: item?.name,
-                                  price: `${item?.unitPrice}`,
-                                  quantity: item?.minQuantity,
-                                  unit: item?.unitType,
-                                  discount: `${item?.discountedPrice}`,
-                                  rating: item?.rating,
-                                  country: item?.country,
-                                  Id: item?.id,
-                                  thumbnailImageSrc: item?.image || WTXLogo.src,
-                                  itemImageSrc: item?.images,
-                                  isHarvest: item?.isFutureHarvest,
-                                  type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
-                                  status:
-                                    item?.isFutureHarvest === false || item?.isFutureHarvest === null
-                                      ? 'Harvested'
-                                      : 'Not Harvested',
-                                  wtxApprovedSeller: item?.wtxApprovedSeller,
-                                  wtxApprovedFarm: item?.wtxApprovedFarm,
-                                };
-                              });
-
-                              setProductListData(list || []);
-                              setTotalResults(result.totalHits || 0);
-                            } catch (error) {
-                              console.error('Error fetching products:', error);
-                              setProductListData([]);
-                              setTotalResults(0);
-                            } finally {
-                              setLoading(false);
-                            }
-                          };
-
-                          searchWithCorrection();
+                        onClick={() => handleSpellCorrectionSearch(spellCorrection)}
+                        style={{
+                          color: '#0066cc',
+                          textDecoration: 'underline',
                         }}
-                        style={{ color: '#0066cc', textDecoration: 'underline' }}
                       >
                         {spellCorrection}
                       </button>
@@ -383,9 +430,13 @@ const SearchPage = ({ params }: SearchPageProps) => {
             )}
 
             {zeroResultMode && !loading && !hasActiveFilters && (
-              <div className="alert alert-light border my-4 py-3 px-4" style={{ color: navyBlue }}>
-                We don&apos;t have &quot;{searchValue}&quot; right now.
-                But here are {totalResults.toLocaleString()} products available on WorldTradeX you may be interested in.
+              <div
+                className="alert alert-light border my-4 py-3 px-4"
+                style={{ color: navyBlue }}
+              >
+                We don&apos;t have &quot;{searchValue}&quot; right now. But here
+                are {totalResults.toLocaleString()} products available on
+                WorldTradeX you may be interested in.
               </div>
             )}
           </div>
@@ -396,7 +447,11 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 <div className="search-results-grid">
                   {productListData.map((item, index) => (
                     <Fragment key={item.Id + index}>
-                      <ProductCard3 items={item} unique={index} countryArray={countryArray} />
+                      <ProductCard3
+                        items={item}
+                        unique={index}
+                        countryArray={countryArray}
+                      />
                     </Fragment>
                   ))}
                 </div>
@@ -416,7 +471,13 @@ const SearchPage = ({ params }: SearchPageProps) => {
               <div className="text-center py-5 my-5">
                 <Search size={64} className="text-muted mb-3" />
                 <h3 className="text-muted fw-bold">No Products Found</h3>
-                <button className="btn btn-primary mt-3" style={{ backgroundColor: navyBlue, border: 'none' }} onClick={handleFilterReset}>Clear all filters</button>
+                <button
+                  className="btn btn-primary mt-3"
+                  style={{ backgroundColor: navyBlue, border: 'none' }}
+                  onClick={handleFilterReset}
+                >
+                  Clear all filters
+                </button>
               </div>
             )}
           </Spinner>
@@ -425,13 +486,26 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
       {/* --- Mobile Filters Drawer --- */}
       {showMobileFilters && (
-        <div className="mobile-filters-overlay d-md-none" onClick={() => setShowMobileFilters(false)}>
-          <div className="mobile-filters-sheet" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="mobile-filters-overlay d-md-none"
+          onClick={() => setShowMobileFilters(false)}
+        >
+          <div
+            className="mobile-filters-sheet"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="d-flex align-items-center justify-content-between mb-4">
-              <div className="d-flex align-items-center gap-2 cursor-pointer" onClick={() => setShowMobileFilters(false)}>
-                <span className="fw-bold" style={{ color: navyBlue }}>Filters</span>
+              <div className="d-flex align-items-center gap-2">
+                <span className="fw-bold" style={{ color: navyBlue }}>
+                  Filters
+                </span>
               </div>
-              <button className="btn btn-link text-decoration-none text-muted" onClick={() => setShowMobileFilters(false)}>Close</button>
+              <button
+                className="btn btn-link text-decoration-none text-muted"
+                onClick={() => setShowMobileFilters(false)}
+              >
+                Close
+              </button>
             </div>
             <FiltersSection
               initialValues={appliedFilters}

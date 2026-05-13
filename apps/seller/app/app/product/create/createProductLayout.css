@@ -274,7 +274,7 @@
   border: 1px solid #e5e7eb;
   background: #f5f6f7;
   color: #111827;
-  padding: 10px ;
+  padding: 10px;
   border-radius: 10px;
   font-weight: 600;
   margin-top: 5px;
@@ -294,10 +294,10 @@
   align-items: center;
   justify-content: center;
   height: 30px;
-  padding: 8px ;
+  padding: 8px;
   border-radius: 5px;
   border: 1px solid #d1d1d3 !important;
-  background: #DFDFDF80;
+  background: #dfdfdf80;
   color: #3c4148 !important;
   font-weight: 500;
   font-size: 14px;
@@ -351,13 +351,12 @@
 }
 
 .pi-editor-shell--ai {
-  padding-top:32px;
+  padding-top: 32px;
 }
 
 .pi-editor-shell--ai .pi-ai-btn {
   top: 5px;
 }
-
 
 .pi-editor-shell--ai .pi-ai-divider {
   position: absolute;
@@ -378,26 +377,30 @@
   font-size: 13px;
 }
 
-.logistics-select option, .form-select option{
+.logistics-select option,
+.form-select option {
   color: #393939 !important;
 }
 
-.logistics-select:disabled, .pi-input:disabled {
+.logistics-select:disabled,
+.pi-input:disabled {
   color: #9ca3af !important; /* placeholder color */
 }
 
-.logistics-select option, .pi-input option {
+.logistics-select option,
+.pi-input option {
   color: #393939; /* normal color */
 }
 
-.logistics-select option.placeholder-option, .pi-input option.placeholder-option {
+.logistics-select option.placeholder-option,
+.pi-input option.placeholder-option {
   color: #9ca3af; /* light gray */
 }
 
 .trade-input option.placeholder-option {
   color: #8b9097;
 }
-.trade-input option span{
+.trade-input option span {
   color: #8b9097 !important;
 }
 .trade-input {
@@ -405,15 +408,13 @@
 }
 
 /* When placeholder is selected */
-.trade-input:has(option[value=""]:checked),
-.trade-input[value=""] {
+.trade-input:has(option[value='']:checked),
+.trade-input[value=''] {
   color: #8b9097;
 }
 .trade-input:invalid {
   color: #8b9097;
 }
-  
-
 
 .visually-hidden {
   position: absolute;
@@ -957,7 +958,7 @@
   color: #9ca3af;
   font-weight: 500;
 }
-.logistics-select:has(option[value=""]:checked) {
+.logistics-select:has(option[value='']:checked) {
   /* styles when empty option is selected */
   color: #9ca3af; /* gray placeholder */
 }
@@ -1038,7 +1039,9 @@
   color: #111827;
 }
 
-.logistics-input-shell--date.is-empty .logistics-input:focus ~ .logistics-date-placeholder {
+.logistics-input-shell--date.is-empty
+  .logistics-input:focus
+  ~ .logistics-date-placeholder {
   display: none;
 }
 

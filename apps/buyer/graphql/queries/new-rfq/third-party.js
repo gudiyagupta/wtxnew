@@ -35,6 +35,7 @@ query GetOrder($getOrderId: String!) {
       subTotal
       serviceType
       remainingBoxes
+      fedexTranxOrder
       pickupDate
       pickupConfirmationCode
       pickupAddress {
@@ -128,6 +129,7 @@ query GetOrder($getOrderId: String!) {
       }
       id
       integrityTracker
+      livestockData
       fedexReadyTime
       fedexPickupDate
       fedexCloseTime
@@ -238,6 +240,7 @@ mutation CreatePickup($input: CreatePickupInput!) {
       pickupDate
       readyTime
       closeTime
+      childPoId
     }
   }
 }

@@ -1133,7 +1133,25 @@ color:#404040
   font-size: 20px;
   color:#404040;
   margin-top: 5px;
-  
+
+}
+
+.viewDocumentBtn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.viewDocumentBtn:hover {
+  background: #f9fafb;
+  border-color: #344054;
 }
 
 .transportGrid {
@@ -1207,6 +1225,64 @@ color:#404040
 
 .linkValue:hover {
   color: #16a34a;
+}
+
+.healthSection {
+  margin-top: 10px;
+}
+
+.healthTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #404040;
+  margin-bottom: 6px;
+}
+
+.healthDescription {
+  font-size: 14px;
+  color: #4b5563;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.healthDescriptionClamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.toggleHealthButton {
+  margin-top: 6px;
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+
+.certificateList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.certificateItem {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #d7d7d7;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #111827;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Address Block */

@@ -129,6 +129,9 @@ export default function LanguageDropdown() {
         setLanguageOptions(options);
       }
 
+      // Combo is '' when Google Translate hasn't re-applied the translation
+      // yet after a page navigation — fall back to the cookie (our source of
+      // truth) instead of assuming English.
       const activeLanguage =
         googleCombo.value?.trim() !== ''
           ? googleCombo.value
