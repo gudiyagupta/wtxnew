@@ -526,7 +526,6 @@ height: 56px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  overflow: hidden;
   max-width: 100%;
 }
 
