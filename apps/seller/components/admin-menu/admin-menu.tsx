@@ -81,7 +81,7 @@ export function AdminMenu() {
     fetchPolicy: 'network-only',
   });
 
-  // Get ongoing RFQ unread change request count
+  // Get ongoing RFQ unread change request count.
   const { data: ongoingRfqData } = useQuery(GET_COMBINED_RFQS, {
     variables: {
       input: {
