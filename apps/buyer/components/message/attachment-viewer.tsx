@@ -94,16 +94,6 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
   const safeCurrentIndex = Math.max(0, Math.min(currentIndex, attachments.length - 1));
   const currentAttachment = attachments[safeCurrentIndex];
   const fileInfo = currentAttachment ? getFileTypeInfo(currentAttachment.url, currentAttachment.type) : null;
-  
-  console.log('AttachmentViewer state:', {
-    isOpen,
-    attachmentsLength: attachments.length,
-    currentIndex,
-    safeCurrentIndex,
-    currentAttachment,
-    fileInfo,
-    initialIndex
-  });
 
   const handlePrevious = useCallback(() => {
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : attachments.length - 1));
