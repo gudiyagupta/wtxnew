@@ -27,6 +27,7 @@ export function AdminMenu() {
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [newRfqCount, setNewRfqCount] = useState(0);
   const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
+  const [ongoingChangeRequestCount, setOngoingChangeRequestCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
   const [currentSeller, setcurrentSeller] = useState<any>(null)
   const [sellerDetails, setSellerDetails] = useState<any>(null)
@@ -79,6 +80,27 @@ export function AdminMenu() {
     skip: !sellerId,
     fetchPolicy: 'network-only',
   });
+
+  // Get ongoing RFQ unread change request count
+  const { data: ongoingRfqData } = useQuery(GET_COMBINED_RFQS, {
+    variables: {
+      input: {
+        status: 'Ongoing_Discussion',
+        sellerId: sellerId,
+        sort: 'NEW_TO_OLD',
+        size: 10,
+        from: 0,
+      },
+    },
+    skip: !sellerId,
+    fetchPolicy: 'network-only',
+  });
+
+  // Update ongoing change request badge count
+  useEffect(() => {
+    const count = ongoingRfqData?.getCombinedRFQs?.unreadChangeRequestCountTotal || 0;
+    setOngoingChangeRequestCount(Number(count));
+  }, [ongoingRfqData]);
 
   // Update unread message count
   useEffect(() => {
@@ -195,10 +217,10 @@ export function AdminMenu() {
     const newRfqItem = items.find((item: any) => item.name === 'New RFQs'); 
     return [
       { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: NEW_RFQ_ICON, badge: newRfqCount > 0 ? newRfqCount : null },
-      { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON},
+      { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON, badge: ongoingChangeRequestCount > 0 ? ongoingChangeRequestCount : null },
       // { name: 'Awarded', href: '/app/awarded-rfq', icon: AWARDED_ICON},
     ];
-  }, [newRfqCount]);
+  }, [newRfqCount, ongoingChangeRequestCount]);
 
   const orderItems = useMemo(() => {
     const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
