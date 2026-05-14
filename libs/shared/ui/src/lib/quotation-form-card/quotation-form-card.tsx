@@ -314,30 +314,27 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                       gap: '14px',
                     }}
                   >
-                    <option value="" style={{ color: 'black' }}>Select Product</option>
-                    {productList.map((product) => (
-                      <option key={product.id} value={product.id}>
-                        {product.label || product.value}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                {productError && productTouched && (
-                  <p className="text-danger mt-1 mb-0">{productError}</p>
-                )}
-                {productList.length === 0 && !productSelectComponent && (
-                  <div className="text-center py-3">
-                    <div style={{ marginBottom: '8px' }}>
-                      <svg
-                        width="40"
-                        height="40"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="#9ca3af"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        style={{ margin: '0 auto' }}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        minWidth: 0,
+                        flex: '1 1 auto',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '44px',
+                          height: '44px',
+                          backgroundColor: '#f3f4f6',
+                          borderRadius: '8px',
+                          flexShrink: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          overflow: 'hidden',
+                        }}
                       >
                         {connectedProductSummary.image ? (
                           <img
@@ -634,4 +631,3 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
     </div>
   );
 };
-
