@@ -303,7 +303,7 @@ export default function CheckoutPage() {
           );
           setDirectOpen(false);
           setTimeout(() => {
-            router.push('/app/new-rfq/ait-reroute-rfq');
+            router.push('/app/ait-reroute-rfq');
           }, 1200);
           return;
         }

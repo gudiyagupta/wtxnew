@@ -168,7 +168,7 @@ export function AdminMenu() {
       },
       {
         name: 'Manage Livestock AIT RFQs',
-        href: '/app/new-rfq/ait-reroute-rfq',
+        href: '/app/ait-reroute-rfq',
         icon: LISTED_ORDER_ICON,
       },
       // { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON},

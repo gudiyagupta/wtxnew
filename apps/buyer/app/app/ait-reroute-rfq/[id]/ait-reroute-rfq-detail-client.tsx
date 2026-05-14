@@ -43,6 +43,7 @@ interface AitPurchaseFlowData {
   requestedDeliveryAddress?: Address | null;
   rerouteDistanceMiles?: number | null;
   maxAllowedRerouteMiles?: number | null;
+  weight?:any;
   freightAdjustment?: {
     currency?: string | null;
   } | null;
@@ -285,14 +286,14 @@ const AitRerouteRfqDetailClient = ({
       <div className={styles.inner}>
         <header className={styles.headerRow}>
           <div className={styles.titleWrap}>
-            <Link href="/app/new-rfq/ait-reroute-rfq" className={styles.backLink}>
+            <Link href="/app/ait-reroute-rfq" className={styles.backLink}>
               <i className="bi bi-arrow-left" />
             </Link>
             <h1 className={styles.pageTitle}>{`${productName} (${purchaseType})`}</h1>
           </div>
           {item.timelineStatus?.goxReview && !isPaymentExpired && !isPaymentCompleted && (
             <Link
-              href={`/app/new-rfq/ait-reroute-rfq/${listingId}/payment`}
+              href={`/app/ait-reroute-rfq/${listingId}/payment`}
               className={styles.ctaButton}
             >
               Proceed to Payment

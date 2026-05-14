@@ -223,7 +223,7 @@ const AitRerouteRfqPaymentClient = ({ listingId }: AitRerouteRfqPaymentClientPro
 
       toast.success(finalResponse?.completeAitPurchasePayment?.message || 'Payment completed successfully', { id: toastId });
       setDirectOpen(false);
-      setTimeout(() => router.push(`/app/new-rfq/ait-reroute-rfq/${listingId}`), 1200);
+      setTimeout(() => router.push(`/app/ait-reroute-rfq/${listingId}`), 1200);
     } catch (err: any) {
       toast.error(err.message || 'An error occurred', { id: toastId });
     }

@@ -163,7 +163,7 @@ function getRouteTitle(pathname: string, appLabel: string) {
     { prefix: '/user-selection', title: 'User Selection' },
     { prefix: '/onboarding', title: 'Onboarding' },
     { prefix: '/app/dashboard', title: 'Dashboard' },
-    { prefix: '/app/new-rfq/ait-reroute-rfq', title: 'AIT reroute rfq' },
+    { prefix: '/app/ait-reroute-rfq', title: 'AIT reroute rfq' },
     { prefix: '/app/new-rfq', title: 'Manage RFQs' },
     { prefix: '/app/message', title: 'Messages' },
     {
