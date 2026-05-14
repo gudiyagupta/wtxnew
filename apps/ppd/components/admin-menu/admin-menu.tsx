@@ -6,6 +6,7 @@ import Cookies from 'js-cookie';
 import { usePathname } from 'next/navigation';
 import { GET_MSG_UNREAD_COUNT, GET_USER_DATA } from '../../graphql/queries';
 import { GET_ORDER_LIST } from '../../graphql/queries/new-rfq';
+import { GET_COMBINED_RFQS } from '../../graphql/queries/rfq';
 import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
 import SellerProfileSection from './SellerProfileSection';
@@ -39,6 +40,7 @@ export function AdminMenu() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [ppdId, setPpdId] = useState<string | null>(null);
   const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
+  const [ongoingChangeRequestCount, setOngoingChangeRequestCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
 
   // Get PPD ID from cookies
@@ -74,6 +76,27 @@ export function AdminMenu() {
     skip: !ppdId || isActiveOrderPage,
     fetchPolicy: 'no-cache',
   });
+
+  // Get ongoing RFQ unread change request count
+  const { data: ongoingRfqData } = useQuery(GET_COMBINED_RFQS, {
+    variables: {
+      input: {
+        status: 'Ongoing_Discussion',
+        ppdId: ppdId,
+        sort: 'NEW_TO_OLD',
+        size: 10,
+        from: 0,
+      },
+    },
+    skip: !ppdId,
+    fetchPolicy: 'network-only',
+  });
+
+  // Update ongoing change request badge count
+  useEffect(() => {
+    const count = ongoingRfqData?.getCombinedRFQs?.unreadChangeRequestCountTotal || 0;
+    setOngoingChangeRequestCount(Number(count));
+  }, [ongoingRfqData]);
 
   // Update unread message count
   useEffect(() => {
@@ -134,10 +157,10 @@ export function AdminMenu() {
     return [
       { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: NEW_RFQ_ICON },
       // { name: 'RFQ & PO', href: rfqItem?.href || '/app/rfq', icon: NEW_RFQ_ICON },
-      { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON },
+      { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON, badge: ongoingChangeRequestCount > 0 ? ongoingChangeRequestCount : null },
       // { name: 'Awarded', href: '/app/awarded-rfq', icon: AWARDED_ICON },
     ];
-  }, []);
+  }, [ongoingChangeRequestCount]);
 
   const orderItems = useMemo(() => {
     const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
