@@ -188,6 +188,11 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   useEffect(() => { startTimerRef.current = startRecordingTimer; }, [startRecordingTimer]);
   useEffect(() => { stopTimerRef.current = stopRecordingTimer; }, [stopRecordingTimer]);
 
+  // Tracks whether the user explicitly stopped (to prevent auto-restart on stop)
+  const manualStopRef = useRef(false);
+  // Tracks accumulated final transcript across restarts
+  const accumulatedTranscriptRef = useRef('');
+
   // Initialize Speech Recognition
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -195,24 +200,29 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
-        recognition.continuous = false;
+        recognition.continuous = true;
         recognition.interimResults = true;
         recognition.lang = 'en-US';
 
         recognition.onstart = () => {
           setIsListening(true);
-          startTimerRef.current();
-          setNewMessage((prev) => {
-            baseMessageRef.current = prev;
-            return prev;
-          });
+          // Only start the timer on the very first start, not on restarts
+          if (!recordingTimerRef.current) {
+            startTimerRef.current();
+          }
+          if (!baseMessageRef.current) {
+            setNewMessage((prev) => {
+              baseMessageRef.current = prev;
+              return prev;
+            });
+          }
         };
 
         recognition.onresult = (event: any) => {
           let finalTranscript = '';
           let interimTranscript = '';
 
-          for (let i = 0; i < event.results.length; i++) {
+          for (let i = event.resultIndex; i < event.results.length; i++) {
             const transcript = event.results[i][0].transcript;
             if (event.results[i].isFinal) {
               finalTranscript += transcript;
@@ -221,28 +231,48 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             }
           }
 
-          const speechText = (finalTranscript || interimTranscript).trim();
+          if (finalTranscript) {
+            accumulatedTranscriptRef.current += (accumulatedTranscriptRef.current ? ' ' : '') + finalTranscript.trim();
+          }
+
+          const liveText = (accumulatedTranscriptRef.current + (interimTranscript ? ' ' + interimTranscript : '')).trim();
           const baseText = baseMessageRef.current.trim();
-          const combinedText = baseText ? `${baseText} ${speechText}` : speechText;
+          const combinedText = baseText ? `${baseText} ${liveText}` : liveText;
 
           setNewMessage(combinedText);
         };
 
         recognition.onerror = (event: any) => {
-          console.error('Speech recognition error:', event.error);
-          setIsListening(false);
-          stopTimerRef.current();
-          baseMessageRef.current = '';
+          // 'no-speech' is non-fatal — we restart below in onend
           if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            console.error('Microphone access denied:', event.error);
+            manualStopRef.current = true;
+            setIsListening(false);
+            stopTimerRef.current();
+            baseMessageRef.current = '';
+            accumulatedTranscriptRef.current = '';
             alert('Microphone access denied. Please enable microphone permissions.');
           }
         };
 
-        // onend fires for BOTH manual stop and auto-stop (silence/end of speech)
+        // onend fires when the browser auto-stops (silence/timeout).
+        // If the user has NOT manually stopped, restart immediately to keep recording alive.
         recognition.onend = () => {
-          setIsListening(false);
-          stopTimerRef.current();
-          baseMessageRef.current = '';
+          if (manualStopRef.current) {
+            // User explicitly stopped — clean up fully
+            manualStopRef.current = false;
+            setIsListening(false);
+            stopTimerRef.current();
+            baseMessageRef.current = '';
+            accumulatedTranscriptRef.current = '';
+          } else {
+            // Auto-stopped by browser — restart to keep WhatsApp-style continuous recording
+            try {
+              recognition.start();
+            } catch {
+              // If restart fails (already started race), just leave it
+            }
+          }
         };
 
         recognitionRef.current = recognition;
@@ -408,9 +438,14 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
 
     if (isListening) {
-      // stop() will fire onend which resets isListening + timer
+      // Mark as manual stop so onend does not restart
+      manualStopRef.current = true;
       recognitionRef.current?.stop();
     } else {
+      // Reset accumulated state before a fresh recording session
+      accumulatedTranscriptRef.current = '';
+      baseMessageRef.current = '';
+      manualStopRef.current = false;
       try {
         recognitionRef.current?.start();
       } catch (error) {
@@ -921,7 +956,20 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             <div className="recording-indicator">
               <span className="recording-dot" />
               <span className="recording-timer">{formatRecordingTime(recordingSeconds)}</span>
-              <span className="recording-label">Recording…</span>
+              <div className="recording-waveform" aria-hidden="true">
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+                <span className="wv-bar" />
+              </div>
             </div>
             <button
               className="mic-btn listening"

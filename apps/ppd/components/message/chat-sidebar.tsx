@@ -39,6 +39,7 @@ interface ChatListProps {
   setHoveredUser: (user: ChatUser | null) => void;
   handleUserClick: (user: ChatUser, index: number) => void;
   formatDate: (date: string, format: string) => string;
+  loading?: boolean;
 }
 
 const ChatSidebar: React.FC<ChatListProps> = ({
@@ -48,6 +49,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   setHoveredUser,
   handleUserClick,
   formatDate,
+  loading = false,
 }) => {
   // Function to get initials from full name
   const getInitials = (name: string = '') => {
@@ -157,6 +159,13 @@ const ChatSidebar: React.FC<ChatListProps> = ({
           </div>
         );
       })}
+      {loading && (
+        <div className="d-flex justify-content-center p-3">
+          <div className="spinner-border spinner-border-sm text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

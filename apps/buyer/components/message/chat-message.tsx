@@ -83,6 +83,14 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
       }
       messagesByDate[updatedAtDate].push(message);
     });
+
+    // Sort messages within each date by createdAt (oldest first)
+    Object.keys(messagesByDate).forEach((date) => {
+      messagesByDate[date].sort((a: any, b: any) =>
+        new Date(a?.createdAt).getTime() - new Date(b?.createdAt).getTime()
+      );
+    });
+
     return messagesByDate;
   };
 
