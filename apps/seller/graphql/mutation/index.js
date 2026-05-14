@@ -280,3 +280,12 @@ export const UPDATE_STOCK = gql`
   }
 }
 `
+
+export const ADD_STEP1_ADDRESS = gql`
+  mutation AddStep1Address($input: Step1AddressInput!) {
+    addStep1Address(input: $input) {
+      success
+      message
+    }
+  }
+`

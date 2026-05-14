@@ -865,7 +865,7 @@ export default function StorefrontCustomizer() {
 
                           const visibleProducts =
                             activeProductTab === 'all'
-                              ? list.filter((p) => !p.isFeatureProductInStoreFront)
+                              ? list
                               : list.filter((p) => p.isFeatureProductInStoreFront);
 
                           if (visibleProducts.length === 0) {
