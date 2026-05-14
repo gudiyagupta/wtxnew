@@ -16,7 +16,7 @@ import {
   AdditionalNotesCard,
   ContentCard,
 } from '@wtx/shared/ui';
-import { useQuery, useLazyQuery } from '@apollo/client';
+import { useQuery, useLazyQuery, useMutation } from '@apollo/client';
 import Select from 'react-select';
 // custom
 import backButton from '../../../../assets/Chevron-left.png';
@@ -44,6 +44,7 @@ import { RecommendedDimensions } from 'apps/seller/components';
 // api
 import { GET_SELLER_RFQ_DETAIL, GET_ONGOING_ACCEPRED_QUOTE_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { ADD_STEP1_ADDRESS } from 'apps/seller/graphql/mutation';
 import Cookies from 'js-cookie';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 import { CHECK_PRODUCT_STOCK } from 'apps/seller/graphql/queries';
@@ -132,7 +133,17 @@ const RfqOpenSendQuote = (props: any) => {
     email: '',
   });
 
+  // fetch seller profile to get step1Data addresses
+  const { data: sellerDetailsData, refetch: refetchSellerDetails } = useQuery(GET_USER_DETAILS, {
+    variables: { sellerId: currentSeller },
+    skip: !currentSeller,
+    fetchPolicy: 'network-only',
+  });
+
+  const [addStep1Address] = useMutation(ADD_STEP1_ADDRESS);
+
   // Tracker inventory (for banner visibility)
+
   const { data: trackerInventoryData } = useQuery(GET_TRACKER_INVENTORY, {
     fetchPolicy: 'network-only',
     skip: !currentSeller,
@@ -171,6 +182,32 @@ const RfqOpenSendQuote = (props: any) => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
+
+  // Populate all farm addresses on initial load (before any product is selected)
+  useEffect(() => {
+    const allFarms: any[] = _farmData?.getFarmDetails?.data || [];
+    if (!allFarms.length) return;
+    // Only set if no product selected yet — product selection will re-set with correct ordering
+    if (selectedProduct) return;
+    const farmAddresses = allFarms
+      .filter((farm: any) => farm.location)
+      .map((farm: any) => ({
+        id: 'default-' + farm.id,
+        companyName: farm?.farmName || businessDetails?.businessName || '',
+        addressLine1: farm?.location?.addressLine1 || '',
+        addressLine2: farm?.location?.addressLine2 || '',
+        city: farm?.location?.city || '',
+        state: farm?.location?.state || '',
+        country: farm?.location?.country || '',
+        zipCode: farm?.location?.zipCode || '',
+        contactName: businessDetails?.name || (businessDetails as any)?.fullName || '',
+        phone: businessDetails?.phone || '',
+        email: (businessDetails as any)?.email || '',
+      }));
+    if (farmAddresses.length > 0) {
+      setAddresses(farmAddresses);
+    }
+  }, [_farmData]);
 
   useEffect(() => {
     if (matchedItem) {
@@ -1013,23 +1050,46 @@ const RfqOpenSendQuote = (props: any) => {
           hsnCode: res?.attributes?.hsnCode,
         }));
 
-        // Initialize default address from farm
+        // Build address list: product farm address first, then all step1Data seller addresses
+        const step1Addresses: any[] = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.addresses || [];
+        const registeredBusinessName = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.registeredBusinessName || '';
+        const sellerAddresses = step1Addresses.map((addr: any, index: number) => ({
+          id: `seller-addr-${index}`,
+          companyName: registeredBusinessName || businessDetails?.businessName || '',
+          addressLine1: addr?.addressLine1 || '',
+          addressLine2: addr?.addressLine2 || '',
+          city: addr?.city || '',
+          state: addr?.provinceState || '',
+          country: addr?.country || '',
+          zipCode: addr?.zipPostalCode || '',
+          contactName: (rfqDetails as any)?.sellerName || businessDetails?.name || (businessDetails as any)?.fullName || '',
+          phone: (rfqDetails as any)?.phone || businessDetails?.phone || '',
+          email: (businessDetails as any)?.email || '',
+        }));
+
         if (matchedFarm?.location) {
           const defaultAddress = {
             id: 'default-' + matchedFarm.id,
-            companyName: matchedFarm?.farmName || businessDetails?.businessName || '',
+            companyName: matchedFarm?.farmName || registeredBusinessName || businessDetails?.businessName || '',
             addressLine1: matchedFarm?.location?.addressLine1 || '',
             addressLine2: matchedFarm?.location?.addressLine2 || '',
             city: matchedFarm?.location?.city || '',
             state: matchedFarm?.location?.state || '',
             country: matchedFarm?.location?.country || '',
             zipCode: matchedFarm?.location?.zipCode || '',
-            contactName: (rfqDetails as any)?.sellerName || businessDetails?.name || businessDetails?.fullName || '',
+            contactName: (rfqDetails as any)?.sellerName || businessDetails?.name || (businessDetails as any)?.fullName || '',
             phone: (rfqDetails as any)?.phone || businessDetails?.phone || '',
             email: (businessDetails as any)?.email || '',
           };
-          setAddresses([defaultAddress]);
+          // Farm address first, then seller step1Data addresses (excluding duplicates by addressLine1)
+          const remainingSellerAddresses = sellerAddresses.filter(
+            (addr) => addr.addressLine1 !== defaultAddress.addressLine1
+          );
+          setAddresses([defaultAddress, ...remainingSellerAddresses]);
           setSelectedAddressId(defaultAddress.id);
+        } else if (sellerAddresses.length > 0) {
+          setAddresses(sellerAddresses);
+          setSelectedAddressId(sellerAddresses[0].id);
         }
       }
 
@@ -1274,60 +1334,92 @@ const RfqOpenSendQuote = (props: any) => {
                               productSelectComponent={
                                 <div className="row mb-3" key={productId || 'empty'}>
                                   <div className="col-md-12">
-                                    <Select
-                                      name="product"
-                                      placeholder="Select Product"
-                                      options={productList}
-                                      isDisabled={type === 'invited'} value={productId ? productList?.find(
-                                        (item: any) => item?.id === productId
-                                      ) : null}
-                                      onChange={(e: any) => {
-                                        if (e) {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            product: e?.id,
-                                          }));
-                                          setProductId(e?.id);
-                                        } else {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            product: '',
-                                          }));
-                                          setProductId('');
-                                        }
-                                      }}
-                                      onBlur={() => setFieldTouched('product', true)}
-                                      styles={{
-                                        control: (provided, state) => ({
-                                          ...provided,
-                                          borderColor:
-                                            errors.product &&
-                                            (touched.product || hasAttemptedSubmit)
-                                              ? '#dc3545'
-                                              : provided.borderColor,
-                                          backgroundColor:
-                                            errors.product &&
-                                            (touched.product || hasAttemptedSubmit)
-                                              ? '#fff5f5'
-                                              : provided.backgroundColor,
-                                          boxShadow:
-                                            errors.product &&
-                                            (touched.product || hasAttemptedSubmit)
-                                              ? state.isFocused
-                                                ? '0 0 0 1px #dc3545'
-                                                : 'none'
-                                              : provided.boxShadow,
-                                          '&:hover': {
+                                    {(!productList || productList.length === 0) ? (
+                                      <div className="text-center py-4" style={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        gap: '12px'
+                                      }}>
+                                        <img
+                                          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/%3E%3Crect x='9' y='3' width='6' height='4' rx='2'/%3E%3Cpath d='M9 12h6'/%3E%3Cpath d='M9 16h6'/%3E%3C/svg%3E"
+                                          alt="No products"
+                                          style={{ width: '64px', height: '64px', opacity: 0.6 }}
+                                        />
+                                        <div>
+                                          <p className="mb-0" style={{ color: '#64748b', fontSize: '14px', fontWeight: 500 }}>
+                                            No products are created.
+                                          </p>
+                                          <a
+                                            href="/app/product/create"
+                                            style={{
+                                              color: '#2563eb',
+                                              fontSize: '14px',
+                                              fontWeight: 500,
+                                              cursor: 'pointer',
+                                              textDecoration: 'none'
+                                            }}
+                                          >
+                                            Create New Product
+                                          </a>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <Select
+                                        name="product"
+                                        placeholder="Select Product"
+                                        options={productList}
+                                        isDisabled={type === 'invited'} value={productId ? productList?.find(
+                                          (item: any) => item?.id === productId
+                                        ) : null}
+                                        onChange={(e: any) => {
+                                          if (e) {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              product: e?.id,
+                                            }));
+                                            setProductId(e?.id);
+                                          } else {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              product: '',
+                                            }));
+                                            setProductId('');
+                                          }
+                                        }}
+                                        onBlur={() => setFieldTouched('product', true)}
+                                        styles={{
+                                          control: (provided, state) => ({
+                                            ...provided,
                                             borderColor:
                                               errors.product &&
                                               (touched.product || hasAttemptedSubmit)
                                                 ? '#dc3545'
                                                 : provided.borderColor,
-                                          },
-                                        }),
-                                      }}
-                                      isClearable
-                                    />
+                                            backgroundColor:
+                                              errors.product &&
+                                              (touched.product || hasAttemptedSubmit)
+                                                ? '#fff5f5'
+                                                : provided.backgroundColor,
+                                            boxShadow:
+                                              errors.product &&
+                                              (touched.product || hasAttemptedSubmit)
+                                                ? state.isFocused
+                                                  ? '0 0 0 1px #dc3545'
+                                                  : 'none'
+                                                : provided.boxShadow,
+                                            '&:hover': {
+                                              borderColor:
+                                                errors.product &&
+                                                (touched.product || hasAttemptedSubmit)
+                                                  ? '#dc3545'
+                                                  : provided.borderColor,
+                                            },
+                                          }),
+                                        }}
+                                        isClearable
+                                      />
+                                    )}
                                   </div>
                                 </div>
                               }
@@ -1391,7 +1483,7 @@ const RfqOpenSendQuote = (props: any) => {
                                           <button
                                             type="button"
                                             className="btn btn-primary"
-                                            onClick={() => {
+                                            onClick={async () => {
                                               // Validate required fields
                                               if (
                                                 newAddressData.addressLine1 &&
@@ -1413,6 +1505,29 @@ const RfqOpenSendQuote = (props: any) => {
                                                   phone: newAddressData.phone || '',
                                                   email: newAddressData.email || '',
                                                 };
+                                                // Save address to step1Data via API
+                                                try {
+                                                  const { data: addAddrData } = await addStep1Address({
+                                                    variables: {
+                                                      input: {
+                                                        addressLine1: newAddressData.addressLine1,
+                                                        addressLine2: newAddressData.addressLine2 || null,
+                                                        city: newAddressData.city,
+                                                        country: newAddressData.country,
+                                                        provinceState: newAddressData.state,
+                                                        zipPostalCode: newAddressData.zipCode,
+                                                      },
+                                                    },
+                                                  });
+                                                  if (!addAddrData?.addStep1Address?.success) {
+                                                    toast.error(addAddrData?.addStep1Address?.message || 'Failed to save address');
+                                                    return;
+                                                  }
+                                                  refetchSellerDetails();
+                                                } catch (err: any) {
+                                                  toast.error(err?.message || 'Failed to save address');
+                                                  return;
+                                                }
                                                 setAddresses((prev) => [...prev, newAddress]);
                                                 setSelectedAddressId(newAddress.id);
                                                 // Update formData with new address

@@ -339,6 +339,11 @@ export class RFQProfileQuery {
               }
             },
             {
+              term: {
+                "__typename": "InvitedRFQ"
+              }
+            },
+            {
               terms: {
                 "status": ["Raised", "Accepted", "Ongoing_Discussion"]
               }

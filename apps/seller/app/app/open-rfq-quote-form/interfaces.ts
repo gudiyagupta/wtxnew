@@ -31,6 +31,7 @@ export interface RfqProps {
   preferredLocation?:string;
   integrityTracker: boolean;
   expiryDate?: string;
+  expectedDeliveryDate?: string;
 }
 export interface businessAddressProps {
   address_line1: string;
@@ -88,6 +89,7 @@ export interface InvitedRfqProps {
    futureHarvestDateRange:any
         futureHarvestStatus?:any
         isFutureHarvest?:any
+  expectedDeliveryDate?: string;
 }
 
 export interface Location {

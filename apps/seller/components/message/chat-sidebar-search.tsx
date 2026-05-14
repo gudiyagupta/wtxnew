@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './chat-sidebar.css';
 
 // Custom debounce function
@@ -19,6 +19,8 @@ interface ChatSearchProps {
   onNewChat?: () => void;
   activeTab?: 'direct' | 'groups';
   onTabChange?: (tab: 'direct' | 'groups') => void;
+  onDirectSearch?: (query: string) => void;
+  directChatsUnread?: number;
 }
 
 const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
@@ -30,32 +32,53 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
   onNewChat,
   activeTab = 'direct',
   onTabChange,
+  onDirectSearch,
+  directChatsUnread = 0,
 }) => {
   const [searchChatLocal, setSearchChatLocal] = useState('');
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const onDirectSearchRef = useRef(onDirectSearch);
 
-  const handleSearch = useCallback(
-    debounce((query: string) => {
-      const filteredChats = chatList.filter((chat) =>
-        chat.receiverUser?.fullName.toLowerCase().includes(query.toLowerCase())
-      );
-      setSearchChatList(filteredChats);
-    }, 300),
-    [chatList, setSearchChatList]
-  );
+  // Keep ref updated with latest callback
+  useEffect(() => {
+    onDirectSearchRef.current = onDirectSearch;
+  }, [onDirectSearch]);
+
+  const handleSearch = (query: string) => {
+    // Clear previous timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+
+    // Set new debounced timeout
+    searchTimeoutRef.current = setTimeout(() => {
+      if (onDirectSearchRef.current) {
+        onDirectSearchRef.current(query);
+      }
+    }, 300);
+  };
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const query = event.target.value;
     setSearchChatLocal(query);
     setSearchChat(query);
+    // Trigger debounced search
     handleSearch(query);
   };
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleGroupSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const query = event.target.value;
     setGroupSearch?.(query);
   };
-
-  const directUnread = chatList.reduce((total, chat) => total + (chat.unreadCount?.seller || 0), 0);
 
   return (
     <div className="chat-sidebar-search-container">
@@ -63,9 +86,14 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
       <div className="messages-header d-flex align-items-center justify-content-between mb-3">
         <div className="d-flex align-items-center">
           <h4 className="mb-0 fw-bold">Messages</h4>
-          {activeTab === 'direct' && directUnread > 0 && (
+          {activeTab === 'direct' && directChatsUnread > 0 && (
             <span className="badge bg-danger rounded-pill ms-2">
-              {String(directUnread).padStart(2, '0')}
+              {String(directChatsUnread).padStart(2, '0')}
+            </span>
+          )}
+          {activeTab === 'groups' && chatList.reduce((total, chat) => total + (chat.unreadCount?.seller || 0), 0) > 0 && (
+            <span className="badge bg-danger rounded-pill ms-2">
+              {String(chatList.reduce((total, chat) => total + (chat.unreadCount?.seller || 0), 0)).padStart(2, '0')}
             </span>
           )}
         </div>

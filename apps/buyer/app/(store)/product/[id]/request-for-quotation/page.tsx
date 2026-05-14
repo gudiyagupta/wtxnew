@@ -73,7 +73,7 @@ const RequestForQuotation = (props: any) => {
   });
 
   const initialState = {
-    pickupDays: '',
+    expectedDeliveryDate: null as Date | null,
     details: '',
     date: '',
     specification: '',
@@ -83,6 +83,12 @@ const RequestForQuotation = (props: any) => {
 
   // product details
   const product = data ? data.getProduct.data : {};
+  const isLivestockProduct = useMemo(() => {
+    const productType = String(
+      product?.productType || product?.attributes?.productType || ''
+    ).toLowerCase();
+    return productType === 'livestock';
+  }, [product?.productType, product?.attributes?.productType]);
   const pricePerUnit = isSampleProduct
     ? product?.samplePricePerPiece
     : product?.discountedPrice ?? product?.unitPrice;
@@ -156,16 +162,6 @@ const RequestForQuotation = (props: any) => {
       })
     );
   }, [totalPrice]);
-  const getPickupDateFromDays = (pickupDaysValue: any) => {
-    if (!pickupDaysValue || pickupDaysValue === '') return null;
-    const days = Number(pickupDaysValue);
-    if (!Number.isFinite(days) || days < 0) return null;
-    const baseDate = new Date();
-    baseDate.setHours(0, 0, 0, 0);
-    baseDate.setDate(baseDate.getDate() + days);
-    return baseDate;
-  };
-
   // For showing the kyb/kyc status to user
 
   const handleAlert = () => {
@@ -252,18 +248,25 @@ const RequestForQuotation = (props: any) => {
       return;
     }
     const quantityToSend = Number(count) || 0;
+
+    // expectedPrice should be the total value (quantity × unit price)
+    const expectedPriceToSend = totalPrice;
+
     try {
       setLoading(true);
       const { data } = await createInvitedRFQ({
         variables: {
           input: {
             additionalNotes: values?.details,
-            expectedDeliveryDate: values?.pickupDays.toString(),
+            expectedDeliveryDate: values?.expectedDeliveryDate,
             expiryDate: values?.date,
             productId: id,
             quantity: quantityToSend,
+            expectedPrice: expectedPriceToSend,
             integrityTracker:
-              values?.integrity_tracker === 'Yes' ? true : false,
+              !isLivestockProduct && values?.integrity_tracker === 'Yes'
+                ? true
+                : false,
             isSampleOrder: isSampleProduct,
             ...(isSampleProduct && {
               customizationDetails: files,
@@ -549,7 +552,7 @@ const RequestForQuotation = (props: any) => {
                     </div>
                     <div className="rfq-specify-body">
                       <div className="rfq-specify-field">
-                        <div className={`rfq-specify-input rfq-inline-input${errors?.pickupDays && touched?.pickupDays ? ' rfq-pill-error' : ''}`}>
+                        <div className={`rfq-specify-input rfq-inline-input${errors?.expectedDeliveryDate && touched?.expectedDeliveryDate ? ' rfq-pill-error' : ''}`}>
                           <span className="rfq-inline-label">
                             Expected Delivery Date
                           </span>
@@ -559,7 +562,7 @@ const RequestForQuotation = (props: any) => {
                               showIcon
                               toggleCalendarOnIconClick
                               minDate={new Date()}
-                              name="pickupDays"
+                              name="expectedDeliveryDate"
                               dateFormat="dd/MM/yy"
                               placeholderText="DD/MM/YY"
                               icon={
@@ -569,38 +572,23 @@ const RequestForQuotation = (props: any) => {
                                   className="cursor-pointer"
                                 />
                               }
-                              selected={getPickupDateFromDays(values.pickupDays)}
+                              selected={values.expectedDeliveryDate}
                               className="rfq-inline-date-input"
-                              onBlur={() => setFieldTouched('pickupDays', true)}
+                              onBlur={() => setFieldTouched('expectedDeliveryDate', true)}
                               onChange={(date: any) => {
-                                if (!date) {
-                                  setFieldValue('pickupDays', '');
-                                  return;
-                                }
-                                const today = new Date();
-                                today.setHours(0, 0, 0, 0);
-                                const selectedDate = new Date(date);
-                                selectedDate.setHours(0, 0, 0, 0);
-                                const diffDays = Math.max(
-                                  0,
-                                  Math.round(
-                                    (selectedDate.getTime() - today.getTime()) /
-                                    (1000 * 60 * 60 * 24)
-                                  )
-                                );
-                                setFieldValue('pickupDays', diffDays);
+                                setFieldValue('expectedDeliveryDate', date);
                               }}
                             />
                           </div>
                         </div>
-                        {errors?.pickupDays && touched?.pickupDays && (
+                        {errors?.expectedDeliveryDate && touched?.expectedDeliveryDate && (
                           <div className="rfq-error-message">
                             <IoWarning className="rfq-error-icon" size={15} />
-                            <span>{errors?.pickupDays as string}</span>
+                            <span>{errors?.expectedDeliveryDate as string}</span>
                           </div>
                         )}
                       </div>
-                      <div className="rfq-specify-field">
+                      {!isLivestockProduct && (<div className="rfq-specify-field">
                         <div className={`rfq-specify-input rfq-inline-input${errors?.integrity_tracker && touched?.integrity_tracker ? ' rfq-pill-error' : ''}`}>
                           <div className="rfq-inline-label">
                             <span>Integrity Tracker required?</span>
@@ -683,7 +671,7 @@ const RequestForQuotation = (props: any) => {
                             <span>{errors?.integrity_tracker}</span>
                           </div>
                         )}
-                      </div>
+                      </div>)}
                     </div>
                   </div>
                   {/* <div className="rfq-address-card mt-4">

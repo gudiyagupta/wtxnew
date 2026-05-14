@@ -114,6 +114,8 @@ export const GET_ALL_RFQS_LIST = gql`
           estimateTime
           productName
           packageCount
+          species
+          headcount
           transxId
           tranxName
           integrityTracker
@@ -185,6 +187,7 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
         futureHarvestStatus
         id
         integrityTracker
+        livestockData
         isBankAdded
         isFutureHarvest
         isSampleOrder
@@ -401,6 +404,34 @@ export const GET_ALL_OPEN_QUOTE = gql`
     }
   }
 `;
+export const GET_BUYER_LIVESTOCK_ORDERS = gql`
+  query GetBuyerLivestockOrders {
+    getBuyerLivestockOrders(
+      input: { limit: null, lastEvaluatedKey: null }
+    ) {
+      success
+      message
+      items {
+        id
+        title
+        item {
+          quantity
+          weight
+          categoryName
+          subcategoryName
+        }
+        sellerPo {
+          poId
+        }
+      }
+      pagination {
+        lastEvaluatedKey
+        totalCount
+        hasMore
+      }
+    }
+  }
+`;
 export const GER_ADDRESS = gql`
   query GetMyAddresses {
     getMyAddresses {
@@ -416,6 +447,8 @@ export const GER_ADDRESS = gql`
         state
         country
         zipCode
+        latitude
+        longitude
         contactName
         contactPhone
       }
@@ -437,6 +470,8 @@ export const GET_MY_ADDRESSES = gql`
         state
         country
         zipCode
+        latitude
+        longitude
         contactName
         contactPhone
       }
@@ -542,6 +577,7 @@ export const GET_ACTIVE_ORDERS = gql`
       items {
         createdAt
         id
+        fedexChildOrderMeta
         item {
           categoryName
           id
@@ -819,6 +855,15 @@ export const GET_ACTIVE_ORDER_DETAILS = gql`
           remainingBoxCount
         }
         integrityTracker
+        livestockData
+     
+        livestockTransportDetails {
+          animalType
+          breed
+          headcount
+          avgWeightPerAnimal
+          transportType
+        }
         pickupDate
         pickupConfirmationCode
         pickupLocation
@@ -1003,6 +1048,7 @@ export const GET_ACTIVE_ORDER_DETAILS = gql`
         easyPostClaim
         easyPostClaimStatus
         remainingBoxes
+        fedexTranxOrder
         packageDetails
         transxOrders
         transxOrderDetails
@@ -1037,6 +1083,7 @@ export const CREATE_GOX_RFQ = gql`
     createTransxRFQ(input: $input) {
       success
       message
+      rfqId
       isBankAdded
       data
       statusCounts {
@@ -1083,6 +1130,11 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
           }
         }
         transportedBy
+        shipmentType
+        headcount
+        avgWeightPerAnimal
+        species
+        breed
         createdAt
         updatedAt
         overallPrice
@@ -1277,6 +1329,7 @@ export const GET_ORDER_LIST = gql`
       hasUnreadOrderNotifications
       items {
         id
+        fedexChildOrderMeta
         title
         item {
           id
@@ -1631,6 +1684,15 @@ export const GET_ORDER_DETAIL = gql`
           remainingBoxCount
         }
         integrityTracker
+        livestockData
+  
+        livestockTransportDetails {
+          animalType
+          breed
+          headcount
+          avgWeightPerAnimal
+          transportType
+        }
         pickupDate
         pickupConfirmationCode
         pickupLocation
@@ -1815,6 +1877,7 @@ export const GET_ORDER_DETAIL = gql`
         easyPostClaim
         easyPostClaimStatus
         remainingBoxes
+        fedexTranxOrder
         packageDetails
         transxOrders
         transxOrderDetails
@@ -2324,6 +2387,232 @@ export const REMOVE_PAYX_ACCOUNT_BY_INDEX = gql`
     removePayxAccountByIndex(input: $input) {
       success
       message
+    }
+  }
+`;
+
+export const GET_MY_AIT_REROUTE_REQUESTS = gql`
+  query GetMyAitRerouteRequests {
+    getMyAitRerouteRequests {
+      success
+      message
+      data {
+        listingId
+        orderId
+        requestId
+        productName
+        productType
+        headcount
+        goxId
+        goxName
+        requestType
+        requestTypeLabel
+        requestCategoryLabel
+        purchaseTypeLabel
+        statusLabel
+        intentFeeStatusLabel
+        currentLocationStatus
+        currentLocationStatusLabel
+        currentLocation
+        originalRoute
+        requestedDelivery
+        expiryDate
+        expiresIn
+        status
+        buyerId
+        buyerName
+        requestedAt
+        updatedAt
+        rerouteDistanceMiles
+        maxAllowedRerouteMiles
+        paymentWindowMinutes
+        freightAdjustment {
+          min
+          max
+          baseFreightQuote
+          approvedAmount
+          currency
+        }
+        finalPayment {
+          dueAt
+        }
+      }
+    }
+  }
+`;
+
+export const GET_AIT_PURCHASE_FLOW = gql`
+  query GetAitPurchaseFlow($listingId: ID!) {
+    getAitPurchaseFlow(listingId: $listingId) {
+      success
+      message
+      data {
+        listingId
+        weight
+        orderId
+        requestId
+        productName
+        productType
+        headcount
+        goxId
+        goxName
+        requestType
+        requestTypeLabel
+        requestCategoryLabel
+        purchaseTypeLabel
+        statusLabel
+        intentFeeStatusLabel
+        pickupAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          latitude
+          longitude
+        }
+        currentLocationStatus
+        currentLocationStatusLabel
+        currentLocation
+        originalRoute
+        requestedDelivery
+        expiryDate
+        expiresIn
+        status
+        buyerId
+        buyerName
+        requestedAt
+        updatedAt
+        reviewedAt
+        reviewReason
+        reviewedBy
+        originalDeliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          latitude
+          longitude
+        }
+        requestedDeliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          latitude
+          longitude
+        }
+        rerouteDistanceMiles
+        maxAllowedRerouteMiles
+        shipmentValue
+        freightAdjustment {
+          min
+          max
+          baseFreightQuote
+          approvedAmount
+          currency
+        }
+        intentFee {
+          paymentId
+          percentage
+          cap
+          amount
+          rawAmount
+          capApplied
+          status
+          paidAt
+          refundedAt
+          refundPaymentId
+          forfeitedAt
+          appliedAt
+          appliedAmount
+        }
+        finalPayment {
+          status
+          dueAt
+          paidAt
+          paymentId
+          amount
+          grossAmount
+          intentFeeApplied
+        }
+        paymentWindowMinutes
+        buyerNotes
+        cancelledAt
+        cancelReason
+        ghostNftTransferStatus
+        ghostNftTransferredAt
+        timelineStatus {
+          requestCreated
+          intentFeePaid
+          goxReview
+          escrowPayment
+          orderCreated
+        }
+        buyer1Details {
+          id
+          businessName
+          fullName
+          email
+          phone
+          address {
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            latitude
+            longitude
+          }
+          rating
+          logo
+          joinedWorldtradexDate
+          businessType
+        }
+      }
+    }
+  }
+`;
+
+export const GET_AIT_PURCHASE_PREVIEW_BY_COORDINATES = gql`
+  query GetAitPurchasePreviewByCoordinates($input: AitPurchasePreviewByCoordinatesInput!) {
+    getAitPurchasePreviewByCoordinates(input: $input) {
+      success
+      message
+      data {
+        secondaryOrderId
+        orderId
+        originType
+        originCoordinates {
+          latitude
+          longitude
+          timeStamp
+        }
+        requestedRerouteCoordinates {
+          latitude
+          longitude
+          timeStamp
+        }
+        shipmentValue
+        intentFeePercentage
+        intentFeeCap
+        intentFeeRaw
+        intentFeeAmount
+        intentFeeCapApplied
+        rerouteDistanceMiles
+        maxAllowedRerouteMiles
+        withinAllowedRadius
+        freightAdjustmentMin
+        freightAdjustmentMax
+        baseFreightQuote
+        paymentWindowMinutes
+      }
     }
   }
 `;

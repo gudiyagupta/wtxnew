@@ -125,12 +125,14 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
   onBack
 }) => {
   const [activeTab, setActiveTab] = useState<'rfq' | 'orders'>('rfq');
-  const [rfqSubTab, setRfqSubTab] = useState<'seller' | 'ppd' | 'transx'>('seller');
   const [rfqSearchTerm, setRfqSearchTerm] = useState('');
   const [ordersSearchTerm, setOrdersSearchTerm] = useState('');
   const [rfqData, setRfqData] = useState<any[]>([]);
   const [ordersData, setOrdersData] = useState<any[]>([]);
   const [rfqLoading, setRfqLoading] = useState(false);
+
+  // Fixed tabType for RFQ - always use 'seller'
+  const tabType = 'seller';
   
   // Pagination states
   const [rfqCurrentPage, setRfqCurrentPage] = useState(0);
@@ -247,42 +249,13 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
       const result = await rfqProfileQuery.fetchAllRFQsForNewChat(buyerId, tabType, pageSize, page, searchTerm);
 
       if (result.success) {
-        // Filter RFQs based on current sub-tab and transform data
-        const filteredRFQs = result.data.filter((rfq: any) => {
-          if (tabType === 'seller') {
-            return rfq.sellerId && rfq.acceptedQuote?.quoteDetails?.sellerId;
-          } else if (tabType === 'ppd') {
-            return rfq.acceptedQuote?.quoteDetails?.ppdId;
-          } else if (tabType === 'transx') {
-            return rfq.acceptedQuote?.quoteDetails?.transxId;
-          }
-          return false;
-        });
+        const allRFQs = result.data;
 
-        const transformedRFQs = filteredRFQs.map((rfq: any) => {
-          // Use the provided data structure to get user info
-          let userInfo:any = null;
-          let userType = tabType;
-          
-          if (tabType === 'seller') {
-            userInfo = {
-              sellerId: rfq.acceptedQuote?.quoteDetails?.sellerId,
-              name: rfq.acceptedQuote?.quoteDetails?.sellerName,
-              image: rfq.acceptedQuote?.quoteDetails?.sellerImage?.image
-            };
-          } else if (tabType === 'ppd') {
-            userInfo = {
-              ppdId: rfq.acceptedQuote?.quoteDetails?.ppdId,
-              name: rfq.acceptedQuote?.quoteDetails?.ppdName,
-              image: rfq.acceptedQuote?.quoteDetails?.ppdImage?.image
-            };
-          } else if (tabType === 'transx') {
-            userInfo = {
-              transxId: rfq.acceptedQuote?.quoteDetails?.transxId,
-              name: rfq.acceptedQuote?.quoteDetails?.transxName,
-              image: rfq.acceptedQuote?.quoteDetails?.transxImage?.image
-            };
-          }
+        const transformedRFQs = allRFQs.map((rfq: any) => {
+          const userInfo = {
+            sellerId: rfq?.sellerId,
+            name: rfq?.sellerName,
+          };
 
           return {
             title: 'RFQ ID:',
@@ -291,9 +264,11 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             items: [
               {
                 key: 'Quantity: ',
-                value: rfq.quantity
-                  ? `${rfq.quantity} ${rfq.unit || 'N/A'}`
-                  : 'N/A',
+                value: rfq.quantity && rfq.unit
+                        ? `${rfq.quantity} ${rfq.unit}`
+                        : rfq.deliveryData?.length > 0
+                        ? `${rfq.deliveryData.reduce((sum: number, d: any) => sum + (d.PackageDimesions?.boxCount || 0), 0)} boxes`
+                        : '0 boxes',
                 index: 0,
               },
               {
@@ -307,14 +282,14 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                 type: 'outlined',
                 name: 'Select',
                 handler: () => {
-                  onSelect({ 
-                    type: 'rfq', 
+                  onSelect({
+                    type: 'rfq',
                     data: {
                       ...rfq,
-                      userType,
-                      userId: userInfo?.sellerId || userInfo?.ppdId || userInfo?.transxId,
+                      userType: 'seller',
+                      userId: userInfo?.sellerId,
                       userName: userInfo?.name,
-                      userImage: userInfo?.image,
+                      userImage: null,
                       userInfo
                     }
                   });
@@ -323,7 +298,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             ],
             labels: [
               {
-                name: rfq.status || 'RFQ',
+                name: (rfq.status || 'RFQ').replace(/_/g, ' '),
                 type: 'basic',
               },
               {
@@ -346,7 +321,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
 
   // Fetch RFQs for buyer based on user type (using state)
   const fetchBuyerRFQs = async (searchTerm: string = '') => {
-    fetchBuyerRFQsForTab(rfqSubTab, searchTerm, rfqCurrentPage);
+    fetchBuyerRFQsForTab(tabType, searchTerm, rfqCurrentPage);
   };
 
   // Handle tab change
@@ -358,15 +333,6 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
     } else if (tab === 'orders') {
       setOrdersCurrentPage(0);
     }
-  };
-
-  // Handle RFQ sub-tab change
-  const handleRfqSubTabChange = (subTab: 'seller' | 'ppd' | 'transx') => {
-    console.log(`Changing sub-tab from ${rfqSubTab} to ${subTab}`);
-    setRfqSubTab(subTab);
-    setRfqCurrentPage(0);
-    // Use the new subTab value directly instead of relying on state
-    fetchBuyerRFQsForTab(subTab, rfqSearchTerm, 0);
   };
 
   // Handle RFQ search
@@ -384,7 +350,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
   // Handle RFQ pagination
   const handleRfqPageChange = (selectedPage: number) => {
     setRfqCurrentPage(selectedPage);
-    fetchBuyerRFQsForTab(rfqSubTab, rfqSearchTerm, selectedPage);
+    fetchBuyerRFQsForTab(tabType, rfqSearchTerm, selectedPage);
   };
 
   // Handle Orders pagination
@@ -405,9 +371,9 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
   const debouncedRfqSearch = useCallback(
     debounce((searchTerm: string) => {
       setRfqCurrentPage(0);
-      fetchBuyerRFQsForTab(rfqSubTab, searchTerm, 0);
+      fetchBuyerRFQsForTab(tabType, searchTerm, 0);
     }, 1000),
-    [rfqSubTab]
+    [tabType]
   );
 
   const debouncedOrdersSearch = useCallback(
@@ -492,42 +458,6 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
       </div>
 
       <div className="p-4">
-        {/* RFQ Sub-tabs - Only show when RFQ tab is active */}
-        {activeTab === 'rfq' && (
-          <ul className="nav nav-pills nav-fill mb-3" id="rfqSubTabs" role="tablist">
-            <li className="nav-item" role="presentation">
-              <button
-                className={`nav-link ${rfqSubTab === 'seller' ? 'active bg-dark' : ''}`}
-                onClick={() => handleRfqSubTabChange('seller')}
-                type="button"
-              >
-                <i className="bi bi-shop me-2"></i>
-                Seller
-              </button>
-            </li>
-            <li className="nav-item" role="presentation">
-              <button
-                className={`nav-link ${rfqSubTab === 'ppd' ? 'active bg-dark' : ''}`}
-                onClick={() => handleRfqSubTabChange('ppd')}
-                type="button"
-              >
-                <i className="bi bi-truck me-2"></i>
-                PPD
-              </button>
-            </li>
-            <li className="nav-item" role="presentation">
-              <button
-                className={`nav-link ${rfqSubTab === 'transx' ? 'active bg-dark' : ''}`}
-                onClick={() => handleRfqSubTabChange('transx')}
-                type="button"
-              >
-                <i className="bi bi-globe me-2"></i>
-                GoX
-              </button>
-            </li>
-          </ul>
-        )}
-
         {/* Search Bar */}
         <div className="mb-3">
           <div className="input-group">

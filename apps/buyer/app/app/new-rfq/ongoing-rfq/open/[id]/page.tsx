@@ -68,6 +68,20 @@ import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/add
 const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): QuoteCardData => {
   const quote = quoteData || {};
   const rfq = rfqData || {};
+  const isLivestock = (() => {
+    const shipmentType = String(rfq?.shipmentType || quote?.shipmentType || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[_\s-]+/g, '');
+    if (shipmentType.includes('livestock')) return true;
+    if (rfq?.livestockTransportDetails || quote?.livestockTransportDetails) return true;
+    return Boolean(
+      rfq?.headcount ||
+        rfq?.avgWeightPerAnimal ||
+        rfq?.species ||
+        rfq?.breed
+    );
+  })();
   const connectedService =
     (Array.isArray(quote?.connectedPpdServices) && quote.connectedPpdServices[0]) ||
     (Array.isArray(rfq?.connectedPpdServices) && rfq.connectedPpdServices[0]) ||
@@ -168,6 +182,8 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     unit: rfq?.unit,
     ppdName: quote?.ppdName || rfq?.ppdName || 'N/A',
     integrityTracker: rfq?.integrityTracker,
+    shipmentType: rfq?.shipmentType,
+    isLivestock: isLivestock,
     transportType:
       sourcing === 'TransxRFQ'
         ? quote?.transportType || quote?.transportedBy || rfq?.transportedBy || ''
@@ -1406,7 +1422,7 @@ export default function QuoteDetailPage({
               <div className={styles.quoteCardWrapper}>
                 <QuoteCard
                   quote={quoteCardData}
-                  type="rfq-payment"
+                  type={type}
                   quoteId={quoteId}
                   businessInfo={
                     sourcing === 'PpdrRFQ'
@@ -1418,6 +1434,8 @@ export default function QuoteDetailPage({
                           : undefined
                   }
                   sourcing={sourcing}
+                  // Hide AI Match for livestock seller RFQs (invited RFQs with livestock)
+                  showAiMatch={!(sourcing === 'SellerRFQ' && quoteCardData?.isLivestock)}
                   handlequoteclick={(quote: any) => {
                     router.push(
                       `/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId || quoteId}&sourcing=${encodeURIComponent(

@@ -33,9 +33,20 @@ const AddressDetails = () => {
       contactName: item?.contactName || '',
       contactEmail: item?.contactEmail || '',
       contactPhone: item?.contactPhone || '',
+      latitude: item?.latitude,
+      longitude: item?.longitude,
     })) || [];
 
   const handleSaveAddress = async (item: any, mode: 'add' | 'edit') => {
+    const parseCoordinate = (value: unknown): number | null => {
+      if (typeof value === 'number' && Number.isFinite(value)) return value;
+      if (typeof value === 'string' && value.trim()) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+      return null;
+    };
+
     const addressPayload = {
       addressLine1: item.addressLine1 || null,
       addressLine2: item.addressLine2 || null,
@@ -45,6 +56,12 @@ const AddressDetails = () => {
       zipCode: item.zipCode || null,
       contactName: item.contactName || null,
       contactPhone: item.contactPhone || null,
+      ...((mode === 'add' ||
+        item?.latitude !== undefined ||
+        item?.longitude !== undefined) && {
+        latitude: parseCoordinate(item.latitude),
+        longitude: parseCoordinate(item.longitude),
+      }),
     };
 
     if (mode === 'add') {
@@ -124,6 +141,8 @@ const AddressDetails = () => {
           items={addresses}
           onBack={handleBack}
           isLoading={addressLoading}
+          enableAddressAutocomplete
+          allowContactNameEdit
           onSaveAddress={handleSaveAddress}
           onDeleteAddress={handleDeleteAddress}
         />

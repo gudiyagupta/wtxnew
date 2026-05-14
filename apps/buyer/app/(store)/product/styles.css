@@ -258,6 +258,118 @@
   max-width: 100%;
 }
 
+.livestock-details-wrapper {
+  border-radius: 12px;
+}
+
+.livestock-highlight-card {
+  border: 1px solid #d8e8df;
+  border-radius: 12px;
+  background: #f3fbf6;
+  padding: 14px 12px;
+}
+
+.livestock-table tr td {
+  border-bottom: 1px solid #f2f5f8;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.livestock-table tr:last-child td {
+  border-bottom: none;
+}
+
+.livestock-details-wrapper .livestock-attr-name {
+  color: #6c7585;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.livestock-details-wrapper .livestock-attr-value {
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.livestock-details-wrapper .divider-left {
+  border-left: 1px solid #edf2f6 !important;
+}
+
+.livestock-highlight-card .long-text-cell {
+  white-space: normal;
+}
+
+.livestock-highlight-card .long-text-content {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.livestock-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #213547;
+}
+
+.livestock-section-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: #2ea664;
+  flex: 0 0 auto;
+}
+
+.livestock-more-btn {
+  border: none;
+  background: transparent;
+  color: #1f7a48;
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: 6px;
+  padding: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.livestock-more-btn:hover {
+  color: #155e37;
+}
+
+.livestock-cert-row {
+  border-top: 1px solid #d8e8df;
+  padding-top: 12px;
+}
+
+.livestock-cert-label {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #304052 !important;
+  line-height: 1.2;
+}
+
+.livestock-cert-btn {
+  border-radius: 999px;
+  border: 1px solid #aeb9c6;
+  color: #23384f;
+  font-size: 12px;
+  font-weight: 600;
+  background: #ffffff;
+  padding: 8px 14px;
+  min-width: 170px;
+  transition: all 0.2s ease;
+}
+
+.livestock-cert-btn:hover,
+.livestock-cert-btn:focus-visible {
+  border-color: #23384f;
+  color: #13263a;
+  background: #f7fafc;
+}
+
 .alby-card-wrap {
   width: 100%;
   max-width: 100%;
@@ -291,6 +403,10 @@
 
   .quotation-action-slot {
     width: 100%;
+  }
+
+  .livestock-highlight-card {
+    padding: 10px;
   }
 }
 

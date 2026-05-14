@@ -207,7 +207,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
       if (!buyerId) return;
 
       console.log(`Fetching seller RFQs, page: ${page}`);
-      const result = await rfqProfileQuery.fetchAllRFQsForNewChat(buyerId, 'seller', pageSize, page, searchTerm);
+      const result = await rfqProfileQuery.fetchAllRFQsForNewChat(buyerId, 'ppd', pageSize, page, searchTerm);
 
       if (result.success) {
         // Transform RFQ data for seller panel
@@ -279,7 +279,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             ],
             labels: [
               {
-                name: rfq.status || 'RFQ',
+                name: (rfq.status || 'RFQ').replace(/_/g, ' ') || 'RFQ',
                 type: rfq.status === 'Accepted' ? 'success' : 'basic',
               },
               {

@@ -10,9 +10,9 @@ import {
   Row,
   Spinner,
 } from 'react-bootstrap';
-import { Trash, Plus, RefreshCw } from 'lucide-react';
+import { Trash, Plus, RefreshCw, ArrowLeft } from 'lucide-react';
 import { useQuery, useMutation } from '@apollo/client';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import toast from 'react-hot-toast';
 import {
@@ -47,6 +47,7 @@ const AIManagement = () => {
   const [toggleprompt,settoggleprompt]=useState(false)
 
   const searchParams = useSearchParams();
+  const router = useRouter();
   const id = searchParams.get('id');
   const [suggestions, setSuggestions] = useState<Prompt[]>([]);
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
@@ -207,7 +208,15 @@ const AIManagement = () => {
         <Card.Body className="p-4 ai-management__main-body">
           {/* Header */}
           <Row className="align-items-center mb-4 ai-management__header">
-            <Col>
+            <Col className="d-flex align-items-center gap-2">
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                className="ai-management__back-btn"
+                onClick={() => router.push(`/app/product/edit/${id}`)}
+              >
+                <ArrowLeft size={16} />
+              </Button>
               <h5 className="fw-bold mb-0">AI Prompt Management</h5>
             </Col>
             <Col xs="auto" className="ai-management__toggle">
