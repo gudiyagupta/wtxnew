@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { PpdStepper } from '@wtx/shared/ui';
 import { CenteredLoader } from 'apps/buyer/components';
 import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
+import BuyerProfileModal from 'apps/buyer/components/new-rfq/BuyerProfileModal';
 import { GET_AIT_PURCHASE_FLOW } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from './page.module.css';
 
@@ -187,6 +189,8 @@ const getReviewStatusLabel = (statusLabel?: string | null): string => {
 const AitRerouteRfqDetailClient = ({
   listingId,
 }: AitRerouteRfqDetailClientProps) => {
+  const [showProfileModal, setShowProfileModal] = useState(false);
+
   const { data, loading, error } = useQuery<GetAitPurchaseFlowResponse>(
     GET_AIT_PURCHASE_FLOW,
     {
@@ -257,7 +261,7 @@ const AitRerouteRfqDetailClient = ({
 
   const shipmentOverview = [
     { label: 'Livestock', value: productName },
-    { label: 'Breed', value: 'Black Angus' },
+    { label: 'Breed', value: item.productType || 'N/A' },
     {
       label: 'Headcount',
       value:
@@ -265,7 +269,7 @@ const AitRerouteRfqDetailClient = ({
           ? FALLBACK_VALUE
           : String(item.headcount),
     },
-    { label: 'Weight Range', value: '450-500 KG' },
+    { label: 'Weight Range', value: item.weight ? `${item.weight} kg` : 'N/A' },
     {
       label: 'Current Location',
       value: removeUnderscore(item.currentLocation),
@@ -400,14 +404,19 @@ const AitRerouteRfqDetailClient = ({
             </div>
             <div className={styles.vendorStrip}>
               <div className={styles.vendorLeft}>
-                <div className={styles.vendorLogo}>G</div>
+                <div className={styles.vendorLogo}>
+                  {item.buyerName ? item.buyerName.charAt(0).toUpperCase() : 'U'}
+                </div>
                 <div>
                   <p className={styles.vendorLabel}>Current Owner</p>
-                  <p className={styles.vendorName}>{item.buyerName || 'Green Valley Ranch'}</p>
-                  <p className={styles.vendorRating}>4.6</p>
+                  <p className={styles.vendorName}>{item.buyerName || FALLBACK_VALUE}</p>
                 </div>
               </div>
-              <button type="button" className={styles.vendorButton}>
+              <button
+                type="button"
+                className={styles.vendorButton}
+                onClick={() => setShowProfileModal(true)}
+              >
                 View Profile
               </button>
             </div>
@@ -445,6 +454,14 @@ const AitRerouteRfqDetailClient = ({
           </article>
         </section>
       </div>
+
+      {/* Buyer Profile Modal */}
+      <BuyerProfileModal
+        isOpen={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+        userId={item.buyerId || ''}
+        userType="buyer"
+      />
     </section>
   );
 };

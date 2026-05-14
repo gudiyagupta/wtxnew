@@ -17,16 +17,16 @@ export const DraggableHelpButton: React.FC = () => {
   // Initialize position (above the AI searchbar at bottom right)
   useEffect(() => {
     const updatePosition = () => {
-      const buttonWidth = 120; // Approximate button width
-      const buttonHeight = 60;
-      const marginRight = 30; // Increased margin from right to avoid scrollbar
-      const searchbarHeight = 70; // AI searchbar height + spacing
-      const marginBottom = 20;
-      const totalBottomOffset = searchbarHeight + marginBottom; // Position above searchbar
-      setPosition({
-        x: window.innerWidth - buttonWidth - marginRight,
-        y: window.innerHeight - buttonHeight - totalBottomOffset,
-      });
+      const buttonWidth = 120;
+      const buttonHeight = 48;
+      const marginRight = 20;
+      const marginBottom = 100; // Position above searchbar with enough space
+      const maxBottom = window.innerHeight - 20;
+
+      const newX = window.innerWidth - buttonWidth - marginRight;
+      const newY = maxBottom - buttonHeight;
+
+      setPosition({ x: newX, y: newY });
     };
 
     updatePosition();
@@ -156,10 +156,12 @@ export const DraggableHelpButton: React.FC = () => {
       <div
         ref={buttonRef}
         className={`help-draggable-button ${isDragging ? 'dragging' : ''}`}
-        style={{
+        style={isDragging ? {
           left: `${position.x}px`,
           top: `${position.y}px`,
-        }}
+          bottom: 'auto',
+          right: 'auto',
+        } : undefined}
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
         onClick={handleClick}
@@ -194,8 +196,8 @@ export const DraggableHelpButton: React.FC = () => {
           ref={menuRef}
           className="help-button-menu"
           style={{
-            left: `${Math.min(position.x, window.innerWidth - 320)}px`,
-            bottom: `${window.innerHeight - position.y + 10}px`,
+            right: '20px',
+            bottom: '145px',
           }}
         >
           <div className="help-menu-header">

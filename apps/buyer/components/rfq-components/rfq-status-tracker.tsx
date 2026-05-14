@@ -407,8 +407,8 @@ export default function RFQStatusTracker({
       {/* Transport selection UI - show for remaining boxes or livestock orders */}
       {shouldShowTransportArrangement && (
         <>
-          {/* Box selection UI - show when remainingBoxes !== 0 (user can assign boxes to transport) */}
-          {isProcessingStatus && orderData?.remainingBoxes != null && orderData.remainingBoxes > 0 && (
+          {/* Box selection UI - show when remainingBoxes !== 0 OR is livestock order */}
+          {isProcessingStatus && (orderData?.remainingBoxes > 0 || isLivestockOrder) && (
             <ThirdPartySection
               readyItems={readyItems}
               rfqs={rfqs}

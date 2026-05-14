@@ -113,6 +113,8 @@ const CreateGoxPage = () => {
   const ppdPoId = searchParams.get('ppdPoId');
   const ppdPOIDForRawMaterial = searchParams.get('ppdPOIDForRawMaterial');
   const ppdId = searchParams.get('ppdId');
+  const productTypeParam = searchParams.get('productType');
+  const isProductTypeLivestock = productTypeParam?.toLowerCase() === 'livestock';
   const productIdIndexParam = searchParams.get('productIdIndex');
   const productIdIndex =
     productIdIndexParam !== null && !Number.isNaN(parseInt(productIdIndexParam, 10))
@@ -125,20 +127,22 @@ const CreateGoxPage = () => {
   const [shipmentTypeKey, setShipmentTypeKey] = useState(0);
   const shipmentTypeParam = searchParams.get('shipmentType');
 
-  const defaultShipmentType =
-    DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'general-cargo') ||
-    DEFAULT_SHIPMENT_TYPE_OPTIONS[0];
-
-  // Use local state to track selected shipment type - initialized from URL param
-  const [selectedShipmentType, setSelectedShipmentType] = useState<ShipmentTypeOption>(() =>
+ const defaultShipmentType =
+    isProductTypeLivestock
+      ? DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'livestock') ||
+        DEFAULT_SHIPMENT_TYPE_OPTIONS[0]
+      : DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'general-cargo') ||
+        DEFAULT_SHIPMENT_TYPE_OPTIONS[0];
+  const selectedShipmentType =
     DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === shipmentTypeParam) ||
-    defaultShipmentType
-  );
-  const isLivestockShipmentType = selectedShipmentType.id === 'livestock';
+    defaultShipmentType;
+  const isLivestockShipmentType = selectedShipmentType.id === 'livestock'
+  // Show livestock order selector when it's livestock shipment type and not in detail mode
+  // OR when we have ppdPoId with productType=livestock
   const shouldShowLivestockOrderSelector =
     isLivestockShipmentType &&
     !isDetailMode &&
-    !(ppdPOIDForRawMaterial || ppdPoId || ppdId);
+    !(ppdPOIDForRawMaterial || ppdId);
   const shipmentTypeEnumMap: Record<
     string,
     'Agricultural' | 'Livestock' | 'GeneralCargo'
@@ -316,6 +320,23 @@ const CreateGoxPage = () => {
   } = useQuery(GER_ADDRESS, {
     skip: !buyerId,
   });
+
+  // Auto-select livestock order when ppdPoId is provided in URL
+  useEffect(() => {
+    if (!ppdPoId || !isLivestockShipmentType || isDetailMode) return;
+
+    // Wait for livestock orders to be fetched
+    if (livestockOrders.length === 0) return;
+
+    // Check if the ppdPoId matches any livestock order's sellerPoId
+    const matchingOrder = livestockOrders.find(
+      (order) => order.sellerPoId === ppdPoId
+    );
+
+    if (matchingOrder) {
+      setSelectedLivestockOrderId(matchingOrder.sellerPoId);
+    }
+  }, [ppdPoId, livestockOrders, isLivestockShipmentType, isDetailMode]);
 
   const [saveAddressMutation] = useMutation(SAVE_ADDRESS);
   const [createGoxRfqMutation, { loading: creatingRfq }] =

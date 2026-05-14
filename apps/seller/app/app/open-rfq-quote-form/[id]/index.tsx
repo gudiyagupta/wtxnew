@@ -1334,7 +1334,7 @@ const RfqOpenSendQuote = (props: any) => {
                               productSelectComponent={
                                 <div className="row mb-3" key={productId || 'empty'}>
                                   <div className="col-md-12">
-                                      {(!productList || productList.length === 0) ? (
+                                    {(!productList || productList.length === 0) ? (
                                       <div className="text-center py-4" style={{
                                         display: 'flex',
                                         flexDirection: 'column',
@@ -1395,7 +1395,8 @@ const RfqOpenSendQuote = (props: any) => {
                                               errors.product &&
                                               (touched.product || hasAttemptedSubmit)
                                                 ? '#dc3545'
-                                                : provided.borderColor, backgroundColor:
+                                                : provided.borderColor,
+                                            backgroundColor:
                                               errors.product &&
                                               (touched.product || hasAttemptedSubmit)
                                                 ? '#fff5f5'
@@ -1419,7 +1420,6 @@ const RfqOpenSendQuote = (props: any) => {
                                         isClearable
                                       />
                                     )}
-
                                   </div>
                                 </div>
                               }
