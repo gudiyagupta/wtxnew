@@ -302,6 +302,7 @@ export const SECONDARY_PRODUCT_LIST = gql`
             nftHolder
             tokenId
             nftHash
+            mintedAt
             holderId
           }
           packageDimensions {
@@ -790,6 +791,7 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
             nftHolder
             tokenId
             nftHash
+            mintedAt
             holderId
           }
           packageDimensions {
@@ -3379,6 +3381,7 @@ export const SECONDARY_ORDER_HISTORY_LIST = gql`
             nftHolder
             tokenId
             nftHash
+            mintedAt
             holderId
           }
           packageDimensions {
@@ -3831,6 +3834,7 @@ export const SECONDARY_ORDER_DETAIL = gql`
             nftHolder
             tokenId
             nftHash
+            mintedAt
             holderId
           }
           packageDimensions {
@@ -4825,6 +4829,7 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
             tokenId
             holderId
             nftHolder
+            mintedAt
           }
           updatedAt
           taxTotal

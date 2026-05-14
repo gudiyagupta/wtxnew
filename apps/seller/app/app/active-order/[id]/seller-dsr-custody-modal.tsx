@@ -231,7 +231,7 @@ const buildSellerDsrPreview = (
     owner: formatBuyerName(buyerName),
     dsrId: nftDetails?.nftHash || 'N/A',
     mintedOn: formatMintedOn(
-      nftDetails?.mintedupdate || nftDetails?.mintedUpdate
+      nftDetails?.mintedAt || '-'
     ),
     transferable: 'Yes',
     mainExplorerUrl: getExplorerUrl(nftDetails?.nftHash),

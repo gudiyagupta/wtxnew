@@ -808,6 +808,10 @@ export const VIEW_ORDER_HISTORY = gql`
         updatedAt
         nftDetails {
           nftHolder
+          tokenId
+          nftHash
+          mintedAt
+          holderId
         }
         shipmentDetails {
           carrierCode

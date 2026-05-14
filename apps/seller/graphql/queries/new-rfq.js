@@ -268,6 +268,9 @@ export const GET_ORDER_LIST = gql`
       }
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        holderId
       }
       childOrder {
         currency
@@ -776,6 +779,10 @@ query GetOrderDetailsById($orderId: String!) {
       }
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        mintedAt
+        holderId
       }
       childOrder {
         currency
