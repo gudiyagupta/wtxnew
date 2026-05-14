@@ -60,11 +60,6 @@ const validationSchema = stepOneValidationSchema
   .concat(stepTwoValidationSchema)
   .shape({
     fullName: yup.string().trim().required('Full name is required'),
-    email: yup
-      .string()
-      .trim()
-      .email('Enter a valid email')
-      .required('Email is required'),
   });
 
 const defaultValues: FormValues = {
@@ -707,6 +702,7 @@ const SellerProfileEditPage = () => {
                       value={values.email}
                       onChange={handleChange}
                       onBlur={handleBlur}
+                      disabled
                     />
                     {errors.email && touched.email && (
                       <p className={styles.error}>{errors.email as string}</p>
