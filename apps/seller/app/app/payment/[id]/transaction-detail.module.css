@@ -1,165 +1,110 @@
-.page {
-  width: 100%;
-  max-width: none;
-  margin: 20px 0 32px;
-  padding: 0 24px 32px;
-  background: #ffffff;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+.pageWrapper {
+  max-width: 1200px;
+  margin: 20px auto 30px auto;
+  padding: 0 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: 'DM Sans', sans-serif;
 }
 
 .header {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid #e5e7eb;
+  justify-content: flex-start;
+}
+
+.poId {
+  font-size: 0.875rem;
+  color: #64748b;
+  font-weight: 600;
+  display: block;
+  margin-top: 2px;
 }
 
 .backButton {
-  border: none;
-  background: transparent;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  color: #111827;
+  transition: all 0.2s ease;
+}
+
+.backButton:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
 }
 
 .backIcon {
-  width: 16px;
-  height: 16px;
-  display: block;
-  margin-bottom: 25px;
-}
-
-.titleGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #111827;
-}
-
-.subtitle {
-  font-size: 0.9rem;
-  color: #6b7280;
-  font-weight: 600;
-}
-
-.card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
-  overflow: hidden;
-}
-
-.cardHeader {
-  padding: 14px 18px;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.cardTitle {
-  font-weight: 700;
-  color: #111827;
   font-size: 1rem;
+  line-height: 1;
+  margin-top: 2px;
 }
 
-.cardBody {
+.headerText {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 16px 18px 18px;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 1rem;
+  color: #0f172a;
 }
-.detailRow {
+
+/* Main Content Grid Layout */
+.mainContent {
   display: grid;
-  grid-template-columns: minmax(160px, 0.4fr) minmax(0, 0.6fr);
-  column-gap: 20px;
-  align-items: center;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
 }
 
-.detailLabel {
-  color: #4b5563;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.detailValue {
+.leftColumn {
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  color: #111827;
-  font-size: 0.95rem;
-  font-weight: 600;
-  gap: 10px;
+  flex-direction: column;
+  gap: 24px;
 }
 
-.amount {
-  font-weight: 700;
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  position: sticky;
+  top: 20px;
 }
 
-.statusBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 12px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 0.85rem;
-  border: 1px solid transparent;
-  background: #f3f4f6;
-  color: #374151;
+/* Responsive Styles */
+@media (max-width: 1024px) {
+  .mainContent {
+    grid-template-columns: 1fr 300px;
+  }
 }
 
-.escrow {
-  background: #f5f3ff;
-  color: #6b21a8;
-  border-color: #e9d5ff;
-}
-
-.success {
-  background: #ecfdf3;
-  color: #15803d;
-  border-color: #bbf7d0;
-}
-
-.pending {
-  background: #fff7ed;
-  color: #c2410c;
-  border-color: #fed7aa;
-}
-
-.error {
-  background: #fef2f2;
-  color: #b91c1c;
-  border-color: #fecdd3;
-}
-
-.neutral {
-  background: #f3f4f6;
-  color: #374151;
-  border-color: #e5e7eb;
-}
-
-@media (max-width: 640px) {
-  .page {
-    padding: 0 14px 28px;
+@media (max-width: 900px) {
+  .mainContent {
+    grid-template-columns: 1fr;
   }
 
-  .cardBody {
-    gap: 16px;
+  .rightColumn {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .pageWrapper {
+    margin-top: 24px;
+    padding: 0 16px 32px;
   }
 
-  .detailRow {
-    grid-template-columns: minmax(120px, 0.45fr) minmax(0, 0.55fr);
-  }
-
-  .detailValue {
+  .backButton {
+    width: 100%;
     justify-content: flex-start;
   }
 }

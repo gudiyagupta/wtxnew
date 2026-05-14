@@ -7,6 +7,7 @@ export const SECONDARY_PO_LIST = gql`
       message
       items {
         id
+        fedexChildOrderMeta
         item {
           id
           farmId

@@ -31,14 +31,15 @@ const Dashboard = () => {
   const [isVerified, setIsVerified] = useState<boolean | null>(null);
   const searchParams = useSearchParams();
   const platform = searchParams.get('platform');
+
   useEffect(() => {
     // Check if password is verified
     const verified = Cookies.get('wtxRedirectToDashboard') === 'true';
     setIsVerified(verified);
   }, []);
 
-  // Show password form if not verified
- if (isVerified === false && platform !== 'flutter') {
+  // Show password form if not verified (skip for flutter platform)
+  if (isVerified === false && platform !== 'flutter') {
     return (
       <ModulePassword
         cookieName="wtxRedirectToDashboard"

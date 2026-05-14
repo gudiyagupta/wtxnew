@@ -35,7 +35,7 @@ const STATUS_OPTIONS = [
 ];
 
 const SORT_OPTIONS: FilterOption[] = [
-  { label: 'Sort By', value: 'Sort By' },
+  // { label: 'Sort By', value: 'Sort By' },
   { label: 'Latest to Oldest', value: 'desc' },
   { label: 'Oldest to Latest', value: 'asc' },
 ];
@@ -323,7 +323,7 @@ const ActiveOrderPage = () => {
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
-        processedOrders.sort((a: any, b: any) => {
+        processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;

@@ -20,6 +20,7 @@ import { show } from '@intercom/messenger-js-sdk';
 import KycCompleteModal from 'apps/buyer/components/modal/kyc/KycCompleteModal';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import AitPaymentRequiredCards from 'apps/buyer/components/dashboard/ait-payment-required-cards';
 
 const ACTIVE_RFQ_CREATED_FOR = ['Seller', 'PPD', 'Transx'];
 const ACTIVE_RFQ_STATUS = [
@@ -520,6 +521,8 @@ const { convertPrice } = useConvertedPrice();
               <p className="rfq-loading">No recently viewed products yet.</p>
             )}
           </section>
+
+          <AitPaymentRequiredCards />
         </div>
 
         

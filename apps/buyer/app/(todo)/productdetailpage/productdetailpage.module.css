@@ -121,10 +121,43 @@
   margin-bottom: 16px;
 }
 
+.purchaseStatusTag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #0bbf7c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
 .quantityText {
   font-size: 16px;
   color: #183B59;
   font-weight: 400;
+}
+
+.perUnitText {
+  font-size: 20px;
+  color: #4b5563;
+  font-weight: 500;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+.totalShipmentPriceText {
+  font-size: 16px;
+  color: #4b5563;
+  font-weight: 500;
+  margin-top: -4px;
+}
+
+.totalShipmentPriceText strong {
+  color: #1f2937;
+  font-weight: 700;
 }
 
 .detailsGrid {
@@ -185,6 +218,13 @@
 
 .buyButton:active:not(:disabled) {
   transform: translateY(0);
+}
+
+.buyButtonLivestock {
+  padding: 13px 20px;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 /* Buyer Info Layout - 70% left, 30% right */
@@ -305,6 +345,223 @@
   padding: 20px 24px;
 }
 
+.livestockSectionCard {
+  margin-top: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 14px 18px;
+}
+
+.livestockSectionTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 12px;
+}
+
+.livestockMetricsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.livestockMetricItem {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.livestockMetricLabel {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.livestockMetricValue {
+  font-size: 16px;
+  color: #111827;
+  font-weight: 700;
+}
+
+.healthComplianceGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.healthComplianceItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.healthComplianceContent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.healthComplianceIcon {
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+.healthComplianceName {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.healthComplianceViewBtn {
+  padding: 6px 12px;
+  background: #2563eb;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+
+.healthComplianceViewBtn:hover {
+  background: #1d4ed8;
+}
+
+.healthComplianceButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 16px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.healthComplianceButton:hover {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+.noCertificatesText {
+  font-size: 14px;
+  color: #9ca3af;
+  text-align: center;
+  padding: 12px;
+}
+
+.livestockTransportHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.aitEnabledBadge {
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.livestockTransportGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.livestockTransportColumn {
+  padding: 8px 0;
+}
+
+.livestockTransportColumn:first-child {
+  border-right: 1px solid #e5e7eb;
+  padding-right: 14px;
+}
+
+.livestockTransportSubTitle {
+  font-size: 16px;
+  color: #111827;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.livestockTransportRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.livestockTransportRow strong {
+  color: #111827;
+  font-weight: 700;
+  text-align: right;
+}
+
+.livestockAddressTitle {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.livestockAddressText {
+  font-size: 14px;
+  color: #4b5563;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.rerouteNotice {
+  margin-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  background: #fff9e8;
+  border-radius: 0 0 10px 10px;
+  padding: 10px 12px;
+}
+
+.rerouteNoticeTitle {
+  font-size: 14px;
+  color: #b45309;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.rerouteNoticeText {
+  font-size: 13px;
+  color: #b45309;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 /* Responsive Design */
 @media (max-width: 1200px) {
   .pageLayout {
@@ -403,6 +660,25 @@
 
   .detailValue {
     font-size: 16px;
+  }
+
+  .livestockMetricsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .healthComplianceGrid {
+    flex-direction: column;
+  }
+
+  .livestockTransportGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .livestockTransportColumn:first-child {
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+    padding-right: 0;
+    padding-bottom: 10px;
   }
 }
 
