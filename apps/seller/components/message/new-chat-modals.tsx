@@ -242,7 +242,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             items: [
               {
                 key: 'Status: ',
-                value: rfq.status || 'N/A',
+                value: (rfq.status || 'RFQ').replace(/_/g, ' ') || 'N/A',
                 index: 0,
               },
               {
@@ -293,7 +293,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             ],
             labels: [
               {
-                name: rfq.status || 'RFQ',
+                name: (rfq.status || 'RFQ').replace(/_/g, ' ') || 'RFQ',
                 type: rfq.status === 'Accepted' ? 'success' : 'basic',
               },
               {
@@ -669,7 +669,7 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
     <div>
       <div
         className="modal show d-block"
-        style={{ background: '#00000080' }}
+        style={{ background: '#00000080', zIndex: 100000 }}
         role="dialog"
         aria-labelledby="orderUsersModalTitle"
         aria-hidden="true"

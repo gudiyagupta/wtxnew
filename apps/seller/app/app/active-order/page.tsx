@@ -12,6 +12,7 @@ import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../co
 import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
+import MessageDropdown from 'apps/seller/components/message/message-dropdown';
 import styles from './active-order.module.css';
 
 type StatusFilter = 'all' | string;
@@ -215,6 +216,7 @@ const ActiveOrderPage = () => {
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
   const [loadingSubOrders, setLoadingSubOrders] = useState<Record<string, boolean>>({});
+  const [openMessageDropdownId, setOpenMessageDropdownId] = useState<string | null>(null);
 
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -393,29 +395,6 @@ const ActiveOrderPage = () => {
     window.location.href = `/app/active-order/${orderId}?PoType=${poType || ''}`;
   };
 
-  const handleMessageClick = (order: OrderItem) => {
-    const mDetails: Record<string, any> = {
-      name:
-        order.buyer?.fullName ||
-        order.buyer?.name ||
-        order.seller?.businessName ||
-        order.transx?.businessName ||
-        order.ppd?.businessName ||
-        'User',
-      image: order.buyerImage || null,
-    };
-
-    if (order.buyerId) mDetails.buyerId = order.buyerId;
-    if (order.sellerId) mDetails.sellerId = order.sellerId;
-    if (order.transxId) mDetails.transxId = order.transxId;
-
-    if (mDetails.buyerId || mDetails.sellerId || mDetails.transxId) {
-      localStorage.setItem('mDetails', JSON.stringify(mDetails));
-    }
-
-    window.location.href = '/app/message';
-  };
-
   const handlePostedOnChange = (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => {
     setDatePreset(preset);
     if (customRange) {
@@ -504,20 +483,35 @@ const ActiveOrderPage = () => {
                 ];
 
                 return (
-                  <OngoingRfqCard
-                    key={order.id}
-                    rfq={rfqItem}
-                    customMetricColumns={customMetricColumns}
-                    prefix="PO"
-                    hideBadges={true}
-                    hideIntegrityTrackerForHeadUnit={true}
-                    notificationCount={order.unreadNotificationCount || 0}
-                    onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
-                    onMessageClick={() => handleMessageClick(order)}
-                    onMenuClick={() => { }}
-                    showMoreOptions={false}
-                    showTitleMessageButton={false}
-                  />
+                  <div key={order.id} className={styles.orderCardWrapper}>
+                    <OngoingRfqCard
+                      rfq={rfqItem}
+                      customMetricColumns={customMetricColumns}
+                      prefix="PO"
+                      hideBadges={true}
+                      notificationCount={order.unreadNotificationCount || 0}
+                      onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
+                      onMessageClick={() => setOpenMessageDropdownId(openMessageDropdownId === order.id ? null : order.id)}
+                      onMenuClick={() => { }}
+                      showMoreOptions={false}
+                      showTitleMessageButton={false}
+                      showHeaderMessageButton={true}
+                    />
+                    {openMessageDropdownId === order.id && (
+                      <div className={styles.messageDropdownContainer}>
+                        <MessageDropdown
+                          orderId={order.id}
+                          orderDetails={order}
+                          className={styles.messageDropdown}
+                          isOpen={true}
+                          onToggle={(isOpen) => {
+                            if (!isOpen) setOpenMessageDropdownId(null);
+                          }}
+                          hideButton={true}
+                        />
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
