@@ -583,7 +583,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     // Supplier Matching Response
     if (msg.intent === 'Supplier-Matching') {      
       return (
-        <div className="message-content">
+        <div className="message-content max-width">
           <div className="d-flex justify-content-end mb-3 gap-2">
             {copiedIndex === index && (
               <div className="mr-2">
