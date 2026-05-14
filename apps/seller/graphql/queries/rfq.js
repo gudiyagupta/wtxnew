@@ -921,6 +921,62 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
         read
       }
     }
+    recommended_rfqs {
+      id
+      typename
+      buyerName
+      unit
+      detailRequirements
+      status
+      productQuotePrice
+      createdAt
+      updatedAt
+      buyerId
+      currentBids
+      expiryDate
+      integrityTracker
+      productName
+      quantity
+      attachments
+      expectedDeliveryDate
+      preferredLocation
+      quoteId
+      categoryId
+      normalized_product
+      ai_tags
+      changeRequest {
+        message
+        read
+      }
+    }
+    other_rfqs {
+      id
+      typename
+      buyerName
+      unit
+      detailRequirements
+      status
+      productQuotePrice
+      createdAt
+      updatedAt
+      buyerId
+      currentBids
+      expiryDate
+      integrityTracker
+      productName
+      quantity
+      attachments
+      expectedDeliveryDate
+      preferredLocation
+      quoteId
+      categoryId
+      normalized_product
+      ai_tags
+      changeRequest {
+        message
+        read
+      }
+    }
   }
 }
 `;

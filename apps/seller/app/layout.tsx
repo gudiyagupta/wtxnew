@@ -229,20 +229,21 @@ const link = ApolloLink.split(
           (operation) => operation.getContext().clientName === 'sellerStorefront',
           storefrontLink,
           ApolloLink.split(
-            ({ query }) => {
-              const definition = getMainDefinition(query);
+            (operation) => {
+              const definition = getMainDefinition(operation.query);
               return (
                 definition.kind === 'OperationDefinition' &&
                 definition.operation === 'mutation' &&
-                query.definitions.some(
-                  (def: any) =>
-                    'name' in def &&
-                    (def.name?.value.toLowerCase().includes('upload') ||
-                      def.name?.value.toLowerCase().includes('validate'))
-                )
+                (operation.getContext().clientName === 'upload' ||
+                  operation.query.definitions.some(
+                    (def: any) =>
+                      'name' in def &&
+                      (def.name?.value.toLowerCase().includes('upload') ||
+                        def.name?.value.toLowerCase().includes('validate'))
+                  ))
               );
             },
-            uploadLink, // Use uploadLink for file uploads
+            uploadLink, // Use uploadLink for file uploads and clientName='upload' context
             httpLink // Default to normal HTTP link
           )
         ))

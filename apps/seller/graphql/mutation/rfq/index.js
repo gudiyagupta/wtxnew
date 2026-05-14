@@ -111,3 +111,32 @@ export const MARK_TRACKER_ORDER_AS_DELIVERED = gql`
     }
   }
 `;
+
+// Smart Fill — proxy file to rfq-fill via seller backend
+export const EXTRACT_QUOTE_FROM_DOCUMENT = gql`
+  mutation ExtractQuoteFromDocument($file: Upload!) {
+    extractQuoteFromDocument(file: $file) {
+      success
+      message
+      data {
+        productName
+        productQuotePrice
+        estimatedPreparationTime
+        totalAmount
+        packageDimensions {
+          length
+          breadth
+          height
+          unit
+          weight
+          weightUnit
+          numberOfBoxes
+        }
+        additionalNotes
+        tradeAttributes
+        keywords
+        productDescription
+      }
+    }
+  }
+`;

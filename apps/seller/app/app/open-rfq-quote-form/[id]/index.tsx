@@ -55,6 +55,9 @@ import { Edit3, MessageCircle } from 'lucide-react';
 import { PackageDimensionsCard } from '../package-dimensions-card';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import { getCalendarDayDifference } from '@wtx/helper';
+import { SmartFillCard } from 'apps/seller/components/SmartFill';
+
+const SMART_FILL_ENABLED = process.env.NEXT_PUBLIC_SMART_FILL_ENABLED === 'true';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -120,6 +123,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [supportingDocs, setSupportingDocs] = useState<any[]>([]);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [showSmartFill, setShowSmartFill] = useState(SMART_FILL_ENABLED);
   const [newAddressData, setNewAddressData] = useState({
     addressLine1: '',
     addressLine2: '',
@@ -1150,6 +1154,69 @@ const RfqOpenSendQuote = (props: any) => {
   // api call - get total cost based on tracker inputs
   // Removed duplicate useEffect - API call is now handled in TrackerRequirementCard with debouncing
 
+  // Smart Fill: pre-fill form from extracted document data; pass null to undo
+  const handleSmartFillApply = (extracted: any | null) => {
+    if (!extracted) {
+      // Undo — reset pre-filled fields to empty
+      setFormData((prev: any) => ({
+        ...prev,
+        productQuotePrice: '',
+        estimatedPreparationTime: '',
+        estimatedInvoiceAmount: '',
+        additionalNotes: '',
+      }));
+      setPackages([
+        {
+          id: 1,
+          dimension: { length: '', width: '', height: '', unit: '' },
+          weight: { noOfboxes: '', unit: '' },
+          numberOfBoxes: '',
+        },
+      ]);
+      return;
+    }
+
+    const d = extracted;
+    setFormData((prev: any) => ({
+      ...prev,
+      ...(d.productQuotePrice
+        ? { productQuotePrice: String(parseFloat(d.productQuotePrice) || '') }
+        : {}),
+      ...(d.estimatedPreparationTime
+        ? { estimatedPreparationTime: String(parseInt(d.estimatedPreparationTime) || '') }
+        : {}),
+      ...(d.totalAmount
+        ? { estimatedInvoiceAmount: String(parseFloat(d.totalAmount) || '') }
+        : {}),
+      ...(d.additionalNotes || d.productDescription
+        ? {
+            additionalNotes: [d.additionalNotes, d.productDescription]
+              .filter(Boolean)
+              .join('\n\n'),
+          }
+        : {}),
+    }));
+
+    if (d.packageDimensions?.length || d.packageDimensions?.weight) {
+      const pd = d.packageDimensions;
+      setPackages([
+        {
+          id: 1,
+          dimension: {
+            length: pd.length || '',
+            width: pd.breadth || '',
+            height: pd.height || '',
+            unit: pd.unit || '',
+          },
+          weight: {
+            noOfboxes: pd.weight || '',
+            unit: pd.weightUnit || '',
+          },
+          numberOfBoxes: pd.numberOfBoxes || '',
+        },
+      ]);
+    }
+  };
 
   return (
     <section className="mt-12">
@@ -1250,12 +1317,20 @@ const RfqOpenSendQuote = (props: any) => {
                         setFieldTouched
                       }) => (
                         <>
-                          <form 
+                          <form
                             onSubmit={(e) => {
                                 setHasAttemptedSubmit(true);
                                 handleSubmit(e);
                             }}
                           >
+                            {/* Smart Fill — AI document extraction (feature-flagged) */}
+                            {showSmartFill && (
+                              <SmartFillCard
+                                onApply={handleSmartFillApply}
+                                onDismiss={() => setShowSmartFill(false)}
+                              />
+                            )}
+
                             {/* Quotation Form Card */}
                             <QuotationFormCard
                               productQuotePrice={formData?.productQuotePrice}
