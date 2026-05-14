@@ -1537,8 +1537,6 @@ const CreateGoxPage = () => {
         // if (rfqId) {
         //   await matchTopRfq(values, rfqId)
         // }
-
-        // window.location.href = '/app/new-rfq';
       } else {
         const errorMessage = data?.createTransxRFQ?.message;
         if (isBoxCountExceededMessage(errorMessage)) {
@@ -1670,19 +1668,18 @@ const CreateGoxPage = () => {
     }
   }, [isDetailMode, pickupAddresses, deliveryAddresses]);
 
-  // Auto-redirect after 3 seconds when success modal is shown
   useEffect(() => {
-    if (open) {
-      const redirectTimer = setTimeout(() => {
-        setOpen(false);
-        router.push('/app/new-rfq');
-      }, 3000);
-
-      return () => {
-        clearTimeout(redirectTimer);
-      };
+    if (!open) {
+      return;
     }
-  }, [open, router]);
+
+    const redirectTimer = setTimeout(() => {
+      setOpen(false);
+      window.location.href = '/app/new-rfq';
+    }, 3000);
+
+    return () => clearTimeout(redirectTimer);
+  }, [open]);
 
   return (
     <div className="create-gox-page">
@@ -2614,6 +2611,7 @@ const CreateGoxPage = () => {
           showButton={false}
           successHandler={() => {
             setOpen(false);
+            window.location.href = '/app/new-rfq';
           }}
         />
       )}
