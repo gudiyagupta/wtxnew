@@ -193,17 +193,21 @@
 
 .toolbarSingleRow {
   flex-direction: row;
-  align-items: stretch;
+  align-items: center;
+  gap: 16px;
 }
 
 .searchField {
   position: relative;
+  flex: 1 1 100%;
   width: 100%;
+  min-width: 0;
 }
 
 .searchFieldSingleRow {
-  flex: 1.1 1 0;
-  min-width: 280px;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
 }
 
 .searchIcon {
@@ -239,12 +243,13 @@
   /* flex-wrap: wrap; */
   gap: 12px;
   align-items: center;
-  width: 100%;
 }
 
 .selectGroupSingleRow {
-  flex: 1 1 0;
-  width: auto;
+  flex: 0 0 auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
 }
 
 .selectWrapper {
@@ -255,7 +260,10 @@
 }
 
 .selectWrapperSingleRow {
-  min-width: 0;
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 140px;
+  max-width: 200px;
 }
 
 .select {
