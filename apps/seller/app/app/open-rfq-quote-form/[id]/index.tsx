@@ -1325,10 +1325,12 @@ const RfqOpenSendQuote = (props: any) => {
                           >
                             {/* Smart Fill — AI document extraction (feature-flagged) */}
                             {showSmartFill && (
-                              <SmartFillCard
-                                onApply={handleSmartFillApply}
-                                onDismiss={() => setShowSmartFill(false)}
-                              />
+                              <div className="mt-4 mb-3">
+                                <SmartFillCard
+                                  onApply={handleSmartFillApply}
+                                  onDismiss={() => setShowSmartFill(false)}
+                                />
+                              </div>
                             )}
 
                             {/* Quotation Form Card */}

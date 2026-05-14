@@ -110,7 +110,7 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
         {/* Header */}
         <div className="d-flex align-items-center justify-content-between mb-2">
           <div className="d-flex align-items-center gap-2">
-            <span style={{ color: '#183B59', fontSize: '1.1rem' }}>★</span>
+            <span style={{ color: '#0088FF', fontSize: '1.1rem' }}>★</span>
             <span className="fw-semibold" style={{ color: '#183B59' }}>
               Smart Fill
             </span>
@@ -170,7 +170,8 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
         {state === 'uploading' && (
           <div className="text-center py-2">
             <div
-              className="spinner-border text-primary mb-2"
+              className="spinner-border mb-2"
+            style={{ color: '#0088FF' }}
               role="status"
               style={{ width: '2rem', height: '2rem' }}
             >
@@ -183,7 +184,7 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
             <div className="progress" style={{ height: '4px' }}>
               <div
                 className="progress-bar progress-bar-striped progress-bar-animated"
-                style={{ width: '100%', background: '#183B59' }}
+                style={{ width: '100%', background: '#0088FF' }}
               />
             </div>
           </div>
@@ -216,7 +217,7 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
               <button
                 type="button"
                 className="btn btn-sm"
-                style={{ background: '#183B59', color: '#fff', fontWeight: 500 }}
+                style={{ background: '#0088FF', color: '#fff', fontWeight: 500 }}
                 onClick={handleApply}
               >
                 Apply to Quote
