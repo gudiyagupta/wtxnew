@@ -177,6 +177,10 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
       updatedAt
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        mintedAt
+        holderId
       }
       shipmentDetails {
         carrierCode
@@ -635,6 +639,10 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       updatedAt
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        mintedAt
+        holderId
       }
       shipmentDetails {
         carrierCode

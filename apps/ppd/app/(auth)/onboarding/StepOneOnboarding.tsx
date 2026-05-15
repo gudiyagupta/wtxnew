@@ -49,9 +49,9 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     registeredBusinessName: stepData?.registeredBusinessName || '',
     addressLine: primaryAddress?.addressLine1 || stepData?.addressLine || '',
     country: primaryAddress?.country || stepData?.country || '',
-    provinceState: primaryAddress?.state || stepData?.provinceState || '',
+    provinceState: primaryAddress?.provinceState || primaryAddress?.state || stepData?.provinceState || '',
     city: primaryAddress?.city || stepData?.city || '',
-    zipPostalCode: primaryAddress?.zipCode || stepData?.zipPostalCode || '',
+    zipPostalCode: primaryAddress?.zipPostalCode || primaryAddress?.zipCode || stepData?.zipPostalCode || '',
     serviceProvidedIn: stepData?.serviceProvidedIn || [],
     businessAssociationNumber: stepData?.businessAssociationNumber || '',
   };
@@ -170,7 +170,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   useEffect(() => {
     const fetchList = async () => {
       const defaultCountry = primaryAddress?.country || stepData?.country;
-      const defaultState = primaryAddress?.state || stepData?.provinceState;
+      const defaultState = primaryAddress?.provinceState || primaryAddress?.state || stepData?.provinceState;
       if (defaultCountry && countryOptions?.length > 0) {
         await handleCountryChange(defaultCountry);
         if (defaultState) {
@@ -180,7 +180,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     };
 
     fetchList();
-  }, [primaryAddress?.country, primaryAddress?.state, stepData?.country, stepData?.provinceState, countryOptions]);
+  }, [primaryAddress?.country, primaryAddress?.provinceState, primaryAddress?.state, stepData?.country, stepData?.provinceState, countryOptions]);
 
   return (
     <>

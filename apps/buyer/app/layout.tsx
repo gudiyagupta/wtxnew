@@ -421,7 +421,7 @@ export default function RootLayout({
             <ApolloProvider client={client}>
               <CurrencyProvider>
                 <HelpProvider appType="BUYER" platform="WEB_APP">
-                  {isVerified === false ? (
+                  {isVerified === false && platform !== 'flutter' ? (
                     <ModulePassword
                       cookieName="wtxRedirectToDashboard"
                       expectedPassword={BUYER_MODULE_PASSWORD || ''}

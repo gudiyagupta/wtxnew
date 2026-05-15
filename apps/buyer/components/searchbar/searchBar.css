@@ -352,6 +352,57 @@ height: 56px;
   }
 }
 
+/* Recording state for chat input */
+.chat-input--recording {
+  background-color: #fff5f5;
+  border-top-color: #dc3545;
+  align-items: center;
+  gap: 10px;
+}
+
+.recording-indicator {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.recording-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #dc3545;
+  flex-shrink: 0;
+  animation: blink 1s step-start infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+.recording-timer {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #dc3545;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  min-width: 40px;
+}
+
+.recording-label {
+  font-size: 0.78rem;
+  color: #6c757d;
+  white-space: nowrap;
+}
+
 .send-btn {
   background-color: #27acc7;
   color: white;

@@ -26,6 +26,8 @@ import {
   clearGroupChat,
   transformGroupData,
   transformMessageData,
+  getDirectChats,
+  transformDirectChatData,
 } from 'apps/ppd/utils/groupChatApi';
 import OrderStatusBanner from 'apps/ppd/components/message/order-status-banner';
 import GroupDetailsModal from 'apps/ppd/components/message/group-details-modal';
@@ -39,6 +41,7 @@ import ChatComponent from 'apps/ppd/components/message/chat-message';
 import ChatNotFound from 'apps/ppd/components/message/chat-not-found';
 import Cookies from 'js-cookie';
 import { RFQOrdersSelectionModal, UserTypeSelectionModal } from 'apps/ppd/components/message/new-chat-modals';
+import CustomPaginatedItems from 'apps/ppd/components/pagination/customPagination';
 
 const Message = () => {
   const router = useRouter();
@@ -150,6 +153,10 @@ const Message = () => {
     name: string;
     index: number;
   } | null>(null);
+  const [directChats, setDirectChats] = useState<any[]>([]);
+  const [directChatsLoading, setDirectChatsLoading] = useState<boolean>(false);
+  const [directChatsTotal, setDirectChatsTotal] = useState<number>(0);
+  const [directChatsCurrentPage, setDirectChatsCurrentPage] = useState<number>(0);
 
   const { data: poData } = useQuery(MENTION_PO, {
     variables: {
@@ -168,8 +175,28 @@ const Message = () => {
     if (activeTab === 'groups' && !loadingGroups) {
       setLoadingGroups(true);
       getGroupsTab().then((data) => setGroupsTabData(data || [])).catch(() => setGroupsTabData([])).finally(() => setLoadingGroups(false));
+    } else if (activeTab === 'direct') {
+      fetchDirectChatsFromAPI(1, searchChat);
     }
   }, [activeTab]);
+
+  const fetchDirectChatsFromAPI = async (page = 1, search = '') => {
+    setDirectChatsLoading(true);
+    try {
+      const response = await getDirectChats({ page, limit: 10, search });
+      const transformedChats = (response.items || []).map(transformDirectChatData);
+
+      setDirectChats(transformedChats);
+      setDirectChatsTotal(response.total);
+      setDirectChatsCurrentPage(page - 1);
+    } catch (error) {
+      console.error('Failed to fetch direct chats:', error);
+      setDirectChats([]);
+      setDirectChatsTotal(0);
+    } finally {
+      setDirectChatsLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (isGroupChat && (selectedUser?.groupChatId || selectedUser?.id)) {
@@ -245,6 +272,60 @@ const Message = () => {
     );
     return cleanup;
   }, [Messagesocket]);
+
+  // Handle NEW_MESSAGE events for directChats (API-based paginated list)
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    const handleNewMessage = (data: any) => {
+      const newMsg = data?.data;
+
+      if (!newMsg?.chatId) {
+        console.log('[PPD] No chatId in message, skipping');
+        return;
+      }
+
+      const isCurrentChat = selectedUser?.id === newMsg?.chatId;
+
+      setDirectChats((prevChats: any[]) => {
+        if (!prevChats || prevChats.length === 0) {
+          console.log('[PPD] No chats in directChats, returning unchanged');
+          return prevChats;
+        }
+
+        const existingChatIndex = prevChats.findIndex((chat) => chat.id === newMsg?.chatId);
+
+        if (existingChatIndex === -1) {
+          console.log('[PPD] Chat not found in directChats, returning unchanged');
+          return prevChats;
+        }
+
+        // Update existing chat
+        const chat = prevChats[existingChatIndex];
+        const isMuted = chat?.muted?.buyer || chat?.muted?.ppd || chat?.muted?.transx || false;
+        const newUnreadCount = isCurrentChat || isMuted ? 0 : (chat.unreadCount?.ppd || 0) + 1;
+
+        const updatedChat = {
+          ...chat,
+          lastMessage: {
+            content: { text: newMsg?.content?.text || '' },
+            createdAt: newMsg?.createdAt,
+            sender: newMsg?.sender,
+            senderRole: newMsg?.senderRole,
+          },
+          unreadCount: { ...chat.unreadCount, ppd: newUnreadCount },
+        };
+
+        const otherChats = prevChats.filter((_, idx) => idx !== existingChatIndex);
+        return [updatedChat, ...otherChats];
+      });
+    };
+
+    Messagesocket.on('newMessage', handleNewMessage);
+    return () => {
+      Messagesocket.off('newMessage', handleNewMessage);
+    };
+  }, [Messagesocket, selectedUser?.id]);
 
   // Socket listeners for message delivery, read status, and user online/offline
   useEffect(() => {
@@ -657,6 +738,7 @@ const Message = () => {
   // Join Group Chat Socket Emit
   const joinGroupHandler = async (Id: any) => {
     try {
+      // Clear unread count in chatList (socket-based)
       setChatList((prev: any[]) =>
         prev.map((chat) =>
           chat.id === Id
@@ -670,6 +752,22 @@ const Message = () => {
             : chat
         )
       );
+
+      // Clear unread count in directChats (API-based)
+      setDirectChats((prev: any[]) =>
+        prev.map((chat) =>
+          chat.id === Id
+            ? {
+                ...chat,
+                unreadCount: {
+                  ...chat.unreadCount,
+                  ppd: 0,
+                },
+              }
+            : chat
+        )
+      );
+
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
         chatId: Id,
       });
@@ -732,101 +830,35 @@ const Message = () => {
   const handleChatSelect = async (userData: any) => {
     try {
       // Extract user data based on user type
-      const { 
-        buyerId, buyerName, buyerImage, 
-        sellerId, sellerName, sellerImage,
-        transxId, transxName, transxImage,
-        fullName, image, userType, rfqData 
+      const {
+        buyerId, buyerName,
+        sellerId, sellerName,
+        transxId, transxName,
+        fullName
       } = userData;
-      
+
       // Determine the actual user ID and name based on user type
       let userId = buyerId || sellerId || transxId;
       let userName = buyerName || sellerName || transxName || fullName || 'User';
-      let userImage = buyerImage || sellerImage || transxImage || image || null;
-      
+
       // Validate required fields
       if (!userId) {
         toast.error('Missing user information');
         return;
       }
-      
+
       // Get current PPD user ID
       const currentPpdId = Cookies.get('userId');
-      
-      // Create chat user object for PPD panel
-      const chatUser: any = {
-        id: '', // Temporary ID for new chat
-        ppdId: currentPpdId,
-        receiverUser: {
-          fullName: userName,
-          image: userImage
-        }
-      };
-      
-      // Add the appropriate user ID field
-      if (buyerId) {
-        chatUser.buyerId = buyerId;
-      } else if (sellerId) {
-        chatUser.sellerId = sellerId;
-      } else if (transxId) {
-        chatUser.transxId = transxId;
-      }
 
-      // Check if chat already exists
-      const existingChat = chatList.find((chat: any) => {
-        // Check for buyer chat
-        if (buyerId && chat.buyerId === buyerId && chat.ppdId === currentPpdId) {
-          return true;
-        }
-        // Check for seller chat
-        if (sellerId && chat.sellerId === sellerId && chat.ppdId === currentPpdId) {
-          return true;
-        }
-        // Check for transx chat
-        if (transxId && chat.transxId === transxId && chat.ppdId === currentPpdId) {
-          return true;
-        }
-        return false;
-      });
+      // Close modal immediately
+      handleCloseModals();
 
-      if (existingChat) {
-        // Select existing chat
-        setSelectedUser(existingChat);
-        setActiveChatIndex(chatList.indexOf(existingChat));
-        setUserName({ name: userName, index: chatList.indexOf(existingChat) });
-        setIsChatOpen(true);
-        setMessageList([]); // Clear existing messages
-        
-        // Join the chat group to load messages
-        joinGroupHandler(existingChat.id);
-        
-        // Close modal
-        handleCloseModals();
-        toast.success(`Chat opened with ${userName}`);
-      } else {
-        // Create new chat entry locally first
-        const newChat = {
-          ...chatUser,
-          lastMessage: null,
-          unreadCount: 0,
-          isOnline: false,
-          lastSeen: null,
-        };
-        
-        // Set as selected user
-        setSelectedUser(newChat);
-        setUserName({ name: userName, index: -1 });
-        setMessageList([]); // Clear any existing messages
-        
-        // Close modal
-        handleCloseModals();
-        
-        // Create chat in backend
+      // Emit createChat and wait for response
+      const createdChat = await new Promise<any>((resolve, reject) => {
         const CreateChatBody: any = {
           ppdId: currentPpdId,
         };
-        
-        // Add the appropriate user ID field to create chat body
+
         if (buyerId) {
           CreateChatBody.buyerId = buyerId;
         } else if (sellerId) {
@@ -834,48 +866,54 @@ const Message = () => {
         } else if (transxId) {
           CreateChatBody.transxId = transxId;
         }
-        
-        Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
-        
-        // Listen for chat creation success
-        const handleChatCreated = (data: any) => {
-          if (data?.success && data?.data?.id) {
-            const createdChatId = data.data.id;
-            
-            // Update the chat with real ID
-            const updatedChat = {
-              ...newChat,
-              id: createdChatId,
-              ...data.data
-            };
-            
-            // Add to chat list
-            const updatedChatList = [updatedChat, ...chatList];
-            setChatList(updatedChatList);
-            setSelectedUser(updatedChat);
-            setActiveChatIndex(0);
-            setUserName({ name: userName, index: 0 });
-            
-            toast.success(`Chat created with ${userName}`);
-            
-            // Clean up listeners
-            Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
-            Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleChatError);
+
+        const successHandler = (data: any) => {
+          if (data?.success && data?.data) {
+            resolve(data.data);
+          } else {
+            reject(new Error(data?.message || 'Failed to create chat'));
           }
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
         };
-        
-        const handleChatError = (err: any) => {
-          toast.error(err?.message || 'Failed to create chat');
-          
-          // Clean up listeners
-          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
-          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleChatError);
+
+        const errorHandler = (err: any) => {
+          console.error('[handleChatSelect] Received error:', err);
+          reject(new Error(err?.message || 'Failed to create chat'));
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
         };
-        
-        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
-        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleChatError);
-      }
-      
+
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+        Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
+      });
+
+      // Ensure receiverUser has the fullName from our selection
+      const chatWithName = {
+        ...createdChat,
+        receiverUser: {
+          ...createdChat.receiverUser,
+          fullName: userName
+        }
+      };
+
+      // Add to chat list
+      setChatList((prev: any[]) => {
+        const exists = prev.some((chat: any) => chat.id === chatWithName.id);
+        if (exists) return prev;
+        return [chatWithName, ...prev];
+      });
+
+      // Navigate to the chat
+      setSelectedUser(chatWithName);
+      setActiveChatIndex(0);
+      setUserName({ name: userName, index: 0 });
+      setIsChatOpen(true);
+      setMessageList([]);
+
+      toast.success(`Chat opened with ${userName}`);
+
     } catch (error) {
       console.error('Error handling chat selection:', error);
       toast.error('Failed to open chat');
@@ -1081,16 +1119,31 @@ const Message = () => {
                             onNewChat={handleNewChat}
                             activeTab={activeTab}
                             onTabChange={setActiveTab}
+                            onDirectSearch={(query) => fetchDirectChatsFromAPI(1, query)}
+                            directChatsUnread={directChats.reduce((total, chat) => total + (chat.unreadCount?.ppd || 0), 0)}
                           />
                           {activeTab === 'direct' ? (
-                            <ChatSidebar
-                              mainChatList={mainChatList}
-                              selectedUser={selectedUser}
-                              hoveredUser={hoveredUser}
-                              setHoveredUser={setHoveredUser}
-                              handleUserClick={handleUserClick}
-                              formatDate={formatDate}
-                            />
+                            <>
+                              <ChatSidebar
+                                mainChatList={directChats}
+                                selectedUser={selectedUser}
+                                hoveredUser={hoveredUser}
+                                setHoveredUser={setHoveredUser}
+                                handleUserClick={handleUserClick}
+                                formatDate={formatDate}
+                                loading={directChatsLoading}
+                              />
+                              {directChatsTotal > 10 && (
+                                <div className="pagination-container p-3">
+                                  <CustomPaginatedItems
+                                    totalItems={directChatsTotal}
+                                    currentPage={directChatsCurrentPage}
+                                    pageSize={10}
+                                    onPageChange={(page) => fetchDirectChatsFromAPI(page + 1, searchChat)}
+                                  />
+                                </div>
+                              )}
+                            </>
                           ) : (
                             <GroupsSidebar
                               groupsByPO={groupsByPO}

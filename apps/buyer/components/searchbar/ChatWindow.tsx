@@ -1,6 +1,6 @@
 'use client';
 // third-party
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { X, Send, ExternalLink, Star, Eye, Copy, Mic, MicOff, Headphones, ArrowRight } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
@@ -77,10 +77,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const [currentPrompts, setCurrentPrompts] = useState<string[]>([]);
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const baseMessageRef = useRef<string>('');
+  const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const AiData = useSelector((state: any) => state?.AiQueryData);
   const token = Cookies.get('accessToken') || '';
   const chatWindowWidth = 350;
@@ -162,11 +164,35 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   }, [initialMessage]);
 
+  const startRecordingTimer = useCallback(() => {
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+    }
+    setRecordingSeconds(0);
+    recordingTimerRef.current = setInterval(() => {
+      setRecordingSeconds((s) => s + 1);
+    }, 1000);
+  }, []);
+
+  const stopRecordingTimer = useCallback(() => {
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+    setRecordingSeconds(0);
+  }, []);
+
+  // Keep stable refs so recognition event handlers always call the latest version
+  const startTimerRef = useRef(startRecordingTimer);
+  const stopTimerRef = useRef(stopRecordingTimer);
+  useEffect(() => { startTimerRef.current = startRecordingTimer; }, [startRecordingTimer]);
+  useEffect(() => { stopTimerRef.current = stopRecordingTimer; }, [stopRecordingTimer]);
+
   // Initialize Speech Recognition
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      
+
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
         recognition.continuous = false;
@@ -175,6 +201,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
         recognition.onstart = () => {
           setIsListening(true);
+          startTimerRef.current();
           setNewMessage((prev) => {
             baseMessageRef.current = prev;
             return prev;
@@ -204,14 +231,17 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         recognition.onerror = (event: any) => {
           console.error('Speech recognition error:', event.error);
           setIsListening(false);
+          stopTimerRef.current();
           baseMessageRef.current = '';
           if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
             alert('Microphone access denied. Please enable microphone permissions.');
           }
         };
 
+        // onend fires for BOTH manual stop and auto-stop (silence/end of speech)
         recognition.onend = () => {
           setIsListening(false);
+          stopTimerRef.current();
           baseMessageRef.current = '';
         };
 
@@ -364,6 +394,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   };
 
+  const formatRecordingTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
   // Handle microphone button click
   const handleMicClick = () => {
     if (!speechSupported) {
@@ -372,14 +408,15 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
 
     if (isListening) {
+      // stop() will fire onend which resets isListening + timer
       recognitionRef.current?.stop();
-      setIsListening(false);
     } else {
       try {
         recognitionRef.current?.start();
       } catch (error) {
         console.error('Error starting speech recognition:', error);
         setIsListening(false);
+        stopTimerRef.current();
       }
     }
   };
@@ -878,31 +915,50 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         </div>
       )}
 
-      <div className="chat-input">
-        <input
-          type="text"
-          value={newMessage}
-          onChange={(e) => setNewMessage(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-          placeholder={isListening ? 'Listening...' : 'Type your message...'}
-          className="form-control"
-          disabled={!!loadingResponseFor}
-        />
-        <button
-          className={`mic-btn ${isListening ? 'listening' : ''}`}
-          onClick={handleMicClick}
-          disabled={!!loadingResponseFor}
-          title={isListening ? 'Stop recording' : 'Start voice input'}
-        >
-          {isListening ? <MicOff size={20} /> : <Mic size={20} />}
-        </button>
-        <button
-          className="send-btn"
-          onClick={handleSendMessage}
-          disabled={!newMessage.trim() || !!loadingResponseFor}
-        >
-          <Send size={20} />
-        </button>
+      <div className={`chat-input${isListening ? ' chat-input--recording' : ''}`}>
+        {isListening ? (
+          <>
+            <div className="recording-indicator">
+              <span className="recording-dot" />
+              <span className="recording-timer">{formatRecordingTime(recordingSeconds)}</span>
+              <span className="recording-label">Recording…</span>
+            </div>
+            <button
+              className="mic-btn listening"
+              onClick={handleMicClick}
+              title="Stop recording"
+            >
+              <MicOff size={20} />
+            </button>
+          </>
+        ) : (
+          <>
+            <input
+              type="text"
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+              placeholder="Type your message..."
+              className="form-control"
+              disabled={!!loadingResponseFor}
+            />
+            <button
+              className="mic-btn"
+              onClick={handleMicClick}
+              disabled={!!loadingResponseFor}
+              title="Start voice input"
+            >
+              <Mic size={20} />
+            </button>
+            <button
+              className="send-btn"
+              onClick={handleSendMessage}
+              disabled={!newMessage.trim() || !!loadingResponseFor}
+            >
+              <Send size={20} />
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

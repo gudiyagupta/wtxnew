@@ -681,7 +681,7 @@ export default function Id(props: Props) {
           </div>
         </div>
       </div>
-
+<div className='px-10'>
       <div className="review-section-container">
         <div className="review-card-main">
           <div className="review-header">
@@ -844,7 +844,7 @@ export default function Id(props: Props) {
           ProductDetail={product}
         />
       </div>
-
+</div>
       {openAuthModal && <AuthModal onClose={() => setOpenAuthModal(false)} />}
       <Modal size="sm" centered show={show} onHide={handleClose}>
         <Modal.Header closeButton>

@@ -358,3 +358,205 @@ export const transformMessageData = (apiMessage: any) => {
     mentionedPOs: apiMessage.mentionedPOs,
   };
 };
+
+/**
+ * API direct chat item from list-chats endpoint
+ * Response: { success, items: [{ _id, id, buyerId, sellerId, ppdId, transxId, receiverUser, lastMessage, unreadCount, muted, ... }] }
+ */
+export interface DirectChatItem {
+  _id?: string;
+  id: string;
+  buyerId: string | null;
+  sellerId: string | null;
+  ppdId: string | null;
+  transxId: string | null;
+  receiverUser: {
+    fullName: string;
+    image?: string;
+    isOnline?: boolean;
+    lastSeen?: string;
+  } | null;
+  lastMessage: {
+    _id: string;
+    id: string;
+    chatId: string;
+    sender: string;
+    senderRole?: string;
+    senderDisplayName?: string;
+    senderAvatarUrl?: string | null;
+    content: {
+      type: string;
+      text: string;
+    };
+    readBy?: {
+      seller?: boolean;
+      ppd?: boolean;
+      buyer?: boolean;
+      transx?: boolean;
+    };
+    messageDeliveryStatus?: string;
+    createdAt: string;
+    updatedAt?: string;
+    productData?: {
+      productId: string;
+      productName: string;
+      productPrice: number;
+      productMinQuantity: number;
+      productImage: string;
+      sellerId: string;
+      sellerName: string;
+      sellerImage: string;
+    };
+    media?: Array<{
+      name: string;
+      id: string;
+      type: string;
+      url: string;
+    }>;
+    mentionedRFQs?: unknown[];
+    mentionedPOs?: unknown[];
+  } | null;
+  unreadCount: {
+    seller: number;
+    ppd: number;
+    transx: number;
+    buyer: number;
+  };
+  muted: {
+    buyer: boolean;
+    ppd: boolean;
+    seller: boolean;
+    transx: boolean;
+  };
+  updatedAt: string;
+  createdAt: string;
+  isGroup?: boolean;
+}
+
+export interface DirectChatsResponse {
+  items: DirectChatItem[];
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+export const getDirectChats = async (options: {
+  page?: number;
+  limit?: number;
+  search?: string;
+} = {}): Promise<DirectChatsResponse> => {
+  const { page = 1, limit = 10, search = '' } = options;
+
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  if (search.trim()) {
+    params.append('search', search.trim());
+  }
+
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/list-chats?${params.toString()}`, {
+      method: 'GET',
+      headers: getHeaders(),
+    });
+
+    if (!response.ok) {
+      throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    }
+
+    const data = await response.json();
+    const totalPages = data.pagination?.totalPages || 1;
+    const currentPage = data.pagination?.page || page;
+
+    return {
+      items: data.items || [],
+      total: data.total || 0,
+      page: currentPage,
+      limit: data.pagination?.limit || limit,
+      hasMore: currentPage < totalPages,
+    };
+  } catch (error: any) {
+    handleError(error, 'Failed to fetch direct chats');
+    return { items: [], total: 0, page: 1, limit: 20, hasMore: false };
+  }
+};
+
+/**
+ * Transform API direct chat data to match frontend format
+ */
+export interface TransformedDirectChat {
+  id: string;
+  buyerId: string | null;
+  sellerId: string | null;
+  ppdId: string | null;
+  transxId: string | null;
+  receiverUser: {
+    fullName: string;
+    image: string;
+    isOnline: boolean;
+    lastSeen?: string;
+  } | null;
+  lastMessage: {
+    content: { text: string };
+    createdAt: string;
+    sender?: string;
+    senderRole?: string;
+    media?: unknown[];
+    productData?: unknown;
+  } | null;
+  unreadCount: {
+    buyer: number;
+    seller: number;
+    ppd: number;
+    transx: number;
+  };
+  muted: {
+    buyer: boolean;
+    seller: boolean;
+    ppd: boolean;
+    transx: boolean;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+
+export const transformDirectChatData = (apiChat: DirectChatItem): TransformedDirectChat => {
+  return {
+    id: apiChat.id,
+    buyerId: apiChat.buyerId || null,
+    sellerId: apiChat.sellerId || null,
+    ppdId: apiChat.ppdId || null,
+    transxId: apiChat.transxId || null,
+    receiverUser: apiChat.receiverUser ? {
+      fullName: apiChat.receiverUser.fullName || 'User',
+      image: apiChat.receiverUser.image || '',
+      isOnline: apiChat.receiverUser.isOnline ?? false,
+      lastSeen: apiChat.receiverUser.lastSeen,
+    } : null,
+    lastMessage: apiChat.lastMessage ? {
+      content: { text: apiChat.lastMessage.content?.text || '' },
+      createdAt: apiChat.lastMessage.createdAt,
+      sender: apiChat.lastMessage.sender,
+      senderRole: apiChat.lastMessage.senderRole,
+      media: apiChat.lastMessage.media,
+      productData: apiChat.lastMessage.productData,
+    } : null,
+    unreadCount: {
+      buyer: apiChat.unreadCount?.buyer || 0,
+      seller: apiChat.unreadCount?.seller || 0,
+      ppd: apiChat.unreadCount?.ppd || 0,
+      transx: apiChat.unreadCount?.transx || 0,
+    },
+    muted: {
+      buyer: apiChat.muted?.buyer || false,
+      seller: apiChat.muted?.seller || false,
+      ppd: apiChat.muted?.ppd || false,
+      transx: apiChat.muted?.transx || false,
+    },
+    updatedAt: apiChat.updatedAt,
+    createdAt: apiChat.createdAt,
+  };
+};

@@ -124,9 +124,10 @@ const CreateGoxPage = () => {
   const mode = searchParams.get('mode');
   const isDetailMode = Boolean(mode === 'detail' && rfqId);
   const [isShipmentTypeModalOpen, setIsShipmentTypeModalOpen] = useState(false);
+  const [shipmentTypeKey, setShipmentTypeKey] = useState(0);
   const shipmentTypeParam = searchParams.get('shipmentType');
 
-  const defaultShipmentType =
+ const defaultShipmentType =
     isProductTypeLivestock
       ? DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'livestock') ||
         DEFAULT_SHIPMENT_TYPE_OPTIONS[0]
@@ -135,7 +136,7 @@ const CreateGoxPage = () => {
   const selectedShipmentType =
     DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === shipmentTypeParam) ||
     defaultShipmentType;
-  const isLivestockShipmentType = selectedShipmentType.id === 'livestock';
+  const isLivestockShipmentType = selectedShipmentType.id === 'livestock'
   // Show livestock order selector when it's livestock shipment type and not in detail mode
   // OR when we have ppdPoId with productType=livestock
   const shouldShowLivestockOrderSelector =
@@ -157,12 +158,18 @@ const CreateGoxPage = () => {
     router.replace(`${pathname}?${nextParams.toString()}`);
   };
 
+  // Sync local state with URL when page loads (handles browser back/forward)
   useEffect(() => {
-    if (!shipmentTypeParam || shipmentTypeParam !== selectedShipmentType.id) {
-      updateShipmentTypeInUrl(selectedShipmentType.id);
+    const param = searchParams.get('shipmentType');
+    if (param && param !== selectedShipmentType.id) {
+      const option = DEFAULT_SHIPMENT_TYPE_OPTIONS.find(o => o.id === param);
+      if (option) {
+        setSelectedShipmentType(option);
+        setShipmentTypeKey(prev => prev + 1);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shipmentTypeParam, selectedShipmentType.id]);
+  }, [searchParams]);
 
   // Order dropdown state
   const [orders, setOrders] = useState<Order[]>([]);
@@ -1987,18 +1994,25 @@ const CreateGoxPage = () => {
 
   const handleShipmentTypeSelect = (shipmentType: ShipmentTypeOption) => {
     setIsShipmentTypeModalOpen(false);
-    updateShipmentTypeInUrl(shipmentType.id);
+    setSelectedShipmentType(shipmentType);
+    // Force Formik to reinitialize by changing the key
+    setShipmentTypeKey((prev) => prev + 1);
+    // Update URL after state update
+    setTimeout(() => {
+      updateShipmentTypeInUrl(shipmentType.id);
+    }, 0);
   };
 
   return (
     <div className="create-gox-page">
       <div className="create-gox-container">
         <Formik
+          key={shipmentTypeKey}
           innerRef={formRef}
           initialValues={getInitialValues()}
           validationSchema={validationSchema}
           onSubmit={(values) => handleSubmit(values)}
-          enableReinitialize={isDetailMode}
+          enableReinitialize={true}
         >
           {({
             values,

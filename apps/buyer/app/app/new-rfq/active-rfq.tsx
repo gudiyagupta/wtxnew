@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, useEffect, useState, useCallback } from 'react';
+import { ChangeEvent, useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import styles from './active-rfq.module.css';
@@ -213,6 +213,43 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
     loadRFQs();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buyerId, sortBy, currentPage, pageSize, statusFilter, searchTerm]);
+
+  // Poll every 30 seconds to auto-refresh the quotation list
+  const loadRFQsRef = useRef<() => Promise<void>>();
+  useEffect(() => {
+    if (!buyerId) return;
+    loadRFQsRef.current = async () => {
+      try {
+        const graphQLSort = mapSortToGraphQL(sortBy);
+        const apiStatus = mapStatusToAPI(statusFilter);
+        const input: any = {
+          buyerId,
+          createdFor: ['Seller', 'PPD', 'Transx'],
+          sort: graphQLSort,
+          status: apiStatus,
+          size: pageSize,
+          from: currentPage * pageSize,
+        };
+        const trimmedSearch = searchTerm.trim();
+        input.search = trimmedSearch || null;
+        const response = await fetchRFQs(input);
+        if (response && response.success && Array.isArray(response.items)) {
+          setRfqs(response.items.map((item: any) => mapGraphQLRFQToRfqItem(item)));
+          setTotalCount(response.total || 0);
+        }
+      } catch {
+        // silently ignore polling errors to avoid disrupting the UI
+      }
+    };
+  }, [buyerId, sortBy, statusFilter, pageSize, currentPage, searchTerm, fetchRFQs]);
+
+  useEffect(() => {
+    if (!buyerId) return;
+    const intervalId = setInterval(() => {
+      loadRFQsRef.current?.();
+    }, 30000);
+    return () => clearInterval(intervalId);
+  }, [buyerId]);
 
   // Reset to page 0 when filters or search change
   useEffect(() => {

@@ -189,7 +189,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     state: '',
     zipCode: '',
     additionalNotes: '',
-    furtherNegotiationPossible: '',
+    furtherNegotiationPossible: 'Yes',
     noOfPallets: '',
     BoxesPerPallet: '',
     TrackerPerPallet: '',

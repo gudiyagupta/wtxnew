@@ -198,6 +198,17 @@
   gap: 16px;
 }
 
+.orderCardWrapper {
+  position: relative;
+}
+
+.messageDropdownContainer {
+  position: absolute;
+  top: 3.75rem;
+  right: 1.875rem;
+  z-index: 100;
+}
+
 .orderCard {
   background: #ffffff;
   border-radius: 12px;
