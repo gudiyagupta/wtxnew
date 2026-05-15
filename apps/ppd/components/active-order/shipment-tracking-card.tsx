@@ -630,6 +630,10 @@ export default function ShipmentTrackingCard({
                 minDate={new Date()}
                 customInput={<CustomDateInput />}
                 wrapperClassName={styles.datePickerWrapper}
+                 popperPlacement="bottom-start"
+                popperProps={{
+                  strategy: 'fixed',
+                }}
               />
               <button
                 className={styles.startProcessingButton}

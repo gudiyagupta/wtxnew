@@ -513,6 +513,7 @@ const OngoingRfqPage = () => {
                   showTitleMessageButton={false}
                   onChangeRequestClick={handleChangeRequestClick}
                   notificationCount={rfq.unreadChangeRequestCount || 0}
+                  productQuotePriceLabel="Service Quote Price ($)"
                 />
               ))}
             </div>

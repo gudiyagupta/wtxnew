@@ -581,6 +581,7 @@ const ActiveOrderPage = () => {
                     prefix="PO"
                     hideBadges={true}
                     customMetricColumns={customMetricColumns}
+                    productQuotePriceLabel="Service Quote Price ($)"
                     showMoreOptions={false}
                     showTitleMessageButton={false}
                     onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
