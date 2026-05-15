@@ -183,6 +183,7 @@ const CreateGoxPage = () => {
     []
   );
   const [selectedLivestockOrderId, setSelectedLivestockOrderId] = useState('');
+  const [livestockOrderTouched, setLivestockOrderTouched] = useState(false);
   const [isRequiredPackagesModalOpen, setIsRequiredPackagesModalOpen] = useState(false);
   const [boxCountError, setBoxCountError] = useState<{
     available: number;
@@ -1559,6 +1560,14 @@ const CreateGoxPage = () => {
   };
 
   const handleSubmit = async (values: FormValues) => {
+    // Mark livestock order as touched if it's required
+    if (isLivestockShipmentType && shouldShowLivestockOrderSelector) {
+      setLivestockOrderTouched(true);
+      if (!selectedLivestockOrderId) {
+        return;
+      }
+    }
+
     // Validate packages
     if (!isLivestockShipmentType && !validatePackages()) {
       toast.error('Please fill all required package dimension fields');
@@ -1642,10 +1651,6 @@ const CreateGoxPage = () => {
         ppdPoId ||
         selectedLivestockOrderId ||
         null;
-      if (isLivestockShipmentType && !linkedPpdPoId) {
-        toast.error('Please select a seller PO id before submitting');
-        return;
-      }
       const livestockInput = isLivestockShipmentType
         ? {
             headcount: parseIntOrNull(values.livestockHeadcount),
@@ -2054,12 +2059,23 @@ const CreateGoxPage = () => {
                     Select Livestock Seller PO
                   </h5>
                   <div className="create-gox-card-content">
+                    {livestockOrderTouched && !selectedLivestockOrderId && (
+                      <div className={styles.errorMessage} style={{ marginBottom: '10px' }}>
+                        <IoWarning className={styles.errorIcon} size={15} />
+                        <span>Please select a seller PO id</span>
+                      </div>
+                    )}
                     <select
-                      className="address-form-input"
+                      className={`address-form-input ${
+                        livestockOrderTouched && !selectedLivestockOrderId
+                          ? styles.inputError
+                          : ''
+                      }`}
                       value={selectedLivestockOrderId}
                       onChange={(event) =>
                         setSelectedLivestockOrderId(event.target.value)
                       }
+                      onBlur={() => setLivestockOrderTouched(true)}
                       disabled={buyerLivestockOrdersLoading || isDetailMode}
                     >
                       <option value="">

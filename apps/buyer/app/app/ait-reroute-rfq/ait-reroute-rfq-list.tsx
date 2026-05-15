@@ -10,7 +10,7 @@ import AiRerouteRfqCard, {
   AiRerouteRfqCardItem,
 } from 'apps/buyer/components/new-rfq/ai-reroute-rfq/ai-reroute-rfq-card';
 import { GET_MY_AIT_REROUTE_REQUESTS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import styles from '../active-rfq.module.css';
+import styles from '../new-rfq/active-rfq.module.css';
 
 interface AitRerouteRequest {
   listingId?: string | null;
@@ -230,7 +230,7 @@ const AitRerouteRfqList = () => {
           {records.map((item) => (
             <Link
               key={item.routeId}
-              href={`/app/new-rfq/ait-reroute-rfq/${item.routeId}`}
+              href={`/app/ait-reroute-rfq/${item.routeId}`}
               className="text-decoration-none"
               style={{ color: 'inherit', display: 'block' }}
             >

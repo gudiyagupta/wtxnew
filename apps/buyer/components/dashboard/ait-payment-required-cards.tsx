@@ -187,7 +187,7 @@ const AitPaymentRequiredCards = () => {
                 <button
                   type="button"
                   className={styles.btnPrimaryWide}
-                  onClick={() => router.push(`/app/new-rfq/ait-reroute-rfq/${listingId}`)}
+                  onClick={() => router.push(`/app/ait-reroute-rfq/${listingId}`)}
                 >
                   View Details
                 </button>
@@ -195,7 +195,7 @@ const AitPaymentRequiredCards = () => {
                   <button
                     type="button"
                     className={styles.btnPrimary}
-                    onClick={() => router.push(`/app/new-rfq/ait-reroute-rfq/${listingId}/payment`)}
+                    onClick={() => router.push(`/app/ait-reroute-rfq/${listingId}/payment`)}
                   >
                     Accept Price
                   </button>

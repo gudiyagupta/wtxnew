@@ -35,7 +35,6 @@ const STATUS_OPTIONS = [
 ];
 
 const SORT_OPTIONS: FilterOption[] = [
-  { label: 'Sort By', value: 'Sort By' },
   { label: 'Latest to Oldest', value: 'desc' },
   { label: 'Oldest to Latest', value: 'asc' },
 ];
