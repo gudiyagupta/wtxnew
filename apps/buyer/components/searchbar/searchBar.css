@@ -331,7 +331,7 @@ height: 56px;
 
 .mic-btn.listening {
   background-color: #dc3545;
-  animation: pulse 1.5s infinite;
+  animation: micPulse 1.5s infinite;
 }
 
 .mic-btn.listening:hover {
@@ -343,7 +343,7 @@ height: 56px;
   cursor: not-allowed;
 }
 
-@keyframes pulse {
+@keyframes micPulse {
   0%, 100% {
     box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
   }
@@ -357,7 +357,8 @@ height: 56px;
   background-color: #fff5f5;
   border-top-color: #dc3545;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  padding: 8px 10px;
 }
 
 .recording-indicator {
@@ -365,12 +366,13 @@ height: 56px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 4px;
-  animation: fadeIn 0.2s ease;
+  padding: 0 2px;
+  animation: recFadeIn 0.15s ease;
+  min-width: 0;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
+@keyframes recFadeIn {
+  from { opacity: 0; transform: translateY(3px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -380,27 +382,60 @@ height: 56px;
   border-radius: 50%;
   background-color: #dc3545;
   flex-shrink: 0;
-  animation: blink 1s step-start infinite;
+  animation: recBlink 1s step-start infinite;
 }
 
-@keyframes blink {
+@keyframes recBlink {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
 }
 
 .recording-timer {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 700;
   color: #dc3545;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-  min-width: 40px;
+  letter-spacing: 0.05em;
+  min-width: 38px;
+  flex-shrink: 0;
 }
 
-.recording-label {
-  font-size: 0.78rem;
-  color: #6c757d;
-  white-space: nowrap;
+/* WhatsApp-style animated waveform */
+.recording-waveform {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+  height: 28px;
+  overflow: hidden;
+}
+
+.recording-waveform .wv-bar {
+  width: 3px;
+  border-radius: 2px;
+  background-color: #dc3545;
+  flex-shrink: 0;
+  transform-origin: center bottom;
+}
+
+.recording-waveform .wv-bar:nth-child(1)  { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.0s; }
+.recording-waveform .wv-bar:nth-child(2)  { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.1s; }
+.recording-waveform .wv-bar:nth-child(3)  { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.2s; }
+.recording-waveform .wv-bar:nth-child(4)  { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.3s; }
+.recording-waveform .wv-bar:nth-child(5)  { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.4s; }
+.recording-waveform .wv-bar:nth-child(6)  { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.3s; }
+.recording-waveform .wv-bar:nth-child(7)  { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.2s; }
+.recording-waveform .wv-bar:nth-child(8)  { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.1s; }
+.recording-waveform .wv-bar:nth-child(9)  { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.0s; }
+.recording-waveform .wv-bar:nth-child(10) { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.15s; }
+.recording-waveform .wv-bar:nth-child(11) { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.25s; }
+.recording-waveform .wv-bar:nth-child(12) { animation: wvAnim 0.9s ease-in-out infinite; animation-delay: 0.35s; }
+
+@keyframes wvAnim {
+  0%, 100% { height: 4px;  opacity: 0.5; }
+  25%       { height: 18px; opacity: 1;   }
+  50%       { height: 24px; opacity: 1;   }
+  75%       { height: 14px; opacity: 0.8; }
 }
 
 .send-btn {
