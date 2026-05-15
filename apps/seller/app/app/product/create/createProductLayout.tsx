@@ -3341,21 +3341,23 @@ useEffect(()=>{
                         </div>
                       </div>
 
-                      <div className="row mt-3">
-                        <div className="col-12 mt-4">
-                          <div className="card product-card logistics-card sample-card">
-                            <SampleProductComponent
-                              disableForm={disableForm}
-                              formData={formData}
-                              setFormData={setFormData}
-                              values={values}
-                              errors={errors}
-                              touched={touched}
-                              submitAttempted={submitAttempted || submitCount > 0}
-                            />
+                      {!isLivestockSelected && (
+                        <div className="row mt-3">
+                          <div className="col-12 mt-4">
+                            <div className="card product-card logistics-card sample-card">
+                              <SampleProductComponent
+                                disableForm={disableForm}
+                                formData={formData}
+                                setFormData={setFormData}
+                                values={values}
+                                errors={errors}
+                                touched={touched}
+                                submitAttempted={submitAttempted || submitCount > 0}
+                              />
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      )}
 
                       <div className="d-flex justify-content-end mt-5 mb-4 gap-3">
                         <button
