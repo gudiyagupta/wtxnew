@@ -52,6 +52,8 @@ export interface QuotationFormCardProps {
   disabled?: boolean;
   // For custom product select component (e.g., react-select)
   productSelectComponent?: React.ReactNode;
+  // For placeholder text override (e.g., "Service Quote Price" for PPD)
+  productQuotePricePlaceholder?: string;
 }
 
 export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
@@ -80,6 +82,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
   className = '',
   disabled = false,
   productSelectComponent,
+  productQuotePricePlaceholder = 'Product Quote Price ($)*',
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -168,7 +171,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                 <DynamicInput
                   name="productQuotePrice"
                   type="number"
-                  placeholder="Product Quote Price ($)*"
+                  placeholder={productQuotePricePlaceholder}
                   value={productQuotePrice}
                   onChange={(e) => onProductQuotePriceChange?.(e.target.value)}
                   disabled={disabled}

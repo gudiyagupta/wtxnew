@@ -523,6 +523,7 @@ const ActiveOrderPage = () => {
                       prefix="PO"
                       hideBadges={true}
                       customMetricColumns={customMetricColumns}
+                      productQuotePriceLabel="Service Quote Price ($)"
                       showTitleMessageButton={false}
                       showHeaderActionGroup={true}
                       showHeaderMessageButton={true}

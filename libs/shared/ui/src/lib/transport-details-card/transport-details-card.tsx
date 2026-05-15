@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import styles from './transport-details-card.module.css';
 
 export interface TransportPackage {
@@ -91,8 +91,26 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
 
-  // All packages are always expanded by default
-  const isPackageExpanded = true;
+  // State to track expanded packages - initialize all packages as expanded
+  const [expandedPackages, setExpandedPackages] = useState<Set<number>>(() => {
+    const initial = new Set<number>();
+    for (let i = 0; i < packages.length; i++) {
+      initial.add(i);
+    }
+    return initial;
+  });
+
+  const togglePackage = useCallback((index: number) => {
+    setExpandedPackages((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
+      return next;
+    });
+  }, []);
 
   const formatUnit = (unit?: string, fallback = '') =>
     unit ? unit.toUpperCase() : fallback;
@@ -275,17 +293,29 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         <div className={styles.leftColumn}>
           {hasPackages &&
             packages.map((pkg, index) => {
+              const isExpanded = expandedPackages.has(index);
               return (
                 <div key={index} className={styles.packageAccordion}>
-                  <div className={styles.packageHeader}>
+                  <div
+                    className={styles.packageHeader}
+                    onClick={() => togglePackage(index)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        togglePackage(index);
+                      }
+                    }}
+                  >
                     <span className={styles.packageTitle}>
                       Package {index + 1}
                     </span>
                     <span className={styles.packageIcon}>
-                      {isPackageExpanded ? '−' : '+'}
+                      {isExpanded ? '−' : '+'}
                     </span>
                   </div>
-                  {isPackageExpanded && (
+                  {isExpanded && (
                     <div className={styles.packageContent}>
                       <div className={styles.section}>
                         <div className={styles.sectionTitle}>
@@ -371,7 +401,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         <div className={styles.rightColumn}>
           {hasMappedAddressData && (
             <>
-              {/* {!hidePreparationAddress && !hideDeliveryAddress && (
+              {!hideDeliveryAddress && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>
                     Delivery Address
@@ -402,11 +432,12 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                     </div>
                   )}
                 </div>
-              )} */}
-              <div className={styles.addressSection}>
-                <div className={styles.addressSectionTitle}>
-                  {pickupAddressTitle}
-                </div>
+              )}
+              {!hidePreparationAddress && (
+                <div className={styles.addressSection}>
+                  <div className={styles.addressSectionTitle}>
+                    {pickupAddressTitle}
+                  </div>
                 {pickupSectionData.farmName && (
                   <div className={styles.addressMeta}>
                     {pickupSectionData.farmName}
@@ -437,7 +468,8 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                     {pickupSectionData.phone}
                   </div>
                 )}
-              </div>
+                </div>
+              )}
             </>
           )}
         </div>
