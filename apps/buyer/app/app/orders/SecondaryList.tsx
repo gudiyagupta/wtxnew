@@ -202,7 +202,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   }, [debouncedReadySearch, readyFilter, userId, readyPage, itemsPerPage]);
 
   // Fetch orders for "Ready to List" tab using GET_ORDERS query
-  const { data: ordersData, loading: ordersLoading, refetch: refetchOrders } = useQuery(
+  const { data: ordersData, loading: ordersLoading, error: ordersError, refetch: refetchOrders } = useQuery(
     GET_ORDERS,
     {
       variables: {
@@ -371,7 +371,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   );
 
   const isLoading = (activeTab === 'listed' && (loading || networkStatus === NetworkStatus.refetch)) ||
-    (activeTab === 'ready' && ordersLoading);
+    (activeTab === 'ready' && ordersLoading && !ordersError);
   const sortValue = activeTab === 'listed'
     ? (listedFilter.asc ? 'asc' : 'desc')
     : (readyFilter.asc ? 'asc' : 'desc');
@@ -523,9 +523,8 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             // Navigate to list order on secondary marketplace page
                             window.location.href = `/app/list-secondary/${rfqId}`;
                           }}
-                          handlerfqclick={(rfqId: string, typename: string) => {
-                            // Navigate to order details page
-                            console.log('Navigate to Order:', rfqId, typename);
+                          handlerfqclick={(rfqId: string) => {
+                            window.location.href = `/app/active-order/${rfqId}`;
                           }}
                         />
                       ))}
