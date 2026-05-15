@@ -72,6 +72,8 @@ import {
   mapAiAttributes,
   mapAiDataToFormData,
 } from './createProductAiMappers';
+import Lightbox from 'yet-another-react-lightbox';
+import 'yet-another-react-lightbox/styles.css';
 
 const components = {
   DropdownIndicator: null,
@@ -209,6 +211,8 @@ const CreateProductLayout = () => {
   const [continueModal,setContinueModal]=useState<any>(false)
   const [spinner, showSpinner] = useState<boolean>(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
   const [addedexistingproduct,setAddedexistingproduct]=useState(false)
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
     { id: '', label: 'Other', value: 'Other' },
@@ -2913,19 +2917,21 @@ useEffect(()=>{
                                     <div key={i}>
                                       {item?.type === 'image' ? (
                                         <div className="position-relative ">
-                                          <a href={item?.url} target="_blank">
-                                            <img
-                                              alt="docx"
-                                              src={item?.url}
-                                              height={50}
-                                              width={80}
-                                              style={{
-                                                cursor: 'pointer',
-                                                objectFit: 'cover',
-                                                borderRadius: 7,
-                                              }}
-                                            />
-                                          </a>
+                                           <img
+                                            alt="docx"
+                                            src={item?.url}
+                                            height={50}
+                                            width={80}
+                                            style={{
+                                              cursor: 'pointer',
+                                              objectFit: 'cover',
+                                              borderRadius: 7,
+                                            }}
+                                            onClick={() => {
+                                              setLightboxIndex(i);
+                                              setLightboxOpen(true);
+                                            }}
+                                          />
                                           <i
                                             className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                             onClick={() => removeCertificate(item)}
@@ -3335,21 +3341,23 @@ useEffect(()=>{
                         </div>
                       </div>
 
-                      <div className="row mt-3">
-                        <div className="col-12 mt-4">
-                          <div className="card product-card logistics-card sample-card">
-                            <SampleProductComponent
-                              disableForm={disableForm}
-                              formData={formData}
-                              setFormData={setFormData}
-                              values={values}
-                              errors={errors}
-                              touched={touched}
-                              submitAttempted={submitAttempted || submitCount > 0}
-                            />
+                      {!isLivestockSelected && (
+                        <div className="row mt-3">
+                          <div className="col-12 mt-4">
+                            <div className="card product-card logistics-card sample-card">
+                              <SampleProductComponent
+                                disableForm={disableForm}
+                                formData={formData}
+                                setFormData={setFormData}
+                                values={values}
+                                errors={errors}
+                                touched={touched}
+                                submitAttempted={submitAttempted || submitCount > 0}
+                              />
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      )}
 
                       <div className="d-flex justify-content-end mt-5 mb-4 gap-3">
                         <button
@@ -3449,6 +3457,15 @@ useEffect(()=>{
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
+      <Lightbox
+        open={lightboxOpen}
+        close={() => setLightboxOpen(false)}
+        index={lightboxIndex}
+        slides={formData?.certificates?.filter((item: any) => item?.type === 'image').map((item: any) => ({
+          src: item?.url,
+        }))}
+        styles={{ container: { backgroundColor: 'rgba(0,0,0,0.95)' } }}
+      />
     </>
   );
 };
