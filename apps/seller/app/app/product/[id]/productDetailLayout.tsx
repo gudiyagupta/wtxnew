@@ -667,7 +667,7 @@ const ProductDetailLayout = () => {
                       {productDetailsRow(
                         'Address:',
                         sellerAddress
-                          ? formattedAddress(sellerAddress)
+                          ? formattedAddress(seller?.address)
                           : 'N/A'
                       )}
                     </tbody>

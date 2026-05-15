@@ -652,7 +652,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
             (matchedItem?.buyerData as any)?.name ||
             '',
           phone: (matchedItem?.buyerData as any)?.phone || '',
-          email: (matchedItem?.buyerData as any)?.registeredEmail || '',
         };
         setAddresses([defaultAddress]);
         setSelectedAddressId(defaultAddress.id);
