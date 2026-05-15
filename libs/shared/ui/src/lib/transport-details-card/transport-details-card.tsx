@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState,useCallback  } from 'react';
 import styles from './transport-details-card.module.css';
 import AttachmentViewer from "../attachmentviewer-card/index"
 
@@ -132,7 +132,25 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   const hasTracker = Boolean(trackerData);
 
   // All packages are always expanded by default
-  const isPackageExpanded = true;
+  const [expandedPackages, setExpandedPackages] = useState<Set<number>>(() => {
+    const initial = new Set<number>();
+    for (let i = 0; i < packages.length; i++) {
+      initial.add(i);
+    }
+    return initial;
+  });
+
+  const togglePackage = useCallback((index: number) => {
+    setExpandedPackages((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
+      return next;
+    });
+  }, []);
   // State to track which package is open (only one at a time)
   const [openPackageIndex, setOpenPackageIndex] = useState<number | null>(
     hasPackages && packages.length > 0 ? 0 : null
@@ -835,17 +853,29 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
           {!hasLivestockDetails &&
             hasPackages &&
             packages.map((pkg, index) => {
+              const isExpanded = expandedPackages.has(index);
               return (
                 <div key={index} className={styles.packageAccordion}>
-                  <div className={styles.packageHeader}>
+                      <div
+                    className={styles.packageHeader}
+                    onClick={() => togglePackage(index)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        togglePackage(index);
+                      }
+                    }}
+                  >
                     <span className={styles.packageTitle}>
                       Package {index + 1}
                     </span>
                     <span className={styles.packageIcon}>
-                      {isPackageExpanded ? '−' : '+'}
+                     {isExpanded ? '−' : '+'}
                     </span>
                   </div>
-                  {isPackageExpanded && (
+                  {isExpanded && (
                     <div className={styles.packageContent}>
                       <div className={styles.section}>
                         <div className={styles.sectionTitle}>

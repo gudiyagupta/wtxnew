@@ -38,7 +38,7 @@ import styles from './rfq-quote.module.css';
 
 // Validation Schema
 const rfqValidationSchema = yup.object({
-  productQuotePrice: yup.number().required('Product Quote Price is required').positive('Must be positive'),
+  productQuotePrice: yup.number().required('Service Quote Price is required').positive('Must be positive'),
   estimatedPreparationTime: yup.number().required('Estimated Preparation Time is required').positive('Must be positive'),
   totalEstimatedValue: yup.number().required('Total Estimated Value is required').positive('Must be positive'),
   selectedServices: yup.array().of(yup.string()).max(1, 'You can select only 1 service'),
@@ -970,6 +970,7 @@ const RfqSubmit = () => {
             <form onSubmit={handleSubmit} className={styles.form}>
               <QuotationFormCard
                 productQuotePrice={values.productQuotePrice}
+                  productQuotePricePlaceholder="Service Quote Price ($*)"
                 onProductQuotePriceChange={(value) => setFieldValue('productQuotePrice', value)}
                 estimatedPreparationTime={values.estimatedPreparationTime}
                 onEstimatedPreparationTimeChange={(value) => {

@@ -178,7 +178,16 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+.shipmentCard {
+  overflow: visible !important;
+}
+ .shipmentCard :global(.react-datepicker-popper) {
+  z-index: 2 !important;
+}
 
+.datePickerWrapper :global(.react-datepicker-popper) {
+  z-index: 2 !important;
+}
 /* Under Processing Badge (matches ppd-additional-product) */
 .underProcessingBadge {
   display: inline-flex;

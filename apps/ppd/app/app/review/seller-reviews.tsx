@@ -286,14 +286,14 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
   return (
     <div className="reviews-page">
       <div className="reviews-page__header">
-        <div className="reviews-page__title">{stats.totalCount} Customer Ratings &amp; Reviews</div>
+        <div className="reviews-page__title">Customer Ratings &amp; Reviews</div>
 
-        {onOpenFilters ? (
+        {/* {onOpenFilters ? (
           <button type="button" className="reviews-page__filter-btn" onClick={onOpenFilters}>
             <i className="bi bi-funnel" aria-hidden="true" />
             <span>Filters</span>
           </button>
-        ) : null}
+        ) : null} */}
       </div>
 
       <ReviewsDashboard

@@ -17,6 +17,7 @@ export interface QuoteDetailsCardProps {
   ratingValue?: number | string;
   children?: React.ReactNode;
   hideIntegrityTrackerRow?: boolean;
+   productQuotePriceLabel?: string;
 }
 
 export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
@@ -33,6 +34,7 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
   ratingValue,
   children,
   hideIntegrityTrackerRow = false,
+   productQuotePriceLabel = 'Product Quote Price ($)',
 }) => {
   const ratingText =
     ratingValue !== undefined && ratingValue !== null
@@ -64,7 +66,7 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
             <span className={styles.detailValue}>{estimatedPreparationText}</span>
           </div>
           <div className={styles.detailItem}>
-            <span className={styles.detailLabel}>Product Quote Price ($)</span>
+            <span className={styles.detailLabel}>{productQuotePriceLabel}</span>
             <span className={styles.detailValue}>{productQuotePrice}</span>
           </div>
           <div className={styles.detailItem}>

@@ -2710,7 +2710,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .add-vehicle .react-datepicker-wrapper {
   width: 100%;
 }
-
+.add-vehicle .react-datepicker-popper {
+  z-index: 2 !important;
+}
 .add-vehicle .react-datepicker__year-dropdown {
   max-height: 150px;
   /* Set a fixed height */
@@ -4476,4 +4478,7 @@ body {
   max-width: calc(100vw - 32px) !important;
   right: 0 !important;
   left: auto !important;
+}
+.react-datepicker-popper {
+  z-index: 2 !important;
 }

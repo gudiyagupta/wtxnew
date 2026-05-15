@@ -55,6 +55,7 @@ export interface QuotationFormCardProps {
   productError?: string;
   productTouched?: boolean;
   productDetails?: ProductDetails;
+  
   onRemoveProduct?: (() => void) | null;
   hsnCode?: string;
   category?: string;
@@ -63,9 +64,9 @@ export interface QuotationFormCardProps {
   disabled?: boolean;
   // For custom product select component (e.g., react-select)
   productSelectComponent?: React.ReactNode;
+  productQuotePricePlaceholder?: string;
   showConnectedProductSummary?: boolean;
   connectedProductSummary?: ConnectedProductSummary;
-  productQuotePricePlaceholder?: string;
   totalEstimatedValueReadOnly?: boolean;
   restrictPriceToTwoDecimals?: boolean;
 }

@@ -509,6 +509,7 @@ const OngoingRfqPage = () => {
                   showMoreOptions={false}
                   showTitleMessageButton={false}
                   onChangeRequestClick={handleChangeRequestClick}
+                  productQuotePriceLabel="Service Quote Price ($)"
                 />
               ))}
             </div>
