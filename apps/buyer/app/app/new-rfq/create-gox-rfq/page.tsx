@@ -127,15 +127,16 @@ const CreateGoxPage = () => {
   const [shipmentTypeKey, setShipmentTypeKey] = useState(0);
   const shipmentTypeParam = searchParams.get('shipmentType');
 
- const defaultShipmentType =
+  const defaultShipmentType =
     isProductTypeLivestock
       ? DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'livestock') ||
         DEFAULT_SHIPMENT_TYPE_OPTIONS[0]
       : DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'general-cargo') ||
         DEFAULT_SHIPMENT_TYPE_OPTIONS[0];
-  const selectedShipmentType =
+  const [selectedShipmentType, setSelectedShipmentType] = useState<ShipmentTypeOption>(
     DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === shipmentTypeParam) ||
-    defaultShipmentType;
+      defaultShipmentType
+  );
   const isLivestockShipmentType = selectedShipmentType.id === 'livestock'
   // Show livestock order selector when it's livestock shipment type and not in detail mode
   // OR when we have ppdPoId with productType=livestock
