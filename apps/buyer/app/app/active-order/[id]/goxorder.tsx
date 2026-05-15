@@ -197,20 +197,6 @@ export default function GoxOrder({
   const currentBuyerOrderStatus =
     currentOrderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
 
-  useEffect(() => {
-    if (
-      currentBuyerOrderStatus === 'IN_TRANSIT' ||
-      currentBuyerOrderStatus === 'IN_TRANSIT_PPD'
-    ) {
-      if (showQRModal) {
-        setShowQRModal(false);
-      }
-      setQrData(null);
-      refetchOrderDetails?.();
-      window.location.reload();
-    }
-  }, [currentBuyerOrderStatus, refetchOrderDetails, showQRModal]);
-
   // Handlers for action buttons
   const handlePrint = () => {
     window.print();
@@ -255,6 +241,15 @@ export default function GoxOrder({
       window.location.reload();
     }, 8000);
   }, [isAwaitingPickupTransfer, refetchOrderDetails, showQRModal]);
+
+  useEffect(() => {
+    if (
+      currentBuyerOrderStatus === 'IN_TRANSIT' ||
+      currentBuyerOrderStatus === 'IN_TRANSIT_PPD'
+    ) {
+      triggerPickupTransferAnimation();
+    }
+  }, [currentBuyerOrderStatus, triggerPickupTransferAnimation]);
 
   const downloadSections = useOrderDocumentsSections(orderData?.id);
   const shouldPollOrderStatus =

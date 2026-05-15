@@ -82,7 +82,7 @@ export default function ProductDetailsPage() {
   const [SecondaryProductDetail, setSecondaryListProductDetail] =
     useState<any>();
   const [showModal, setShowModal] = useState<boolean>(false);
-  const [modalType, setModalType] = useState<'kyc' | 'bank' | null>(null);
+  const [modalType, setModalType] = useState<'onboarding' | 'kyc' | 'bank' | null>(null);
   const [sendamount, setsendamount] = useState('');
   const [platformfeeamount, setplatformamount] = useState('')
   const [payxResponse, setPayxResponse] = useState<any>([])
@@ -130,7 +130,10 @@ export default function ProductDetailsPage() {
       try {
         const parsed = JSON.parse(storedProfile);
 
-        if (getKycStatus(parsed?.kyc)) {
+        if (!parsed?.onboardedStatus) {
+          setModalType('onboarding');
+          setShowModal(true);
+        } else if (getKycStatus(parsed?.kyc)) {
           setModalType('kyc');
           setShowModal(true);
         } else if (!parsed?.isAccountAdded) {
@@ -144,15 +147,12 @@ export default function ProductDetailsPage() {
   }, []);
 
   const handleModal = async () => {
-    if (modalType === 'kyc') {
+    if (modalType === 'onboarding') {
+      window.location.href = '/onboarding';
+      setShowModal(false);
+    } else if (modalType === 'kyc') {
       await handleRequestKyc(RequestKYC);
       setShowModal(false);
-      // After KYC, chain next step if needed
-      // if (profile && !profile?.isAccountAdded) {
-      //   setModalType('bank');
-      // } else {
-      //   setShowModal(false);
-      // }
     } else if (modalType === 'bank') {
       window.location.href = '/app/profile';
       setShowModal(false);
@@ -800,7 +800,32 @@ export default function ProductDetailsPage() {
                         </div>
                       </div>
                       <button
-                        onClick={() => setIsModalOpen(true)}
+                        onClick={() => {
+                          const storedProfile = window.localStorage.getItem('profile');
+                          if (storedProfile) {
+                            try {
+                              const parsed = JSON.parse(storedProfile);
+                              if (!parsed?.onboardedStatus) {
+                                setModalType('onboarding');
+                                setShowModal(true);
+                                return;
+                              }
+                              if (getKycStatus(parsed?.kyc)) {
+                                setModalType('kyc');
+                                setShowModal(true);
+                                return;
+                              }
+                              if (!parsed?.isAccountAdded) {
+                                setModalType('bank');
+                                setShowModal(true);
+                                return;
+                              }
+                            } catch (error) {
+                              console.error(error);
+                            }
+                          }
+                          setIsModalOpen(true);
+                        }}
                         className={styles.buyButton}
                         disabled={
                           new Date(
@@ -843,6 +868,29 @@ export default function ProductDetailsPage() {
                       </div>
                       <button
                         onClick={() => {
+                          const storedProfile = window.localStorage.getItem('profile');
+                          if (storedProfile) {
+                            try {
+                              const parsed = JSON.parse(storedProfile);
+                              if (!parsed?.onboardedStatus) {
+                                setModalType('onboarding');
+                                setShowModal(true);
+                                return;
+                              }
+                              if (getKycStatus(parsed?.kyc)) {
+                                setModalType('kyc');
+                                setShowModal(true);
+                                return;
+                              }
+                              if (!parsed?.isAccountAdded) {
+                                setModalType('bank');
+                                setShowModal(true);
+                                return;
+                              }
+                            } catch (error) {
+                              console.error(error);
+                            }
+                          }
                           trackMixpanelEvent(BUYER_SECONDARY_ORDER_BUYNOW, {
                             orderId: id,
                           });
@@ -1030,16 +1078,26 @@ export default function ProductDetailsPage() {
               successHandler={handleModal}
               handleClose={handleClose}
               title={
-                modalType === 'kyc'
+                modalType === 'onboarding'
+                  ? 'Complete Your Onboarding'
+                  : modalType === 'kyc'
                   ? 'Complete KYC/KYB Verification'
                   : 'Add Bank Account'
               }
               subtitle={
-                modalType === 'kyc'
+                modalType === 'onboarding'
+                  ? 'Please complete your onboarding to access all features.'
+                  : modalType === 'kyc'
                   ? `Please complete your KYC/KYB verification to access all features.`
                   : 'Add your bank account to start with payments.'
               }
-              btnName={modalType === 'kyc' ? 'Verify Now' : 'Add Bank Account'}
+              btnName={
+                modalType === 'onboarding'
+                  ? 'Complete Onboarding'
+                  : modalType === 'kyc'
+                  ? 'Verify Now'
+                  : 'Add Bank Account'
+              }
               image={modalType === 'kyc' ? kycStartIllustration.src : undefined}
             />
           )}

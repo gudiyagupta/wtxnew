@@ -471,7 +471,7 @@ export default function Id(props: Props) {
 
                 {/* Content */}
                 {requestType === 'sample' && product?.sampleAvailability ? (
-                  <SampleProduct productData={product} />
+                  <SampleProduct productData={product} onChat={handleChat} />
                 ) : (
                   <div className="quotation-body">
                     <>
