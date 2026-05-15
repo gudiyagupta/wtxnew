@@ -339,7 +339,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 onChange={handlePostedTimeChange}
               />
               <AmountRangeFilter
-                label="Overall Estimated Amount"
+                label="Overall Expected Amount"
                 minValue={minAmount}
                 maxValue={maxAmount}
                 onMinChange={setMinAmount}

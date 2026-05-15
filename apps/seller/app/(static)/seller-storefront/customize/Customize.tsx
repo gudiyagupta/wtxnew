@@ -181,7 +181,7 @@ const FarmDetailsSection = ({
                   <div className="farm-row-title">
                     <h3>{farmName}</h3>
                     <VerificationBadge
-                      isVerified={farm?.wtxApprovedFarm === true}
+                        isVerified={farm?.wtxFarmStatus === "APPROVED"}
                       className="farm-verification"
                       verifiedAlt="Verified farm"
                       unverifiedAlt="Unverified farm"

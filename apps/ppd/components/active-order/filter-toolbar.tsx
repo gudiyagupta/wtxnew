@@ -32,10 +32,10 @@ export interface FilterToolbarProps {
   ratingValue: string;
   onRatingChange: (value: string) => void;
   ratingOptions: FilterOption[];
-  postedOnValue: DatePresetKey;
-  onPostedOnChange: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
-  updateTimeValue: DatePresetKey;
-  onUpdateTimeChange: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
+  postedOnValue?: DatePresetKey;
+  onPostedOnChange?: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
+  updateTimeValue?: DatePresetKey;
+  onUpdateTimeChange?: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
   customPostedOnRange?: { startDate: Date | null; endDate: Date | null };
   customUpdateTimeRange?: { startDate: Date | null; endDate: Date | null };
   showPostedOnFilter?: boolean;
@@ -308,7 +308,6 @@ export const FilterToolbar = ({
           ]
             .filter(Boolean)
             .join(' ')}
-          style={!showStatusFilter ? { flex: '1 1 190px' } : undefined}
         >
           <select
             value={sortValue}
