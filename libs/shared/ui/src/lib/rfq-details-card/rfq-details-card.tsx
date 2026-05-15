@@ -98,7 +98,7 @@ export interface RFQDetailsCardProps {
   integrityTracker?: string;
   expectedPrice?: string;
   preferredVendorLocation?: string;
-  preferredVendorLocationDisplay?: 'list' | 'inline';
+  preferredVendorLocationDisplay?: 'list' | 'inline'|'none';
   requirementTitle?: string;
   requirementDetails?: string;
 }
