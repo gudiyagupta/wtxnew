@@ -30,6 +30,7 @@ interface AitPurchaseFlowData {
   requestCategoryLabel?: string | null;
   purchaseTypeLabel?: string | null;
   statusLabel?: string | null;
+  buyerId?:string;
   intentFeeStatusLabel?: string | null;
   currentLocation?: string | null;
   originalRoute?: string | null;
