@@ -66,6 +66,7 @@ type GraphQLOngoingRfqItem = {
     } | null;
   } | null;
   changeRequest?: { message?: string | null; read?: boolean | null }[] | null;
+  unreadChangeRequestCount?: number | null;
 };
 
 const normalizeOngoingStatus = (
@@ -141,7 +142,7 @@ const mapOngoingGraphQLRfqToRfqItem = (
 
   const hasChangeRequest =
     Array.isArray(item?.changeRequest) &&
-    item.changeRequest.some((cr: { read: boolean }) => cr.read === false);
+    item.changeRequest.some((cr) => cr.read === false);
 
   const rfq: RfqItem = {
     id: String(item?.id || ''),
