@@ -23,6 +23,7 @@ export interface RfqItem {
   totalEstimatedValue?: number;
   estimatedPreparationTimeDays?: number;
   hasChangeRequest?: boolean;
+  unreadChangeRequestCount?: number;
   preferredLocation?: string;
 }
 

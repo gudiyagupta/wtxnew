@@ -140,7 +140,8 @@ const mapOngoingGraphQLRfqToRfqItem = (
   })();
 
   const hasChangeRequest =
-    Array.isArray(item?.changeRequest) && item.changeRequest.length > 0;
+    Array.isArray(item?.changeRequest) &&
+    item.changeRequest.some((cr: { read: boolean }) => cr.read === false);
 
   const rfq: RfqItem = {
     id: String(item?.id || ''),
@@ -170,6 +171,7 @@ const mapOngoingGraphQLRfqToRfqItem = (
     totalEstimatedValue,
     estimatedPreparationTimeDays: estimateDays,
     hasChangeRequest,
+    unreadChangeRequestCount: Number(item?.unreadChangeRequestCount) || 0,
   };
 
   return rfq;
@@ -402,6 +404,7 @@ const OngoingRfqPage = () => {
                       rfq={rfq}
                       showMoreOptions={false}
                       showTitleMessageButton={false}
+                      notificationCount={rfq.unreadChangeRequestCount || 0}
                     />
                   ))}
                 </div>

@@ -29,7 +29,6 @@ import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
 import moment from 'moment';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
-import KycCompleteModal from 'apps/ppd/components/modal/KycCompleteModal';
 import './dashboard-variant.css';
 
 const Dashboard = () => {
@@ -37,7 +36,6 @@ const Dashboard = () => {
   const [userId, setUserId] = useState('');
   const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
-  const [showKycComplete, setShowKycComplete] = useState(false);
   const [orderReceivedPreset, setOrderReceivedPreset] =
     useState<DashboardDateFilterPreset>('month');
   const [orderReceivedCustomRange, setOrderReceivedCustomRange] =
@@ -130,14 +128,6 @@ const Dashboard = () => {
     ) {
       setShowOnboardingAlert(false);
       setShowAddressPopup(true);
-    }
-    if (PpdUserDetail?.kyc?.status === 'verification.accepted') {
-      const dismissed =
-        typeof window !== 'undefined' &&
-        window.localStorage.getItem('ppdKycCompleteSeen') === 'true';
-      if (!dismissed) {
-        setShowKycComplete(true);
-      }
     }
   }, [PpdUserDetail]);
 
@@ -445,17 +435,6 @@ const Dashboard = () => {
             textLine2="To complete onboarding, please click yes."
             handleAlert={handleAlert}
             handleClose={handleClose}
-          />
-        )}
-        {showKycComplete && (
-          <KycCompleteModal
-            onClose={() => {
-              setShowKycComplete(false);
-              if (typeof window !== 'undefined') {
-                window.localStorage.setItem('ppdKycCompleteSeen', 'true');
-              }
-              router.push('/app/dashboard');
-            }}
           />
         )}
       </div>
