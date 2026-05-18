@@ -25,8 +25,46 @@ import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
+import LocationSelectModal, { LocationState } from 'apps/seller/components/LocationSelectModal';
 
 type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
+type LocationFilterType = 'NEAR_ME' | 'SAME_STATE' | 'SAME_COUNTRY' | 'INTERNATIONAL' | 'COUNTRY' | 'MANUAL';
+
+interface LocationFilterInput {
+  type: LocationFilterType;
+  countryCode?: string;
+  countryName?: string;
+  state?: string;
+  city?: string;
+  postalCode?: string;
+  searchText?: string;
+  lat?: number;
+  lon?: number;
+  radiusKm?: number;
+}
+
+const LOCATION_FILTER_ENABLED = process.env.NEXT_PUBLIC_LOCATION_FILTER_ENABLED === 'true';
+const COUNTRY_OPTIONS = [
+  { code: 'AF', name: 'Afghanistan' },
+  { code: 'AL', name: 'Albania' },
+  { code: 'DZ', name: 'Algeria' },
+  { code: 'AR', name: 'Argentina' },
+  { code: 'AU', name: 'Australia' },
+  { code: 'BR', name: 'Brazil' },
+  { code: 'CA', name: 'Canada' },
+  { code: 'CN', name: 'China' },
+  { code: 'FR', name: 'France' },
+  { code: 'DE', name: 'Germany' },
+  { code: 'IN', name: 'India' },
+  { code: 'IT', name: 'Italy' },
+  { code: 'JP', name: 'Japan' },
+  { code: 'MX', name: 'Mexico' },
+  { code: 'NL', name: 'Netherlands' },
+  { code: 'SG', name: 'Singapore' },
+  { code: 'AE', name: 'United Arab Emirates' },
+  { code: 'GB', name: 'United Kingdom' },
+  { code: 'US', name: 'United States' },
+].sort((a, b) => a.name.localeCompare(b.name));
 
 // Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
 type GraphQLRfqItem = {
@@ -155,6 +193,13 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [locationFilter, setLocationFilter] = useState<LocationFilterInput | null>(null);
+  const [locationLabel, setLocationLabel] = useState('');
+  const [showLocationModal, setShowLocationModal] = useState(false);
+  const [activeQuickFilter, setActiveQuickFilter] = useState<LocationFilterType | null>(null);
+  const [countryFilterValue, setCountryFilterValue] = useState('');
+  const [aiRecommended, setAiRecommended] = useState(false);
+  const [otherRfqPage, setOtherRfqPage] = useState(0);
 
   const [alertText, setAlertText] = useState<{
     title: string;
@@ -184,6 +229,16 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     if (!currentSeller) {
       return null;
     }
+
+    if (aiRecommended) {
+      return {
+        status: 'Raised',
+        sort: 'NEW_TO_OLD',
+        sellerId: currentSeller,
+        recommended: true,
+      };
+    }
+
     const input: any = {
       status: 'Raised', // Mandatory status
       sort: sortBy,
@@ -226,6 +281,10 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       };
     }
 
+    if (LOCATION_FILTER_ENABLED && locationFilter) {
+      input.locationFilter = locationFilter;
+    }
+
     return input;
   }, [
     currentSeller,
@@ -238,6 +297,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     postedTimeRange,
     minAmount,
     maxAmount,
+    locationFilter,
+    aiRecommended,
   ]);
 
   // Fetch RFQs from GraphQL
@@ -279,6 +340,164 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
 
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
+  const sellerLocation: LocationState | null = useMemo(() => {
+    const address = SellerDetail?.address || {};
+    const registration = SellerDetail?.registrationInformation || {};
+    const countryCode = address.countryCode || registration.countryCode || '';
+    const countryName = address.country || registration.country || '';
+    const state = address.state || registration.state || '';
+    const city = address.city || registration.city || '';
+    const label = [city, state, countryName || countryCode]
+      .filter(Boolean)
+      .join(', ');
+
+    if (!label && !countryCode && !countryName && !state) return null;
+
+    return {
+      label: label || countryCode || state,
+      countryCode,
+      countryName,
+      state,
+      lat: address.latitude ? Number(address.latitude) : undefined,
+      lon: address.longitude ? Number(address.longitude) : undefined,
+    } as LocationState & { countryName?: string };
+  }, [SellerDetail]);
+
+  const applyLocationFilter = (
+    nextFilter: LocationFilterInput | null,
+    label = '',
+    quickFilter: LocationFilterType | null = null
+  ) => {
+    setLocationFilter(nextFilter);
+    setLocationLabel(label);
+    setActiveQuickFilter(quickFilter);
+    setCurrentPage(0);
+  };
+
+  const handleQuickFilter = (filterType: LocationFilterType) => {
+    if (filterType === 'INTERNATIONAL') {
+      setCountryFilterValue('');
+      applyLocationFilter({ type: 'INTERNATIONAL' }, '', 'INTERNATIONAL');
+      return;
+    }
+
+    if (filterType === 'SAME_COUNTRY') {
+      if (!sellerLocation?.countryCode && !sellerLocation?.countryName) {
+        setShowLocationModal(true);
+        return;
+      }
+
+      setCountryFilterValue('');
+      applyLocationFilter(
+        {
+          type: 'SAME_COUNTRY',
+          countryCode: sellerLocation.countryCode,
+          countryName: (sellerLocation as LocationState & { countryName?: string }).countryName,
+        },
+        sellerLocation.label,
+        'SAME_COUNTRY'
+      );
+      return;
+    }
+
+    if (filterType === 'SAME_STATE') {
+      if ((!sellerLocation?.countryCode && !sellerLocation?.countryName) || !sellerLocation?.state) {
+        setShowLocationModal(true);
+        return;
+      }
+
+      setCountryFilterValue('');
+      applyLocationFilter(
+        {
+          type: 'SAME_STATE',
+          countryCode: sellerLocation.countryCode,
+          countryName: (sellerLocation as LocationState & { countryName?: string }).countryName,
+          state: sellerLocation.state,
+        },
+        sellerLocation.label,
+        'SAME_STATE'
+      );
+      return;
+    }
+
+    if (!sellerLocation?.countryCode && !sellerLocation?.countryName && !sellerLocation?.state) {
+      setShowLocationModal(true);
+      return;
+    }
+
+    setCountryFilterValue('');
+    applyLocationFilter(
+      {
+        type: 'NEAR_ME',
+        countryCode: sellerLocation.countryCode,
+        countryName: sellerLocation.countryName,
+        state: sellerLocation.state,
+        lat: sellerLocation.lat,
+        lon: sellerLocation.lon,
+        radiusKm: 100,
+      },
+      sellerLocation.label,
+      'NEAR_ME'
+    );
+  };
+
+  const handleCountryFilterChange = (countryCode: string) => {
+    setCountryFilterValue(countryCode);
+
+    if (!countryCode) {
+      applyLocationFilter(null);
+      return;
+    }
+
+    const selectedCountry = COUNTRY_OPTIONS.find((country) => country.code === countryCode);
+    applyLocationFilter(
+      { type: 'COUNTRY', countryCode, countryName: selectedCountry?.name },
+      selectedCountry?.name || countryCode,
+      'COUNTRY'
+    );
+  };
+
+  const handleApplyLocation = (location: LocationState) => {
+    if (location.searchText?.trim()) {
+      setCountryFilterValue('');
+      applyLocationFilter(
+        {
+          type: 'MANUAL',
+          searchText: location.searchText.trim(),
+        },
+        location.label,
+        null
+      );
+      setShowLocationModal(false);
+      return;
+    }
+
+    const hasCoordinates = location.lat != null && location.lon != null;
+    const filterType: LocationFilterType = hasCoordinates
+      ? 'NEAR_ME'
+      : location.state
+        ? 'SAME_STATE'
+        : 'SAME_COUNTRY';
+
+    setCountryFilterValue('');
+    applyLocationFilter(
+      {
+        type: filterType,
+        countryCode: location.countryCode,
+        countryName: location.countryName,
+        state: location.state,
+        city: location.city,
+        postalCode: location.postalCode,
+        lat: location.lat,
+        lon: location.lon,
+        radiusKm: hasCoordinates ? 100 : undefined,
+      },
+      location.label,
+      filterType
+    );
+    setShowLocationModal(false);
+  };
+
   const handleCheckOnboarding = () => {
     const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded
     if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
@@ -313,6 +532,31 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     return mapGraphQLRfqsToRfqItems(items);
   }, [data, error]);
 
+  // AI Recommended mode: separate recommended_rfqs and other_rfqs
+  const recommendedRfqs = useMemo(() => {
+    if (!aiRecommended) return [];
+    const items = data?.getCombinedRFQs?.recommended_rfqs;
+    if (!Array.isArray(items)) return [];
+    return mapGraphQLRfqsToRfqItems(items);
+  }, [data, aiRecommended]);
+
+  const otherRfqs = useMemo(() => {
+    if (!aiRecommended) return [];
+    const dedicated = data?.getCombinedRFQs?.other_rfqs;
+    if (Array.isArray(dedicated) && dedicated.length > 0) {
+      return mapGraphQLRfqsToRfqItems(dedicated);
+    }
+    // Fallback: if other_rfqs not populated, show all items in this section
+    const fallback = data?.getCombinedRFQs?.items;
+    if (!Array.isArray(fallback)) return [];
+    return mapGraphQLRfqsToRfqItems(fallback);
+  }, [data, aiRecommended]);
+
+  const pagedOtherRfqs = useMemo(
+    () => otherRfqs.slice(otherRfqPage * pageSize, (otherRfqPage + 1) * pageSize),
+    [otherRfqs, otherRfqPage, pageSize]
+  );
+
   // Get total count from API
   const totalItems = data?.getCombinedRFQs?.total || 0;
 
@@ -322,6 +566,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(0);
+    setOtherRfqPage(0);
   }, [
     statusFilter,
     sortBy,
@@ -330,6 +575,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     postedTimeRange,
     minAmount,
     maxAmount,
+    locationFilter,
+    aiRecommended,
   ]);
 
   const hasRfqData = rfqs.length > 0;
@@ -378,6 +625,21 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     }
   };
 
+  const locationModalCurrent = locationLabel
+    ? {
+        label: locationLabel,
+        countryCode: locationFilter?.countryCode || sellerLocation?.countryCode || '',
+        countryName: locationFilter?.countryName || (sellerLocation as LocationState & { countryName?: string } | null)?.countryName || '',
+        state: locationFilter?.state || sellerLocation?.state || '',
+        lat: locationFilter?.lat,
+        lon: locationFilter?.lon,
+      }
+    : sellerLocation;
+  const showLocationBanner = LOCATION_FILTER_ENABLED
+    && !!locationFilter
+    && locationFilter.type !== 'INTERNATIONAL'
+    && !!locationLabel;
+
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
@@ -387,6 +649,124 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
           </div>
         </header>
+
+        {LOCATION_FILTER_ENABLED && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {showLocationBanner && (
+              <div
+                style={{
+                  alignItems: 'center',
+                  background: '#f0fdf4',
+                  border: '1px solid #bbf7d0',
+                  borderRadius: '12px',
+                  color: '#166534',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  padding: '10px 14px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: 600 }}>
+                  <i className="fa fa-map-marker" />
+                  <span>Showing results near: {locationLabel}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowLocationModal(true)}
+                  style={{
+                    background: 'transparent',
+                    border: 0,
+                    color: '#166534',
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                  }}
+                >
+                  Change Location
+                </button>
+              </div>
+            )}
+
+            <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between' }}>
+              <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <span style={{ color: '#667085', fontSize: '13px', fontWeight: 600 }}>Quick Filters:</span>
+                {[
+                  { type: 'NEAR_ME' as LocationFilterType, label: 'Near Me' },
+                  { type: 'SAME_STATE' as LocationFilterType, label: 'Same State' },
+                  { type: 'SAME_COUNTRY' as LocationFilterType, label: 'Same Country' },
+                  { type: 'INTERNATIONAL' as LocationFilterType, label: 'International' },
+                ].map((filter) => {
+                  const isActive = activeQuickFilter === filter.type;
+
+                  return (
+                    <button
+                      type="button"
+                      key={filter.type}
+                      onClick={() => handleQuickFilter(filter.type)}
+                      style={{
+                        background: isActive ? '#1fc16b' : '#ffffff',
+                        border: `1px solid ${isActive ? '#1fc16b' : '#d0d5dd'}`,
+                        borderRadius: '999px',
+                        color: isActive ? '#ffffff' : '#344054',
+                        cursor: 'pointer',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        padding: '8px 14px',
+                      }}
+                    >
+                      {filter.label}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAiRecommended(!aiRecommended);
+                    setActiveQuickFilter(null);
+                    setCurrentPage(0);
+                  }}
+                  style={{
+                    background: aiRecommended ? '#4f46e5' : '#ffffff',
+                    border: `1px solid ${aiRecommended ? '#4f46e5' : '#d0d5dd'}`,
+                    borderRadius: '999px',
+                    color: aiRecommended ? '#ffffff' : '#344054',
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    padding: '8px 14px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  ✦ AI Recommended
+                </button>
+              </div>
+
+              <select
+                value={countryFilterValue}
+                onChange={(event) => handleCountryFilterChange(event.target.value)}
+                aria-label="Filter RFQs by country"
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid #d7d7d7',
+                  borderRadius: '10px',
+                  color: '#101828',
+                  fontSize: '14px',
+                  height: '42px',
+                  minWidth: '220px',
+                  padding: '8px 12px',
+                }}
+              >
+                <option value="">Country filter</option>
+                {COUNTRY_OPTIONS.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {country.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
 
         <RfqToolbar
           styles={styles}
@@ -422,39 +802,97 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           <div className={styles.loadingContainer}>
             <CenteredLoader />
           </div>
+        ) : aiRecommended ? (
+          <>
+            {/* AI Recommended RFQs section */}
+            <div>
+              <div className={styles.sectionLabel}>
+                <span>✦ AI RECOMMENDED RFQS</span>
+                {recommendedRfqs.length > 0 && (
+                  <span className={styles.sectionCount}>{recommendedRfqs.length}</span>
+                )}
+              </div>
+              {recommendedRfqs.length > 0 ? (
+                <div className={`${styles.rfqGrid} cursor-pointer`}>
+                  {recommendedRfqs.map((rfq) => (
+                    <RfqCard
+                      key={rfq.id}
+                      rfq={rfq}
+                      onSubmitQuotation={handleSubmitQuotation}
+                      showMoreOptions={false}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.noRecommendedBanner}>
+                  <span>No recommended RFQs found based on your profile. Showing all available RFQs below.</span>
+                </div>
+              )}
+            </div>
+
+            {/* Other Available RFQs section */}
+            {otherRfqs.length > 0 && (
+              <div>
+                <div className={styles.sectionLabel}>
+                  <span>OTHER AVAILABLE RFQS</span>
+                  <span className={styles.sectionCount}>{otherRfqs.length}</span>
+                </div>
+                <div className={`${styles.rfqGrid} cursor-pointer`}>
+                  {pagedOtherRfqs.map((rfq) => (
+                    <RfqCard
+                      key={rfq.id}
+                      rfq={rfq}
+                      onSubmitQuotation={handleSubmitQuotation}
+                      showMoreOptions={false}
+                    />
+                  ))}
+                </div>
+                {otherRfqs.length > pageSize && (
+                  <CustomPaginationSeller
+                    totalItems={otherRfqs.length}
+                    currentPage={otherRfqPage}
+                    pageSize={pageSize}
+                    onPageChange={setOtherRfqPage}
+                  />
+                )}
+              </div>
+            )}
+
+            {recommendedRfqs.length === 0 && otherRfqs.length === 0 && (
+              <div className={styles.emptyResult}>
+                <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
+              </div>
+            )}
+          </>
         ) : (
           <>
             {rfqs?.length > 0 ? (
               <>
-                <>
-                  <div className={`${styles.rfqGrid} cursor-pointer `}>
-                    {rfqs.map((rfq) => (
-                      <RfqCard
-                        key={rfq.id}
-                        rfq={rfq}
-                        onSubmitQuotation={handleSubmitQuotation}
-                        showMoreOptions={false}
-                      />
-                    ))}
-                  </div>
-                  {!propRfqs && totalItems > pageSize && (
-                    <CustomPaginationSeller
-                      totalItems={totalItems}
-                      currentPage={currentPage}
-                      pageSize={pageSize}
-                      onPageChange={handlePageChange}
+                <div className={`${styles.rfqGrid} cursor-pointer `}>
+                  {rfqs.map((rfq) => (
+                    <RfqCard
+                      key={rfq.id}
+                      rfq={rfq}
+                      onSubmitQuotation={handleSubmitQuotation}
+                      showMoreOptions={false}
                     />
-                  )}
-                </>
+                  ))}
+                </div>
+                {!propRfqs && totalItems > pageSize && (
+                  <CustomPaginationSeller
+                    totalItems={totalItems}
+                    currentPage={currentPage}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                  />
+                )}
               </>
             ) : (
-              <>
-                <div className={styles.emptyResult}>
-                  <h2 className={styles.emptyResultTitle}>
-                    No active RFQ
-                  </h2>
-                </div>
-              </>
+              <div className={styles.emptyResult}>
+                <h2 className={styles.emptyResultTitle}>
+                  No active RFQ
+                </h2>
+              </div>
             )}
           </>
         )}
@@ -471,6 +909,14 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             }}
             textLine1={alertText.line1}
             textLine2={alertText.line2}
+          />
+        )}
+        {LOCATION_FILTER_ENABLED && (
+          <LocationSelectModal
+            open={showLocationModal}
+            currentLocation={locationModalCurrent}
+            onApply={handleApplyLocation}
+            onClose={() => setShowLocationModal(false)}
           />
         )}
       </div>

@@ -56,8 +56,154 @@ import { PackageDimensionsCard } from '../package-dimensions-card';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import { getCalendarDayDifference } from '@wtx/helper';
 import { SmartFillCard } from 'apps/seller/components/SmartFill';
+import type {
+  SmartFillDataPayload,
+  SmartFillTradeAttributeField,
+} from 'apps/seller/components/SmartFill/types';
 
 const SMART_FILL_ENABLED = process.env.NEXT_PUBLIC_SMART_FILL_ENABLED === 'true';
+
+const normalizeSmartFillText = (value?: unknown): string =>
+  String(value ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\bsoya\b/g, 'soybean')
+    .replace(/\bsoybeans\b/g, 'soybean')
+    .replace(/\bcorns\b/g, 'corn')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const smartFillTokens = (value?: unknown): string[] =>
+  normalizeSmartFillText(value)
+    .split(' ')
+    .map((token) => token.trim())
+    .filter((token) => token.length > 2);
+
+const parseSmartFillNumber = (value?: unknown): string => {
+  const text = String(value ?? '');
+  const match = text.replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+  return match ? match[0] : '';
+};
+
+const parseSmartFillDays = (value?: unknown): string => {
+  const text = String(value ?? '').trim();
+  const explicitDays = text.match(/(\d+)\s*(day|days)\b/i);
+  if (explicitDays?.[1]) return explicitDays[1];
+
+  const dateRange = text.match(
+    /([A-Za-z]+)\s+(\d{1,2})\s*[-–]\s*([A-Za-z]+)\s+(\d{1,2}),?\s*(\d{4})/
+  );
+  if (dateRange) {
+    const [, startMonth, startDay, endMonth, endDay, year] = dateRange;
+    const start = new Date(`${startMonth} ${startDay}, ${year}`);
+    const end = new Date(`${endMonth} ${endDay}, ${year}`);
+    if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime())) {
+      const diffDays = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / 86_400_000));
+      return String(diffDays);
+    }
+  }
+
+  const firstNumber = parseSmartFillNumber(text);
+  return firstNumber ? String(parseInt(firstNumber, 10)) : '';
+};
+
+const normalizeSmartFillWeightUnit = (unit?: unknown): 'kg' | 'lbs' | '' => {
+  const text = String(unit ?? '').toLowerCase();
+  if (['kg', 'kgs', 'kilogram', 'kilograms', 'mt', 'metric ton', 'metric tons', 'tonne', 'tonnes'].includes(text)) {
+    return 'kg';
+  }
+  if (['lb', 'lbs', 'pound', 'pounds'].includes(text)) {
+    return 'lbs';
+  }
+  return '';
+};
+
+const normalizeSmartFillDimensionUnit = (unit?: unknown): 'cm' | 'in' | '' => {
+  const text = String(unit ?? '').toLowerCase();
+  if (['cm', 'cms', 'centimeter', 'centimeters'].includes(text)) return 'cm';
+  if (['in', 'inch', 'inches'].includes(text)) return 'in';
+  return '';
+};
+
+const normalizeSmartFillWeightValue = (weight?: unknown, unit?: unknown): string => {
+  const value = Number(parseSmartFillNumber(weight));
+  if (!Number.isFinite(value)) return '';
+
+  const unitText = String(unit ?? '').toLowerCase();
+  if (['mt', 'metric ton', 'metric tons', 'tonne', 'tonnes'].includes(unitText)) {
+    return String(value * 1000);
+  }
+
+  return String(value);
+};
+
+// --- Smart Fill v2 helpers ---------------------------------------------
+// Each scalar field from the Python pipeline now arrives as
+// { value, unit?, confidence, tier, rawText, source }. These helpers
+// unwrap the structure for downstream consumers (form state, product
+// matching, notes synthesis) while respecting the per-field "tier".
+
+type SmartFillScalarField = {
+  value?: unknown;
+  unit?: unknown;
+  tier?: unknown;
+};
+
+const fieldValue = (field?: SmartFillScalarField | null): unknown => {
+  if (field === null || field === undefined) return '';
+  if (typeof field !== 'object') return field;
+  return (field as SmartFillScalarField).value ?? '';
+};
+
+const fieldUnit = (field?: SmartFillScalarField | null): unknown => {
+  if (field === null || field === undefined) return '';
+  if (typeof field !== 'object') return '';
+  return (field as SmartFillScalarField).unit ?? '';
+};
+
+const fieldTier = (field?: SmartFillScalarField | null): string => {
+  if (field === null || field === undefined) return '';
+  if (typeof field !== 'object') return '';
+  const tier = (field as SmartFillScalarField).tier;
+  return typeof tier === 'string' ? tier : '';
+};
+
+// Tier policy: auto_fill and needs_review both populate the form
+// (needs_review surfaces tier badges in SmartFillCard so the seller can
+// confirm); manual_required is left blank so the seller is forced to
+// enter it themselves.
+const shouldFill = (field?: SmartFillScalarField | null): boolean => {
+  const tier = fieldTier(field);
+  if (!tier) {
+    // No tier → treat as legacy plain value: fill if it has any content.
+    const v = fieldValue(field);
+    return v !== null && v !== undefined && String(v).trim() !== '';
+  }
+  return tier !== 'manual_required';
+};
+
+const flattenSmartFillAttributes = (
+  attrs?: Record<string, SmartFillTradeAttributeField | unknown> | null
+): Record<string, string> => {
+  if (!attrs || typeof attrs !== 'object') return {};
+  const out: Record<string, string> = {};
+  for (const [k, raw] of Object.entries(attrs)) {
+    if (raw === null || raw === undefined) continue;
+    if (typeof raw === 'string' || typeof raw === 'number') {
+      out[k] = String(raw);
+      continue;
+    }
+    if (typeof raw === 'object' && 'value' in (raw as Record<string, unknown>)) {
+      const v = (raw as SmartFillTradeAttributeField).value;
+      if (v === null || v === undefined) continue;
+      // Skip manual_required attributes so they don't pollute the notes.
+      const tier = (raw as SmartFillTradeAttributeField).tier;
+      if (tier === 'manual_required') continue;
+      out[k] = String(v);
+    }
+  }
+  return out;
+};
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -1154,8 +1300,10 @@ const RfqOpenSendQuote = (props: any) => {
   // api call - get total cost based on tracker inputs
   // Removed duplicate useEffect - API call is now handled in TrackerRequirementCard with debouncing
 
-  // Smart Fill: pre-fill form from extracted document data; pass null to undo
-  const handleSmartFillApply = (extracted: any | null) => {
+  // Smart Fill: pre-fill form from extracted document data; pass null to undo.
+  // Accepts the structured per-field-confidence payload defined in
+  // apps/seller/components/SmartFill/types.ts.
+  const handleSmartFillApply = (extracted: SmartFillDataPayload | null) => {
     if (!extracted) {
       // Undo — reset pre-filled fields to empty
       setFormData((prev: any) => ({
@@ -1177,44 +1325,149 @@ const RfqOpenSendQuote = (props: any) => {
     }
 
     const d = extracted;
+    const priceField = d.productQuotePrice;
+    const prepField = d.estimatedPreparationTime;
+    const totalField = d.totalAmount;
+    const productNameField = d.productName;
+    const descriptionField = d.productDescription;
+    const notesField = d.additionalNotes;
+
+    const quotePrice = shouldFill(priceField)
+      ? parseSmartFillNumber(fieldValue(priceField))
+      : '';
+    const preparationDays = shouldFill(prepField)
+      ? parseSmartFillDays(fieldValue(prepField))
+      : '';
+    const totalAmount = shouldFill(totalField)
+      ? parseSmartFillNumber(fieldValue(totalField))
+      : '';
+
+    const tradeAttributesFlat = flattenSmartFillAttributes(d.tradeAttributes);
+    const keywords = Array.isArray(d.keywords) ? d.keywords : [];
+
+    // Product matching always searches over EVERYTHING the LLM saw, even
+    // manual_required values, because we just want to suggest a product
+    // — not auto-fill a field.
+    const productNameAny = String(fieldValue(productNameField) ?? '');
+    const descriptionAny = String(fieldValue(descriptionField) ?? '');
+    const tradeAttributesAny = flattenSmartFillAttributes(d.tradeAttributes);
+    const productSearchText = [
+      productNameAny,
+      descriptionAny,
+      keywords.join(' '),
+      Object.values(tradeAttributesAny).join(' '),
+    ].join(' ');
+    const extractedTokens = new Set(smartFillTokens(productSearchText));
+    const matchedProduct = (productList || [])
+      .map((product: any) => {
+        const productLabel = product.productName || product.label || product.value || '';
+        const productTokens = smartFillTokens(productLabel);
+        const overlap = productTokens.filter((token) => extractedTokens.has(token)).length;
+        const normalizedProduct = normalizeSmartFillText(productLabel);
+        const normalizedExtracted = normalizeSmartFillText(productSearchText);
+        const substringScore =
+          normalizedProduct && normalizedExtracted.includes(normalizedProduct)
+            ? 3
+            : normalizedProduct
+                .split(' ')
+                .some((token) => token.length > 2 && normalizedExtracted.includes(token))
+              ? 1
+              : 0;
+        return { product, score: overlap + substringScore };
+      })
+      .sort((a, b) => b.score - a.score)[0];
+    const selectedSmartFillProduct = matchedProduct?.score > 0 ? matchedProduct.product : null;
+
+    // Build the notes blob from fields the seller would normally see.
+    const tradeAttributeNotes = Object.entries(tradeAttributesFlat)
+      .filter(([, value]) => value && String(value).trim())
+      .map(([key, value]) => `${key}: ${value}`);
+    const notesValue = shouldFill(notesField) ? String(fieldValue(notesField) ?? '') : '';
+    const descriptionValue = shouldFill(descriptionField)
+      ? String(fieldValue(descriptionField) ?? '')
+      : '';
+    const smartFillNotes = [
+      notesValue,
+      descriptionValue,
+      tradeAttributeNotes.length
+        ? `Extracted trade attributes:\n${tradeAttributeNotes.join('\n')}`
+        : '',
+      keywords.length ? `Keywords: ${keywords.join(', ')}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
     setFormData((prev: any) => ({
       ...prev,
-      ...(d.productQuotePrice
-        ? { productQuotePrice: String(parseFloat(d.productQuotePrice) || '') }
-        : {}),
-      ...(d.estimatedPreparationTime
-        ? { estimatedPreparationTime: String(parseInt(d.estimatedPreparationTime) || '') }
-        : {}),
-      ...(d.totalAmount
-        ? { estimatedInvoiceAmount: String(parseFloat(d.totalAmount) || '') }
-        : {}),
-      ...(d.additionalNotes || d.productDescription
-        ? {
-            additionalNotes: [d.additionalNotes, d.productDescription]
-              .filter(Boolean)
-              .join('\n\n'),
-          }
-        : {}),
+      ...(quotePrice ? { productQuotePrice: quotePrice } : {}),
+      ...(preparationDays ? { estimatedPreparationTime: preparationDays } : {}),
+      ...(totalAmount ? { estimatedInvoiceAmount: totalAmount } : {}),
+      ...(selectedSmartFillProduct?.id ? { product: selectedSmartFillProduct.id } : {}),
+      ...(smartFillNotes ? { additionalNotes: smartFillNotes } : {}),
     }));
 
-    if (d.packageDimensions?.length || d.packageDimensions?.weight) {
-      const pd = d.packageDimensions;
-      setPackages([
-        {
-          id: 1,
-          dimension: {
-            length: pd.length || '',
-            width: pd.breadth || '',
-            height: pd.height || '',
-            unit: pd.unit || '',
-          },
-          weight: {
-            noOfboxes: pd.weight || '',
-            unit: pd.weightUnit || '',
-          },
-          numberOfBoxes: pd.numberOfBoxes || '',
+    if (selectedSmartFillProduct?.id) {
+      setProductId(selectedSmartFillProduct.id);
+      setSelectedProduct(selectedSmartFillProduct.id);
+    }
+
+    // Package dimensions are now a single object of per-axis fields.
+    const pd = d.packageDimensions;
+    if (pd) {
+      const lengthField = pd.length;
+      const breadthField = pd.breadth;
+      const heightField = pd.height;
+      const weightField = pd.weight;
+      const boxesField = pd.numberOfBoxes;
+
+      // Dimensions share a unit upstream; pick the first defined one.
+      const dimUnit =
+        normalizeSmartFillDimensionUnit(fieldUnit(lengthField)) ||
+        normalizeSmartFillDimensionUnit(fieldUnit(breadthField)) ||
+        normalizeSmartFillDimensionUnit(fieldUnit(heightField)) ||
+        '';
+
+      const lengthVal = shouldFill(lengthField)
+        ? parseSmartFillNumber(fieldValue(lengthField))
+        : '';
+      const widthVal = shouldFill(breadthField)
+        ? parseSmartFillNumber(fieldValue(breadthField))
+        : '';
+      const heightVal = shouldFill(heightField)
+        ? parseSmartFillNumber(fieldValue(heightField))
+        : '';
+      const weightRaw = shouldFill(weightField) ? fieldValue(weightField) : '';
+      const weightUnitRaw = shouldFill(weightField) ? fieldUnit(weightField) : '';
+      const weightVal = normalizeSmartFillWeightValue(weightRaw, weightUnitRaw);
+      const weightUnitVal = normalizeSmartFillWeightUnit(weightUnitRaw);
+      const numBoxesVal = shouldFill(boxesField)
+        ? parseSmartFillNumber(fieldValue(boxesField))
+        : '';
+
+      const builtPackage: Package = {
+        id: 1,
+        dimension: {
+          length: lengthVal,
+          width: widthVal,
+          height: heightVal,
+          unit: dimUnit,
         },
-      ]);
+        weight: {
+          noOfboxes: weightVal,
+          unit: weightUnitVal,
+        },
+        numberOfBoxes: numBoxesVal,
+      };
+
+      const hasAny =
+        builtPackage.dimension.length ||
+        builtPackage.dimension.width ||
+        builtPackage.dimension.height ||
+        builtPackage.weight.noOfboxes ||
+        builtPackage.numberOfBoxes;
+      if (hasAny) {
+        setPackages([builtPackage]);
+      }
     }
   };
 
