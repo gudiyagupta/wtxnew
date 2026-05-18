@@ -227,7 +227,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             ],
           labels: [
             {
-              name: order.orderStatus || 'Order',
+              name: (order.orderStatus).replace(/_/g, ' ') || 'Order',
               type: 'basic',
             },
           ],
