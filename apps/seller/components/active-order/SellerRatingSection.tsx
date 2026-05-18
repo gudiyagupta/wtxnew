@@ -7,7 +7,6 @@ import toast from 'react-hot-toast';
 import styles from './rating.module.css';
 import {
   LIST_RATING_QUESTIONS_BY_ROLE,
-  LEGACY_GET_FEEDBACK_QUESTIONS,
   ADD_REVIEW,
 } from 'apps/seller/graphql/queries/new-rfq';
 import {
@@ -189,12 +188,10 @@ export default function SellerRatingSection({
   const [isNewReviewApiSupported, setIsNewReviewApiSupported] = useState(
     process.env.NEXT_PUBLIC_ENABLE_NEW_REVIEW_API === 'true'
   );
-  const legacyTargetByRoleRef = useRef<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const questionCacheRef = useRef<Record<string, Question[]>>({});
 
   const [listRatingQuestionsByRole] = useLazyQuery(LIST_RATING_QUESTIONS_BY_ROLE);
-  const [getFeedbackQuestions] = useLazyQuery(LEGACY_GET_FEEDBACK_QUESTIONS);
   const [addReview] = useMutation(ADD_REVIEW);
   const isAlreadyReviewedError = (message?: string) => {
     const normalizedMessage = String(message || '').toLowerCase();
@@ -340,12 +337,6 @@ export default function SellerRatingSection({
       stepOrder?.ppdPo?.poId ||
       resolvedOrderId
     );
-  };
-
-  const getLegacyTargetCandidates = (role: string) => {
-    if (role === 'Buyer') return ['Buyer', 'BUYER'];
-    if (role === 'Transx') return ['Transx', 'TRANSX'];
-    return [role];
   };
 
   const isSchemaMismatchError = (error: any) => {
@@ -555,6 +546,8 @@ export default function SellerRatingSection({
         setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: cachedQuestions }));
         return;
       }
+      const toRole = target === 'Transx' ? 'GoX' : target;
+
       setIsLoadingQuestions(true);
       try {
         if (isNewReviewApiSupported) {
@@ -563,8 +556,8 @@ export default function SellerRatingSection({
               variables: {
                 input: {
                   fromRole: 'Seller',
-                  toRole: target,
-                  orderFlow,
+                  toRole,
+                  orderFlow: 'BSG',
                 },
               },
               fetchPolicy: 'network-only',
@@ -585,29 +578,30 @@ export default function SellerRatingSection({
           }
         }
 
-        const candidates = legacyTargetByRoleRef.current[target]
-          ? [legacyTargetByRoleRef.current[target]]
-          : getLegacyTargetCandidates(target);
-        for (const candidate of candidates) {
-          try {
-            const { data } = await getFeedbackQuestions({
-              variables: { target: candidate },
-              fetchPolicy: 'network-only',
-            });
-            if (data?.getFeedbackQuestions?.success) {
-              legacyTargetByRoleRef.current[target] = candidate;
-              const items = (data?.getFeedbackQuestions?.items || []).filter(
-                (item: Question) => item?.isActive !== false
-              );
-              questionCacheRef.current[cacheKey] = items;
-              setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: items }));
-              return;
-            }
-          } catch {
-            // try next candidate
+        try {
+          const { data: fallbackData } = await listRatingQuestionsByRole({
+            variables: {
+              input: {
+                fromRole: 'Seller',
+                orderFlow: 'BSG',
+                toRole,
+              },
+            },
+            fetchPolicy: 'network-only',
+          });
+
+          if (fallbackData?.listRatingQuestionsByRole?.success) {
+            const items = (fallbackData?.listRatingQuestionsByRole?.items || []).filter(
+              (item: Question) => item?.isActive !== false
+            );
+            questionCacheRef.current[cacheKey] = items;
+            setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: items }));
+          } else {
+            setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: [] }));
           }
+        } catch {
+          setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: [] }));
         }
-        setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: [] }));
       } finally {
         setIsLoadingQuestions(false);
       }
@@ -619,7 +613,6 @@ export default function SellerRatingSection({
     orderFlow,
     isNewReviewApiSupported,
     listRatingQuestionsByRole,
-    getFeedbackQuestions,
     isReviewSubmitted,
   ]);
 
