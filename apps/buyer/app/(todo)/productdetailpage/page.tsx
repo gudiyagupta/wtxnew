@@ -734,6 +734,7 @@ export default function ProductDetailsPage() {
                     farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}
                     seller={SecondaryProductDetail?.poDetails?.seller || null}
                     sellerDetails={SecondaryProductDetail?.sellerDetails || null}
+                    hideDeliveryAddress={true}
                   />
                 </div>
 
