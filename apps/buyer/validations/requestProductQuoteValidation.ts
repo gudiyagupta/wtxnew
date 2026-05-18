@@ -5,10 +5,10 @@ const requestProductQuoteValidationSchema = yup.object({
     .string()
     .required('Requirement Details is required')
     .max(250, 'Must be of maximum 250 letters'),
- expectedDeliveryDate: yup
+  expectedDeliveryDate: yup
     .date()
     .required('Expected Delivery Date is required')
-     .nullable()
+    .nullable()
     .typeError('Expected Delivery Date is required'),
   integrity_tracker: yup
     .string()

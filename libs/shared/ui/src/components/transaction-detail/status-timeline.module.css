@@ -1,0 +1,112 @@
+.timelineContainer {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px;
+  overflow-x: auto;
+}
+
+.timeline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 600px;
+}
+
+.stepItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.stepMarker {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.stepMarker.completed {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.stepMarker.active {
+  background: #1e3a5f;
+  color: #ffffff;
+}
+
+.stepMarker.pending {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.clockIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emptyCircle {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.stepContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.stepLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.stepLabel.completed,
+.stepLabel.active {
+  color: #0f172a;
+}
+
+.stepDate {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.connector {
+  flex: 1;
+  height: 2px;
+  background: #e2e8f0;
+  margin-top: 16px;
+  min-width: 40px;
+}
+
+.connectorActive {
+  background: #10b981;
+}
+
+@media (max-width: 768px) {
+  .timelineContainer {
+    padding: 16px;
+  }
+
+  .stepContent {
+    display: none;
+  }
+
+  .stepItem {
+    gap: 0;
+  }
+}

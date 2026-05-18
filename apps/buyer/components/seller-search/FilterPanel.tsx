@@ -95,27 +95,47 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const [filteredCountries, setFilteredCountries] = useState<Country[]>([]);
   const [isCountryExpanded, setIsCountryExpanded] = useState(true);
   const [isCategoriesExpanded, setIsCategoriesExpanded] = useState(true);
+  const [isAgriculturalExpanded, setIsAgriculturalExpanded] = useState(false);
+  const [isLivestockExpanded, setIsLivestockExpanded] = useState(true);
   const [isFiltersExpanded, setIsFiltersExpanded] = useState(true);
   const [isOrderSizeExpanded, setIsOrderSizeExpanded] = useState(true);
   const [isProductTypesExpanded, setIsProductTypesExpanded] = useState(true);
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
+    new Set()
+  );
 
   const effectiveCountrySearch = countrySearch ?? localCountrySearch;
-  const handleCountrySearchChange = onCountrySearchChange ?? setLocalCountrySearch;
+  const handleCountrySearchChange =
+    onCountrySearchChange ?? setLocalCountrySearch;
   const effectiveVerifiedFilter = verifiedFilter ?? 'all';
 
-  const { data: productCategoriesData, loading: categoriesLoading } = useQuery(
-    LIST_PRODUCT_CATEGORIES,
-    {
+  const {
+    data: agriculturalCategoriesData,
+    loading: agriculturalCategoriesLoading,
+  } = useQuery(LIST_PRODUCT_CATEGORIES, {
+    variables: {
+      input: {
+        filter: {
+          active: true,
+          productType: 'Agricultural',
+        },
+      },
+    },
+    skip: !showCategories,
+  });
+
+  const { data: livestockCategoriesData, loading: livestockCategoriesLoading } =
+    useQuery(LIST_PRODUCT_CATEGORIES, {
       variables: {
         input: {
           filter: {
             active: true,
+            productType: 'Livestock',
           },
         },
       },
-    }
-  );
+      skip: !showCategories,
+    });
 
   const { data: orderSizeData } = useQuery(LIST_PPD_SERVICE_ORDER_SIZE_RANGES, {
     context: { clientName: 'public' },
@@ -127,10 +147,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     skip: !showProductTypes,
   });
 
-  const categories: Category[] = useMemo(() => {
-    if (!productCategoriesData?.listProductCategories?.items) return [];
+  const mapCategories = (data: any): Category[] => {
+    if (!data?.listProductCategories?.items) return [];
 
-    return productCategoriesData.listProductCategories.items
+    return data.listProductCategories.items
       .filter((item: any) => item.active)
       .map((item: any) => ({
         id: item.id || '',
@@ -143,41 +163,139 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           })),
       }))
       .filter((cat: Category) => cat.name && cat.id);
-  }, [productCategoriesData]);
+  };
+
+  const agriculturalCategories: Category[] = useMemo(
+    () => mapCategories(agriculturalCategoriesData),
+    [agriculturalCategoriesData]
+  );
+
+  const livestockCategories: Category[] = useMemo(
+    () => mapCategories(livestockCategoriesData),
+    [livestockCategoriesData]
+  );
+
+  const categoriesLoading =
+    agriculturalCategoriesLoading || livestockCategoriesLoading;
 
   const orderSizes = useMemo(
     () =>
-      (orderSizeData?.listPpdServiceOrderSizeRanges?.data || []).map((item: any) => ({
-        id: item.id,
-        name: item.name,
-      })),
+      (orderSizeData?.listPpdServiceOrderSizeRanges?.data || []).map(
+        (item: any) => ({
+          id: item.id,
+          name: item.name,
+        })
+      ),
     [orderSizeData]
   );
 
   const productTypes = useMemo(
     () =>
-      (productTypesData?.listPpdServiceProductTypes?.data || []).map((item: any) => ({
-        id: item.id,
-        name: item.name,
-      })),
+      (productTypesData?.listPpdServiceProductTypes?.data || []).map(
+        (item: any) => ({
+          id: item.id,
+          name: item.name,
+        })
+      ),
     [productTypesData]
   );
 
   useEffect(() => {
-    if (categories.length > 0 && expandedCategories.size === 0) {
-      setExpandedCategories(new Set([categories[0].name]));
-    }
-  }, [categories, expandedCategories.size]);
+    const firstAgriculturalCategory = agriculturalCategories[0]?.name;
+    const firstLivestockCategory = livestockCategories[0]?.name;
 
-  const toggleCategory = (categoryName: string) => {
+    if (
+      (firstAgriculturalCategory || firstLivestockCategory) &&
+      expandedCategories.size === 0
+    ) {
+      const initialExpanded = firstAgriculturalCategory
+        ? `Agricultural:${firstAgriculturalCategory}`
+        : `Livestock:${firstLivestockCategory}`;
+      setExpandedCategories(new Set([initialExpanded]));
+    }
+  }, [agriculturalCategories, livestockCategories, expandedCategories.size]);
+
+  const toggleCategory = (categoryKey: string) => {
     setExpandedCategories((prev) => {
       const newSet = new Set(prev);
-      if (newSet.has(categoryName)) {
-        newSet.delete(categoryName);
+      if (newSet.has(categoryKey)) {
+        newSet.delete(categoryKey);
       } else {
-        newSet.add(categoryName);
+        newSet.add(categoryKey);
       }
       return newSet;
+    });
+  };
+
+  const renderCategoriesByType = (
+    categories: Category[],
+    productType: 'Agricultural' | 'Livestock'
+  ) => {
+    if (categories.length === 0) {
+      return <div className={styles.loadingText}>No categories available</div>;
+    }
+
+    return categories.map((category) => {
+      const categoryKey = `${productType}:${category.name}`;
+      const isExpanded = expandedCategories.has(categoryKey);
+      const hasSubcategories = category.subcategories.length > 0;
+
+      return (
+        <div key={categoryKey} className={styles.categoryItem}>
+          <div
+            className={styles.categoryHeader}
+            onClick={() => hasSubcategories && toggleCategory(categoryKey)}
+          >
+            {hasSubcategories ? (
+              isExpanded ? (
+                <ChevronDown size={14} className={styles.categoryChevron} />
+              ) : (
+                <ChevronDown
+                  size={14}
+                  className={styles.categoryChevron}
+                  style={{ transform: 'rotate(-90deg)' }}
+                />
+              )
+            ) : (
+              <span
+                className={styles.categoryChevron}
+                style={{ width: '14px' }}
+              />
+            )}
+            <span
+              className={styles.categoryName}
+              onClick={(e) => {
+                if (!hasSubcategories) {
+                  e.stopPropagation();
+                  onCategoryClick?.(category.name, category.id);
+                }
+              }}
+            >
+              {category.name}
+            </span>
+          </div>
+          {hasSubcategories && isExpanded && (
+            <div className={styles.subcategoriesList}>
+              {category.subcategories.map((subcategory) => (
+                <div
+                  key={subcategory.id}
+                  className={styles.subcategoryItem}
+                  onClick={() =>
+                    onCategoryClick?.(
+                      category.name,
+                      category.id,
+                      subcategory.name,
+                      subcategory.id
+                    )
+                  }
+                >
+                  {subcategory.name}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
     });
   };
 
@@ -250,7 +368,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             onChange={() => onToggle(item.id)}
             className={styles.checkboxInput}
           />
-          <label htmlFor={`${idPrefix}-${item.id}`} className={styles.checkboxLabel}>
+          <label
+            htmlFor={`${idPrefix}-${item.id}`}
+            className={styles.checkboxLabel}
+          >
             <span>{item.name}</span>
           </label>
         </div>
@@ -273,7 +394,11 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             className={styles.sectionHeader}
             onClick={() => setIsCategoriesExpanded(!isCategoriesExpanded)}
           >
-            <h3 className={styles.sectionTitle}>Category</h3>
+            <h3
+              className={`${styles.sectionTitle} ${styles.categorySectionTitle}`}
+            >
+              Category
+            </h3>
             {isCategoriesExpanded ? (
               <Minus size={16} className={styles.expandIcon} />
             ) : (
@@ -284,66 +409,79 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             <div className={styles.categoriesList}>
               {categoriesLoading ? (
                 <div className={styles.loadingText}>Loading categories...</div>
-              ) : categories.length > 0 ? (
-                categories.map((category) => {
-                  const isExpanded = expandedCategories.has(category.name);
-                  const hasSubcategories = category.subcategories.length > 0;
-                  return (
-                    <div key={category.name} className={styles.categoryItem}>
-                      <div
-                        className={styles.categoryHeader}
-                        onClick={() => hasSubcategories && toggleCategory(category.name)}
-                      >
-                        {hasSubcategories ? (
-                          isExpanded ? (
-                            <ChevronDown size={14} className={styles.categoryChevron} />
-                          ) : (
-                            <ChevronDown
-                              size={14}
-                              className={styles.categoryChevron}
-                              style={{ transform: 'rotate(-90deg)' }}
-                            />
-                          )
-                        ) : (
-                          <span className={styles.categoryChevron} style={{ width: '14px' }} />
-                        )}
-                        <span
-                          className={styles.categoryName}
-                          onClick={(e) => {
-                            if (!hasSubcategories) {
-                              e.stopPropagation();
-                              onCategoryClick?.(category.name, category.id);
-                            }
-                          }}
-                        >
-                          {category.name}
-                        </span>
-                      </div>
-                      {hasSubcategories && isExpanded && (
-                        <div className={styles.subcategoriesList}>
-                          {category.subcategories.map((subcategory) => (
-                            <div
-                              key={subcategory.id}
-                              className={styles.subcategoryItem}
-                              onClick={() =>
-                                onCategoryClick?.(
-                                  category.name,
-                                  category.id,
-                                  subcategory.name,
-                                  subcategory.id
-                                )
-                              }
-                            >
-                              {subcategory.name}
-                            </div>
-                          ))}
-                        </div>
+              ) : agriculturalCategories.length > 0 ||
+                livestockCategories.length > 0 ? (
+                <>
+                  <div className={styles.categoryItem}>
+                    <div
+                      className={styles.categoryHeader}
+                      onClick={() => setIsAgriculturalExpanded((prev) => !prev)}
+                    >
+                      {isAgriculturalExpanded ? (
+                        <ChevronDown
+                          size={14}
+                          className={styles.categoryChevron}
+                        />
+                      ) : (
+                        <ChevronDown
+                          size={14}
+                          className={styles.categoryChevron}
+                          style={{ transform: 'rotate(-90deg)' }}
+                        />
                       )}
+                      <span
+                        className={`${styles.categoryName} ${styles.productTypeName}`}
+                      >
+                        Agricultural
+                      </span>
                     </div>
-                  );
-                })
+                    {isAgriculturalExpanded && (
+                      <div className={styles.productTypeCategoriesList}>
+                        {renderCategoriesByType(
+                          agriculturalCategories,
+                          'Agricultural'
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className={styles.categoryItem}>
+                    <div
+                      className={styles.categoryHeader}
+                      onClick={() => setIsLivestockExpanded((prev) => !prev)}
+                    >
+                      {isLivestockExpanded ? (
+                        <ChevronDown
+                          size={14}
+                          className={styles.categoryChevron}
+                        />
+                      ) : (
+                        <ChevronDown
+                          size={14}
+                          className={styles.categoryChevron}
+                          style={{ transform: 'rotate(-90deg)' }}
+                        />
+                      )}
+                      <span
+                        className={`${styles.categoryName} ${styles.productTypeName}`}
+                      >
+                        Livestock
+                      </span>
+                    </div>
+                    {isLivestockExpanded && (
+                      <div className={styles.productTypeCategoriesList}>
+                        {renderCategoriesByType(
+                          livestockCategories,
+                          'Livestock'
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </>
               ) : (
-                <div className={styles.loadingText}>No categories available</div>
+                <div className={styles.loadingText}>
+                  No categories available
+                </div>
               )}
             </div>
           )}
@@ -379,7 +517,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                       onChange={(e) => onRatingChange(e.target.value)}
                       className={styles.radioInput}
                     />
-                    <label htmlFor={`rating-${option.value}`} className={styles.radioLabel}>
+                    <label
+                      htmlFor={`rating-${option.value}`}
+                      className={styles.radioLabel}
+                    >
                       {option.label}
                     </label>
                   </div>
@@ -389,7 +530,9 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
             {showVerificationFilter && (
               <div className={styles.filterContent}>
-                <h5 className={styles.filterSubtitle}>Vendor Verification Status</h5>
+                <h5 className={styles.filterSubtitle}>
+                  Vendor Verification Status
+                </h5>
                 <div className={styles.radioGroup}>
                   <div className={styles.radioItem}>
                     <input
@@ -415,7 +558,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                       onChange={(e) => onVerifiedFilterChange?.(e.target.value)}
                       className={styles.radioInput}
                     />
-                    <label htmlFor="verified-verified" className={styles.radioLabel}>
+                    <label
+                      htmlFor="verified-verified"
+                      className={styles.radioLabel}
+                    >
                       Verified
                     </label>
                   </div>
@@ -429,7 +575,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                       onChange={(e) => onVerifiedFilterChange?.(e.target.value)}
                       className={styles.radioInput}
                     />
-                    <label htmlFor="verified-non-verified" className={styles.radioLabel}>
+                    <label
+                      htmlFor="verified-non-verified"
+                      className={styles.radioLabel}
+                    >
                       Non-Verified
                     </label>
                   </div>
@@ -449,14 +598,19 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                       type="search"
                       placeholder="Search"
                       value={effectiveCountrySearch}
-                      onChange={(e) => handleCountrySearchChange(e.target.value)}
+                      onChange={(e) =>
+                        handleCountrySearchChange(e.target.value)
+                      }
                       className={styles.searchInput}
                     />
                   </div>
                   <div className={styles.countryList}>
                     {filteredCountries.length > 0 ? (
                       filteredCountries.map((country) => {
-                        const countryKey = countryValueKey === 'value' ? country.value : country.name;
+                        const countryKey =
+                          countryValueKey === 'value'
+                            ? country.value
+                            : country.name;
                         return (
                           <div key={countryKey} className={styles.checkboxItem}>
                             <input
@@ -466,7 +620,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                               onChange={() => onCountryToggle(countryKey)}
                               className={styles.checkboxInput}
                             />
-                            <label htmlFor={`country-${countryKey}`} className={styles.checkboxLabel}>
+                            <label
+                              htmlFor={`country-${countryKey}`}
+                              className={styles.checkboxLabel}
+                            >
                               {country.countryCode && (
                                 <ReactCountryFlag
                                   countryCode={country.countryCode}
@@ -489,8 +646,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
             {showProductTypes && onProductTypeToggle && (
               <div className={styles.filterContent}>
-                {renderSectionHeader(productTypesTitle, isProductTypesExpanded, () =>
-                  setIsProductTypesExpanded(!isProductTypesExpanded)
+                {renderSectionHeader(
+                  productTypesTitle,
+                  isProductTypesExpanded,
+                  () => setIsProductTypesExpanded(!isProductTypesExpanded)
                 )}
                 {isProductTypesExpanded &&
                   renderCheckboxList(

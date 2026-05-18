@@ -18,6 +18,10 @@
   /* Adjust based on your collapsed height */
 }
 
+.rfqDetailsCard.rfqDetailsCardLivestock:not(.rfqDetailsCardExpanded) {
+  max-height: 760px;
+}
+
 /* When card is expanded */
 .rfqDetailsCard.rfqDetailsCardExpanded {
   max-height: 2000px;
@@ -123,10 +127,86 @@
   gap: 4px;
 }
 
+.livestockSection {
+  padding: 0 24px 16px 24px;
+  border-top: 1px solid #DFDFDF;
+}
+
+.livestockGrid {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 40px;
+}
+
+.livestockAddressSection {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #DFDFDF;
+}
+
+.livestockAddressGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 40px;
+}
+
+.livestockAddressCard {
+    display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .addressSection {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.livestockAddressHeading {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 160%;
+  letter-spacing: 0%;
+  color: #393939;
+}
+
+.livestockAddressRow {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.livestockAddressKey {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 150%;
+  color: #4a4a4a;
+}
+
+.livestockAddressVal {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 150%;
+  color: #1f1f1f;
+  text-align: right;
+}
+
+.livestockAddressValueLine {
+  display: block;
+}
+
+.livestockAddressValueLine + .livestockAddressValueLine {
+  margin-top: 2px;
+}
+
+.livestockAddressVal .livestockAddressValueLine {
+  font-family: DM Sans;
+  font-weight: 400;
+  color: #1f1f1f;
 }
 
 /* Expanded Details - Hidden by default */
@@ -236,6 +316,20 @@
     padding: 20px;
   }
 
+  .livestockSection {
+    padding: 16px 20px;
+  }
+
+  .livestockGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .livestockAddressGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
   .deliveryAddressTitle {
     font-size: 16px;
   }
@@ -251,6 +345,10 @@
   .rfqDetailsCard:not(.rfqDetailsCardExpanded) {
     max-height: 500px;
   }
+
+  .rfqDetailsCard.rfqDetailsCardLivestock:not(.rfqDetailsCardExpanded) {
+    max-height: 980px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -260,6 +358,10 @@
 
   .rfqDetailsContainer {
     padding: 16px;
+  }
+
+  .livestockSection {
+    padding: 12px 16px;
   }
 
   .rfqDetailsTitle {
@@ -279,5 +381,14 @@
 
   .showMoreButton {
     padding: 12px 16px;
+  }
+
+  .livestockAddressRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .livestockAddressVal {
+    text-align: left;
   }
 }

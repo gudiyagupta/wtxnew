@@ -23,16 +23,188 @@ export const DynamicThirdPartyLogisticsAccordion=({
   });
   const [openedLabelShipments, setOpenedLabelShipments] = useState<Record<string, boolean>>({});
   
-  const deliveryData =  orderData?.deliveryData;
+  const deliveryData = Array.isArray(orderData?.deliveryData)
+    ? orderData.deliveryData
+    : [];
 
   // Get shipment data from deliveryData
   const shipments = useMemo(() => {
-    if (deliveryData && Array.isArray(deliveryData) && deliveryData.length > 0) {
+    const fedexTranxOrders = Array.isArray(orderData?.fedexTranxOrder)
+      ? orderData.fedexTranxOrder
+      : [];
+    const rootFedexChildOrderMeta = Array.isArray(orderData?.fedexChildOrderMeta)
+      ? orderData.fedexChildOrderMeta
+      : [];
+    const normalizeId = (value: any) => String(value || '').trim();
+    const calculatePackageBoxCount = (packageDimensions: any[]) =>
+      packageDimensions.reduce(
+        (sum: number, pkg: any) => sum + (pkg?.boxCount || 0),
+        0
+      );
+
+    if (fedexTranxOrders.length > 0) {
+      return fedexTranxOrders.map((childOrder: any, index: number) => {
+        const childDeliveryData = Array.isArray(childOrder?.deliveryData)
+          ? childOrder.deliveryData
+          : [];
+        const firstDelivery = childDeliveryData[0] || null;
+        const packageDimensions = childDeliveryData.length > 0
+          ? childDeliveryData
+              .map((delivery: any) => delivery?.PackageDimesions)
+              .filter(Boolean)
+          : Array.isArray(childOrder?.packageDimensions)
+            ? childOrder.packageDimensions.filter(Boolean)
+            : [];
+        const childOrderId = normalizeId(
+          childOrder?.id || childOrder?.childPoId || childOrder?.poId
+        );
+        const childFedexChildOrderMeta = Array.isArray(childOrder?.fedexChildOrderMeta)
+          ? childOrder.fedexChildOrderMeta
+          : [];
+        const splitBoxNos = Array.isArray(childOrder?.splitBoxNos)
+          ? childOrder.splitBoxNos
+          : [];
+        const matchingFedexChildOrderMeta = [
+          ...rootFedexChildOrderMeta,
+          ...childFedexChildOrderMeta,
+        ].find((meta: any) => {
+          const metaChildOrderId = normalizeId(meta?.childOrderId);
+          if (metaChildOrderId && metaChildOrderId === childOrderId) {
+            return true;
+          }
+
+          const metaSplitBoxNos = Array.isArray(meta?.splitBoxNos)
+            ? meta.splitBoxNos
+            : [];
+          return (
+            splitBoxNos.length > 0 &&
+            metaSplitBoxNos.length === splitBoxNos.length &&
+            metaSplitBoxNos.every(
+              (boxNo: number, boxIndex: number) => boxNo === splitBoxNos[boxIndex]
+            )
+          );
+        });
+        const displayBoxCount =
+          matchingFedexChildOrderMeta?.splitBoxCount ||
+          childOrder?.splitBoxCount ||
+          splitBoxNos.length ||
+          calculatePackageBoxCount(packageDimensions);
+        const childFedexShipmentSaves = Array.isArray(childOrder?.fedexShipmentSaves)
+          ? childOrder.fedexShipmentSaves
+          : [];
+        const matchingFedexShipmentSave = childFedexShipmentSaves.find((save: any) => {
+          const saveOrderId = normalizeId(
+            save?.childOrderId || save?.transxOrderId || save?.orderId
+          );
+          if (saveOrderId && saveOrderId === childOrderId) {
+            return true;
+          }
+
+          const metaChildOrderId = normalizeId(matchingFedexChildOrderMeta?.childOrderId);
+          return Boolean(metaChildOrderId && saveOrderId === metaChildOrderId);
+        });
+        const fedexDeliveryAddressRows = Array.isArray(
+          matchingFedexShipmentSave?.fedExDeliveryAddress
+        )
+          ? matchingFedexShipmentSave.fedExDeliveryAddress
+          : Array.isArray(childOrder?.fedExDeliveryAddress)
+            ? childOrder.fedExDeliveryAddress
+            : [];
+        const packageRows =
+          fedexDeliveryAddressRows.length > 0
+            ? fedexDeliveryAddressRows.map((fedexDelivery: any, fedexIndex: number) => {
+                const matchingDelivery = childDeliveryData[fedexIndex] || firstDelivery || {};
+                const fedexPackageDimensions =
+                  fedexDelivery?.PackageDimesions || matchingDelivery?.PackageDimesions;
+
+                return {
+                  ...matchingDelivery,
+                  ...fedexDelivery,
+                  PackageDimesions: fedexPackageDimensions,
+                  packageBoxCount:
+                    fedexPackageDimensions?.boxCount ||
+                    matchingDelivery?.packageBoxCount ||
+                    matchingDelivery?.shippedBoxCount ||
+                    0,
+                  shippedBoxCount:
+                    matchingDelivery?.shippedBoxCount ||
+                    fedexPackageDimensions?.boxCount ||
+                    0,
+                  boxType: matchingDelivery?.boxType || `Package ${fedexIndex + 1}`,
+                  assignLabel:
+                    matchingDelivery?.assignLabel ||
+                    matchingDelivery?.masterTrackingNumber ||
+                    childOrder?.masterTrackingNumber ||
+                    '-',
+                  payment: matchingDelivery?.payment || childOrder?.payment,
+                };
+              })
+            : childDeliveryData;
+
+        return {
+          id: childOrder?.id || childOrder?.childPoId || childOrder?.poId || index,
+          serviceType:
+            childOrder?.thirdPartyServiceType ||
+            childOrder?.serviceType ||
+            firstDelivery?.serviceType ||
+            firstDelivery?.thirdPartyServiceType ||
+            orderData?.thirdPartyServiceType ||
+            orderData?.serviceType ||
+            'FedEx Express',
+          thirdPartyServiceType:
+            childOrder?.thirdPartyServiceType ||
+            firstDelivery?.thirdPartyServiceType ||
+            childOrder?.serviceType ||
+            orderData?.thirdPartyServiceType,
+          packageDimensions,
+          deliveryItems: childDeliveryData,
+          deliveryAddress:
+            firstDelivery?.deliveryAddress ||
+            childOrder?.deliveryAddress ||
+            orderData?.deliveryAddress,
+          masterTrackingNumber:
+            firstDelivery?.masterTrackingNumber || childOrder?.masterTrackingNumber,
+          trackingNumber: firstDelivery?.trackingNumber || childOrder?.trackingNumber,
+          labelData: firstDelivery?.labelData || childOrder?.labelData || orderData?.labelData,
+          packageIndex: firstDelivery?.packageIndex,
+          shippedBoxCount: firstDelivery?.shippedBoxCount,
+          packageBoxCount: firstDelivery?.packageBoxCount,
+          packageAllocatedBoxCount: firstDelivery?.packageAllocatedBoxCount,
+          packageRemainingBoxCount: firstDelivery?.packageRemainingBoxCount,
+          boxType: firstDelivery?.boxType,
+          assignLabel: firstDelivery?.assignLabel,
+          dispatchDate: firstDelivery?.dispatchDate || childOrder?.dispatchDate,
+          expectedPickupTime:
+            firstDelivery?.expectedPickupTime || childOrder?.expectedPickupTime,
+          contactNumber: firstDelivery?.contactNumber || childOrder?.contactNumber,
+          orderNumber:
+            childOrder?.childPoId ||
+            childOrder?.poId ||
+            childOrder?.id ||
+            firstDelivery?.orderNumber ||
+            orderData?.id ||
+            orderData?.poId,
+          payment: firstDelivery?.payment || childOrder?.payment,
+          pickupDate:
+            childOrder?.pickupDate ||
+            childOrder?.pickupAddress?.pickupDate ||
+            orderData?.pickupDate ||
+            orderData?.pickupAddress?.pickupDate,
+          pickupAddress: childOrder?.pickupAddress || orderData?.pickupAddress,
+          displayBoxCount,
+          packageRows,
+          ...childOrder,
+        };
+      });
+    }
+
+    if (deliveryData.length > 0) {
       return deliveryData.map((delivery: any, index: number) => ({
         id: index,
         serviceType: delivery.serviceType || delivery.thirdPartyServiceType || 'FedEx Express',
         thirdPartyServiceType: delivery.thirdPartyServiceType,
         packageDimensions: delivery.PackageDimesions ? [delivery.PackageDimesions] : [],
+        deliveryItems: [delivery],
         deliveryAddress: delivery.deliveryAddress,
         masterTrackingNumber: delivery.masterTrackingNumber,
         trackingNumber: delivery.trackingNumber,
@@ -50,10 +222,34 @@ export const DynamicThirdPartyLogisticsAccordion=({
         orderNumber: delivery.orderNumber || orderData?.id || orderData?.poId,
         payment: delivery.payment,
         pickupDate: orderData?.pickupDate || orderData?.pickupAddress?.pickupDate,
+        pickupAddress: orderData?.pickupAddress,
         // Map all delivery data properties
         ...delivery,
       }));
     }
+
+    if (Array.isArray(orderData?.packageDimensions) && orderData.packageDimensions.length > 0) {
+      return [
+        {
+          id: 0,
+          serviceType:
+            orderData?.thirdPartyServiceType ||
+            orderData?.serviceType ||
+            'FedEx Express',
+          thirdPartyServiceType: orderData?.thirdPartyServiceType,
+          packageDimensions: orderData.packageDimensions,
+          deliveryItems: [],
+          deliveryAddress: orderData?.deliveryAddress,
+          masterTrackingNumber: orderData?.masterTrackingNumber,
+          trackingNumber: orderData?.trackingNumber,
+          labelData: orderData?.labelData,
+          orderNumber: orderData?.id || orderData?.poId,
+          pickupDate: orderData?.pickupDate || orderData?.pickupAddress?.pickupDate,
+          pickupAddress: orderData?.pickupAddress,
+        },
+      ];
+    }
+
     return [];
   }, [deliveryData, orderData]);
 
@@ -70,7 +266,7 @@ export const DynamicThirdPartyLogisticsAccordion=({
 
   // Format pickup date
   const formatPickupDate = (date: string | undefined) => {
-    if (!date) return 'N/A';
+    if (!date) return '-';
     return moment(date).format('DD MMM YYYY');
   };
 
@@ -84,13 +280,13 @@ export const DynamicThirdPartyLogisticsAccordion=({
 
   // Format dispatch date
   const formatDispatchDate = (date: string | undefined) => {
-    if (!date) return 'N/A';
+    if (!date) return '-';
     return moment(date).format('DD MMM YYYY');
   };
 
   // Format expected pickup time
   const formatExpectedPickupTime = (time: string | undefined) => {
-    if (!time) return 'N/A';
+    if (!time) return '-';
     if (time.includes('PM') || time.includes('AM')) return time;
     return time;
   };
@@ -166,7 +362,7 @@ export const DynamicThirdPartyLogisticsAccordion=({
     return null;
   };
 
-  if (!deliveryData || !Array.isArray(deliveryData) || deliveryData.length === 0) return null;
+  if (shipments.length === 0) return null;
 
   return (
     <div className={styles.container}>
@@ -180,7 +376,8 @@ export const DynamicThirdPartyLogisticsAccordion=({
         {shipments.map((shipment: any, shipmentIndex: number) => {
           const shipmentKey = String(shipment?.id ?? shipmentIndex);
           const isShipmentExpanded = expandedShipments[shipmentIndex] || false;
-          const totalBoxes = getTotalBoxes(shipment.packageDimensions);
+          const totalBoxes =
+            shipment?.displayBoxCount || getTotalBoxes(shipment.packageDimensions);
           const labelUrl =
             extractLabelUrl(shipment.labelData) || extractLabelUrl(orderData?.labelData);
           const trackingUrl = getTrackingUrl(shipment);
@@ -191,6 +388,24 @@ export const DynamicThirdPartyLogisticsAccordion=({
           const serviceTypeLabel = shipment.serviceType === 'FEDEX_GROUND' 
             ? '7-10 days Cost-effective shipping'
             : shipment.serviceType;
+          const shipmentPickupAddress = shipment.pickupAddress || pickupAddress;
+          const packageRows =
+            shipment?.packageRows && shipment.packageRows.length > 0
+              ? shipment.packageRows
+              : shipment?.deliveryItems && shipment.deliveryItems.length > 0
+              ? shipment.deliveryItems
+              : shipment.packageDimensions.map((packageDim: any, index: number) => ({
+                  PackageDimesions: packageDim,
+                  boxType: shipment.boxType,
+                  assignLabel: shipment.assignLabel,
+                  masterTrackingNumber: shipment.masterTrackingNumber,
+                  packageBoxCount:
+                    shipment.packageBoxCount ||
+                    shipment.shippedBoxCount ||
+                    packageDim?.boxCount,
+                  shippedBoxCount: shipment.shippedBoxCount,
+                  payment: shipment.payment,
+                }));
 
           return (
             <div key={shipment.id} className={styles.shipmentCard}>
@@ -269,7 +484,7 @@ export const DynamicThirdPartyLogisticsAccordion=({
                         <div className={styles.orderDetailRow}>
                           <span className={styles.orderDetailLabel}>Order Number:</span>
                           <span className={styles.orderDetailValue}>
-                            {shipment.orderNumber || orderData?.id || orderData?.poId || 'N/A'}
+                            {shipment.orderNumber || orderData?.id || orderData?.poId || '-'}
                           </span>
                         </div>
                         <div className={styles.orderDetailRow}>
@@ -303,11 +518,11 @@ export const DynamicThirdPartyLogisticsAccordion=({
                               ? (shipment.contactNumber.startsWith('+') 
                                 ? shipment.contactNumber 
                                 : `+${shipment.contactNumber}`)
-                              : pickupAddress?.phone
-                              ? (pickupAddress.phone.startsWith('+') 
-                                ? pickupAddress.phone 
-                                : `+${pickupAddress.phone}`)
-                              : 'N/A'}
+                              : shipmentPickupAddress?.phone
+                              ? (shipmentPickupAddress.phone.startsWith('+') 
+                                ? shipmentPickupAddress.phone 
+                                : `+${shipmentPickupAddress.phone}`)
+                              : '-'}
                           </span>
                         </div>
                         <div className={styles.orderDetailRow}>
@@ -315,7 +530,7 @@ export const DynamicThirdPartyLogisticsAccordion=({
                           <span className={styles.orderDetailValue}>
                             {shipment.packageDimensions?.[0] 
                               ? `${shipment.packageDimensions[0].length || ''}${shipment.packageDimensions[0].measurementUnit || 'IN'} x ${shipment.packageDimensions[0].width || ''}${shipment.packageDimensions[0].measurementUnit || 'IN'} x ${shipment.packageDimensions[0].height || ''}${shipment.packageDimensions[0].measurementUnit || 'IN'}`
-                              : 'N/A'}
+                              : '-'}
                           </span>
                         </div>
                       </div>
@@ -334,7 +549,7 @@ export const DynamicThirdPartyLogisticsAccordion=({
                         <div className={styles.packagesTableHeaderCell}>Total Weight</div>
                       </div>
                       <div className={styles.packagesTableBody}>
-                        {deliveryData.map((delivery: any, index: number) => {
+                        {packageRows.map((delivery: any, index: number) => {
                           const packageDim = delivery.PackageDimesions;
                           const packageDetails = delivery.payment?.packageDetails;
                           const dimension = packageDetails?.dimension || 
@@ -348,7 +563,7 @@ export const DynamicThirdPartyLogisticsAccordion=({
                                 {delivery.boxType || packageDetails?.boxType || `Package ${index + 1}`}
                               </div>
                               <div className={styles.packagesTableCell}>
-                                {delivery.assignLabel || packageDetails?.assignLabel || delivery.masterTrackingNumber || 'N/A'}
+                                {delivery.assignLabel || packageDetails?.assignLabel || delivery.masterTrackingNumber || '-'}
                               </div>
                               <div className={styles.packagesTableCell}>
                                 {delivery.packageBoxCount || packageDetails?.noOfBoxes || packageDim?.boxCount || delivery.shippedBoxCount || 0}

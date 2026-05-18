@@ -669,8 +669,8 @@ const ProfileControl = () => {
     {
       label: 'Services Provided In',
       value:
-        userDetail?.serviceProvidedIn?.length > 0
-          ? userDetail.serviceProvidedIn.join(', ')
+         userDetail?.step1Data?.serviceProvidedIn?.length > 0
+          ? userDetail.step1Data?.serviceProvidedIn.join(', ')
           : 'N/A',
     },
   ];

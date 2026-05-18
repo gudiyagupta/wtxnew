@@ -230,7 +230,7 @@ export function AdminMenu() {
   }, []);
 
   const handleMenuClick = () => {
-    // Close mobile menu if needed
+    // Close mobile menu if needed.
     if (window.innerWidth < 1200) {
       // You can add logic here to close mobile menu
     }
