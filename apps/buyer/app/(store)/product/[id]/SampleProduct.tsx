@@ -6,9 +6,10 @@ import { Counter } from 'apps/buyer/components';
 
 interface SampleProductProps {
   productData: any;
+  onChat?: () => void;
 }
 
-const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
+const SampleProduct: React.FC<SampleProductProps> = ({ productData, onChat }) => {
   const [itemTotal, setItemTotal] = useState(0);
   const [sampleCount, setSampleCount] = useState<number>(1);
 
@@ -29,13 +30,23 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
           <div className="text-black fw-semibold">
             Sample Price: ${productData?.samplePricePerPiece}/{productData?.sampleUnit}
           </div>
-          <button
-            className="ask-btn"
-            style={{ backgroundColor: '#183B5B' }}
-            onClick={handleRequestSample}
-          >
-            Request Sample
-          </button>
+          <div className="ask-btn-group">
+            <button
+              className="ask-btn"
+              style={{ backgroundColor: '#183B5B' }}
+              onClick={handleRequestSample}
+            >
+              Request Sample
+            </button>
+            {onChat && (
+              <div className="quotation-chat-slot quotation-chat-parent">
+                <button className="btn btn-outline-primary quotation-chat-btn" onClick={onChat}>
+                  <i className="bi bi-chat-dots me-2"></i>
+                  Chat Now
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div>
