@@ -159,6 +159,15 @@ export default function PpdOrder({
     (fee: any) => fee.feeType === 'Platform Fee'
   );
 
+  // Calculate tracker fee from trackerData when integrityTracker is enabled
+  const computedTrackerFee = (() => {
+    if (safeOrderData.integrityTracker && safeOrderData.trackerData) {
+      const cost = Number(safeOrderData.trackerData.trackerCost) || 0;
+      return cost;
+    }
+    return undefined;
+  })();
+
   // State for action buttons
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
@@ -348,7 +357,7 @@ export default function PpdOrder({
 
       {/* Order Overview Section */}
       <OrderOverview
-        orderData={{ ...orderData, platformFeeItem, poType: 'Ppd' }}
+        orderData={{ ...orderData, platformFeeItem, poType: 'Ppd', trackerFee: computedTrackerFee }}
         poType={poType}
         useConnectedPpdServices
       />
