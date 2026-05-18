@@ -50,6 +50,7 @@ interface ReviewFlowConfig {
   toRole: string;
   questionApiToRole: string;
   questionApiRatingType?: string;
+  questionApiFilterRatingType?: string;
   target: ReviewPoType;
   legacyTarget: string;
   questions: [string, string, string, string];
@@ -62,6 +63,7 @@ interface RatingQuestion {
   question: string;
   sequence?: number;
   isActive?: boolean;
+  ratingType?: string;
 }
 
 interface UploadedMediaFile {
@@ -286,23 +288,21 @@ const getTransxReviewVariant = (item: any): TransxReviewVariant => {
   return 'inbound';
 };
 
+const isInboundOrder = (item: any): boolean => {
+  if (item?.inbound === true) return true;
+  if (typeof item?.inbound === 'string' && item.inbound.trim().toLowerCase() === 'true') return true;
+  if (typeof item?.inbound === 'number' && item.inbound === 1) return true;
+  return false;
+};
+
 const getTransxQuestionRatingType = (item: any) => {
-  if (item?.inbound === true) {
-    return 'GoX -> PPD';
-  }
+  return isInboundOrder(item) ? 'GoX -> PPD' : 'PPD -> GoX';
+};
 
-  if (typeof item?.inbound === 'string') {
-    const normalizedInboundValue = item.inbound.trim().toLowerCase();
-    if (normalizedInboundValue === 'true') {
-      return 'GoX -> PPD';
-    }
-  }
-
-  if (typeof item?.inbound === 'number' && item.inbound === 1) {
-    return 'GoX -> PPD';
-  }
-
-  return 'PPD -> GoX';
+const getTransxApiRatingType = (item: any) => {
+  // inbound===false → "PPD -> GoX" → show inbound questions from API
+  // inbound===true  → "GoX -> PPD" → show outbound questions from API
+  return isInboundOrder(item) ? 'PPD -> GoX (Outbound)' : 'PPD -> GoX (Inbound)';
 };
 
 const createQueueFlow = (
@@ -340,6 +340,7 @@ const createQueueFlow = (
       toRole: variant === 'outbound' ? 'GoX (Outbound)' : 'GoX (Inbound)',
       questionApiToRole: 'GoX',
       questionApiRatingType: getTransxQuestionRatingType(item),
+      questionApiFilterRatingType: getTransxApiRatingType(item),
       questions:
         variant === 'outbound'
           ? GOX_OUTBOUND_QUESTIONS
@@ -558,14 +559,13 @@ export default function SellerRatingSection({
     ? ratingsByFlow[currentFlowKey] || createInitialRating()
     : createInitialRating();
   const currentFiles = currentFlowKey ? filesByFlow[currentFlowKey] || [] : [];
-  const currentQuestions =
-    currentFlow && questionsByFlow[currentFlowKey]?.length
-      ? ratingFieldOrder.map(
-        (_, index) =>
-          questionsByFlow[currentFlowKey]?.[index]?.question ||
-          currentFlow.questions[index]
-      )
-      : currentFlow?.questions || GOX_INBOUND_QUESTIONS;
+  const apiQuestions = currentFlowKey ? (questionsByFlow[currentFlowKey] ?? []) : [];
+  const currentQuestions = ratingFieldOrder.map(
+    (_, index) =>
+      apiQuestions[index]?.question ||
+      currentFlow?.questions[index] ||
+      GOX_INBOUND_QUESTIONS[index]
+  );
 
   const getLegacyTargetCandidates = (role: string) => {
     if (role === 'Buyer') return ['Buyer', 'BUYER'];
@@ -654,20 +654,20 @@ export default function SellerRatingSection({
               {
                 fromRole: 'PPD',
                 toRole: currentFlow.questionApiToRole,
-                orderFlow: reviewOrderFlow,
+                orderFlow: 'BSPG',
                 ratingType: currentFlow.questionApiRatingType,
               },
               {
                 fromRole: 'PPD',
                 toRole: currentFlow.questionApiToRole,
-                orderFlow: reviewOrderFlow,
+                orderFlow: 'BSPG',
               },
             ]
             : [
               {
                 fromRole: 'PPD',
                 toRole: currentFlow.questionApiToRole,
-                orderFlow: reviewOrderFlow,
+                orderFlow: 'BSPG',
               },
             ];
           let shouldDisableNewReviewApi = false;
@@ -682,10 +682,13 @@ export default function SellerRatingSection({
               });
 
               if (data?.listRatingQuestionsByRole?.success) {
+                const allItems: RatingQuestion[] = data?.listRatingQuestionsByRole?.items || [];
+                const ratingTypeFilter = currentFlow.questionApiFilterRatingType || null;
                 const apiItems: RatingQuestion[] = (
-                  data?.listRatingQuestionsByRole?.items || []
+                  ratingTypeFilter
+                    ? allItems.filter((q) => q?.ratingType === ratingTypeFilter)
+                    : allItems
                 )
-                  .filter((q: RatingQuestion) => q?.isActive !== false)
                   .sort(
                     (a: RatingQuestion, b: RatingQuestion) =>
                       (a?.sequence || 0) - (b?.sequence || 0)
@@ -756,12 +759,11 @@ export default function SellerRatingSection({
 
     fetchQuestionsForCurrentStep();
   }, [
-    currentFlow,
-    currentFlow?.toRole,
+    currentFlowKey,
     currentFlow?.questionApiToRole,
     currentFlow?.questionApiRatingType,
+    currentFlow?.questionApiFilterRatingType,
     currentFlow?.legacyTarget,
-    currentFlowKey,
     getFeedbackQuestions,
     isNewReviewApiSupported,
     listRatingQuestionsByRole,
