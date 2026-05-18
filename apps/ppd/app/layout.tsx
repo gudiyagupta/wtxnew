@@ -33,6 +33,10 @@ import { clearAllCookies } from '../utils/functions';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 import AppTopBanner from '../components/app-promo/AppTopBanner';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
+import {
+  initiateSuspensionSocket,
+  initSuspensionListener,
+} from '../utils/suspensionSocket';
 
 
 let hasLoggedOut = false;
@@ -310,6 +314,15 @@ export default function RootLayout({
   useEffect(() => {
     document.title = getRouteTitle(pathname, 'PPD');
   }, [pathname]);
+
+  // Initialize suspension socket listener
+  useEffect(() => {
+    const socket = initiateSuspensionSocket();
+    if (socket) {
+      const cleanup = initSuspensionListener(socket);
+      return cleanup;
+    }
+  }, []);
 
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
