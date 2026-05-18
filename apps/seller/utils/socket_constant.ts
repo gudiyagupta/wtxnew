@@ -12,6 +12,8 @@ export const SOCKET_EVENTS = {
   ORDER_CREATE: 'orderCreate',
   PAYX_ERROR: 'error',
   PAYX_STATUS: 'orderStatusUpdated',
+  USER_SUSPENDED: 'userSuspended',
+  USER_UNSUSPENDED: 'userUnsuspended',
 };
 
 export const SOCKET_MESSAGE_EVENTS = {
