@@ -152,7 +152,7 @@ function mapPPDRFQToDetails(
     quantity: rfq.quantity?.toString(),
     unit: rfq.unit,
     detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
-    integrityTracker: Boolean(rfq.integrityTracker),
+    integrityTracker: Boolean(rfq.integrityTracker ?? rfq.requiredTracker),
     expectedPrice: rfq.expectedPrice ?? rfq?.quote?.productQuotePrice,
     productUnitPrice: rfq.expectedPrice,
     deliveryAddress: businessAddress,
