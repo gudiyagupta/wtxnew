@@ -2073,8 +2073,7 @@ export const GET_PPDRFQ_DETAILS = gql`
         quantity
         unit
         expiryDate
-        expectedDeliveryDate
-        integrityTracker
+        requiredTracker
         quote {
           id
           ppdId
