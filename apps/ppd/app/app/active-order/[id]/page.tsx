@@ -1345,6 +1345,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               trackerData={quoteData.trackerData}
               pickupAddress={quoteData.pickUpAddress}
               farmName={orderData?.farmData?.farmName}
+              integrityTracker={orderData?.integrityTracker || false}
             />
           )}
 

@@ -1468,6 +1468,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               buyer={orderData?.buyer}
               ppd={orderData?.ppd}
               transx={orderData?.transx}
+              integrityTracker={orderData?.integrityTracker || false}
             />
           )}
 
