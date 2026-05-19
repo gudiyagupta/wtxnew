@@ -13,6 +13,7 @@ export const STATUS_MAP: Record<string, string> = {
   ON_HOLD: 'On Hold',
   PROCESSING: 'Processing',
   IN_TRANSIT: 'In Transit',
+  IN_TRANSIT_PPD: 'In Transit (PPD)',
   DELIVERED: 'Delivered',
   OPEN: 'Open',
 };
