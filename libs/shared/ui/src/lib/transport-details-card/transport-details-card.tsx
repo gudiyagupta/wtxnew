@@ -132,7 +132,25 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   const hasTracker = Boolean(trackerData);
 
   // All packages are always expanded by default
-  const isPackageExpanded = true;
+  const [expandedPackages, setExpandedPackages] = useState<Set<number>>(() => {
+    const initial = new Set<number>();
+    for (let i = 0; i < packages.length; i++) {
+      initial.add(i);
+    }
+    return initial;
+  });
+ 
+  const togglePackage = useCallback((index: number) => {
+    setExpandedPackages((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
+      return next;
+    });
+  }, []);
   // State to track which package is open (only one at a time)
   const [openPackageIndex, setOpenPackageIndex] = useState<number | null>(
     hasPackages && packages.length > 0 ? 0 : null
@@ -141,10 +159,10 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     useState(false);
   const [isHealthViewerOpen, setIsHealthViewerOpen] = useState(false);
 
-  const togglePackage = (index: number) => {
-    // If clicking the same package, close it; otherwise open the clicked one
-    setOpenPackageIndex(openPackageIndex === index ? null : index);
-  };
+  // const togglePackage = (index: number) => {
+  //   // If clicking the same package, close it; otherwise open the clicked one
+  //   setOpenPackageIndex(openPackageIndex === index ? null : index);
+  // };
 
   const formatUnit = (unit?: string, fallback = '') =>
     unit ? unit.toUpperCase() : fallback;
