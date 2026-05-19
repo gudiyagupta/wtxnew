@@ -448,6 +448,7 @@ export default function SellerOrder({
               poType === 'Transx' ? quoteData.livestockDetails : undefined
             }
             livestockData={quoteData.livestockData}
+            integrityTracker={orderData?.integrityTracker || false}
           />
         )}
 
