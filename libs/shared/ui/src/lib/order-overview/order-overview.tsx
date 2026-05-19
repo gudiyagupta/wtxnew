@@ -81,6 +81,7 @@ interface OrderOverviewData {
   total?: number;
   trackerFee?: number;
   totalEstimatedValue?: number;
+  productRating: number | null;
 }
 
 export interface OrderOverviewProps {
@@ -177,9 +178,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
         .join(', ') || null);
 
   // Rating - default to 4.7 if not available
-  const rating = useConnectedPpdServices && serviceSnapshot?.ppd_service_rating
-    ? Number(serviceSnapshot.ppd_service_rating)
-    : (safeOrderData.averageRating || 0);
+  const rating = orderData?.productRating ? Number(orderData?.productRating) : 0;
 
   // Order identifiers
   const rfqId =

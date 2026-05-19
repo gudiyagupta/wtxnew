@@ -375,6 +375,7 @@ export default function SellerOrder({
             seller={orderData?.seller}
             farmName={orderData?.farmData?.farmName} 
             poType={poType}
+            integrityTracker={orderData?.integrityTracker || false}
           />
         )}
 

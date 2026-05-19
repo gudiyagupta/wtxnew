@@ -572,6 +572,7 @@ export default function GoxOrder({
             transx={orderData?.transx}
             buyer={orderData?.buyer}
             seller={orderData?.seller}
+            integrityTracker={orderData?.integrityTracker || false}
           />
         )}
 
