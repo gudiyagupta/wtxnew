@@ -67,7 +67,6 @@ export interface QuotationFormCardProps {
   productQuotePricePlaceholder?: string;
   showConnectedProductSummary?: boolean;
   connectedProductSummary?: ConnectedProductSummary;
-  productQuotePricePlaceholder?: string;
   totalEstimatedValueReadOnly?: boolean;
   restrictPriceToTwoDecimals?: boolean;
 }
@@ -101,7 +100,6 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
   productQuotePricePlaceholder = 'Product Quote Price ($)*',
   showConnectedProductSummary = false,
   connectedProductSummary,
-  productQuotePricePlaceholder = 'Product Quote Price ($)*',
   totalEstimatedValueReadOnly = false,
   restrictPriceToTwoDecimals = false,
 }) => {
