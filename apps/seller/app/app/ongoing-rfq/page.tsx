@@ -68,6 +68,7 @@ type GraphQLOngoingRfqItem = {
     } | null;
   } | null;
   changeRequest?: { message?: string | null; read?: boolean | null }[] | null;
+  unreadChangeRequestCount?: number | null;
   quoteId?: string | null;
 };
 
@@ -143,7 +144,8 @@ const mapOngoingGraphQLRfqToRfqItem = (
   })();
 
   const hasChangeRequest =
-    Array.isArray(item?.changeRequest) && item.changeRequest.length > 0;
+    Array.isArray(item?.changeRequest) &&
+    item.changeRequest.some((cr) => cr.read === false);
 
   const rfq: RfqItem = {
     id: String(item?.id || ''),
@@ -173,6 +175,7 @@ const mapOngoingGraphQLRfqToRfqItem = (
     totalEstimatedValue,
     estimatedPreparationTimeDays: estimateDays,
     hasChangeRequest,
+    unreadChangeRequestCount: Number(item?.unreadChangeRequestCount) || 0,
     quoteId: item?.quoteId ? String(item.quoteId) : undefined,
   };
 
@@ -409,6 +412,7 @@ const OngoingRfqPage = () => {
                       rfq={rfq}
                       showMoreOptions={true}
                       showTitleMessageButton={false}
+                      notificationCount={rfq.unreadChangeRequestCount || 0}
                       hideIntegrityTrackerForHeadUnit
                       onCancelOrder={(rfqId) => {
                         const quoteId = rfq.quoteId || rfqId;

@@ -429,6 +429,7 @@ const RfqDetailsView: React.FC = () => {
                   })}`
                 : 'N/A'
             }
+            productQuotePriceLabel="Service Quote Price ($)"
             totalEstimatedValue={
               rfqData.totalEstimatedValue || rfqData.overallPrice
                 ? `$${Number(rfqData.totalEstimatedValue || rfqData.overallPrice).toLocaleString('en-US', {

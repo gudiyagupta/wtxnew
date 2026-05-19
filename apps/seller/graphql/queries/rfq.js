@@ -821,6 +821,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
     success
     message
     total
+    unreadChangeRequestCountTotal
     items {
       id
       typename
@@ -903,6 +904,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       isFutureHarvest
       futureHarvestStatus
       futureHarvestDateRange
+      unreadChangeRequestCount
       updateType
       totalView
       totalNewQuote

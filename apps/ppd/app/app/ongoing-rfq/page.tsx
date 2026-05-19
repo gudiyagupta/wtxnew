@@ -123,6 +123,7 @@ type GraphQLOngoingRfqItem = {
         read?: boolean | null;
       }[]
     | null;
+  unreadChangeRequestCount?: number | null;
 };
 
 const normalizeOngoingStatus = (
@@ -236,7 +237,8 @@ const mapOngoingGraphQLRfqToRfqItem = (
   })();
 
   const hasChangeRequest =
-    Array.isArray(item?.changeRequest) && item.changeRequest.length > 0;
+    Array.isArray(item?.changeRequest) &&
+    item.changeRequest.some((cr) => cr.read === false);
 
   // Get preferredLocation - handle as string
   const preferredLocation = item?.preferredLocation
@@ -278,6 +280,7 @@ const mapOngoingGraphQLRfqToRfqItem = (
     totalEstimatedValue,
     estimatedPreparationTimeDays: estimateDays,
     hasChangeRequest,
+    unreadChangeRequestCount: Number(item?.unreadChangeRequestCount) || 0,
     preferredLocation,
   };
 
@@ -509,6 +512,8 @@ const OngoingRfqPage = () => {
                   showMoreOptions={false}
                   showTitleMessageButton={false}
                   onChangeRequestClick={handleChangeRequestClick}
+                  notificationCount={rfq.unreadChangeRequestCount || 0}
+                  productQuotePriceLabel="Service Quote Price ($)"
                 />
               ))}
             </div>

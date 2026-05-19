@@ -63,6 +63,8 @@ export interface QuotationFormCardProps {
   disabled?: boolean;
   // For custom product select component (e.g., react-select)
   productSelectComponent?: React.ReactNode;
+  // For placeholder text override (e.g., "Service Quote Price" for PPD)
+  productQuotePricePlaceholder?: string;
   showConnectedProductSummary?: boolean;
   connectedProductSummary?: ConnectedProductSummary;
   productQuotePricePlaceholder?: string;
@@ -96,6 +98,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
   className = '',
   disabled = false,
   productSelectComponent,
+  productQuotePricePlaceholder = 'Product Quote Price ($)*',
   showConnectedProductSummary = false,
   connectedProductSummary,
   productQuotePricePlaceholder = 'Product Quote Price ($)*',

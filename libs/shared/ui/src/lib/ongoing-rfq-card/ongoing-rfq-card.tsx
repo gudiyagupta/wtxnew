@@ -88,6 +88,8 @@ export interface OngoingRfqCardProps {
   showHeaderChangeRequestButton?: boolean;
   hideIntegrityTrackerForHeadUnit?: boolean;
   notificationCount?: number;
+  // For custom label text (e.g., "Service Quote Price" for PPD)
+  productQuotePriceLabel?: string;
 }
 
 export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
@@ -108,6 +110,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   showHeaderChangeRequestButton = true,
   hideIntegrityTrackerForHeadUnit = false,
   notificationCount = 0,
+  productQuotePriceLabel = 'Product Quote Price ($)',
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
   const orderId = rfq.id; // Order ID for title
@@ -205,7 +208,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
     [
       { label: 'Quotation Date', value: formatDateTime(rfq.createdAt) },
       { label: 'Estimated Preparation Time (days)', value: estimateDaysLabel },
-      { label: 'Product Quote Price ($)', value: quotePriceLabel },
+      { label: productQuotePriceLabel, value: quotePriceLabel },
       { label: 'Total Estimated Value ($)', value: totalValueLabel },
     ],
     [

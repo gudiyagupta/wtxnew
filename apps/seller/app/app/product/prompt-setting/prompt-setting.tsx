@@ -146,12 +146,14 @@ const AIManagement = () => {
   // Generate New Prompts (REST API)
   const handleGeneratePrompts = async () => {
     const productData = getProductDetails?.getProductDetailsById?.data;
+
     if (!description && !productData?.productName) {
       toast.error('Please enter product description or wait for product details to load.');
       return;
     }
     try {
       setGenerating(true);
+
       const body: any = {
         description: description || productData?.description?.replace(/<[^>]*>/g, '') || '',
         productDetails: {
@@ -196,6 +198,7 @@ const AIManagement = () => {
           sampleMinQty: productData?.sampleQuantityMax || 0,
         },
       };
+
       const res = await fetch(
         `${ALBY_URL}generate_qa`,
         {

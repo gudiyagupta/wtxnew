@@ -32,10 +32,10 @@ export interface FilterToolbarProps {
   ratingValue: string;
   onRatingChange: (value: string) => void;
   ratingOptions: FilterOption[];
-  postedOnValue: DatePresetKey;
-  onPostedOnChange: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
-  updateTimeValue: DatePresetKey;
-  onUpdateTimeChange: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
+  postedOnValue?: DatePresetKey;
+  onPostedOnChange?: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
+  updateTimeValue?: DatePresetKey;
+  onUpdateTimeChange?: (preset: DatePresetKey, customRange?: { startDate: Date | null; endDate: Date | null }) => void;
   customPostedOnRange?: { startDate: Date | null; endDate: Date | null };
   customUpdateTimeRange?: { startDate: Date | null; endDate: Date | null };
   showPostedOnFilter?: boolean;
@@ -97,10 +97,10 @@ export const FilterToolbar = ({
     (presetKey: DatePresetKey, isUpdate = false) => {
       if (presetKey === 'all') {
         if (isUpdate) {
-          onUpdateTimeChange('all');
+          onUpdateTimeChange?.('all');
           setIsUpdateDropdownOpen(false);
         } else {
-          onPostedOnChange('all');
+          onPostedOnChange?.('all');
           setIsPostedDropdownOpen(false);
         }
         return;
@@ -109,10 +109,10 @@ export const FilterToolbar = ({
       if (presetKey === 'custom') {
         // For custom, update the state but keep dropdown open to show date pickers
         if (isUpdate) {
-          onUpdateTimeChange('custom', localUpdateRange);
+          onUpdateTimeChange?.('custom', localUpdateRange);
           setIsUpdateDropdownOpen(true);
         } else {
-          onPostedOnChange('custom', localPostedRange);
+          onPostedOnChange?.('custom', localPostedRange);
           setIsPostedDropdownOpen(true);
         }
         return;
@@ -126,21 +126,21 @@ export const FilterToolbar = ({
           endDate: moment(preset.range.endDate).toDate(),
         };
         if (isUpdate) {
-          onUpdateTimeChange(presetKey, customRange);
+          onUpdateTimeChange?.(presetKey, customRange);
           setLocalUpdateRange(customRange);
           setIsUpdateDropdownOpen(false);
         } else {
-          onPostedOnChange(presetKey, customRange);
+          onPostedOnChange?.(presetKey, customRange);
           setLocalPostedRange(customRange);
           setIsPostedDropdownOpen(false);
         }
       } else {
         // Fallback: if no range found, still update the state
         if (isUpdate) {
-          onUpdateTimeChange(presetKey);
+          onUpdateTimeChange?.(presetKey);
           setIsUpdateDropdownOpen(false);
         } else {
-          onPostedOnChange(presetKey);
+          onPostedOnChange?.(presetKey);
           setIsPostedDropdownOpen(false);
         }
       }
@@ -182,10 +182,10 @@ export const FilterToolbar = ({
       }
 
       if (isUpdate) {
-        onUpdateTimeChange('custom', range);
+        onUpdateTimeChange?.('custom', range);
         setIsUpdateDropdownOpen(false);
       } else {
-        onPostedOnChange('custom', range);
+        onPostedOnChange?.('custom', range);
         setIsPostedDropdownOpen(false);
       }
     },

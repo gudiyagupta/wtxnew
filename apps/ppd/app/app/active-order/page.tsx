@@ -304,21 +304,21 @@ const ActiveOrderPage = () => {
     }
 
     // Map date filtering - using postedOn and customPostedOn structure
-    if (datePreset !== 'all' && datePreset !== 'custom') {
-      // Map date presets to API format
-      if (datePreset === 'today') {
-        filter.postedOn = 'TODAY';
-      } else if (datePreset === 'this_week') {
-        filter.postedOn = 'THIS_WEEK';
-      } else if (datePreset === 'this_month') {
-        filter.postedOn = 'THIS_MONTH';
-      }
-    } else if (datePreset === 'custom' && customDateRange.startDate && customDateRange.endDate) {
-      filter.customPostedOn = {
-        from: moment(customDateRange.startDate).startOf('day').format('MM/DD/YYYY'),
-        to: moment(customDateRange.endDate).endOf('day').format('MM/DD/YYYY'),
-      };
-    }
+    // if (datePreset !== 'all' && datePreset !== 'custom') {
+    //   // Map date presets to API format
+    //   if (datePreset === 'today') {
+    //     filter.postedOn = 'TODAY';
+    //   } else if (datePreset === 'this_week') {
+    //     filter.postedOn = 'THIS_WEEK';
+    //   } else if (datePreset === 'this_month') {
+    //     filter.postedOn = 'THIS_MONTH';
+    //   }
+    // } else if (datePreset === 'custom' && customDateRange.startDate && customDateRange.endDate) {
+    //   filter.customPostedOn = {
+    //     from: moment(customDateRange.startDate).startOf('day').format('MM/DD/YYYY'),
+    //     to: moment(customDateRange.endDate).endOf('day').format('MM/DD/YYYY'),
+    //   };
+    // }
 
     return filter;
   }, [statusFilter, datePreset, customDateRange]);
@@ -499,12 +499,8 @@ const ActiveOrderPage = () => {
           ratingValue={ratingFilter}
           onRatingChange={setRatingFilter}
           ratingOptions={RATING_OPTIONS}
-          postedOnValue={datePreset}
-          onPostedOnChange={handlePostedOnChange}
-          updateTimeValue={updateDatePreset}
-          onUpdateTimeChange={handleUpdateTimeChange}
-          customPostedOnRange={customDateRange}
-          customUpdateTimeRange={customUpdateDateRange}
+          showPostedOnFilter={false}
+          showUpdateTimeFilter={false}
         />
 
         {!loading && orders.length === 0 && (
@@ -527,6 +523,7 @@ const ActiveOrderPage = () => {
                       prefix="PO"
                       hideBadges={true}
                       customMetricColumns={customMetricColumns}
+                      productQuotePriceLabel="Service Quote Price ($)"
                       showTitleMessageButton={false}
                       showHeaderActionGroup={true}
                       showHeaderMessageButton={true}

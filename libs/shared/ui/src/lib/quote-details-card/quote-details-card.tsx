@@ -16,6 +16,8 @@ export interface QuoteDetailsCardProps {
   productMeta?: string;
   ratingValue?: number | string;
   children?: React.ReactNode;
+  // For custom label text (e.g., "Service Quote Price" for PPD)
+  productQuotePriceLabel?: string;
   hideIntegrityTrackerRow?: boolean;
 }
 
@@ -32,6 +34,7 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
   productMeta,
   ratingValue,
   children,
+  productQuotePriceLabel = 'Product Quote Price ($)',
   hideIntegrityTrackerRow = false,
 }) => {
   const ratingText =
@@ -64,7 +67,7 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
             <span className={styles.detailValue}>{estimatedPreparationText}</span>
           </div>
           <div className={styles.detailItem}>
-            <span className={styles.detailLabel}>Product Quote Price ($)</span>
+            <span className={styles.detailLabel}>{productQuotePriceLabel}</span>
             <span className={styles.detailValue}>{productQuotePrice}</span>
           </div>
           <div className={styles.detailItem}>
