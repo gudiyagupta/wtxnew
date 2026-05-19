@@ -163,9 +163,14 @@ function getRouteTitle(pathname: string, appLabel: string) {
     { prefix: '/user-selection', title: 'User Selection' },
     { prefix: '/onboarding', title: 'Onboarding' },
     { prefix: '/app/dashboard', title: 'Dashboard' },
+    { prefix: '/app/ait-reroute-rfq', title: 'AIT reroute rfq' },
     { prefix: '/app/new-rfq', title: 'Manage RFQs' },
     { prefix: '/app/message', title: 'Messages' },
-    { prefix: '/app/orders', title: 'My Listed Orders' },
+    {
+      prefix: '/app/orders/livestock-intransit',
+      title: 'Livestock In-Transit Marketplace',
+    },
+    { prefix: '/app/orders', title: 'Order Resale' },
     { prefix: '/app/ongoing-rfq', title: 'Ongoing RFQs' },
     { prefix: '/app/active-order', title: 'Active Orders' },
     { prefix: '/app/completed-order', title: 'Completed Orders' },
@@ -416,7 +421,7 @@ export default function RootLayout({
             <ApolloProvider client={client}>
               <CurrencyProvider>
                 <HelpProvider appType="BUYER" platform="WEB_APP">
-                    {isVerified === false && platform !== 'flutter'  ? (
+                  {isVerified === false && platform !== 'flutter' ? (
                     <ModulePassword
                       cookieName="wtxRedirectToDashboard"
                       expectedPassword={BUYER_MODULE_PASSWORD || ''}

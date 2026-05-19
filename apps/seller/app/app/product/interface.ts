@@ -22,6 +22,25 @@ export interface Option {
 }
 
 export interface ProductFormData {
+  selectedProductType?: string;
+  livestockHeadcount?: string;
+  livestockAverageWeight?: string;
+  livestockAverageWeightUnit?: string;
+  livestockAge?: string;
+  livestockAgeUnit?: string;
+  livestockGender?: string;
+  livestockIntendedUse?: string[];
+  healthVaccinationStatus?: string;
+  healthLastVetCheckDate?: string;
+  healthConditionDescription?: string;
+  healthCertificates?: any[];
+  livestockMinHeadcountPerOrder?: string;
+  livestockPricePerHead?: string;
+  livestockDiscountedPricePerHead?: string;
+  livestockLoadingFacilityAvailable?: string;
+  livestockHoldingPenAvailable?: string;
+  livestockSpecialHandlingInstructions?: string;
+  livestockHealthStatusConfirmation?: boolean;
   category: string;
   subCategory: string;
   productName: string;

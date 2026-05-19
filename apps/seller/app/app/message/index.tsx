@@ -716,7 +716,11 @@ const Message = () => {
       const groupChatId = user.groupChatId || user.id;
       try {
         const messages = await getGroupMessages(groupChatId);
-        setMessageList(messages.map((msg: any) => transformMessageData(msg)));
+        const sortedMessages = [...messages].sort(
+          (a: any, b: any) =>
+            new Date(a?.updatedAt || a?.createdAt).getTime() - new Date(b?.updatedAt || b?.createdAt).getTime()
+        );
+        setMessageList(sortedMessages.map((msg: any) => transformMessageData(msg)));
       } catch {
         setMessageList([]);
       }
@@ -739,7 +743,13 @@ const Message = () => {
       setmesssageLoading(true);
       const groupChatId = user.groupChatId || user.id;
       getGroupMessages(groupChatId)
-        .then((messages) => setMessageList(messages.map((msg: any) => transformMessageData(msg))))
+        .then((messages: any[]) => {
+          const sortedMessages = [...messages].sort(
+            (a: any, b: any) =>
+              new Date(a?.updatedAt || a?.createdAt).getTime() - new Date(b?.updatedAt || b?.createdAt).getTime()
+          );
+          setMessageList(sortedMessages.map((msg: any) => transformMessageData(msg)));
+        })
         .catch(() => setMessageList([]))
         .finally(() => setmesssageLoading(false));
     } else {

@@ -523,6 +523,7 @@ export const GET_SELLER_RFQ_DETAIL = gql`
           expectedPrice
           preferredLocation
           expiryDate
+          expectedDeliveryDate
           HSNCode
           id
           integrityTracker
@@ -801,6 +802,7 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
       }
       averageRating
       preferredLocation
+      expectedDeliveryDate
       productImage
       businessName
       sellerName

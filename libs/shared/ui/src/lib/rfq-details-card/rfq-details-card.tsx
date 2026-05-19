@@ -48,6 +48,12 @@ export interface RFQDetailsData {
   expectedDeliveryDate?: string;
   quantity?: string;
   unit?: string;
+  shipmentType?: string;
+  headcount?: number | string;
+  avgWeightPerAnimal?: number | string;
+  species?: string;
+  breed?: string;
+  transportedBy?: string;
   detailRequirements?: string;
   integrityTracker?: boolean;
   expectedPrice?: number | string;
@@ -73,6 +79,7 @@ export interface RFQDetailsCardProps {
   onViewProfile?: () => void;
   formatDate?: (dateValue: any, format?: string) => string;
   className?: string;
+  hideIntegrityTrackerRow?: boolean;
   disableExpectedPriceFallbacks?: boolean;
   expectedPriceFallbackPlaceholder?: string;
   // Buyer rating and feedback status for BSG flow
@@ -91,7 +98,7 @@ export interface RFQDetailsCardProps {
   integrityTracker?: string;
   expectedPrice?: string;
   preferredVendorLocation?: string;
-  preferredVendorLocationDisplay?: 'list' | 'inline';
+  preferredVendorLocationDisplay?: 'list' | 'inline'|'none';
   requirementTitle?: string;
   requirementDetails?: string;
 }
@@ -180,6 +187,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   onViewProfile,
   formatDate = defaultFormatDate,
   className = '',
+  hideIntegrityTrackerRow = false,
   disableExpectedPriceFallbacks = false,
   expectedPriceFallbackPlaceholder = 'N/A',
   // Direct props (for backward compatibility)
@@ -504,10 +512,12 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
               <span className={styles.rfqLabel}>Qty for quote</span>
               <span className={styles.rfqValue}>{quantity}</span>
             </div>
-            <div className={styles.rfqDetailRow}>
-              <span className={styles.rfqLabel}>Integrity Tracker Required</span>
-              <span className={styles.rfqValue}>{integrityTracker}</span>
-            </div>
+            {!hideIntegrityTrackerRow && (
+              <div className={styles.rfqDetailRow}>
+                <span className={styles.rfqLabel}>Integrity Tracker Required</span>
+                <span className={styles.rfqValue}>{integrityTracker}</span>
+              </div>
+            )}
             <div className={styles.rfqDetailRow}>
               <span className={styles.rfqLabel}>Expected Price ($)</span>
               <span className={styles.rfqValue}>{expectedPrice}</span>
