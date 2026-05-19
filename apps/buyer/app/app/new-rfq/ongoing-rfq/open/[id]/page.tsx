@@ -402,6 +402,12 @@ export default function QuoteDetailPage({
     };
   }, [quoteData?.sellerId, quoteData?.ppdId, quoteData?.transxId, sourcing]);
 
+  const totalTrackerCost = QuoteDetail?.trackerData?.trackerCost && QuoteDetail?.trackerData?.trackerRequired
+    ? parseFloat(QuoteDetail?.trackerData?.trackerCost) * parseInt(QuoteDetail?.trackerData?.trackerRequired || '1')
+    : QuoteDetail?.trackerData?.trackerCost
+      ? parseFloat(QuoteDetail?.trackerData?.trackerCost)
+      : 0;
+
   const PayxExtraBody = buildPayxExtraBody(
     PaXUserId(),
     sourcing === 'TransxRFQ'
@@ -842,14 +848,6 @@ export default function QuoteDetailPage({
   const platformFeeItem = Feedetail?.find(
     (fee: any) => fee.feeType === 'Platform Fee'
   );
-
-  // Compute total tracker cost: unit price × quantity.
-  // Mobile-created orders store per-unit price in trackerData.trackerCost, while web orders
-  // store the pre-multiplied total. Using trackerFee (unit price) × trackerRequired is the
-  // only reliable way to get the correct total for both cases.
-  const totalTrackerCost = Rfq_Quote_Detail?.integrityTracker && QuoteDetail?.trackerData?.trackerRequired
-    ? parseFloat(Rfq_Quote_Detail?.trackerFee || '0') * parseInt(QuoteDetail?.trackerData?.trackerRequired || '0')
-    : (QuoteDetail?.trackerData?.trackerCost ? parseFloat(QuoteDetail?.trackerData?.trackerCost) : 0);
 
   // Calculate Total Amount
   const totalAmount = useMemo(() => {
