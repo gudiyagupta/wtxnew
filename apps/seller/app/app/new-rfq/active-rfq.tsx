@@ -26,9 +26,11 @@ import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import LocationSelectModal, { LocationState } from 'apps/seller/components/LocationSelectModal';
+import { fetchCountriesStates } from 'apps/seller/utils/address';
 
 type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
 type LocationFilterType = 'NEAR_ME' | 'SAME_STATE' | 'SAME_COUNTRY' | 'INTERNATIONAL' | 'COUNTRY' | 'MANUAL';
+type CountryOption = { code: string; name: string };
 
 interface LocationFilterInput {
   type: LocationFilterType;
@@ -44,27 +46,6 @@ interface LocationFilterInput {
 }
 
 const LOCATION_FILTER_ENABLED = process.env.NEXT_PUBLIC_LOCATION_FILTER_ENABLED === 'true';
-const COUNTRY_OPTIONS = [
-  { code: 'AF', name: 'Afghanistan' },
-  { code: 'AL', name: 'Albania' },
-  { code: 'DZ', name: 'Algeria' },
-  { code: 'AR', name: 'Argentina' },
-  { code: 'AU', name: 'Australia' },
-  { code: 'BR', name: 'Brazil' },
-  { code: 'CA', name: 'Canada' },
-  { code: 'CN', name: 'China' },
-  { code: 'FR', name: 'France' },
-  { code: 'DE', name: 'Germany' },
-  { code: 'IN', name: 'India' },
-  { code: 'IT', name: 'Italy' },
-  { code: 'JP', name: 'Japan' },
-  { code: 'MX', name: 'Mexico' },
-  { code: 'NL', name: 'Netherlands' },
-  { code: 'SG', name: 'Singapore' },
-  { code: 'AE', name: 'United Arab Emirates' },
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'US', name: 'United States' },
-].sort((a, b) => a.name.localeCompare(b.name));
 
 // Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
 type GraphQLRfqItem = {
@@ -198,7 +179,9 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [activeQuickFilter, setActiveQuickFilter] = useState<LocationFilterType | null>(null);
   const [countryFilterValue, setCountryFilterValue] = useState('');
+  const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
   const [aiRecommended, setAiRecommended] = useState(false);
+  const [recommendedRfqPage, setRecommendedRfqPage] = useState(0);
   const [otherRfqPage, setOtherRfqPage] = useState(0);
 
   const [alertText, setAlertText] = useState<{
@@ -219,6 +202,35 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     if (sellerId) {
       setCurrentSeller(sellerId);
     }
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCountries = async () => {
+      const countries = await fetchCountriesStates();
+      if (!isMounted) return;
+
+      const options = Array.isArray(countries)
+        ? countries
+            .map((country: any) => ({
+              code: String(country?.iso2 || '').trim(),
+              name: String(country?.label || '').trim(),
+            }))
+            .filter((country: CountryOption) => country.code && country.name)
+            .sort((a: CountryOption, b: CountryOption) =>
+              a.name.localeCompare(b.name)
+            )
+        : [];
+
+      setCountryOptions(options);
+    };
+
+    loadCountries();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Calculate pagination values
@@ -449,7 +461,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       return;
     }
 
-    const selectedCountry = COUNTRY_OPTIONS.find((country) => country.code === countryCode);
+    const selectedCountry = countryOptions.find((country) => country.code === countryCode);
     applyLocationFilter(
       { type: 'COUNTRY', countryCode, countryName: selectedCountry?.name },
       selectedCountry?.name || countryCode,
@@ -552,10 +564,28 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     return mapGraphQLRfqsToRfqItems(fallback);
   }, [data, aiRecommended]);
 
+  const pagedRecommendedRfqs = useMemo(
+    () =>
+      recommendedRfqs.slice(
+        recommendedRfqPage * pageSize,
+        (recommendedRfqPage + 1) * pageSize
+      ),
+    [recommendedRfqs, recommendedRfqPage, pageSize]
+  );
+
   const pagedOtherRfqs = useMemo(
     () => otherRfqs.slice(otherRfqPage * pageSize, (otherRfqPage + 1) * pageSize),
     [otherRfqs, otherRfqPage, pageSize]
   );
+
+  useEffect(() => {
+    if (recommendedRfqPage === 0) return;
+
+    const maxPageIndex = Math.max(0, Math.ceil(recommendedRfqs.length / pageSize) - 1);
+    if (recommendedRfqPage > maxPageIndex) {
+      setRecommendedRfqPage(maxPageIndex);
+    }
+  }, [recommendedRfqs.length, recommendedRfqPage, pageSize]);
 
   // Get total count from API
   const totalItems = data?.getCombinedRFQs?.total || 0;
@@ -566,6 +596,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   // Reset to first page when filters change
   useEffect(() => {
     setCurrentPage(0);
+    setRecommendedRfqPage(0);
     setOtherRfqPage(0);
   }, [
     statusFilter,
@@ -723,6 +754,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                     setAiRecommended(!aiRecommended);
                     setActiveQuickFilter(null);
                     setCurrentPage(0);
+                    setRecommendedRfqPage(0);
+                    setOtherRfqPage(0);
                   }}
                   style={{
                     background: aiRecommended ? '#4f46e5' : '#ffffff',
@@ -758,7 +791,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 }}
               >
                 <option value="">Country filter</option>
-                {COUNTRY_OPTIONS.map((country) => (
+                {countryOptions.map((country) => (
                   <option key={country.code} value={country.code}>
                     {country.name}
                   </option>
@@ -813,16 +846,26 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 )}
               </div>
               {recommendedRfqs.length > 0 ? (
-                <div className={`${styles.rfqGrid} cursor-pointer`}>
-                  {recommendedRfqs.map((rfq) => (
-                    <RfqCard
-                      key={rfq.id}
-                      rfq={rfq}
-                      onSubmitQuotation={handleSubmitQuotation}
-                      showMoreOptions={false}
+                <>
+                  <div className={`${styles.rfqGrid} cursor-pointer`}>
+                    {pagedRecommendedRfqs.map((rfq) => (
+                      <RfqCard
+                        key={rfq.id}
+                        rfq={rfq}
+                        onSubmitQuotation={handleSubmitQuotation}
+                        showMoreOptions={false}
+                      />
+                    ))}
+                  </div>
+                  {recommendedRfqs.length > pageSize && (
+                    <CustomPaginationSeller
+                      totalItems={recommendedRfqs.length}
+                      currentPage={recommendedRfqPage}
+                      pageSize={pageSize}
+                      onPageChange={setRecommendedRfqPage}
                     />
-                  ))}
-                </div>
+                  )}
+                </>
               ) : (
                 <div className={styles.noRecommendedBanner}>
                   <span>No recommended RFQs found based on your profile. Showing all available RFQs below.</span>

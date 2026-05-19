@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export interface LocationState {
   label: string;
@@ -55,6 +55,47 @@ const formatCoordinateLabel = (lat: number, lon: number, fallback?: LocationStat
   return `Detected location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
 };
 
+const findPlaceComponent = (components: any[] = [], type: string) =>
+  components.find((component) => component?.types?.includes(type));
+
+const parseGooglePlaceLocation = (place: any): LocationState | null => {
+  const components = Array.isArray(place?.address_components)
+    ? place.address_components
+    : [];
+  if (!components.length) return null;
+
+  const country = findPlaceComponent(components, 'country');
+  const state = findPlaceComponent(components, 'administrative_area_level_1');
+  const city =
+    findPlaceComponent(components, 'locality') ||
+    findPlaceComponent(components, 'postal_town') ||
+    findPlaceComponent(components, 'administrative_area_level_2') ||
+    findPlaceComponent(components, 'sublocality') ||
+    findPlaceComponent(components, 'sublocality_level_1');
+  const postalCode = findPlaceComponent(components, 'postal_code');
+  const location = place?.geometry?.location;
+  const lat = typeof location?.lat === 'function' ? location.lat() : undefined;
+  const lon = typeof location?.lng === 'function' ? location.lng() : undefined;
+  const label =
+    place?.formatted_address ||
+    [city?.long_name, state?.long_name, country?.long_name]
+      .filter(Boolean)
+      .join(', ');
+
+  if (!label) return null;
+
+  return {
+    label,
+    countryCode: country?.short_name || '',
+    countryName: country?.long_name,
+    state: state?.long_name || '',
+    city: city?.long_name,
+    postalCode: postalCode?.long_name,
+    lat,
+    lon,
+  };
+};
+
 const LocationSelectModal = ({
   open,
   currentLocation,
@@ -66,6 +107,7 @@ const LocationSelectModal = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [isDetecting, setIsDetecting] = useState(false);
   const [error, setError] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -75,6 +117,60 @@ const LocationSelectModal = ({
     setSearchTerm('');
     setError('');
   }, [currentLocation, open]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    let cleanupAutocomplete: (() => void) | null = null;
+    let initialized = false;
+
+    const initializeAutocomplete = () => {
+      if (initialized || typeof window === 'undefined') return false;
+
+      const googleMaps = (window as any).google?.maps;
+      const input = searchInputRef.current;
+      if (!googleMaps?.places || !input) return false;
+
+      const autocomplete = new googleMaps.places.Autocomplete(input, {
+        fields: ['address_components', 'formatted_address', 'geometry', 'name'],
+      });
+
+      const listener = autocomplete.addListener('place_changed', () => {
+        const parsedLocation = parseGooglePlaceLocation(autocomplete.getPlace());
+        if (!parsedLocation) {
+          setError('Select a suggested location or continue with manual text search.');
+          return;
+        }
+
+        setError('');
+        setSelectedLocation(parsedLocation);
+        setSearchTerm(parsedLocation.label);
+      });
+
+      cleanupAutocomplete = () => listener?.remove?.();
+      initialized = true;
+      return true;
+    };
+
+    if (initializeAutocomplete()) {
+      return () => cleanupAutocomplete?.();
+    }
+
+    const interval = window.setInterval(() => {
+      if (initializeAutocomplete()) {
+        window.clearInterval(interval);
+      }
+    }, 100);
+    const timeout = window.setTimeout(() => {
+      window.clearInterval(interval);
+    }, 5000);
+
+    return () => {
+      cleanupAutocomplete?.();
+      window.clearInterval(interval);
+      window.clearTimeout(timeout);
+    };
+  }, [open]);
 
   const matchingHistory = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
@@ -141,19 +237,18 @@ const LocationSelectModal = ({
   };
 
   const handleApply = () => {
-    const manualSearch = searchTerm.trim();
-
-    if (manualSearch) {
-      applyLocation({
-        label: manualSearch,
-        countryCode: '',
-        state: '',
-        searchText: manualSearch,
-      });
-      return;
-    }
-
     if (!selectedLocation) {
+      const manualSearch = searchTerm.trim();
+      if (manualSearch) {
+        applyLocation({
+          label: manualSearch,
+          countryCode: '',
+          state: '',
+          searchText: manualSearch,
+        });
+        return;
+      }
+
       setError('Select a location before applying.');
       return;
     }
@@ -224,6 +319,7 @@ const LocationSelectModal = ({
                 <i className="fa fa-search text-muted" />
               </span>
               <input
+                ref={searchInputRef}
                 type="text"
                 className="form-control border-start-0"
                 placeholder="Enter city or pincode"

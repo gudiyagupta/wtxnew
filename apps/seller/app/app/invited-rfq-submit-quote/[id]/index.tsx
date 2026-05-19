@@ -49,6 +49,18 @@ import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants'
 import trash from '../../../../assets/trash.png';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import { getCalendarDayDifference } from '@wtx/helper';
+import {
+  buildSmartFillNotes,
+  buildSmartFillPackage,
+  fieldValue,
+  parseSmartFillDays,
+  parseSmartFillNumber,
+  shouldFill,
+  SmartFillCard,
+} from 'apps/seller/components/SmartFill';
+import type { SmartFillDataPayload } from 'apps/seller/components/SmartFill/types';
+
+const SMART_FILL_ENABLED = process.env.NEXT_PUBLIC_SMART_FILL_ENABLED === 'true';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
@@ -93,6 +105,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [showStockWarning, setShowStockWarning] = useState(false);
   const [stockWarningMessage, setStockWarningMessage] = useState('');
   const [pendingQuoteData, setPendingQuoteData] = useState<any>(null);
+  const [showSmartFill, setShowSmartFill] = useState(SMART_FILL_ENABLED);
 
   // send invite RFQ quote
   const { data: openRfqData, loading: invitedListLoading } = useQuery(
@@ -337,6 +350,57 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const handleRemoveSupportingDoc = (id: string) => {
     setSupportingDocs((prev: any[]) => prev.filter((doc) => doc.id !== id));
+  };
+
+  const handleSmartFillApply = (extracted: SmartFillDataPayload | null) => {
+    if (!extracted) {
+      setFormData((prev: any) => ({
+        ...prev,
+        productQuotePrice: '',
+        estimatedPreparationTime: '',
+        estimatedInvoiceAmount: '',
+        additionalNotes: '',
+      }));
+
+      if (!isLivestockProduct) {
+        setPackages([
+          {
+            id: 1,
+            dimension: { length: '', width: '', height: '', unit: '' },
+            weight: { noOfboxes: '', unit: '' },
+            numberOfBoxes: '',
+          },
+        ]);
+      }
+      return;
+    }
+
+    const quotePrice = shouldFill(extracted.productQuotePrice)
+      ? parseSmartFillNumber(fieldValue(extracted.productQuotePrice))
+      : '';
+    const preparationDays = shouldFill(extracted.estimatedPreparationTime)
+      ? parseSmartFillDays(fieldValue(extracted.estimatedPreparationTime))
+      : '';
+    const totalAmount =
+      !isLivestockProduct && shouldFill(extracted.totalAmount)
+        ? parseSmartFillNumber(fieldValue(extracted.totalAmount))
+        : '';
+    const smartFillNotes = buildSmartFillNotes(extracted);
+
+    setFormData((prev: any) => ({
+      ...prev,
+      ...(quotePrice ? { productQuotePrice: quotePrice } : {}),
+      ...(preparationDays ? { estimatedPreparationTime: preparationDays } : {}),
+      ...(totalAmount ? { estimatedInvoiceAmount: totalAmount } : {}),
+      ...(smartFillNotes ? { additionalNotes: smartFillNotes } : {}),
+    }));
+
+    if (!isLivestockProduct) {
+      const builtPackage = buildSmartFillPackage(extracted);
+      if (builtPackage) {
+        setPackages([builtPackage]);
+      }
+    }
   };
 
   // function to validate tracker requirements data (same as open-rfq-quote-form)
@@ -1011,6 +1075,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         handleSubmit,
                       }) => (
                         <form onSubmit={handleSubmit}>
+                          {showSmartFill && (
+                            <div className="mt-4 mb-3">
+                              <SmartFillCard
+                                onApply={handleSmartFillApply}
+                                onDismiss={() => setShowSmartFill(false)}
+                              />
+                            </div>
+                          )}
+
                           <QuotationFormCard
                             productQuotePrice={formData?.productQuotePrice}
                             onProductQuotePriceChange={(value) => {
