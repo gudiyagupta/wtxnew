@@ -662,6 +662,7 @@ export default function GoxOrder({
             livestockDetails={quoteData.livestockDetails}
             livestockData={quoteData.livestockData}
             seller={orderData?.seller}
+            integrityTracker={orderData?.integrityTracker || false}
           />
         )}
 
