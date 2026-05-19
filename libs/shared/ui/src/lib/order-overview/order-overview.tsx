@@ -259,7 +259,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
     : 'N/A';
 
   const paymentSummary = {
-    itemSubtotal: productQuotePrice,
+    itemSubtotal: totalEstimatedValue,
     platformFee: safeOrderData.paymentFees ?? null,
     tracker: safeOrderData.trackerFee ?? null,
     subTotal: safeOrderData.subTotal ?? null,
