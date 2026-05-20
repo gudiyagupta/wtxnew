@@ -132,6 +132,7 @@ const Sidebar = () => {
             className="navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac"
             tabIndex={-1}
             id="offcanvasExample"
+            data-bs-backdrop="static"
           >
             <div className="navbar-vertical">
               <div className="px-4 py-5 d-flex justify-content-between align-items-center">
