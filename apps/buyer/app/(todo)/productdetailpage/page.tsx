@@ -46,6 +46,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
+import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import kycStartIllustration from '../../../assets/kyc-symbol.jpg';
 import Cookies from 'js-cookie';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
@@ -733,6 +734,7 @@ export default function ProductDetailsPage() {
                     farmName={SecondaryProductDetail?.poDetails?.farmData?.farmName}
                     seller={SecondaryProductDetail?.poDetails?.seller || null}
                     sellerDetails={SecondaryProductDetail?.sellerDetails || null}
+                    hideDeliveryAddress={true}
                   />
                 </div>
 
@@ -1073,28 +1075,30 @@ export default function ProductDetailsPage() {
               }}
             />
           )}
-          {showModal && modalType && (
+          {showModal && modalType === 'onboarding' && (
+            <WarningModal
+              handleAlert={handleModal}
+              handleClose={handleClose}
+              textLine1="Please complete your onboarding."
+              textLine2="To complete onboarding, please click yes."
+            />
+          )}
+          {showModal && modalType && modalType !== 'onboarding' && (
             <AlertModal
               successHandler={handleModal}
               handleClose={handleClose}
               title={
-                modalType === 'onboarding'
-                  ? 'Complete Your Onboarding'
-                  : modalType === 'kyc'
+                modalType === 'kyc'
                   ? 'Complete KYC/KYB Verification'
                   : 'Add Bank Account'
               }
               subtitle={
-                modalType === 'onboarding'
-                  ? 'Please complete your onboarding to access all features.'
-                  : modalType === 'kyc'
+                modalType === 'kyc'
                   ? `Please complete your KYC/KYB verification to access all features.`
                   : 'Add your bank account to start with payments.'
               }
               btnName={
-                modalType === 'onboarding'
-                  ? 'Complete Onboarding'
-                  : modalType === 'kyc'
+                modalType === 'kyc'
                   ? 'Verify Now'
                   : 'Add Bank Account'
               }

@@ -526,9 +526,9 @@ export default function ShipmentTrackingCard({
       {showHeader && (
         <>
           <div className={styles.cardHeader}>
-            <h2 className={styles.poId}>{poId}</h2>
+            <h2 className={styles.poId}>PO&nbsp;{poId}</h2>
             <div className={styles.currentOwner}>
-              Current Owner - {(orderDetailsData?.currentLocationStatus || orderStatusData?.getCurrentOrderStatus?.data?.currentLocationStatus || 'N/A')?.toUpperCase()}
+              Current Owner - {(orderDetailsData?.currentLocationStatus || orderStatusData?.getCurrentOrderStatus?.data?.currentLocationStatus || 'N/A')?.toUpperCase() === 'TRANSX' ? 'GoX Driver' : (orderDetailsData?.currentLocationStatus || orderStatusData?.getCurrentOrderStatus?.data?.currentLocationStatus || 'N/A')?.toUpperCase()}
             </div>
           </div>
 

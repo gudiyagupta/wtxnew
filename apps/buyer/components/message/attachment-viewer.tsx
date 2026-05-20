@@ -484,7 +484,7 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
   };
 
   if (!isOpen || !attachments.length) {
-    console.log('AttachmentViewer not rendering:', { isOpen, attachmentsLength: attachments.length });
+    console.error('AttachmentViewer not rendering:', { isOpen, attachmentsLength: attachments.length });
     return <></>;
   }
 

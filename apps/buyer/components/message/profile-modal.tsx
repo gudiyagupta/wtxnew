@@ -35,7 +35,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
   const [rfqSearchTerm, setRfqSearchTerm] = useState('');
   const [ordersSearchTerm, setOrdersSearchTerm] = useState('');
   
-  console.log('userdata', userData);
+  // console.log('userdata', userData);
   
   // Use actual user data or fallback to mock data
   const displayUserData = userData?.items || {
