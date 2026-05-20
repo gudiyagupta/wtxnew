@@ -55,6 +55,7 @@ export interface QuotationFormCardProps {
   productError?: string;
   productTouched?: boolean;
   productDetails?: ProductDetails;
+  
   onRemoveProduct?: (() => void) | null;
   hsnCode?: string;
   category?: string;
@@ -63,7 +64,6 @@ export interface QuotationFormCardProps {
   disabled?: boolean;
   // For custom product select component (e.g., react-select)
   productSelectComponent?: React.ReactNode;
-  // For placeholder text override (e.g., "Service Quote Price" for PPD)
   productQuotePricePlaceholder?: string;
   showConnectedProductSummary?: boolean;
   connectedProductSummary?: ConnectedProductSummary;

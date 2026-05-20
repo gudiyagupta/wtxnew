@@ -88,7 +88,6 @@ export interface OngoingRfqCardProps {
   showHeaderChangeRequestButton?: boolean;
   hideIntegrityTrackerForHeadUnit?: boolean;
   notificationCount?: number;
-  // For custom label text (e.g., "Service Quote Price" for PPD)
   productQuotePriceLabel?: string;
 }
 
@@ -107,6 +106,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   showTitleMessageButton = true,
   showHeaderActionGroup = true,
   showHeaderMessageButton = true,
+  productQuotePriceLabel = 'Product Quote Price ($)',
   showHeaderChangeRequestButton = true,
   hideIntegrityTrackerForHeadUnit = false,
   notificationCount = 0,

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState,useCallback  } from 'react';
 import styles from './transport-details-card.module.css';
 import AttachmentViewer from "../attachmentviewer-card/index"
 
@@ -139,7 +139,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     }
     return initial;
   });
- 
+
   const togglePackage = useCallback((index: number) => {
     setExpandedPackages((prev) => {
       const next = new Set(prev);
@@ -856,7 +856,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               const isExpanded = expandedPackages.has(index);
               return (
                 <div key={index} className={styles.packageAccordion}>
-                  <div
+                      <div
                     className={styles.packageHeader}
                     onClick={() => togglePackage(index)}
                     role="button"
@@ -872,7 +872,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                       Package {index + 1}
                     </span>
                     <span className={styles.packageIcon}>
-                      {isExpanded ? '−' : '+'}
+                     {isExpanded ? '−' : '+'}
                     </span>
                   </div>
                   {isExpanded && (
