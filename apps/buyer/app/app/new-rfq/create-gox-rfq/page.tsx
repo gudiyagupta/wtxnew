@@ -68,6 +68,7 @@ interface FormValues {
   livestockAverageWeight: string;
   livestockSpecies: string;
   livestockBreed: string;
+  livestockSellerPO: string; // Dummy field for Formik validation
 }
 
 interface LivestockOrderOption {
@@ -862,6 +863,13 @@ const CreateGoxPage = () => {
     livestockBreed: isLivestockShipmentType
       ? Yup.string().trim().notRequired()
       : Yup.mixed().notRequired(),
+    livestockSellerPO: isLivestockShipmentType && shouldShowLivestockOrderSelector
+      ? Yup.string()
+          .required('Please select a seller PO id')
+          .test('livestock-seller-po', 'Please select a seller PO id', (value) => {
+            return Boolean(value && value.trim() !== '');
+          })
+      : Yup.mixed().notRequired(),
   });
 
   const initialValues: FormValues = {
@@ -879,6 +887,7 @@ const CreateGoxPage = () => {
     livestockAverageWeight: '',
     livestockSpecies: '',
     livestockBreed: '',
+    livestockSellerPO: '',
   };
 
   // Update form values, packages, addresses, and documents when detail data loads
@@ -1565,6 +1574,11 @@ const CreateGoxPage = () => {
     if (isLivestockShipmentType && shouldShowLivestockOrderSelector) {
       setLivestockOrderTouched(true);
       if (!selectedLivestockOrderId) {
+        // Set Formik error so it displays properly
+        if (formRef.current) {
+          formRef.current.setFieldError('livestockSellerPO', 'Please select a seller PO id');
+          formRef.current.setSubmitting(false);
+        }
         return;
       }
     }
@@ -2059,23 +2073,28 @@ const CreateGoxPage = () => {
                     Select Livestock Seller PO
                   </h5>
                   <div className="create-gox-card-content">
-                    {livestockOrderTouched && !selectedLivestockOrderId && (
+                    {errors.livestockSellerPO && touched.livestockSellerPO && (
                       <div className={styles.errorMessage} style={{ marginBottom: '10px' }}>
                         <IoWarning className={styles.errorIcon} size={15} />
-                        <span>Please select a seller PO id</span>
+                        <span>{errors.livestockSellerPO}</span>
                       </div>
                     )}
                     <select
                       className={`address-form-input ${
-                        livestockOrderTouched && !selectedLivestockOrderId
+                        touched.livestockSellerPO && errors.livestockSellerPO
                           ? styles.inputError
                           : ''
                       }`}
                       value={selectedLivestockOrderId}
-                      onChange={(event) =>
-                        setSelectedLivestockOrderId(event.target.value)
-                      }
-                      onBlur={() => setLivestockOrderTouched(true)}
+                      onChange={(event) => {
+                        setSelectedLivestockOrderId(event.target.value);
+                        setFieldValue('livestockSellerPO', event.target.value);
+                        setFieldTouched('livestockSellerPO', true);
+                      }}
+                      onBlur={() => {
+                        setLivestockOrderTouched(true);
+                        setFieldTouched('livestockSellerPO', true);
+                      }}
                       disabled={buyerLivestockOrdersLoading || isDetailMode}
                     >
                       <option value="">

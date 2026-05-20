@@ -37,7 +37,6 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
   children,
   productQuotePriceLabel = 'Product Quote Price ($)',
   hideIntegrityTrackerRow = false,
-   productQuotePriceLabel = 'Product Quote Price ($)',
 }) => {
   const ratingText =
     ratingValue !== undefined && ratingValue !== null

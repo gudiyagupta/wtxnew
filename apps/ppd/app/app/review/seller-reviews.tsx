@@ -2,7 +2,7 @@
 'use client';
 
 import './reviews.css';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { useQuery } from '@apollo/client';
 import {
   ReviewsDashboard,
@@ -100,14 +100,32 @@ const FILTER_OPTIONS = [
 
 const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [reviewRating, setReviewRating] =
     useState<ReviewRatingFilter>('All');
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+    debounceTimeoutRef.current = setTimeout(() => {
+      setDebouncedSearch(search);
+      setCurrentPage(0);
+    }, 300);
+
+    return () => {
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+    };
+  }, [search]);
 
   const reviewQueryVariables = useMemo(
     () => {
-      const normalizedSearch = search.trim();
+      const normalizedSearch = debouncedSearch.trim();
       const filters: { rating?: number; search?: string } = {};
 
       if (reviewRating !== 'All') {
@@ -124,7 +142,7 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
         limit: itemsPerPage,
       };
     },
-    [currentPage, itemsPerPage, reviewRating, search]
+    [currentPage, itemsPerPage, reviewRating, debouncedSearch]
   );
 
   const { data, loading, error } = useQuery(GET_MY_REVIEWS, {
@@ -280,7 +298,6 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
     [filteredReviews]
   );
 
-  if (loading) return <div className="reviews-page reviews-page--state">Loading...</div>;
   if (error) return <div className="reviews-page reviews-page--state">Error: {error.message}</div>;
 
   return (
@@ -303,7 +320,6 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
         breakdownRows={breakdownRows}
         searchValue={search}
         onSearchChange={(value) => {
-          setCurrentPage(0);
           setSearch(value);
         }}
         filterValue={reviewRating}
@@ -317,6 +333,7 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
           <Star rating={rating} maxRating={5} allowHalf />
         )}
         emptyStateText="No reviews found."
+        isLoading={loading}
       />
 
       {stats.totalCount > itemsPerPage && (
