@@ -1,6 +1,7 @@
 'use client';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import styles from './third-party.module.css';
 import CenteredLoader from '../loader/CenteredLoader';
 import moment from 'moment';
@@ -21,6 +22,7 @@ export const ThirdPartySection = ({
   setSearchTerm,
   orderData,
 }: any) => {
+  const router = useRouter();
   const [showIoTModal, setShowIoTModal] = useState(false);
   const ppdPoId = orderData?.ppdPo?.poId || orderData?.poId || orderData?.id || '';
 
@@ -80,7 +82,10 @@ export const ThirdPartySection = ({
           <button
             className={styles.transportButton}
             onClick={() => {
-              window.location.href = `/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}`;
+              const returnUrl = window.location.pathname + window.location.search;
+              console.log('Setting sessionStorage returnToActiveOrder:', returnUrl);
+              sessionStorage.setItem('returnToActiveOrder', returnUrl);
+              router.push(`/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}`);
             }}
           >
             Post New Requirement

@@ -895,6 +895,7 @@ export default function ShipmentTrackingCard({
               <>
                 <SellerRatingSection
                   buyerCompanyName={
+                    orderDetailsData?.buyer?.fullName ||
                     orderDetailsData?.buyerData?.businessName ||
                     orderDetailsData?.buyer?.businessName ||
                     orderDetailsData?.deliveryAddress?.companyName ||

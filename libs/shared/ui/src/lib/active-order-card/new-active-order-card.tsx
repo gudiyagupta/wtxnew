@@ -351,7 +351,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
               />
             </div>
             <div className={styles.productInfo}>
-              <h4 className={styles.productName}>{order.productName || order.item?.name || 'N/A'}</h4>
+              <h4 className={styles.productName}>{order.productName || order.item?.name || order?.title || 'N/A'}</h4>
               <p className={styles.productId}>{productId || ''}</p>
             </div>
             {rating !== null && rating !== 0 && (

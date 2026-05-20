@@ -1668,6 +1668,22 @@ const CreateGoxPage = () => {
     }
   }, [isDetailMode, pickupAddresses, deliveryAddresses]);
 
+  const getReturnUrl = () => {
+    const returnTo = sessionStorage.getItem('returnToActiveOrder');
+    console.log('getReturnUrl - sessionStorage value:', returnTo);
+    return returnTo || '/app/active-order';
+  };
+
+  const clearReturnUrl = () => {
+    sessionStorage.removeItem('returnToActiveOrder');
+  };
+
+  const returnUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    returnUrlRef.current = sessionStorage.getItem('returnToActiveOrder');
+  }, []);
+
   useEffect(() => {
     if (!open) {
       return;
@@ -1675,11 +1691,15 @@ const CreateGoxPage = () => {
 
     const redirectTimer = setTimeout(() => {
       setOpen(false);
-      window.location.href = '/app/new-rfq';
+      const returnUrl = getReturnUrl();
+      console.log('Auto-redirect timer - navigating to:', returnUrl);
+      clearReturnUrl();
+      window.location.href = returnUrl;      
+      router.push(returnUrl);
     }, 3000);
 
     return () => clearTimeout(redirectTimer);
-  }, [open]);
+  }, [open, router]);
 
   return (
     <div className="create-gox-page">
@@ -2611,7 +2631,8 @@ const CreateGoxPage = () => {
           showButton={false}
           successHandler={() => {
             setOpen(false);
-            window.location.href = '/app/new-rfq';
+            clearReturnUrl();
+            router.push(getReturnUrl());
           }}
         />
       )}
