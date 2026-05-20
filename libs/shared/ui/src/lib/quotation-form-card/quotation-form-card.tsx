@@ -97,9 +97,9 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
   className = '',
   disabled = false,
   productSelectComponent,
+  productQuotePricePlaceholder = 'Product Quote Price ($)*',
   showConnectedProductSummary = false,
   connectedProductSummary,
-  productQuotePricePlaceholder = 'Product Quote Price ($)*',
   totalEstimatedValueReadOnly = false,
   restrictPriceToTwoDecimals = false,
 }) => {

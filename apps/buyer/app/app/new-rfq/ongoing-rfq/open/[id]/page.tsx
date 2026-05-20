@@ -181,7 +181,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     quantity: rfq?.quantity,
     unit: rfq?.unit,
     ppdName: quote?.ppdName || rfq?.ppdName || 'N/A',
-    integrityTracker: rfq?.integrityTracker,
+    integrityTracker: rfq?.integrityTracker ?? rfq?.requiredTracker ?? false,
     shipmentType: rfq?.shipmentType,
     isLivestock: isLivestock,
     transportType:

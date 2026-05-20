@@ -159,10 +159,10 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     useState(false);
   const [isHealthViewerOpen, setIsHealthViewerOpen] = useState(false);
 
-  const togglePackage = (index: number) => {
-    // If clicking the same package, close it; otherwise open the clicked one
-    setOpenPackageIndex(openPackageIndex === index ? null : index);
-  };
+  // const togglePackage = (index: number) => {
+  //   // If clicking the same package, close it; otherwise open the clicked one
+  //   setOpenPackageIndex(openPackageIndex === index ? null : index);
+  // };
 
   const formatUnit = (unit?: string, fallback = '') =>
     unit ? unit.toUpperCase() : fallback;

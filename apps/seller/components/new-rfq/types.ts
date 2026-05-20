@@ -24,6 +24,7 @@ export interface RfqItem {
   totalEstimatedValue?: number;
   estimatedPreparationTimeDays?: number;
   hasChangeRequest?: boolean;
+  unreadChangeRequestCount?: number;
   quoteId?: string;
 }
 

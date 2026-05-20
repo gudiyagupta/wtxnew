@@ -77,6 +77,7 @@ export interface InvitedRfqProps {
   expiryDate: string;
   integrityTracker: boolean;
   HSNCode: string;
+  openRFQ?:any;
   estimateTime: string;
   additionalNotes: string;
   buyerName: string;

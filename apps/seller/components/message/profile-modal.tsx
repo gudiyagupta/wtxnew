@@ -757,7 +757,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
       ],
       labels: [
         {
-          name: order.orderStatus || 'Order',
+          name: (order.orderStatus).replace(/_/g, ' ') || 'Order',
           type: 'basic',
         },
       ],

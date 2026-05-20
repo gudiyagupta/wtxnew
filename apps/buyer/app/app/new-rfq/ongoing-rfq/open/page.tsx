@@ -411,7 +411,9 @@ export default function OpenRfqPage() {
                 ...rfqDetails,
                 pickupAddress: rfqDetails?.pickupAddress || rfqDetails?.pickUpAddress,
                 deliveryAddress:
-                  rfqDetails?.deliveryAddress || rfqDetails?.deliveryaddress,
+                  rfqDetails?.address || rfqDetails?.deliveryaddress,
+                deliveryaddress:
+                  rfqDetails?.address || rfqDetails?.deliveryAddress,
               }}
               sourcing={sourcing}
             />

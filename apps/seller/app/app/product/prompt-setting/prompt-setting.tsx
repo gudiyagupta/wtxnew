@@ -145,18 +145,66 @@ const AIManagement = () => {
 
   // Generate New Prompts (REST API)
   const handleGeneratePrompts = async () => {
-    if (!description) {
-      toast.error('Please enter product description first.');
+    const productData = getProductDetails?.getProductDetailsById?.data;
+
+    if (!description && !productData?.productName) {
+      toast.error('Please enter product description or wait for product details to load.');
       return;
     }
     try {
       setGenerating(true);
+
+      const body: any = {
+        description: description || productData?.description?.replace(/<[^>]*>/g, '') || '',
+        productDetails: {
+          // Basic info
+          productName: productData?.productName || '',
+          productDescription: productData?.description?.replace(/<[^>]*>/g, '') || '',
+          productCategory: productData?.productCategoryName || '',
+          productSubCategory: productData?.productSubCategoryName || '',
+
+          // Pricing & quantity
+          unitPrice: productData?.unitPrice || 0,
+          discountedPrice: productData?.discountedPrice || '',
+          minOrderQuantity: productData?.minQuantity || 0,
+          unitType: productData?.unitType || '',
+          stock: productData?.stock || 0,
+
+          // Origin & identifiers
+          origin: productData?.attributes?.placeOfOrigin || '',
+          hsnCode: productData?.attributes?.hsnCode || '',
+          sku: productData?.attributes?.sku || '',
+          brand: productData?.attributes?.brand || '',
+          variety: productData?.attributes?.variety || '',
+
+          // Attributes
+          cultivationType: productData?.attributes?.cultivationType || '',
+          packaging: productData?.attributes?.packing || '',
+          expiryDate: productData?.attributes?.expiryDate || '',
+          shelfLife: productData?.attributes?.shelfLife || '',
+          manufacturerDate: productData?.attributes?.manufacturerDate || '',
+
+          // Logistics
+          logisticsInfo: productData?.pickupTime
+            ? `Pickup time: ${productData.pickupTime.minimum}-${productData.pickupTime.maximum} days`
+            : '',
+
+          // Additional
+          farmName: productData?.farmName || '',
+          keywords: productData?.keywords?.join(', ') || '',
+          hasSample: productData?.sampleAvailability || false,
+          samplePrice: productData?.samplePricePerPiece || 0,
+          sampleUnit: productData?.sampleUnit || '',
+          sampleMinQty: productData?.sampleQuantityMax || 0,
+        },
+      };
+
       const res = await fetch(
         `${ALBY_URL}generate_qa`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ description }),
+          body: JSON.stringify(body),
         }
       );
       const generated = await res.json();

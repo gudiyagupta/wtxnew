@@ -145,11 +145,18 @@ const AddReview: React.FC<AddReviewProps> = ({
         return;
       }
 
+      const orderFlow =
+        PoType === 'Ppd' ? 'BSPG' : PoType === 'Transx' ? 'B2B' : 'BSG';
+
+      const toRole =
+        target === 'Transx' ? 'GoX' : target === 'Ppd' ? 'PPD' : target;
+
       const { data: questionsData } = await listRatingQuestionsByRole({
         variables: {
           input: {
             fromRole: 'Buyer',
-            toRole: target,
+            orderFlow,
+            toRole,
           },
         },
         fetchPolicy: 'network-only',

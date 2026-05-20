@@ -195,12 +195,13 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
     },
   });
 
-  const normalizeAndSetQuestions = (items: any[] = []) => {
+  const normalizeAndSetQuestions = (items: any[] = [], resolvedToRole?: string) => {
+    const compareRole = resolvedToRole || target;
     const activeQuestions = items
       .filter(
         (q: Question) =>
           q?.isActive &&
-          (!q?.toRole || q.toRole.toLowerCase() === String(target).toLowerCase())
+          (!q?.toRole || q.toRole.toLowerCase() === String(compareRole).toLowerCase())
       )
       .sort((a: Question, b: Question) => (a?.sequence || 0) - (b?.sequence || 0));
 
@@ -217,21 +218,26 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       if (!target) return;
       setQuestionsLoading(true);
       try {
+        const toRole =
+          target === 'Transx' ? 'GoX' : target === 'Ppd' ? 'PPD' : target;
+        const resolvedOrderFlow =
+          target === 'Transx' ? 'B2B' : target === 'Ppd' ? 'BSPG' : 'BSG';
+
         if (isNewReviewApiSupported) {
           try {
             const { data } = await listRatingQuestionsByRole({
               variables: {
                 input: {
                   fromRole: 'Buyer',
-                  toRole: target,
-                  orderFlow,
+                  toRole,
+                  orderFlow: resolvedOrderFlow,
                 },
               },
               fetchPolicy: 'network-only',
             });
 
             if (data?.listRatingQuestionsByRole?.success) {
-              normalizeAndSetQuestions(data?.listRatingQuestionsByRole?.items || []);
+              normalizeAndSetQuestions(data?.listRatingQuestionsByRole?.items || [], toRole);
               return;
             }
           } catch (error: any) {
@@ -244,32 +250,20 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
         }
 
         try {
-          const candidates = legacyTargetByRoleRef.current[target] ? [legacyTargetByRoleRef.current[target]] : getLegacyTargetCandidates(target);
-          let loaded = false;
-          let lastError: any = null;
+          const { data: fallbackData } = await listRatingQuestionsByRole({
+            variables: {
+              input: {
+                fromRole: 'Buyer',
+                orderFlow: resolvedOrderFlow,
+                toRole,
+              },
+            },
+            fetchPolicy: 'network-only',
+          });
 
-          for (const candidate of candidates) {
-            try {
-              const { data: fallbackData } = await getFeedbackQuestions({
-                variables: { target: candidate },
-                fetchPolicy: 'network-only',
-              });
-
-              if (fallbackData?.getFeedbackQuestions?.success) {
-                legacyTargetByRoleRef.current[target] = candidate;
-                normalizeAndSetQuestions(fallbackData?.getFeedbackQuestions?.items || []);
-                loaded = true;
-                break;
-              }
-            } catch (candidateError: any) {
-              lastError = candidateError;
-            }
-          }
-
-          if (!loaded) {
-            if (lastError) {
-              console.error('Fallback questions API error:', lastError);
-            }
+          if (fallbackData?.listRatingQuestionsByRole?.success) {
+            normalizeAndSetQuestions(fallbackData?.listRatingQuestionsByRole?.items || [], toRole);
+          } else {
             setQuestions([]);
             formik.setFieldValue('questionRatings', {});
           }

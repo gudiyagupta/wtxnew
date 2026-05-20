@@ -1482,6 +1482,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               transx={orderData?.transx}
               isLivestockProduct={isLivestockProduct}
               livestockData={orderData?.livestockData}
+              integrityTracker={orderData?.integrityTracker || false}
             />
           )}
 

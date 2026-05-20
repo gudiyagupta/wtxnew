@@ -110,6 +110,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   showHeaderChangeRequestButton = true,
   hideIntegrityTrackerForHeadUnit = false,
   notificationCount = 0,
+  productQuotePriceLabel = 'Product Quote Price ($)',
 }) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
   const orderId = rfq.id; // Order ID for title

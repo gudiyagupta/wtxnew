@@ -4,6 +4,7 @@
   /* padding: 24px; */
   border: 1px solid #e5e7eb;
   margin-bottom: 24px;
+
 }
 
 .shipmentCardHeaderOnly {
@@ -223,6 +224,16 @@
   background: #f9fafb;
   border-color: #98a2b3;
 }
+.shipmentCard {
+  overflow: visible !important;
+}
+ .shipmentCard :global(.react-datepicker-popper) {
+  z-index: 2 !important;
+}
+
+.datePickerWrapper :global(.react-datepicker-popper) {
+  z-index: 2 !important;
+}
 
 .generateQRButton {
   padding: 4px 15px;
@@ -340,6 +351,7 @@
   border-collapse: collapse;
   background: #ffffff;
 }
+
 
 .itemsTable thead {
   /* background: #f9fafb; */
@@ -586,6 +598,7 @@
   width: 100% !important;
   display: block !important;
 }
+
 
 
 .customDateInputWrapper {

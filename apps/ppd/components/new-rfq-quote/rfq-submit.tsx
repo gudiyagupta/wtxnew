@@ -970,7 +970,7 @@ const RfqSubmit = () => {
             <form onSubmit={handleSubmit} className={styles.form}>
               <QuotationFormCard
                 productQuotePrice={values.productQuotePrice}
-                  productQuotePricePlaceholder="Service Quote Price ($*)"
+                productQuotePricePlaceholder="Service Quote Price ($)*"
                 onProductQuotePriceChange={(value) => setFieldValue('productQuotePrice', value)}
                 estimatedPreparationTime={values.estimatedPreparationTime}
                 onEstimatedPreparationTimeChange={(value) => {
