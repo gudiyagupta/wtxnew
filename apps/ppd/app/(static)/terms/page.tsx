@@ -6,10 +6,6 @@ import { Metadata } from 'next';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-// export const metadata: Metadata = {
-//   title: `Terms & Conditioins - ${PAGE_TITLE}`,
-//   description: '',
-// };
 
 function Terms() {
 
@@ -24,1102 +20,984 @@ function Terms() {
   return (
     <>
       {!hide && <Header />}
-      <section className="mt-100">
-        <div>
-          <div className="container">
-            <div className="text-center">
-              <h3>Terms and Conditions</h3>
-            </div>
-            <div className="my-5">
-              <p className="" style={{ color: '#DD6711' }}>
-                PLEASE READ THESE TERMS AND CONDITIONS CAREFULLY!{' '}
-              </p>
-            </div>
+    <section className="mt-100">
+      <div>
+        <div className="container">
+          <div className="text-center">
+            <h3>WORLD TRADEX, INC. TERMS OF SERVICE</h3>
+          </div>
+          <div className="my-5"></div>
+          <div>
+            <p className="mb-3">
+              These Terms of Service (the “Terms”) form a binding agreement
+              between you and World TradeX, Inc. (“World TradeX,” “WTX,” “we,”
+              “us,” or “our”), a Delaware corporation headquartered in
+              California, and govern your access to and use of the World TradeX
+              trading platform, the PayX payment and settlement system, the GoX
+              logistics and integrity layer, and any related websites, mobile
+              applications, dashboards, APIs, and services that reference these
+              Terms (collectively, the “Services”).
+              <br></br>
+              <strong>
+                PLEASE READ THESE TERMS CAREFULLY. SECTION 21 CONTAINS A BINDING
+                ARBITRATION CLAUSE AND CLASS-ACTION WAIVER THAT AFFECT YOUR
+                LEGAL RIGHTS. BY ACCESSING OR USING THE SERVICES, YOU AGREE TO
+                THESE TERMS. IF YOU DO NOT AGREE, DO NOT ACCESS OR USE THE
+                SERVICES
+              </strong>
+              <br></br>
+              If you are entering into these Terms on behalf of a company,
+              cooperative, partnership, or other entity, you represent that you
+              have authority to bind that entity, and “you” refers both to you
+              individually and to the entity
+            </p>
+            <h2 className="mt-5 mb-3">1. Definitions</h2>
+            <p className="mb-2">
+              In addition to terms defined elsewhere in this agreement, the
+              following definitions apply:
+            </p>
+            <ul>
+              <li>
+                <strong>“Account”</strong> means your registered user profile on
+                the Services.
+              </li>
 
-            <div className="mb-5">
-              Welcome to{' '}
-              <a href="https://worldtradex.com/"> www.World TradeX.com!</a>{' '}
-              and These Terms of Use describe the terms and conditions
-              applicable to your access and use of the websites, mobile sites,
-              mobile applications and other portals owned, operated, branded or
-              made available by World TradeX.com (defined below) from time to
-              time which relate to (a) the World TradeX e-commerce platform
-              including but not limited to the web and mobile-optimized versions
-              of the websites identified by the uniform resource locator
-              “www.World TradeX.com” and the mobile applications of the World
-              TradeX.com e-commerce platform (the “World TradeX Sites”); and (b)
-              the World TradeX e-commerce platform including but not limited to
-              the web and mobile-optimized versions of the websites identified
-              by the uniform resource locators “www.World TradeX.com”,
-              “www.World TradeXcom” and “www.worldtradexcom” (“World TradeX
-              Sites”), and the mobile applications of the World
-              TradeX e-commerce platforms,(with World TradeX.com Sites and World
-              TradeX Sites collectively the “Sites”).  This document is a
-              legally binding agreement between you as the user(s) of the Sites
-              (referred to as “you”, “your” or “User” hereinafter) and the World
-              TradeX.com contracting entity determined in accordance with clause
-              2.1 below (referred to as “we”, “our” or “World TradeX.com”
-              hereinafter).
-            </div>
+              <li>
+                <strong>“Buyer”</strong> means a User that purchases or offers
+                to purchase Commodities through the Services.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>1. Application and Acceptance of the Terms </h4>
-                1.1 Your access to and use of the Sites and World TradeX.com’s
-                services, software and products through the Sites, which shall
-                include the platforms described in clause 7.1 of the Terms (such
-                services, software and products collectively referred to as the
-                “Services” hereinafter) is subject to the terms and conditions
-                contained in this document as well as the Privacy Policy 
-                (defined in clause 3.3 below), the Product Listing Policy  and
-                any other rules and policies of the Sites that World TradeX.com
-                may publish from time to time.  This document and such other
-                rules and policies of the Sites are collectively referred to
-                below as the “Terms”.  By accessing and use of the Sites and
-                Services, you agree to accept and be bound by the Terms.  Please
-                do not access or use the Services or the Sites if you do not
-                accept all of the Terms.
-              </div>
+              <li>
+                <strong>“Commodities”</strong> means agricultural products,
+                inputs, samples, and related goods listed or transacted through
+                the Services.
+              </li>
 
-              <div className="mb-5">
-                1.2 You may not access or use the Services or the Sites and may
-                not accept the Terms if (a) you are not of legal age to form a
-                binding contract with World TradeX.com, or (b) you are not
-                permitted to receive any Services under the laws of United
-                States of America or other countries/regions including the
-                country/region in which you are resident or from which you
-                access and use the Services and the Sites.
-              </div>
-              <div className="mb-5">
-                1.3 World TradeX.com may amend any Terms at any time by posting
-                the relevant amended and restated Terms on the Sites.  By
-                continuing to access or use the Services or the Sites, you agree
-                that the amended and restated Terms will apply to you.
-              </div>
-              <div className="mb-5">
-                1.4 If World TradeX.com has posted or provided a translation of
-                the English language version of the Terms, you agree that the
-                translation is provided for convenience only and that the
-                English language version will govern your access to and use of
-                the Services or the Sites.
-              </div>
-              <div className="mb-5">
-                1.5 You may be required to enter into separate agreement(s),
-                whether online or offline, with World TradeX.com or our
-                affiliate for any Service (or features within the Services)
-                (each an <b> “Additional Agreement”</b>).  If there is any
-                conflict or inconsistency between the Terms and an Additional
-                Agreement, the Additional Agreement shall take precedence over
-                the Terms only in relation to that Service (or feature within
-                the Service) concerned.
-              </div>
-              <div className="mb-5">
-                1.6 The Terms may not otherwise be modified except in writing by
-                an authorized officer of World TradeX.com.
-              </div>
-            </div>
+              <li>
+                <strong>“Content”</strong> means data, text, images, video,
+                certificates, documents, listings, messages, ratings, and other
+                materials submitted to or through the Services.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>2. Provision of Services </h4>
-                2.2 You must register as a member on the Sites in order to
-                access and use some Services. Further, World TradeX.com reserves
-                the right, without prior notice, to restrict access to or use of
-                certain Services (or any features within the Services) to paying
-                Users, or subject to other conditions that World TradeX.com may
-                impose in our discretion.
-              </div>
+              <li>
+                <strong>“GoX”</strong> means the World TradeX logistics,
+                tracking, and integrity layer.
+              </li>
 
-              <div className="mb-5">
-                2.3 Services (or any features within the Services) may vary for
-                different regions and countries. No warranty or representation
-                is given that a particular Service or feature or function
-                thereof or the same type and extent of the Service or features
-                and functions thereof will be available for Users. World
-                TradeX.com may in our sole discretion limit, deny or create
-                different levels of access to and use of any Services (or any
-                features within the Services) with respect to different Users.
-              </div>
-              <div className="mb-5">
-                2.4 World TradeX.com may launch, change, upgrade, impose
-                conditions to, suspend, or stop any Services (or any features
-                within the Services) without prior notice except that in case of
-                a fee-based Service, such changes will not substantially
-                adversely affect the ability of such paying Users to enjoy that
-                Service, except in respect of any World TradeX Relevant
-                Jurisdiction Users <br />
-                2.5 Some Services (or part thereof) may be provided by World
-                TradeX.com’s affiliates on behalf of World TradeX.com.
-              </div>
-              <div className="mb-5">
-                2.6 Promotion Services provided by World TradeX.com pursuant to
-                the terms hereunder shall include: 1) Top Ranking and Sponsored
-                Listing; 2) services that benefit, promote, support, whether
-                directly or indirectly, the business of User, the User’s brand,
-                product, store, logo, trademark, service mark, User Content (as
-                defined in clause 3.7 of the Terms) and/or derivative work using
-                the User Content on software, applications, tools, browser
-                extensions and/or platforms operated and/or controlled by World
-                TradeX.com (<b>“World TradeX Channels”</b>) and/or on software,
-                applications, channels, platforms, websites and/or any other
-                forms of media that are operated and/or controlled by third
-                parties (<b>“Third Party Channels”</b>); and 3) any such other
-                services as may be announced by World TradeX.com from time to
-                time.
-                <br />
-                World TradeX.com shall be entitled to, at its sole discretion,
-                determine whether the Promotion Services or any part thereof
-                will be available to you.
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-5">
-                <h4>3. Users Generally </h4>
-                3.1 As a condition of your access to and use of the Sites or
-                Services, you agree that you will comply with all applicable
-                laws and regulations when accessing or using the Sites or
+              <li>
+                <strong>“Inspector”</strong> means an accredited third-party
+                inspection or certification organization participating in the
                 Services.
-              </div>
+              </li>
 
-              <div className="mb-5">
-                3.2 You agree that (a) you will not copy, reproduce, download,
-                re-publish, sell, distribute or resell any Services or any
-                information, text, images, graphics, video clips, sound,
-                directories, files, databases or listings, etc available on or
-                through the Sites (the “Site Content”), and (b) you will not
-                copy, reproduce, download, compile or otherwise use any Site
-                Content for the purposes of operating a business that competes
-                with World TradeX.com, or otherwise commercially exploiting the
-                Site Content. Systematic retrieval of Site Content from the
-                Sites to create or compile, directly or indirectly, a
-                collection, compilation, database or directory (whether through
-                robots, spiders, automatic devices or manual processes) without
-                written permission from World TradeX.com is prohibited. Use of
-                any content or materials on the Sites for any purpose not
-                expressly permitted in the Terms is prohibited.
-              </div>
-              <div className="mb-5">
-                3.3 You must read the following documents which govern the
-                protection and use of personal information about Users in the
-                possession of World TradeX.com and our affiliates:
-                <br />
-                a) for Users who access or use Sites relating to the World
-                TradeX e-commerce platform, the World TradeX.com Prvacy Policy ,
-                and
-                <br />
-                b) for Users who access or use Sites relating to the World
-                TradeX e-commerce platforms, World TradeX.com Prvacy
-                Policy , Privacy Policy of www.World TradeX.com  (collectively,
-                the “Privacy Policy”).
-              </div>
-              <div className="mb-5">
-                3.4 World TradeX.com may allow Users to access to content,
-                products or services offered by third parties through hyperlinks
-                (in the form of word link, banners, channels or otherwise), API
-                or otherwise to such third parties' web sites. You are cautioned
-                to read such web sites' terms and conditions and/or privacy
-                policies before using the Sites. You acknowledge that World
-                TradeX.com has no control over such third parties' web sites,
-                does not monitor such web sites, and shall not be responsible or
-                liable to anyone for such web sites, or any content, products or
-                services made available on or through such web sites.
-              </div>
-              <div className="mb-5">
-                3.5 You agree not to undertake any action to undermine the
-                integrity of the computer systems or networks of World
-                TradeX.com and/or any other User nor to gain unauthorized access
-                to such computer systems or networks.
-              </div>
-              <div className="mb-5">
-                3.6 You agree not to undertake any action which may undermine
-                the integrity of World TradeX.com’s feedback system, such as
-                leaving positive feedback for yourself using secondary Member
-                IDs or through third parties or by leaving unsubstantiated
-                negative feedback for another User.
-              </div>
-              <div className="mb-5">
-                3.7 By posting or displaying any logos, trademarks, service
-                marks, brands, description/information in the product listings,
-                and any other information, content or material  on the Sites
-                (any of such information, content or material, collectively
-                referred to as <b>“User Content”</b>) or providing any User
-                Content to World TradeX.com and/or its affiliates and their
-                respective representative(s), and to the extent permitted under
-                applicable laws, you grant an irrevocable, perpetual, worldwide,
-                royalty-free, and sub-licensable (through multiple tiers)
-                license to World TradeX.com and/or its affiliates and their
-                respective representative(s) to display, transmit, distribute,
-                reproduce, publish, duplicate, adapt, modify, edit, translate,
-                create derivative works using the User Content, remove any part
-                of it (including, without limitation, the watermark or mark the
-                User Content bears), and otherwise use any or all of the User
-                Content in any form, media, or technology now known or not
-                currently known in any manner, on the Sites, World TradeX
-                Channels and/or Third Party Channels and for any purpose which
-                may be beneficial, whether directly or indirectly, to World
-                TradeX.com, the operation of the Sites, the provision of any
-                Services and Promotion Services and/or the business of the User.
-                 You confirm and warrant to World TradeX.com that you have all
-                the rights, power and authority necessary to grant the above
-                license and the User Content and use of such User Content
-                (including derivative works) by World TradeX.com and/or its
-                affiliates under such license is free from any infringement or
-                violation of any Third Party Rights (as defined in clause 5.4 of
-                the Terms). To the maximum extent permitted by law, you waive
-                your right to enforce your Intellectual Property Rights in the
-                User Content against World TradeX.com and/or its affiliates,
-                assignees or sub-licensees in connection with use of such User
-                Content in connection with the Services. Information that is
-                protected under data protection laws will only be used and kept
-                in compliance with those laws.
-              </div>
-            </div>
+              <li>
+                <strong>“Logistics Provider”</strong> means a carrier, freight
+                forwarder, customs broker, warehouse, or other logistics
+                participant on the Services.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>4. Member Accounts </h4>
-                4.1 User must be registered on the Sites to access or use some
-                Services (a registered User is also referred to as a “Member”
-                below). Except with World TradeX.com’s approval, one User may
-                only register one member account on the Sites. World TradeX.com
-                may cancel or terminate a User’s member account if World
-                TradeX.com has reasons to suspect that the User has concurrently
-                registered or is in control of two or more member accounts.
-                Further, World TradeX.com may reject User’s application for
-                registration for any reason.
-              </div>
+              <li>
+                <strong>“Master Trade Agreement” or “MTA”</strong> means the
+                standard transactional terms that govern each trade order
+                between a Buyer and Seller on the Services, as referenced in
+                Section 7.
+              </li>
 
-              <div className="mb-5">
-                4.2 Upon registration on the Sites, World TradeX.com shall
-                assign an account and issue a member ID and password (the latter
-                shall be chosen by a registered User during registration) to
-                each registered User. An account may have a web-based email
-                account with limited storage space for the Member to send or
-                receive emails.
-              </div>
-              <div className="mb-5">
-                4.3 A set of Member ID and password is unique to a single
-                account. Each Member shall be solely responsible for maintaining
-                the confidentiality and security of your Member ID and password
-                and for all use of and activities that occur under your account
-                (whether such use or activities are authorized or not). No
-                Member may share, assign, or permit the use of your Member
-                account, ID or password by another person, even to other
-                individuals within the Member’s own business entity (where
-                applicable). Member agrees to notify World TradeX.com
-                immediately if you become aware of any unauthorized use of your
-                password or your account or any other breach of security of your
-                account.
-              </div>
-              <div className="mb-5">
-                4.4 Member agrees that all use of the Sites and Services, and
-                all activities that occur under your account (including without
-                limitation, posting any company or product information, clicking
-                to accept any Additional Agreements or rules, subscribing to or
-                making any payment for any services, sending emails using the
-                email account or sending SMS) will be deemed to have been
-                authorized by the Member.
-              </div>
-              <div className="mb-5">
-                4.5 Member acknowledges that sharing of your account with other
-                persons, or allowing multiple users outside of your business
-                entity to use your account (collectively, "multiple use"), may
-                cause irreparable harm to World TradeX.com or other Users of the
-                Sites. Member shall indemnify World TradeX.com, our affiliates,
-                directors, employees, agents and representatives against any
-                loss or damages (including but not limited to loss of profits)
-                suffered as a result of the multiple use of your account. Member
-                also agrees that in case of the multiple use of your account or
-                Member’s failure to maintain the security of your account, World
-                TradeX.com shall not be liable for any loss or damages arising
-                from such a breach and shall have the right to suspend or
-                terminate Member’s account without liability to the Member.
-              </div>
-            </div>
+              <li>
+                <strong>“PayX”</strong> means the World TradeX payment, escrow,
+                and settlement engine, operated in cooperation with licensed
+                financial institutions and payment partners.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>5. Member’s Responsibilities </h4>
-                5.1 Each Member represents, warrants and agrees that (a) you
-                have full power and authority to accept the Terms, to grant the
-                license and authorization and to perform the obligations
-                hereunder; (b) your access and use the Sites and Services will
-                be for business purposes only; and (c) for Members who are
-                business entities, the address you provide when registering is
-                the principal place of business of your business entity.  For
-                purposes of this provision, a branch or liaison office will not
-                be considered a separate entity and your principal place of
-                business will be deemed to be that of your head office.
-              </div>
+              <li>
+                <strong>“Seller”</strong> means a User that lists, offers, or
+                sells Commodities through the Services, including farmers,
+                cooperatives, processors, exporters, and authorized
+                representatives.
+              </li>
 
-              <div className="mb-5">
-                5.2 Member will be required to provide information or material
-                about your entity, business or products/services as part of the
-                registration process on the Sites for your access to and use of
-                any Service or the member account.  Each Member represents,
-                warrants and agrees that (a) such information and material
-                whether submitted during the registration process or thereafter
-                throughout the continuation of the use of the Sites or Service
-                is true, accurate, current and complete, and (b) you will
-                maintain and promptly amend all information and material to keep
-                it true, accurate, current and complete.
-              </div>
-              <div className="mb-5">
-                <b>
-                  5.3 Upon becoming a Member, you consent to the inclusion of
-                  the contact information about you in our database and
-                  authorize World TradeX.com and our affiliates to share the
-                  contact information with other Users or otherwise use your
-                  personal information in accordance with the Privacy Policy.
-                </b>
-              </div>
-              <div className="mb-5">
-                5.4 Each Member represents, warrants and agrees that (a) you
-                shall be solely responsible for obtaining all necessary third
-                party licenses and permissions regarding any User Content that
-                you submit, post or display; (b) any User Content that you
-                submit, post or display does not infringe or violate any of the
-                copyright, patent, trademark, trade name, trade secrets or any
-                other personal or proprietary rights of any third party (“Third
-                Party Rights”); and (c) you have the right and authority to
-                sell, trade, distribute or export or offer to sell, trade,
-                distribute or export the products or services described in the
-                User Content and such sale, trade, distribution or export or
-                offer does not violate any Third Party Right；and (d) neither
-                the Member nor any of its related persons, have been banned or
-                removed from any major e-commerce platforms, or otherwise
-                implicated in selling counterfeit or pirated products online.
-              </div>
-              <div className="mb-5">
-                5.5 Each Member further represents, warrants and agrees that the
-                User Content that you submit, post or display shall: <br />
-                a) be true, accurate, complete and lawful;
-                <br />
-                b) not be false, misleading or deceptive;
-                <br />
-                c) not contain information that is defamatory, libelous,
-                threatening or harassing, obscene, objectionable, offensive,
-                sexually explicit or harmful to minors;
-                <br />
-                d) not contain information that is discriminatory or promotes
-                discrimination based on race, sex, religion, nationality,
-                disability, sexual orientation or age;
-                <br />
-                e) not violate the Product Listing Policy , other Terms or any
-                applicable Additional Agreements
-                <br />
-                f) not violate any applicable laws and regulations (including
-                without limitation those governing export control, consumer
-                protection, unfair competition, price gouging or false
-                advertising) or promote any activities which may violate any
-                applicable laws and regulations;
-                <br />
-                g) not contain any link directly or indirectly to any other web
-                Sites which includes any content that may violate the Terms.
-              </div>
+              <li>
+                <strong>“Services Fees”</strong> means the platform,
+                transaction, payment processing, foreign exchange, escrow,
+                logistics, inspection coordination, and other fees described in
+                our published fee schedule or in the Account interface.
+              </li>
 
-              <div className="mb-5">
-                5.6 Each Member further represents, warrants and agrees that you
-                shall/are: <br />
-                a) carry on your activities on the Sites in compliance with any
-                applicable laws and regulations;
-                <br />
-                b) conduct your business transactions with other users of the
-                Sites in good faith;
-                <br />
-                c) carry on your activities in accordance with the Terms and any
-                applicable Additional Agreements;
-                <br />
-                d) not use the Services or Sites to defraud any person or entity
-                (including without limitation sale of stolen items, use of
-                stolen credit/debit cards);
-                <br />
-                e) not impersonate any person or entity, misrepresent yourself
-                or your affiliation with any person or entity;
-                <br />
-                f) not engage in spamming or phishing;
-                <br />
-                g) not engage in any other unlawful activities (including
-                without limitation those which would constitute a criminal
-                offence, give rise to civil liability, etc) or encourage or abet
-                any unlawful activities;
-                <br />
-                h) not involve attempts to copy, reproduce, exploit or
-                expropriate World TradeX.com’s various proprietary directories,
-                databases and listings;
-                <br />
-                i) not involve any computer viruses or other destructive devices
-                and codes that have the effect of damaging, interfering with,
-                intercepting or expropriating any software or hardware system,
-                data or personal information;
-                <br />
-                j) not involve any scheme to undermine the integrity of the
-                data, systems or networks used by World TradeX.com and/or any
-                user of the Sites or gain unauthorized access to such data,
-                systems or networks;
-                <br />
-                k) not, and your director(s), officer(s), controlling party/ies,
-                affiliates and legal jurisdiction in which any of the foregoing
-                persons or entities is organized or has operations are not,
-                persons or entities that are subject to any economic or fraud
-                sanctions of any governmental, international or regulatory
-                entities; and
-                <br />
-                l) not engage in any activities that would otherwise create any
-                liability for World TradeX.com or our affiliates.
-              </div>
-              <div className="mb-5">
-                5.7 Member may not use the Sites, Services or member account to
-                engage in activities which are identical or similar to World
-                TradeX.com’s e-commerce marketplace business.
-              </div>
-              <div className="mb-5">
-                5.8 If Member provides a business referee, Member represents,
-                warrants and agrees that you have obtained all necessary
-                consents, approvals and waivers from such referee to (a) act as
-                your business referee; (b) post and publish their contact
-                details and information, reference letters and comments on their
-                behalf; and (c) that third parties may contact such business
-                referees to support claims or statements made about you. You
-                further warrant and agree that all reference letters and
-                comments are true and accurate and third parties may contact the
-                business referees without the need to obtain your consent.
-              </div>
-              <div className="mb-5">
-                5.9 Member agrees to provide all necessary information,
-                materials and approval, and render all reasonable assistance and
-                cooperation necessary for World TradeX.com’s provision of the
-                Services, evaluating whether Member has breached the Terms
-                and/or handling any complaint against the Member.  If Member’s
-                failure to do so results in delay in, or suspension or
-                termination of, the provision of any Service,  World TradeX.com
-                shall not be obliged to extend the relevant service period nor
-                be liable for any loss or damages arising out of or in
-                connection with such delay, suspension or termination.
-              </div>
-              <div className="mb-5">
-                5.10 Member acknowledges and agrees that World TradeX.com
-                reserves the right to, but shall not be required to actively
-                monitor or exercise any editorial control whatsoever over the
-                content of any message or material or information (including
-                User Content) created, obtained or accessible through the
-                Services or Sites. World TradeX.com does not endorse, verify or
-                otherwise certify the contents of any comments or other material
-                or information (including User Content) created, submitted,
-                posted, displayed or otherwise made by any Member. Each Member
-                is solely responsible for the contents of their communications
-                and may be held legally liable or accountable for the content of
-                their comments or other material or information
-              </div>
-              <div className="mb-5">
-                5.11 Member acknowledges and agrees that the Sites and Services
-                may only be used by businesses and their representatives for
-                business use and not for individual consumers or for personal
-                use.
-              </div>
-              <div className="mb-5">
-                5.12Member acknowledges and agrees that each Member is solely
-                responsible for observing applicable laws and regulations in its
-                respective jurisdictions to ensure that all access and use of
-                the Site and Services are in compliance with the same.
-              </div>
-              <div className="mb-5">
-                5.13 Each Member represents, warrants and agrees that
-                <br />
-                (a) you and your affiliates shall comply with applicable laws
-                and regulations in conducting your respective business
-                (including without limitation applicable laws and regulations
-                with respect to product safety, intellectual property rights,
-                data privacy, consumer protection, product or regulatory
-                certification, import and export control, unfair competition,
-                price gouging, false advertising, labor, environment, health and
-                safety, anti-bribery and anti-money laundering).
-                <br />
-                (b) you and your affiliates are not the subject of any trade
-                restrictions, sanctions or other legal restrictions enacted or
-                proposed to be enacted by any country, international
-                organization or jurisdiction ("Relevant Subjects");
-                <br />
-                (c) you and your affiliates are not offering products or
-                services that would likely trigger any international trade
-                restrictions, sanctions or other legal restrictions by any
-                Relevant Subjects;
-                <br />
-                (d) neither you, or any of your parent companies or affiliates,
-                directly or indirectly, deals with, or provides any funds, goods
-                or services to Relevant Subjects;
-                <br />
-                (e) you will at all times comply with all applicable export
-                control and sanctions laws and regulations with regard to
-                products, services, software and technologies in using the
-                Services, including sanctions resolutions, laws and regulations
-                enacted and enforced by the UN Security Council, the People's
-                Republic of China, the United States of America, and any other
-                country;
-                <br />
-                (f) If you and your affiliates are a Seller of products which
-                require a warning under California Health & Safety Code Section
-                25249.6 (a "Proposition 65 Warning”) you (a) will promptly
-                display a Proposition 65 Warning on the product detail page as
-                required under the relevant law; (b) authorize World TradeX.com
-                to display a Proposition 65 Warning on your behalf; and (c) will
-                only revise or remove a Proposition 65 Warning for a product
-                when the prior warning needs to be modified or is no longer
-                legally required, as the case may be; and
-                <br />
-                (g) You and your affiliates are responsible for your products
-                compliance with the laws and regulations of the country/region
-                of destination, including with relevant labor laws and
-                standards. If a product is not permitted in one or more markets,
-                Sites reserve the right to remove the product listing from, OR
-                STOP THE SALE OF ANY SUCH PRODUCT IN, those markets. If, at any
-                time, you fail to meet any of the above requirements, you should
-                stop using the Services immediately. If World TradeX.com
-                reasonably believes that any of your conduct violates or
-                threatens to violate any applicable laws and regulations, World
-                TradeX.com may, at its sole discretion, at any time take action
-                as it may deem appropriate in light of the circumstances,
-                including, but not limited to, terminating the provision of
-                Services to you, closing relevant purchase orders, and
-                terminating your accounts, while reserving all rights it may
-                have regarding any non-compliant actions or conduct of its
-                members.
-              </div>
-            </div>
+              <li>
+                <strong>“Transaction”</strong> means an order, sample request,
+                sale, purchase, settlement, or related activity initiated
+                through the Services.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>6. Breaches by Members </h4>
-                6.1 World TradeX.com reserves the right in our sole discretion
-                to remove, modify or reject any User Content (in whole or in
-                part) that you submit to, post or display on the Sites which we
-                reasonably believe (i) violates any applicable laws and
-                regulations, (ii) violates the Terms hereunder, (iii) could
-                subject World TradeX.com or our affiliates to liability, (iv)
-                infringes any Third Party Rights, (v) could harm the interests
-                of our Members, third party or World TradeX.com or our
-                affiliates, or (vi) is otherwise found inappropriate in World
-                TradeX.com’s sole discretion.
-              </div>
-              <div className="mb-5">
-                6.2 If any Member breaches any Terms, or if World TradeX.com has
-                reasonable grounds to believe that a Member is in breach of any
-                Terms, World TradeX.com shall have the right to take such
-                disciplinary actions as it deems appropriate, including without
-                limitation: (i) suspending or terminating the Member’s account
-                and any and all accounts determined to be related to such
-                account by World TradeX.com in its sole discretion without
-                liability for any losses or damages arising out of or in
-                connection with such suspension or termination; (ii)
-                restricting, downgrading, suspending or terminating the
-                subscription of, access to, or current or future use of any
-                Service; (iii) removing any product listings or other User
-                Content that the Member has submitted, posted or displayed, or
-                imposing restrictions on the number of product listings or User
-                Content that the Member may post or display; (iv) imposing other
-                restrictions on the Member’s use of any features or functions of
-                any Service as World TradeX.com may consider appropriate in its
-                sole discretion; and (v) any other corrective actions,
-                discipline or penalties as World TradeX.com may deem necessary
-                or appropriate in its sole discretion.
-              </div>
-              <div className="mb-5">
-                6.3 Without limiting the generality of the provisions of the
-                Terms, a Member would be considered as being in breach of the
-                Terms in any of the following circumstances: <br />
-                a) upon complaint or claim from any third party, World
-                TradeX.com has reasonable grounds to believe that such Member
-                has willfully or materially failed to perform your contract with
-                such third party including without limitation where a Member who
-                supplies products or services using the Sites and Services has
-                failed to deliver any items ordered by such third party after
-                receipt of the purchase price, or where the items such Member
-                has delivered materially fail to meet the terms and descriptions
-                outlined in your contract with such third party,
-                <br />
-                b) World TradeX.com has reasonable grounds to suspect that such
-                Member has used a stolen credit card or other false or
-                misleading information in any transaction with a counter party,
-                <br />
-                c) World TradeX.com has reasonable grounds to suspect that any
-                information provided by the Member is not current or complete or
-                is untrue, inaccurate, or misleading, or
-                <br />
-                d) World TradeX.com believes that the Member’s actions may cause
-                financial loss or legal liability to World TradeX.com or our
-                affiliates or any other Users.
-              </div>
-              <div className="mb-5">
-                6.4 World TradeX.com reserves the right to cooperate fully with
-                governmental or regulatory authorities, law enforcement bodies,
-                private investigators and/or injured third parties in the
-                investigation of any suspected criminal or civil wrongdoing.
-                 Further, to the extent permitted by applicable laws and
-                policies, World TradeX.com may disclose the Member's identity,
-                contact information and/or information regarding the Member's
-                account(s), transactions or activities carried out on or via the
-                Site, if requested by a government, regulatory or law
-                enforcement body or an injured third party, or as a result of a
-                subpoena or other legal action.  World TradeX.com shall not be
-                liable for damages or results arising from such disclosure, and
-                Member agrees not to bring any action or claim against World
-                TradeX.com for such disclosure.
-              </div>
-              <div className="mb-5">
-                6.5 World TradeX.com may, at any time and in our reasonable
-                discretion, impose limitations on, suspend or terminate the
-                Member’s use of any Service or the Sites without being liable to
-                the Member if World TradeX.com has received notice that the
-                Member is in breach of any agreement or undertaking with any
-                affiliate of World TradeX.com
-              </div>
-              <div className="mb-5">
-                6.6 Each Member agrees to indemnify World TradeX.com, our
-                affiliates, directors, employees, agents and representatives and
-                to hold them harmless, from any and all damages, losses, claims
-                and liabilities (including legal costs on a full indemnity
-                basis) which may arise from your submission, posting or display
-                of any User Content, from your access to or use of the Sites or
-                Services, or from your breach of the Terms or any Additional
-                Agreements.
-              </div>
-              <div className="mb-5">
-                6.7 Each Member further agrees that World TradeX.com is not
-                responsible, and shall have no liability to you or anyone else
-                for any User Content or other material transmitted through the
-                Sites or Services, including fraudulent, untrue, misleading,
-                inaccurate, defamatory, offensive or illicit material and that
-                the risk of damage from such User Content or other material
-                rests entirely with the Member. World TradeX.com reserves the
-                right, at our own expense, to assume the exclusive defense and
-                control of any matter otherwise subject to indemnification by
-                the Member, in which event the Member shall cooperate with World
-                TradeX.com in asserting any available defenses.
-              </div>
-            </div>
+              <li>
+                <strong>“User,” “you,” and “your”</strong> mean any individual
+                or entity that accesses or uses the Services, including Buyers,
+                Sellers, Inspectors, Logistics Providers, and other
+                participants.
+              </li>
+            </ul>
+            <h2 className="mt-5 mb-3">
+              2. Acceptance, Modifications, and Additional Terms
+            </h2>
+            <p className="mb-2">
+              These Terms are effective when you first access or use the
+              Services or click “I Agree” (or a similar acceptance mechanism),
+              whichever is earlier. We may modify these Terms from time to time.
+              If we make material changes, we will provide notice through the
+              Services or by email at least fifteen (15) days before the changes
+              take effect, except where changes are required by law or relate to
+              new features, in which case the change may be effective
+              immediately. Your continued use of the Services after the
+              effective date of a change constitutes acceptance. Certain
+              features of the Services are subject to additional terms
+              (“Additional Terms”), including without limitation the PayX User
+              Agreement, the GoX Carrier Terms, the Inspector Portal Terms, the
+              Master Trade Agreement, the Acceptable Use Policy, and the Privacy
+              Policy. Additional Terms are incorporated into these Terms by
+              reference. If there is a conflict between Additional Terms and
+              these Terms, the Additional Terms control with respect to the
+              relevant feature.
+            </p>
+            <h2 className="mt-5 mb-3">
+              3. Eligibility and Account Registration
+            </h2>
+            <h6 className="mb-3">3.1 Eligibility</h6>
+            <p className="mb-3">
+              To use the Services, you must (a) be at least eighteen (18) years
+              of age and have the legal capacity to enter into binding
+              contracts; (b) be a legitimate business or authorized
+              representative of one; (c) not be barred from receiving services
+              under the laws of the United States or any other applicable
+              jurisdiction; and (d) not appear on any U.S. or international
+              sanctions, denied party, or restricted entity list.
+            </p>
+            <h6 className="mb-3">3.2 Registration</h6>
+            <p className="mb-3">
+              You agree to provide accurate, current, and complete information
+              during registration and to keep it updated. You are responsible
+              for safeguarding your Account credentials and for all activity
+              that occurs under your Account. You must promptly notify us of any
+              actual or suspected unauthorized use. We may suspend or terminate
+              Accounts that contain false, stale, or unverifiable information.
+            </p>
+            <h6 className="mb-3">3.3 Identity Verification (KYC/KYB)</h6>
+            <p className="mb-3">
+              Because PayX is operated in cooperation with licensed financial
+              institutions and is subject to Bank Secrecy Act /
+              anti-money-laundering (“BSA/AML”) and Office of Foreign Assets
+              Control (“OFAC”) requirements, you must complete identity
+              verification (“KYC” for individuals and “KYB” for entities) before
+              transacting. Verification may include providing government-issued
+              identification, business registration documents, beneficial
+              ownership disclosures, tax identifiers, bank account information,
+              and completing biometric liveness checks. You authorize World
+              TradeX and its verification partners to verify the information you
+              provide, including by checking it against third-party and
+              governmental databases and sanctions, politically exposed person,
+              and watchlist sources. We may decline to verify, may limit your
+              Account, and may suspend or terminate access at any time if
+              verification cannot be completed or if we determine that continued
+              service would create regulatory, fraud, or reputational risk.
+            </p>
+            <h6 className="mb-3">3.4 Business Accounts and Authorized Users</h6>
+            <p className="mb-3">
+              If you register on behalf of an entity, you are responsible for
+              the actions of all authorized users you add to the Account, and
+              you agree that those authorized users are bound by these Terms.
+              You are responsible for assigning appropriate roles and
+              permissions and for promptly removing access for individuals who
+              are no longer authorized.
+            </p>
+            <h2 className="mt-5 mb-3">4. Description of the Services</h2>
+            <p className="mb-3">
+              World TradeX is an infrastructure layer for global agricultural
+              commodity trade. The Services include three interconnected
+              components:
+            </p>
+            <h6 className="mb-3">4.1 World TradeX (Trading Platform)</h6>
+            <p className="mb-3">
+              The trading platform connects Buyers and Sellers, supports the
+              listing and discovery of Commodities, facilitates communication
+              and negotiation, and creates and records Transactions.
+            </p>
+            <h6 className="mb-3">4.2 PayX (Payments and Settlement)</h6>
+            <p className="mb-3">
+              PayX enables Buyers to fund Transactions and Sellers to receive
+              proceeds, including through card acquiring, ACH, push-to-card
+              payouts, wire transfers, and cross-border remittance. PayX may
+              hold funds in escrow and release funds based on the conditional
+              milestones described in Section 8.
+            </p>
+            <h6 className="mb-3">4.3 GoX (Logistics and Integrity)</h6>
+            <p className="mb-3">
+              GoX provides shipment tracking, condition monitoring, document
+              capture (including Bills of Lading, packing lists, certificates of
+              origin, and customs filings), inspection coordination, and
+              chain-of-custody recordkeeping. GoX may be used either with World
+              TradeX-coordinated Logistics Providers or as a record layer over
+              third-party carriers.
+            </p>
+            <h6 className="mb-3">
+              4.4 No Investment, Brokerage, or Legal Advice
+            </h6>
+            <p className="mb-3">
+              The Services do not provide investment, brokerage, banking, legal,
+              customs, tax, insurance, or trade-compliance advice. Information
+              presented on the Services, including pricing benchmarks, market
+              data, AI-generated matches, and risk scores, is informational only
+              and does not constitute a recommendation.
+            </p>
+            <h2 className="mt-5 mb-3">5. Marketplace Facilitator Model</h2>
+            <p className="mb-3">
+              <strong>
+                WORLD TRADEX IS A TECHNOLOGY PLATFORM AND MARKETPLACE
+                FACILITATOR. WORLD TRADEX IS NOT A PARTY TO THE UNDERLYING TRADE
+                BETWEEN A BUYER AND A SELLER, AND THE FOLLOWING PROVISIONS APPLY
+                TO EVERY TRANSACTION
+              </strong>
+            </p>
+            <ul>
+              <li>
+                World TradeX does not take title to any Commodity at any point
+                in the Transaction lifecycle.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>7. Transactions Between Buyers and Sellers</h4>
-                7.1 Through the Sites, World TradeX.com provides electronic
-                web-based platforms for exchanging information between buyers
-                and sellers of products and services.  World TradeX.com
-                additionally provides electronic web-based transaction platforms
-                for Members to place, accept, conclude, manage and fulfill
-                orders for the provision of products and services online within
-                the Sites subject to the terms of the Transactional Service
-                Agreement. However, for any Services, World TradeX.com does not
-                represent either the seller or the buyer in specific
-                transactions. World TradeX.com does not control and is not
-                liable or responsible for the quality, safety, lawfulness or
-                availability of the products or services offered for sale on the
-                Sites, the ability of the sellers to complete a sale or the
-                ability of buyers to complete a purchase.
-              </div>
-              <div className="mb-5">
-                7.2 Users are hereby made aware that there may be risks of
-                dealing with people acting under false pretenses. World
-                TradeX.com uses several techniques to verify the accuracy of
-                certain information our paying Users provide us when they
-                register for a paying membership service on the Sites.  However,
-                because user verification on the Internet is difficult, World
-                TradeX.com cannot and does not confirm each User's purported
-                identity (including, without limitation, paying Members). We
-                encourage you to use various means, as well as common sense, to
-                evaluate with whom you are dealing.
-              </div>
-              <div className="mb-5">
-                7.3 Buyers and sellers accessing or using the Sites or Services
-                shall assume the risks of conducting any purchase and sale
-                transactions in connection with or through the Sites or
-                Services. Buyer and sellers accessing or using the Site or
-                Services shall also fully assume all risks of liability or harm
-                of any kind arising out of or in connection with any subsequent
-                activity relating to the products or services that are the
-                subject of the transactions on the Sites. Examples of such risks
-                shall include, but are not limited to, mis-representation of
-                products and services, fraudulent schemes, unsatisfactory
-                product quality, failure to meet specifications, defective or
-                dangerous products, unlawful products, delay or default in
-                delivery or payment, cost mis-calculations, breach of warranty,
-                breach of contract, transportation accidents, the risk that the
-                manufacture, importation, export, distribution, offer, display,
-                purchase, sale and/or use of products or services offered or
-                displayed on the Sites may violate or may be asserted to violate
-                Third Party Rights, and the risk that Users may incur costs of
-                defense or other costs in connection with third parties’
-                assertion of Third Party Rights, or in connection with any
-                claims by any party that they are entitled to defense or
-                indemnification in relation to the assertion of rights, demands
-                or claims by claimants of Third Party Rights. Examples of such
-                risks also include the risk of claims from consumers, other
-                purchasers, end-users of products or other third parties that
-                they have suffered injuries or harm from their use of the
-                products obtained through the Sites or Services. All of the
-                foregoing risks are referred to as "Transaction Risks". World
-                TradeX.com is not liable or responsible for any damages, claims,
-                liabilities, costs, harm, inconveniences, business disruptions
-                or expenditures of any kind that may arise a result of or in
-                connection with any Transaction Risks.
-              </div>
-              <div className="mb-5">
-                7.4 Buyers and sellers on the Sites are solely responsible for
-                setting out and performance of the terms and conditions of the
-                transactions conducted on, through or as a result of use of the
-                Sites or Services, including, without limitation, terms
-                regarding payment, returns, warranties, shipping, insurance,
-                fees, taxes, title, licenses, fines, permits, handling,
-                transportation and storage, subject to any additional
-                obligations imposed under the Transactional Service Agreement
-                (and in particular, clause 3.2).
-              </div>
-              <div className="mb-5">
-                7.5 User agrees to provide all information and materials as may
-                be reasonably required by World TradeX.com in connection with
-                your transactions conducted on, through or as a result of use of
-                the Sites or Services.  World TradeX.com has the right to
-                suspend or terminate any User’s account if the User fails to
-                provide the required information and materials without liability
-                for any losses or damages arising out of or in connection with
-                such suspension or termination.
-              </div>
-              <div className="mb-5">
-                7.6 In the event that any User has a dispute with any party to a
-                transaction, such User agrees to release and indemnify World
-                TradeX.com (and our agents, affiliates, directors, officers and
-                employees) from all claims, demands, actions, proceedings,
-                costs, expenses and damages (including without limitation any
-                actual, special, incidental or consequential damages) arising
-                out of or in connection with such dispute or the transaction.
-              </div>
-            </div>
+              <li>
+                World TradeX is not the seller, buyer, importer of record,
+                exporter of record, consignor, consignee, shipper, carrier,
+                customs broker, or insurer of any Commodity.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>8. Limitation of Liability </h4>
-                8.1 TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE SERVICES
-                PROVIDED BY WORLD TRADEX.COM ON OR THROUGH THE SITES ARE
-                PROVIDED "AS IS", "AS AVAILABLE" AND “WITH ALL FAULTS”, AND
-                WORLD TRADEX.COM HEREBY EXPRESSLY DISCLAIMS ANY AND ALL
-                WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO,
-                ANY WARRANTIES OF CONDITION, QUALITY, DURABILITY, PERFORMANCE,
-                ACCURACY, RELIABILITY, MERCHANTABILITY OR FITNESS FOR A
-                PARTICULAR PURPOSE. ALL SUCH WARRANTIES, REPRESENTATIONS,
-                CONDITIONS, AND UNDERTAKINGS ARE HEREBY EXCLUDED.
-              </div>
-              <div className="mb-5">
-                8.2 TO THE MAXIMUM EXTENT PERMITTED BY LAW, WORLD TRADEX.COM
-                MAKES NO REPRESENTATIONS OR WARRANTIES ABOUT THE VALIDITY,
-                ACCURACY, CORRECTNESS, RELIABILITY, QUALITY, STABILITY,
-                COMPLETENESS OR CURRENTNESS OF ANY INFORMATION PROVIDED ON OR
-                THROUGH THE SITES; WORLD TRADEX.COM DOES NOT REPRESENT OR
-                WARRANT THAT THE MANUFACTURE, IMPORTATION, EXPORT, DISTRIBUTION,
-                OFFER, DISPLAY, PURCHASE, SALE AND/OR USE OF PRODUCTS OR
-                SERVICES OFFERED OR DISPLAYED ON THE SITES DOES NOT VIOLATE ANY
-                THIRD PARTY RIGHTS; AND WORLD TRADEX.COM MAKES NO
-                REPRESENTATIONS OR WARRANTIES OF ANY KIND CONCERNING ANY PRODUCT
-                OR SERVICE OFFERED OR DISPLAYED ON THE SITES.
-              </div>
-              <div className="mb-5">
-                8.3 Any material downloaded or otherwise obtained through the
-                Sites or Services is done at each User's sole discretion and
-                risk and each User is solely responsible for any damage to its
-                own or to World TradeX.com’s computer system(s) or any loss of
-                data that may result from the download of any such material. No
-                advice or information, whether oral or written, obtained by any
-                User from World TradeX.com or through or from the Sites shall
-                create any warranty not expressly stated herein.
-              </div>
-              <div className="mb-5">
-                8.4 The Sites may make available to User services or products
-                provided by independent third parties.  No warranty or
-                representation is made with regard to such services or products.
-                 In no event shall World TradeX.com or our affiliates be held
-                liable for any such services or products.
-              </div>
-              <div className="mb-5">
-                8.5 Each User hereby agrees to indemnify and hold World
-                TradeX.com, our affiliates, directors, officers and employees
-                harmless, from any and all losses, claims, liabilities
-                (including legal costs on a full indemnity basis) which may
-                arise from such User's access to or use of the Sites or Services
-                (including but not limited to the submission, posting or display
-                of such User's information and User Content on the Sites, World
-                TradeX Channels or Third Party Channels under Promotion
-                Services) or from your breach of any of the representations,
-                warranties hereunder and the terms and conditions of the Terms.
-                Each User hereby further agrees to indemnify and hold World
-                TradeX.com, our affiliates, directors, officers and employees
-                harmless, from any and all losses, damages, claims, liabilities
-                (including legal costs on a full indemnity basis) which may
-                arise from User's breach of any representations and warranties
-                made by User to World TradeX.com, including but not limited to
-                those set forth in clause 5 hereunder.
-              </div>
-              <div className="mb-5">
-                8.6 Each User hereby further agrees to indemnify and save World
-                TradeX.com, our affiliates, directors, officers and employees
-                harmless, from any and all losses, damages, claims, liabilities
-                (including legal costs on a full indemnity basis) which may
-                arise, directly or indirectly, as a result of any claims
-                asserted by Third Party Rights claimants or other third parties
-                relating to the User Content, information and/or products
-                offered or displayed on the Sites. Each User hereby further
-                agrees that World TradeX.com is not responsible and shall have
-                no liability to you, for any material posted by others,
-                including defamatory, offensive or illicit material and that the
-                risk of damages from such material rests entirely with each
-                User. World TradeX.com reserves the right, at our own expense,
-                to assume the exclusive defense and control of any matter
-                otherwise subject to indemnification by you, in which event you
-                shall cooperate with World TradeX.com in asserting any available
-                defenses.
-              </div>
-              <div className="mb-5">
-                8.7 World TradeX.com shall not be liable for any special,
-                direct, indirect, punitive, incidental or consequential damages
-                or any damages whatsoever (including but not limited to damages
-                for loss of profits or savings, business interruption, loss of
-                information), whether in contract, negligence, tort, equity or
-                otherwise or any other damages resulting from any of the
-                following: <br />
-                a) the use or the inability to use the Sites or Services;
-                <br />
-                b) any defect in goods, samples, data, information or services
-                purchased or obtained from a User or any other third party
-                through the Sites or Services;
-                <br />
-                c) violation of Third Party Rights or claims or demands that
-                User's manufacture, importation, exportation, distribution,
-                offer, display, purchase, sale and/or use of products or
-                services offered or displayed on the Sites or through the
-                Services may violate or may be asserted to violate Third Party
-                Rights; or claims by any party that they are entitled to defense
-                or indemnification in relation to assertions of rights, demands
-                or claims by Third Party Rights claimants;
-                <br />
-                d) unauthorized access by third parties to data or private
-                information of any User;
-                <br />
-                e) statements or conduct of any User of the Sites or Services;
-                or;
-                <br />
-                f) any matters relating to the Sites or Services, however
-                arising, including negligence.
-              </div>
-              <div className="mb-5">
-                8.8 Notwithstanding any of the foregoing provisions, the
-                aggregate liability of World TradeX.com, our employees, agents,
-                affiliates, representatives or anyone acting on our behalf with
-                respect to each User for all claims arising from the access to
-                or use of the Sites or Services during any calendar year shall
-                be limited to the greater of (a) the amount of fees the User has
-                paid to World TradeX.com in exchange for the access to or use of
-                the Site or Services during the calendar year and (b) the
-                maximum amount permitted under the applicable law. The preceding
-                sentence shall not preclude the requirement by the User to prove
-                actual damages. All claims arising from the use of the Sites or
-                Services must be filed within one (1) year from the date the
-                cause of action arose or such longer period as prescribed under
-                the applicable law governing the Terms.
-              </div>
-              <div className="mb-5">
-                8.9 The limitations and exclusions of liability to you under the
-                Terms shall apply to the maximum extent permitted by law and
-                shall apply whether or not World TradeX.com has been advised of
-                or should have been aware of the possibility of any such losses
-                arising.
-              </div>
-            </div>
+              <li>
+                World TradeX does not bear freight risk, cargo loss risk,
+                counterparty credit risk, or product liability for Commodities
+                listed or transacted through the Services.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>9. Force Majeure </h4>
-                9.1 World TradeX.com shall not be liable for or required to pay
-                compensation of any nature whatsoever for any loss arising from
-                the unavailability, inconvenience or failures of the services or
-                systems due to the following reasons: (i) system shut-down for
-                maintenance; (ii) inability to transmit data due to failures in
-                communications terminals or telecommunications equipment; (iii)
-                systems failure and inability to perform its functions) due to
-                force majeure events including but not limited to typhoons,
-                earthquakes, tsunamis, floods, power failure, fires, storms,
-                war, political unrest, labor strikes, shortage of labor or
-                materials, riots, insurrections, civil disturbances, terrorist
-                attack, explosions, acts of God, governmental actions, orders of
-                domestic or foreign courts or tribunals, non- performance of
-                third parties; or (iv) suspension or delay of services or
-                systems failure due to reasons beyond the reasonable control of
-                World TradeX.com such as hacker or cyber attacks, technical
-                adjustments or failure of the telecommunications department,
-                website upgrades, third party problems or any suspension or
-                disruption of transportation or business operation (including
-                but not limited to delays or disruption of the resumption of
-                work or operation ordered by any government agency) in the event
-                of a national or regional spread of epidemic or pandemic.
-              </div>
-            </div>
+              <li>
+                Risk and title pass between the Buyer and Seller in accordance
+                with the Incoterms or other delivery terms they agree in their
+                Transaction documents; the upload of a Bill of Lading and the
+                conditional release of PayX escrow create a record of the
+                title-transfer event but do not by themselves shift legal title.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>10. Intellectual Property Rights </h4>
-                10.1 World TradeX.com is the sole owner or lawful licensee of
-                all the rights and interests in the Sites and the Site Content.
-                The Sites and Site Content embody trade secrets and other
-                intellectual property rights protected under worldwide copyright
-                and other laws. All title, ownership and intellectual property
-                rights in the Sites and Site Content shall remain with World
-                TradeX.com, our affiliates or licensors, as the case may be. All
-                rights not otherwise claimed under the Terms or by World
-                TradeX.com are hereby reserved.
-              </div>
-              <div className="mb-5">
-                10.2 "WORLD TRADEX", "WORLD TRADEX.COM", “WORLD TRADEX” and
-                related icons and logos are registered trademarks or trademarks
-                or service marks of World TradeX Group Holding Limited; in the
-                Relevant Jurisdictions, “WORLD TRADEX”, and related icons and
-                logos are registered trademarks or trademarks or service marks
-                of World TradeX Holding Private Limited are registered
-                trademarks or trademarks or service marks of World TradeX.com
-                Limited and its affiliates, in various jurisdictions and are
-                protected under applicable copyright, trademark and other
-                proprietary rights laws. The unauthorized copying, modification,
-                use or publication of these marks is strictly prohibited.
-              </div>
-              <div className="mb-5">
-                10.3 World TradeX.com may have independent third parties
-                involved in the provision of the Sites or Services (e.g., the
-                authentication and verification service providers).  You may not
-                use any trademark, service mark or logo of such independent
-                third parties without prior written approval from such parties.
-              </div>
-              <div className="mb-5">
-                10.4 To the largest extent permissible under applicable law, all
-                rights, title and interest to all derivative work created by
-                World TradeX.com and/or its affiliates using User Content
-                pursuant to the Terms shall belong to World TradeX.com, which
-                may be freely assignable, licensable or grantable by World
-                TradeX.com to any third party or its affiliates.
-              </div>
-            </div>
+              <li>
+                World TradeX provides Transaction records (including listings,
+                communications, documents, inspection status, and payment
+                milestones), but does not adjudicate, arbitrate, or guarantee
+                the outcome of disputes between Users beyond the platform-level
+                processes described in Section 10.
+              </li>
+            </ul>
+            <p className="mb-3">
+              World TradeX’s responsibilities are limited to the operation of
+              the Services, the security and availability of the platform
+              infrastructure, the accuracy of the platform-generated matching
+              and routing logic, the integrity of payment facilitation through
+              PayX (within the limits imposed by our financial partners), and
+              other obligations expressly stated in these Terms.
+            </p>
+            <h2 className="mt-5 mb-3">
+              6. Listings, User Content, and Conduct
+            </h2>
+            <h6 className="mb-3">6.1 Accuracy of Listings</h6>
+            <p className="mb-3">
+              Sellers are solely responsible for the accuracy, completeness, and
+              legality of their listings, including descriptions, grade, origin,
+              certifications, photographs, available quantity, pricing, and
+              delivery terms. You may not list Commodities you do not have the
+              right to sell or that you cannot lawfully deliver to the intended
+              destination.
+            </p>
+            <h6 className="mb-3">6.2 User Content License</h6>
+            <p className="mb-3">
+              By submitting Content to the Services, you grant World TradeX a
+              worldwide, royalty-free, sublicensable, transferable,
+              non-exclusive license to host, store, copy, transmit, display,
+              publish, modify (for formatting and technical purposes), and use
+              the Content for the purposes of operating, improving, marketing,
+              and securing the Services and for complying with legal
+              obligations. You retain ownership of your Content. You represent
+              and warrant that you have all rights necessary to grant the
+              foregoing license and that the Content does not infringe any third
+              party’s rights or violate applicable law.
+            </p>
+            <h6 className="mb-3">6.3 Acceptable Use</h6>
+            <p className="mb-3">
+              You agree not to, and not to permit any third party to:
+            </p>
+            <ul>
+              <li>
+                List, transact in, or facilitate trade in Commodities that are
+                prohibited, restricted, sanctioned, or that you are not
+                authorized to trade in any relevant jurisdiction.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>11. Notices </h4>
-                11.1 All legal notices or demands to or upon World
-                TradeX.com (other than World TradeX USA Holding Pte Ltd.) shall
-                be made in writing and sent to World TradeX.com personally, by
-                courier or certified mail to the following entity and address:
-                World TradeX.com 1 World Trade Center Suite 800 Long Beach,
-                California 90831, Attn: Legal Department. All legal notices or
-                demands to or upon World TradeX USA Holding Private Limited
-                (relating to World TradeX Sites) shall be made in writing and
-                sent to World TradeX.com personally, by courier or certified
-                mail to the following entity and address: World TradeX USA
-                Holding Private Limited, 1 World Trade Center Suite 800 Long
-                Beach, California 90831Attn: Legal Department. The notices shall
-                be effective when they are received by World TradeX.com in any
-                of the above-mentioned manner.
-              </div>
-              <div className="mb-5">
-                11.2 All legal notices or demands to or upon a User shall be
-                effective if either delivered personally, sent by courier,
-                certified mail, by facsimile or email to the last-known
-                correspondence, fax or email address provided by the User to
-                World TradeX.com, or by posting such notice or demand on an area
-                of the Sites that is publicly accessible without a charge.
-                Notice to a User shall be deemed to be received by such User if
-                and when:
-                <br />
-                a) World TradeX.com is able to demonstrate that communication,
-                whether in physical or electronic form, has been sent to such
-                User, or <br />
-                b) immediately upon World TradeX.com posting such notice on an
-                area of the Sites that is publicly accessible without charge.{' '}
-                <br />
-              </div>
-              <div className="mb-5">
-                11.3 You agree that all agreements, notices, demands,
-                disclosures and other communications that World TradeX.com sends
-                to you electronically will satisfy any legal requirement that
-                such communication should be in writing.
-              </div>
-            </div>
+              <li>
+                Engage in fraud, misrepresentation, double-listing, price
+                manipulation, fictitious orders, or wash trading.
+              </li>
 
-            <div>
-              <div className="mb-5">
-                <h4>12. General Provisions </h4>
-                12.1 Subject to any Additional Agreements, the Terms constitute
-                the entire agreement between you and World TradeX.com with
-                respect to and govern your use of the Sites and Services,
-                superseding any prior written or oral agreements in relation to
-                the same subject matter herein.
-              </div>
-              <div className="mb-5">
-                12.2 World TradeX.com and you are independent contractors, and
-                no agency, partnership, joint venture, employee-employer or
-                franchiser-franchisee relationship is intended or created by the
-                Terms.
-              </div>
-              <div className="mb-5">
-                12.3 If any provision of the Terms is held to be invalid or
-                unenforceable, such provision shall be deleted and the remaining
-                provisions shall remain valid and be enforced.
-              </div>
-              <div className="mb-5">
-                12.4 Headings are for reference purposes only and in no way
-                define, limit, construe or describe the scope or extent of such
-                clause.
-              </div>
-              <div className="mb-5">
-                12.5 World TradeX.com’s failure to enforce any right or failure
-                to act with respect to any breach by you under the Terms will
-                not constitute a waiver of that right nor a waiver of World
-                TradeX.com’s right to act with respect to subsequent or similar
-                breaches.
-              </div>
-              <div className="mb-5">
-                12.6 World TradeX.com shall have the right to assign the Terms
-                (including all of our rights, titles, benefits, interests, and
-                obligations and duties in the Terms to any person or entity
-                (including any affiliates of World TradeX.com). You may not
-                assign, in whole or part, the Terms to any person or entity.
-              </div>
-              <div className="mb-5">
-                12.7 THIS AGREEMENT SHALL BE GOVERNED BY THE LAWS OF THE UNITED
-                STATES OF AMERICA(“<b>USA</b>”) IF YOU CONTRACT WITH WORLD
-                TRADEX ADVERTISING CO., LTD ACCORDING TO PARAGRAPH 2.1, AND THE
-                PARTIES TO THIS AGREEMENT HEREBY SUBMIT TO THE EXCLUSIVE
-                JURISDICTION OF THE USA.  IF YOUR CONTRACT IS WITH WORLD
-                TRADEX.COM <b>UNITED STATES OF AMERICA</b> LIMITED OR WORLD
-                TRADEX.COM USA E-COMMERCE PRIVATE LIMITED, THEN THIS AGREEMENT
-                SHALL BE GOVERNED BY LAWS OF THE UNITED STATES OF AMERICA
-                SPECIAL ADMINISTRATIVE REGION ("UNITED STATES OF AMERICA")
-                WITHOUT REGARD TO ITS CONFLICT OF LAW PROVISIONS; AND THE
-                PARTIES TO THIS AGREEMENT HEREBY SUBMIT TO THE EXCLUSIVE
-                JURISDICTION OF THE UNITED STATES OF AMERICA COURTS, EXCEPT AS
-                OTHERWISE STIPULATED UNDER APPLICABLE LAW. IF YOUR CONTRACT IS
-                WITH WORLD TRADEX USA HOLDING PTE LTD., THIS AGREEMENT SHALL BE
-                GOVERNED BY LAWS OF THE UNITED STATES OF AMERICA ("<b>USA</b>")
-                WITHOUT REGARD TO ITS CONFLICT OF LAW PROVISIONS; AND THE
-                PARTIES TO THIS AGREEMENT HEREBY SUBMIT TO THE EXCLUSIVE
-                JURISDICTION OF THE COURTS OF USA, EXCEPT AS OTHERWISE
-                STIPULATED UNDER APPLICABLE LAW.
-              </div>
-              <div className="mb-5">
-                12.8 If you have any comments on the Services we provide to you,
-                you may contact our customer service support{' '}
-                <a href="mailto:goldmanthorntonstern@gmail.com">
-                  goldmanthorntonstern@gmail.com
-                </a>{' '}
-                with any such feedback or questions.
-              </div>
-            </div>
+              <li>
+                Use the Services to launder proceeds, evade sanctions or export
+                controls, or finance terrorism or other unlawful activity.
+              </li>
+
+              <li>
+                Solicit Users to move payment, communications, or fulfillment
+                off-platform to avoid Services Fees, escrow protections, or
+                compliance controls.
+              </li>
+
+              <li>
+                Upload counterfeit certificates, forged Bills of Lading,
+                falsified inspection results, or misleading certifications.
+              </li>
+
+              <li>
+                Introduce malware, conduct denial-of-service attacks, attempt
+                unauthorized access, scrape the Services without our written
+                consent, or reverse engineer the Services except to the extent
+                permitted by applicable law.
+              </li>
+
+              <li>
+                Interfere with another User’s use of the Services, harass other
+                Users, or post defamatory, discriminatory, or unlawful content.
+              </li>
+
+              <li>
+                Use the Services to make any decision that has a legal or
+                similarly significant effect about an individual based solely on
+                automated processing, except where the User itself is the data
+                controller and has independently obtained the required consents.
+              </li>
+            </ul>
+            <p className="mb-3">
+              We may investigate suspected violations and may take enforcement
+              action, including warning, suspension, termination, withholding of
+              funds pending review, reporting to authorities, and pursuit of
+              civil or criminal remedies.
+            </p>
+            <h6 className="mb-3">6.4 Off-Platform Activity</h6>
+            <p className="mb-3">
+              Once a counterparty relationship has been initiated through the
+              Services, you may not circumvent the Services by moving the
+              Transaction, payment, communications, or fulfillment off-platform
+              for the purpose of avoiding Services Fees or compliance controls.
+              We may, at our discretion, treat off-platform activity initiated
+              through Users introduced via the Services as a Transaction for
+              purposes of fee calculation and Acceptable Use enforcement.
+            </p>
+            <h2 className="mt-5 mb-3">
+              7. Transactions and the Master Trade Agreement
+            </h2>
+            <p className="mb-3">
+              Each accepted order between a Buyer and Seller forms a separate,
+              binding sale contract directly between the Buyer and the Seller
+              (the “Master Trade Agreement” or “MTA”). The MTA incorporates
+              these Terms and the standard transactional terms published on the
+              Services, including:
+            </p>
+            <ul>
+              <li>
+                Incoterms election (e.g., FOB, CIF, DAP) and the corresponding
+                allocation of risk, title, freight, insurance, and customs
+                responsibility.
+              </li>
+
+              <li>
+                Commodity description, grade or specification, quantity, price,
+                currency, and tolerances.
+              </li>
+
+              <li>Inspection rights, sampling, and acceptance procedures.</li>
+
+              <li>
+                Payment terms via PayX, including the escrow milestones
+                described in Section 8.
+              </li>
+
+              <li>
+                Dispute resolution between the Buyer and the Seller as described
+                in Section 10.
+              </li>
+            </ul>
+            <p className="mb-3">
+              Buyers and Sellers may agree to additional or modified terms in
+              writing through the Services. Any such modifications apply only
+              between the Buyer and Seller and do not alter World TradeX’s
+              rights or obligations under these Terms.
+            </p>
+            <h2 className="mt-5 mb-3">8. PayX Payments, Escrow, and Fees</h2>
+            <h6 className="mb-3">8.1 Payment Methods</h6>
+            <p className="mb-3">
+              PayX supports Buyer funding through card networks, ACH, wire
+              transfer, and other rails enabled from time to time. PayX
+              disburses funds to Sellers through ACH, push-to-card, wire
+              transfer, and supported cross-border remittance corridors.
+              Available methods, limits, processing times, and supported
+              currencies are described in the Account interface and in our
+              published fee schedule.
+            </p>
+            <h6 className="mb-3">8.2 PayX Provider Relationships</h6>
+            <p className="mb-3">
+              PayX is operated in cooperation with licensed banking and payment
+              partners (the “PayX Providers”). PayX Providers hold and move
+              funds in accordance with their own terms, which are presented to
+              you during onboarding and may be amended from time to time. Card
+              transactions are processed in accordance with Payment Card
+              Industry Data Security Standard (PCI DSS) requirements through
+              certified payment processors.
+            </p>
+            <h6 className="mb-3">8.3 Escrow and Conditional Release</h6>
+            <p className="mb-3">
+              Where the Transaction is structured as an escrowed sale, Buyer
+              funds are received by PayX (or the relevant PayX Provider) and
+              held until release conditions are satisfied. Standard release
+              conditions include verification of: (a) the Buyer’s and Seller’s
+              KYC/KYB status; (b) acceptance of the relevant inspection
+              certificate or quality result, where applicable; (c) upload of the
+              Bill of Lading or equivalent shipping document; (d) for
+              international shipments, customs clearance and landed verification
+              at the destination port; and (e) any other milestones specified in
+              the Transaction. Buyers and Sellers acknowledge that release of
+              escrow upon completion of these milestones reflects platform-level
+              controls and does not constitute World TradeX’s independent
+              verification of merchantability, fitness for purpose, or
+              contractual performance.
+            </p>
+            <h6 className="mb-3">8.4 Refunds, Reversals, and Chargebacks</h6>
+            <p className="mb-3">
+              Refund, dispute, and chargeback procedures depend on the funding
+              method and the rules of the relevant card network, bank, or rail.
+              You agree to cooperate with World TradeX and the PayX Providers in
+              investigating disputes and chargebacks, and you authorize us to
+              hold, deduct, or reverse funds in your Account to satisfy
+              chargebacks, fraud-related losses, or amounts you owe under these
+              Terms.
+            </p>
+            <h6 className="mb-3">8.5 Fees and Taxes</h6>
+            <p className="mb-3">
+              You agree to pay all applicable Services Fees, payment processing
+              fees, foreign exchange spreads, and other charges as described in
+              our published fee schedule or in the Account interface at the time
+              of the Transaction. Fees are inclusive of value-added tax only
+              where stated. Each User is solely responsible for determining and
+              remitting any taxes (including sales, use, value-added,
+              withholding, and income taxes) that may apply to its activities on
+              the Services, and for issuing any required invoices and tax
+              documents to its counterparties.
+            </p>
+            <h6 className="mb-3">8.6 Inactive Balances and Set-Off</h6>
+            <p className="mb-3">
+              If your Account has a positive balance that remains inactive for
+              an extended period, we may attempt to return the funds in
+              accordance with applicable unclaimed property laws. We may set off
+              amounts you owe us, our affiliates, or PayX Providers (including
+              unpaid fees, chargebacks, indemnification obligations, or
+              judgments) against any balance held in your Account.
+            </p>
+            <h2 className="mt-5 mb-3">
+              9. GoX Logistics, Inspections, and Trade Documents
+            </h2>
+            <h6 className="mb-3">9.1 Logistics Coordination</h6>
+            <p className="mb-3">
+              GoX enables you to request and coordinate Logistics Providers for
+              pickup, transport, warehousing, and delivery. Logistics Providers
+              are independent third parties and operate under their own
+              contracts, tariffs, and insurance. GoX surfaces information about
+              Logistics Providers (including FMCSA, DOT, and equivalent
+              registrations where applicable), but World TradeX does not
+              guarantee any Logistics Provider’s performance, schedule,
+              compliance status, or financial condition.
+            </p>
+            <h6 className="mb-3">9.2 Inspections</h6>
+            <p className="mb-3">
+              The Services support one-button inspection requests to accredited
+              Inspectors. Inspections may be coordinated through API-connected
+              Inspectors or via the Inspector Portal. The Inspector contracts
+              directly with the User that engages it (typically the Buyer), and
+              the Inspector is solely responsible for the conduct, timing,
+              methodology, and results of the inspection. World TradeX records
+              and transmits inspection results within the Services but does not
+              endorse, audit, or warrant any inspection outcome.
+            </p>
+            <h6 className="mb-3">9.3 Trade Documents and Certifications</h6>
+            <p className="mb-3">
+              GoX captures and transmits trade-compliance documents, including
+              Bills of Lading, packing lists, certificates of origin,
+              phytosanitary certificates, and customs declarations. The User
+              issuing or providing each document is solely responsible for its
+              accuracy, completeness, validity, and timely lodging with the
+              relevant authority. World TradeX may, where supported, integrate
+              with government systems such as USDA ePhyto, APHIS, FSIS, FDA
+              Prior Notice, and U.S. Customs and Border Protection, but does not
+              act as the importer of record, exporter of record, filer, or
+              customs broker.
+            </p>
+            <h6 className="mb-3">9.4 Blockchain and Document Integrity</h6>
+            <p className="mb-3">
+              Certain trade records and document hashes may be written to
+              immutable ledgers to support document authenticity, chain of
+              custody, and conditional escrow release. Users acknowledge that
+              records written to such ledgers generally cannot be modified or
+              deleted and that the cryptographic integrity of a record does not,
+              by itself, guarantee the underlying truth of the document.
+            </p>
+            <h2 className="mt-5 mb-3">10. Disputes Between Users</h2>
+            <h6 className="mb-3">10.1 Direct Resolution</h6>
+            <p className="mb-3">
+              Buyers and Sellers are expected to resolve disputes about quality,
+              quantity, delivery, or other Transaction performance directly
+              through the Services’ in-app dispute workflow. While a dispute is
+              open, the affected escrow funds will be held.
+            </p>
+            <h6 className="mb-3">10.2 Platform Escalation</h6>
+            <p className="mb-3">
+              If the parties cannot resolve a dispute within the timeframe shown
+              in the dispute interface, the dispute may be escalated to World
+              TradeX administrators for a non-binding facilitation. World TradeX
+              administrators may review submitted evidence (listings,
+              communications, documents, inspection results, sensor data, and
+              shipment records), request additional information, and propose a
+              resolution. Any proposed resolution by World TradeX is provided as
+              a facilitation only and does not constitute legal advice,
+              arbitration award, or adjudication; the underlying contractual
+              rights of the Buyer and Seller are determined by the MTA and
+              applicable law.
+            </p>
+            <h6 className="mb-3">10.3 Dispute Window</h6>
+            <p className="mb-3">
+              Disputes must be raised before the dispute deadline displayed in
+              the Transaction interface. Disputes raised after the deadline may
+              be reviewed at our discretion but are not eligible for escrow
+              holds or platform facilitation.
+            </p>
+            <h6 className="mb-3">
+              10.4 Claims Against Carriers, Inspectors, and Other Third Parties
+            </h6>
+            <p className="mb-3">
+              Claims for cargo damage, loss, delay, mis-delivery, or inspection
+              error are subject to the contracts and laws governing the relevant
+              carrier, freight forwarder, Inspector, or insurer. World TradeX
+              may, where requested, provide Transaction records to support such
+              claims but is not a party to and does not adjudicate those claims.
+            </p>
+            <h2 className="mt-5 mb-3">
+              11. Trade Compliance, Sanctions, and Export Controls
+            </h2>
+            <p className="mb-3">
+              You represent, warrant, and covenant on a continuing basis that:
+            </p>
+            <ul>
+              <li>
+                You hold all licenses, permits, registrations, and
+                authorizations required to list, sell, purchase, import, export,
+                transport, store, or otherwise deal in the relevant Commodities,
+                including USDA, APHIS, FSIS, FDA (and Prior Notice where
+                applicable), CBP, PACA (for produce), and equivalent foreign
+                authorities.
+              </li>
+
+              <li>
+                You are responsible for compliance with all applicable sanitary
+                and phytosanitary measures, food-safety regulations,
+                traceability requirements, organic and other certification
+                regimes, and animal- and plant-health requirements.
+              </li>
+
+              <li>
+                You are not, and your beneficial owners and principal authorized
+                users are not, on any U.S. sanctions list (including OFAC SDN),
+                the U.S. Commerce Department’s Denied Persons or Entity List,
+                the U.S. State Department’s debarred parties list, or any
+                equivalent international list.
+              </li>
+
+              <li>
+                You will not use the Services to engage in transactions
+                involving sanctioned jurisdictions, sanctioned persons,
+                prohibited end-uses, or dual-use items requiring an export
+                license you have not obtained.
+              </li>
+
+              <li>
+                You will comply with all anti-corruption laws, including the
+                U.S. Foreign Corrupt Practices Act and the U.K. Bribery Act, and
+                will not offer or accept improper payments in connection with
+                the Services.
+              </li>
+            </ul>
+            <p className="mb-3">
+              We may screen Users, counterparties, and Transactions against
+              sanctions, denied-party, and watchlist sources and may decline,
+              hold, reverse, or report Transactions where we identify a
+              potential violation. You agree to provide promptly any information
+              we reasonably request to perform compliance checks.
+            </p>
+            <h2 className="mt-5 mb-3">12. Intellectual Property</h2>
+            <h6 className="mb-3">12.1 Our Intellectual Property</h6>
+            <p className="mb-3">
+              World TradeX, PayX, GoX, the Services, their look and feel,
+              software, algorithms, data models, analytics, documentation, and
+              the names “World TradeX,” “PayX,” “GoX,” and related logos are the
+              intellectual property of World TradeX and its licensors and are
+              protected by copyright, trademark, patent, trade secret, and other
+              laws. No rights are granted to you except as expressly stated in
+              these Terms.
+            </p>
+            <h6 className="mb-3">12.2 Limited License to Use the Services</h6>
+            <p className="mb-3">
+              Subject to your compliance with these Terms, we grant you a
+              limited, revocable, non-exclusive, non-transferable,
+              non-sublicensable license to access and use the Services for your
+              internal business purposes. You may not copy, modify, distribute,
+              sell, lease, sublicense, or create derivative works based on the
+              Services, except as expressly permitted in writing by us.
+            </p>
+            <h6 className="mb-3">12.3 Feedback</h6>
+            <p className="mb-3">
+              If you provide suggestions, ideas, or feedback about the Services
+              (“Feedback”), you grant us a perpetual, irrevocable, worldwide,
+              royalty-free, sublicensable, transferable license to use the
+              Feedback for any purpose without compensation to you.
+            </p>
+            <h6 className="mb-3">12.4 DMCA / Copyright Claims</h6>
+            <p className="mb-3">
+              If you believe that Content on the Services infringes your
+              copyright, you may submit a notice to our designated agent under
+              the U.S. Digital Millennium Copyright Act. Our DMCA notice address
+              and counter-notice procedures are published in the Help Center.
+            </p>
+            <h2 className="mt-5 mb-3">13. Confidentiality</h2>
+            <p className="mb-3">
+              Each User may receive information that is non-public, proprietary,
+              or sensitive (including counterparty identities, pricing, volumes,
+              supplier and buyer lists, sample formulations, inspection results,
+              and platform analytics). You agree to use such information only to
+              perform Transactions through the Services and to protect it with
+              at least the same degree of care you use to protect your own
+              confidential information of similar importance, and in any event
+              no less than reasonable care. This obligation does not apply to
+              information that is or becomes publicly available without breach,
+              was independently developed, was rightfully received from a third
+              party without confidentiality obligations, or is required to be
+              disclosed by law (in which case you will, to the extent permitted,
+              give us prompt notice and reasonable cooperation).
+            </p>
+            <h2 className="mt-5 mb-3">14. Privacy</h2>
+            <p className="mb-3">
+              Our collection, use, and disclosure of personal information is
+              described in our Privacy Policy, which is incorporated by
+              reference. You are responsible for providing all notices to, and
+              obtaining all consents from, individuals whose personal
+              information you upload to or process through the Services, and for
+              complying with applicable data protection laws when you act as a
+              data controller of personal information that you make available to
+              other Users.
+            </p>
+            <h2 className="mt-5 mb-3">15. Beta and Pre-Release Features</h2>
+            <p className="mb-3">
+              We may make beta, pilot, or pre-release features available to
+              selected Users (“Beta Features”). Beta Features are provided “as
+              is,” may be discontinued at any time, and may be subject to
+              additional terms presented at the time of access. World TradeX
+              makes no representations or warranties of any kind regarding Beta
+              Features, and Beta Features are excluded from any service-level
+              commitments.
+            </p>
+            <h2 className="mt-5 mb-3">16. Third-Party Services and Links</h2>
+            <p className="mb-3">
+              The Services may interoperate with or link to third-party
+              services, including banking and payment partners, identity
+              verification providers, sanctions-screening providers, government
+              systems (USDA, FDA, CBP, and equivalent foreign agencies),
+              inspection providers, Logistics Providers, and insurers. Those
+              third parties are independent contractors and their services are
+              governed by their own terms and policies. World TradeX does not
+              control and is not responsible for third-party services.
+            </p>
+            <h2 className="mt-5 mb-3">17. Disclaimers</h2>
+            <p className=" mb-3">
+              <strong>
+                THE SERVICES, INCLUDING ALL CONTENT, MATCHING, RECOMMENDATIONS,
+                PRICING BENCHMARKS, RISK SCORES, INSPECTION RESULTS, SHIPMENT
+                TRACKING, DOCUMENTS, AND OTHER MATERIALS, ARE PROVIDED “AS IS”
+                AND “AS AVAILABLE.” TO THE FULLEST EXTENT PERMITTED BY LAW,
+                WORLD TRADEX AND ITS AFFILIATES, SUPPLIERS, AND LICENSORS
+                DISCLAIM ALL WARRANTIES, EXPRESS, IMPLIED, AND STATUTORY,
+                INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+                PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, ACCURACY, QUIET
+                ENJOYMENT, AND ANY WARRANTIES ARISING FROM A COURSE OF DEALING,
+                COURSE OF PERFORMANCE, OR USAGE OF TRADE. WITHOUT LIMITING THE
+                FOREGOING, WORLD TRADEX DOES NOT WARRANT THAT THE SERVICES WILL
+                BE UNINTERRUPTED, ERROR-FREE, SECURE, OR FREE FROM MALICIOUS
+                CODE; THAT MATCHING, ROUTING, OR RISK MODELS WILL PRODUCE ANY
+                PARTICULAR RESULT; THAT COMMODITIES, COUNTERPARTIES, INSPECTORS,
+                LOGISTICS PROVIDERS, OR ANY THIRD PARTY ENGAGED THROUGH THE
+                SERVICES WILL PERFORM AS REPRESENTED; OR THAT TRADE-COMPLIANCE
+                INFORMATION ON THE SERVICES IS COMPLETE OR CURRENT FOR YOUR
+                PARTICULAR TRANSACTION.
+              </strong>
+              Some jurisdictions do not allow the disclaimer of certain
+              warranties; in those jurisdictions, the foregoing disclaimers
+              apply only to the maximum extent permitted by law.
+            </p>
+            <h2 className="mt-5 mb-3">18. Limitation of Liability</h2>
+            <p className="mt-5 mb-3">
+              <strong>
+                TO THE FULLEST EXTENT PERMITTED BY LAW, WORLD TRADEX AND ITS
+                AFFILIATES, OFFICERS, DIRECTORS, EMPLOYEES, AGENTS, SUPPLIERS,
+                AND LICENSORS WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
+                CONSEQUENTIAL, SPECIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR FOR
+                LOST PROFITS, LOST REVENUE, LOSS OF GOODWILL, LOSS OR CORRUPTION
+                OF DATA, LOSS OF BUSINESS OPPORTUNITY, COST OF SUBSTITUTE GOODS
+                OR SERVICES, CARGO LOSS OR DAMAGE, TRADE DEFAULT, OR
+                COUNTERPARTY INSOLVENCY, IN EACH CASE WHETHER BASED IN CONTRACT,
+                TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY, OR ANY OTHER
+                THEORY, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. THE
+                AGGREGATE LIABILITY OF WORLD TRADEX AND ITS AFFILIATES ARISING
+                OUT OF OR RELATING TO THESE TERMS OR THE SERVICES WILL NOT
+                EXCEED THE GREATER OF (A) THE SERVICES FEES PAID OR PAYABLE BY
+                YOU TO WORLD TRADEX FOR THE SERVICES IN THE TWELVE (12) MONTHS
+                PRECEDING THE EVENT GIVING RISE TO THE CLAIM AND (B) ONE
+                THOUSAND U.S. DOLLARS (US$1,000).
+              </strong>
+              Some jurisdictions do not allow the exclusion or limitation of
+              certain damages; in those jurisdictions, our liability is limited
+              to the maximum extent permitted by law. The limitations in this
+              section are essential elements of the bargain between you and
+              World TradeX and apply even if a limited remedy fails of its
+              essential purpose.
+            </p>
+            <h2 className="mt-5 mb-3">19. Indemnification</h2>
+            <p className="mb-3">
+              You agree to defend, indemnify, and hold harmless World TradeX and
+              its affiliates, and each of their respective officers, directors,
+              employees, agents, suppliers, and licensors, from and against any
+              claims, demands, investigations, actions, damages, fines,
+              penalties, losses, liabilities, costs, and expenses (including
+              reasonable attorneys’ fees and disbursements) arising out of or
+              relating to: (a) your access to or use of the Services; (b) your
+              Content; (c) your Transactions, including any Commodity you list,
+              sell, purchase, transport, store, or process; (d) your breach of
+              these Terms or any Additional Terms; (e) your violation of
+              applicable law, including trade, sanctions, export, import, food
+              safety, anti-corruption, data protection, and tax laws; or (f)
+              your infringement or misappropriation of any third party’s rights.
+              We may, at our option, assume the exclusive defense and control of
+              any matter subject to indemnification, in which case you agree to
+              cooperate with our defense.
+            </p>
+            <h2 className="mt-5 mb-3">20. Suspension and Termination</h2>
+
+            <h6>20.1 By You</h6>
+            <p>
+              You may close your Account at any time through the Services,
+              subject to completion of any pending Transactions, escrow holds,
+              dispute resolutions, and post-relationship recordkeeping
+              obligations.
+            </p>
+
+            <h6>20.2 By Us</h6>
+            <p>
+              We may suspend or terminate your Account or your access to all or
+              any part of the Services at any time, with or without notice, if
+              we believe in good faith that:
+            </p>
+
+            <ul>
+              <li>
+                You have violated these Terms, Additional Terms, or applicable
+                law.
+              </li>
+              <li>
+                Your continued use creates regulatory, fraud, security,
+                reputational, or financial risk.
+              </li>
+              <li>
+                We are required to do so by law or by our financial partners.
+              </li>
+              <li>The Services are being discontinued.</li>
+            </ul>
+
+            <p>
+              We are not liable to you or any third party for any suspension or
+              termination.
+            </p>
+
+            <h6>20.3 Effect of Termination</h6>
+            <p>
+              On termination, your right to access the Services ceases. Pending
+              Transactions, escrow obligations, dispute processes, fees owed,
+              indemnification obligations, confidentiality obligations, and any
+              provisions that by their nature should survive will survive
+              termination.
+            </p>
+
+            <p>
+              We will retain personal information and Transaction records to the
+              extent required by our Privacy Policy and applicable law
+              (including BSA/AML and trade-document retention requirements).
+            </p>
+            <h2 className="mt-5 mb-3">
+              21. Dispute Resolution; Arbitration; Class Waiver
+            </h2>
+            <p className="mb-3">
+              <strong>
+                THIS SECTION CONTAINS A BINDING ARBITRATION AGREEMENT AND
+                CLASS-ACTION WAIVER THAT AFFECTS YOUR LEGAL RIGHTS. READ IT
+                CAREFULLY.
+              </strong>
+            </p>
+            <h6 className="mb-3">21.1 Informal Resolution</h6>
+            <p className="mb-3">
+              Before initiating a formal proceeding against World TradeX, you
+              agree to attempt informal resolution by contacting us at
+              legal@worldtradex.com with a written description of the dispute,
+              the relief sought, and your contact information.
+            </p>
+            <h6 className="mb-3">21.2 Binding Arbitration</h6>
+            <p className="mb-3">
+              Except as expressly excluded below, any dispute, claim, or
+              controversy arising out of or relating to these Terms or the
+              Services that is not resolved informally will be resolved by
+              binding arbitration.
+            </p>
+            <h6 className="mb-3">21.3 Class Action Waiver</h6>
+            <p className="mb-3">
+              <strong>
+                YOU AND WORLD TRADEX AGREE THAT EACH PARTY MAY BRING CLAIMS
+                AGAINST THE OTHER ONLY IN AN INDIVIDUAL CAPACITY, AND NOT AS A
+                PLAINTIFF OR CLASS MEMBER IN ANY PURPORTED CLASS, COLLECTIVE, OR
+                REPRESENTATIVE PROCEEDING. THE ARBITRATOR MAY NOT CONSOLIDATE
+                MORE THAN ONE PERSON’S CLAIMS AND MAY NOT OTHERWISE PRESIDE OVER
+                ANY FORM OF A REPRESENTATIVE OR CLASS PROCEEDING.
+              </strong>
+            </p>
+            <h6>21.4 Exceptions</h6>
+            <p>
+              Either party may bring an individual action in small-claims court
+              for disputes within that court’s jurisdiction. Either party may
+              seek injunctive or equitable relief in court to protect
+              intellectual property rights, trade secrets, confidential
+              information, or to address violations of Section 6 (Acceptable
+              Use) or Section 11 (Trade Compliance). Nothing in this Section
+              prevents a party from making a good-faith filing with any
+              government agency.
+            </p>
+            <h6>21.5 Opt-Out</h6>
+            <p>
+              You may opt out of this arbitration agreement by sending a written
+              notice to legal@worldtradex.com within thirty (30) days after
+              first accepting these Terms. The notice must include your name,
+              Account information, and a clear statement that you wish to opt
+              out of arbitration. If you opt out, neither party will be bound by
+              the arbitration provisions of this Section, but all other
+              provisions of these Terms remain in effect.
+            </p>
+            <h2 className="mt-5 mb-3">22. Governing Law and Venue</h2>
+            <p>
+              These Terms are governed by the laws of the State of California,
+              United States, without regard to its conflict-of-laws principles,
+              and excluding the United Nations Convention on Contracts for the
+              International Sale of Goods. For any dispute not subject to
+              arbitration under Section 21, you and World TradeX submit to the
+              exclusive jurisdiction of the state and federal courts located in
+              [Insert County], California, and waive any objection to venue in
+              those courts. The MTA between a Buyer and Seller may select
+              different governing law and venue for disputes solely between
+              Buyer and Seller.
+            </p>
+            <h2 className="mt-5 mb-3">23. General Provisions</h2>
+            <h6>23.1 Entire Agreement</h6>
+            <p>
+              These Terms, together with the Additional Terms and any other
+              agreements expressly incorporated by reference, constitute the
+              entire agreement between you and World TradeX regarding the
+              Services and supersede all prior or contemporaneous understandings
+              on that subject.
+            </p>
+            <h6>23.2 Assignment</h6>
+            <p>
+              You may not assign or transfer these Terms or your Account without
+              our prior written consent. We may assign these Terms in connection
+              with a merger, acquisition, financing, reorganization, sale of
+              assets, or by operation of law.
+            </p>
+            <h6>23.3 Severability</h6>
+            <p>
+              If any provision of these Terms is held unenforceable, that
+              provision will be modified to the minimum extent necessary to make
+              it enforceable, and the remaining provisions will remain in full
+              force and effect.
+            </p>
+            <h6>23.4 No Waiver</h6>
+            <p>
+              Our failure to enforce any provision is not a waiver of our right
+              to do so later.
+            </p>
+            <h6>23.5 Force Majeure</h6>
+            <p>
+              Neither party is liable for failure or delay in performance (other
+              than payment obligations) caused by circumstances beyond its
+              reasonable control, including acts of God, pandemics, war,
+              terrorism, civil unrest, sanctions, embargoes, port closures,
+              strikes, weather, infrastructure failures, third-party service
+              outages, or governmental orders.
+            </p>
+            <h6>23.6 Relationship of the Parties</h6>
+            <p>
+              These Terms do not create any partnership, joint venture,
+              employment, agency, or fiduciary relationship between the parties.
+              Neither party has authority to bind the other except as expressly
+              set forth in these Terms.
+            </p>
+            <h6>23.7 Electronic Communications and Signatures</h6>
+            <p>
+              You consent to receive communications from us electronically,
+              including through email and through notifications in the Services.
+              Electronic signatures, click-through acceptances, and electronic
+              records satisfy any legal requirement that an agreement be in
+              writing or signed.
+            </p>
+            <h6>23.8 Export and U.S. Government Rights</h6>
+            <p>
+              The Services and any related software are subject to U.S.
+              export-control laws and may not be exported or re-exported in
+              violation of those laws. If the Services are used by or on behalf
+              of the U.S. government, they are commercial computer software and
+              documentation licensed with only those rights granted to all other
+              Users under these Terms.
+            </p>
+            <h6>23.9 Notices</h6>
+            <p>
+              We may give notices to you through the Services or by email to the
+              address on your Account. Notices to us must be sent to:
+              legal@worldtradex.com, with a copy to World TradeX, Inc., Attn:
+              Legal Department, One World Trade Center Suite 800, Long Beach,
+              CA, 90831, United States.
+            </p>
+            <h2 className="mt-5 mb-3">24. Contact Information</h2>
+            <p>If you have questions about these Terms, contact us at:</p>
+            <p>
+              World TradeX, Inc.
+              <br />
+              Attn: Legal Department
+              <br />
+              One World Trade Center Suite 800
+              <br />
+              Long Beach, CA, 90831, United States
+              <br />
+              Email: legal@worldtradex.com
+            </p>
           </div>
         </div>
-      </section>
-      {!hide && <Footer />}
+      </div>
+    </section>
+          {!hide && <Footer />}
     </>
   );
 }
