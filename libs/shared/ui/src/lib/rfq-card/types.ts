@@ -10,6 +10,7 @@ export interface RfqItem {
   id: string;
   title: string;
   buyer: string;
+  buyerId: string;
   description: string;
   preferredLocation?: string;
   status: RfqStatus;

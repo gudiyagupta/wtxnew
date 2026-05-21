@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@apollo/client';
-import { GET_ORDER_HISTORY } from 'apps/ppd/graphql/queries';
+import { GET_ORDER_HISTORY_PAGINATION } from 'apps/ppd/graphql/queries';
 import Cookies from 'js-cookie';
 import toast from 'react-hot-toast';
 import axios from 'axios';
@@ -152,11 +152,13 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
   const pageSize = 10;
 
   // Orders GraphQL query
-  const { data: ordersResponse, loading: ordersLoading, refetch: refetchOrders } = useQuery(GET_ORDER_HISTORY, {
+  const { data: ordersResponse, loading: ordersLoading, refetch: refetchOrders } = useQuery(GET_ORDER_HISTORY_PAGINATION, {
     variables: {
       search: ordersSearchTerm || null,
       filter: null, // No buyerId filter for new chat modal
-      sort: 'NEW_TO_OLD'
+      sort: 'NEW_TO_OLD',
+      limit: pageSize,
+      skip: ordersCurrentPage * pageSize
     },
     skip: !isOpen || activeTab !== 'orders',
     onCompleted: (data) => {
@@ -194,7 +196,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
           ],
         }));
         setOrdersData(transformedOrders);
-        setOrdersTotalItems(data.getOrderHistory.data.length || 0);
+        setOrdersTotalItems(data.getOrderHistory.pagination?.totalCount || data.getOrderHistory.data.length || 0);
       }
     },
     fetchPolicy: 'network-only'

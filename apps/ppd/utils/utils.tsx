@@ -57,7 +57,7 @@ export const isValidImageFileUploaded = (file: any, type: string) => {
 
 export const formatDate = (dateValue: any, format?: any) => {
   const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
-  return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
+  return dateValue ? moment.utc(dateValue).format(dateFormat) : 'N/A';
 };
 export const selectColor = (theme: any) => ({
   ...theme,
