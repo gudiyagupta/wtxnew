@@ -67,6 +67,7 @@ export interface ReviewsDashboardProps {
   searchPlaceholder?: string;
   emptyStateText?: string;
   className?: string;
+  isLoading?: boolean;
 }
 
 const formatRatingText = (rating?: number | null) => {
@@ -310,6 +311,7 @@ export function ReviewsDashboard({
   searchPlaceholder = 'Search based on business name, description',
   emptyStateText = 'No reviews found.',
   className,
+  isLoading = false,
 }: ReviewsDashboardProps) {
   return (
     <div className={[styles.dashboard, className].filter(Boolean).join(' ')}>
@@ -361,6 +363,7 @@ export function ReviewsDashboard({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder={searchPlaceholder}
             aria-label="Search reviews"
+            disabled={isLoading}
           />
         </label>
 
@@ -369,6 +372,7 @@ export function ReviewsDashboard({
             value={filterValue}
             onChange={(event) => onFilterChange(event.target.value)}
             aria-label="Filter reviews"
+            disabled={isLoading}
           >
             {filterOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -381,7 +385,12 @@ export function ReviewsDashboard({
       </div>
 
       <div className={styles.reviewList}>
-        {reviews.length ? (
+        {isLoading ? (
+          <div className={styles.loadingCard}>
+            <div className={styles.spinner} />
+            <span>Searching...</span>
+          </div>
+        ) : reviews.length ? (
           reviews.map((review) => (
             <ReviewFeedCard key={review.id} item={review} renderStars={renderStars} />
           ))

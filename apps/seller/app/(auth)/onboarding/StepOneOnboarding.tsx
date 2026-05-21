@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 // custom
@@ -40,7 +40,16 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     setSkipStep,
   } = useOnboarding();
 
-  const addressFromStepData = stepData?.addresses?.[0];
+  // Use useMemo to ensure addressFromStepData updates when stepData changes
+  // Handle both formats: API returns addresses[0], SSO consent returns flat structure
+  const addressFromStepData = useMemo(() => {
+    // If stepData has addresses array, use first item
+    if (stepData?.addresses && stepData?.addresses?.[0]) {
+      return stepData?.addresses?.[0];
+    }
+    // Otherwise, return stepData directly (SSO consent format)
+    return stepData;
+  }, [stepData?.addresses, stepData]);
 
   // form values - step 1
   const stepOneInitialValues = {
@@ -145,8 +154,9 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
   // handle country change
   const handleCountryChange = async (selectedValue: string) => {
+    setStateOptions([]);
     setCityOptions([]);
-    const tempList = await fetchStates(selectedValue, countryOptions);
+    const tempList = fetchStates(selectedValue, countryOptions);
     setStateOptions(tempList);
   };
 
@@ -166,21 +176,37 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     fetchData();
   }, []);
 
-  // fetch address dropdown values
+  // fetch address dropdown values when stepData and countryOptions are available
   useEffect(() => {
     const fetchList = async () => {
       const country = addressFromStepData?.country;
       const provinceState = addressFromStepData?.provinceState || addressFromStepData?.state;
-      if (country && countryOptions?.length > 0) {
-        await handleCountryChange(country);
-        if (provinceState) {
-          handleStateChange(provinceState, country);
-        }
+
+      if (!country || countryOptions?.length === 0) {
+        return;
+      }
+
+      const tempList = countryOptions?.find((c: any) => c?.value === country);
+      if (tempList?.states) {
+        const formattedStates = tempList?.states?.map((state: any) => ({
+          label: state?.name,
+          value: state?.name,
+          state_code: state.state_code,
+        }));
+        setStateOptions(formattedStates);
+      }
+
+      if (provinceState) {
+        const tempList = await fetchCities(provinceState, country);
+        setCityOptions(tempList);
       }
     };
 
     fetchList();
-  }, [addressFromStepData?.country, addressFromStepData?.provinceState, addressFromStepData?.state, countryOptions]);
+  }, [stepData, countryOptions]);
+
+  // Generate a key based on stepData to force Formik re-initialization
+  const formKey = stepData ? JSON.stringify(stepData) : 'initial';
 
   return (
     <>
@@ -193,6 +219,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       </div>
 
       <Formik
+        key={formKey}
         initialValues={stepOneInitialValues}
         validationSchema={stepOneValidationSchema}
         enableReinitialize

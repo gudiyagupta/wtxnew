@@ -21,7 +21,7 @@ import { Spinner } from '@wtx/shared/ui';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
 import { Storage } from 'aws-amplify';
-import requestProductQuoteValidationSchema from 'apps/buyer/validations/requestProductQuoteValidation';
+import requestProductQuoteValidationSchema, { createValidationSchema } from 'apps/buyer/validations/requestProductQuoteValidation';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
 import { ArrowLeft } from 'lucide-react';
@@ -238,7 +238,6 @@ const RequestForQuotation = (props: any) => {
   }, [isTooltipActive]);
 
   const handleRaiseRequest = async (values: any) => {
-    // handle kyc status logic
     if (getKycStatus(buyerData?.kyc)) {
       setShowAddressPopup(true);
       return;
@@ -248,32 +247,32 @@ const RequestForQuotation = (props: any) => {
       return;
     }
     const quantityToSend = Number(count) || 0;
-
-    // expectedPrice should be the total value (quantity × unit price)
     const expectedPriceToSend = totalPrice;
+
+    const payload = {
+      input: {
+        additionalNotes: values?.details,
+        expectedDeliveryDate: values?.expectedDeliveryDate,
+        expiryDate: values?.date,
+        productId: id,
+        quantity: quantityToSend,
+        expectedPrice: expectedPriceToSend,
+        integrityTracker:
+          !isLivestockProduct && values?.integrity_tracker === 'Yes'
+            ? true
+            : false,
+        isSampleOrder: isSampleProduct,
+        ...(isSampleProduct && {
+          customizationDetails: files,
+        }),
+        ...(files && files.length > 0 ? { attachments: files } : {}),
+      },
+    };
 
     try {
       setLoading(true);
       const { data } = await createInvitedRFQ({
-        variables: {
-          input: {
-            additionalNotes: values?.details,
-            expectedDeliveryDate: values?.expectedDeliveryDate,
-            expiryDate: values?.date,
-            productId: id,
-            quantity: quantityToSend,
-            expectedPrice: expectedPriceToSend,
-            integrityTracker:
-              !isLivestockProduct && values?.integrity_tracker === 'Yes'
-                ? true
-                : false,
-            isSampleOrder: isSampleProduct,
-            ...(isSampleProduct && {
-              customizationDetails: files,
-            }),
-            ...(files && files.length > 0 ? { attachments: files } : {}),
-          },
-        },
+        variables: payload,
       });
       trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED, {
         product_id: id,
@@ -371,7 +370,7 @@ const RequestForQuotation = (props: any) => {
       <Formik
         initialValues={initialState}
         enableReinitialize
-        validationSchema={requestProductQuoteValidationSchema}
+        validationSchema={createValidationSchema(isLivestockProduct)}
         onSubmit={(values) => {
           handleRaiseRequest(values);
         }}
