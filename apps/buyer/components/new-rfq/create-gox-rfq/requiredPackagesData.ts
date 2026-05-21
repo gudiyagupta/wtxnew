@@ -1,6 +1,7 @@
 import { RequiredPackageData } from './RequiredPackageItem';
 import { useQuery } from '@apollo/client';
 import { GET_ORDER_PACKAGE_ASSIGNMENTS } from '../../../graphql/queries/order.js';
+import { useMemo } from 'react';
 
 // API Response structure from GraphQL
 export interface PackageAssignmentAPIResponse {
@@ -139,76 +140,80 @@ export const useOrderPackageAssignments = (poId: string | null) => {
     fetchPolicy: 'network-only',
   });
 
-  const transformData = (): RequiredPackagesResponse => {
-    if (!data?.getOrderPackageAssignments) {
+  const result = useMemo(() => {
+    const transformData = (): RequiredPackagesResponse => {
+      if (!data?.getOrderPackageAssignments) {
+        return {
+          success: false,
+          data: {
+            projectName: '',
+            poId: poId || '',
+            packagesLeftToAssign: [],
+            packagesAlreadyAssigned: [],
+            unassignedCount: 0,
+          },
+        };
+      }
+
+      const apiData = data.getOrderPackageAssignments;
+
+      if (!apiData.success) {
+        return {
+          success: false,
+          data: {
+            projectName: '',
+            poId: poId || '',
+            packagesLeftToAssign: [],
+            packagesAlreadyAssigned: [],
+            unassignedCount: 0,
+          },
+        };
+      }
+
+      // Transform unassigned packages → packages that can be assigned
+      // Use unassignedByDimension (grouped) when available, otherwise fall back to individual packages
+      const unassignedDims: DimensionPackage[] = apiData.unassignedByDimension || [];
+      const packagesLeftToAssign: RequiredPackageData[] = unassignedDims.length > 0
+        ? unassignedDims.map((dim: DimensionPackage, index: number) => ({
+            ...dimensionToRequiredPackageData(dim, 'unassigned-dim', index),
+            packageName: `Package ${index + 1}`,
+          }))
+        : apiData.unassignedPackages.map((pkg: UnassignedPackage, index: number) =>
+            unassignedToRequiredPackageData(pkg, index)
+          );
+
+      // Transform assigned packages → packages already assigned to an order
+      // Use assignedByDimension (grouped) when available, otherwise fall back to individual packages
+      const assignedDims: DimensionPackage[] = apiData.assignedByDimension || [];
+      const packagesAlreadyAssigned: RequiredPackageData[] = assignedDims.length > 0
+        ? assignedDims.map((dim: DimensionPackage, index: number) => ({
+            ...dimensionToRequiredPackageData(dim, 'assigned-dim', index),
+            packageName: `Package ${index + 1}`,
+          }))
+        : apiData.assignedPackages.map((pkg: AssignedPackage, index: number) =>
+            assignedToRequiredPackageData(pkg, index)
+          );
+
       return {
-        success: false,
+        success: true,
         data: {
-          projectName: '',
+          projectName: apiData.title || 'Order Packages',
           poId: poId || '',
-          packagesLeftToAssign: [],
-          packagesAlreadyAssigned: [],
-          unassignedCount: 0,
+          packagesLeftToAssign,
+          packagesAlreadyAssigned,
+          unassignedCount: apiData.unassignedCount ?? 0,
         },
       };
-    }
-
-    const apiData = data.getOrderPackageAssignments;
-
-    if (!apiData.success) {
-      return {
-        success: false,
-        data: {
-          projectName: '',
-          poId: poId || '',
-          packagesLeftToAssign: [],
-          packagesAlreadyAssigned: [],
-          unassignedCount: 0,
-        },
-      };
-    }
-
-    // Transform unassigned packages → packages that can be assigned
-    // Use unassignedByDimension (grouped) when available, otherwise fall back to individual packages
-    const unassignedDims: DimensionPackage[] = apiData.unassignedByDimension || [];
-    const packagesLeftToAssign: RequiredPackageData[] = unassignedDims.length > 0
-      ? unassignedDims.map((dim: DimensionPackage, index: number) => ({
-          ...dimensionToRequiredPackageData(dim, 'unassigned-dim', index),
-          packageName: `Package ${index + 1}`,
-        }))
-      : apiData.unassignedPackages.map((pkg: UnassignedPackage, index: number) =>
-          unassignedToRequiredPackageData(pkg, index)
-        );
-
-    // Transform assigned packages → packages already assigned to an order
-    // Use assignedByDimension (grouped) when available, otherwise fall back to individual packages
-    const assignedDims: DimensionPackage[] = apiData.assignedByDimension || [];
-    const packagesAlreadyAssigned: RequiredPackageData[] = assignedDims.length > 0
-      ? assignedDims.map((dim: DimensionPackage, index: number) => ({
-          ...dimensionToRequiredPackageData(dim, 'assigned-dim', index),
-          packageName: `Package ${index + 1}`,
-        }))
-      : apiData.assignedPackages.map((pkg: AssignedPackage, index: number) =>
-          assignedToRequiredPackageData(pkg, index)
-        );
+    };
 
     return {
-      success: true,
-      data: {
-        projectName: apiData.title || 'Order Packages',
-        poId: poId || '',
-        packagesLeftToAssign,
-        packagesAlreadyAssigned,
-        unassignedCount: apiData.unassignedCount ?? 0,
-      },
+      data: transformData(),
+      loading,
+      error,
     };
-  };
+  }, [data, loading, error, poId]);
 
-  return {
-    data: transformData(),
-    loading,
-    error,
-  };
+  return result;
 };
 
 // Legacy async function for backward compatibility

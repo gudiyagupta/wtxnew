@@ -1380,6 +1380,7 @@ export const GET_ORDER_LIST = gql`
         acceptedDate
         productQuotePrice
         unreadNotificationCount
+        ppdImage
       }
       pagination {
         lastEvaluatedKey
