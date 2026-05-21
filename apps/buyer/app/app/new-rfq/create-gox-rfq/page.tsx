@@ -1245,7 +1245,7 @@ const CreateGoxPage = () => {
   };
 
   // Handle package selection from Required Packages modal
-  const handleRequiredPackageSelect = (packageData: {
+  const handleRequiredPackageSelect = (packagesData: {
     dimensionUnit: string;
     length: string;
     width: string;
@@ -1253,7 +1253,7 @@ const CreateGoxPage = () => {
     weightUnit: string;
     weight: string;
     numberOfBoxes: string;
-  }) => {
+  }[]) => {
     // Check if the first package is the empty initial one (all fields empty)
     const firstPackageIsEmpty =
       packages.length === 1 &&
@@ -1263,26 +1263,26 @@ const CreateGoxPage = () => {
       !packages[0].weight &&
       !packages[0].numberOfBoxes;
 
-    // Create a new package with the selected data
-    const newPackage: Package = {
-      id: packages.length > 0 ? Math.max(...packages.map(p => p.id)) + 1 : 1,
-      dimensionUnit: packageData.dimensionUnit,
-      length: packageData.length,
-      width: packageData.width,
-      height: packageData.height,
-      weightUnit: packageData.weightUnit,
-      weight: packageData.weight,
-      numberOfBoxes: packageData.numberOfBoxes,
-    };
+    // Create new packages from the array
+    const newPackages: Package[] = packagesData.map((pkgData, index) => ({
+      id: packages.length + index + 1,
+      dimensionUnit: pkgData.dimensionUnit,
+      length: pkgData.length,
+      width: pkgData.width,
+      height: pkgData.height,
+      weightUnit: pkgData.weightUnit,
+      weight: pkgData.weight,
+      numberOfBoxes: pkgData.numberOfBoxes,
+    }));
 
     if (firstPackageIsEmpty) {
-      // Replace the empty initial package with the first required package
-      setPackages([newPackage]);
+      // Replace the empty initial package with the new packages
+      setPackages(newPackages);
     } else {
-      // Append the new package to the existing list
-      setPackages([...packages, newPackage]);
+      // Append the new packages to the existing list
+      setPackages([...packages, ...newPackages]);
     }
-    toast.success('Package added from Required Packages');
+    toast.success(`${packagesData.length} package(s) added from Required Packages`);
   };
 
   const matchTopRfq = async (values: FormValues, rfqId: any) => {
@@ -1668,6 +1668,21 @@ const CreateGoxPage = () => {
     }
   }, [isDetailMode, pickupAddresses, deliveryAddresses]);
 
+  const getReturnUrl = () => {
+    const returnTo = sessionStorage.getItem('returnToActiveOrder');
+    return returnTo || '/app/active-order';
+  };
+
+  const clearReturnUrl = () => {
+    sessionStorage.removeItem('returnToActiveOrder');
+  };
+
+  const returnUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    returnUrlRef.current = sessionStorage.getItem('returnToActiveOrder');
+  }, []);
+
   useEffect(() => {
     if (!open) {
       return;
@@ -1675,11 +1690,14 @@ const CreateGoxPage = () => {
 
     const redirectTimer = setTimeout(() => {
       setOpen(false);
-      window.location.href = '/app/new-rfq';
+      const returnUrl = getReturnUrl();
+      clearReturnUrl();
+      window.location.href = returnUrl;      
+      router.push(returnUrl);
     }, 3000);
 
     return () => clearTimeout(redirectTimer);
-  }, [open]);
+  }, [open, router]);
 
   return (
     <div className="create-gox-page">
@@ -2611,7 +2629,8 @@ const CreateGoxPage = () => {
           showButton={false}
           successHandler={() => {
             setOpen(false);
-            window.location.href = '/app/new-rfq';
+            clearReturnUrl();
+            router.push(getReturnUrl());
           }}
         />
       )}
@@ -2667,7 +2686,7 @@ const CreateGoxPage = () => {
         onClose={() => setIsRequiredPackagesModalOpen(false)}
         poId={ppdPoId}
         currentPackages={packages}
-        onSelectPackage={handleRequiredPackageSelect}
+        onSelectPackages={handleRequiredPackageSelect}
       />
     </div>
   );

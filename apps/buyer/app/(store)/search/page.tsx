@@ -14,7 +14,7 @@ function Search(props: SearchProps) {
             <div className="row gx-10">
               {/* col */}
               <aside className="col-lg-3 col-md-4 mb-6 mb-md-0 mt-15 ">
-                <div className="offcanvas offcanvas-start offcanvas-collapse w-md-50 " tabIndex={-1} id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel">
+                <div className="offcanvas offcanvas-start offcanvas-collapse w-md-50 " tabIndex={-1} id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel" data-bs-backdrop="static">
                   <div className="offcanvas-header d-lg-none">
                     <h5 className="offcanvas-title" id="offcanvasCategoryLabel">
                       Filter

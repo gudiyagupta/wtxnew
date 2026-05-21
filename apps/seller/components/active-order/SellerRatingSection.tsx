@@ -88,20 +88,6 @@ const STEP_CATEGORY_ORDER: Array<keyof Omit<RatingData, 'comments'>> = [
   'packagingProper',
 ];
 
-const DEFAULT_QUESTIONS: Record<ReviewStep, string[]> = {
-  buyer: [
-    'Preparedness of buyer during pickup?',
-    'Buyer communication quality?',
-    'Was the loading process smooth?',
-    'Buyer provided accurate shipment details?',
-  ],
-  delivery: [
-    'Was the driver polite and responsive?',
-    'Was the delivery on time?',
-    'Was the packaging handled properly?',
-    'Was the overall service worth the price?',
-  ],
-};
 
 const formatDateValue = (value?: string | null) => {
   if (!value) return 'N/A';
@@ -536,19 +522,27 @@ export default function SellerRatingSection({
     }
   }, [effectiveSubmittedSteps, isReviewSubmitted, reviewStep, steps]);
 
+  const isLoadingQuestionsRef = useRef(false);
+
   useEffect(() => {
     if (isReviewSubmitted) return;
+
+    let cancelled = false;
+
     const loadQuestionsForStep = async () => {
       const target = getStepTarget(reviewStep);
       const cacheKey = `${orderFlow}:${target}`;
       const cachedQuestions = questionCacheRef.current[cacheKey];
       if (cachedQuestions) {
-        setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: cachedQuestions }));
+        if (!cancelled) {
+          setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: cachedQuestions }));
+        }
         return;
       }
       const toRole = target === 'Transx' ? 'GoX' : target;
 
-      setIsLoadingQuestions(true);
+      isLoadingQuestionsRef.current = true;
+      if (!cancelled) setIsLoadingQuestions(true);
       try {
         if (isNewReviewApiSupported) {
           try {
@@ -563,6 +557,7 @@ export default function SellerRatingSection({
               fetchPolicy: 'network-only',
             });
 
+            if (cancelled) return;
             if (data?.listRatingQuestionsByRole?.success) {
               const items = (data?.listRatingQuestionsByRole?.items || [])
                 .filter((item: Question) => item?.isActive !== false)
@@ -572,6 +567,7 @@ export default function SellerRatingSection({
               return;
             }
           } catch (error: any) {
+            if (cancelled) return;
             if (isSchemaMismatchError(error)) {
               setIsNewReviewApiSupported(false);
             }
@@ -590,24 +586,31 @@ export default function SellerRatingSection({
             fetchPolicy: 'network-only',
           });
 
+          if (cancelled) return;
           if (fallbackData?.listRatingQuestionsByRole?.success) {
             const items = (fallbackData?.listRatingQuestionsByRole?.items || []).filter(
               (item: Question) => item?.isActive !== false
             );
             questionCacheRef.current[cacheKey] = items;
             setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: items }));
-          } else {
+          } else if (!cancelled) {
             setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: [] }));
           }
         } catch {
-          setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: [] }));
+          if (!cancelled) {
+            setQuestionsByStep((prev) => ({ ...prev, [reviewStep]: [] }));
+          }
         }
       } finally {
-        setIsLoadingQuestions(false);
+        isLoadingQuestionsRef.current = false;
+        if (!cancelled) setIsLoadingQuestions(false);
       }
     };
 
     loadQuestionsForStep();
+    return () => {
+      cancelled = true;
+    };
   }, [
     reviewStep,
     orderFlow,
@@ -854,6 +857,8 @@ export default function SellerRatingSection({
   };
 
   const currentCompany = getCompanyMeta(reviewStep);
+  const currentTarget = getStepTarget(reviewStep);
+  const targetRoleLabel = currentTarget === 'Buyer' ? 'Buyer' : 'GoX';
 
   const StarRating = ({
     category,
@@ -886,7 +891,7 @@ export default function SellerRatingSection({
 
   const currentRatings = ratingsByStep[reviewStep];
   const stepQuestions = questionsByStep[reviewStep] || [];
-  const fallbackQuestions = DEFAULT_QUESTIONS[reviewStep];
+  const hasNoQuestions = stepQuestions.length === 0 && !isLoadingQuestions;
   const currentStepFiles = uploadedFilesByStep[reviewStep] || [];
   const hasPendingItemsInCurrentStep =
     reviewStep === 'delivery' && pendingDeliveryReviewQueue.length > 1;
@@ -1065,6 +1070,7 @@ export default function SellerRatingSection({
           </div>
           <div className={styles.companyText}>
             <div className={styles.companyName}>{currentCompany.name}</div>
+            <div className={styles.targetRoleBadge}>Feedback for {targetRoleLabel}</div>
             <div className={styles.companyAddress}>{currentCompany.address}</div>
           </div>
         </div>
@@ -1072,7 +1078,7 @@ export default function SellerRatingSection({
           <button
             className={styles.giveRatingButton}
             onClick={isReviewSubmitted ? undefined : handlePrimaryAction}
-            disabled={isSubmitting || isReviewSubmitted}
+            disabled={isSubmitting || isReviewSubmitted || hasNoQuestions}
           >
             {hasPendingStepAfterCurrent ? 'Next' : 'Submit'}
           </button>
@@ -1087,10 +1093,11 @@ export default function SellerRatingSection({
           <div className={styles.ratingColumn}>
             {[0, 1].map((slotIndex) => {
               const category = STEP_CATEGORY_ORDER[slotIndex];
-              const questionText = stepQuestions[slotIndex]?.question || fallbackQuestions[slotIndex];
+              const question = stepQuestions[slotIndex];
+              if (!question) return null;
               return (
                 <div className={styles.ratingQuestion} key={`${reviewStep}-left-${slotIndex}`}>
-                  <p className={styles.ratingQuestionText}>{questionText}</p>
+                  <p className={styles.ratingQuestionText}>{question.question}</p>
                   <StarRating category={category} value={currentRatings[category]} step={reviewStep} />
                 </div>
               );
@@ -1099,10 +1106,11 @@ export default function SellerRatingSection({
           <div className={styles.ratingColumn}>
             {[2, 3].map((slotIndex) => {
               const category = STEP_CATEGORY_ORDER[slotIndex];
-              const questionText = stepQuestions[slotIndex]?.question || fallbackQuestions[slotIndex];
+              const question = stepQuestions[slotIndex];
+              if (!question) return null;
               return (
                 <div className={styles.ratingQuestion} key={`${reviewStep}-right-${slotIndex}`}>
-                  <p className={styles.ratingQuestionText}>{questionText}</p>
+                  <p className={styles.ratingQuestionText}>{question.question}</p>
                   <StarRating category={category} value={currentRatings[category]} step={reviewStep} />
                 </div>
               );
@@ -1122,7 +1130,6 @@ export default function SellerRatingSection({
             value={currentRatings.comments}
             onChange={(e) => handleCommentChange(e, reviewStep)}
             rows={4}
-            readOnly={false}
           />
         </div>
 
@@ -1145,7 +1152,7 @@ export default function SellerRatingSection({
             Upload Media
           </button>
           <span className={styles.uploadNote}>
-            Attach any supporting document (optional) Note your can upload maximum 5 document
+            Attach any supporting document (optional) Note: you can upload a maximum of 5 documents
           </span>
         </div>
         {currentStepFiles.length > 0 && (

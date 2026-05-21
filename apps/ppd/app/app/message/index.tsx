@@ -829,17 +829,14 @@ const Message = () => {
   // Handle chat selection from RFQ/Order
   const handleChatSelect = async (userData: any) => {
     try {
-      // Extract user data based on user type
+      // Extract user data from the new generic format
       const {
-        buyerId, buyerName,
-        sellerId, sellerName,
-        transxId, transxName,
-        fullName
+        userId,
+        userName,
+        userType,
+        userImage,
+        isOnline
       } = userData;
-
-      // Determine the actual user ID and name based on user type
-      let userId = buyerId || sellerId || transxId;
-      let userName = buyerName || sellerName || transxName || fullName || 'User';
 
       // Validate required fields
       if (!userId) {
@@ -853,19 +850,25 @@ const Message = () => {
       // Close modal immediately
       handleCloseModals();
 
+      // Map userType to the correct field name for createChat
+      const userTypeMapping: Record<string, string> = {
+        'Buyer': 'buyerId',
+        'Seller': 'sellerId',
+        'PPD': 'ppdId',
+        'GoX': 'transxId',
+        'buyer': 'buyerId',
+        'seller': 'sellerId',
+        'ppd': 'ppdId',
+        'transx': 'transxId',
+      };
+      const userTypeField = userTypeMapping[userType] || 'buyerId';
+
       // Emit createChat and wait for response
       const createdChat = await new Promise<any>((resolve, reject) => {
         const CreateChatBody: any = {
           ppdId: currentPpdId,
+          [userTypeField]: userId,
         };
-
-        if (buyerId) {
-          CreateChatBody.buyerId = buyerId;
-        } else if (sellerId) {
-          CreateChatBody.sellerId = sellerId;
-        } else if (transxId) {
-          CreateChatBody.transxId = transxId;
-        }
 
         const successHandler = (data: any) => {
           if (data?.success && data?.data) {
@@ -894,7 +897,9 @@ const Message = () => {
         ...createdChat,
         receiverUser: {
           ...createdChat.receiverUser,
-          fullName: userName
+          fullName: userName,
+          image: userImage || createdChat.receiverUser?.image,
+          isOnline: isOnline !== undefined ? isOnline : createdChat.receiverUser?.isOnline,
         }
       };
 
