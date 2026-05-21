@@ -820,7 +820,7 @@ export default function ShipmentTrackingCard({
                       </button>
                     )}
                   {/* Show Track Order button when order is IN_TRANSIT */}
-                  {statusToUse === 'IN_TRANSIT' && (
+                  {(statusToUse === 'IN_TRANSIT' || statusToUse === 'IN_TRANSIT_PPD') && (
                     <button
                       className={styles.actionButton}
                       onClick={() => {
