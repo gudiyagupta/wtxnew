@@ -7,115 +7,14 @@ import './draggableHelpButton.css';
 
 export const DraggableHelpButton: React.FC = () => {
   const { helpData, openHelpModal, loading } = useHelp();
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [showMenu, setShowMenu] = useState(false);
-  const buttonRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLDivElement>(null);
 
-  // Initialize position (above the AI searchbar at bottom right)
-  useEffect(() => {
-    const updatePosition = () => {
-      const buttonWidth = 120; // Approximate button width
-      const buttonHeight = 60;
-      const marginRight = 30; // Increased margin from right to avoid scrollbar
-      const searchbarHeight = 70; // AI searchbar height + spacing
-      const marginBottom = 20;
-      const totalBottomOffset = searchbarHeight + marginBottom; // Position above searchbar
-      setPosition({
-        x: window.innerWidth - buttonWidth - marginRight,
-        y: window.innerHeight - buttonHeight - totalBottomOffset,
-      });
-    };
-
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    return () => window.removeEventListener('resize', updatePosition);
-  }, []);
-
-  // Handle mouse/touch start
-  const handleStart = (clientX: number, clientY: number) => {
-    setIsDragging(true);
-    setDragStart({
-      x: clientX - position.x,
-      y: clientY - position.y,
-    });
-    setShowMenu(false);
-  };
-
-  // Handle mouse/touch move
-  const handleMove = (clientX: number, clientY: number) => {
-    if (!isDragging) return;
-
-    const buttonSize = 60;
-    const maxX = window.innerWidth - buttonSize;
-    const maxY = window.innerHeight - buttonSize;
-
-    const newX = Math.max(0, Math.min(clientX - dragStart.x, maxX));
-    const newY = Math.max(0, Math.min(clientY - dragStart.y, maxY));
-
-    setPosition({ x: newX, y: newY });
-  };
-
-  // Handle mouse/touch end
-  const handleEnd = () => {
-    setIsDragging(false);
-  };
-
-  // Mouse events
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.preventDefault();
-    handleStart(e.clientX, e.clientY);
-  };
-
-  const handleMouseMove = (e: MouseEvent) => {
-    handleMove(e.clientX, e.clientY);
-  };
-
-  const handleMouseUp = () => {
-    handleEnd();
-  };
-
-  // Touch events
-  const handleTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    handleStart(touch.clientX, touch.clientY);
-  };
-
-  const handleTouchMove = (e: TouchEvent) => {
-    const touch = e.touches[0];
-    handleMove(touch.clientX, touch.clientY);
-  };
-
-  const handleTouchEnd = () => {
-    handleEnd();
-  };
-
-  // Add/remove event listeners
-  useEffect(() => {
-    if (isDragging) {
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-      window.addEventListener('touchmove', handleTouchMove);
-      window.addEventListener('touchend', handleTouchEnd);
-
-      return () => {
-        window.removeEventListener('mousemove', handleMouseMove);
-        window.removeEventListener('mouseup', handleMouseUp);
-        window.removeEventListener('touchmove', handleTouchMove);
-        window.removeEventListener('touchend', handleTouchEnd);
-      };
-    }
-  }, [isDragging, dragStart]);
-
-  // Handle click (only if not dragging)
+  // Handle click to toggle menu
   const handleClick = () => {
-    if (!isDragging) {
-      // Always show menu if there are learn items
-      if (helpData?.learnList && helpData.learnList.length > 0) {
-        setShowMenu(!showMenu);
-      }
+    if (helpData?.learnList && helpData.learnList.length > 0) {
+      setShowMenu(!showMenu);
     }
   };
 
@@ -152,16 +51,10 @@ export const DraggableHelpButton: React.FC = () => {
 
   return (
     <>
-      {/* Draggable Help Button */}
+      {/* Fixed Help Button */}
       <div
         ref={buttonRef}
-        className={`help-draggable-button ${isDragging ? 'dragging' : ''}`}
-        style={{
-          left: `${position.x}px`,
-          top: `${position.y}px`,
-        }}
-        onMouseDown={handleMouseDown}
-        onTouchStart={handleTouchStart}
+        className="help-draggable-button"
         onClick={handleClick}
         role="button"
         aria-label="Help & Tutorials"
@@ -193,10 +86,6 @@ export const DraggableHelpButton: React.FC = () => {
         <div
           ref={menuRef}
           className="help-button-menu"
-          style={{
-            left: `${Math.min(position.x, window.innerWidth - 320)}px`,
-            bottom: `${window.innerHeight - position.y + 10}px`,
-          }}
         >
           <div className="help-menu-header">
             <div className="help-menu-title">
@@ -204,9 +93,9 @@ export const DraggableHelpButton: React.FC = () => {
               <span className="help-menu-count">{tutorialCount} Article{tutorialCount > 1 ? 's' : ''}</span>
             </div>
           </div>
-          
+
           <div className="help-menu-items">
-            {helpData.learnList.map((item, index) => (
+            {helpData.learnList.map((item) => (
               <button
                 key={item._id}
                 className="help-button-menu-item"

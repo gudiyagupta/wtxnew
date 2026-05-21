@@ -43,6 +43,7 @@ import styles from './page.module.css';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../order/OrderDetailModal';
+import SellerDsrCustodyModal from './seller-dsr-custody-modal';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import MessageDropdown from '../../../../components/message/message-dropdown';
 import { ChevronDown } from 'lucide-react';
@@ -337,6 +338,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [showNft, setShowNft] = useState<boolean>(false);
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [isMessageDropdownOpen, setIsMessageDropdownOpen] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [hasSeenOrderUpdates, setHasSeenOrderUpdates] = useState(false);
@@ -758,6 +760,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     trackerData: orderData.trackerData,
   };
 
+  const isLivestockProduct =
+    (typeof orderData?.item?.unit === 'string' &&
+      orderData.item.unit.trim().toLowerCase() === 'head') ||
+    Boolean(orderData?.livestockData);
   const buyerAddress = Array.isArray(orderData.buyer?.address)
     ? orderData.buyer.address[0]
     : orderData.buyer?.address;
@@ -1206,6 +1212,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 rfqType={rfqType}
                 refetchConnectedOrders={refetchConnectedOrders}
                 renderMode="headerAndStepperOnly"
+                onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
               />
               {transxOrderDetails.map((transxDetail: any, index: number) => {
                 const detailPoId =
@@ -1250,6 +1257,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     deliveryDate={transxDetail.expectedDeliveryDate}
                     productImage={productImageUrl}
                     renderMode="contentOnly"
+                    onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
                     onPostSecondaryMarket={() => {
                       window.location.href = '/app/secondary-market';
                     }}
@@ -1314,6 +1322,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
                   deliveryDate={transxDetail.expectedDeliveryDate}
                   productImage={productImageUrl}
+                  onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
                   onPostSecondaryMarket={() => {
                     window.location.href = '/app/secondary-market';
                   }}
@@ -1358,6 +1367,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               orderData.item?.image ||
               null
             }
+            onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
             trackerList={orderData.trackerList}
             pickupDate={orderData.pickupDate}
             deliveryDate={orderData.deliveryDate}
@@ -1438,6 +1448,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 }
               : undefined
           }
+          hideIntegrityTrackerRow={isLivestockProduct}
           formatDate={formatDate}
           onViewProfile={() => {
             const buyerId = orderData?.buyer?.id || orderData?.buyerId;
@@ -1454,7 +1465,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
 
         {/* Transport Details Card */}
-        {(quoteData.packageDimensions?.length > 0 ||
+        {(isLivestockProduct ||
+          quoteData.packageDimensions?.length > 0 ||
           quoteData.pickUpAddress ||
           quoteData.trackerData) && (
             <TransportDetailsCard
@@ -1468,6 +1480,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               buyer={orderData?.buyer}
               ppd={orderData?.ppd}
               transx={orderData?.transx}
+              isLivestockProduct={isLivestockProduct}
+              livestockData={orderData?.livestockData}
               integrityTracker={orderData?.integrityTracker || false}
             />
           )}
@@ -1617,6 +1631,19 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
+      <SellerDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        buyerName={
+          orderData?.buyer?.fullName ||
+          orderData?.buyer?.name ||
+          orderData?.buyer?.businessName ||
+          null
+        }
+        orderData={orderData}
+        connectedOrdersData={connectedOrdersData}
+      />
     </div>
   );
 }

@@ -2,6 +2,11 @@
 @import 'swiper/css/navigation';
 @import 'swiper/css/pagination';
 
+/* Google Places autocomplete must always sit above modals */
+.pac-container {
+  z-index: 9999 !important;
+}
+
 .PhoneInputInput {
   -webkit-appearance: none;
   -moz-appearance: none;

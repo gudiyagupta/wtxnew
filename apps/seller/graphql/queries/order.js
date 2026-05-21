@@ -285,6 +285,9 @@ export const GET_ORDER_LIST = gql`
       }
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        holderId
       }
       childOrder {
         currency
@@ -338,6 +341,7 @@ export const GET_ORDER_LIST = gql`
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
@@ -401,6 +405,7 @@ export const GET_ORDER_DETAIL = gql`
         }
         email
         fullName
+        businessName
         phone
         image
         id
@@ -591,6 +596,10 @@ export const GET_ORDER_DETAIL = gql`
       }
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        mintedAt
+        holderId
       }
       childOrder {
         currency
@@ -644,6 +653,7 @@ export const GET_ORDER_DETAIL = gql`
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
@@ -680,6 +690,8 @@ export const GET_ORDER_DETAIL = gql`
         endDate
       }
       quoteData
+      fedexChildOrderMeta
+      fedexTranxOrder
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign

@@ -10,6 +10,7 @@ export const GET_PRODUCTS_BY_FARM_ID = gql`
         image
         sellerId
         productName
+        productType
         productCategoryId
         productSubCategoryId
         farmId
@@ -29,6 +30,29 @@ export const GET_PRODUCTS_BY_FARM_ID = gql`
         unitType
         unitPrice
         stock
+        livestockAttributes {
+          averageWeightKg
+          age
+          ageUnit
+          gender
+          intendedUse
+          vaccinationStatus
+          lastVetCheckDate
+          healthConditionDescription
+          healthCertificates {
+            id
+            name
+            type
+            url
+          }
+          loadingFacilityAvailable
+          holdingPenAvailable
+          pickupWindow {
+            startDate
+            endDate
+          }
+          specialHandlingInstructions
+        }
         createdAt
         keywords
         attributes {
@@ -118,7 +142,14 @@ export const GET_PRODUCTS = gql`
         id
         image
         productName
+        productType
         stock
+        livestockAttributes {
+          averageWeightKg
+          age
+          ageUnit
+          gender
+        }
          isFutureHarvest
       futureHarvestStatus
       futureHarvestDateRange {
@@ -252,6 +283,30 @@ export const GET_PRODUCT_DETAILS = gql`
         discountedPrice
         minQuantity
         unitPrice
+        productType
+        livestockAttributes {
+          averageWeightKg
+          age
+          ageUnit
+          gender
+          intendedUse
+          vaccinationStatus
+          lastVetCheckDate
+          healthConditionDescription
+          healthCertificates {
+            id
+            name
+            type
+            url
+          }
+          loadingFacilityAvailable
+          holdingPenAvailable
+          pickupWindow {
+            startDate
+            endDate
+          }
+          specialHandlingInstructions
+        }
         stock
         createdAt
         keywords
@@ -354,8 +409,8 @@ export const UPDATE_SELLER_PRODUCT_STATUS = gql`
 
 // get product list added by admin
 export const LIST_ADMIN_PRODUCT_NAMES = gql`
-  query ListProductAddedByAdmin {
-    listProductAddedByAdmin {
+  query ListProductAddedByAdmin($productType: String) {
+    listProductAddedByAdmin(productType: $productType) {
       data {
         id
         productName

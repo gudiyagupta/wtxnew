@@ -177,6 +177,10 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
       updatedAt
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        mintedAt
+        holderId
       }
       shipmentDetails {
         carrierCode
@@ -379,7 +383,7 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
       buyerImage
       buyerRating
       rfqRaisedDate
-      # expectedPrice
+      expectedPrice
       expectedDeliveryDate
       preferredLocation
       trackerRequired
@@ -391,6 +395,7 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
       totalAmount
       code
       unreadNotificationCount
+      hasUnreadOrderNotifications
     }
     hasUnreadOrderNotifications
     success
@@ -634,6 +639,10 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       updatedAt
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        mintedAt
+        holderId
       }
       shipmentDetails {
         carrierCode
@@ -997,6 +1006,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       buyerImage
       buyerRating
       rfqRaisedDate
+      expectedPrice
       expectedDeliveryDate
       preferredLocation
       trackerRequired

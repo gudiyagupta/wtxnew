@@ -31,6 +31,7 @@ export interface RfqItem {
   requiredMaterials?: number;
   rfqId?: string;
   rfqType?: 'open' | 'invited';
+  quoteId?: string;
 }
 
 export interface RfqCardProps {

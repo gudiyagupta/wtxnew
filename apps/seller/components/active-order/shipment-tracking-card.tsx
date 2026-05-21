@@ -1,15 +1,20 @@
 'use client';
 
 import { useState, useEffect, useRef, forwardRef, useMemo } from 'react';
-import { MoreVertical, Thermometer, Droplets, Info } from 'lucide-react';
+import { ExternalLink, MoreVertical, Thermometer, Droplets, Info } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import {
   GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
   GET_CURRENT_TRANSX_ORDER_STATUS,
   CONFIRM_PICKUP_DATE,
 } from 'apps/seller/graphql/queries/new-rfq';
-import { OrderStatusStepper } from '@wtx/shared/ui';
-import { DynamicThirdPartyLogisticsAccordion } from '@wtx/shared/ui';
+import {
+  OrderStatusStepper,
+  DynamicThirdPartyLogisticsAccordion,
+  getDsrCustodyStatus,
+  getSellerBspgDsrCustodyStatus,
+  canOpenDsrCustodyModal,
+} from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
 import { UPDATE_ORDER_STATUS } from 'apps/seller/graphql/queries/order';
 import DatePicker from 'react-datepicker';
@@ -144,6 +149,7 @@ interface ShipmentTrackingCardProps {
   productImage?: string; // Product image URL from extraImage array
   orderDetailsData?: any;
   connectedOrdersData?: any;
+  onOpenDsrCustodyModal?: () => void;
 }
 
 export default function ShipmentTrackingCard({
@@ -176,6 +182,7 @@ export default function ShipmentTrackingCard({
   transxPo,
   productImage,
   renderMode = 'full',
+  onOpenDsrCustodyModal,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -449,6 +456,71 @@ export default function ShipmentTrackingCard({
     : isHeaderOnly
       ? styles.shipmentCardHeaderOnly
       : styles.shipmentCard;
+  const hasSellerBspgLinkage = Boolean(
+    orderDetailsData?.ppdId ||
+      orderDetailsData?.ppdPo ||
+      orderDetailsData?.ppd ||
+      orderDetailsData?.materialsDeliveryAddress ||
+      (Array.isArray(orderDetailsData?.additionalRequiredProduct) &&
+        orderDetailsData.additionalRequiredProduct.length > 0) ||
+      orderDetailsData?.transxPo?.bstPOId ||
+      orderDetailsData?.transxPo?.connectedPPDPOId ||
+      transxOrderDetails?.transxPo?.bstPOId ||
+      transxOrderDetails?.transxPo?.connectedPPDPOId ||
+      connectedOrdersData?.order?.ppdId ||
+      connectedOrdersData?.order?.ppdPo ||
+      connectedOrdersData?.order?.ppd ||
+      connectedOrdersData?.order?.materialsDeliveryAddress ||
+      (Array.isArray(connectedOrdersData?.order?.additionalRequiredProduct) &&
+        connectedOrdersData.order.additionalRequiredProduct.length > 0)
+  );
+  const dsrMacroStatus = hasSellerBspgLinkage
+    ? getSellerBspgDsrCustodyStatus({
+        context: 'seller',
+        orderStatus: statusToUse,
+        orderData: orderDetailsData,
+        connectedOrdersData,
+        timeline,
+        rfqType,
+        title,
+      })
+    : getDsrCustodyStatus({
+        context: 'seller',
+        orderStatus: statusToUse,
+        orderData: orderDetailsData,
+        connectedOrdersData,
+        timeline,
+        rfqType,
+        title,
+      });
+  const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
+  const hasFedexThirdPartyShipment =
+    (Array.isArray(orderDetailsData?.fedexTranxOrder) &&
+      orderDetailsData.fedexTranxOrder.length > 0) ||
+    [
+      orderDetailsData?.thirdPartyServiceType,
+      orderDetailsData?.serviceType,
+      orderDetailsData?.transportedBy,
+      ...(Array.isArray(orderDetailsData?.fedexChildOrderMeta)
+        ? orderDetailsData.fedexChildOrderMeta.flatMap((item: any) => [
+            item?.serviceType,
+            item?.thirdPartyServiceType,
+            item?.transportedBy,
+          ])
+        : []),
+      ...(Array.isArray(orderDetailsData?.deliveryData)
+        ? orderDetailsData.deliveryData.flatMap((delivery: any) => [
+            delivery?.serviceType,
+            delivery?.thirdPartyServiceType,
+            delivery?.transportedBy,
+          ])
+        : []),
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toUpperCase().includes('FEDEX'));
+  const shouldShowThirdPartyAccordion =
+    orderDetailsData?.logisticsBy === 'ThirdParty' || hasFedexThirdPartyShipment;
+
   return (
     <div className={cardClassName}>
       {showHeader && (
@@ -456,8 +528,19 @@ export default function ShipmentTrackingCard({
           {/* Header */}
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO&nbsp;{poId}</h2>
-            <div className={styles.currentOwner}>
-              Current Owner - {(orderDetailsData?.currentLocationStatus === 'transx' ? 'GoX Driver' :  orderDetailsData?.currentLocationStatus || 'N/A')?.toUpperCase()}
+            <div className={styles.dsrCustodySummary}>
+              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+              {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
+                <button
+                  type="button"
+                  className={styles.dsrCustodyTrigger}
+                  onClick={onOpenDsrCustodyModal}
+                  aria-label="Open DSR custody details"
+                >
+                  <ExternalLink size={16} />
+                </button>
+              ) : null}
             </div>
           </div>
 
@@ -468,7 +551,7 @@ export default function ShipmentTrackingCard({
               timeline={timeline}
             />
           </div>
-          {orderDetailsData?.logisticsBy === 'ThirdParty' && (
+          {shouldShowThirdPartyAccordion && (
             <DynamicThirdPartyLogisticsAccordion
               orderData={orderDetailsData}
               currentStatus={statusToUse}
@@ -480,7 +563,8 @@ export default function ShipmentTrackingCard({
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
           {/* Date Selection Section - Show when status is OPEN */}
-          {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && !isAllItemsAdded && (
+          {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && !isAllItemsAdded &&
+            !hasFedexThirdPartyShipment && (
             <div className={styles.paymentVerifiedSection}>
               <p className={styles.paymentVerifiedMessage}>
                 Please wait while buyer arranges for transport
@@ -820,7 +904,7 @@ export default function ShipmentTrackingCard({
                       </button>
                     )}
                   {/* Show Track Order button when order is IN_TRANSIT */}
-                  {statusToUse === 'IN_TRANSIT' && (
+                  {(statusToUse === 'IN_TRANSIT' || statusToUse === 'IN_TRANSIT_PPD') && (
                     <button
                       className={styles.actionButton}
                       onClick={() => {

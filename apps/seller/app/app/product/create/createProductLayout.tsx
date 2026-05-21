@@ -44,6 +44,9 @@ import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import { Category, farm, Option, subCategory } from '../interface';
 import { trackMixpanelEvent, unitsDropdownOption } from 'apps/seller/utils';
 import SampleProductComponent from './SampleProductComponent';
+import HealthComplianceComponent from './HealthLivestockComponent';
+import LivestockTradeInformationComponent from './LivestockTradeInformationComponent';
+import LivestockLogisticsInformationComponent from './LivestockLogisticComponent';
 import {
   SELLER_AI_PRODUCT_URL,
   TRACK_PRODUCT_CREATED,
@@ -57,6 +60,18 @@ import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 import { Button } from 'react-bootstrap';
 import { FaChevronDown } from 'react-icons/fa6';
+import { buildCreateProductInput } from './createProductPayload';
+import { mapProductDetailsToFormData } from './createProductMappers';
+import {
+  CREATE_PRODUCT_ERROR_STATE,
+  hasCreateProductBusinessErrors,
+  validateCreateProductBusinessRules,
+} from './createProductBusinessValidation';
+import {
+  getAiKeywords,
+  mapAiAttributes,
+  mapAiDataToFormData,
+} from './createProductAiMappers';
 import Lightbox from 'yet-another-react-lightbox';
 import 'yet-another-react-lightbox/styles.css';
 
@@ -68,6 +83,55 @@ const createOption = (label: string) => ({
   label,
   value: label,
 });
+
+const PRODUCT_TYPE_OPTIONS = [
+  { label: 'Agricultural', value: 'Agricultural' },
+  { label: 'Livestock', value: 'Livestock' },
+];
+const LIVESTOCK_WEIGHT_UNIT_OPTIONS = ['KG', 'LB'];
+const LIVESTOCK_AGE_UNIT_OPTIONS = ['Years', 'Months'];
+const LIVESTOCK_GENDER_OPTIONS = ['Male', 'Female', 'Mixed'];
+const LIVESTOCK_INTENDED_USE_OPTIONS = ['Meat', 'Dairy', 'Breeding', 'Draft'];
+const LIVESTOCK_WEIGHT_MIN = 10;
+const LIVESTOCK_WEIGHT_MAX = 2000;
+const LIVESTOCK_PRICE_PER_HEAD_MAX = (() => {
+  const parsed = Number(process.env.NEXT_PUBLIC_LIVESTOCK_PRICE_PER_HEAD_MAX);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    return parsed;
+  }
+  return 1000000;
+})();
+const MAX_PRODUCT_IMAGES = 10;
+const PRODUCT_IMAGE_MAX_SIZE_MB = 5;
+const PRODUCT_IMAGE_MAX_SIZE_BYTES = PRODUCT_IMAGE_MAX_SIZE_MB * 1024 * 1024;
+const PRODUCT_IMAGE_ALLOWED_MIME_TYPES = [
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+];
+const MAX_HEALTH_CERTIFICATES = 5;
+const HEALTH_CERTIFICATE_MAX_SIZE_MB = 10;
+const HEALTH_CERTIFICATE_MAX_SIZE_BYTES =
+  HEALTH_CERTIFICATE_MAX_SIZE_MB * 1024 * 1024;
+const HEALTH_CERTIFICATE_ALLOWED_MIME_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+];
+const HEALTH_CERTIFICATE_ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'];
+const LIVESTOCK_AGE_RANGE = {
+  Months: { min: 1, max: 240 },
+  Years: { min: 0.5, max: 20 },
+};
+const LIVESTOCK_HEADCOUNT_MAX = (() => {
+  const parsed = Number(process.env.NEXT_PUBLIC_LIVESTOCK_HEADCOUNT_MAX);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    return Math.floor(parsed);
+  }
+  return 10000;
+})();
 
 type DateInputProps = {
   value?: string;
@@ -130,6 +194,7 @@ const CreateProductLayout = () => {
   const fileref = useRef<any>(null);
   const VideoRef = useRef<any>(null);
   const CertificateRef = useRef<any>(null);
+  const HealthCertificateRef = useRef<any>(null);
   const productInputRef = useRef<any>(null);
   // api
   const [createProduct, { loading: createProductLoading }] =
@@ -140,7 +205,6 @@ const CreateProductLayout = () => {
   const [productRequestAction, { loading: productRequestLoading }] =
     useMutation(PRODUCT_REQUEST_ACTION);
 
-  const { data: adminProductListData } = useQuery(LIST_ADMIN_PRODUCT_NAMES);
   const [disbaledproduct,setdisbaledProduct]=useState(false)
   const [loading, setLoading] = useState(id ? true : false);
   const [AIData,setAIData]=useState<any>(null)
@@ -198,18 +262,30 @@ const CreateProductLayout = () => {
     useState<boolean>(false);
   const ModeType = searchParams.get('mode');
   const [cities, setCities] = useState<any>([]);
-  const [error, setError] = useState({
-    manufacturerDate: '',
-    expiryDate: '',
-    productKeywords: '',
-    discountedPrice: '',
-    quantity: '',
-    attribute: '',
-    value: '',
-    storageType: '',
-  });
+  const [error, setError] = useState({ ...CREATE_PRODUCT_ERROR_STATE });
 
   const [formData, setFormData] = useState({
+    selectedProductType: PRODUCT_TYPE_OPTIONS[0].value,
+    livestockHeadcount: '',
+    livestockAverageWeight: '',
+    livestockAverageWeightUnit: LIVESTOCK_WEIGHT_UNIT_OPTIONS[0],
+    livestockAge: '',
+    livestockAgeUnit: LIVESTOCK_AGE_UNIT_OPTIONS[0],
+    livestockGender: '',
+    livestockIntendedUse: [] as string[],
+    healthVaccinationStatus: '',
+    healthLastVetCheckDate: '',
+    healthConditionDescription: '',
+    healthCertificates: [],
+    livestockMinHeadcountPerOrder: '',
+    livestockPricePerHead: '',
+    livestockDiscountedPricePerHead: '',
+    livestockPickupStartDate: '',
+    livestockPickupEndDate: '',
+    livestockLoadingFacilityAvailable: '',
+    livestockHoldingPenAvailable: '',
+    livestockSpecialHandlingInstructions: '',
+    livestockHealthStatusConfirmation: false,
     category: '',
     subCategory: '',
     productName: '',
@@ -236,8 +312,36 @@ const CreateProductLayout = () => {
     futureStartDate: null, // required for future
     futureEndDate: null,
   });
+  const { data: adminProductListData } = useQuery(LIST_ADMIN_PRODUCT_NAMES, {
+    variables: {
+      productType:
+        formData?.selectedProductType === 'Livestock'
+          ? 'Livestock'
+          : 'Agricultural',
+    },
+  });
 
   const [medias, setMedias] = useState<Array<{ id: any; name: any; type: string; url: any }>>([]);
+  const isLivestockSelected = formData.selectedProductType === 'Livestock';
+
+  useEffect(() => {
+    if (isLivestockSelected && formData.listingType !== 'current') {
+      setFormData((prev: any) => ({
+        ...prev,
+        listingType: 'current',
+        futureStartDate: null,
+        futureEndDate: null,
+      }));
+      setDateRange({
+        fromDate: null,
+        toDate: null,
+      });
+      setFormattedDateRange({
+        fromDate: null,
+        toDate: null,
+      });
+    }
+  }, [isLivestockSelected, formData.listingType]);
 
   const [attributes, setAttributes] = useState([
     {
@@ -332,14 +436,17 @@ const CreateProductLayout = () => {
   ]);
 
   const handleAdminProducts = () => {
-    const adminProducts = adminProductListData?.listProductAddedByAdmin?.data;
+    const adminProducts = adminProductListData?.listProductAddedByAdmin?.data || [];
 
-    const tempList = adminProducts?.map((item: any) => ({
+    const tempList = adminProducts.map((item: any) => ({
       id: item?.id,
       label: item?.productName,
       value: item?.productName,
     }));
-    setAdminProductNamesList([...tempList, ...adminProductNamesList]);
+    setAdminProductNamesList([
+      ...tempList,
+      { id: '', label: 'Other', value: 'Other' },
+    ]);
   };
 
   const hasInputValue = (value: string | number | null | undefined) => {
@@ -356,12 +463,7 @@ const CreateProductLayout = () => {
 
   // update list of admin product list
   useEffect(() => {
-    if (
-      adminProductListData &&
-      adminProductListData?.listProductAddedByAdmin?.data?.length > 0
-    ) {
-      handleAdminProducts();
-    }
+    handleAdminProducts();
   }, [adminProductListData]);
   useEffect(() => {
     // productStatus === 'accepted'
@@ -465,11 +567,27 @@ const CreateProductLayout = () => {
 
     if (name === 'productMedia') {
       const selectedFiles = Array.from(files as FileList) as File[];
-      const invalidFile = selectedFiles.find(
-        (file) => !file.type.startsWith('image')
-      );
+      const existingMediaCount = formData?.imageVideos?.length || 0;
+      if (existingMediaCount + selectedFiles.length > MAX_PRODUCT_IMAGES) {
+        toast.error(`Upload limit exceeded. Max ${MAX_PRODUCT_IMAGES} images allowed.`);
+        return;
+      }
+
+      const invalidFile = selectedFiles.find((file) => {
+        return !PRODUCT_IMAGE_ALLOWED_MIME_TYPES.includes(file.type.toLowerCase());
+      });
       if (invalidFile) {
-        toast.error('Invalid file type. Please select image files only.');
+        toast.error('Only JPG, JPEG, PNG and WEBP images are allowed.');
+        return;
+      }
+
+      const oversizedFile = selectedFiles.find(
+        (file) => file.size > PRODUCT_IMAGE_MAX_SIZE_BYTES
+      );
+      if (oversizedFile) {
+        toast.error(
+          `Each image must be ${PRODUCT_IMAGE_MAX_SIZE_MB}MB or smaller.`
+        );
         return;
       }
 
@@ -540,6 +658,79 @@ const CreateProductLayout = () => {
           url: url,
         });
         setFormData((prev: any) => ({ ...prev, [name]: temp }));
+      }
+      return;
+    }
+
+    if (name === 'healthCertificates') {
+      const selectedFiles = Array.from(files as FileList) as File[];
+      if (selectedFiles.length === 0) return;
+
+      const invalidType = selectedFiles.find((file) => {
+        const mimeType = String(file.type || '').toLowerCase();
+        const fileName = String(file.name || '').trim().toLowerCase();
+        const extension = fileName.includes('.')
+          ? fileName.split('.').pop() || ''
+          : '';
+
+        const hasAllowedMime =
+          HEALTH_CERTIFICATE_ALLOWED_MIME_TYPES.includes(mimeType);
+        const hasAllowedExtension =
+          !!extension &&
+          HEALTH_CERTIFICATE_ALLOWED_EXTENSIONS.includes(extension);
+
+        return !hasAllowedMime || !hasAllowedExtension;
+      });
+      if (invalidType) {
+        toast.error('Allowed file types: PDF, JPG, JPEG, PNG.');
+        return;
+      }
+
+      const oversizedFile = selectedFiles.find(
+        (file) => file.size > HEALTH_CERTIFICATE_MAX_SIZE_BYTES
+      );
+      if (oversizedFile) {
+        toast.error(
+          `Each health certificate must be ${HEALTH_CERTIFICATE_MAX_SIZE_MB}MB or smaller.`
+        );
+        return;
+      }
+
+      const existingCount = formData?.healthCertificates?.length || 0;
+      if (existingCount + selectedFiles.length > MAX_HEALTH_CERTIFICATES) {
+        toast.error(
+          `Upload limit exceeded. Max ${MAX_HEALTH_CERTIFICATES} health certificates allowed.`
+        );
+        return;
+      }
+
+      const uploads = await Promise.all(
+        selectedFiles.map((file) => handleUploadFile(file))
+      );
+      const validUploads = uploads.filter(Boolean);
+      if (validUploads.length === 0) return;
+
+      const temp: any[] = formData?.healthCertificates
+        ? [...formData.healthCertificates]
+        : [];
+
+      validUploads.forEach((item: any) => {
+        if (item?.url) {
+          const fileType =
+            item?.type === 'image' ? 'image' : 'application';
+          temp.push({
+            id: item.url,
+            name: item.url.split('/')[item.url.split('/')?.length - 1],
+            type: fileType,
+            url: item.url,
+          });
+        }
+      });
+
+      setFormData((prev: any) => ({ ...prev, healthCertificates: temp }));
+      setError((prev: any) => ({ ...prev, healthCertificates: '' }));
+      if (HealthCertificateRef?.current) {
+        HealthCertificateRef.current.value = null;
       }
     }
   };
@@ -781,93 +972,91 @@ const CreateProductLayout = () => {
 
   // handle form submit
   const onSubmit = async (e: any) => {
+    console.log('=== DEBUG: onSubmit called ===');
+    console.log('isLivestockSelected:', isLivestockSelected);
+    console.log('formData:', JSON.stringify(formData, null, 2));
+
     // check for user Kyb is done or not
     if (getKycStatus(sellerData?.kyc)) {
+      console.log('DEBUG: Kyb not done, showing popup');
       setShowKybPopup(true);
       return;
     }
-    const manualErrors = validateManualFields();
-    const keywordsData = createKeywordObject(keywords);
 
-    if (
-      manualErrors.manufacturerDate ||
-      manualErrors.expiryDate ||
-      manualErrors.storageType ||
-      manualErrors.productKeywords ||
-      manualErrors.quantity ||
-      manualErrors.discountedPrice
-    ) {
+    const keywordsData = createKeywordObject(keywords);
+    console.log('keywordsData:', keywordsData);
+
+    const uploadedImagesCount = formData?.imageVideos?.length || 0;
+    console.log('uploadedImagesCount:', uploadedImagesCount);
+
+    if (uploadedImagesCount > MAX_PRODUCT_IMAGES) {
+      toast.error(`You can upload a maximum of ${MAX_PRODUCT_IMAGES} images.`);
       return;
     }
 
+    if (uploadedImagesCount === 0 && !formData?.productImage) {
+      toast.error('Please upload at least one product image.');
+      return;
+    }
+
+    const customValidationErrors = validateCreateProductBusinessRules({
+      attributes,
+      formData,
+      isLivestockSelected,
+      keywordsData,
+      livestockHeadcountMax: LIVESTOCK_HEADCOUNT_MAX,
+      livestockWeightMin: LIVESTOCK_WEIGHT_MIN,
+      livestockWeightMax: LIVESTOCK_WEIGHT_MAX,
+      livestockPricePerHeadMax: LIVESTOCK_PRICE_PER_HEAD_MAX,
+      maxHealthCertificates: MAX_HEALTH_CERTIFICATES,
+      livestockAgeRange: LIVESTOCK_AGE_RANGE,
+    });
+
+    console.log('customValidationErrors:', customValidationErrors);
+    console.log('hasCreateProductBusinessErrors:', hasCreateProductBusinessErrors(customValidationErrors));
+
+    // Always refresh custom validation state so stale errors clear on valid submit.
+    setError(customValidationErrors);
+
+    // FIXED: Return if there are ANY business validation errors (not just manual errors)
+    if (hasCreateProductBusinessErrors(customValidationErrors)) {
+      console.log('DEBUG: Business validation failed, stopping submission');
+      return;
+    }
+
+    // Manual fields validation (only for agricultural products)
+    if (!isLivestockSelected) {
+      const manualErrors = validateManualFields();
+      console.log('manualErrors:', manualErrors);
+
+      if (
+        manualErrors.manufacturerDate ||
+        manualErrors.expiryDate ||
+        manualErrors.storageType ||
+        manualErrors.productKeywords ||
+        manualErrors.quantity ||
+        manualErrors.discountedPrice
+      ) {
+        console.log('DEBUG: Manual validation failed, stopping submission');
+        return;
+      }
+    }
+
+    console.log('DEBUG: All validations passed, building payload...');
+
     const toastId = toast.loading('Loading...');
     try {
-      const newData: { [key: string]: string } = {};
-      attributes.forEach((attribute) => {
-        const { label, value } = attribute;
-        if (value !== undefined && value !== '') {
-          newData[label] = value;
-        }
+      const input = buildCreateProductInput({
+        attributes,
+        formData,
+        isLivestockSelected,
+        requestApproval,
+        keywordsData,
+        dateRange,
       });
 
-      let input: any = {
-        productInfo: {
-          productName: formData?.productName,
-          ...(!requestApproval && {
-            productSubCategoryId: formData?.subCategory || '',
-          }),
-          ...(!requestApproval && {
-            productCategoryId: formData?.category || '',
-          }),
-          farmId: formData?.farmName,
-          description: formData?.description,
-          image: formData?.productImage,
-          images: formData?.imageVideos,
-        },
-        tradeInfo: 
-        {
-          documents: formData?.certificates ? formData?.certificates : '',
-          unitPrice: Number(parseFloat(formData?.actualPrice).toFixed(2)),
-          discountedPrice: Number(
-            parseFloat(formData?.discountedPrice).toFixed(2)
-          ),
-          minQuantity: parseInt(formData?.minQuantity),
-
-          stock: parseInt(formData?.availableQuantity),
-          unitType: formData?.unitType.toLowerCase(),
-          pickupTime: {
-            minimum: parseInt(formData?.minDuration),
-            maximum: parseInt(formData?.maxDuration),
-          },
-        },
-        keySpecification: {
-          ...newData,
-          keywords: keywordsData,
-        },
-        sampleProductInfo: {
-          sampleAvailability: formData?.sampleAvailability,
-          ...(formData?.sampleAvailability && {
-            samplePricePerPiece: Number(
-              parseFloat(formData?.samplePricePerPiece)?.toFixed(2)
-            ),
-            sampleUnit: formData?.sampleUnit,
-            sampleQuantityMax: parseInt(formData?.sampleQuantityMax),
-            sampleDescription: formData?.sampleDescription,
-          }),
-        },
-        ...(formData?.listingType === 'future'
-          ? {
-              isFutureHarvest: true,
-              futureHarvestStatus: 'pending',
-              futureHarvestDateRange: {
-                startDate: dateRange.fromDate,
-                endDate: dateRange.toDate,
-              },
-            }
-          : {
-              isFutureHarvest: formData?.listingType === 'future',
-            }),
-      };
+      console.log('=== DEBUG: Payload being sent ===');
+      console.log(JSON.stringify(input, null, 2));
 
       const { data } = await checkProductDuplication({
         variables: {
@@ -877,11 +1066,13 @@ const CreateProductLayout = () => {
         },
       });
 
+      console.log('checkProductDuplication response:', data);
+
       // handle response
       if (data?.checkProductDuplication?.success) {
         productInputRef.current = input;
         handleDuplicateAction();
-      } 
+      }
       else if (!data?.checkProductDuplication?.success && data?.checkProductDuplication?.warning ){
         if(data?.checkProductDuplication?.data)
         {
@@ -899,8 +1090,6 @@ const CreateProductLayout = () => {
           setAddedexistingproduct(true)
           productInputRef.current = input;
         }
-      
-
       }
        else if (id) {
         const message = (data?.checkProductDuplication?.message || '').toLowerCase();
@@ -921,15 +1110,13 @@ const CreateProductLayout = () => {
         toast.error(data?.checkProductDuplication?.message);
       }
     } catch (err: any) {
-      // product request
+      console.error('DEBUG: Error during submission:', err);
 
       toast.dismiss(toastId);
-      toast.error(err?.networkError?.result?.errors?.[0]?.message);
+      toast.error(err?.networkError?.result?.errors?.[0]?.message || err.message);
       console.log(err);
     } finally {
-      {
-        toast.dismiss(toastId);
-      }
+      toast.dismiss(toastId);
     }
   };
 
@@ -937,6 +1124,14 @@ const CreateProductLayout = () => {
     const filter = formData.certificates?.filter((item: any) => item !== id);
     setFormData((prev: any) => ({ ...prev, certificates: filter }));
     CertificateRef.current.value = null;
+  };
+
+  const removeHealthCertificate = (id: any) => {
+    const filter = formData.healthCertificates?.filter((item: any) => item !== id);
+    setFormData((prev: any) => ({ ...prev, healthCertificates: filter }));
+    if (HealthCertificateRef?.current) {
+      HealthCertificateRef.current.value = null;
+    }
   };
 
   const removeImageVideo = (media: any) => {
@@ -1150,61 +1345,26 @@ useEffect(()=>{
     showSpinner(true);
     try {
       const res = getProductDetails?.getProductDetailsById?.data;
-      setFormData({
-        ...formData,
-        productName: res?.productName,
-        category: res?.productCategoryId || '',
-        subCategory: res?.productSubCategoryId || '',
-        farmName: res?.farmId,
-        productImage: res?.image,
-        minQuantity: res?.minQuantity,
-        unit: res?.unitPrice,
-        imageVideos: res?.images ? res?.images : [],
-        description: res?.description,
-        unitType: res?.unitType,
-        availableQuantity: res?.stock,
-        actualPrice: res?.unitPrice,
-        discountedPrice: res?.discountedPrice,
-        certificates: res?.documents ? res?.documents : [],
-        minDuration: res?.pickupTime?.minimum,
-        maxDuration: res?.pickupTime?.maximum,
-        // sample product
-        sampleAvailability: res?.sampleAvailability || false,
-        samplePricePerPiece: res?.samplePricePerPiece || '',
-        sampleUnit: res?.sampleUnit || '',
-        sampleQuantityMax: res?.sampleQuantityMax || '',
-        sampleDescription: res?.sampleDescription || '',
-        listingType: res?.isFutureHarvest ? 'future' : 'current',
-          futureStartDate: res?.futureHarvestDateRange?.startDate,
-                                            futureEndDate:res?.futureHarvestDateRange?.endDate,
-        // harvestStatus: res?.futureHarvestStatus || '',
+      const {
+        nextFormData,
+        nextDateRange,
+        updatedAttributes,
+        keywords: productKeywords,
+        originalProductName: mappedOriginalProductName,
+      } = mapProductDetailsToFormData({
+        productDetails: res,
+        currentFormData: formData,
+        currentAttributes: attributes,
+        productTypeOptions: PRODUCT_TYPE_OPTIONS,
+        livestockWeightUnitOptions: LIVESTOCK_WEIGHT_UNIT_OPTIONS,
+        livestockAgeUnitOptions: LIVESTOCK_AGE_UNIT_OPTIONS,
       });
-      setOriginalProductName(res?.productName || '');
-      setDateRange({
-        fromDate: res?.futureHarvestDateRange?.startDate,
-        toDate: res?.futureHarvestDateRange?.endDate,
-        
-      });
-  
 
-      const updatedAttributes = attributes.map((attribute) => {
-        const { label } = attribute;
-
-        if (label === 'storageTypeId' || res.attributes.hasOwnProperty(label)) {
-          return {
-            ...attribute,
-            value:
-              label === 'storageTypeId'
-                ? res.attributes['storageTypeId']
-                  ? res.attributes.storageTypeId
-                  : ''
-                : res.attributes[label],
-          };
-        }
-        return attribute;
-      });
+      setFormData(nextFormData);
+      setOriginalProductName(mappedOriginalProductName);
+      setDateRange(nextDateRange);
       setAttributes(updatedAttributes);
-      handleUpdateKeyboard(res.keywords);
+      handleUpdateKeyboard(productKeywords);
       showSpinner(false);
     } catch (error) {
       console.log(error);
@@ -1218,21 +1378,14 @@ useEffect(()=>{
     showSpinner(true);
     try {
       const res = AIData;
-      setFormData({
-        ...formData,
-        productName: res.id !=='null' ? res?.productName : res?.product_name,
-        category: res.categoryId|| '',
-        subCategory: res?.subCategoryId || '',
-        farmName: res?.farmId,
-        productImage:  res?.images?.[0]?.url||'',
-        minQuantity: res?.min_quantity,
-        unit: res?.unitPrice,
-        description: res?.product_description||res?.description,
-        unitType: res?.units,
-        availableQuantity: res?.available_quantity,
-        actualPrice: res?.actual_price,
-        discountedPrice: res?.discounted_price,
+      const nextFormData = mapAiDataToFormData({
+        aiData: res,
+        currentFormData: formData,
+        productTypeOptions: PRODUCT_TYPE_OPTIONS,
+        livestockWeightUnitOptions: LIVESTOCK_WEIGHT_UNIT_OPTIONS,
+        livestockAgeUnitOptions: LIVESTOCK_AGE_UNIT_OPTIONS,
       });
+      setFormData(nextFormData);
       setSelectedUnitType(res?.units);
     
  if(res.id==='null'){
@@ -1247,45 +1400,13 @@ useEffect(()=>{
         handleGetSubCategoryList(res?.categoryId);
       }
       }
-     // mapping of frontend label -> API response key
-const apiKeyMap: Record<string, string> = {
-  sku: "sku",
-  brand: "brand",
-  shelfLife: "shelf_life",
-  placeOfOrigin: aitype==="image"?"place_of_origin":"placeoforigin",
-  productType: "product_type",
-  cultivationType: "cultivation_type",
-  variety: "variety",
-  packing: aitype==="image"?"packing_type":'packagingdetails',
-  customAttributes: "attributes", // special case
-  value: "attributes", // special case
-};
-
-const updatedAttributes = attributes.map((attribute) => {
-  const apiKey = apiKeyMap[attribute.label];
-
-
-  if (!apiKey) return attribute; // no mapping → return as-is
-
-  // Handle nested attributes (dynamic key/values)
-  if (apiKey === "attributes") {
-    return {
-      ...attribute,
-      value: Object.entries(res.attributes || {})
-        .map(([key, val]) => `${key}: ${val}`)
-        .join(", "), // e.g. "color: Red, grade: A, size: Medium"
-    };
-  }
-
-  return {
-    ...attribute,
-    value: res[apiKey] ?? attribute.value,
-  };
-});
-
-setAttributes(updatedAttributes);
-
-      handleUpdateKeyboard(aitype==="image"?res.product_keywords:res?.keywords);
+      const updatedAttributes = mapAiAttributes({
+        attributes,
+        aiData: res,
+        aiType: aitype,
+      });
+      setAttributes(updatedAttributes);
+      handleUpdateKeyboard(getAiKeywords(res, aitype));
      
    
       showSpinner(false);
@@ -1343,6 +1464,20 @@ setAttributes(updatedAttributes);
     }
   };
 
+  const handleLivestockIntendedUse = (useType: string) => {
+    setFormData((prev: any) => {
+      const selectedUses = prev?.livestockIntendedUse || [];
+      const isSelected = selectedUses.includes(useType);
+
+      return {
+        ...prev,
+        livestockIntendedUse: isSelected
+          ? selectedUses.filter((item: string) => item !== useType)
+          : [...selectedUses, useType],
+      };
+    });
+  };
+
   // To empty the value in dropdown of farm
   const resetDropdownValue = () => {
     const dropdown = document.getElementById('farmName') as HTMLSelectElement;
@@ -1351,13 +1486,8 @@ setAttributes(updatedAttributes);
     }
   };
 
-  const handleCloseModal = async () => {
-    setShowFarmModal(false);
-    resetDropdownValue();
-    await refetchFarmData();
-  };
-
-  if (loading)
+  // Early return for loading state - must be at top of component
+  if (loading) {
     return (
       <div
         className="d-flex justify-content-center align-items-lg-center"
@@ -1366,6 +1496,13 @@ setAttributes(updatedAttributes);
         <div className="spinner-border primary" role="status"></div>
       </div>
     );
+  }
+
+  const handleCloseModal = async () => {
+    setShowFarmModal(false);
+    resetDropdownValue();
+    await refetchFarmData();
+  };
 
   const getCurrentDate = () => {
     const today = new Date();
@@ -1521,6 +1658,50 @@ setAttributes(updatedAttributes);
                   setFieldValue,
                   submitCount,
                 }) => {
+                  // Only include business errors relevant to current product type
+                  const filteredBusinessErrors = isLivestockSelected
+                    ? {
+                        // Livestock-specific errors only
+                        livestockHeadcount: error.livestockHeadcount,
+                        livestockAverageWeight: error.livestockAverageWeight,
+                        livestockAge: error.livestockAge,
+                        livestockGender: error.livestockGender,
+                        healthVaccinationStatus: error.healthVaccinationStatus,
+                        healthLastVetCheckDate: error.healthLastVetCheckDate,
+                        healthConditionDescription: error.healthConditionDescription,
+                        healthCertificates: error.healthCertificates,
+                        livestockMinHeadcountPerOrder: error.livestockMinHeadcountPerOrder,
+                        livestockPricePerHead: error.livestockPricePerHead,
+                        livestockDiscountedPricePerHead: error.livestockDiscountedPricePerHead,
+                        livestockPickupStartDate: error.livestockPickupStartDate,
+                        livestockPickupEndDate: error.livestockPickupEndDate,
+                        livestockLoadingFacilityAvailable: error.livestockLoadingFacilityAvailable,
+                        livestockSpecialHandlingInstructions: error.livestockSpecialHandlingInstructions,
+                        livestockHealthStatusConfirmation: error.livestockHealthStatusConfirmation,
+                      }
+                    : {
+                        // Agricultural-specific errors only
+                        manufacturerDate: error.manufacturerDate,
+                        expiryDate: error.expiryDate,
+                        productKeywords: error.productKeywords,
+                        discountedPrice: error.discountedPrice,
+                        quantity: error.quantity,
+                        storageType: error.storageType,
+                      };
+
+                  const mergedError: any = { ...filteredBusinessErrors };
+                  Object.entries(errors as Record<string, any>).forEach(
+                    ([field, message]) => {
+                      if (
+                        !mergedError[field] &&
+                        (touched as Record<string, any>)?.[field] &&
+                        typeof message === 'string'
+                      ) {
+                        mergedError[field] = message;
+                      }
+                    }
+                  );
+
                   const imagePreviews = (() => {
                     const list: any[] = formData?.imageVideos ? [...formData.imageVideos] : [];
                     if (
@@ -1586,7 +1767,10 @@ setAttributes(updatedAttributes);
                      ref={formRef}
                       onSubmit={(event) => {
                         setSubmitAttempted(true);
-                        validateManualFields();
+                        // Only run manual validation for agricultural products
+                        if (!isLivestockSelected) {
+                          validateManualFields();
+                        }
                         scheduleFocusFirstInvalidField();
                         handleSubmit(event);
                       }}
@@ -1641,7 +1825,7 @@ setAttributes(updatedAttributes);
                                 className="d-none"
                                 type="file"
                                 name="productMedia"
-                                accept="image/*"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                                 multiple
                                 ref={fileref}
                                 onChange={handleChangeImage}
@@ -1658,7 +1842,7 @@ setAttributes(updatedAttributes);
                               </p>
                             ) : null}
                             <p className="cp-upload-hint">
-                              JPEG, JPG, PNG images, 2 MB max size each.
+                              JPG, JPEG, PNG, WEBP images. Max 10 files, 5 MB each.
                             </p>
                           </div>
                         </div>
@@ -1668,6 +1852,71 @@ setAttributes(updatedAttributes);
                           <div className="card p-5 product-card">
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
+                              <div className="form-group pb-3 mb-0">
+                                <label className="form-label visually-hidden">
+                                  Product Type
+                                </label>
+                                <select
+                                  className="form-select pi-input"
+                                  aria-label="Product Type"
+                                  value={formData.selectedProductType}
+                                  onChange={(e) => {
+                                    const selectedType = e.target.value;
+                                    setSelectedAdminProduct(null);
+                                    setSelectedCategory('');
+                                    setSelectedSubCategory('');
+                                    setRequestApproval(false);
+                                    setFormData((prev: any) => ({
+                                      ...prev,
+                                      selectedProductType: selectedType,
+                                      productName: '',
+                                      category: '',
+                                      subCategory: '',
+                                      ...(selectedType === 'Livestock'
+                                        ? {
+                                            listingType: 'current',
+                                            futureStartDate: null,
+                                            futureEndDate: null,
+                                          }
+                                        : {}),
+                                    }));
+                                    setAttributes((prev) =>
+                                      prev.map((attribute) =>
+                                        attribute.label === 'productType'
+                                          ? { ...attribute, value: selectedType }
+                                          : attribute
+                                      )
+                                    );
+                                    setError((prev) => ({
+                                      ...prev,
+                                      livestockHeadcount: '',
+                                      livestockAverageWeight: '',
+                                      livestockAge: '',
+                                      livestockGender: '',
+                                      healthVaccinationStatus: '',
+                                      healthLastVetCheckDate: '',
+                                      healthConditionDescription: '',
+                                      healthCertificates: '',
+                                      livestockMinHeadcountPerOrder: '',
+                                      livestockPricePerHead: '',
+                                      livestockDiscountedPricePerHead: '',
+                                      livestockPickupStartDate: '',
+                                      livestockPickupEndDate: '',
+                                      livestockLoadingFacilityAvailable: '',
+                                      livestockHoldingPenAvailable: '',
+                                      livestockSpecialHandlingInstructions: '',
+                                      livestockHealthStatusConfirmation: '',
+                                    }));
+                                  }}
+                                  disabled={disableForm || disbaledproduct}
+                                >
+                                  {PRODUCT_TYPE_OPTIONS.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                      {option.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
                               <div className="pi-grid-two">
                                 <div className="form-group pb-3 mb-0">
                                   <label className="form-label visually-hidden">
@@ -1686,7 +1935,11 @@ setAttributes(updatedAttributes);
                                         listingType: e.target.value,
                                       }));
                                     }}
-                                    disabled={disbaledproduct}
+                                    disabled={
+                                      disableForm ||
+                                      disbaledproduct ||
+                                      isLivestockSelected
+                                    }
                                   >
                                     <option value="" style={{color: '#393939'}} className="placeholder-option">Select Listing</option>
                                     <option value="current">
@@ -2022,6 +2275,296 @@ setAttributes(updatedAttributes);
                             )}
                           </div>
                         </div>
+                        {isLivestockSelected && (
+                          <>
+                            <div className="pi-grid-two mt-2">
+                              <div className="form-group pb-3 mb-0">
+                                <label className="form-label">
+                                  Total Headcount Available{' '}
+                                  <span className="text-danger">*</span>
+                                </label>
+                                <input
+                                  className="form-control pi-input"
+                                  type="number"
+                                  min="1"
+                                  max={LIVESTOCK_HEADCOUNT_MAX}
+                                  step="1"
+                                  value={formData?.livestockHeadcount}
+                                  onChange={(e) => {
+                                    const inputValue = e.target.value;
+                                    if (inputValue === '') {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        livestockHeadcount: '',
+                                      }));
+                                      return;
+                                    }
+                                    const numericValue = Number(inputValue);
+                                    if (
+                                      Number.isInteger(numericValue) &&
+                                      numericValue >= 1 &&
+                                      numericValue <= LIVESTOCK_HEADCOUNT_MAX
+                                    ) {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        livestockHeadcount: inputValue,
+                                      }));
+                                    }
+                                  }}
+                                  onKeyDown={(event) => {
+                                    if (event.key === '.' || event.key === '-') {
+                                      event.preventDefault();
+                                    }
+                                  }}
+                                  placeholder={`Enter total headcount (max ${LIVESTOCK_HEADCOUNT_MAX})`}
+                                  disabled={disableForm}
+                                />
+                                {mergedError.livestockHeadcount && (
+                                  <p className="text-danger mt-2 mb-0">
+                                    {mergedError.livestockHeadcount}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="form-group pb-3 mb-0">
+                                <label className="form-label">
+                                  Average Weight{' '}
+                                  <span className="text-danger">*</span>
+                                </label>
+                                <div className="d-flex gap-2">
+                                  <input
+                                    className="form-control pi-input"
+                                    type="number"
+                                    min={LIVESTOCK_WEIGHT_MIN}
+                                    max={LIVESTOCK_WEIGHT_MAX}
+                                    step="0.01"
+                                    value={formData?.livestockAverageWeight}
+                                    onChange={(e) => {
+                                      const inputValue = e.target.value;
+                                      if (inputValue === '') {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          livestockAverageWeight: '',
+                                        }));
+                                        return;
+                                      }
+                                      if (!/^\d*\.?\d{0,2}$/.test(inputValue)) {
+                                        return;
+                                      }
+                                      const numericValue = Number(inputValue);
+                                      if (
+                                        !Number.isNaN(numericValue) &&
+                                        numericValue <= LIVESTOCK_WEIGHT_MAX
+                                      ) {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          livestockAverageWeight: inputValue,
+                                        }));
+                                      }
+                                    }}
+                                    onKeyDown={(event) => {
+                                      if (event.key === '-') {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    placeholder={`Enter average weight (${LIVESTOCK_WEIGHT_MIN}-${LIVESTOCK_WEIGHT_MAX})`}
+                                    disabled={disableForm}
+                                  />
+                                  <select
+                                    className="form-select pi-input"
+                                    style={{ maxWidth: '96px' }}
+                                    value={formData?.livestockAverageWeightUnit}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        livestockAverageWeightUnit: e.target.value,
+                                      }));
+                                    }}
+                                    disabled={disableForm}
+                                  >
+                                    {LIVESTOCK_WEIGHT_UNIT_OPTIONS.map((unit) => (
+                                      <option key={unit} value={unit}>
+                                        {unit}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                                {mergedError.livestockAverageWeight && (
+                                  <p className="text-danger mt-2 mb-0">
+                                    {mergedError.livestockAverageWeight}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="pi-grid-two mt-2">
+                              <div className="form-group pb-3 mb-0">
+                                <label className="form-label">
+                                  Age <span className="text-danger">*</span>
+                                </label>
+                                <div className="d-flex gap-2">
+                                  <input
+                                    className="form-control pi-input"
+                                    type="number"
+                                    min={
+                                      formData?.livestockAgeUnit === 'Months'
+                                        ? LIVESTOCK_AGE_RANGE.Months.min
+                                        : LIVESTOCK_AGE_RANGE.Years.min
+                                    }
+                                    max={
+                                      formData?.livestockAgeUnit === 'Months'
+                                        ? LIVESTOCK_AGE_RANGE.Months.max
+                                        : LIVESTOCK_AGE_RANGE.Years.max
+                                    }
+                                    step={
+                                      formData?.livestockAgeUnit === 'Months'
+                                        ? '1'
+                                        : '0.1'
+                                    }
+                                    value={formData?.livestockAge}
+                                    onChange={(e) => {
+                                      const inputValue = e.target.value;
+                                      if (inputValue === '') {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          livestockAge: '',
+                                        }));
+                                        return;
+                                      }
+                                      if (!/^\d*\.?\d{0,2}$/.test(inputValue)) {
+                                        return;
+                                      }
+                                      const numericValue = Number(inputValue);
+                                      const maxAge =
+                                        formData?.livestockAgeUnit === 'Months'
+                                          ? LIVESTOCK_AGE_RANGE.Months.max
+                                          : LIVESTOCK_AGE_RANGE.Years.max;
+                                      if (!Number.isNaN(numericValue) && numericValue <= maxAge) {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          livestockAge: inputValue,
+                                        }));
+                                      }
+                                    }}
+                                    onKeyDown={(event) => {
+                                      if (event.key === '-') {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    placeholder="Enter age"
+                                    disabled={disableForm}
+                                  />
+                                  <select
+                                    className="form-select pi-input"
+                                    style={{ maxWidth: '120px' }}
+                                    value={formData?.livestockAgeUnit}
+                                    onChange={(e) => {
+                                      const selectedUnit = e.target.value;
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        livestockAgeUnit: selectedUnit,
+                                        livestockAge:
+                                          prev?.livestockAge &&
+                                          Number(prev.livestockAge) >
+                                            (selectedUnit === 'Months'
+                                              ? LIVESTOCK_AGE_RANGE.Months.max
+                                              : LIVESTOCK_AGE_RANGE.Years.max)
+                                            ? ''
+                                            : prev?.livestockAge,
+                                      }));
+                                    }}
+                                    disabled={disableForm}
+                                  >
+                                    {LIVESTOCK_AGE_UNIT_OPTIONS.map((unit) => (
+                                      <option key={unit} value={unit}>
+                                        {unit}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                                {mergedError.livestockAge && (
+                                  <p className="text-danger mt-2 mb-0">
+                                    {mergedError.livestockAge}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="form-group pb-3 mb-0">
+                                <label className="form-label">
+                                  Gender <span className="text-danger">*</span>
+                                </label>
+                                <div className="d-flex flex-wrap gap-3 pt-2">
+                                  {LIVESTOCK_GENDER_OPTIONS.map((genderOption) => (
+                                    <div
+                                      className="form-check form-check-inline mb-0"
+                                      key={genderOption}
+                                    >
+                                      <input
+                                        className="form-check-input"
+                                        type="radio"
+                                        name="livestockGender"
+                                        id={`livestockGender-${genderOption}`}
+                                        value={genderOption}
+                                        checked={
+                                          formData?.livestockGender === genderOption
+                                        }
+                                        onChange={(e) => {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            livestockGender: e.target.value,
+                                          }));
+                                        }}
+                                        disabled={disableForm}
+                                      />
+                                      <label
+                                        className="form-check-label"
+                                        htmlFor={`livestockGender-${genderOption}`}
+                                      >
+                                        {genderOption}
+                                      </label>
+                                    </div>
+                                  ))}
+                                </div>
+                                {mergedError.livestockGender && (
+                                  <p className="text-danger mt-2 mb-0">
+                                    {mergedError.livestockGender}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="mt-2">
+                              <div className="form-group pb-3 mb-0">
+                                <label className="form-label">
+                                  Intended Use (Optional)
+                                </label>
+                                <div className="d-flex flex-wrap gap-3 pt-2">
+                                  {LIVESTOCK_INTENDED_USE_OPTIONS.map((useType) => (
+                                    <div
+                                      className="form-check form-check-inline mb-0"
+                                      key={useType}
+                                    >
+                                      <input
+                                        className="form-check-input"
+                                        type="checkbox"
+                                        id={`livestockUse-${useType}`}
+                                        checked={(
+                                          formData?.livestockIntendedUse || []
+                                        ).includes(useType)}
+                                        onChange={() =>
+                                          handleLivestockIntendedUse(useType)
+                                        }
+                                        disabled={disableForm}
+                                      />
+                                      <label
+                                        className="form-check-label"
+                                        htmlFor={`livestockUse-${useType}`}
+                                      >
+                                        {useType}
+                                      </label>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </>
+                        )}
 
                           <div className="mt-2">
                             <div className="form-group pb-3 mb-0">
@@ -2072,10 +2615,25 @@ setAttributes(updatedAttributes);
                             )}
                           </div>
                         </div>
-
                           </div>
                         </div>
                       </div>
+
+                      {isLivestockSelected && (
+                        <div className="row mt-3">
+                          <div className="col-12 mt-4">
+                            <HealthComplianceComponent
+                              disableForm={disableForm}
+                              formData={formData}
+                              error={mergedError}
+                              setFormData={setFormData}
+                              healthCertificateRef={HealthCertificateRef}
+                              onUploadHealthCertificate={handleChangeImage}
+                              onRemoveHealthCertificate={removeHealthCertificate}
+                            />
+                          </div>
+                        </div>
+                      )}
 
                       <div className="row">
                         <div className="col-12 mt-4">
@@ -2083,6 +2641,16 @@ setAttributes(updatedAttributes);
                             <div className="trade-card__header">
                               <h4>Trade Information</h4>
                             </div>
+                            {isLivestockSelected ? (
+                              <LivestockTradeInformationComponent
+                                disableForm={disableForm}
+                                formData={formData}
+                                error={mergedError}
+                                setFormData={setFormData}
+                                pricePerHeadMax={LIVESTOCK_PRICE_PER_HEAD_MAX}
+                              />
+                            ) : (
+                              <>
                             <div className="trade-grid">
                               <div className="trade-field">
                                 <label className="visually-hidden" htmlFor="unitType">
@@ -2213,7 +2781,7 @@ setAttributes(updatedAttributes);
                                     Minimum quantity is required
                                   </p>
                                 )}
-                                {error.quantity && <p className="text-danger">{error.quantity}</p>}
+                                {mergedError.quantity && <p className="text-danger">{mergedError.quantity}</p>}
                               </div>
                               <div className="trade-field">
                                 <label className="visually-hidden" htmlFor="actualPrice">
@@ -2307,8 +2875,8 @@ setAttributes(updatedAttributes);
                                   />
                                   <span className="trade-input-label">Discounted Price</span>
                                 </div>
-                                {error.discountedPrice && (
-                                  <p className="text-danger">{error.discountedPrice}</p>
+                                {mergedError.discountedPrice && (
+                                  <p className="text-danger">{mergedError.discountedPrice}</p>
                                 )}
                               </div>
                             </div>
@@ -2349,7 +2917,7 @@ setAttributes(updatedAttributes);
                                     <div key={i}>
                                       {item?.type === 'image' ? (
                                         <div className="position-relative ">
-                                          <img
+                                           <img
                                             alt="docx"
                                             src={item?.url}
                                             height={50}
@@ -2395,6 +2963,8 @@ setAttributes(updatedAttributes);
                                 </div>
                               )}
                             </div>
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -2402,6 +2972,14 @@ setAttributes(updatedAttributes);
 
                       <div className="row mt-3">
                         <div className="col-12 mt-4">
+                          {isLivestockSelected ? (
+                            <LivestockLogisticsInformationComponent
+                              disableForm={disableForm}
+                              formData={formData}
+                              error={mergedError}
+                              setFormData={setFormData}
+                            />
+                          ) : (
                           <div className="card product-card logistics-card">
                             <div className="logistics-card__header">
                               <h4>Logistics Information</h4>
@@ -2753,30 +3331,33 @@ setAttributes(updatedAttributes);
                                 classNamePrefix="product-keyword"
                                 isDisabled={disableForm}
                               />
-                              {error.productKeywords && (
-                                <p className="text-danger">{error.productKeywords}</p>
+                              {mergedError.productKeywords && (
+                                <p className="text-danger">{mergedError.productKeywords}</p>
                               )}
                             </div>
 
                           </div>
+                          )}
                         </div>
                       </div>
 
-                      <div className="row mt-3">
-                        <div className="col-12 mt-4">
-                          <div className="card product-card logistics-card sample-card">
-                            <SampleProductComponent
-                              disableForm={disableForm}
-                              formData={formData}
-                              setFormData={setFormData}
-                              values={values}
-                              errors={errors}
-                              touched={touched}
-                              submitAttempted={submitAttempted || submitCount > 0}
-                            />
+                      {!isLivestockSelected && (
+                        <div className="row mt-3">
+                          <div className="col-12 mt-4">
+                            <div className="card product-card logistics-card sample-card">
+                              <SampleProductComponent
+                                disableForm={disableForm}
+                                formData={formData}
+                                setFormData={setFormData}
+                                values={values}
+                                errors={errors}
+                                touched={touched}
+                                submitAttempted={submitAttempted || submitCount > 0}
+                              />
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      )}
 
                       <div className="d-flex justify-content-end mt-5 mb-4 gap-3">
                         <button

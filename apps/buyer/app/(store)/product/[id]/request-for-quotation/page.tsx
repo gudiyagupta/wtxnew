@@ -21,7 +21,7 @@ import { Spinner } from '@wtx/shared/ui';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
 import { Storage } from 'aws-amplify';
-import requestProductQuoteValidationSchema from 'apps/buyer/validations/requestProductQuoteValidation';
+import requestProductQuoteValidationSchema, { createValidationSchema } from 'apps/buyer/validations/requestProductQuoteValidation';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
 import { ArrowLeft } from 'lucide-react';
@@ -83,6 +83,12 @@ const RequestForQuotation = (props: any) => {
 
   // product details
   const product = data ? data.getProduct.data : {};
+  const isLivestockProduct = useMemo(() => {
+    const productType = String(
+      product?.productType || product?.attributes?.productType || ''
+    ).toLowerCase();
+    return productType === 'livestock';
+  }, [product?.productType, product?.attributes?.productType]);
   const pricePerUnit = isSampleProduct
     ? product?.samplePricePerPiece
     : product?.discountedPrice ?? product?.unitPrice;
@@ -156,16 +162,6 @@ const RequestForQuotation = (props: any) => {
       })
     );
   }, [totalPrice]);
-  const getPickupDateFromDays = (pickupDaysValue: any) => {
-    if (!pickupDaysValue || pickupDaysValue === '') return null;
-    const days = Number(pickupDaysValue);
-    if (!Number.isFinite(days) || days < 0) return null;
-    const baseDate = new Date();
-    baseDate.setHours(0, 0, 0, 0);
-    baseDate.setDate(baseDate.getDate() + days);
-    return baseDate;
-  };
-
   // For showing the kyb/kyc status to user
 
   const handleAlert = () => {
@@ -242,7 +238,6 @@ const RequestForQuotation = (props: any) => {
   }, [isTooltipActive]);
 
   const handleRaiseRequest = async (values: any) => {
-    // handle kyc status logic
     if (getKycStatus(buyerData?.kyc)) {
       setShowAddressPopup(true);
       return;
@@ -252,27 +247,32 @@ const RequestForQuotation = (props: any) => {
       return;
     }
     const quantityToSend = Number(count) || 0;
-     const expectedPriceToSend = totalPrice;
+    const expectedPriceToSend = totalPrice;
+
+    const payload = {
+      input: {
+        additionalNotes: values?.details,
+        expectedDeliveryDate: values?.expectedDeliveryDate,
+        expiryDate: values?.date,
+        productId: id,
+        quantity: quantityToSend,
+        expectedPrice: expectedPriceToSend,
+        integrityTracker:
+          !isLivestockProduct && values?.integrity_tracker === 'Yes'
+            ? true
+            : false,
+        isSampleOrder: isSampleProduct,
+        ...(isSampleProduct && {
+          customizationDetails: files,
+        }),
+        ...(files && files.length > 0 ? { attachments: files } : {}),
+      },
+    };
+
     try {
       setLoading(true);
       const { data } = await createInvitedRFQ({
-        variables: {
-          input: {
-            additionalNotes: values?.details,
-            expectedDeliveryDate: values?.expectedDeliveryDate,
-            expiryDate: values?.date,
-            productId: id,
-            quantity: quantityToSend,
-            expectedPrice: expectedPriceToSend,
-            integrityTracker:
-              values?.integrity_tracker === 'Yes' ? true : false,
-            isSampleOrder: isSampleProduct,
-            ...(isSampleProduct && {
-              customizationDetails: files,
-            }),
-            ...(files && files.length > 0 ? { attachments: files } : {}),
-          },
-        },
+        variables: payload,
       });
       trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED, {
         product_id: id,
@@ -370,7 +370,7 @@ const RequestForQuotation = (props: any) => {
       <Formik
         initialValues={initialState}
         enableReinitialize
-        validationSchema={requestProductQuoteValidationSchema}
+        validationSchema={createValidationSchema(isLivestockProduct)}
         onSubmit={(values) => {
           handleRaiseRequest(values);
         }}
@@ -551,7 +551,7 @@ const RequestForQuotation = (props: any) => {
                     </div>
                     <div className="rfq-specify-body">
                       <div className="rfq-specify-field">
-                       <div className={`rfq-specify-input rfq-inline-input${errors?.expectedDeliveryDate && touched?.expectedDeliveryDate ? ' rfq-pill-error' : ''}`}>
+                        <div className={`rfq-specify-input rfq-inline-input${errors?.expectedDeliveryDate && touched?.expectedDeliveryDate ? ' rfq-pill-error' : ''}`}>
                           <span className="rfq-inline-label">
                             Expected Delivery Date
                           </span>
@@ -571,23 +571,23 @@ const RequestForQuotation = (props: any) => {
                                   className="cursor-pointer"
                                 />
                               }
-                             selected={values.expectedDeliveryDate}
+                              selected={values.expectedDeliveryDate}
                               className="rfq-inline-date-input"
                               onBlur={() => setFieldTouched('expectedDeliveryDate', true)}
                               onChange={(date: any) => {
-                                  setFieldValue('expectedDeliveryDate', date);
+                                setFieldValue('expectedDeliveryDate', date);
                               }}
                             />
                           </div>
                         </div>
-                         {errors?.expectedDeliveryDate && touched?.expectedDeliveryDate && (
+                        {errors?.expectedDeliveryDate && touched?.expectedDeliveryDate && (
                           <div className="rfq-error-message">
                             <IoWarning className="rfq-error-icon" size={15} />
-                               <span>{errors?.expectedDeliveryDate as string}</span>
+                            <span>{errors?.expectedDeliveryDate as string}</span>
                           </div>
                         )}
                       </div>
-                      <div className="rfq-specify-field">
+                      {!isLivestockProduct && (<div className="rfq-specify-field">
                         <div className={`rfq-specify-input rfq-inline-input${errors?.integrity_tracker && touched?.integrity_tracker ? ' rfq-pill-error' : ''}`}>
                           <div className="rfq-inline-label">
                             <span>Integrity Tracker required?</span>
@@ -670,7 +670,7 @@ const RequestForQuotation = (props: any) => {
                             <span>{errors?.integrity_tracker}</span>
                           </div>
                         )}
-                      </div>
+                      </div>)}
                     </div>
                   </div>
                   {/* <div className="rfq-address-card mt-4">
