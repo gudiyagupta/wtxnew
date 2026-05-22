@@ -86,6 +86,8 @@ const guestRoutes = [
   '/user-selection',
   '/switch-to-seller',
   '/update-password',
+  '/privacy-policy',
+  '/terms',
 ];
 const hybridRoutes = ['/'];
 
@@ -96,8 +98,11 @@ export function middleware(request: NextRequest) {
   const onboardStatus =
     request.cookies.get('onboardedStatus')?.value === 'true';
 
-  // Check seller password for ALL routes except '/' (password check happens on '/' page itself)
-  if (path !== '/') {
+  // Routes that bypass platform password check (static pages)
+  const bypassPasswordRoutes = ['/privacy-policy', '/terms'];
+
+  // Check seller password for ALL routes except '/' and static pages
+  if (path !== '/' && !bypassPasswordRoutes.some(route => path.startsWith(route))) {
     const wtxRedirectToDashboard =
       request.cookies.get('wtxRedirectToDashboard')?.value === 'true';
 
