@@ -212,6 +212,7 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
           HSNCode
           additionalNotes
           productImage
+          productRating
           productExtraImage {
             url
             name
@@ -362,6 +363,7 @@ export const GET_ALL_OPEN_QUOTE = gql`
           image
         }
         averageRating
+        productRating
         isSampleOrder
         rank
         productScore
@@ -1503,6 +1505,7 @@ export const GET_ORDER_DETAIL = gql`
           quantity
           categoryName
           subCategoryName
+          rating
         }
         buyer {
           id

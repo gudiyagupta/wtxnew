@@ -179,7 +179,6 @@ const RfqSubmit = () => {
   });
 
   const rfqData = data?.getRfqViewDetail?.data;
-  console.log("🚀 ~ RfqSubmit ~ rfqData:", rfqData)
   const userId = Cookies.get('userId');
 
   const { data: servicesData } = useQuery(GET_PPD_SERVICES, {

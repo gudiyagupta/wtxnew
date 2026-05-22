@@ -124,7 +124,7 @@ const mapQuoteToCardData = (
     sellerImage: quote?.sellerImage?.image || '',
     tooltipText: getMatchBreakdownTooltip(quote),
     isVerified: quote?.sellerVerified || true,
-    averageRating: quote?.averageRating || 0,
+    averageRating: quote?.productRating || 0,
     isSelectedForPayment: quote?.isSelectedForPayment || false,
     address: address,
     farmName: quote?.farmName || '',
