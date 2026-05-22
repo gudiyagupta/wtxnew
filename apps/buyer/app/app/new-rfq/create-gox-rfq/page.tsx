@@ -1995,7 +1995,7 @@ const CreateGoxPage = () => {
 
    const getReturnUrl = () => {
     const returnTo = sessionStorage.getItem('returnToActiveOrder');
-    return returnTo || '/app/active-order';
+    return returnTo || '/app/new-rfq';
   };
 
   const clearReturnUrl = () => {

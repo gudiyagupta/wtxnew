@@ -55,7 +55,7 @@ export default function RegisterControl() {
   const setFieldValueRef = useRef<any>(null);
 
   // List out of all categories api call
-  const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
+  const { data: productCategories, loading: productCategoriesLoading } = useQuery(LIST_PRODUCT_CATEGORIES, {
     variables: {
       input: {
         // limit: 100,
@@ -718,20 +718,28 @@ export default function RegisterControl() {
 
                       <div className="field-stack mt-2">
                         <label className="onboarding-label">Categories of Interest</label>
-                        <div className="chip-container">
-                          {categories?.map((category: any, index: any) => (
-                            <button
-                              key={index}
-                              type="button"
-                              className={`auth-chip ${selectedCategories.includes(category?.id) ? 'auth-chip-selected' : ''} `}
-                              onClick={() => {
-                                !loading && handleSelectCategories(category?.id, setFieldValue);
-                              }}
-                            >
-                              {category?.name}
-                            </button>
-                          ))}
-                        </div>
+                        {productCategoriesLoading ? (
+                          <div className="chip-container">
+                            {[1, 2, 3, 4, 5].map((i) => (
+                              <div key={i} className="skeleton-chip"></div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="chip-container">
+                            {categories?.map((category: any, index: any) => (
+                              <button
+                                key={index}
+                                type="button"
+                                className={`auth-chip ${selectedCategories.includes(category?.id) ? 'auth-chip-selected' : ''} `}
+                                onClick={() => {
+                                  !loading && handleSelectCategories(category?.id, setFieldValue);
+                                }}
+                              >
+                                {category?.name}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                         {errors.categories &&
                           touched.categories &&
                           errors.categories && (

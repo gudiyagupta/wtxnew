@@ -2,6 +2,7 @@
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
+import { useRouter } from 'next/navigation'
 import styles from '../new-rfq/active-rfq.module.css';
 import {
   FilterOption,
@@ -20,6 +21,9 @@ import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import moment from 'moment';
+import toast from 'react-hot-toast';
+import { Messagesocket } from 'apps/ppd/utils/messageSocket';
+import { SOCKET_MESSAGE_EVENTS } from 'apps/ppd/constants/socket_constant';
 
 type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
 type HiddenAmountFilterKey = 'all';
@@ -249,6 +253,7 @@ const mapOngoingGraphQLRfqToRfqItem = (
     id: String(item?.id || ''),
     title: String(item?.productName || ''),
     buyer: String(item?.buyerName || ''),
+    buyerId: String(item?.buyerId || ''),
     description: String(
       item?.detailRequirements || item?.additionalNotes || ''
     ),
@@ -296,6 +301,7 @@ const formatCountLabel = (count: number) => {
 };
 
 const OngoingRfqPage = () => {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
   const [postedTimePreset, setPostedTimePreset] =
@@ -445,6 +451,62 @@ const OngoingRfqPage = () => {
     setCurrentPage(selectedPage);
   };
 
+    function handleMessageClick(rfq: RfqItem) {
+    const { userId, userName, userType } = { userId: rfq.buyerId, userName: rfq.buyer, userType: 'buyer' };
+    if (!userId) {
+      toast.error('Missing user information');
+      return;
+    }
+
+    const currentPpdId = Cookies.get('userId');
+
+    const userTypeMapping: Record<string, string> = {
+      'Buyer': 'buyerId',
+      'Seller': 'sellerId',
+      'PPD': 'ppdId',
+      'GoX': 'transxId',
+      'buyer': 'buyerId',
+      'seller': 'sellerId',
+      'ppd': 'ppdId',
+      'transx': 'transxId',
+    };
+    const userTypeField = userTypeMapping[userType] || 'buyerId';
+
+    const CreateChatBody: any = {
+      ppdId: currentPpdId,
+      [userTypeField]: userId,
+    };
+
+    const successHandler = (data: any) => {
+      if (data?.success && data?.data) {
+        const createdChat = {
+          ...data.data,
+          receiverUser: {
+            ...data.data.receiverUser,
+            fullName: userName,
+          },
+        };
+        localStorage.setItem('mDetails', JSON.stringify(createdChat));
+        router.push('/app/message');
+      } else {
+        toast.error(data?.message || 'Failed to create chat');
+      }
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    };
+
+    const errorHandler = (err: any) => {
+      console.error('[handleMessageClick] Received error:', err);
+      toast.error(err?.message || 'Failed to create chat');
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    };
+
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
+  }
+
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
@@ -514,6 +576,7 @@ const OngoingRfqPage = () => {
                   onChangeRequestClick={handleChangeRequestClick}
                   notificationCount={rfq.unreadChangeRequestCount || 0}
                   productQuotePriceLabel="Service Quote Price ($)"
+                  onMessageClick={handleMessageClick}
                 />
               ))}
             </div>

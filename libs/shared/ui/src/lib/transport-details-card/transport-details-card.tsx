@@ -134,8 +134,12 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   // All packages are always expanded by default
   const [expandedPackages, setExpandedPackages] = useState<Set<number>>(() => {
     const initial = new Set<number>();
-    for (let i = 0; i < packages.length; i++) {
-      initial.add(i);
+    if (packages.length <= 1) {
+      initial.add(0);
+    } else {
+      for (let i = 0; i < packages.length; i++) {
+        initial.add(i);
+      }
     }
     return initial;
   });
