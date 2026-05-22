@@ -86,7 +86,8 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
 const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   const pathName = usePathname();
   const searchParams = useSearchParams();
-  const requestedTab = searchParams.get('tab');
+  const initialTab: 'listed' | 'ready' =
+    useMemo(() => (searchParams.get('tab') === 'ready' ? 'ready' : 'listed'), [searchParams]);
   const requestedMarketplace = searchParams.get('marketplace');
   const isLivestockInTransitPath = pathName?.includes(
     '/app/orders/livestock-intransit'
@@ -94,9 +95,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   const isInTransitMarketplace =
     isLivestockInTransitPath ||
     requestedMarketplace === 'in-transit' || requestedMarketplace === 'livestock';
-  const [activeTab, setActiveTab] = useState<'listed' | 'ready'>(
-    requestedTab === 'ready' ? 'ready' : 'listed'
-  );
+  const [activeTab, setActiveTab] = useState<'listed' | 'ready'>(initialTab);
   const [secondaryOrders, setSecondaryOrders] = useState<any[]>([]);
   const [readyToListRfqs, setReadyToListRfqs] = useState<RfqItem[]>([]);
   const [userId, setUserId] = useState('');
@@ -118,12 +117,6 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
 
   const [rfqLoading, setRfqLoading] = useState(false);
   const { fetchRFQs } = useGetAllRFQs();
-
-  useEffect(() => {
-    if (requestedTab === 'ready' || requestedTab === 'listed') {
-      setActiveTab(requestedTab);
-    }
-  }, [requestedTab]);
 
   // Debounced search for each tab
   const debouncedListedSearch = useDebounce(listedSearchValue, 600);
@@ -169,7 +162,10 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
     }
   );
 
-  const getSecondaryData = data?.SecondaryOrderHistory?.data ?? [];
+  const getSecondaryData = useMemo(
+    () => data?.SecondaryOrderHistory?.data ?? [],
+    [data?.SecondaryOrderHistory?.data]
+  );
   const totalCount = data?.SecondaryOrderHistory?.totalCount;
 
   useEffect(() => {

@@ -14,6 +14,7 @@ export function Menu() {
           tabIndex={-1}
           id="navbar-default"
           aria-labelledby="navbar-defaultLabel"
+          data-bs-backdrop="static"
         >
           <div className="offcanvas-body gap-2">
             <li className="dropdown me-3 d-none d-lg-block">
