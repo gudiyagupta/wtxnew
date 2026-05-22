@@ -130,7 +130,7 @@ export default function RfqDetailsCard({
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'N/A';
-    const parsedDate = moment(dateString, moment.ISO_8601, true);
+    const parsedDate = moment.utc(dateString, moment.ISO_8601, true);
     if (!parsedDate.isValid()) {
       return String(dateString);
     }

@@ -74,7 +74,7 @@ export interface OngoingRfqCardProps {
   rfq: RfqItem;
   onCardClick?: (rfqId: string) => void;
   onChangeRequestClick?: (rfqId: string) => void;
-  onMessageClick?: (rfqId: string) => void;
+  onMessageClick?: (rfq: RfqItem) => void;
   onMenuClick?: (rfqId: string, event: React.MouseEvent) => void;
   onCancelOrder?: (rfqId: string) => void;
   className?: string;
@@ -160,7 +160,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
   const handleMessageClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (onMessageClick) {
-      onMessageClick(rfq.id);
+      onMessageClick(rfq);
     } else {
       window.location.href = '/app/message';
     }

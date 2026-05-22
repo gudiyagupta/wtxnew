@@ -230,6 +230,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     id: order.id,
     title: productName,
     buyer: buyerName,
+    buyerId: order.buyerId || '',
     description: order.ppdNotes || '',
     status: statusMap[order.orderStatus] || 'pending',
     createdAt: quotationDate,

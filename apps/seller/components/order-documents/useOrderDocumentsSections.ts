@@ -34,7 +34,11 @@ export const useOrderDocumentsSections = (mainOrderId?: string | null) => {
       const response = await downloadPo({ variables: { poId } });
       const result = response?.data?.downloadPo;
       if (result?.success && result?.pdfUrl) {
-        window.open(result.pdfUrl, '_blank');
+        const link = document.createElement('a');
+        link.href = result.pdfUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.click();
         toast.success(result.message || 'Purchase order downloaded');
       } else {
         toast.error(result?.message || 'Failed to download purchase order');
@@ -55,7 +59,11 @@ export const useOrderDocumentsSections = (mainOrderId?: string | null) => {
       });
       const result = response?.data?.generateInvoicePDF;
       if (result?.success && result?.invoiceUrl) {
-        window.open(result.invoiceUrl, '_blank');
+        const link = document.createElement('a');
+        link.href = result.invoiceUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.click();
         toast.success(result.message || 'Invoice generated');
       } else {
         toast.error(result?.message || 'Failed to generate invoice');

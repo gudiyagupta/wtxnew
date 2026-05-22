@@ -202,6 +202,60 @@ export const GET_ORDER_HISTORY = gql`
   }
 `;
 
+export const GET_ORDER_HISTORY_PAGINATION = gql`
+  query GetOrderHistory($limit: Int, $skip: Int, $sort: SortingKey, $search: String, $filter: OrderFilter) {
+    getOrderHistory(limit: $limit, skip: $skip, sort: $sort, search: $search, filter: $filter) {
+      hasUnreadOrderNotifications
+      success
+      message
+      pagination {
+        total
+        limit
+        skip
+        pages
+        lastEvaluatedKey
+        totalCount
+        hasMore
+      }
+      data {
+          id
+          createdAt
+          orderStatus
+          total
+          rfqType
+          poType
+          ppdPo {
+            poId
+          }
+          buyer {
+            email
+            firstName
+            lastName
+            fullName
+            phone
+          }
+          seller {
+            businessName
+            email
+          }
+          item {
+            name
+          }
+          deliveryAddress {
+            assignedDriverId
+            assignedDriverName
+            assignedVehicleId
+          }
+          shipmentDetails {
+            shipmentId
+            labelId
+          }
+          transportedBy
+        }
+    }
+  }
+`;
+
 export const GET_RFQ_VIEW_DETAIL = gql`
 query GetRfqViewDetail($input: GetRfqDetail!) {
   getRfqViewDetail(input: $input) {

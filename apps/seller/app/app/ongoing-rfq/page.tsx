@@ -21,6 +21,10 @@ import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
+import toast from 'react-hot-toast';
+import { Messagesocket } from 'apps/ppd/utils/messageSocket';
+import { SOCKET_MESSAGE_EVENTS } from 'apps/seller/utils';
+import { useRouter } from 'next/navigation';
 
 type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
@@ -43,6 +47,7 @@ type GraphQLOngoingRfqItem = {
   id: string;
   productName: string;
   buyerName: string;
+  buyerId: string;
   detailRequirements?: string | null;
   preferredLocation?: string[] | null;
   additionalNotes?: string | null;
@@ -151,6 +156,7 @@ const mapOngoingGraphQLRfqToRfqItem = (
     id: String(item?.id || ''),
     title: String(item?.productName || ''),
     buyer: String(item?.buyerName || ''),
+    buyerId: String(item?.buyerId || ''),
     description: String(
       item?.detailRequirements || item?.additionalNotes || ''
     ),
@@ -191,6 +197,7 @@ const formatCountLabel = (count: number) => {
 };
 
 const OngoingRfqPage = () => {
+  const router = useRouter();
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [openCancel, setOpenCancel] = useState(false);
   const [cancelQuoteId, setCancelQuoteId] = useState('');
@@ -356,6 +363,66 @@ const OngoingRfqPage = () => {
     }
   };
 
+  function handleMessageClick(rfq: RfqItem) {
+    const { userId, userName, userType } = {
+      userId: rfq.buyerId,
+      userName: rfq.buyer,
+      userType: 'buyer',
+    };
+    if (!userId) {
+      toast.error('Missing user information');
+      return;
+    }
+
+    const currentSellerId = Cookies.get('userId');
+
+    const userTypeMapping: Record<string, string> = {
+      Buyer: 'buyerId',
+      Seller: 'sellerId',
+      PPD: 'ppdId',
+      GoX: 'transxId',
+      buyer: 'buyerId',
+      seller: 'sellerId',
+      ppd: 'ppdId',
+      transx: 'transxId',
+    };
+    const userTypeField = userTypeMapping[userType] || 'buyerId';
+
+    const CreateChatBody: any = {
+      sellerId: currentSellerId,
+      [userTypeField]: userId,
+    };
+
+    const successHandler = (data: any) => {
+      if (data?.success && data?.data) {
+        const createdChat = {
+          ...data.data,
+          receiverUser: {
+            ...data.data.receiverUser,
+            fullName: userName,
+          },
+        };
+        localStorage.setItem('mDetails', JSON.stringify(createdChat));
+        router.push('/app/message');
+      } else {
+        toast.error(data?.message || 'Failed to create chat');
+      }
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    };
+
+    const errorHandler = (err: any) => {
+      console.error('[handleMessageClick] Received error:', err);
+      toast.error(err?.message || 'Failed to create chat');
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    };
+
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+    Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
+  }
+
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
@@ -419,6 +486,7 @@ const OngoingRfqPage = () => {
                         setCancelQuoteId(quoteId);
                         setOpenConfirmation(true);
                       }}
+                      onMessageClick={handleMessageClick}
                     />
                   ))}
                 </div>

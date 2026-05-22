@@ -5,7 +5,7 @@ import { ExternalLink, MoreVertical, Thermometer, Droplets, Info } from 'lucide-
 import { useMutation, useQuery } from '@apollo/client';
 import {
   GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
-  GET_CURRENT_TRANSX_ORDER_STATUS,
+  // GET_CURRENT_TRANSX_ORDER_STATUS,
   CONFIRM_PICKUP_DATE,
 } from 'apps/seller/graphql/queries/new-rfq';
 import {
@@ -236,14 +236,14 @@ export default function ShipmentTrackingCard({
       fetchPolicy: 'network-only',
     }
   );
-  const { data: transxOrderStatusData, refetch: refetchTransxOrderStatusBase } =
-    useQuery(GET_CURRENT_TRANSX_ORDER_STATUS, {
-      variables: {
-        orderId: orderId || null,
-      },
-      skip: !orderId || !isTransxOrder,
-      fetchPolicy: 'network-only',
-    });
+  // const { data: transxOrderStatusData, refetch: refetchTransxOrderStatusBase } =
+  //   useQuery(GET_CURRENT_TRANSX_ORDER_STATUS, {
+  //     variables: {
+  //       orderId: orderId || null,
+  //     },
+  //     skip: !orderId || !isTransxOrder,
+  //     fetchPolicy: 'network-only',
+  //   });
 
   // Get status and timeline from API or use prop
   const statusPayload = orderStatusData?.getCurrentOrderStatus?.data;
@@ -260,9 +260,10 @@ export default function ShipmentTrackingCard({
   };
   const statusToUse = apiStatus || orderStatus;
   const refetchOrderStatus = () =>
-    isTransxOrder
-      ? refetchTransxOrderStatusBase?.()
-      : refetchOrderStatusBase?.();
+    // isTransxOrder
+    //   ? refetchTransxOrderStatusBase?.()
+    //   : 
+      refetchOrderStatusBase?.();
 
   const formatAddress = (
     address?: ShipmentTrackingCardProps['pickupAddress'] | any
