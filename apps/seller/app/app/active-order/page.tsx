@@ -171,7 +171,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
   };
 
   const productName = order.title || order.item?.name || order.productName || 'N/A';
-  const buyerName = order.buyer?.fullName || order.buyer?.name || 'N/A';
+  const buyerName = (order.buyer?.fullName || order.buyer?.name || 'N/A') as string;
 
   // Calculate total number of boxes from packageDimensions
   const numberOfBoxes = order.packageDimensions?.reduce((sum, pkg) => sum + (pkg.boxCount || 0), 0) || 0;
