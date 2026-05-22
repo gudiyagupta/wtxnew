@@ -78,6 +78,7 @@ const Message = () => {
   const [messageList, setMessageList] = useState<any>([]);
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const typingTimerRef = useRef<any>(null);
+  const [isCreatingChat, setIsCreatingChat] = useState(false);
 
   // Get group chats from API data only (no dummy fallback)
   const getGroupChatsFromAPI = () => {
@@ -1114,7 +1115,7 @@ const Message = () => {
           });
 
           // If sellerId is provided, try to find and select the seller chat
-          if (sellerId && chatList.length > 0) {
+          if (sellerId) {
             const findSeller = (item: any) =>
               item.sellerId === sellerId ||
               item.ppdId === sellerId ||
@@ -1126,28 +1127,60 @@ const Message = () => {
               setmesssageLoading(true);
               selectChat(existingSeller, chatList.findIndex(findSeller));
             } else if (!existingSeller && !loading) {
-              // No existing chat with this seller: create a new temp chat and open it
-              const newChat = {
-                id: '',
+              // No existing chat with this seller: create chat immediately via socket
+              setmesssageLoading(true);
+              setIsCreatingChat(true);
+              setUserName({ name: sellerName || 'Seller', index: 0 });
+
+              const CreateChatBody = {
                 buyerId: Cookies.get('userId'),
                 sellerId: sellerId,
-                updatedAt: '',
-                chatMessageId: '',
-                // status: 'offline',
-                receiverUser: { image: sellerImage || '', fullName: sellerName || 'Seller' },
-                muted: { buyer: false, seller: false, ppd: false, transx: false },
-                lastMessage: {},
-                unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 }
-              } as any;
+              };
 
-              const updatedChatList = [newChat, ...chatList];
-              setChatList(updatedChatList);
-              setSelectedUser(newChat);
-              setActiveChatIndex(0);
-              setIsChatOpen(true);
-              setmesssageLoading(false);
-              setMessageList([]); // Clear message list for new chat
-              setUserName({ name: sellerName || 'Seller', index: 0 });
+              const successHandler = (data: any) => {                
+                if (data?.success && data?.data) {
+                  const createdChat = data.data;
+                  const enrichedChat = {
+                    ...createdChat,
+                    id: createdChat.id,
+                    buyerId: Cookies.get('userId'),
+                    sellerId: sellerId,
+                    receiverUser: {
+                      ...createdChat.receiverUser,
+                      fullName: sellerName || createdChat.receiverUser?.fullName || 'Seller',
+                      image: sellerImage || createdChat.receiverUser?.image || ''
+                    },
+                    muted: { buyer: false, seller: false, ppd: false, transx: false },
+                    lastMessage: {},
+                    unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 }
+                  };
+
+                  setChatList((prev: any[]) => {
+                    const exists = prev.some((chat) => chat.id === enrichedChat.id);
+                    return exists ? prev : [enrichedChat, ...prev];
+                  });
+                  setSelectedUser(enrichedChat);
+                  setActiveChatIndex(0);
+                  setIsChatOpen(true);
+                  setMessageList([]);
+                  toast.success(`Chat started with ${sellerName || 'Seller'}`);
+                }
+                setIsCreatingChat(false);
+                Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+                Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+              };
+
+              const errorHandler = (err: any) => {
+                console.error('[productDetails] Failed to create chat:', err);
+                toast.error(err?.message || 'Failed to create chat');
+                setmesssageLoading(false);
+                setIsCreatingChat(false);
+                Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+                Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+              };
+              Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, successHandler);
+              Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
+              Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
             }
           }
         } else if (!isDataFresh) {
@@ -2026,8 +2059,8 @@ const Message = () => {
                   <div className="container-fluid h-100">
                     <div className="row h-100">
                       {/* Chat List - Full Screen when no chat selected */}
-                      {!selectedUser && (
-                        <div className="col-12 bg-white chat-fixed-height" style={{ padding: 0 }}>
+                      {!selectedUser && !isCreatingChat && (
+                        <div className="chat-listing-page col-12 bg-white chat-fixed-height" style={{ padding: 0 }}>
                           {/* Chat Sidebar Search */}
                           <ChatSidebarSearch
                             chatList={chatList}
@@ -2083,8 +2116,19 @@ const Message = () => {
                       )}
 
                       {/* Chat Conversation - Full Screen when chat selected */}
-                      {selectedUser && (
-                        <div className="col-12 chat chat-fixed-height">
+                      {(selectedUser || isCreatingChat) && (
+                        <div className="col-12 chat chat-fixed-height user-chat">
+                          {isCreatingChat ? (
+                            <div className="d-flex align-items-center justify-content-center h-100">
+                              <div className="text-center">
+                                <div className="spinner-border text-primary mb-2" role="status">
+                                  <span className="visually-hidden">Loading...</span>
+                                </div>
+                                <p className="text-muted mb-0">Opening chat...</p>
+                              </div>
+                            </div>
+                          ) : (
+                            <>
                           {/* Main Chat Header*/}
                           <ChatHeader
                             selectedUser={selectedUserForHeader}
@@ -2159,6 +2203,8 @@ const Message = () => {
                               }))}
                             />
                           </div>
+                            </>
+                          )}
                         </div>
                       )}
                     </div>

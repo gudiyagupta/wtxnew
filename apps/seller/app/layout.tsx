@@ -30,6 +30,10 @@ import { HelpProvider } from '../contexts/HelpContext';
 import HelpModal from '../components/help/HelpModal';
 import DraggableHelpButton from '../components/help/DraggableHelpButton';
 import './seller-global.css';
+import {
+  initiateSuspensionSocket,
+  initSuspensionListener,
+} from '../utils/suspensionSocket';
 
 // Function to handle logout
 let hasLoggedOut = false;
@@ -354,6 +358,15 @@ export default function RootLayout({
   useEffect(() => {
     document.title = getRouteTitle(pathname, 'Seller');
   }, [pathname]);
+
+  // Initialize suspension socket listener
+  useEffect(() => {
+    const socket = initiateSuspensionSocket();
+    if (socket) {
+      const cleanup = initSuspensionListener(socket);
+      return cleanup;
+    }
+  }, []);
 
   //  useEffect(() => {
   //   if (typeof window !== 'undefined') {
