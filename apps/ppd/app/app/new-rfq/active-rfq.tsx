@@ -88,6 +88,7 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
     id: String(item?.id || ''),
     title: String(item?.productName || ''),
     buyer: String(item?.buyerName || ''),
+    buyerId: String(item?.buyerId || ''),
     description: String(
       item?.detailRequirements || item?.additionalNotes || ''
     ),

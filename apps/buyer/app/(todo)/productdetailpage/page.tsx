@@ -47,6 +47,7 @@ import {
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
 import WarningModal from 'apps/buyer/components/modal/WarningModal';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import kycStartIllustration from '../../../assets/kyc-symbol.jpg';
 import Cookies from 'js-cookie';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
@@ -670,9 +671,8 @@ export default function ProductDetailsPage() {
                       buyerName: SecondaryProductDetail?.buyerDetails?.fullName || SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.poDetails?.buyer?.fullName,
                     },
                   }}
-                  preferredVendorLocation={SecondaryProductDetail?.preferredVendorLocations && Array.isArray(SecondaryProductDetail.preferredVendorLocations)
-                    ? SecondaryProductDetail.preferredVendorLocations.join(', ')
-                    : undefined}
+                  preferredVendorLocation={undefined}
+                  showpreferredVendorLocation={false}
                   businessDetails={{
                     businessName: SecondaryProductDetail?.buyerDetails?.businessName || SecondaryProductDetail?.buyerDetails?.fullName || SecondaryProductDetail?.poDetails?.buyer?.fullName || 'Buyer Company Pvt. LTD',
                     rating: SecondaryProductDetail?.buyerDetails?.rating || SecondaryProductDetail?.poDetails?.buyer?.rating || 0,
@@ -1083,27 +1083,18 @@ export default function ProductDetailsPage() {
               textLine2="To complete onboarding, please click yes."
             />
           )}
-          {showModal && modalType && modalType !== 'onboarding' && (
+          {showModal && modalType && modalType === 'kyc' && (
             <AlertModal
               successHandler={handleModal}
               handleClose={handleClose}
-              title={
-                modalType === 'kyc'
-                  ? 'Complete KYC/KYB Verification'
-                  : 'Add Bank Account'
-              }
-              subtitle={
-                modalType === 'kyc'
-                  ? `Please complete your KYC/KYB verification to access all features.`
-                  : 'Add your bank account to start with payments.'
-              }
-              btnName={
-                modalType === 'kyc'
-                  ? 'Verify Now'
-                  : 'Add Bank Account'
-              }
-              image={modalType === 'kyc' ? kycStartIllustration.src : undefined}
+              title="Complete KYC/KYB Verification"
+              subtitle="Please complete your KYC/KYB verification to access all features."
+              btnName="Verify Now"
+              image={kycStartIllustration.src}
             />
+          )}
+          {showModal && modalType === 'bank' && (
+            <BankConfirmationModal content='Please add your bank account before purchasing.' onClose={handleClose} />
           )}
           <BuyerProfileModal
             isOpen={isProfileModalOpen}

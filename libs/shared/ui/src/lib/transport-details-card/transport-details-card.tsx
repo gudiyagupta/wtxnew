@@ -91,11 +91,17 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
 
-  // State to track expanded packages - initialize all packages as expanded
+  // State to track expanded packages
+  // If only 1 package, keep it expanded initially (no accordion needed)
+  // If multiple packages, all expanded initially
   const [expandedPackages, setExpandedPackages] = useState<Set<number>>(() => {
     const initial = new Set<number>();
-    for (let i = 0; i < packages.length; i++) {
-      initial.add(i);
+    if (packages.length <= 1) {
+      initial.add(0);
+    } else {
+      for (let i = 0; i < packages.length; i++) {
+        initial.add(i);
+      }
     }
     return initial;
   });
