@@ -56,7 +56,7 @@ const RATING_OPTIONS: FilterOption[] = [
 
 interface OrderItem {
   id: string;
-  buyerId?: string;
+  buyerId: string;
   sellerId?: string;
   transxId?: string;
   buyerImage?: string;
@@ -186,6 +186,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
     id: order.id,
     title: productName,
     buyer: buyerName,
+    buyerId: order?.buyerId || '',
     description: order.notes || order.additionalNotes || order.detailRequirements || '',
     status: statusMap[order.orderStatus] || 'pending',
     createdAt: quotationDate,
