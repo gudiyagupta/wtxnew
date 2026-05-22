@@ -17,6 +17,7 @@ export interface NewActiveOrderCardProps {
     title?: string;
     additionalNotes?: string;
     productName?: string;
+    ppdImage?: string;
     item?: {
       name?: string;
       image?: string;
@@ -247,13 +248,13 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const connectedOrdersCount = subOrderRows.length;
   const hasSubOrders = connectedOrdersCount > 0;
   const noImageSrc = getImageSrc(NO_IMAGE);
-  const initialImage = order.item?.image || noImageSrc;
+  const initialImage = order.item?.image || order?.ppdImage || noImageSrc;
   const [displayImage, setDisplayImage] = useState(initialImage);
 
   // Reset display image when order changes (avoids stale fallback across list updates)
   useEffect(() => {
-    setDisplayImage(order.item?.image || noImageSrc);
-  }, [order?.id, order?.item?.image, noImageSrc]);
+    setDisplayImage(order.item?.image || order?.ppdImage || noImageSrc);
+  }, [order?.id, order?.item?.image, order?.ppdImage, noImageSrc]);
 
   // Product details
   const productImage = displayImage;
@@ -351,7 +352,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
               />
             </div>
             <div className={styles.productInfo}>
-              <h4 className={styles.productName}>{order.productName || order.item?.name || 'N/A'}</h4>
+              <h4 className={styles.productName}>{order.productName || order.item?.name || order?.title || 'N/A'}</h4>
               <p className={styles.productId}>{productId || ''}</p>
             </div>
             {rating !== null && rating !== 0 && (

@@ -38,6 +38,7 @@ export function Menu() {
           tabIndex={-1}
           id="navbar-default "
           aria-labelledby="navbar-defaultLabel "
+          data-bs-backdrop="static"
         >
           <div className="offcanvas-body gap-2 justify-content-center ">
             <li className="dropdown me-3 ">

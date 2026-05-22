@@ -12,7 +12,7 @@ import styles from './page.module.css';
 import ShowQRPickupModal from 'apps/buyer/components/modal/ShowQRPickupModal';
 import toast from 'react-hot-toast';
 import {
-  CheckOrderStatus,
+  // CheckOrderStatus,
   GENERATE_BUYER_QR,
 } from 'apps/buyer/graphql/queries/order';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
@@ -322,16 +322,16 @@ export default function GoxOrder({
     !!qrData &&
     (orderData?.orderStatus === 'READY_FOR_PICKUP' ||
       orderData?.orderStatus === 'READY_FOR_PICKUP_BUYER');
-  const { data: checkOrderData } = useQuery(CheckOrderStatus, {
-    pollInterval: shouldPollOrderStatus ? 5000 : 0,
-    variables: {
-      orderId: orderData?.id || '',
-      orderStatus: orderData?.orderStatus,
-    },
-    fetchPolicy: 'network-only',
-    skip: !orderData?.id || !orderData?.orderStatus || !qrData,
-  });
-  const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
+  // const { data: checkOrderData } = useQuery(CheckOrderStatus, {
+  //   pollInterval: shouldPollOrderStatus ? 5000 : 0,
+  //   variables: {
+  //     orderId: orderData?.id || '',
+  //     orderStatus: orderData?.orderStatus,
+  //   },
+  //   fetchPolicy: 'network-only',
+  //   skip: !orderData?.id || !orderData?.orderStatus || !qrData,
+  // });
+  const OrderStatusCheckInfo = currentOrderStatusData?.getCurrentOrderStatus?.data;
 
   useEffect(() => {
     return () => {
