@@ -601,7 +601,8 @@ export default function RFQStatusTrackerPpd({
               >
                 {isProcessing ? 'Processing...' : 'Start Processing'}
               </button>
-            ) : statusToUse === 'PROCESSING' ? (
+         ) : statusToUse === 'READY_FOR_PICKUP_BUYER' ||
+    statusToUse === 'READY_FOR_PICKUP' ? (
               <button className={styles.secondaryButton}>Shipping Label</button>
             ) : (
               ''

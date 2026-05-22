@@ -27,6 +27,10 @@ interface SellerProfileSectionProps {
       country?: string;
     };
     generatedFromPPD?: boolean;
+    kyc?: {
+      status?: string;
+    };
+    onboardedStatus?: boolean;
   } | null;
   rating?: number;
   isLoading?: boolean;
@@ -82,6 +86,7 @@ export default function SellerProfileSection({
 
   const isPPD = sellerData?.generatedFromPPD === true;
   const displayRating = rating?.toFixed(1) || 'N/A';
+  const isVerified = sellerData?.verificationStatus === 'APPROVED';
 
   const handleImageError = () => {
     setImageError(true);
@@ -124,9 +129,11 @@ export default function SellerProfileSection({
         <div className={styles.profileInfo}>
           <div className={styles.nameRow}>
             <span className={styles.name}>{sellerName}</span>
-            <span className={styles.verifiedBadge}>
-              <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
-            </span>
+            {isVerified && (
+              <span className={styles.verifiedBadge}>
+                <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
+              </span>
+            )}
           </div>
           <div className={styles.location}>{location}</div>
         </div>
