@@ -824,13 +824,14 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   };
 
   // Handler for package selection in shipping label
-  const handlePackageSelect = async () => {
+  const handlePackageSelect = async (packageName?: string) => {
     setLabelLoading(true);
     const toastId = toast.loading('Generating shipping label...');
     try {
       const { data } = await GenerateLabel({
         variables: {
           poId: orderData?.id,
+          packageName: packageName || null,
         },
       });
       if (data?.generateLabel?.success && data?.generateLabel?.labelUrl) {
@@ -1555,6 +1556,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setShowConfirmationModal(false)}
           onConfirm={handleConfirmationYes}
           onDownloadLabel={handlePackageSelect}
+          packages={packageData.map((pkg: any) => ({
+            packageName: pkg.packageName,
+            transxId: pkg.transxId,
+          }))}
         />
       )}
       {showNftReceivedCard && (

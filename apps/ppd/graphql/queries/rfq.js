@@ -811,6 +811,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
     success
     message
     total
+    totalRfqCount
     unreadChangeRequestCountTotal
     items {
       id

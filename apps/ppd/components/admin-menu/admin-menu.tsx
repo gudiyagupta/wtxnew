@@ -111,7 +111,7 @@ export function AdminMenu() {
   // Update new RFQ count
   useEffect(() => {
     if (rfqData?.getCombinedRFQs) {
-      const total = rfqData.getCombinedRFQs.total || rfqData.getCombinedRFQs.items?.length || 0;
+      const total = rfqData.getCombinedRFQs.totalRfqCount || rfqData.getCombinedRFQs.total || 0;
       setNewRfqCount(total);
     }
   }, [rfqData]);

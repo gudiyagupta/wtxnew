@@ -1997,8 +1997,8 @@ export const GENERATE_QR_DATA_B2B_BUYER = gql`
   }
 `;
 export const GENERATE_LABEL = gql`
-  query GenerateLabel($poId: String!) {
-    generateLabel(poId: $poId) {
+  query GenerateLabel($poId: String!, $packageName: String) {
+    generateLabel(poId: $poId, packageName: $packageName) {
       message
       success
       labelUrl

@@ -1179,5 +1179,6 @@ export default function SellerRatingSection({
         )}
       </>
     </div>
+    </div>
   );
 }
