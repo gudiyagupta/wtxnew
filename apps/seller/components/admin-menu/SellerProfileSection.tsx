@@ -31,6 +31,7 @@ interface SellerProfileSectionProps {
       status?: string;
     };
     onboardedStatus?: boolean;
+    verificationStatus?:string;
   } | null;
   rating?: number;
   isLoading?: boolean;
