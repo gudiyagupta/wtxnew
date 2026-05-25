@@ -2,7 +2,7 @@
 'use client';
 
 import './reviews.css';
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
 import {
   ReviewsDashboard,
@@ -12,6 +12,7 @@ import {
 import { GET_MY_REVIEWS } from 'apps/ppd/graphql/queries';
 import Star from 'apps/ppd/components/star/star';
 import PaginatedItems from 'apps/ppd/components/pagination/pagination';
+import { useDebounce } from 'apps/ppd/hooks/useDebounce';
 
 type ReviewRatingFilter = 'All' | '1' | '2' | '3' | '4' | '5';
 
@@ -102,25 +103,9 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
   const [reviewRating, setReviewRating] =
     useState<ReviewRatingFilter>('All');
   const [currentPage, setCurrentPage] = useState(0);
-  const [debouncedSearch, setDebouncedSearch] = useState('');
   const itemsPerPage = 10;
-  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    if (debounceTimeoutRef.current) {
-      clearTimeout(debounceTimeoutRef.current);
-    }
-    debounceTimeoutRef.current = setTimeout(() => {
-      setDebouncedSearch(search);
-      setCurrentPage(0);
-    }, 300);
 
-    return () => {
-      if (debounceTimeoutRef.current) {
-        clearTimeout(debounceTimeoutRef.current);
-      }
-    };
-  }, [search]);
   const reviewQueryVariables = useMemo(
     () => {
     const normalizedSearch = debouncedSearch.trim();
@@ -140,9 +125,9 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
         limit: itemsPerPage,
       };
     },
-    [currentPage, itemsPerPage, reviewRating, debouncedSearch]
+    [currentPage, itemsPerPage, reviewRating]
   );
-
+ const debouncedSearch = useDebounce(search, 1000);
   const { data, loading, error } = useQuery(GET_MY_REVIEWS, {
     variables: reviewQueryVariables,
     fetchPolicy: 'network-only',

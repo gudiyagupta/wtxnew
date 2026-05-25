@@ -807,13 +807,14 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   };
 
   // Handler for package selection in shipping label
-  const handlePackageSelect = async () => {
+ const handlePackageSelect = async (packageName?: string) => {
     setLabelLoading(true);
     const toastId = toast.loading('Generating shipping label...');
     try {
       const { data } = await GenerateLabel({
         variables: {
           poId: orderData?.id,
+            packageName: packageName || null,
         },
       });
       if (data?.generateLabel?.success && data?.generateLabel?.labelUrl) {
@@ -1140,7 +1141,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   variant="contentOnly"
                   showReviewSection={shouldShowReviewSection}
                   poId={detailPoId || orderData.id}
-                  transxOrderDetailsPoId={transxDetail?.id}
+                  transxOrderDetailsPoId={detailPoId}
                   orderDetailsData={orderData}
                   connectedOrdersData={connectedOrdersData}
                   refetchConnectedOrders={refetchConnectedOrders}
@@ -1189,7 +1190,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               <ShipmentTrackingCard
                 key={transxDetail?.id || detailPoId || orderData.id}
                 poId={orderData.id}
-                transxOrderDetailsPoId={transxDetail?.id}
+                transxOrderDetailsPoId={detailPoId}
                 orderDetailsData={orderData}
                 nftHolder={orderData.nftDetails?.nftHolder}
                 orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
@@ -1422,6 +1423,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setShowConfirmationModal(false)}
           onConfirm={handleConfirmationYes}
           onDownloadLabel={handlePackageSelect}
+           packages={packageData.map((pkg: any) => ({
+            packageName: pkg.packageName,
+            transxId: pkg.transxId,
+          }))}
         />
       )}
       {showNftReceivedCard && (
