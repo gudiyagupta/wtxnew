@@ -654,6 +654,21 @@ select.auth-form-input option[disabled][value=""] {
     box-shadow: 0 8px 16px rgba(24, 59, 89, 0.18);
 }
 
+.skeleton-chip {
+    border: 1px solid #d7dce7;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 5px;
+    height: 32px;
+    width: 100px;
+}
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
 .validation-text {
     font-size: 12px;
     color: #d64545;

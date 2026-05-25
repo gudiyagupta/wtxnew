@@ -223,7 +223,7 @@ export default function PpdOrder({
     (fee: any) => fee.feeType === 'Platform Fee'
   );
 
-    // Calculate tracker fee from trackerData when integrityTracker is enabled
+  // Calculate tracker fee from trackerData when integrityTracker is enabled
   const computedTrackerFee = (() => {
     if (safeOrderData.integrityTracker && safeOrderData.trackerData) {
       const cost = Number(safeOrderData.trackerData.trackerCost) || 0;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@apollo/client';
-import { GET_ORDER_HISTORY } from 'apps/ppd/graphql/queries';
+import { GET_ORDER_HISTORY_PAGINATION } from 'apps/ppd/graphql/queries';
 import Cookies from 'js-cookie';
 import toast from 'react-hot-toast';
 import axios from 'axios';
@@ -152,11 +152,13 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
   const pageSize = 10;
 
   // Orders GraphQL query
-  const { data: ordersResponse, loading: ordersLoading, refetch: refetchOrders } = useQuery(GET_ORDER_HISTORY, {
+  const { data: ordersResponse, loading: ordersLoading, refetch: refetchOrders } = useQuery(GET_ORDER_HISTORY_PAGINATION, {
     variables: {
       search: ordersSearchTerm || null,
       filter: null, // No buyerId filter for new chat modal
-      sort: 'NEW_TO_OLD'
+      sort: 'NEW_TO_OLD',
+      limit: pageSize,
+      skip: ordersCurrentPage * pageSize
     },
     skip: !isOpen || activeTab !== 'orders',
     onCompleted: (data) => {
@@ -194,9 +196,10 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
           ],
         }));
         setOrdersData(transformedOrders);
-        setOrdersTotalItems(data.getOrderHistory.data.length || 0);
+        setOrdersTotalItems(data.getOrderHistory.pagination?.totalCount || data.getOrderHistory.data.length || 0);
       }
-    }
+    },
+    fetchPolicy: 'network-only'
   });
 
   // Fetch RFQs for seller (simplified - only seller RFQs)
@@ -579,11 +582,12 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
         onUserSelect={(user) => {
           if (onChatSelect) {
             onChatSelect({
-              buyerId: user.id || user.buyerId,
-              buyerName: user.fullName || user.name || 'Buyer',
-              buyerImage: user.image || null,
-              userType: 'buyer',
-              orderData: { orderId: selectedOrderId }
+              userId: user.id,
+              userName: user.name,
+              userImage: user.image || null,
+              userType: user.userType,
+              orderData: { orderId: selectedOrderId },
+              isOnline: user.isOnline
             });
           }
           setShowOrderUsersModal(false);
@@ -634,7 +638,16 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
         
         // Transform the data to user list format
         if (response.data && response.data.success) {
-          setUsers(response.data.items || []);
+          const { items, participants } = response.data;
+
+          // If participants exist and have items, use those instead of receiverUser
+          if (participants && participants.length > 0) {
+            // Filter out participants with null image
+            const validParticipants = participants.filter((p: any) => p.image !== null);
+            setUsers(validParticipants);
+          } else {
+            setUsers(items || []);
+          }
         } else {
           setError('No users found for this order');
         }
@@ -690,39 +703,35 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
               ) : users.length > 0 ? (
                 <div className="list-group">
                   {users.map((user: any, index: number) => {
-                    // Extract user data from the API response structure
-                    const receiverUser = user.receiverUser || user;
-                    const buyerId = user.buyerId || user.BuyerId;
-                    const ppdId = user.ppdId || user.PPDId;
-                    const transxid = user.transxId || user.TransxId;
-                    const fullName = receiverUser.fullName || receiverUser.name || 'Unknown User';
-                    const image = receiverUser.image || null;
-                    const isOnline = receiverUser.isOnline || false;
-                    const lastSeen = receiverUser.lastSeen || null;
-                    
-                    // Determine user type and ID based on available IDs
-                    let userType = 'User';
-                    let userId:any = null;
-                    let tagColor = '#d1ecf1';
-                    let tagTextColor = '#0c5460';
-                    
-                    if (buyerId) {
-                        userType = 'Buyer';
-                        userId = buyerId;
-                        tagColor = '#d1ecf1';
-                        tagTextColor = '#0c5460';
-                    } else if (ppdId) {
-                        userType = 'PPD';
-                        userId = ppdId;
-                        tagColor = '#cce5ff';
-                        tagTextColor = '#004085';
-                    } else if (transxid) {
-                        userType = 'GoX';
-                        userId = transxid;
-                        tagColor = '#e2e3f0';
-                        tagTextColor = '#383d41';
-                    }
-                    
+// Check if this is from participants (direct properties) or items (nested receiverUser)
+                    const isParticipantFormat = user.userId && user.userType;
+                    const fullName = isParticipantFormat
+                      ? (user.fullName || user.name || 'Unknown User')
+                      : (user.receiverUser?.fullName || user.receiverUser?.name || 'Unknown User');
+                    const image = isParticipantFormat
+                      ? (user.image || null)
+                      : (user.receiverUser?.image || null);
+                    const isOnline = isParticipantFormat
+                      ? (user.isOnline || false)
+                      : (user.receiverUser?.isOnline || false);
+                    const lastSeen = isParticipantFormat
+                      ? (user.lastSeen || null)
+                      : (user.receiverUser?.lastSeen || null);
+                    const userId = isParticipantFormat
+                      ? user.userId
+                      : (user.buyerId || user.BuyerId || user.ppdId || user.PPDId || user.transxId || user.TransxId);
+                    const userType = isParticipantFormat
+                      ? user.userType
+                      : (user.buyerId || user.BuyerId ? 'buyer' : user.ppdId || user.PPDId ? 'ppd' : user.transxId || user.TransxId ? 'transx' : 'User');
+
+                    // Map userType to display name and colors
+                    const typeDisplayMap: Record<string, { name: string; bgColor: string; textColor: string }> = {
+                      buyer: { name: 'Buyer', bgColor: '#d1ecf1', textColor: '#0c5460' },
+                      seller: { name: 'Seller', bgColor: '#d4edda', textColor: '#155724' },
+                      ppd: { name: 'PPD', bgColor: '#cce5ff', textColor: '#004085' },
+                      transx: { name: 'GoX', bgColor: '#e2e3f0', textColor: '#383d41' },
+                    };
+                    const typeInfo = typeDisplayMap[userType] || { name: 'User', bgColor: '#f8f9fa', textColor: '#6c757d' };
                     // Generate initials for avatar
                     const initials = fullName
                       .split(' ')
@@ -742,7 +751,7 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
                           image: image,
                           isOnline: isOnline,
                           lastSeen: lastSeen,
-                          userType: userType
+                          userType: typeInfo.name
                         })}
                         onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f8f9fa'}
                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
@@ -790,15 +799,15 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
                               <span 
                                 className="user-role-tag"
                                 style={{
-                                  backgroundColor: tagColor,
-                                  color: tagTextColor,
+                                  backgroundColor: typeInfo.bgColor,
+                                  color: typeInfo.textColor,
                                   fontSize: '12px',
                                   padding: '2px 8px',
                                   borderRadius: '12px',
                                   fontWeight: '500'
                                 }}
                               >
-                                {userType}
+                                {typeInfo.name}
                               </span>
                             </div>
                           </div>

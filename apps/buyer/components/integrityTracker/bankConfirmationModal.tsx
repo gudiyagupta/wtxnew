@@ -1,7 +1,7 @@
 import React from 'react';
 
 const BankConfirmationModal = (props: any) => {
-  const { onClose } = props;
+  const { onClose, content = 'Please add your bank account before sending a quote.' } = props;
 
   return (
     <div
@@ -38,7 +38,7 @@ const BankConfirmationModal = (props: any) => {
             className="mb-0"
             style={{ fontSize: '16px', color: '#2d2d2d', lineHeight: '1.35' }}
           >
-            Please add your bank account before sending a quote.
+            {content}
           </p>
           <p className="mb-0" style={{ fontSize: '16px', color: '#2d2d2d' }}>
             Click on proceed to continue.

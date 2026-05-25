@@ -23,7 +23,7 @@ interface RequiredPackagesModalProps {
   onClose: () => void;
   poId: string | null;
   currentPackages: Package[];
-  onSelectPackage: (packageData: {
+  onSelectPackages: (packageData: {
     dimensionUnit: string;
     length: string;
     width: string;
@@ -31,7 +31,7 @@ interface RequiredPackagesModalProps {
     weightUnit: string;
     weight: string;
     numberOfBoxes: string;
-  }) => void;
+  }[]) => void;
 }
 
 const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
@@ -39,7 +39,7 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
   onClose,
   poId,
   currentPackages,
-  onSelectPackage,
+  onSelectPackages,
 }) => {
   const [portalRoot, setPortalRoot] = useState<HTMLDivElement | null>(null);
   const [data, setData] = useState<RequiredPackagesResponse['data'] | null>(null);
@@ -48,6 +48,8 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
   const [usedPackageIds, setUsedPackageIds] = useState<Set<string>>(new Set());
   // Track which packages are checked (selected via checkbox) but not yet submitted
   const [checkedPackageIds, setCheckedPackageIds] = useState<Set<string>>(new Set());
+  // Track packages that were matched from currentPackages (already added, pre-checked)
+  const [preMatchedPackageIds, setPreMatchedPackageIds] = useState<Set<string>>(new Set());
 
   // Use Apollo Client hook for GraphQL query
   const { data: apiData, loading, error } = useOrderPackageAssignments(poId);
@@ -57,38 +59,58 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
     if (open) {
       setUsedPackageIds(new Set());
       setCheckedPackageIds(new Set());
+      setPreMatchedPackageIds(new Set());
     }
   }, [open]);
 
   // Sync API data to local state when it changes
   useEffect(() => {
-    if (apiData?.data) {
+    if (apiData?.data && apiData.data !== data) {
       setData(apiData.data);
     }
-  }, [apiData]);
+  }, [apiData?.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // When data loads, initialize usedPackageIds by matching with currentPackages
   useEffect(() => {
-    if (data && data.packagesLeftToAssign && currentPackages.length > 0) {
-      const existingPackageIds = new Set<string>();
+    if (!data?.packagesLeftToAssign) return;
+
+    // Start with currently tracked pre-matched packages
+    const existingMatches = new Set<string>(preMatchedPackageIds);
+
+    // Only add new matches if currentPackages is provided
+    if (currentPackages.length > 0) {
       data.packagesLeftToAssign.forEach((pkg) => {
-        // Check if this package matches any existing form package by dimensions
+        if (existingMatches.has(pkg.id)) return;
+
         const matchExists = currentPackages.some(
           (formPkg) =>
-            formPkg.length === pkg.length &&
-            formPkg.width === pkg.width &&
-            formPkg.height === pkg.height &&
-            formPkg.dimensionUnit === pkg.dimensionUnit &&
-            formPkg.weight === pkg.weight &&
-            formPkg.weightUnit === pkg.weightUnit
+            String(formPkg.length) === String(pkg.length) &&
+            String(formPkg.width) === String(pkg.width) &&
+            String(formPkg.height) === String(pkg.height) &&
+            String(formPkg.dimensionUnit).toLowerCase() === String(pkg.dimensionUnit).toLowerCase() &&
+            String(formPkg.weight) === String(pkg.weight) &&
+            String(formPkg.weightUnit).toLowerCase() === String(pkg.weightUnit).toLowerCase()
         );
         if (matchExists) {
-          existingPackageIds.add(pkg.id);
+          existingMatches.add(pkg.id);
         }
       });
-      setUsedPackageIds(existingPackageIds);
     }
-  }, [data, currentPackages]);
+
+    if (existingMatches.size > preMatchedPackageIds.size) {
+      setPreMatchedPackageIds(existingMatches);
+      setUsedPackageIds(prev => {
+        const next = new Set(prev);
+        existingMatches.forEach(id => next.add(id));
+        return next;
+      });
+      setCheckedPackageIds(prev => {
+        const next = new Set(prev);
+        existingMatches.forEach(id => next.add(id));
+        return next;
+      });
+    }
+  }, [data, currentPackages, preMatchedPackageIds]);
 
   useEffect(() => {
     let root = document.querySelector(
@@ -123,6 +145,10 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
 
   // Toggle checkbox selection for a package
   const handlePackageToggle = (pkg: RequiredPackageData) => {
+    // Don't allow toggling off packages that are pre-matched (they stay checked)
+    if (preMatchedPackageIds.has(pkg.id)) {
+      return;
+    }
     setCheckedPackageIds(prev => {
       const next = new Set(prev);
       if (next.has(pkg.id)) {
@@ -134,18 +160,34 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
     });
   };
 
-  // Submit all checked packages when button is clicked
+// Submit all checked packages when button is clicked
   const handleAddSelected = () => {
-    if (checkedPackageIds.size === 0) {
+    // Only add packages that are checked but NOT already pre-matched (already added to form)
+    const newCheckedIds = [...checkedPackageIds].filter(id => !preMatchedPackageIds.has(id));
+
+    if (newCheckedIds.length === 0) {
+      // No new packages to add, just close
       onClose();
       return;
     }
-    const pkgsToAdd = availablePackages.filter(pkg => checkedPackageIds.has(pkg.id));
-    pkgsToAdd.forEach(pkg => {
-      setUsedPackageIds(prev => new Set([...prev, pkg.id]));
-      const packageFormData = convertToPackageFormData(pkg);
-      onSelectPackage(packageFormData);
+    // Get the packages that are newly checked (not pre-matched)
+    const pkgsToAdd = (data?.packagesLeftToAssign || []).filter(pkg => newCheckedIds.includes(pkg.id));
+    // Convert to form data array
+    const packagesFormData = pkgsToAdd.map(pkg => convertToPackageFormData(pkg));
+    // Update usedPackageIds with all new IDs at once
+    setUsedPackageIds(prev => {
+      const next = new Set(prev);
+      pkgsToAdd.forEach(pkg => next.add(pkg.id));
+      return next;
     });
+    // Also update preMatchedPackageIds so these packages are tracked
+    setPreMatchedPackageIds(prev => {
+      const next = new Set(prev);
+      pkgsToAdd.forEach(pkg => next.add(pkg.id));
+      return next;
+    });
+    // Submit all packages as an array at once
+    onSelectPackages(packagesFormData);
     setCheckedPackageIds(new Set());
     onClose();
   };
@@ -217,7 +259,7 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
                         key={pkg.id}
                         package={pkg}
                         onClick={handlePackageToggle}
-                        isUsed={false}
+                        isUsed={usedPackageIds.has(pkg.id)}
                         isAssigned={false}
                         isChecked={checkedPackageIds.has(pkg.id)}
                       />
@@ -302,7 +344,7 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
             className={styles.doneButton}
             onClick={handleAddSelected}
           >
-            Add Selected Packages ({checkedPackageIds.size})
+            Add Selected Packages ({[...checkedPackageIds].filter(id => !preMatchedPackageIds.has(id)).length})
           </button>
         </footer>
       </div>

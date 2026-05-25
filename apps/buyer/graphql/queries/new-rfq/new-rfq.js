@@ -1433,6 +1433,7 @@ export const GET_ORDER_LIST = gql`
         acceptedDate
         productQuotePrice
         unreadNotificationCount
+        ppdImage
       }
       pagination {
         lastEvaluatedKey
@@ -2074,6 +2075,7 @@ export const GET_PPDRFQ_DETAILS = gql`
         unit
         expiryDate
         requiredTracker
+        expectedDeliveryDate
         quote {
           id
           ppdId

@@ -1319,11 +1319,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             orderData.preferredLocation
           )}
           preferredVendorLocationDisplay="inline"
+          buyerAverageRating={orderData.buyerRating}
         />
         {/* Order Overview Section */}
         <OrderOverview
           orderData={{
             ...orderData,
+            trackerFee: orderData.trackerFee ?? orderData.trackerCost,
             platformFeeItem,
             rfqId:
               orderData.rfqId ||

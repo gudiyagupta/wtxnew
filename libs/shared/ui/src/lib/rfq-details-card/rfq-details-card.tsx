@@ -99,6 +99,7 @@ export interface RFQDetailsCardProps {
   expectedPrice?: string;
   preferredVendorLocation?: string;
   preferredVendorLocationDisplay?: 'list' | 'inline'|'none';
+  showpreferredVendorLocation?: boolean;
   requirementTitle?: string;
   requirementDetails?: string;
 }
@@ -203,6 +204,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
   expectedPrice: directExpectedPrice,
   preferredVendorLocation: directPreferredVendorLocation,
   preferredVendorLocationDisplay = 'list',
+  showpreferredVendorLocation = true,
   requirementTitle: directRequirementTitle,
   requirementDetails: directRequirementDetails,
   // Buyer rating and feedback status for BSG flow
@@ -538,7 +540,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
       {isExpanded && (
         <div className={styles.expandedSection}>
           {/* Preferred Vendor Location */}
-          {preferredVendorLocations.length > 0 && (
+          {showpreferredVendorLocation && preferredVendorLocations.length > 0 && (
             <div className={styles.expandedSectionItem}>
               <h6 className={styles.expandedSectionTitle}>Preferred Vendor Location</h6>
               <p className={styles.expandedSectionContent}>{preferredVendorLocation}</p>

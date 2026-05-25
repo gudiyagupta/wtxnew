@@ -188,18 +188,34 @@ export class RFQProfileQuery {
       size: pageSize,
       query: {
         bool: {
-          must: [
+          should: [
             {
-              term: {
-                "sellerId": buyerId
+              bool: {
+                must: [
+                  { term: { status: "Raised" } },
+                  { term: { __typename: "OpenRFQ" } }
+                ]
               }
             },
             {
-              terms: {
-                "status": ["Raised", "Accepted", "Ongoing_Discussion"]
+              bool: {
+                must: [
+                  { term: { status: "Raised" } },
+                  { term: { __typename: "InvitedRFQ" } },
+                  { term: { sellerId: buyerId } }
+                ]
+              }
+            },
+            {
+              bool: {
+                must: [
+                  { terms: { status: ["Accepted", "Ongoing_Discussion"] } },
+                  { term: { quoteSenderIds: buyerId } }
+                ]
               }
             }
-          ]
+          ],
+          minimum_should_match: 1
         }
       },
       sort: [
@@ -209,6 +225,7 @@ export class RFQProfileQuery {
 
     // Add search term if provided
     if (searchTerm) {
+      query.query.bool.must = query.query.bool.must || [];
       query.query.bool.must.push({
         multi_match: {
           query: searchTerm,
