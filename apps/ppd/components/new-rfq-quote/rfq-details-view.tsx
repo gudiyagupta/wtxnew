@@ -61,7 +61,7 @@ const RfqDetailsView: React.FC = () => {
         const minutes = String(date.getMinutes()).padStart(2, '0');
         return `${month}/${day}/${year}, ${hours}:${minutes}`;
       }
-      return moment(dateValue).format(format);
+      return moment.utc(dateValue).format(format);
     } catch {
       return 'N/A';
     }

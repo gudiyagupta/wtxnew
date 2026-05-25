@@ -125,6 +125,7 @@ const mapQuoteToCardData = (
     tooltipText: getMatchBreakdownTooltip(quote),
     isVerified: quote?.sellerVerified || true,
     averageRating: quote?.productRating || 0,
+    productRating: quote?.productRating || 0,
     isSelectedForPayment: quote?.isSelectedForPayment || false,
     address: address,
     farmName: quote?.farmName || '',
