@@ -486,8 +486,10 @@ export default function ShipmentTrackingCard({
     transx?.businessName ||
     'Transport Company';
   const deliveryCompanyAddress = formatAddress(
+     transx?.address||
     connectedTransxOrder?.pickupAddress ||
     connectedTransxOrder?.deliveryAddress ||
+    matchedTransxOrderDetail?.transx?.address ||
     pickupAddress
   );
   const shouldShowCarrierSection =
@@ -765,33 +767,45 @@ export default function ShipmentTrackingCard({
       )}
 
       {/* Carrier Information Section - Only show when transxOrderDetails has data and driver is assigned (full card only) */}
-      {variant === 'full' && transxOrderDetails && statusToUse !== 'DELIVERED' && displayDriverName !== 'Not Assigned' && (
+       {/* Carrier Information Section - Show when transxOrderDetails has data and status is Ready For Pickup or In Transit */}
+              {variant === 'full' && transxOrderDetails && (statusToUse === 'READY_FOR_PICKUP' ||
+          statusToUse === 'READY_FOR_PICKUP_PPD' ||
+          statusToUse === 'IN_TRANSIT') && (
         <>
           <div className={styles.carrierSection}>
             <div className={styles.carrierInfo}>
               <div className={styles.carrierLogo}>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className={styles.flameIcon}
-                >
-                  <path
-                    d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
-                    fill="url(#flameGradient)"
-                  />
-                  <defs>
-                    <linearGradient
-                      id="flameGradient"
-                      x1="0%"
-                      y1="0%"
-                      x2="0%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#FF8C00" />
-                      <stop offset="100%" stopColor="#FFD700" />
-                    </linearGradient>
-                  </defs>
-                </svg>
+                 {matchedTransxOrderDetail?.transxImage ? (
+                  <img
+                    src={matchedTransxOrderDetail.transxImage}
+                    alt={deliveryCompanyName}
+                    className={styles.carrierLogoImage}
+                    />
+
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className={styles.flameIcon}
+                  >
+                    <path
+                      d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
+                      fill="url(#flameGradient)"
+                    />
+                    <defs>
+                      <linearGradient
+                        id="flameGradient"
+                        x1="0%"
+                        y1="0%"
+                        x2="0%"
+                        y2="100%"
+                      >
+                        <stop offset="0%" stopColor="#FF8C00" />
+                        <stop offset="100%" stopColor="#FFD700" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                )}
               </div>
               <div className={styles.carrierDetails}>
                 <div className={styles.carrierHeader}>
@@ -883,7 +897,9 @@ export default function ShipmentTrackingCard({
             <div className={styles.detailsColumn}>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>PO ID</span>
-                <span className={styles.detailValue}>{transxOrderDetailsPoId ? transxOrderDetailsPoId :poId}</span>
+                <span className={styles.detailValue}>
+                      {`PO${transxOrderDetailsPoId || poId}`}
+                    </span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Expected Pickup Date</span>
@@ -964,7 +980,7 @@ export default function ShipmentTrackingCard({
             sellerCompanyImage={orderDetailsData?.seller?.image}
             goxCompanyName={deliveryCompanyName || 'CITY Transport Pvt. LTD'}
             goxCompanyAddress={deliveryCompanyAddress}
-            goxCompanyImage={transxOrderDetails?.transxImage}
+            goxCompanyImage={matchedTransxOrderDetail?.transxImage}
           />
         </>
       )}
@@ -1070,6 +1086,7 @@ export default function ShipmentTrackingCard({
             </div>
           )}
           {(statusToUse == 'READY_FOR_PICKUP_PPD' ||
+           statusToUse ==  'READY_FOR_PICKUP' ||
             statusToUse == 'IN_TRANSIT' ||
             statusToUse == 'DELIVERED_TO_PPD') && (
               <button

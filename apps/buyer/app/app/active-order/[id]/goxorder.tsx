@@ -167,6 +167,23 @@ export default function GoxOrder({
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const pickupTransferHandledRef = useRef(false);
   const pickupTransferTimeoutRef = useRef<number | null>(null);
+
+   const parsePackageDetails = (packageDetails: any): any[] => {
+    if (!packageDetails) return [];
+    if (Array.isArray(packageDetails)) return packageDetails;
+    if (typeof packageDetails === 'string') {
+      try {
+        return JSON.parse(packageDetails);
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  };
+
+  // Get package data from API
+  const packageData = parsePackageDetails(orderData?.packageDetails);
+
   const currentOwnerLabel = resolveCurrentOwnerLabel(
     orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
   );
@@ -376,12 +393,13 @@ export default function GoxOrder({
     setShowConfirmationModal(true);
   };
   // Handler for package selection in shipping label
-  const handlePackageSelect = async () => {
+  const handlePackageSelect = async  (packageName?: string) => {
     const toastId = toast.loading('Generating shipping label...');
     try {
       const { data } = await GenerateLabel({
         variables: {
           poId: orderData?.id,
+           packageName: packageName || null,
         },
       });
       if (data?.generateLabel?.success && data?.generateLabel?.labelUrl) {
@@ -600,6 +618,10 @@ export default function GoxOrder({
           onClose={() => setShowConfirmationModal(false)}
           onConfirm={() => setShowConfirmationModal(false)}
           onDownloadLabel={handlePackageSelect}
+           packages={packageData.map((pkg: any) => ({
+            packageName: pkg.packageName,
+            transxId: pkg.transxId,
+          }))}
         />
       )}
       {showQRModal && (

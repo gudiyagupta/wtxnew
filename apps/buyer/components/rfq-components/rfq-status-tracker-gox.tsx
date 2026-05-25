@@ -332,16 +332,24 @@ export default function RFQStatusTrackerGox({
               >
                 {isProcessing ? 'Processing...' : 'Start Processing'}
               </button>
-            ) : statusToUse === 'PROCESSING' ? (
-              <button
-                className={styles.secondaryButton}
-                onClick={onShippingLabel}
-              >
-                Shipping Label
-              </button>
             ) : (
               ''
             )}
+          </div>
+        </div>
+      )}
+        {(statusToUse === 'READY_FOR_PICKUP_BUYER' || statusToUse === 'READY_FOR_PICKUP') && (
+        <div className={styles.paymentVerifiedSection}>
+          <p className={styles.paymentVerifiedMessage}>
+            Your order is ready for pickup.
+          </p>
+          <div className={styles.paymentVerifiedActions}>
+            <button
+              className={styles.secondaryButton}
+              onClick={onShippingLabel}
+            >
+              Shipping Label
+            </button>
           </div>
         </div>
       )}

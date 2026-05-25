@@ -1015,8 +1015,8 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
 }
  `
 export const GENERATE_LABEL=gql`
- mutation GenerateLabel($poId: String!) {
-  generateLabel(poId: $poId) {
+ mutation GenerateLabel($poId: String!, $packageName: String) {
+  generateLabel(poId: $poId, packageName: $packageName) {
     success
     message
     labelUrl
