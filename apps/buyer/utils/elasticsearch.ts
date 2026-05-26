@@ -156,6 +156,9 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
                   }
                 }
               ],
+              must_not: [
+                { term: { "isSellerSuspended": true } }
+              ],
               boost: 100
             }
           },

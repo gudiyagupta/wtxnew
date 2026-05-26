@@ -959,7 +959,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       // Get data from productData.attributes.customAttributes.livestock
       const productDataAttrs = orderData?.productData?.attributes;
       const productCustomAttrs = productDataAttrs?.customAttributes;
-      const productCustomLivestock = typeof productCustomAttrs === 'string' ? JSON.parse(productCustomAttrs || '{}')?.livestock : productCustomAttrs?.livestock;
+      const productCustomLivestock = isLivestockOrder
+        ? (typeof productCustomAttrs === 'string' ? JSON.parse(productCustomAttrs || '{}')?.livestock : productCustomAttrs?.livestock)
+        : undefined;
 
       // Merge all data sources, productCustomLivestock takes precedence
       const mergedLivestockData = {
