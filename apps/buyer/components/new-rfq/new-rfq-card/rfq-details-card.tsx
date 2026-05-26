@@ -106,7 +106,7 @@ export default function RfqDetailsCard({
     if (!parsedDate.isValid()) {
       return String(dateString);
     }
-    return parsedDate.format('MM/DD/YYYY, HH:mm');
+    return parsedDate.format('MM/DD/YYYY');
   };
 
   const hasAddressValue = (address?: {

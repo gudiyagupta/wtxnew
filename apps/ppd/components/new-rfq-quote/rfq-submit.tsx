@@ -152,7 +152,7 @@ const RfqSubmit = () => {
     if (!dateValue) return 'N/A';
     
     try {
-      const date = moment(dateValue);
+      const date = moment.utc(dateValue);
       if (!date.isValid()) return 'N/A';
       
       if (format === 'MM/DD/YYYY, HH:mm') {
@@ -178,7 +178,6 @@ const RfqSubmit = () => {
   });
 
   const rfqData = data?.getRfqViewDetail?.data;
-  console.log("🚀 ~ RfqSubmit ~ rfqData:", rfqData)
   const userId = Cookies.get('userId');
 
   const { data: servicesData } = useQuery(GET_PPD_SERVICES, {
@@ -488,7 +487,10 @@ const RfqSubmit = () => {
           toast.success(result.updateQuotation.message || 'Quote updated successfully!');
           router.push('/app/ongoing-rfq');
         } else {
-          toast.error(result?.updateQuotation?.message || 'Failed to update quote');
+          const errorMsg = result?.updateQuotation?.errors?.[0]
+            || result?.updateQuotation?.message
+            || 'Failed to update quote';
+          toast.error(typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
         }
       } else {
         const { data: result } = await sendQuotation({
@@ -505,12 +507,20 @@ const RfqSubmit = () => {
                       rfqType: 'Ppd',
                     });
         } else {
-          toast.error(result?.sendQuotation?.message || 'Failed to submit quote');
+          const errorMsg = result?.sendQuotation?.errors?.[0]
+            || result?.sendQuotation?.message
+            || 'Failed to submit quote';
+          toast.error(typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
         }
       }
     } catch (error: any) {
       console.error('Error submitting quote:', error);
-      toast.error(error.message || 'Failed to submit quote. Please try again.');
+      const errorMessage = typeof error?.message === 'string'
+        ? error.message
+        : error?.networkError?.message
+          || error?.graphQLErrors?.[0]?.message
+          || 'Failed to submit quote. Please try again.';
+      toast.error(errorMessage);
     } finally {
       setSubmitting(false);
     }
@@ -694,11 +704,19 @@ const RfqSubmit = () => {
           contactName: '',
         });
       } else {
-        toast.error(data?.addStep1Address?.message || 'Failed to add address');
+        const errorMsg = data?.addStep1Address?.errors?.[0]
+          || data?.addStep1Address?.message
+          || 'Failed to add address';
+        toast.error(typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
       }
     } catch (error: any) {
       console.error('Error adding address:', error);
-      toast.error(error.message || 'Failed to add address');
+      const errorMsg = typeof error?.message === 'string'
+        ? error.message
+        : error?.networkError?.message
+          || error?.graphQLErrors?.[0]?.message
+          || 'Failed to add address';
+      toast.error(errorMsg);
     }
   };
 
@@ -1266,11 +1284,19 @@ const RfqSubmit = () => {
                         });
                       } else {
                         console.error('Failed to get total cost:', data?.getTotalCost?.message);
-                        toast.error(data?.getTotalCost?.message || 'Failed to get tracker cost');
+                        const errorMsg = data?.getTotalCost?.errors?.[0]
+                          || data?.getTotalCost?.message
+                          || 'Failed to get tracker cost';
+                        toast.error(typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
                       }
                     } catch (error: any) {
                       console.error('Error getting total cost:', error);
-                      toast.error(error.message || 'Failed to get tracker cost');
+                      const errorMsg = typeof error?.message === 'string'
+                        ? error.message
+                        : error?.networkError?.message
+                          || error?.graphQLErrors?.[0]?.message
+                          || 'Failed to get tracker cost';
+                      toast.error(errorMsg);
                     }
                   }}
                 />

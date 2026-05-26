@@ -37,6 +37,7 @@ import { IoWarning, IoCalendarOutline } from 'react-icons/io5';
 import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import styles from '../create-rfq/raise-open-rfq.module.css';
+import { formatCalendarDateTimeUtcForApi } from '@wtx/helper';
 
 interface Document {
   id?: string | null;
@@ -1491,12 +1492,12 @@ const CreateGoxPage = () => {
         transportedBy: values.transportType || null,
         title: values.requirementTitle || null,
         preferredLocation: preferredLocation,
-        expectedPickupDate: formatDate(values.expectedPickupDate),
-        expectedDeliveryDate: formatDate(values.expectedDeliveryDate),
+        expectedPickupDate: formatCalendarDateTimeUtcForApi(values.expectedPickupDate),
+        expectedDeliveryDate: formatCalendarDateTimeUtcForApi(values.expectedDeliveryDate),
         exceptedAmount: values.expectedPrice
           ? String(values.expectedPrice).trim() || null
           : null,
-        expiryDate: formatDate(values.rfqExpiryDate),
+        expiryDate: formatCalendarDateTimeUtcForApi(values.rfqExpiryDate),
         integrityTracker: false,
         deliveryData: deliveryData,
         pickupAddress: {

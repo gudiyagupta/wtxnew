@@ -778,7 +778,7 @@ const Message = () => {
           transxId: transxId || null,
           updatedAt: '',
           chatMessageId: '',
-          receiverUser: { image, fullName: name },
+          receiverUser: { image: image ?? parsedDetails?.receiverUser?.image, fullName: name },
           muted: { buyer: false, seller: false, ppd: false, transx: false },
           lastMessage: {},
           unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
