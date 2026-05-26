@@ -1,3 +1,69 @@
+/* Search Page Layout */
+.search-page-layout {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  min-height: calc(100vh - 90px);
+  margin-top: 90px;
+  padding: 0 1.5rem;
+}
+
+/* Sidebar - fixed to left, below header, inner scroll if content overflows */
+.search-page-sidebar {
+  position: sticky;
+  top: 90px;
+  width: 280px;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  border-right: 1px solid #e9ecef;
+  padding: 0 1rem;
+  background: #fff;
+  z-index: 100;
+  align-self: flex-start;
+}
+
+.search-page-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.search-page-sidebar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.search-page-sidebar::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.search-page-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+/* Product listing content - flows next to sticky sidebar */
+.search-page-content {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.5rem;
+}
+
+@media (max-width: 767.98px) {
+  .search-page-layout {
+    flex-direction: column;
+    padding: 0 0.75rem;
+  }
+
+  .search-page-sidebar {
+    display: none;
+  }
+
+  .search-page-content {
+    padding: 0;
+  }
+}
+
 /* Search Results Header Styles */
 .search-results-header {
   background: #f8f9fa;

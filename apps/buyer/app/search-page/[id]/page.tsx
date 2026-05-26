@@ -22,7 +22,7 @@ import '../spell-correction.css';
 import WTXLogo from '../../../assets/wtx-logo.png';
 
 import ProductCard3 from '../../../components/cards/product-card-3';
-import { Spinner } from '@wtx/shared/ui';
+import ProductCard3Skeleton from '../../../components/cards/product-card-3-skeleton';
 import { CustomPagination } from 'apps/buyer/components';
 import { searchProducts } from 'apps/buyer/utils/elasticsearch';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
@@ -157,6 +157,35 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   const [zeroResultMode, setZeroResultMode] = useState<boolean>(false);
   const latestSearchRequestRef = useRef(0);
+
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [gridColumns, setGridColumns] = useState(3);
+
+  // Detect grid column count for responsive stagger animation
+  useEffect(() => {
+    const detectColumns = () => {
+      if (!gridRef.current) return;
+      const style = window.getComputedStyle(gridRef.current);
+      const columns = style.getPropertyValue('grid-template-columns').split(' ').length;
+      setGridColumns(columns);
+    };
+
+    detectColumns();
+    window.addEventListener('resize', detectColumns, { passive: true });
+    return () => window.removeEventListener('resize', detectColumns);
+  }, [loading]);
+
+  const hasActiveFilters =
+    appliedFilters.minRating !== '' ||
+    appliedFilters.minPrice !== '' ||
+    appliedFilters.maxPrice !== '' ||
+    appliedFilters.minOrder !== '' ||
+    appliedFilters.unitType !== '' ||
+    appliedFilters.selectedCountries.length > 0 ||
+    appliedFilters.listingType !== 'all' ||
+    appliedFilters.productType !== 'all' ||
+    appliedFilters.wtxApprovedSeller ||
+    appliedFilters.wtxApprovedFarm;
 
   const formatProducts = (products: SearchProduct[] = []): ProductCardItem[] =>
     products.map((item) => ({
@@ -498,18 +527,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
         }
       `}</style>
 
-      <Fragment>
+      <div className="search-page-layout">
         {/* --- Sidebar Filters (Desktop) --- */}
-        <div
-          className="col-12 col-md-4 col-lg-3 col-xl-2 border-end d-none d-md-block"
-          style={{
-            position: 'sticky',
-            top: 0,
-            alignSelf: 'flex-start',
-            height: 'calc(100vh - 90px)',
-            overflowY: 'hidden',
-          }}
-        >
+        <aside className="search-page-sidebar d-none d-md-block">
           <FiltersSection
             initialValues={appliedFilters}
             onApply={handleFilterApply}
@@ -517,10 +537,10 @@ const SearchPage = ({ params }: SearchPageProps) => {
             onCountryArrayFetched={handleCountryArrayFetched}
             onBack={() => router.back()}
           />
-        </div>
+        </aside>
 
         {/* --- Product Listing Section --- */}
-        <div className="col-12 col-md-8 col-lg-9 col-xl-10">
+        <section className="search-page-content">
           <div className="mb-4">
             <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
               <h1
@@ -673,48 +693,61 @@ const SearchPage = ({ params }: SearchPageProps) => {
           </div>
 
           <DeepSearchPanel parsedIntent={aiIntent} thinkingPhase={aiThinkingPhase} />
-          <Spinner show={loading}>
-            {productListData.length > 0 ? (
-              <>
-                <div className="search-results-grid">
-                  {productListData.map((item, index) => (
-                    <Fragment key={item.Id + index}>
-                      <ProductCard3
-                        items={item}
-                        unique={index}
-                        countryArray={countryArray}
-                      />
-                    </Fragment>
-                  ))}
+
+          {loading ? (
+            <div className="search-results-grid">
+              {Array.from({ length: pageSize }).map((_, index) => (
+                <div key={`skeleton-${index}`}>
+                  <ProductCard3Skeleton />
                 </div>
-                <div className="d-flex justify-content-center mt-5 mb-5">
-                  <CustomPagination
-                    totalItems={totalResults}
-                    currentPage={currentPage}
-                    pageSize={pageSize}
-                    onPageChange={(page) => {
-                      setCurrentPage(page);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                  />
-                </div>
-              </>
-            ) : !loading && !initialLoad && (
-              <div className="text-center py-5 my-5">
-                <Search size={64} className="text-muted mb-3" />
-                <h3 className="text-muted fw-bold">No Products Found</h3>
-                <button
-                  className="btn btn-primary mt-3"
-                  style={{ backgroundColor: navyBlue, border: 'none' }}
-                  onClick={handleFilterReset}
-                >
-                  Clear all filters
-                </button>
+              ))}
+            </div>
+          ) : productListData.length > 0 ? (
+            <>
+              <div className="search-results-grid" ref={gridRef}>
+                {productListData.map((item, index) => {
+                  // Calculate row index based on actual grid columns
+                  const rowIndex = Math.floor(index / gridColumns);
+                  const delayMs = rowIndex * 50; // 50ms delay between rows
+
+                  return (
+                    <div
+                      key={item.Id + index}
+                      className="product-card-reveal"
+                      style={{ animationDelay: `${delayMs}ms` }}
+                    >
+                      <ProductCard3 items={item} unique={index} countryArray={countryArray} />
+                    </div>
+                  );
+                })}
               </div>
-            )}
-          </Spinner>
-        </div>
-      </Fragment>
+              <div className="d-flex justify-content-center mt-5 mb-5">
+                <CustomPagination
+                  totalItems={totalResults}
+                  currentPage={currentPage}
+                  pageSize={pageSize}
+                  onPageChange={(page) => {
+                    setCurrentPage(page);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
+              </div>
+            </>
+          ) : !initialLoad && (
+            <div className="text-center py-5 my-5">
+              <Search size={64} className="text-muted mb-3" />
+              <h3 className="text-muted fw-bold">No Products Found</h3>
+              <button
+                className="btn btn-primary mt-3"
+                style={{ backgroundColor: navyBlue, border: 'none' }}
+                onClick={handleFilterReset}
+              >
+                Clear all filters
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
 
       {/* --- Mobile Filters Drawer --- */}
       {showMobileFilters && (

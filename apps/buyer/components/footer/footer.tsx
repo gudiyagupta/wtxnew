@@ -50,13 +50,11 @@ function Footer() {
                           const isPolicyLink =
                         link.text === "Privacy Policy" || link.text === "Terms and Conditions";
                         return(
-                          <>
                         <li key={linkIndex} className="footer-link-item mb-1">
                           <a href={link.url}  className={`footer-link ${isPolicyLink ? "footer-bold " : ""}`} >
                             {link.text}
                           </a>
                         </li>
-                          </>
                         )
 })}
                     </ul>

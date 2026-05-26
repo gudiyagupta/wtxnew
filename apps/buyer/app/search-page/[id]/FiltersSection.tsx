@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import ReactCountryFlag from 'react-country-flag';
 import { ArrowLeft } from 'lucide-react';
+import { List, type RowComponentProps } from 'react-window';
 
 import arrowDown from '../../../assets/arrow-down.png';
 import arrowUp from '../../../assets/arrow-up.png';
@@ -361,24 +362,24 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                 value={countrySearch}
                 onChange={(e) => setCountrySearch(e.target.value)}
               />
-              <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                {countryData.length > 0 ? countryData.map((c) => (
-                  <div key={c.name} className="form-check mb-1">
-                    <input
-                      className="form-check-input"
-                      type="checkbox"
-                      id={`${c.name}-${isMobile ? 'm' : 'd'}`}
-                      value={c.name}
-                      checked={formik.values.selectedCountries.includes(c.name)}
-                      onChange={() => handleCountryChange(c.name)}
-                    />
-                    <label className="form-check-label d-flex align-items-center gap-2 fw-medium" htmlFor={`${c.name}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
-                      <ReactCountryFlag countryCode={c.countryCode} svg />
-                      <span className="text-truncate" style={{ maxWidth: '150px' }}>{c.name}</span>
-                    </label>
-                  </div>
-                )) : <p className="small text-muted">No countries found</p>}
-              </div>
+              {countryData.length > 0 ? (
+                <List
+                  rowCount={countryData.length}
+                  rowHeight={30}
+                  overscanCount={5}
+                  rowComponent={CountryRow}
+                  rowProps={{
+                    countries: countryData,
+                    selectedCountries: formik.values.selectedCountries,
+                    onCountryChange: handleCountryChange,
+                    isMobile,
+                    navyBlue,
+                  }}
+                  style={{ height: 200 }}
+                />
+              ) : (
+                <p className="small text-muted">No countries found</p>
+              )}
             </div>
           )}
         </section>
@@ -494,6 +495,50 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
           </button>
         </div>
       </div>
+    </div>
+  );
+};
+
+/** Row component for react-window virtualized country list */
+type CountryRowProps = {
+  countries: Country[];
+  selectedCountries: string[];
+  onCountryChange: (name: string) => void;
+  isMobile: boolean;
+  navyBlue: string;
+};
+
+const CountryRow = ({
+  index,
+  style,
+  countries,
+  selectedCountries,
+  onCountryChange,
+  isMobile,
+  navyBlue,
+}: RowComponentProps<CountryRowProps>) => {
+  const c = countries[index];
+  if (!c) return null;
+
+  return (
+    <div style={{ ...style, display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <input
+        className="form-check-input"
+        type="checkbox"
+        id={`${c.countryCode}-${isMobile ? 'm' : 'd'}`}
+        value={c.name}
+        checked={selectedCountries.includes(c.name)}
+        onChange={() => onCountryChange(c.name)}
+        style={{ margin: 0, flexShrink: 0 }}
+      />
+      <label
+        className="d-flex align-items-center gap-2 fw-medium"
+        htmlFor={`${c.countryCode}-${isMobile ? 'm' : 'd'}`}
+        style={{ color: navyBlue, cursor: 'pointer', margin: 0 }}
+      >
+        <ReactCountryFlag countryCode={c.countryCode} svg />
+        <span className="text-truncate" style={{ maxWidth: '150px' }}>{c.name}</span>
+      </label>
     </div>
   );
 };

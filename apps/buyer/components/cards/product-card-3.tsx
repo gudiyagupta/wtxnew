@@ -73,7 +73,7 @@ const ProductCard3 = (props: any) => {
           sizes="(max-width: 576px) 50vw, (max-width: 992px) 33vw, 25vw"
           className="product-card3__image"
           style={{ objectFit: 'cover' }}
-          loading="eager"
+          loading="lazy"
         />
         ):(
           <Image src={WTXLogo.src} alt="Logo" fill sizes="80px" style={{ objectFit: 'contain' }} />
