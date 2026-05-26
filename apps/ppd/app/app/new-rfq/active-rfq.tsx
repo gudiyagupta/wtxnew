@@ -17,8 +17,10 @@ import {
 } from '@wtx/shared/ui';
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
-import { GET_USER_DATA } from 'apps/ppd/graphql/queries/index';
+import { GET_USER_DATA, FETCH_BANK_LIST } from 'apps/ppd/graphql/queries/index';
 import Cookies from 'js-cookie';
+import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { KycStatus } from 'apps/ppd/utils';
 import moment from 'moment';
@@ -152,6 +154,10 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [currentPPD, setCurrentPPD] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
+  const [showBankAlert, setShowBankAlert] = useState(false);
+  const [showBankModal, setShowBankModal] = useState(false);
+  const [pendingRfqId, setPendingRfqId] = useState<string | null>(null);
+  const [countriesList, setCountriesList] = useState<any[]>([]);
 
   // Get PPD ID from cookies
   useEffect(() => {
@@ -238,6 +244,30 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     },
     skip: !currentPPD,
   });
+
+  const { data: bankListData } = useQuery(FETCH_BANK_LIST, {
+    variables: { userType: 'PPD' },
+    context: { clientName: 'plaid' },
+    fetchPolicy: 'network-only',
+    skip: !currentPPD,
+  });
+
+  const isBankAccountAdded =
+    userData?.getUser?.data?.isAccountAdded ||
+    !!bankListData?.fetchPlaidDetail?.accounts;
+
+  useEffect(() => {
+    fetch('https://countriesnow.space/api/v0.1/countries/states')
+      .then((r) => r.json())
+      .then((result) => {
+        const mapped = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+        }));
+        setCountriesList(mapped || []);
+      })
+      .catch(() => {});
+  }, []);
 
   const verificationStatus = userData?.getUser?.data
     ? KycStatus(userData.getUser.data.kyc?.status || '')
@@ -374,6 +404,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                   verificationStatus={verificationStatus}
                   showMoreOptions={false}
                   onSubmitQuotation={(rfqId) => {
+                    if (!isBankAccountAdded) {
+                      setPendingRfqId(rfqId);
+                      setShowBankAlert(true);
+                      return;
+                    }
                     window.location.href = `/app/new-rfq-details/${rfqId}`;
                   }}
                   onMenuClick={(rfqId, e) => {
@@ -394,6 +429,36 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           </>
         )}
       </div>
+      {showBankAlert && (
+        <AlertWarningModal
+          textLine1="Please add your bank account before sending a quote."
+          textLine2="To add bank account, please click Yes."
+          handleAlert={() => {
+            setShowBankAlert(false);
+            setShowBankModal(true);
+          }}
+          handleClose={() => {
+            setShowBankAlert(false);
+            setPendingRfqId(null);
+          }}
+        />
+      )}
+
+      {showBankModal && (
+        <BankDetailsModal
+          onClose={() => {
+            setShowBankModal(false);
+            setPendingRfqId(null);
+          }}
+          countriesList={countriesList}
+          isAccountAdded={userData?.getUser?.data?.isAccountAdded ?? false}
+          refetchUserDetails={() => {
+            if (pendingRfqId) {
+              window.location.href = `/app/new-rfq-details/${pendingRfqId}`;
+            }
+          }}
+        />
+      )}
     </section>
   );
 };
