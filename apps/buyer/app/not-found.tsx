@@ -9,7 +9,7 @@ export default function NotFound() {
   const isAppPath = pathname.startsWith('/app');
 
   return (
-    <div className="d-flex flex-column align-items-center justify-content-center min-vh-50 text-center px-3">
+    <div className="d-flex flex-column align-items-center justify-content-center min-vh-50 text-center px-3 relative">
       <div
         className={`${!isAppPath ? 'mb-4' : ''}`}
         style={{
@@ -26,10 +26,15 @@ export default function NotFound() {
           style={{ width: '100%', height: 'auto' }}
         />
       </div>
-      <h2 className="mb-3 fw-bold text-dark">Oops! Page Not Found</h2>
       <button
         className="btn btn-primary px-4 py-2"
-        onClick={() => isAppPath ? router.push('/app/dashboard') : router.push('/')}
+        style={{
+          position: 'absolute',
+          marginTop: '21rem',
+        }}
+        onClick={() =>
+          isAppPath ? router.push('/app/dashboard') : router.push('/')
+        }
       >
         Go to {isAppPath ? 'Dashboard' : 'Home'}
       </button>
