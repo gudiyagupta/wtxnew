@@ -31,7 +31,6 @@ import ConfirmationModal from './components/ConfirmationModal';
 import BuyerProfileModal from './components/BuyerProfileModal';
 import ServiceMultiSelect from './components/ServiceMultiSelect';
 import SelectedServicesList from './components/SelectedServicesList';
-
 // Styles
 import styles from './rfq-quote.module.css';
 
@@ -1331,8 +1330,8 @@ const RfqSubmit = () => {
                 >
                   Cancel
                 </button>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className={styles.submitButton}
                   disabled={isSubmitting || submitLoading || updateLoading}
                   onClick={submitForm}
@@ -1369,6 +1368,7 @@ const RfqSubmit = () => {
             userType="buyer"
           />
         )}
+
       </div>
     </div>
   );
