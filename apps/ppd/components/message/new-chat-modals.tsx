@@ -643,8 +643,7 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
           // If participants exist and have items, use those instead of receiverUser
           if (participants && participants.length > 0) {
             // Filter out participants with null image
-            const validParticipants = participants.filter((p: any) => p.image !== null);
-            setUsers(validParticipants);
+            setUsers(participants);
           } else {
             setUsers(items || []);
           }

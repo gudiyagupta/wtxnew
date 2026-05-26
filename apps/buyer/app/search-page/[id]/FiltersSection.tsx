@@ -57,6 +57,13 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
   const [expand, setExpand] = useState(true);
 
   useEffect(() => {
+    if (countryArray.length > 0 && onCountryArrayFetched) {
+      onCountryArrayFetched(countryArray);
+    }
+  }, [countryArray, onCountryArrayFetched]);
+
+  useEffect(() => {
+    if (countryArray.length > 0) return;
     fetch('https://countriesnow.space/api/v0.1/countries/states')
       .then((res) => res.json())
       .then((result) => {
@@ -72,7 +79,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
         }
       })
       .catch((err) => console.error('Country Fetch Error:', err));
-  }, [onCountryArrayFetched]);
+  }, []);
 
   const formik = useFormik<FilterValues>({
     initialValues,

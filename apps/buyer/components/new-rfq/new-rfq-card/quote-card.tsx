@@ -38,6 +38,7 @@ export interface QuoteCardData {
   sellerImage?: string;
   isVerified: boolean;
   averageRating: number;
+  productRating: number;
   address: string;
   farmName?: string;
   aiMatch?: number;
@@ -431,7 +432,7 @@ export const QuoteCard = ({
 
               <div className={styles.ratingBox}>
                 <span className={styles.ratingValue}>
-                  {quote?.averageRating?.toFixed(1)}
+                  {quote?.productRating?.toFixed(1)}
                 </span>
                 <svg
                   viewBox="0 0 24 24"
