@@ -16,6 +16,7 @@ export const STATUS_MAP: Record<string, string> = {
   IN_TRANSIT_PPD: 'In Transit (PPD)',
   DELIVERED: 'Delivered',
   OPEN: 'Open',
+  Ongoing_Discussion: 'Ongoing'
 };
 
 export const RFQ_FILTERS = {

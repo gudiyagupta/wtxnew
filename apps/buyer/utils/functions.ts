@@ -661,7 +661,11 @@ export const getMatchScore = (
 export const getMatchBreakdownTooltip = (quoteDetail: any) => {
   if (!quoteDetail) return "No match details available";
 
-  const round = (val: any) => (val != null ? Math.round(val) : 0);
+  const format = (val: any) => {
+    if (val == null) return "0";
+    const num = parseFloat(val);
+    return num % 1 === 0 ? num.toString() : num.toFixed(1);
+  };
 
   const {
     totalScore,
@@ -674,15 +678,15 @@ export const getMatchBreakdownTooltip = (quoteDetail: any) => {
   } = quoteDetail;
 
   const breakdown = [
-    { label: "Overall Match", value: round(totalScore) },
-    { label: "Price Match", value: round(priceScore) },
-    { label: "Product Match", value: round(productScore) },
-    { label: "Quantity Match", value: round(quantityScore) },
-    { label: "Delivery Match", value: round(deliveryScore) },
-    { label: "Estimate Time Match", value: round(estimateTimeScore) },
-    { label: "Notes Match", value: round(notesScore) },
+    { label: "Overall Match", value: format(totalScore) },
+    { label: "Price Match", value: format(priceScore) },
+    { label: "Product Match", value: format(productScore) },
+    { label: "Quantity Match", value: format(quantityScore) },
+    { label: "Delivery Match", value: format(deliveryScore) },
+    { label: "Estimate Time Match", value: format(estimateTimeScore) },
+    { label: "Notes Match", value: format(notesScore) },
   ]
-    .filter((item) => item.value > 0)
+    .filter((item) => parseFloat(item.value) > 0)
     .map((item) => `${item.label}: ${item.value}%`)
     .join(", "); // separate by comma
 

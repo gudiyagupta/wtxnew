@@ -35,7 +35,7 @@ const mapQuoteToCardData = (
 ): QuoteCardData => {
   const isTransxRFQ = sourcing === 'TransxRFQ';
   // Calculate AI match score from totalScore
-  const aiMatch = quote?.totalScore ? Math.round(quote.totalScore) : 0;
+  const aiMatch = quote?.totalScore ? (quote.totalScore).toFixed(1) : 0;
 
   // Determine if quote should be highlighted (new or updated)
   const isHighlighted = quote?.newQuote || quote?.quoteUpdated;

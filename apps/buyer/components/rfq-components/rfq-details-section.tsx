@@ -14,6 +14,7 @@ interface RFQDetailsSectionProps {
     unit?: string;
     integrityTracker?: boolean;
     additionalNotes?: string;
+    requiredTracker?: boolean;
     farmName?: string;
     sellerName?: string;
     buyerData?: {
@@ -494,7 +495,7 @@ export default function RFQDetailsSection({
               </div>
             </div>
 
-            {!isTransxRFQ && quoteData?.trackerData  && (
+            {!isTransxRFQ && rfqData?.requiredTracker && quoteData?.trackerData  && (
               <div className={styles.detailsSubSection}>
                 <div className={styles.subSectionTitle}>Tracker Requirement</div>
                 <div className={styles.subSectionContent}>

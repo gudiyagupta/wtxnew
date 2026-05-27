@@ -596,9 +596,9 @@ export default function GoxOrder({
 
       {/* Additional Notes Card */}
       <AdditionalNotesSummaryCard
-        notes={orderData.notes || orderData.additionalNotes || 'N/A'}
+        notes={orderData.notes || orderData.additionalNotes || orderData.transxNotes || 'N/A'}
         furtherNegotiationText={
-          orderData.furtherNegotiationPossible === true
+          ( orderData.furtherNegotiationPossible ?? orderData?.quoteData?.furtherNegotiationPossible ) === true
             ? 'Yes'
             : orderData.furtherNegotiationPossible === false
               ? 'No'

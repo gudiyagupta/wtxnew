@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
@@ -56,8 +57,7 @@ import {
 import { buildPayxExtraBody, getMatchBreakdownTooltip, getUserData } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { PROFILE_LOG_ICON } from 'libs/shared/new-rfq/assets';
-import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import { WTX_LOGO_2 }  from 'apps/buyer/assets';
 import VERIFY_BADGE from 'apps/buyer/assets/verify-badge.png';
 import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
@@ -584,14 +584,10 @@ export default function QuoteDetailPage({
         return;
       }
 
-      // Remove Google Translate if present
-      // @ts-ignore
-      if (window.google && window.google.translate) {
-        // @ts-ignore
-        delete window.google.translate;
-      }
-      const element = document?.getElementById('google-translate-script');
-      if (element) element.remove();
+      // NOTE: Removed direct Google Translate DOM manipulation here.
+      // Deleting window.google.translate and removing the script element
+      // causes React reconciliation errors (removeChild) because Google Translate
+      // wraps text nodes in <font> tags that React doesn't know about.
 
       // Determine success status and message based on sourcing type
       const isSuccess = sourcing === 'SellerRFQ'
@@ -909,13 +905,13 @@ export default function QuoteDetailPage({
     resolveImageUrl(quoteData?.transxImage?.image) ||
     resolveImageUrl(quoteData?.transxImage) ||
     fallbackProductImage ||
-    PROFILE_LOG_ICON.src;
+    WTX_LOGO_2.src;
   const resolvedProfileImage = profileImageError
-    ? NO_IMAGE_AVAILABLE_ICON?.src || PROFILE_LOG_ICON.src
+    ? WTX_LOGO_2?.src
     : profileImage;
 
   useEffect(() => {
-    if (profileImage && profileImage !== PROFILE_LOG_ICON.src) {
+    if (profileImage && profileImage !== WTX_LOGO_2.src) {
       setProfileImageError(false);
     }
   }, [profileImage]);
@@ -951,7 +947,7 @@ export default function QuoteDetailPage({
 
   return (
     <>
-      <div className={styles.container}>
+      <div className={styles.container} translate="no">
         <div className={styles.inner}>
           <div className='d-flex justify-content-between align-items-center'>
 
@@ -1129,7 +1125,7 @@ export default function QuoteDetailPage({
                 )
               }
             </div >
-            {(quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) ? (
+            {(quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && (
               <div className={styles.moreMenuWrapper}>
                 <button
                   onClick={() => setShowMoreMenu((prev) => !prev)}
@@ -1140,7 +1136,7 @@ export default function QuoteDetailPage({
                 >
                   <MoreVertical size={20} />
                 </button>
-                {showMoreMenu ? (
+                {showMoreMenu && (
                   <div className={styles.moreMenu} role="menu">
                     <button
                       className={styles.moreMenuItem}
@@ -1152,10 +1148,9 @@ export default function QuoteDetailPage({
                       Mark as unselect
                     </button>
                   </div>
-                ) : null}
+                )}
               </div>
-            ) : null
-            }
+            )}
           </div >
 
           {/* Status Tracker with Pay Button - Always show when selected for payment */}
@@ -1306,12 +1301,13 @@ export default function QuoteDetailPage({
                 {/* Profile Card */}
                 <div className={styles.profileCard}>
                   {/* Logo Section */}
-                  <img
+                  <Image
                     src={resolvedProfileImage}
                     className={styles.logoSection}
                     alt="Profile Logo"
                     width={58}
                     height={58}
+                    unoptimized
                     onError={() => setProfileImageError(true)}
                   />
 
