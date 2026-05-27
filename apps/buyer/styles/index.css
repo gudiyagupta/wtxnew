@@ -3284,10 +3284,13 @@ z-index: 1000;
 .home-card {
   border-radius: 20px !important;
   cursor: pointer;
+  height: 320px;
+  min-height: 320px;
 }
 .home-card-img {
   object-fit: cover;
   height: 100%;
+  width: 100%;
 }
 .home-card-title {
   background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.6) 90%);
@@ -3304,7 +3307,8 @@ z-index: 1000;
 
 @media (max-width: 768px) {
   .home-card {
-    height: 200px;
+    height: 250px;
+    min-height: 250px;
   }
 }
 

@@ -11,15 +11,16 @@ const TradeConfidence: React.FC = () => {
           {/* Left content */}
           <div className="col-lg-4 mb-5 mb-lg-0">
             <h2 className="fw-bold display-6 mb-4 text-dark">
-              Trade with Confidence
+              Not every supplier 
               <br />
-              Verified Suppliers & Trade Assurance
+             gets in Verified Suppliers & Trade Assurance
             </h2>
             <p className="fs-5 text-muted mb-4">
-              Source from verified suppliers to ensure quality, authenticity, and reliable delivery, 
-              while Trade Assurance safeguards your payments, guarantees product standards, and ensures 
-              on-time shipments. Together, they reduce risks, build trust, and create a secure, 
-              efficient trading experience.
+              Every grower, processor, and logistics operator on World TradeX passes through a verification stack most platforms skip entirely: 
+              – Business registration and KYB document review by our admin team – Identity, sanctions, PEP, and adverse-media screening on every entity – Continuous monitoring (not one-time onboarding) – Banking-grade compliance run through a regulated US banking partner 
+              Then every trade is held by the Conditional Release Engine, escrow funds release only when inspection clears, customs clears, and delivery confirms. No exceptions. 
+              If you've been burned by an overseas wire that vanished, an inspection that "passed" without anyone showing up, or a load that ghosted in transit, this is the platform built so that doesn't happen. 
+
             </p>
             {/* <button className="btn btn-dark btn-sm btn-lg px-4 py-3 rounded-pill">
               Read More

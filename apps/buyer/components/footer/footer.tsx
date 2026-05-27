@@ -26,12 +26,16 @@ function Footer() {
         <div className="row justify-content-between py-5">
           {/* Left Section - What is World TradeX */}
           <div className="col-lg-4 mb-4 mb-lg-0">
-            <h4 className="footer-main-title mb-3">What is World TradeX</h4>
+            <h4 className="footer-main-title mb-3">What World TradeX is</h4>
             <p className="footer-description">
-              World trade enables nations to access products they cannot produce domestically, 
-              sell surplus goods to global markets, and benefit from specialization and 
-              comparative advantage. It drives economic growth, innovation, and global 
-              cooperation while addressing challenges like trade imbalances and tariffs.
+              The global food system is broken.
+Farmers produce the world's food and capture the smallest slice of its value. Layers of intermediaries extract margin, obscure accountability, and slow the chain to a crawl. Food is lost. Traceability is weak. And global hunger persists alongside global overproduction. 
+We're rebuilding it.
+Not as a marketplace. As the operating system for global food trade, six integrated apps, one verified network, source to settlement. 
+<strong>
+Buyer · Seller · PPD · GoX · PayX · LaborX.
+</strong>
+ One ecosystem. 
             </p>
           </div>
 

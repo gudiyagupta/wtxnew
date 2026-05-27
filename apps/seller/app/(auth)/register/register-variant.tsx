@@ -580,6 +580,32 @@ export default function RegisterControl() {
                 dirty,
               }) => (
                 <form onSubmit={handleSubmit}>
+                  {/* USDA Sign Up Button */}
+                  {!isSocial?.social && (
+                    <div className="mb-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          resetForm();
+                          setLoginViaUSDA(!loginViaUSDA);
+                          if (loginViaUSDA) {
+                            setFieldValue('entityName', '');
+                            setFieldValue('entityAddress', '');
+                          }
+                        }}
+                        className={`auth-social-btn w-100 d-flex align-items-center justify-content-center gap-2 ${loginViaUSDA ? 'text-white menu-background' : ''}`}
+                      >
+                        <Image
+                          src={USDA_LOGO?.src}
+                          alt="USDA"
+                          width={20}
+                          height={20}
+                        />
+                        Sign Up with USDA
+                      </button>
+                    </div>
+                  )}
+
                   {/* Section 1: Basic Details */}
                   <div className="mb-4">
                     <h6 className="fw-bold mb-2">Basic Details</h6>
@@ -994,46 +1020,8 @@ export default function RegisterControl() {
                           </button>
                         </div>
                       </div>
-
-                      {/* USDA Sign Up Button */}
-                      <div className="mb-4">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            resetForm();
-                            setLoginViaUSDA(!loginViaUSDA);
-                            if (loginViaUSDA) {
-                              setFieldValue('entityName', '');
-                              setFieldValue('entityAddress', '');
-                            }
-                          }}
-                          className={`auth-social-btn w-100 d-flex align-items-center justify-content-center gap-2 ${loginViaUSDA ? 'text-white menu-background' : ''}`}
-                        >
-                          <Image
-                            src={USDA_LOGO?.src}
-                            alt="USDA"
-                            width={20}
-                            height={20}
-                          />
-                          Sign Up with USDA
-                        </button>
-                      </div>
                     </>
                   )}
-
-                  {/* Sign In Link */}
-                  <div className="text-center">
-                    <p className="mb-0 auth-footer-text">
-                      I have an account?{' '}
-                      <span
-                        onClick={() => router.push('/login')}
-                        className="auth-footer-link"
-                        style={{ cursor: 'pointer' }}
-                      >
-                        Sign in
-                      </span>
-                    </p>
-                  </div>
                 </form>
               )}
             </Formik>
