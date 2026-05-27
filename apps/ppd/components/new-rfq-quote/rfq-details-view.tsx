@@ -303,7 +303,7 @@ const RfqDetailsView: React.FC = () => {
     ? formatQuotationDate(quotationDateSource)
     : 'N/A';
   const estimatedTime = rfqData.estimatedDeliveryTime?.[0] || rfqData.estimateTime || 'N/A';
-  const expiryDate = rfqData.expiryDate ? formatRelativeTime(rfqData.expiryDate) : 'N/A';
+  const expiryDate = expiryDays !== null ? `${expiryDays} ${expiryDays === 1 ? 'Day' : 'Days'}` : 'N/A';
   const connectedServices = Array.isArray(rfqData?.connectedPpdServices)
     ? rfqData.connectedPpdServices
     : [];
