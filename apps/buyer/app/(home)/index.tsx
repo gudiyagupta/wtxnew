@@ -181,20 +181,23 @@ export default function Home() {
               <div className="position-relative">
                 <img src={FOOTER_COVER.src} alt="" className="w-100 rounded" />
               </div>
-              <div className="position-absolute top-50 new-bottom-banner-css translate-middle d-flex text-start flex-column gap-md-4 w-75 w-md-auto">
+              <div className="position-absolute top-50 new-bottom-banner-css translate-middle d-flex text-start flex-column gap-md-4 w-50 ">
                 <h1 className="my-1 text-white fw-bold responsive-heading">
-                  Ready to get started
+                 This is not for every business
                 </h1>
-                <p className="my-1 text-white fs-6 responsive-para px-md-0">
-                  Explore from millions of products from trusted suppliers by
-                  signing up today
+                <p className="my-1 text-white fs-6 responsive-para px-sm-0">
+                  World TradeX is built for food businesses serious about sourcing, selling, or moving goods across borders with full traceability, regulated payments, and digital custody at every step. 
+                  If you're looking for the cheapest catalog of unverified suppliers, there are other platforms. 
+                  If you're building the kind of business that wins because its supply chain is faster, cleaner, and traceable end-to-end, apply for access. 
+                  Verification typically clears in 48–72 hours. We review every application personally because the integrity of the network depends on it.
+
                 </p>
                 {!buyerId && (<div>
                   <a
                     href="/register"
                     className="btn btn-light btn-sm py-1 py-md-3 px-5 px-md-14 text-dark"
                   >
-                    Create an Account
+                    Apply for Access
                   </a>
                 </div>)}
               </div>

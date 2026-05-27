@@ -59,11 +59,11 @@ const FeaturesShowcase: React.FC = () => {
             {/* Left side - Features */}
             <div className="col-lg-5 col-12 d-flex flex-column gap-3 gap-md-4 justify-content-center">
               <h2 className="text-black fw-bold mb-4 mb-md-0" style={{ fontSize: 'clamp(1.5rem, 4vw, 2.5rem)' }}>
-                What Sets Us Apart
+                The Operating System 
                 <br />
-                Key Features Powering the
-                <br />
-                Future of B2B
+                for Global Food Trade
+                 <br />
+              
               </h2>
 
               {features.map((feature, index) => (
