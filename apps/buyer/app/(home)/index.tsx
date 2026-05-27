@@ -16,6 +16,7 @@ import Cookies from 'js-cookie';
 import { useQuery } from '@apollo/client';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import { usePathname } from 'next/navigation';
+import Image from 'next/image';
 import {
   BUYER_BANNER,
   FOOTER_COVER,
@@ -176,26 +177,23 @@ export default function Home() {
             <TopCategories />
           </div>
         </div>
-          <div className="position-relative container rounded">
-            <div className="rounded">
-              <div className="position-relative">
-                <img src={FOOTER_COVER.src} alt="" className="w-100 rounded" />
-              </div>
-              <div className="position-absolute top-50 new-bottom-banner-css translate-middle d-flex text-start flex-column gap-md-4 w-50 ">
-                <h1 className="my-1 text-white fw-bold responsive-heading">
-                 This is not for every business
+          <div className="container rounded">
+            <div className="footer-banner-wrapper rounded">
+              <Image src={FOOTER_COVER} alt="" className="footer-banner-img rounded" fill />
+              <div className="footer-banner-content">
+                <h1 className="footer-banner-title">
+                  This is not for every business
                 </h1>
-                <p className="my-1 text-white fs-6 responsive-para px-sm-0">
-                  World TradeX is built for food businesses serious about sourcing, selling, or moving goods across borders with full traceability, regulated payments, and digital custody at every step. 
-                  If you're looking for the cheapest catalog of unverified suppliers, there are other platforms. 
-                  If you're building the kind of business that wins because its supply chain is faster, cleaner, and traceable end-to-end, apply for access. 
+                <p className="footer-banner-text">
+                  <span className="footer-para">World TradeX is built for food businesses serious about sourcing, selling, or moving goods across borders with full traceability, regulated payments, and digital custody at every step.</span>
+                  <span className="footer-para">If you&apos;re looking for the cheapest catalog of unverified suppliers, there are other platforms.</span>
+                  <span className="footer-para">If you&apos;re building the kind of business that wins because its supply chain is faster, cleaner, and traceable end-to-end, apply for access.</span>
                   Verification typically clears in 48–72 hours. We review every application personally because the integrity of the network depends on it.
-
                 </p>
                 {!buyerId && (<div>
                   <a
                     href="/register"
-                    className="btn btn-light btn-sm py-1 py-md-3 px-5 px-md-14 text-dark"
+                    className="btn btn-light btn-sm py-1 py-md-3 px-3 px-md-14 text-dark"
                   >
                     Apply for Access
                   </a>

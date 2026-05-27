@@ -244,15 +244,17 @@ select.auth-form-input {
 
 /* Footer Link */
 .auth-footer-link {
-    color: #183B59;
+    color: #0088ff;
     font-weight: 500;
     cursor: pointer;
     text-decoration: none !important;
     transition: color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
 }
 
 .auth-footer-link:hover {
-    color: #393939;
+    color: #0066cc;
     text-decoration: none !important;
     font-weight: 500;
 }

@@ -3,13 +3,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import {
-  Store,
-  Sprout,
-  Factory,
-  Truck,
-  HardHat,
-} from 'lucide-react';
+import Image from 'next/image';
+import { ChevronRight } from 'lucide-react';
+import { TradeBuyer, TradeSeller, TradePpd, TradeGox, TradeLaberx } from 'libs/shared/ui/src/assets/user-selection';
 import {
   BUYER_URL,
   SELLER_URL,
@@ -63,7 +59,7 @@ export default function RegisterControl() {
       id: 'Buyer',
       title: 'Traders & Buyers',
       description: 'Source direct from 97% of U.S. farms indexed and verified global producers. Payouts in 40+ countries. No middlemen. Escrow-protected.',
-      IconComponent: Store,
+      icon: TradeBuyer,
       accentColor: '#3B82F6',  // Blue
       bgColor: '#EFF6FF',      // Light blue
     },
@@ -71,7 +67,7 @@ export default function RegisterControl() {
       id: 'Seller',
       title: 'Farmers & Sellers',
       description: 'Your farm is likely already here. Claim it. Sell direct to global buyers, paid in local currency.',
-      IconComponent: Sprout,
+      icon: TradeSeller,
       accentColor: '#22C55E',  // Green
       bgColor: '#F0FDF4',      // Light green
     },
@@ -79,7 +75,7 @@ export default function RegisterControl() {
       id: 'PPD',
       title: 'Packers, Processors & Distributors',
       description: 'Fill your capacity. Raw materials in, finished goods out, one auditable chain.',
-      IconComponent: Factory,
+      icon: TradePpd,
       accentColor: '#F59E0B',  // Yellow
       bgColor: '#FEF9E7',      // Light yellow
     },
@@ -87,7 +83,7 @@ export default function RegisterControl() {
       id: 'TRANSX',
       title: 'GoX & Transport',
       description: 'Bid on food freight across truck, rail, air, and sea. Tracked every mile, even when the signal drops. Paid on delivery, not net-60. Your fleet, matched to live loads.',
-      IconComponent: Truck,
+      icon: TradeGox,
       accentColor: '#8B5CF6',  // Purple
       bgColor: '#F5F3FF',      // Light purple
     },
@@ -95,7 +91,7 @@ export default function RegisterControl() {
       id: 'LaborX',
       title: 'LaborX & Workforce',
       description: 'Your visa, your work history, your verified employer, in one secure digital credential. Built for workers. Held by workers. Controlled by workers.',
-      IconComponent: HardHat,
+      icon: TradeLaberx,
       accentColor: '#A855F7',  // Lavender
       bgColor: '#FAF5FF',      // Light lavender
     },
@@ -103,19 +99,6 @@ export default function RegisterControl() {
 
   return (
     <AuthLayout>
-      {/* Sign In Link */}
-      <div className="text-center mb-4">
-        <p className="mb-0 auth-footer-text">
-          Already have an account?{' '}
-          <span
-            onClick={() => router.push('/login')}
-            className="auth-footer-link"
-          >
-            Login
-          </span>
-        </p>
-      </div>
-
       {/* Main Heading */}
       <div className="text-center mb-2">
         <h1 className="user-selection-main-heading">
@@ -133,13 +116,6 @@ export default function RegisterControl() {
       <p className="user-selection-subheading text-center mb-2">
         That's why the platform works.
       </p>
-
-      {/* Brushstroke Divider */}
-      <div className="user-selection-brushstroke text-center mb-4">
-        <svg width="200" height="16" viewBox="0 0 200 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M2 8C30 3 60 12 100 8C140 3 170 12 198 8" stroke="#3B82F6" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </div>
 
       {/* CTA Text */}
       <p className="user-selection-cta text-center mb-4">
@@ -171,10 +147,11 @@ export default function RegisterControl() {
                     className="card-icon-wrapper"
                     style={{ backgroundColor: type.bgColor }}
                   >
-                    <type.IconComponent
-                      size={22}
-                      color={type.accentColor}
-                      strokeWidth={2}
+                    <Image
+                      src={type.icon}
+                      alt={type.title}
+                      width={22}
+                      height={22}
                     />
                   </div>
                   <div>
@@ -203,6 +180,19 @@ export default function RegisterControl() {
             </button>
           ))}
         </div>
+      </div>
+      {/* Sign In Link */}
+      <div className="text-center mt-4">
+        <p className="mb-0 auth-footer-text">
+          Already have an account?{' '}
+          <span
+            onClick={() => router.push('/login')}
+            className="auth-footer-link"
+          >
+            Login
+            <ChevronRight size={14} strokeWidth={2.5} />
+          </span>
+        </p>
       </div>
     </AuthLayout>
   );
