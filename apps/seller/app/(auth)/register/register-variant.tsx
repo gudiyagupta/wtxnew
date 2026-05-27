@@ -9,8 +9,7 @@ import Cookies from 'js-cookie';
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import toast from 'react-hot-toast';
-import { debounce } from 'lodash';
-import Select from 'react-select';
+import USDASearchModal from 'apps/seller/components/modal/USDASearchModal';
 import Image from 'next/image';
 // custom components
 import validationSchema from '../../../validations/registerValidation';
@@ -159,6 +158,7 @@ export default function RegisterControl() {
     old: false,
     new: false,
   });
+  const [showUSDAModal, setShowUSDAModal] = useState(false);
 
   const [initialValues, setInitialValues] = useState({
     business_name: '',
@@ -221,46 +221,6 @@ export default function RegisterControl() {
       }
     },
   });
-
-  // handle debounced search
-  const debouncedSearch = debounce((value: string) => {
-    if (value.length >= 3) {
-      findUSDAAction({ variables: { input: { name: value } } });
-    }
-  }, 1000);
-
-  // clean up debounce on unmount
-  useEffect(() => {
-    return () => {
-      debouncedSearch.cancel();
-    };
-  }, []);
-
-  // handle search on entityName
-  const handleInputChange = (
-    newValue: string,
-    { action }: { action: string },
-    setFieldValue: (field: string, value: any) => void
-  ) => {
-    if (action === 'input-change') {
-      debouncedSearch(newValue);
-
-      // reset address only if the user is typing a new entityName
-      if (newValue?.length >= 3) {
-        setFieldValue('entityAddress', '');
-      }
-    }
-  };
-
-  // handle select on entityName
-  const handleSelectChange = (
-    selectedOption: any,
-    setFieldValue: (field: string, value: any) => void
-  ) => {
-    setSelectedEntityData(selectedOption);
-    setFieldValue('entityName', selectedOption?.value);
-    setFieldValue('entityAddress', getEntityAddress(selectedOption));
-  };
 
   // function to handle social signup
   const handleSocialSignup = async (values: any) => {
@@ -797,31 +757,16 @@ export default function RegisterControl() {
                         Search and select your USDA entity.
                       </p>
 
-                      {/* Entity Name */}
+                      {/* Entity Name - Click to open modal */}
                       <div className="mb-3">
-                        <Select
-                          className="custom-react-select"
-                          placeholder="Search Entity Name"
-                          onInputChange={(newValue, actionMeta) =>
-                            handleInputChange(
-                              newValue,
-                              actionMeta,
-                              setFieldValue
-                            )
-                          }
-                          onChange={(e) => {
-                            handleSelectChange(e, setFieldValue);
-                          }}
-                          options={entityNameOptions}
-                          isLoading={loadingEntity}
-                          loadingMessage={() => "Searching..."}
-                          value={
-                            (entityNameOptions?.length > 0 &&
-                              entityNameOptions?.find(
-                                (opt: any) => opt?.value === values?.entityName
-                              )) ||
-                            null
-                          }
+                        <input
+                          type="text"
+                          className="auth-form-input"
+                          placeholder="Click to search Entity Name"
+                          value={values.entityName}
+                          readOnly
+                          onClick={() => setShowUSDAModal(true)}
+                          style={{ cursor: 'pointer' }}
                         />
                         {errors.entityName &&
                           touched.entityName &&
@@ -849,6 +794,20 @@ export default function RegisterControl() {
                             </div>
                           )}
                       </div>
+
+                      {/* USDA Search Modal */}
+                      <USDASearchModal
+                        isOpen={showUSDAModal}
+                        onClose={() => setShowUSDAModal(false)}
+                        onSelect={(entity) => {
+                          setSelectedEntityData(entity);
+                          setFieldValue('entityName', entity.name);
+                          setFieldValue(
+                            'entityAddress',
+                            `${entity.streetLine1}, ${entity.city}, ${entity.state} - ${entity.zipcode}`
+                          );
+                        }}
+                      />
                     </div>
                   )}
                   {/* Data Sharing Consent */}

@@ -8,7 +8,7 @@ import { LIST_PRODUCT_CATEGORIES } from '../../graphql/queries';
 import {
   LIST_PPD_SERVICE_ORDER_SIZE_RANGES,
   LIST_PPD_SERVICE_PRODUCT_TYPES,
-} from 'apps/ppd/graphql/queries';
+} from 'apps/buyer/graphql/queries/ppd-search';
 import styles from './FilterPanel.module.css';
 
 interface Country {
