@@ -19,6 +19,7 @@ import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import '../spell-correction.css';
+import '../scroll-performance.css';
 import WTXLogo from '../../../assets/wtx-logo.png';
 
 import ProductCard3 from '../../../components/cards/product-card-3';

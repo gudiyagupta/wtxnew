@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import ReactCountryFlag from 'react-country-flag';
@@ -58,21 +58,20 @@ const ProductCard3 = (props: any) => {
   const showSellerBadge = props?.items?.wtxApprovedSeller === true && !showFarmBadge;
 
   // --- Item Template for Galleria ---
-  const itemTemplate = (item: any) => {
+  const itemTemplate = useCallback((item: any) => {
     return (
       <div 
         className="product-card3__image-wrapper" 
-        onClick={handleNavigate} // Added navigation to image
+        onClick={handleNavigate}
         style={{ cursor: 'pointer' }}
       >
         {item ? (
-        <Image
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
           src={item}
           alt={props?.items?.title ? `${props?.items?.title} image` : 'Product image'}
-          fill
-          sizes="(max-width: 576px) 50vw, (max-width: 992px) 33vw, 25vw"
           className="product-card3__image"
-          style={{ objectFit: 'cover' }}
+          style={{ objectFit: 'cover', width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
           loading="lazy"
         />
         ):(
@@ -109,7 +108,8 @@ const ProductCard3 = (props: any) => {
         )}
       </div>
     );
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props?.items?.title, showFarmBadge, showSellerBadge, ratingLabel]);
 
   return (
     <div

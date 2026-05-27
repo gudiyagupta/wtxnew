@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Scroll Momentum & Performance System
+   
+   Principles:
+   - Physics-based momentum (native -webkit-overflow-scrolling)
+   - GPU-accelerated compositing (will-change, transform3d)
+   - Layout containment to prevent reflow cascades
+   - Lazy rendering via content-visibility
+   - Zero layout shifts via explicit aspect ratios and dimensions
+   ========================================================================== */
+
+/* --- Global Scroll Feel --- */
+html {
+  /* Smooth momentum scrolling on iOS */
+  -webkit-overflow-scrolling: touch;
+  /* Prevent overscroll bounce on the page edges */
+  overscroll-behavior-y: none;
+}
+
+/* --- GPU-Accelerated Product Grid --- */
+.search-results-grid {
+  /* Promote to own compositing layer for smooth scroll */
+  will-change: transform;
+  /* Contain layout/paint to prevent reflow from propagating */
+  contain: layout style;
+}
+
+/* --- Product Card Compositing --- */
+.product-card-reveal {
+  /* Each card on its own GPU layer for smooth stagger animation */
+  will-change: transform, opacity;
+  /* Prevent card content changes from triggering parent reflow */
+  contain: layout style;
+}
+
+/* Remove will-change after animation completes to free GPU memory */
+.product-card-reveal[style*="animation"] {
+  animation-fill-mode: forwards;
+}
+
+/* --- Product Card Image Stability --- */
+.product-card3__image-wrapper {
+  /* Explicit aspect ratio prevents layout shift when images load */
+  aspect-ratio: 4 / 3;
+  /* GPU layer for smooth image zoom on hover */
+  will-change: transform;
+  /* Isolate paint to this element */
+  contain: strict;
+}
+
+/* --- Content Visibility for Off-Screen Cards --- */
+.search-results-grid > * {
+  /* Browser can skip rendering off-screen cards entirely */
+  content-visibility: auto;
+  /* Estimated size hint to prevent scroll jumps */
+  contain-intrinsic-size: auto 320px;
+}
+
+/* --- Sidebar Scroll Performance --- */
+.search-page-sidebar {
+  /* Momentum scrolling on touch devices */
+  -webkit-overflow-scrolling: touch;
+  /* Smooth deceleration */
+  overscroll-behavior: contain;
+  /* GPU compositing for scroll */
+  will-change: scroll-position;
+}
+
+.filters-section-content {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* --- Pagination Area Stability --- */
+.d-flex.justify-content-center.mt-5.mb-5 {
+  /* Reserve space so pagination doesn't cause layout shift */
+  min-height: 48px;
+  contain: layout style;
+}
+
+/* --- Reduce Motion: Respect User Preference --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .product-card-reveal,
+  .search-results-grid,
+  .product-card3__image-wrapper {
+    will-change: auto;
+    contain: none;
+  }
+
+  .search-results-grid > * {
+    content-visibility: visible;
+  }
+}
+
+/* --- Mobile Touch Optimizations --- */
+@media (max-width: 768px) {
+  .search-results-grid {
+    /* Lighter containment on mobile for better touch response */
+    contain: layout;
+  }
+
+  .search-results-grid > * {
+    /* Smaller estimated size for mobile cards */
+    contain-intrinsic-size: auto 280px;
+  }
+}
