@@ -17,7 +17,7 @@ export const RFQTable: React.FC<RFQTableProps> = React.memo(
     loadingMessage,
   }) => {
     const headers = showBoxCount
-      ? ['ID', 'Project Heading', 'Posted Date', 'Vendor', 'No. of Box', 'Action']
+      ? ['ID', 'Project Heading', 'Posted Date', 'Vendor', 'Status', 'No. of Box', 'Action']
       : ['ID', 'Project Heading', 'Posted Date', 'Vendor', 'Status', 'Action'];
 
     return (

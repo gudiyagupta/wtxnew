@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import moment from 'moment';
+import Image from 'next/image';
 import styles from './quote-card.module.css';
-import { NO_IMAGE_AVAILABLE_ICON, NO_PROFILE_IMAGE } from '../../../assets';
+import { WTX_LOGO_2 }  from 'apps/buyer/assets';
 import PERCENT_ARC from '../../../assets/rfq/percentArc.svg';
 import VERIFY_BADGE from '../../../assets/verify-badge.png';
 import VERIFIED_CHECK from '../../../assets/rightVerified.png';
@@ -136,6 +138,7 @@ export const QuoteCard = ({
     cardClasses.push(styles.quoteCardHighlighted);
   }
   const { convertPrice } = useConvertedPrice();
+  const [productImageError, setProductImageError] = useState(false);
   // Sourcing flag
   const isTransxRFQ = sourcing === 'TransxRFQ';
   const isPpdrRFQ = sourcing === 'PpdrRFQ';
@@ -285,9 +288,11 @@ export const QuoteCard = ({
                   <div className={styles.aiMatchGauge}>
                     <div className={styles.gaugeWrapper}>
                       {/* Arc background image */}
-                      <img
-                        src={PERCENT_ARC.src}
+                      <Image
+                        src={PERCENT_ARC}
                         alt="gauge"
+                        width={41}
+                        height={21}
                         className={styles.gaugeArc}
                       />
                       {/* Tick/needle overlay */}
@@ -393,16 +398,14 @@ export const QuoteCard = ({
             {/* Top Section: Image, Title, Rating */}
             <div className={styles.leftTop}>
               <div className={styles.productImageWrapper}>
-                <img
-                  src={resolvedProductImage || NO_IMAGE_AVAILABLE_ICON.src}
+                <Image
+                  src={productImageError ? WTX_LOGO_2.src : (resolvedProductImage || WTX_LOGO_2.src)}
                   alt={isPpdrRFQ && quote.connectedPpdServices?.[0]?.snapshot?.title ? quote.connectedPpdServices[0].snapshot.title : quote.productName}
                   className={styles.productImage}
-                  onError={(event) => {
-                    const target = event.currentTarget;
-                    if (target.src !== NO_IMAGE_AVAILABLE_ICON.src) {
-                      target.src = NO_IMAGE_AVAILABLE_ICON.src;
-                    }
-                  }}
+                  width={100}
+                  height={100}
+                  unoptimized
+                  onError={() => setProductImageError(true)}
                 />
               </div>
 
