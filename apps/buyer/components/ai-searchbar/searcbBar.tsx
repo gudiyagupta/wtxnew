@@ -12,7 +12,7 @@ import ProductSlider from '../product-slider/ProductSlider';
 import Cookies from 'js-cookie';
 import { MdHistory } from "react-icons/md";
 import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
-import { PPD_SEARCH_SUGGESTION } from 'apps/ppd/graphql/queries';
+import { PPD_SEARCH_SUGGESTION } from 'apps/buyer/graphql/queries/ppd-search';
 import '../search-producet/search-dropdown.css';
 
 export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' }: any) => {

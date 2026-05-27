@@ -7,7 +7,7 @@ import { Search, ArrowLeft, MessageCircle, AlertCircle } from 'lucide-react';
 import { TagOverflow } from '@wtx/shared/ui';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { FilterPanel } from 'apps/buyer/components/seller-search/FilterPanel';
-import { PPD_SEARCH } from 'apps/ppd/graphql/queries';
+import { PPD_SEARCH } from 'apps/buyer/graphql/queries/ppd-search';
 import { CustomerReviewsModal } from 'apps/buyer/components/seller-search/CustomerReviewsModal';
 import styles from './page.module.css';
 

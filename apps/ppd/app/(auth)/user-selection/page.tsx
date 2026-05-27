@@ -16,7 +16,7 @@ import {
   BUYER_URL,
   TRANSX_URL,
 } from '../../../constants/env';
-import { clearUserData } from 'apps/buyer/utils/functions';
+import { clearUserData } from 'apps/ppd/utils';
 import Cookies from 'js-cookie';
 import AuthLayout from '../components/AuthLayout';
 
