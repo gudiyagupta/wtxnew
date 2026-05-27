@@ -16,7 +16,7 @@ import {
   LOGISTICS_URL,
   TRANSX_URL,
 } from '../../../constants/env';
-import { clearUserData } from 'apps/ppd/utils';
+import { clearUserData } from '../../../utils/functions';
 import Cookies from 'js-cookie';
 import AuthLayout from '../components/AuthLayout';
 
