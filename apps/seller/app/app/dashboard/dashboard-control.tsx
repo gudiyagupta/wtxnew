@@ -1,13 +1,13 @@
 /* eslint-disable*/
 'use client';
 import { useQuery, useMutation } from '@apollo/client';
-import { MouseEvent, useEffect, useState } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'framer-motion';
 import {
   DashboardDateFilter,
   DashboardDateFilterCustomRange,
   DashboardDateFilterIsoRange,
   DashboardDateFilterPreset,
-  Spinner,
   getDashboardDatePresetRange,
 } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
@@ -27,8 +27,140 @@ import messageIcon from "../../../assets/messageIcon_lee.png"
 import orderIcon from "../../../assets/orderIcon_lee.png"
 import FormattedStatusText from 'apps/seller/components/common/FormattedStatusText';
 
+// ─── Animation variants ───────────────────────────────────────────────────────
+
+// Stage 1 shell entry (sidebar/bg/header handled via CSS @keyframes in index.css)
+const shellVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.18, ease: 'easeOut' },
+  },
+};
+
+// Stage 2 KPI cascade
+const kpiContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.075, delayChildren: 0.18 },
+  },
+};
+
+const kpiCardVariants = {
+  hidden: { opacity: 0, y: 24, scale: 0.96 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.38,
+      ease: [0.25, 0.46, 0.45, 0.94],
+    },
+  },
+};
+
+// Charts + sections fade-up
+const sectionVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease: 'easeOut' },
+  },
+};
+
+// Stage 2 for chart cards (slightly longer cascade)
+const chartContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.09, delayChildren: 0.1 },
+  },
+};
+
+const chartCardVariants = {
+  hidden: { opacity: 0, y: 20, scale: 0.97 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.42,
+      ease: [0.25, 0.46, 0.45, 0.94],
+    },
+  },
+};
+
+// Recent orders stagger
+const ordersContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
+  },
+};
+
+const orderCardVariants = {
+  hidden: { opacity: 0, y: 16, scale: 0.97 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] },
+  },
+};
+
+// ─── Stage 3: KPI number count-up ─────────────────────────────────────────────
+function useCountUp(target: number, duration = 1100, active = true) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!active || target === 0) {
+      setValue(target);
+      return;
+    }
+    let start: number | null = null;
+    let rafId: number;
+    const step = (timestamp: number) => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      // decelerate: easeOutCubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(Math.round(eased * target));
+      if (progress < 1) rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [target, duration, active]);
+  return value;
+}
+
+// ─── Animated stat card ────────────────────────────────────────────────────────
+interface StatCardProps {
+  label: string;
+  rawValue: number;
+  prefix?: string;
+  suffix?: string;
+  formatFn?: (n: number) => string;
+}
+
+const AnimatedStatCard = ({ label, rawValue, prefix = '', suffix = '', formatFn }: StatCardProps) => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const count = useCountUp(rawValue, 1100, inView);
+  const displayed = formatFn ? formatFn(count) : count.toString();
+  return (
+    <motion.article className="stat-card" variants={kpiCardVariants} ref={ref}>
+      <div className="stat-card__head">
+        <p className="stat-card__label">{label}</p>
+      </div>
+      <p className="stat-card__value">
+        {prefix}{displayed}{suffix}
+      </p>
+    </motion.article>
+  );
+};
+
+// ─── Main component ────────────────────────────────────────────────────────────
 const DashboardControl = () => {
-  // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
   const [ssoProfileOpen, setSSoProfileOpen] = useState(false);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false);
@@ -39,7 +171,6 @@ const DashboardControl = () => {
     ctaLabel: 'Start',
   });
 
-  // Stock management state
   const [showUpdateStockModal, setShowUpdateStockModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [newStockQuantity, setNewStockQuantity] = useState(0);
@@ -56,11 +187,9 @@ const DashboardControl = () => {
       getDashboardDatePresetRange('week')
     );
 
-  // Pagination state for stock alerts
   const [currentStockPage, setCurrentStockPage] = useState(1);
   const [stockItemsPerPage] = useState(5);
 
-  // Handle stock page change
   const handleStockPageChange = (page: number) => {
     setCurrentStockPage(page);
   };
@@ -73,22 +202,16 @@ const DashboardControl = () => {
     setDashboardDatePreset(preset);
     setDashboardDateRange(range);
     setDashboardCustomRange(
-      customRange || {
-        startDate: null,
-        endDate: null,
-      }
+      customRange || { startDate: null, endDate: null }
     );
     setCurrentStockPage(1);
   };
 
   useEffect(() => {
     const getToken = Cookies.get('userId');
-    if (getToken) {
-      setCurrentSeller(getToken);
-    }
+    if (getToken) setCurrentSeller(getToken);
   }, []);
 
-  // api call - dashboard data
   const { loading, data: DashboardData, refetch: refetchDashboard } = useQuery(GET_SELLER_DASHBOARD, {
     variables: {
       sellerId: currentSeller,
@@ -98,31 +221,16 @@ const DashboardControl = () => {
     skip: !currentSeller,
   });
   const { loading: sellerloading, data: sellerData } = useQuery(GET_USER_DETAILS, {
-    variables: {
-      sellerId: currentSeller,
-    },
+    variables: { sellerId: currentSeller },
     skip: !currentSeller,
   });
 
-
-
-  // Update stock mutation
   const [updateStockMutation] = useMutation(UPDATE_STOCK);
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
   const DashboardDetail: any = DashboardData?.getDashboardDataBySellerId?.data?.[0];
   const months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
   ];
   const ordersPerYearAndMonth = DashboardDetail?.ordersPerYearAndMonth || {};
   const LineData = months.reduce((accumulator: Record<string, number>, month) => {
@@ -135,28 +243,23 @@ const DashboardControl = () => {
   const PieChartData = DashboardDetail?.orderByStatus;
   const dataArray = LineData && Object?.entries(LineData);
 
-  // Get stock alerts from API data
   const stockAlerts = DashboardDetail?.stockAlerts || [];
-
-  // Pagination logic for stock alerts
   const totalStockPages = Math.ceil(stockAlerts.length / stockItemsPerPage);
   const startIndex = (currentStockPage - 1) * stockItemsPerPage;
   const endIndex = startIndex + stockItemsPerPage;
   const currentStockAlerts = stockAlerts.slice(startIndex, endIndex);
 
-  // Sort array by month order
-  dataArray?.sort((a: any, b: any) => {
-    return months?.indexOf(a[0]) - months?.indexOf(b[0]);
-  });
+  dataArray?.sort((a: any, b: any) => months?.indexOf(a[0]) - months?.indexOf(b[0]));
 
   const handleCheckOnboarding = (type?: any) => {
     const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
-
     if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true);
       setAlertText({
         title: 'Complete Onboarding',
-        line1: type === 'product' ? 'Please complete your onboarding before creating a product.' : 'Please complete your onboarding to continue.',
+        line1: type === 'product'
+          ? 'Please complete your onboarding before creating a product.'
+          : 'Please complete your onboarding to continue.',
         line2: 'Click Start to continue.',
         ctaLabel: 'Start',
       });
@@ -164,12 +267,13 @@ const DashboardControl = () => {
     }
     const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null);
     const isKycDone = !rawKycFlag;
-
     if (!isKycDone) {
       SetShowOnboardingAlert(true);
       setAlertText({
         title: 'KYB Verification',
-        line1: type === 'product' ? 'Please complete your KYB before creating a product.' : 'KYB verification is required to activate your profile.',
+        line1: type === 'product'
+          ? 'Please complete your KYB before creating a product.'
+          : 'KYB verification is required to activate your profile.',
         line2: '',
         ctaLabel: 'Start',
       });
@@ -183,45 +287,28 @@ const DashboardControl = () => {
     handleCheckOnboarding();
   }, [SellerDetail]);
 
-  // Extract only the values into a new array
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
-
   const labels = PieChartData ? Object.keys(PieChartData) : [];
   const dataSet = PieChartData ? Object.values(PieChartData) : [];
-  const PieDataResult: any = {
-    dataSet,
-    labels,
-  };
+  const PieDataResult: any = { dataSet, labels };
 
   const getAcceptedLabel = (createdAt?: string) => {
-    if (!createdAt) {
-      return 'Accepted soon';
-    }
+    if (!createdAt) return 'Accepted soon';
     const createdDate = new Date(createdAt);
-    if (Number.isNaN(createdDate.getTime())) {
-      return 'Accepted soon';
-    }
+    if (Number.isNaN(createdDate.getTime())) return 'Accepted soon';
     const diffMs = Date.now() - createdDate.getTime();
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    if (diffDays <= 0) {
-      return 'Accepted today';
-    }
-    if (diffDays === 1) {
-      return 'Accepted 1 day ago';
-    }
+    if (diffDays <= 0) return 'Accepted today';
+    if (diffDays === 1) return 'Accepted 1 day ago';
     return `Accepted ${diffDays} days ago`;
   };
 
   const getStockStatusColor = (alertType: string) => {
     switch (alertType) {
-      case 'IN_STOCK':
-        return 'bg-light-success';
-      case 'LOW_STOCK':
-        return 'bg-light-warning';
-      case 'OUT_OF_STOCK':
-        return 'bg-light-danger';
-      default:
-        return 'bg-light-primary';
+      case 'IN_STOCK': return 'bg-light-success';
+      case 'LOW_STOCK': return 'bg-light-warning';
+      case 'OUT_OF_STOCK': return 'bg-light-danger';
+      default: return 'bg-light-primary';
     }
   };
 
@@ -236,25 +323,14 @@ const DashboardControl = () => {
       toast.error('Please enter a valid stock quantity greater than 0');
       return;
     }
-
     setIsUpdatingStock(true);
-
     try {
       const result = await updateStockMutation({
-        variables: {
-          productId: selectedProduct.productId,
-          stock: newStockQuantity,
-        },
+        variables: { productId: selectedProduct.productId, stock: newStockQuantity },
       });
-
       if (result.data?.updateProductStock?.success) {
         toast.success(result.data.updateProductStock.message);
-        try {
-          await refetchDashboard();
-        } catch (refetchError) {
-          console.error('Error refetching dashboard data:', refetchError);
-        }
-
+        try { await refetchDashboard(); } catch (e) { console.error(e); }
         setShowUpdateStockModal(false);
         setSelectedProduct(null);
         setNewStockQuantity(0);
@@ -279,268 +355,325 @@ const DashboardControl = () => {
 
   const sellerName = SellerDetail?.fullName || 'Seller';
   const heroName = sellerName.split(' ')[0] || 'Seller';
-  const heroInitial = sellerName?.[0]?.toUpperCase() || 'S';
-  const heroImage = SellerDetail?.image;
   const totalOrdersCount = DashboardDetail?.totalOrders ?? 0;
   const totalCustomersCount = DashboardDetail?.totalCustomers ?? 0;
   const totalEarningsValue = DashboardDetail?.totalEarnings ?? 0;
   const recentOrders = DashboardDetail?.recentOrders || [];
 
-
-  const formattedEarnings = totalEarningsValue
-    ? Number(totalEarningsValue).toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-    : '0.00';
-
   const handleCreateProductClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     const isAllowed: boolean = handleCheckOnboarding('product');
-    if (isAllowed) {
-      window.location.href = '/app/product';
-    }
+    if (isAllowed) window.location.href = '/app/product';
   };
 
+  // ── Main render ────────────────────────────────────────────────────────────
   return (
-    <Spinner show={loading}>
-      <section className="seller-dashboard">
-        <h1 className="seller-dashboard__title">Welcome, {heroName}</h1>
+    <motion.section
+      className="seller-dashboard"
+      variants={shellVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.h1
+        className="seller-dashboard__title"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: 'easeOut', delay: 0.06 }}
+      >
+        Welcome, {heroName}
+      </motion.h1>
 
-        <div className="seller-dashboard__chart-grid">
-          <div className="chart-card">
-            <div className="chart-card__header">
-              <p className="chart-card__title">Total Orders by Months</p>
-              <DashboardDateFilter
-                value={dashboardDatePreset}
-                customRange={dashboardCustomRange}
-                onChange={handleDashboardDateChange}
+      {/* Stage 2 + 4: Charts cascade */}
+      <motion.div
+        className="seller-dashboard__chart-grid"
+        variants={chartContainerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div className="chart-card" variants={chartCardVariants}>
+          <div className="chart-card__header">
+            <p className="chart-card__title">Total Orders by Months</p>
+            <DashboardDateFilter
+              value={dashboardDatePreset}
+              customRange={dashboardCustomRange}
+              onChange={handleDashboardDateChange}
+            />
+          </div>
+          <div className="chart-card__body">
+            {loading ? (
+              <div className="seller-skeleton-block" style={{ width: '100%', height: 220 }} />
+            ) : (
+              <BarChart data={(valuesArray && valuesArray) || []} total={valuesArray?.length} />
+            )}
+          </div>
+        </motion.div>
+        <motion.div className="chart-card" variants={chartCardVariants}>
+          <div className="chart-card__header">
+            <p className="chart-card__title">Total Orders by Status</p>
+          </div>
+          <div className="chart-card__body chart-card__body--center">
+            {loading ? (
+              <div className="seller-skeleton-block" style={{ width: 180, height: 180, borderRadius: '50%' }} />
+            ) : PieChartData ? (
+              <DoughnutChart data={PieDataResult || []} total={PieDataResult?.dataSet?.length} />
+            ) : (
+              <div className="chart-card__empty">No Orders Available</div>
+            )}
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Stage 2 + 3: KPI stat cards with number count-up */}
+      <motion.div
+        className="seller-dashboard__stat-grid"
+        variants={kpiContainerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        {loading ? (
+          <>
+            {[0, 1, 2].map((i) => (
+              <motion.article className="stat-card" variants={kpiCardVariants} key={i}>
+                <div className="stat-card__head">
+                  <div className="seller-skeleton-line" style={{ width: '60%', height: 14 }} />
+                </div>
+                <div className="seller-skeleton-line" style={{ width: '40%', height: 32, marginTop: 8 }} />
+              </motion.article>
+            ))}
+          </>
+        ) : (
+          <>
+            <AnimatedStatCard
+              label="Total Earnings"
+              rawValue={Number(totalEarningsValue) || 0}
+              prefix="$"
+              formatFn={(n) =>
+                n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+              }
+            />
+            <AnimatedStatCard
+              label="Total Orders"
+              rawValue={totalOrdersCount}
+            />
+            <AnimatedStatCard
+              label="Customer"
+              rawValue={totalCustomersCount}
+            />
+          </>
+        )}
+      </motion.div>
+
+      {/* Recent orders with stagger */}
+      <motion.div
+        variants={sectionVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.1 }}
+      >
+        <header className="recent-orders__header">
+          <h3>Recent Orders</h3>
+        </header>
+        <motion.div
+          className="recent-orders__list"
+          variants={ordersContainerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.05 }}
+        >
+          {loading ? (
+            <>
+              {[0, 1, 2].map((i) => (
+                <motion.article className="recent-order-card" key={i} variants={orderCardVariants}>
+                  <div className="recent-order-card__header">
+                    <div style={{ flex: 1 }}>
+                      <div className="seller-skeleton-line" style={{ width: '30%', height: 12, marginBottom: 8 }} />
+                      <div className="seller-skeleton-line" style={{ width: '60%', height: 18 }} />
+                    </div>
+                  </div>
+                  <div className="recent-order-card__separator" />
+                  <div className="recent-order-card__footer">
+                    <div className="recent-order-card__tags">
+                      <div className="seller-skeleton-line" style={{ width: 80, height: 28, borderRadius: 5 }} />
+                      <div className="seller-skeleton-line" style={{ width: 80, height: 28, borderRadius: 5 }} />
+                      <div className="seller-skeleton-line" style={{ width: 80, height: 28, borderRadius: 5 }} />
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </>
+          ) : recentOrders.length > 0 ? (
+            recentOrders.map((order: any, index: number) => {
+              const sellerLocation = SellerDetail?.address?.state || SellerDetail?.address?.country
+                ? `${SellerDetail?.address?.state ? `${SellerDetail.address.state}, ` : ''}${SellerDetail?.address?.country ?? ''}`.trim().replace(/, $/, '')
+                : SellerDetail?.country || 'Location pending';
+              const orderDescription = String(order?.description || '').trim();
+              const rawOrderId =
+                order?.orderNumber || order?.poId || order?.sellerPo?.poId ||
+                order?.ppdPo?.poId || order?.rfqId || '';
+              const cleanOrderId = String(rawOrderId).replace(/^RFQ\s*ID\s*:\s*/i, '').trim();
+              const acceptedLabel = getAcceptedLabel(order?.createdAt);
+              const chips = [
+                { label: `${order?.rfqType} RFQ` },
+                { label: sellerLocation },
+                { label: order?.orderStatus, isStatus: true },
+                { label: order?.buyerCountry },
+              ].filter((chip) => chip.label);
+              const heroTitle = orderDescription || order?.buyerName || 'Required items request';
+              return (
+                <motion.article
+                  className="recent-order-card"
+                  key={order?.orderNumber ?? index}
+                  variants={orderCardVariants}
+                >
+                  <div className="recent-order-card__header">
+                    <div>
+                      <p className="recent-order-card__id">PO ID: {cleanOrderId || '—'}</p>
+                      <p className="recent-order-card__title">{heroTitle}</p>
+                    </div>
+                    <div className="recent-order-card__actions">
+                      <button
+                        onClick={() => { window.location.href = `/app/order/${order?.orderNumber}`; }}
+                        type="button"
+                      >
+                        <img src={orderIcon.src} alt="Order Icon" width={16.54} height={20.94} />
+                      </button>
+                      <button
+                        onClick={() => { window.location.href = `/app/message`; }}
+                        type="button"
+                      >
+                        <img src={messageIcon.src} alt="Message Icon" width={21.33} height={21.33} />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="recent-order-card__separator" />
+                  <div className="recent-order-card__footer">
+                    <div className="recent-order-card__tags">
+                      {chips.map((chip) => (
+                        <span
+                          className="recent-order-card__chip"
+                          key={`${chip.label}-${index}`}
+                        >
+                          {chip.isStatus ? <FormattedStatusText value={chip.label} /> : chip.label}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="recent-order-card__footer-actions">
+                      <span className="recent-order-card__accepted">{acceptedLabel}</span>
+                      <button className="recent-order-card__more" type="button">
+                        <i className="bi bi-three-dots-vertical" />
+                      </button>
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })
+          ) : (
+            <div className="recent-orders__empty">
+              <h4>No orders available yet</h4>
+              <p>New orders will display here once available.</p>
+            </div>
+          )}
+        </motion.div>
+      </motion.div>
+
+      {/* Stock overview */}
+      <motion.div
+        className="stock-overview"
+        variants={sectionVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.05 }}
+      >
+        <div className="stock-overview__header">
+          <h3>Stock Overview</h3>
+          <span className="stock-overview__count">{stockAlerts.length} Products</span>
+        </div>
+        <div className="stock-overview__table card card-lg">
+          <div className="table-responsive">
+            <table className="table table-centered table-borderless text-nowrap table-hover">
+              <thead>
+                <tr style={{ color: 'black', fontWeight: '600' }}>
+                  <th scope="col">Product</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Current Stock</th>
+                  <th scope="col">MOQ</th>
+                  <th scope="col">Price per Unit</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentStockAlerts?.length > 0 ? (
+                  currentStockAlerts?.map((alert: any, index: any) => {
+                    const stockStatusColor = getStockStatusColor(alert.alertType);
+                    return (
+                      <tr key={index} style={{ backgroundColor: 'white' }}>
+                        <td className="fw-semibold">{alert.productName}</td>
+                        <td>{alert.categoryName}</td>
+                        <td>{alert.availableStock} {alert.unitType}</td>
+                        <td>{alert.minOrderQuantity} {alert.unitType}</td>
+                        <td>${alert.price}/{alert.unitType}</td>
+                        <td>
+                          <span className={`badge ${stockStatusColor} text-dark-primary`}>{alert.alertType}</span>
+                        </td>
+                        <td>
+                          <button className="btn btn-sm" onClick={() => handleUpdateStock(alert)} type="button">
+                            Update Stock
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr className="text-center py-3">
+                    <td colSpan={7}>
+                      <h3 className="m-0 text-muted py-4">
+                        <i className="fa fa-warning me-2" />
+                        No Stock Alerts Available
+                      </h3>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {stockAlerts.length > stockItemsPerPage && (
+            <div className="d-flex justify-content-center p-4">
+              <CustomPaginatedItems
+                currentPage={currentStockPage}
+                totalPages={totalStockPages}
+                handlePageChange={handleStockPageChange}
               />
             </div>
-            <div className="chart-card__body">
-              <BarChart data={(valuesArray && valuesArray) || []} total={valuesArray?.length} />
-            </div>
-          </div>
-          <div className="chart-card">
-            <div className="chart-card__header">
-              <p className="chart-card__title">Total Orders by Status</p>
-            </div>
-            <div className="chart-card__body chart-card__body--center">
-              {PieChartData ? (
-                <DoughnutChart data={PieDataResult || []} total={PieDataResult?.dataSet?.length} />
-              ) : (
-                <div className="chart-card__empty">No Orders Available</div>
-              )}
-            </div>
-          </div>
+          )}
         </div>
+      </motion.div>
 
-        <div className="seller-dashboard__stat-grid">
-          <article className="stat-card">
-            <div className="stat-card__head">
-              <p className="stat-card__label">Total Earnings</p>
-
-            </div>
-            <p className="stat-card__value">${formattedEarnings}</p>
-          </article>
-          <article className="stat-card">
-            <div className="stat-card__head">
-              <p className="stat-card__label">Total Orders</p>
-
-            </div>
-            <p className="stat-card__value">{totalOrdersCount}</p>
-          </article>
-          <article className="stat-card">
-            <div className="stat-card__head">
-              <p className="stat-card__label">Customer</p>
-
-            </div>
-            <p className="stat-card__value">{totalCustomersCount}</p>
-          </article>
-        </div>
-
-        <div >
-          <header className="recent-orders__header">
-            <h3>Recent Orders</h3>
-          </header>
-          <div className="recent-orders__list">
-            {recentOrders.length > 0 ? (
-              recentOrders.map((order: any, index: number) => {
-                const sellerLocation = SellerDetail?.address?.state || SellerDetail?.address?.country
-                  ? `${SellerDetail?.address?.state ? `${SellerDetail.address.state}, ` : ''}${SellerDetail?.address?.country ?? ''}`.trim().replace(/, $/, '')
-                  : SellerDetail?.country || 'Location pending';
-                const orderDescription = String(order?.description || '').trim();
-                const rawOrderId =
-                  order?.orderNumber ||
-                  order?.poId ||
-                  order?.sellerPo?.poId ||
-                  order?.ppdPo?.poId ||
-                  order?.rfqId ||
-                  '';
-                const cleanOrderId = String(rawOrderId)
-                  .replace(/^RFQ\s*ID\s*:\s*/i, '')
-                  .trim();
-                const acceptedLabel = getAcceptedLabel(order?.createdAt);
-                const chips = [
-                  { label: `${order?.rfqType} RFQ` },
-                  { label: sellerLocation },
-                  { label: order?.orderStatus, isStatus: true },
-                  { label: order?.buyerCountry }
-                ].filter((chip) => chip.label);
-                const heroTitle = orderDescription || order?.buyerName || 'Required items request';
-                return (
-                  <article className="recent-order-card" key={order?.orderNumber ?? index}>
-                    <div className="recent-order-card__header">
-                      <div>
-                        <p className="recent-order-card__id">PO ID: {cleanOrderId || '—'}</p>
-                        <p className="recent-order-card__title">{heroTitle}</p>
-                      </div>
-                      <div className="recent-order-card__actions">
-                        <button
-                          onClick={() => {
-                            window.location.href = `/app/order/${order?.orderNumber}`;
-                          }}
-                          type="button"
-                        >
-                          <img src={orderIcon.src} alt="Order Icon" width={16.54} height={20.94} />
-                        </button>
-                        <button
-                          onClick={() => {
-                            window.location.href = `/app/message`;
-                          }}
-                          type="button"
-                        >
-                          <img src={messageIcon.src} alt="Message Icon" width={21.33} height={21.33} />
-                        </button>
-                      </div>
-                    </div>
-                    <div className="recent-order-card__separator" />
-                    <div className="recent-order-card__footer">
-                      <div className="recent-order-card__tags">
-                        {chips.map((chip) => (
-                          <span
-                            className={`recent-order-card__chip`}
-                            key={`${chip.label}-${index}`}
-                          >
-                            {chip.isStatus ? <FormattedStatusText value={chip.label} /> : chip.label}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="recent-order-card__footer-actions">
-                        <span className="recent-order-card__accepted">{acceptedLabel}</span>
-                        <button className="recent-order-card__more" type="button">
-                          <i className="bi bi-three-dots-vertical" />
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })
-            ) : (
-              <div className="recent-orders__empty">
-                <h4>No orders available yet</h4>
-                <p>New orders will display here once available.</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="stock-overview">
-          <div className="stock-overview__header">
-            <h3>Stock Overview</h3>
-            <span className="stock-overview__count">{stockAlerts.length} Products</span>
-          </div>
-          <div className="stock-overview__table card card-lg">
-            <div className="table-responsive">
-              <table className="table table-centered  table-borderless text-nowrap table-hover">
-                <thead>
-                  <tr style={{ color: "black", fontWeight: "600" }}>
-                    <th scope="col">Product</th>
-                    <th scope="col">Category</th>
-                    <th scope="col">Current Stock</th>
-                    <th scope="col">MOQ</th>
-                    <th scope="col">Price per Unit</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {currentStockAlerts?.length > 0 ? (
-                    currentStockAlerts?.map((alert: any, index: any) => {
-                      const stockStatusColor = getStockStatusColor(alert.alertType);
-                      return (
-                        <tr key={index} style={{ backgroundColor: "white" }}>
-                          <td className="fw-semibold">{alert.productName}</td>
-                          <td>{alert.categoryName}</td>
-                          <td>
-                            {alert.availableStock} {alert.unitType}
-                          </td>
-                          <td>
-                            {alert.minOrderQuantity} {alert.unitType}
-                          </td>
-                          <td>
-                            ${alert.price}/{alert.unitType}
-                          </td>
-                          <td>
-                            <span className={`badge ${stockStatusColor} text-dark-primary`}>{alert.alertType}</span>
-                          </td>
-                          <td>
-                            <button className="btn btn-sm" onClick={() => handleUpdateStock(alert)} type="button">
-                              Update Stock
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  ) : (
-                    <tr className="text-center py-3">
-                      <td colSpan={7}>
-                        <h3 className="m-0 text-muted py-4">
-                          <i className="fa fa-warning me-2" />
-                          No Stock Alerts Available
-                        </h3>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            {stockAlerts.length > stockItemsPerPage && (
-              <div className="d-flex justify-content-center p-4">
-                <CustomPaginatedItems currentPage={currentStockPage} totalPages={totalStockPages} handlePageChange={handleStockPageChange} />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {showOnboardingAlert && (
-          <AlertWarningModal
-            variant="kyc"
-            title={alertText.title}
-            primaryCtaLabel={alertText.ctaLabel || 'Start'}
-            handleAlert={() => {
-              SetShowOnboardingAlert(false);
-              window.location.href = '/app/profile';
-            }}
-            handleClose={() => {
-              SetShowOnboardingAlert(false);
-            }}
-            textLine1={alertText.line1}
-            textLine2={alertText.line2}
-          />
-        )}
-
-        <UpdateStockModal
-          show={showUpdateStockModal}
-          product={selectedProduct}
-          newStockQuantity={newStockQuantity}
-          onStockQuantityChange={setNewStockQuantity}
-          onUpdate={handleStockUpdate}
-          onClose={handleCloseUpdateModal}
-          isLoading={isUpdatingStock}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          variant="kyc"
+          title={alertText.title}
+          primaryCtaLabel={alertText.ctaLabel || 'Start'}
+          handleAlert={() => {
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => SetShowOnboardingAlert(false)}
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
         />
-      </section>
-    </Spinner>
+      )}
+
+      <UpdateStockModal
+        show={showUpdateStockModal}
+        product={selectedProduct}
+        newStockQuantity={newStockQuantity}
+        onStockQuantityChange={setNewStockQuantity}
+        onUpdate={handleStockUpdate}
+        onClose={handleCloseUpdateModal}
+        isLoading={isUpdatingStock}
+      />
+    </motion.section>
   );
 };
 
@@ -580,4 +713,3 @@ const searchOrders = /* GraphQL */ `
     }
   }
 `;
-

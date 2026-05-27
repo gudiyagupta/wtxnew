@@ -13,7 +13,6 @@
   color: #1c2230;
 }
 
-
 .seller-dashboard__chart-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -115,7 +114,6 @@
 
 .recent-orders {
   border-radius: 24px;
-  /* padding: 1.5rem; */
   box-shadow: 0 15px 32px rgba(18, 21, 35, 0.05);
 }
 
@@ -148,7 +146,6 @@
   border-radius: 20px;
   border: 1px solid #dfe4f2;
   padding: 1.5rem;
-  /* box-shadow: 0 18px 45px rgba(18, 21, 35, 0.08); */
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -186,13 +183,13 @@
   grid-template-columns: 1fr 1fr;
   width: 102px;
   gap: 1px;
-  border:1px solid lightgray;
+  border: 1px solid lightgray;
   border-radius: 10px;
   background-color: lightgray;
   overflow: hidden;
-
 }
-.recent-order-card__actions  button{
+
+.recent-order-card__actions button {
   background-color: white;
   width: 100%;
   padding: 10px;
@@ -241,7 +238,6 @@
 }
 
 .recent-order-card__chip {
-  /* border-radius: 999px; */
   border: 1px solid #e5e9f3;
   padding: 0.35rem 0.85rem;
   font-size: 0.85rem;
@@ -294,10 +290,6 @@
 
 .stock-overview {
   border-radius: 24px;
-  /* border: 1px solid #e6ebf4; */
-  /* background: #ffffff; */
-  /* padding: 1.5rem; */
-  /* box-shadow: 0 15px 32px rgba(18, 21, 35, 0.05); */
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -330,9 +322,96 @@
   margin-bottom: 0;
   border-radius: 16px;
 }
-.stock-overview__table div table tbody tr{
-  background-color:  white !important;
+
+.stock-overview__table div table tbody tr {
+  background-color: white !important;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   STAGE 5: AMBIENT MOTION — subtle background breathing & gradient drift
+───────────────────────────────────────────────────────────────────────────── */
+
+/* Soft breathing pulse on stat card borders */
+@keyframes ambient-border-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(15, 172, 106, 0); }
+  50%       { box-shadow: 0 0 0 3px rgba(15, 172, 106, 0.04); }
+}
+
+.stat-card {
+  animation: ambient-border-breathe 4s ease-in-out infinite;
+}
+
+/* Gentle drift shimmer on chart cards — almost invisible */
+@keyframes ambient-chart-drift {
+  0%, 100% { box-shadow: 0 18px 40px rgba(18, 21, 35, 0.05); }
+  50%       { box-shadow: 0 20px 44px rgba(18, 21, 35, 0.07); }
+}
+
+.chart-card {
+  animation: ambient-chart-drift 5s ease-in-out infinite;
+}
+
+/* Stagger the breathing so cards don't pulse in unison */
+.seller-dashboard__stat-grid > *:nth-child(2) .stat-card,
+.seller-dashboard__stat-grid > motion\:article:nth-child(2) {
+  animation-delay: 1.3s;
+}
+.seller-dashboard__stat-grid > *:nth-child(3) .stat-card,
+.seller-dashboard__stat-grid > motion\:article:nth-child(3) {
+  animation-delay: 2.6s;
+}
+
+.seller-dashboard__chart-grid > *:nth-child(2) {
+  animation-delay: 2s;
+}
+
+/* Active indicator pulse (small dot-like active status badge) */
+@keyframes ambient-active-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.65; }
+}
+
+.badge.bg-light-success {
+  animation: ambient-active-pulse 3s ease-in-out infinite;
+}
+
+/* Subtle gradient background drift on dashboard shell */
+@keyframes ambient-bg-drift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.seller-dashboard {
+  background: linear-gradient(135deg, #f8faff 0%, #f5f7fb 50%, #f8faff 100%);
+  background-size: 200% 200%;
+  animation: ambient-bg-drift 18s ease-in-out infinite;
+}
+
+/* ---------- Skeleton shimmer (loading placeholders) ---------- */
+@keyframes seller-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.seller-skeleton-line {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e4e4e4 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: seller-shimmer 1.6s ease-in-out infinite;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.seller-skeleton-block {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: seller-shimmer 1.8s ease-in-out infinite;
+  border-radius: 12px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────────────────────────────────────── */
 
 @media (max-width: 992px) {
   .seller-dashboard {
