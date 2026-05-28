@@ -3332,6 +3332,16 @@ z-index: 1000;
     margin-bottom: 0;
 }
 
+span.footer-para {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.footer-description {
+    display: block;
+    margin-bottom: 10px;
+}
+
 .footer-section {
     margin-bottom: 2rem;
 }
@@ -3430,6 +3440,90 @@ z-index: 1000;
 @media (max-width: 1000px) {
   .new-bottom-banner-css {
     left: 45%;
+  }
+}
+
+/* Footer Banner - Responsive */
+.footer-banner-wrapper {
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+}
+
+.footer-banner-img {
+  object-fit: cover;
+}
+
+.footer-banner-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px;
+  max-width: 55%;
+}
+
+.footer-banner-title {
+  color: #fff;
+  font-weight: 700;
+  font-size: 2rem;
+  margin: 0;
+}
+
+.footer-banner-text {
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.footer-banner-text .footer-para {
+  display: block;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 992px) {
+  .footer-banner-content {
+    max-width: 65%;
+    padding: 32px;
+  }
+  .footer-banner-title {
+    font-size: 1.5rem;
+  }
+  .footer-banner-text {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-banner-wrapper {
+    min-height: auto;
+  }
+  .footer-banner-content {
+    max-width: 100%;
+    padding: 24px 20px;
+  }
+  .footer-banner-title {
+    font-size: 1.25rem;
+  }
+  .footer-banner-text {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-banner-content {
+    padding: 20px 16px;
+    gap: 8px;
+  }
+  .footer-banner-title {
+    font-size: 1.1rem;
+  }
+  .footer-banner-text {
+    font-size: 0.75rem;
+    line-height: 1.5;
   }
 }
 

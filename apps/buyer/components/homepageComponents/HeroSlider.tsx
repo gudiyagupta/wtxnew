@@ -40,11 +40,11 @@ const messages = useMemo(
       desc3: 'Built where fragmented supply chains used to be.',
     },
     {
-      title: 'Trade is Moving',
-      subTitle:'Active quotes across 29+ verified categories. AI-matched quotes returned in minutes, not weeks',
-      desc1: 'Buyers post requirements. Verified sellers and PPDs compete to be selected.',
-      desc2: 'Escrow-protected funds release only when inspection, customs, and delivery clear.',
-      desc3: 'Local-currency payouts in 40+ countries, settled the same day delivery confirms.',
+      title: '97% U.S. farms. Already on the map. Trade is moving',
+      subTitle:'We pre-loaded the entire national catalog, and let the farmers come claim what was already theirs.',
+      desc1: 'Farmers: find your farm in 10 seconds. Claim it in 90.',
+      desc2: '6.1M+ products pre-cataloged with active quotes across 29+ verified categories.',
+      desc3: 'Buyers post requirements. AI-matched quotes returned in minutes, not weeks. Verified sellers and PPDs compete to be selected.',
     },
     {
       title: 'Not Every Supplier Gets In',
