@@ -15,6 +15,7 @@ export const STATUS_MAP: Record<string, string> = {
   IN_TRANSIT: 'In Transit',
   DELIVERED: 'Delivered',
   OPEN: 'Open',
+  Ongoing_Discussion: 'Ongoing'
 };
 
 export const RFQ_FILTERS = {

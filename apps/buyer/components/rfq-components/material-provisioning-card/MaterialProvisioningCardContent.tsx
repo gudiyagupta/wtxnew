@@ -475,7 +475,7 @@ export function MaterialProvisioningCardContent({
                             window.location.href = `/app/new-rfq/create-gox-rfq?ppdPOIDForRawMaterial=${ppdPoId}&productIdIndex=${productIdIndex}`;
                           }}
                         >
-                          Post New Requirement
+                          Post New GoX Requirement
                         </button>
                       )}
                       <button

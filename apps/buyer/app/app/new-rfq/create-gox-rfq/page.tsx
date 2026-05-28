@@ -44,6 +44,7 @@ import {
   DEFAULT_SHIPMENT_TYPE_OPTIONS,
   type ShipmentTypeOption,
 } from 'apps/buyer/components/new-rfq/common/shipment-type-select-modal';
+import { formatCalendarDateTimeUtcForApi } from '@wtx/helper';
 
 interface Document {
   id?: string | null;
@@ -1727,12 +1728,12 @@ const CreateGoxPage = () => {
           : values.transportType || null,
         title: values.requirementTitle || null,
         preferredLocation: preferredLocation,
-        expectedPickupDate: formatDate(values.expectedPickupDate),
-        expectedDeliveryDate: formatDate(values.expectedDeliveryDate),
+        expectedPickupDate: formatCalendarDateTimeUtcForApi(values.expectedPickupDate),
+        expectedDeliveryDate: formatCalendarDateTimeUtcForApi(values.expectedDeliveryDate),
         exceptedAmount: values.expectedPrice
           ? String(values.expectedPrice).trim() || null
           : null,
-        expiryDate: formatDate(values.rfqExpiryDate),
+        expiryDate: formatCalendarDateTimeUtcForApi(values.rfqExpiryDate),
         integrityTracker: false,
         shipmentType: selectedShipmentTypeEnum,
         inTransitTradePermission: false,
