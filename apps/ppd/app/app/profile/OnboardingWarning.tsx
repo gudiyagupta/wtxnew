@@ -4,7 +4,7 @@ const OnboardingWarning = () => {
       <div>
         <h5 className="fw-bold mb-1 text-danger">Onboarding Incomplete</h5>
         <p className="mb-0 small text-muted">
-          You must complete your Seller Onboarding and KYB to access product listing and other WTX platform features.
+        You must complete your PPD Onboarding and KYB to access WTX platform features.
         </p>
       </div>
       <button

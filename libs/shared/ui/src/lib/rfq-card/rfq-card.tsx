@@ -155,6 +155,7 @@ export const RfqCard: React.FC<RfqCardProps> = ({
   rfq,
   onSubmitQuotation,
   onMenuClick,
+  onUnverified,
   className = '',
   verificationStatus,
   showMoreOptions = true,
@@ -169,7 +170,11 @@ export const RfqCard: React.FC<RfqCardProps> = ({
   const handleSubmitQuotation = () => {
     const isVerified = !verificationStatus || verificationStatus === 'Verified';
     if (!isVerified) {
-      window.location.href = '/app/dashboard';
+      if (onUnverified) {
+        onUnverified();
+      } else {
+        window.location.href = '/app/dashboard';
+      }
       return;
     }
 
