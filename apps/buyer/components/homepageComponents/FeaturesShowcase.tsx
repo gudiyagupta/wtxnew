@@ -77,7 +77,7 @@ const FeaturesShowcase: React.FC = () => {
                     transition: 'all 0.3s ease'
                   }}
                 >
-                  <div className="fw-semibold mb-1 text-dark">{feature.title}</div>
+                  {/* <div className="fw-semibold mb-1 text-dark">{feature.title}</div> */}
                   <div className="text-muted small" style={{ whiteSpace: 'pre-line' }}>{feature.description}</div>
                 </div>
               ))}
