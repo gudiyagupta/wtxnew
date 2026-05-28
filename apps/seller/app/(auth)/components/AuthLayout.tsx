@@ -83,12 +83,12 @@ export default function AuthLayout({
                 />
               </div>
               {/* Divider Line */}
-              {/* <hr className="auth-logo-divider" /> */}
+              <hr className="auth-logo-divider" />
             </div>
 
             {/* Form Content - Centered with proper spacing */}
             <div className="d-flex  justify-content-center flex-grow-1">
-              <div className="w-100 px-2 px-sm-3 px-md-4 px-lg-0" style={{ maxWidth: '435px' }}>
+              <div className="w-100 px-2 px-sm-3 px-md-4 px-lg-0" style={{ maxWidth: '600px' }}>
                 {children}
               </div>
             </div>

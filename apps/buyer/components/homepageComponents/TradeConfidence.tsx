@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { TRADE_1, TRADE_2 } from 'apps/buyer/assets';
 import React from 'react';
@@ -11,16 +11,35 @@ const TradeConfidence: React.FC = () => {
           {/* Left content */}
           <div className="col-lg-4 mb-5 mb-lg-0">
             <h2 className="fw-bold display-6 mb-4 text-dark">
-              Not every supplier 
+              Not every supplier gets in
               <br />
-             gets in Verified Suppliers & Trade Assurance
+              Verified Suppliers & Trade Assurance
             </h2>
-            <p className="fs-5 text-muted mb-4">
-              Every grower, processor, and logistics operator on World TradeX passes through a verification stack most platforms skip entirely: 
-              – Business registration and KYB document review by our admin team – Identity, sanctions, PEP, and adverse-media screening on every entity – Continuous monitoring (not one-time onboarding) – Banking-grade compliance run through a regulated US banking partner 
-              Then every trade is held by the Conditional Release Engine, escrow funds release only when inspection clears, customs clears, and delivery confirms. No exceptions. 
-              If you've been burned by an overseas wire that vanished, an inspection that "passed" without anyone showing up, or a load that ghosted in transit, this is the platform built so that doesn't happen. 
-
+            <p className="fs-5 fw-semi-bold text-dark">
+              <p>
+            Every grower, processor, and logistics operator on World TradeX
+              passes through a verification stack most platforms skip entirely:
+              </p>
+             
+              <p className="fs-5 text-muted">
+                Business registration and KYB document review by our admin
+                team – Identity, sanctions, PEP, and adverse-media screening on
+                every entity – Continuous monitoring (not one-time onboarding) –
+                Banking-grade compliance run through a regulated US banking
+                partner
+              </p>
+              <p className="fs-5 text-muted">
+                Then every trade is held by the{' '}
+                <strong>Conditional Release Engine</strong>, escrow funds
+                release only when inspection clears, customs clears, and
+                delivery confirms. No exceptions.
+              </p>
+              <p className="fs-5 text-muted">
+                If you've been burned by an overseas wire that vanished, an
+                inspection that "passed" without anyone showing up, or a load
+                that ghosted in transit, this is the platform built so that
+                doesn't happen.
+              </p>
             </p>
             {/* <button className="btn btn-dark btn-sm btn-lg px-4 py-3 rounded-pill">
               Read More
@@ -45,7 +64,9 @@ const TradeConfidence: React.FC = () => {
                     <div className="shield-icon verified">
                       <i className="bi bi-check-lg"></i>
                     </div>
-                    <span className="trade-confidence-badge bg-info">Verified Suppliers</span>
+                    <span className="trade-confidence-badge bg-info">
+                      Verified Suppliers
+                    </span>
                   </div>
                   <div className="progress-lines">
                     <div className="progress-line"></div>
@@ -69,7 +90,9 @@ const TradeConfidence: React.FC = () => {
                     <div className="shield-icon assurance">
                       <i className="bi bi-check-lg"></i>
                     </div>
-                    <span className="trade-confidence-badge bg-danger">Trade Assurance</span>
+                    <span className="trade-confidence-badge bg-danger">
+                      Trade Assurance
+                    </span>
                   </div>
                   <div className="progress-lines">
                     <div className="progress-line"></div>
