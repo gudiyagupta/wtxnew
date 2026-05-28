@@ -71,13 +71,14 @@
 
 /* Subheading */
 .user-selection-subheading {
-    text-align: center;
-    font-size: 16px;
-    font-weight: 400;
-    color: #1E293B;
-    line-height: 1.5;
-    margin: 0;
-    padding: 0 12px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 400;
+  color: #1E293B;
+  line-height: 1.6;
+  margin: 0;
+  padding: 0 24px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 /* Brushstroke Divider */
@@ -323,21 +324,18 @@ select.auth-form-input {
 
 /* Footer Link */
 .auth-footer-link {
-    color: #0088ff;
-    font-weight: 500;
-    cursor: pointer;
-    text-decoration: none;
-    transition: color 0.2s ease;
-    display: inline-flex;
-    align-items: center;
+  color: #8B5CF6;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .auth-footer-link:hover {
-    color: #0066cc;
-    text-decoration: none;
-    font-weight: 500;
+  color: #7C3AED;
+  text-decoration: none;
+  font-weight: 700;
 }
-
 /* Forgot Password Link */
 .auth-forgot-link {
     font-size: 14px;
@@ -494,187 +492,232 @@ select.auth-form-input {
 }
 
 /* ============================================
-   USER SELECTION CARD STYLES
+   USER SELECTION CARD STYLES - MODERN DESIGN
    ============================================
-   Styles for user type selection cards on registration page
-   - Clean, modern card design matching the screenshot
-   - Smooth hover and active states
-   - Fully responsive across all devices
+   Satoshi Font Family with modern fintech aesthetic
+   Card Design: 28px radius, subtle shadow, glow on selection
    ============================================ */
 
-/* Base Card Style */
+/* User Selection Wrapper */
+.user-selection-wrapper {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* User Selection Header */
+.user-access-header {
+  text-align: center;
+  font-size: 42px;
+  font-weight: 700;
+  color: #081B4B;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 16px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Main Heading - Modern Typography */
+.user-selection-main-heading {
+  text-align: center;
+  font-size: 42px;
+  font-weight: 700;
+  color: #081B4B;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin: 0;
+  padding: 0;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Subheading */
+.user-selection-subheading {
+  text-align: center;
+ font-size: 20px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: #081B4B;
+  margin: 0;
+  padding: 0 24px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* CTA Text - Section Description */
+.user-selection-cta {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 400;
+  color: #1E293B;
+  line-height: 1.6;
+  margin: 0;
+  padding: 0 24px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Grid Layout for User Selection */
+.user-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  max-width: 100%;
+  margin: 0;
+}
+
 .user-selection-card {
-    width: 100%;
-    background-color: #ffffff;
-    border: 1.5px solid #E5E7EB;
-    border-radius: 16px;
-    border-left: none;
-    position: relative;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    cursor: pointer;
-    transition: all 0.25s ease;
-    text-align: left;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    overflow: hidden;
-    min-height: 200px;
-}
-
-/* Hover State */
-.user-selection-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 40px color-mix(in srgb, var(--card-accent, #3B82F6) 25%, transparent),
-                0 8px 16px rgba(0, 0, 0, 0.08);
-    border-left: 1px solid var(--card-accent, #E5E7EB);
-    background-color: color-mix(in srgb, var(--card-bg, #EFF6FF) 95%, var(--card-accent, #3B82F6) 5%);
-}
-
-/* Active/Selected State - Highlighted with brand background */
-.user-selection-card-active {
-    border-color: #183B59;
-    background-color: #e8f2f7;
-    border-width: 2.5px;
-    box-shadow: 0 4px 16px rgba(24, 59, 89, 0.15);
-}
-
-/* Selected Card State */
-.user-selection-card.is-selected {
-    border-color: var(--card-accent, #F59E0B);
-    border-left: 1px solid var(--card-accent, #F59E0B);
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--card-accent) 20%, transparent);
-    background-color: color-mix(in srgb, var(--card-bg, #FEF9E7) 95%, var(--card-accent, #F59E0B) 5%);
-}
-
-/* Accent Bar on LEFT side */
-.card-accent-bar {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 5px;
-    height: 25%;
-    background: var(--card-accent, #F59E0B);
-}
-
-/* Icon Title Wrapper */
-.card-icon-title-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* Selected Button State */
-.card-selected-btn {
-    background: var(--card-accent, #F59E0B) !important;
-}
-
-.card-selected-btn svg {
-    stroke: #ffffff !important;
-}
-
-/* Icon Container for Lucide Icons */
-.card-icon-wrapper {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--card-bg, #EFF6FF);
-    flex-shrink: 0;
-}
-
-/* Card Divider Line */
-.card-divider {
-    width: 36px;
-    height: 3px;
-    border-radius: 2px;
-    margin: 8px 0 6px;
-    background: var(--card-accent, #F59E0B);
-}
-
-/* Card Description */
-.card-description {
-    font-size: 13px;
-    color: #64748B;
-    margin: 0;
-    line-height: 1.5;
-}
-
-/* Arrow Button - Bottom Right */
-.card-arrow-btn {
-    position: absolute;
-    right: 16px;
-    bottom: 16px;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    background: var(--card-bg, #EFF6FF);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    transition: all 0.25s ease;
-}
-
-.user-selection-card:hover .card-arrow-btn {
-    transform: translateX(4px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-}
-
-/* Icon Container */
-.user-selection-icon-wrapper {
-    width: 70px;
-    height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-    transition: transform 0.3s ease;
-}
-
-/* Icon Scale Effect on Hover */
-.user-selection-card:hover .user-selection-icon-wrapper {
-    transform: scale(1.08);
-}
-
-/* Icon Image */
-.user-selection-icon {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
-}
-
-/* Card Title Text */
-.user-selection-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1E293B;
-    margin: 0;
-    line-height: 1.3;
+  width: 100%;
+  background-color: #FFFFFF;
+  border: 2px solid #E5E7EB;
+  border-radius: 28px;
+  position: relative;
+  padding: 24px 24px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  min-height: 180px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .user-selection-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 40px color-mix(in srgb, var(--card-accent) 25%, transparent),
-              0 8px 16px rgba(0, 0, 0, 0.08);
-  border-color: var(--card-accent, #E5E7EB);
-  border-left: 1px solid var(--card-accent, #E5E7EB);
+  box-shadow: 0px 16px 40px color-mix(in srgb, var(--card-accent) 25%, transparent),
+              0px 8px 16px rgba(0, 0, 0, 0.08);
+  border-color: var(--card-accent) !important;
+  border: 2px solid var(--card-accent);
   background-color: color-mix(in srgb, var(--card-bg) 95%, var(--card-accent) 5%);
 }
-.user-selection-card:hover .user-selection-title {
-    color: #183B59;
+/* Selected Card State - brand border with glow */
+.user-selection-card.is-selected {
+  border: 2px solid var(--card-accent);
+  box-shadow: 0px 0px 25px color-mix(in srgb, var(--card-accent) 25%, transparent),
+              0px 10px 30px rgba(0, 0, 0, 0.06);
+  background-color: color-mix(in srgb, var(--card-bg) 90%, var(--card-accent) 10%);
+}
+/* Active/Selected State - Highlighted with brand background */
+.user-selection-card-active {
+  border-color: #2F6BFF;
+  background-color: #ffffff;
+  border-width: 2px;
+  box-shadow: 0px 0px 25px rgba(47, 107, 255, 0.25);
+}
+
+/* Full width card (5th card - LaborX) */
+.user-selection-card.full-width-card {
+  grid-column: 1 / -1;
+}
+
+/* Accent Bar on LEFT side */
+.card-accent-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 25%;
+  background: var(--card-accent, #3B82F6);
+  border-radius: 0 4px 4px 0;
+}
+
+.card-icon-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+/* Icon Container */
+.card-icon-wrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-bg, #EFF6FF);
+  flex-shrink: 0;
+}
+
+/* Card Title - 18px Bold */
+.user-selection-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1E293B;
+  margin: 0;
+  line-height: 1.2;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  white-space: pre-line;
+}
+
+/* Card Divider Line */
+.card-divider {
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  margin: 6px 0 4px;
+  background: var(--card-accent, #2F6BFF);
+}
+
+/* Card Description - 15px */
+.card-description {
+  font-size: 15px;
+  color: #6B7280;
+  margin: 0;
+  line-height: 1.6;
+  padding-right: 48px;
+}
+
+
+/* Arrow Button - Bottom Right */
+.card-arrow-btn {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--card-bg, #EFF6FF);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: all 0.25s ease;
+}
+
+.user-selection-card:hover .card-arrow-btn {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.card-selected-btn {
+  background: var(--card-accent, #2F6BFF) !important;
+}
+
+.card-selected-btn svg {
+  stroke: #ffffff !important;
 }
 
 /* Footer Text for Login Link */
 .auth-footer-text {
-    font-size: 14px;
-    color: #6c757d;
-    font-weight: 400;
+ font-size: 18px;
+  color: #0a0a0b;
+  font-weight: 500;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.custom-stroke-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto;
 }
 
+.custom-stroke-container img {
+    max-width: 100%;
+    height: auto;
+}
 /* ============================================
    ONBOARDING PAGE STYLES
    ============================================
