@@ -1,8 +1,11 @@
 'use client';
 import { ChangeEvent, useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
-import { Spinner, TableHeader } from '@wtx/shared/ui';
+import { TableHeader } from '@wtx/shared/ui';
+import { motion, AnimatePresence } from 'framer-motion';
 import { GET_TRAINING_LIST } from 'apps/buyer/graphql/queries';
+import { SkeletonGrid } from 'apps/buyer/components/skeletons/SkeletonCard';
+import { cardVariants, gridContainerVariants, zeroResultsVariants } from 'apps/buyer/utils/motionVariants';
 import './trainingMod.css';
 import {
   BUYER_TRAINING_MANAGEMENT_FILTER,
@@ -61,58 +64,85 @@ const Training = () => {
           />
         </div>
 
-        <Spinner show={loading}>
-          <div className="training-table">
-            {tutorials?.length > 0 ? (
-              tutorials?.map((tutorial: any) => {
-                const imageAtatchment = tutorial?.thumbnail;
-                return (
-                  <div className="training-row " key={tutorial?.id}>
-                    <div className="training-row-info">
-                      <div className="training-row-thumb">
-                        <img
-                          alt="training_thumbnail"
-                          src={
-                            imageAtatchment?.url
-                              ? imageAtatchment?.url
-                              : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
-                          }
-                          onError={(e) => {
-                            e.currentTarget.src = 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png';
-                          }}
-                        />
-                      </div>
-                      <div className="training-row-text">
-                        <p className="training-row-title">{tutorial?.title}</p>
-                        {tutorial?.excerpt && (
-                          <p className="training-row-desc">{tutorial?.excerpt}</p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="training-row-action">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          window.location.href = `/app/training/detail?id=${tutorial?.id}`;
-                          trackMixpanelEvent(
-                            BUYER_TRAINING_MANAGEMENT_VIEW_DETAIL,
-                            {
-                              tutorialId: tutorial?.id,
-                            }
-                          );
-                        }}
+        {loading ? (
+          <SkeletonGrid count={6} />
+        ) : (
+          <AnimatePresence mode="wait">
+            <div className="training-table">
+              {tutorials?.length > 0 ? (
+                <motion.div
+                  key="training-list"
+                  variants={gridContainerVariants}
+                  initial="hidden"
+                  animate="visible"
+                >
+                  {tutorials?.map((tutorial: any, index: number) => {
+                    const imageAtatchment = tutorial?.thumbnail;
+                    return (
+                      <motion.div
+                        className="training-row"
+                        key={tutorial?.id}
+                        custom={index}
+                        variants={cardVariants}
+                        layout
                       >
-                        Read more
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="training-empty">No training resources found.</div>
-            )}
-          </div>
-        </Spinner>
+                        <div className="training-row-info">
+                          <div className="training-row-thumb">
+                            <img
+                              alt="training_thumbnail"
+                              src={
+                                imageAtatchment?.url
+                                  ? imageAtatchment?.url
+                                  : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
+                              }
+                              onError={(e) => {
+                                e.currentTarget.src = 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png';
+                              }}
+                            />
+                          </div>
+                          <div className="training-row-text">
+                            <p className="training-row-title">{tutorial?.title}</p>
+                            {tutorial?.excerpt && (
+                              <p className="training-row-desc">{tutorial?.excerpt}</p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="training-row-action">
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.97 }}
+                            transition={{ duration: 0.1 }}
+                            onClick={() => {
+                              window.location.href = `/app/training/detail?id=${tutorial?.id}`;
+                              trackMixpanelEvent(
+                                BUYER_TRAINING_MANAGEMENT_VIEW_DETAIL,
+                                {
+                                  tutorialId: tutorial?.id,
+                                }
+                              );
+                            }}
+                          >
+                            Read more
+                          </motion.button>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="training-empty"
+                  className="training-empty"
+                  variants={zeroResultsVariants}
+                  initial="hidden"
+                  animate="visible"
+                >
+                  No training resources found.
+                </motion.div>
+              )}
+            </div>
+          </AnimatePresence>
+        )}
       </div>
     </>
   );

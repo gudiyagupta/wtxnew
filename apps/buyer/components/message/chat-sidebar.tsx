@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { formatmesssageDate } from 'apps/buyer/utils/functions';
 import './chat-sidebar.css';
 
@@ -96,7 +97,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         const avatarBgColor = getAvatarColor(fullName || '');
 
         return (
-          <div
+          <motion.div
             key={id}
             className={`chat-sidebar-item ${
               isSelected ? 'active' : ''
@@ -104,6 +105,10 @@ const ChatSidebar: React.FC<ChatListProps> = ({
             onMouseEnter={() => setHoveredUser(user)}
             onMouseLeave={() => setHoveredUser(null)}
             onClick={() => handleUserClick(user, index)}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18, delay: Math.min(index * 0.04, 0.28), ease: [0.0, 0.0, 0.2, 1] }}
+            whileTap={{ scale: 0.98 }}
           >
             <div className="d-flex align-items-start w-100">
               {/* Avatar with Online Status */}
@@ -153,15 +158,30 @@ const ChatSidebar: React.FC<ChatListProps> = ({
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         );
       })}
       {loading && (
-        <div className="d-flex justify-content-center p-3">
-          <div className="spinner-border spinner-border-sm text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
+        <>
+          {[0, 1, 2, 3].map((i) => (
+            <motion.div
+              key={`skel-${i}`}
+              className="chat-skeleton-item"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, delay: i * 0.06, ease: [0.0, 0.0, 0.2, 1] }}
+            >
+              <div className="chat-skeleton-avatar" />
+              <div className="chat-skeleton-lines">
+                <div className="chat-skeleton-line chat-skeleton-line--name" />
+                <div className="chat-skeleton-line chat-skeleton-line--msg" />
+              </div>
+            </motion.div>
+          ))}
+          <div className="chat-dot-loader" style={{ marginTop: 4 }}>
+            <span /><span /><span />
           </div>
-        </div>
+        </>
       )}
     </div>
   );

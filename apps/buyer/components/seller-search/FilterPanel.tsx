@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import { Search, ChevronDown, Plus, Minus } from 'lucide-react';
 import ReactCountryFlag from 'react-country-flag';
+import { motion, AnimatePresence } from 'framer-motion';
 import { LIST_PRODUCT_CATEGORIES } from '../../graphql/queries';
 import {
   LIST_PPD_SERVICE_ORDER_SIZE_RANGES,
@@ -280,73 +281,89 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               <Plus size={16} className={styles.expandIcon} />
             )}
           </div>
-          {isCategoriesExpanded && (
-            <div className={styles.categoriesList}>
-              {categoriesLoading ? (
-                <div className={styles.loadingText}>Loading categories...</div>
-              ) : categories.length > 0 ? (
-                categories.map((category) => {
-                  const isExpanded = expandedCategories.has(category.name);
-                  const hasSubcategories = category.subcategories.length > 0;
-                  return (
-                    <div key={category.name} className={styles.categoryItem}>
-                      <div
-                        className={styles.categoryHeader}
-                        onClick={() => hasSubcategories && toggleCategory(category.name)}
-                      >
-                        {hasSubcategories ? (
-                          isExpanded ? (
-                            <ChevronDown size={14} className={styles.categoryChevron} />
-                          ) : (
-                            <ChevronDown
-                              size={14}
-                              className={styles.categoryChevron}
-                              style={{ transform: 'rotate(-90deg)' }}
-                            />
-                          )
-                        ) : (
-                          <span className={styles.categoryChevron} style={{ width: '14px' }} />
-                        )}
-                        <span
-                          className={styles.categoryName}
-                          onClick={(e) => {
-                            if (!hasSubcategories) {
-                              e.stopPropagation();
-                              onCategoryClick?.(category.name, category.id);
-                            }
-                          }}
+          <AnimatePresence initial={false}>
+            {isCategoriesExpanded && (
+              <motion.div
+                className={styles.categoriesList}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: [0, 0, 0.2, 1] }}
+                style={{ overflow: 'hidden' }}
+              >
+                {categoriesLoading ? (
+                  <div className={styles.loadingText}>Loading categories...</div>
+                ) : categories.length > 0 ? (
+                  categories.map((category) => {
+                    const isExpanded = expandedCategories.has(category.name);
+                    const hasSubcategories = category.subcategories.length > 0;
+                    return (
+                      <div key={category.name} className={styles.categoryItem}>
+                        <div
+                          className={styles.categoryHeader}
+                          onClick={() => hasSubcategories && toggleCategory(category.name)}
                         >
-                          {category.name}
-                        </span>
-                      </div>
-                      {hasSubcategories && isExpanded && (
-                        <div className={styles.subcategoriesList}>
-                          {category.subcategories.map((subcategory) => (
-                            <div
-                              key={subcategory.id}
-                              className={styles.subcategoryItem}
-                              onClick={() =>
-                                onCategoryClick?.(
-                                  category.name,
-                                  category.id,
-                                  subcategory.name,
-                                  subcategory.id
-                                )
-                              }
+                          {hasSubcategories ? (
+                            <motion.span
+                              animate={{ rotate: isExpanded ? 0 : -90 }}
+                              transition={{ duration: 0.18 }}
+                              style={{ display: 'inline-flex' }}
                             >
-                              {subcategory.name}
-                            </div>
-                          ))}
+                              <ChevronDown size={14} className={styles.categoryChevron} />
+                            </motion.span>
+                          ) : (
+                            <span className={styles.categoryChevron} style={{ width: '14px' }} />
+                          )}
+                          <span
+                            className={styles.categoryName}
+                            onClick={(e) => {
+                              if (!hasSubcategories) {
+                                e.stopPropagation();
+                                onCategoryClick?.(category.name, category.id);
+                              }
+                            }}
+                          >
+                            {category.name}
+                          </span>
                         </div>
-                      )}
-                    </div>
-                  );
-                })
-              ) : (
-                <div className={styles.loadingText}>No categories available</div>
-              )}
-            </div>
-          )}
+                        <AnimatePresence initial={false}>
+                          {hasSubcategories && isExpanded && (
+                            <motion.div
+                              className={styles.subcategoriesList}
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.18, ease: [0, 0, 0.2, 1] }}
+                              style={{ overflow: 'hidden' }}
+                            >
+                              {category.subcategories.map((subcategory) => (
+                                <div
+                                  key={subcategory.id}
+                                  className={styles.subcategoryItem}
+                                  onClick={() =>
+                                    onCategoryClick?.(
+                                      category.name,
+                                      category.id,
+                                      subcategory.name,
+                                      subcategory.id
+                                    )
+                                  }
+                                >
+                                  {subcategory.name}
+                                </div>
+                              ))}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className={styles.loadingText}>No categories available</div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       )}
 
@@ -362,8 +379,15 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             <Plus size={16} className={styles.expandIcon} />
           )}
         </div>
+        <AnimatePresence initial={false}>
         {isFiltersExpanded && (
-          <>
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: [0, 0, 0.2, 1] }}
+            style={{ overflow: 'hidden' }}
+          >
             <div className={styles.filterContent}>
               <h5 className={styles.filterSubtitle}>{ratingTitle}</h5>
               <p className={styles.sectionSubtitle}>{ratingSubtitle}</p>
@@ -516,20 +540,39 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                   )}
               </div>
             )}
-          </>
+          </motion.div>
         )}
+        </AnimatePresence>
       </section>
 
-      {isFiltersExpanded && (
-        <div className={styles.actions}>
-          <button className={styles.applyBtn} onClick={onApply}>
-            Apply
-          </button>
-          <button className={styles.resetBtn} onClick={handleReset}>
-            Reset
-          </button>
-        </div>
-      )}
+      <AnimatePresence>
+        {isFiltersExpanded && (
+          <motion.div
+            className={styles.actions}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+          >
+            <motion.button
+              className={styles.applyBtn}
+              onClick={onApply}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.1 }}
+            >
+              Apply
+            </motion.button>
+            <motion.button
+              className={styles.resetBtn}
+              onClick={handleReset}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.1 }}
+            >
+              Reset
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

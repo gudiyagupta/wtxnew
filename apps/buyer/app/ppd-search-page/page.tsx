@@ -4,12 +4,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Search, ArrowLeft, MessageCircle, AlertCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { TagOverflow } from '@wtx/shared/ui';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { FilterPanel } from 'apps/buyer/components/seller-search/FilterPanel';
+import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { PPD_SEARCH } from 'apps/ppd/graphql/queries';
 import { CustomerReviewsModal } from 'apps/buyer/components/seller-search/CustomerReviewsModal';
 import styles from './page.module.css';
+import { searchBarVariants, cardVariants, gridContainerVariants } from 'apps/buyer/utils/motionVariants';
 
 const PpdSearchPage = () => {
   const searchParams = useSearchParams();
@@ -17,6 +20,7 @@ const PpdSearchPage = () => {
   const initialSearchQuery = searchParams.get('q') || '';
 
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
+  const [searchFocused, setSearchFocused] = useState(false);
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
   const [selectedPpdForReview, setSelectedPpdForReview] = useState<any>(null);
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
@@ -213,16 +217,23 @@ const PpdSearchPage = () => {
           <h3 className={styles.pageTitle}>Find Packers, Processors and Distributors</h3>
           <div className={styles.searchBarContainer}>
             <form className={styles.searchForm}>
-              <div className={styles.searchInputWrapper}>
+              <motion.div
+                className={styles.searchInputWrapper}
+                variants={searchBarVariants}
+                animate={searchFocused ? 'focused' : 'idle'}
+                style={{ borderRadius: '8px' }}
+              >
                 <Search size={20} className={styles.searchIcon} />
                 <input
                   type="text"
                   placeholder="Search for services..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setSearchFocused(false)}
                   className={styles.searchInput}
                 />
-              </div>
+              </motion.div>
             </form>
           </div>
 
@@ -240,23 +251,27 @@ const PpdSearchPage = () => {
           )}
 
           {loading ? (
-            <div className={styles.loadingState}>
-              <div
-                className={`spinner-border text-primary ${styles.loadingSpinner}`}
-                role="status"
-                aria-label="Loading PPD search results"
-              />
-              <p className={styles.loadingText}>Searching processing partners...</p>
-            </div>
+            <SkeletonVendorList count={3} />
           ) : (
-            <>
+            <AnimatePresence mode="wait">
           {error && <div>Error loading PPDs.</div>}
           {ppdList.length > 0 ? (
-            <>
+            <motion.div
+              key={`ppd-${currentPage}`}
+              variants={gridContainerVariants}
+              initial="hidden"
+              animate="visible"
+            >
               <div className={styles.ppdListContainer}>
                 <div className={styles.ppdList}>
-                  {displayedPpds.map((ppd: any) => (
-                    <div key={ppd.id} className={styles.ppdCard}>
+                  {displayedPpds.map((ppd: any, index: number) => (
+                    <motion.div
+                      key={ppd.id}
+                      custom={index}
+                      variants={cardVariants}
+                      layout
+                      className={styles.ppdCard}
+                    >
                       <div className={styles.ppdHeader}>
                         <div className={styles.ppdMeta}>
                           <div className={styles.ppdLogo}>
@@ -302,7 +317,7 @@ const PpdSearchPage = () => {
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </div>
@@ -331,15 +346,21 @@ const PpdSearchPage = () => {
                   </button>
                 </div>
               )}
-            </>
+            </motion.div>
           ) : (
             !error && (
-              <div className={styles.noResults}>
+              <motion.div
+                key="no-ppd"
+                className={styles.noResults}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28 }}
+              >
                 No PPDs found.
-              </div>
+              </motion.div>
             )
           )}
-            </>
+          </AnimatePresence>
           )}
         </main>
       </div>

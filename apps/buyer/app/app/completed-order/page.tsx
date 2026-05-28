@@ -5,7 +5,14 @@ import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
 import { GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
+import { CustomPagination } from 'apps/buyer/components';
+import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  listSoftenVariants,
+  cardExitVariants,
+  zeroResultsVariants,
+} from 'apps/buyer/utils/motionVariants';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
@@ -167,6 +174,8 @@ const ActiveOrderPage = () => {
   });
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
+  // True while the user has typed ahead of the debounce — keeps old cards visible
+  const isSearchTransitioning = searchTerm !== debouncedSearch;
 
   useEffect(() => {
     const userid = Cookies.get('userId') || '';
@@ -366,22 +375,25 @@ const ActiveOrderPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, expandedOrders, subOrdersData]);
 
+  // True initial load — nothing mounted yet, show skeletons
   if (loading && orders.length === 0) {
     return (
       <section className={styles.container}>
         <div className={styles.inner}>
-          <CenteredLoader />
+          <SkeletonVendorList count={4} />
         </div>
       </section>
     );
   }
 
+  // Step 1 trigger: soften while any fetch is in-flight over existing results
+  const isSoftening = loading || isSearchTransitioning;
+
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-     <TopHeader title="Completed Orders" count={totalCount} backoption={false} />
+        <TopHeader title="Completed Orders" count={totalCount} backoption={false} />
 
-  
         <FilterToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
@@ -406,46 +418,82 @@ const ActiveOrderPage = () => {
           customUpdateTimeRange={customUpdateDateRange}
         />
 
-        {!loading && orders.length === 0 && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
-          </div>
-        )}
-
-        {orders.length > 0 && (
-          <>
-            <div className={styles.orderList + ' cursor-pointer'}>
-              {orders.map((order) => {
+        {/*
+          Step 1: Container dims to 0.55 opacity while fetch is in-flight — no white flash.
+          Step 2: Departing cards exit concurrently (fade up, 160ms) via AnimatePresence popLayout.
+          Step 3: Surviving cards reposition with spring physics via layout + layoutId.
+          Step 4: Incoming cards emerge progressively (220ms, staggered) once data settles.
+        */}
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {orders.length === 0 && !loading && !isSearchTransitioning ? (
+              <motion.div
+                key="empty-completed"
+                className={styles.emptyResult}
+                variants={zeroResultsVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              >
+                <h2 className={styles.emptyResultTitle}>No Completed Orders</h2>
+              </motion.div>
+            ) : (
+              orders.map((order, index) => {
                 const isExpanded = expandedOrders[order.id];
                 const subOrders = subOrdersData[order.id] || [];
-                const isLoadingSubs = false;
 
                 return (
-                  <NewActiveOrderCard
+                  <motion.div
                     key={order.id}
-                    order={order}
-                    isExpanded={isExpanded}
-                    subOrders={subOrders}
-                    isLoadingSubs={isLoadingSubs}
-                    onToggleSubOrders={() => toggleSubOrders(order)}
-                    onViewOrder={handleViewOrder}
-                    showMoreOptions={false}
-                  />
+                    custom={index}
+                    variants={cardExitVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    layout
+                    layoutId={order.id}
+                    style={{ willChange: 'transform, opacity' }}
+                  >
+                    <NewActiveOrderCard
+                      order={order}
+                      isExpanded={isExpanded}
+                      subOrders={subOrders}
+                      isLoadingSubs={false}
+                      onToggleSubOrders={() => toggleSubOrders(order)}
+                      onViewOrder={handleViewOrder}
+                      showMoreOptions={false}
+                    />
+                  </motion.div>
                 );
-              })}
-            </div>
+              })
+            )}
+          </AnimatePresence>
+        </motion.div>
 
+        {!isSoftening && orders.length > 0 && (
+          <AnimatePresence>
             {totalCount > pageSize && (
-              <div className={styles.paginationWrapper}>
+              <motion.div
+                key="pagination"
+                className={styles.paginationWrapper}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, delay: 0.1 }}
+              >
                 <CustomPagination
                   totalItems={totalCount}
                   currentPage={currentPage}
                   pageSize={pageSize}
                   onPageChange={handlePageChange}
                 />
-              </div>
+              </motion.div>
             )}
-          </>
+          </AnimatePresence>
         )}
       </div>
     </section>

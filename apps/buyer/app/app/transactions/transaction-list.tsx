@@ -2,6 +2,8 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
+import { motion, AnimatePresence } from 'framer-motion';
+import { cardVariants, gridContainerVariants, zeroResultsVariants } from 'apps/buyer/utils/motionVariants';
 
 import { GET_TRANSACTIONS } from '../../../graphql/queries';
 import CustomPagination from 'apps/buyer/components/pagination/CustomPagination';
@@ -280,13 +282,23 @@ const TransactionList = () => {
         </div>
       </div>
 
-      {!loading && (
-        <div className="mb-4" style={{ fontSize: '16px', color: '#393939', fontWeight: 400 }}>
-          {totalCount === 1
-            ? '1 record found'
-            : `${totalCount || 0} records found`}
-        </div>
-      )}
+      <AnimatePresence mode="wait">
+        {!loading && (
+          <motion.div
+            key={`tx-count-${totalCount}`}
+            className="mb-4"
+            style={{ fontSize: '16px', color: '#393939', fontWeight: 400 }}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            {totalCount === 1
+              ? '1 record found'
+              : `${totalCount || 0} records found`}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <DynamicTable
         columns={columns}

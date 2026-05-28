@@ -3,6 +3,7 @@
 import { ChangeEvent, useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
+import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
 import { EmptyState } from 'apps/buyer/components/new-rfq/ui component/empty-rfq';
 import {
@@ -12,12 +13,14 @@ import {
 import { RfqCard } from 'apps/buyer/components/new-rfq/new-rfq-card/rfq-card';
 import { RfqItem, RfqStatus } from 'apps/buyer/components/new-rfq/types';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
-import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
+import { CustomPagination } from 'apps/buyer/components';
+import { SkeletonGrid } from 'apps/buyer/components/skeletons/SkeletonCard';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import { isPastCalendarDate } from '@wtx/helper';
 import { useQuery } from '@apollo/client';
+import { listSoftenVariants, cardExitVariants, zeroResultsVariants } from 'apps/buyer/utils/motionVariants';
 
 const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
   // Get title from productName or show N/A
@@ -304,7 +307,7 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
     return (
       <section className={styles.container}>
         <div className={styles.inner}>
-          <CenteredLoader />
+          <SkeletonGrid count={6} />
         </div>
       </section>
     );
@@ -331,6 +334,10 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
 
 
   // Render main content (with toolbar, results, or no results)
+  // isSoftening: loading while rfqs are already mounted — dims the list
+  // without unmounting anything (no white flash, no card jump).
+  const isSoftening = loading && hasRfqData;
+
   return (
     <section className={styles.container}>
       <TopHeader
@@ -355,38 +362,80 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
           buyerData={buyerData}
         />
 
-        {showNoResults && (
-          <NoResult title="No RFQs Found" />
-        )}
+        {/*
+          Step 1: Container dims to 0.55 opacity the moment a fetch starts —
+                  old cards stay mounted, no white flash.
+          Step 2: Cards no longer in the result set fade-drift upward (160ms)
+                  via AnimatePresence popLayout, concurrently with the soften.
+          Step 3: Surviving cards reposition smoothly via layout + layoutId
+                  (spring physics, 280ms).
+          Step 4: Incoming cards emerge progressively (220ms staggered) once
+                  isSoftening resolves to false.
+        */}
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+          <div className={styles.rfqGrid}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {showNoResults ? (
+                <motion.div
+                  key="no-results"
+                  variants={zeroResultsVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                >
+                  <NoResult title="No RFQs Found" />
+                </motion.div>
+              ) : (
+                rfqs.map((rfq, index) => (
+                  <motion.div
+                    key={rfq.id}
+                    custom={index}
+                    variants={cardExitVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    layout
+                    layoutId={rfq.id}
+                    style={{ willChange: 'transform, opacity' }}
+                  >
+                    <RfqCard
+                      rfq={rfq}
+                      handleCardClick={handleCardClick}
+                      handlerfqclick={handlerfqclick}
+                      responsiveMode="new-rfq"
+                      hideNoExpiryBadge={rfq.rfqStatus === 'Accepted'}
+                    />
+                  </motion.div>
+                ))
+              )}
+            </AnimatePresence>
+          </div>
+        </motion.div>
 
-        {hasRfqData && (
-          <>
-            <div className={styles.rfqGrid}>
-              {rfqs.map((rfq) => (
-                <div key={rfq.id}>
-                  <RfqCard 
-                    rfq={rfq} 
-                    handleCardClick={handleCardClick}
-                    handlerfqclick={handlerfqclick}
-                    responsiveMode="new-rfq"
-                    hideNoExpiryBadge={rfq.rfqStatus === 'Accepted'}
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Pagination Controls */}
-            {rfqs.length > 0 && totalCount > pageSize && (
-              <div style={{ marginTop: '2rem', padding: '1rem' }}>
+        {!isSoftening && hasRfqData && (
+          <AnimatePresence>
+            {totalCount > pageSize && (
+              <motion.div
+                key="pagination"
+                style={{ marginTop: '2rem', padding: '1rem' }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, delay: 0.1 }}
+              >
                 <CustomPagination
                   totalItems={totalCount}
                   currentPage={currentPage}
                   pageSize={pageSize}
                   onPageChange={handlePageChange}
                 />
-              </div>
+              </motion.div>
             )}
-          </>
+          </AnimatePresence>
         )}
       </div>
     </section>

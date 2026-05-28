@@ -14,6 +14,13 @@ import { MdHistory } from "react-icons/md";
 import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
 import { PPD_SEARCH_SUGGESTION } from 'apps/ppd/graphql/queries';
 import '../search-producet/search-dropdown.css';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  searchBarVariants,
+  dropdownVariants,
+  suggestionItemVariants,
+  SEARCH_BAR_HEIGHT,
+} from 'apps/buyer/utils/motionVariants';
 
 export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' }: any) => {
   const dispatch = useDispatch();
@@ -26,6 +33,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [suggestionsLoading, setSuggestionsLoading] = useState<boolean>(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
+  const [isFocused, setIsFocused] = useState<boolean>(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [fetchPpdSuggestions] = useLazyQuery(PPD_SEARCH_SUGGESTION, {
     context: { clientName: 'public' },
@@ -337,11 +345,11 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           width: 100% !important;
           text-align: left !important;
         }
-        
+
         .home-product-slider-container .product.animate {
           animation: homeSlideUp 4s ease-in-out forwards !important;
         }
-        
+
         @keyframes homeSlideUp {
           0% {
             opacity: 0 !important;
@@ -360,7 +368,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
             transform: translateY(-50%) !important;
           }
         }
-        
+
         .home-product-slider-wrapper {
           position: relative !important;
           width: 100% !important;
@@ -369,11 +377,19 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           align-items: center !important;
           justify-content: flex-start !important;
         }
+
+        .wtx-search-wrapper {
+          transition: box-shadow 0.22s ease;
+        }
       `}</style>
       <div>
         <form onSubmit={handleSearch}>
-          <div 
-            className="position-relative"
+          {/* Stage 1: Search Bar activation — scale + shadow elevation */}
+          <motion.div
+            className="position-relative wtx-search-wrapper"
+            variants={searchBarVariants}
+            animate={isFocused ? 'focused' : 'idle'}
+            style={{ borderRadius: '50px' }}
           >
             <input
               type="text"
@@ -383,22 +399,24 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
               onFocus={() => {
+                setIsFocused(true);
                 if (!isAiEnabled && pathname !== '/ai-source' && searchQuery.length >= 2) {
                   setSearchDrop(true);
                 }
               }}
-              placeholder={isAiEnabled ? "How can I assist you today ?": ""}
+              onBlur={() => setIsFocused(false)}
+              placeholder={isAiEnabled ? "How can I assist you today ?" : ""}
               aria-label="Search"
-              style={{ 
+              style={{
                 paddingLeft: '45px',
-                paddingRight: pathname === '/' ? '200px' : '45px'
+                paddingRight: pathname === '/' ? '200px' : '45px',
               }}
               disabled={loading}
             />
-            
+
             {/* Product Slider for when AI is disabled */}
             {pathname === '/' && !isAiEnabled && (
-              <div 
+              <div
                 className="position-absolute home-product-slider-container"
                 style={{
                   left: '46px',
@@ -413,26 +431,31 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
                   justifyContent: 'flex-start'
                 }}
               >
-                {searchQuery.length===0 && (<div className="home-product-slider-wrapper">
-                  <ProductSlider />
-                </div>)}
+                {searchQuery.length === 0 && (
+                  <div className="home-product-slider-wrapper">
+                    <ProductSlider />
+                  </div>
+                )}
               </div>
             )}
-            {pathname === '/' && (<Search 
-              className="position-absolute"
-              size={20}
-              style={{
-                left: '20px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: '#666',
-                pointerEvents: 'none'
-              }}
-            />)}
-            
+
             {pathname === '/' && (
-              <button 
-                type="submit" 
+              <Search
+                className="position-absolute"
+                size={20}
+                style={{
+                  left: '20px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  color: '#666',
+                  pointerEvents: 'none'
+                }}
+              />
+            )}
+
+            {pathname === '/' && (
+              <button
+                type="submit"
                 disabled={loading}
                 style={{
                   position: 'absolute',
@@ -455,16 +478,10 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
                 }}
               >
                 <span>
-                  {loading ? (
-                    <>
-                      <ButtonSpinner />
-                    </>
-                  ) : (
-                    'Ask AI'
-                  )}
+                  {loading ? <ButtonSpinner /> : 'Ask AI'}
                 </span>
-                
-                <div 
+
+                <div
                   style={{
                     width: '40px',
                     height: '20px',
@@ -494,85 +511,104 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
                 </div>
               </button>
             )}
-            
-            {/* Autocomplete Dropdown - Only show when AI is disabled and not on ai-source page */}
-            {!isAiEnabled && pathname !== '/ai-source' && searchDrop && searchQuery.length >= 2 && (
-              <section className="search_dropdown notranslate">
-                {suggestionsLoading && (
-                  <div className="suggestion-item-elastic loading">
-                    <span>Loading suggestions...</span>
-                  </div>
-                )}
-                
-                {/* Product Suggestions */}
-                {!suggestionsLoading && suggestions.length > 0 && (
-                  <>
-                    {suggestions.map((suggestion: any, index: number) => (
-                      <div
-                        className={`suggestion-item-elastic notranslate ${selectedIndex === index ? 'selected' : ''}`}
-                        key={index}
-                        onClick={() => handleSuggestionClick(suggestion)}
-                      >
-                        <span className="search-highlight notranslate">
-                          {suggestion.text.substring(0, searchQuery.length)}
-                        </span>
-                        <span className="suggestion-completion notranslate">
-                          {suggestion.text.substring(searchQuery.length)}
-                        </span>
+
+            {/* Stage 2: Suggestion Dropdown with staggered item emergence */}
+            <AnimatePresence>
+              {!isAiEnabled && pathname !== '/ai-source' && searchDrop && searchQuery.length >= 2 && (
+                <motion.section
+                  className="search_dropdown notranslate"
+                  variants={dropdownVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  style={{ transformOrigin: 'top center' }}
+                >
+                  {suggestionsLoading && (
+                    <motion.div
+                      className="suggestion-item-elastic loading"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <span>Loading suggestions...</span>
+                    </motion.div>
+                  )}
+
+                  {/* Product Suggestions — staggered glide up */}
+                  {!suggestionsLoading && suggestions.length > 0 && (
+                    <>
+                      {suggestions.map((suggestion: any, index: number) => (
+                        <motion.div
+                          className={`suggestion-item-elastic notranslate ${selectedIndex === index ? 'selected' : ''}`}
+                          key={`${suggestion.text}-${index}`}
+                          custom={index}
+                          variants={suggestionItemVariants}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                          onClick={() => handleSuggestionClick(suggestion)}
+                        >
+                          <span className="search-highlight notranslate">
+                            {suggestion.text.substring(0, searchQuery.length)}
+                          </span>
+                          <span className="suggestion-completion notranslate">
+                            {suggestion.text.substring(searchQuery.length)}
+                          </span>
+                        </motion.div>
+                      ))}
+                    </>
+                  )}
+
+                  {!suggestionsLoading && suggestions.length === 0 && searchQuery.length >= 3 && (
+                    <motion.div
+                      className="suggestion-item-elastic no-results"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <span>No suggestions found for &quot;{searchQuery}&quot;</span>
+                    </motion.div>
+                  )}
+
+                  {/* Recent Searches */}
+                  {!suggestionsLoading && recentSearches.length > 0 && (
+                    <>
+                      <div className="recent-searches-header">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <circle cx="11" cy="11" r="8"></circle>
+                          <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        <span className="notranslate">Recent Searches</span>
                       </div>
-                    ))}
-                  </>
-                )}
-                
-                {/* No Suggestions Found */}
-                {!suggestionsLoading && suggestions.length === 0 && searchQuery.length >= 3 && (
-                  <div className="suggestion-item-elastic no-results">
-                    <span>No suggestions found for "{searchQuery}"</span>
-                  </div>
-                )}
-                
-                {/* Recent Searches */}
-                {!suggestionsLoading && recentSearches.length > 0 && (
-                  <>
-                    <div className="recent-searches-header">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <path d="m21 21-4.35-4.35"></path>
-                      </svg>
-                      <span className="notranslate">Recent Searches</span>
-                    </div>
-                    {recentSearches.map((searchTerm: string, index: number) => (
-                      <div
-                        className="suggestion-item-elastic recent-search"
-                        key={`recent-${index}`}
-                        onClick={() => handleRecentSearchClick(searchTerm)}
-                      >
-                        <MdHistory size={20}/>
-                        <span className="notranslate">{searchTerm}</span>
-                      </div>
-                    ))}
-                  </>
-                )}
-              </section>
-            )}
-          </div>
-          
+                      {recentSearches.map((searchTerm: string, index: number) => (
+                        <motion.div
+                          className="suggestion-item-elastic recent-search"
+                          key={`recent-${index}`}
+                          custom={suggestions.length + index}
+                          variants={suggestionItemVariants}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                          onClick={() => handleRecentSearchClick(searchTerm)}
+                        >
+                          <MdHistory size={20} />
+                          <span className="notranslate">{searchTerm}</span>
+                        </motion.div>
+                      ))}
+                    </>
+                  )}
+                </motion.section>
+              )}
+            </AnimatePresence>
+          </motion.div>
+
           {pathname !== '/' && (
             <button type="submit" className="search-btn-2" disabled={loading}>
-              {loading ? (
-                <>
-                  <ButtonSpinner />
-                </>
-              ) : (
-                <>
-                  <Search className="me-1" size={16} /> Search
-                </>
-              )}
+              {loading ? <ButtonSpinner /> : <><Search className="me-1" size={16} /> Search</>}
             </button>
           )}
         </form>
       </div>
-
     </>
   );
 };

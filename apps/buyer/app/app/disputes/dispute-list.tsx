@@ -5,8 +5,9 @@ import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 // custom
-import { Spinner } from '@wtx/shared/ui';
+import { cardVariants, gridContainerVariants, zeroResultsVariants, filterDrawerVariants, filterOverlayVariants } from 'apps/buyer/utils/motionVariants';
 import CreateRequestModal from './CreateRequestModal';
 import { capitalizeString, formatDate } from 'apps/buyer/utils/functions';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
@@ -372,39 +373,48 @@ const DisputeList = () => {
           <h2 className={styles.pageTitle}>Disputes</h2>
         </div>
 
-        <div className={styles.summaryRow}>
+        <motion.div
+          className={styles.summaryRow}
+          variants={gridContainerVariants}
+          initial="hidden"
+          animate="visible"
+        >
           <div className={styles.summaryGrid}>
-            {summaryCards.map((item) => {
+            {summaryCards.map((item, index) => {
               return (
-                <div key={item.label} className={styles.summaryCard}>
+                <motion.div key={item.label} className={styles.summaryCard} custom={index} variants={cardVariants}>
                   <p style={{ display: 'flex', flexDirection:"column", gap: '15px' }}>
                     <span className={styles.summaryLabel}>{item.label}</span><span className={styles.summaryValue}>{item.count}</span>
                   </p>
                   {item.icon && (
                     <span className={styles.summaryIcon}>{item.icon}</span>
                   )}
-                </div>
+                </motion.div>
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         <div className={styles.recordsRow}>
           <div className={styles.recordsText}>
             {recordCount} {recordCount === 1 ? 'Record Found' : 'Records Found'}
           </div>
           <div className={styles.recordsActions}>
-            <button
+            <motion.button
               className={styles.primaryButton}
               onClick={handleOpenRequestModal}
               type="button"
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.1 }}
             >
               Create New Support Ticket
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
               className={styles.filterButton}
               onClick={openFilterModal}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.1 }}
             >
               <span className={styles.filterButtonIcon} aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
@@ -418,19 +428,28 @@ const DisputeList = () => {
                 </svg>
               </span>
               <span>Filters</span>
-            </button>
+            </motion.button>
           </div>
         </div>
 
-        {showFilterModal && (
-          <div
-            className={styles.filterModalBackdrop}
-            onClick={closeFilterModal}
-          >
-            <div
-              className={styles.filterModal}
-              onClick={(event) => event.stopPropagation()}
+        <AnimatePresence>
+          {showFilterModal && (
+            <motion.div
+              className={styles.filterModalBackdrop}
+              variants={filterOverlayVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              onClick={closeFilterModal}
             >
+              <motion.div
+                className={styles.filterModal}
+                variants={filterDrawerVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                onClick={(event) => event.stopPropagation()}
+              >
               <div className={styles.filterModalHeader}>
                 <h3>Filter Tickets</h3>
                 <button
@@ -525,28 +544,32 @@ const DisputeList = () => {
               </div>
 
               <div className={styles.filterFooter}>
-                <button
+                <motion.button
                   type="button"
                   className={styles.filterResetButton}
                   onClick={resetDraftFilters}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ duration: 0.1 }}
                 >
                   Reset
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
                   className={styles.filterApplyButton}
                   onClick={applyFilters}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ duration: 0.1 }}
                 >
                   Apply
-                </button>
+                </motion.button>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         <div className={` h-100 card-lg  disputes-card ${styles.card}`} style={{padding:"0px", border: "1px solid #e8ecf4", background: "#ffffff"}}>
-          <Spinner show={ticketListLoading}>
-            <div className={`card-body ${styles.cardBody}`}>
+          <div className={`card-body ${styles.cardBody}`}>
               <div className={styles.tableContainer}>
                 <table className={`table ${styles.table}`}>
                   <thead>
@@ -609,15 +632,17 @@ const DisputeList = () => {
                             </td>
                             {/* action */}
                             <td className={styles.actionCell}>
-                              <button
+                              <motion.button
                                 className={styles.viewButton}
                                 onClick={() => {
                                   window.location.href = `/app/disputes/${ticket?.id}`;
                                 }}
                                 type="button"
+                                whileTap={{ scale: 0.97 }}
+                                transition={{ duration: 0.1 }}
                               >
                                 View
-                              </button>
+                              </motion.button>
                             </td>
                           </tr>
                         );
@@ -649,8 +674,7 @@ const DisputeList = () => {
                   />
                 </div>
               )}
-            </div>
-          </Spinner>
+          </div>
         </div>
       </div>
 
