@@ -20,6 +20,7 @@ import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
 import { GET_USER_DATA, FETCH_BANK_LIST } from 'apps/ppd/graphql/queries/index';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import InlineAlertBanner from 'apps/ppd/components/modal/InlineAlertBanner';
 import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { KycStatus } from 'apps/ppd/utils';
@@ -395,6 +396,21 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           </div>
         )}
 
+        {showBankAlert && (
+          <InlineAlertBanner
+            textLine1="Please add your bank account before sending a quote."
+            textLine2="Click on proceed to continue."
+            onProceed={() => {
+              setShowBankAlert(false);
+              setShowBankModal(true);
+            }}
+            onClose={() => {
+              setShowBankAlert(false);
+              setPendingRfqId(null);
+            }}
+          />
+        )}
+
         {!loading && hasRfqData && !noResults && (
           <>
             <div className={styles.rfqGrid}>
@@ -440,21 +456,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             window.location.href = '/app/profile';
           }}
           handleClose={() => setShowOnboardingAlert(false)}
-        />
-      )}
-
-      {showBankAlert && (
-        <AlertWarningModal
-          textLine1="Please add your bank account before sending a quote."
-          textLine2="To add bank account, please click Yes."
-          handleAlert={() => {
-            setShowBankAlert(false);
-            setShowBankModal(true);
-          }}
-          handleClose={() => {
-            setShowBankAlert(false);
-            setPendingRfqId(null);
-          }}
         />
       )}
 
