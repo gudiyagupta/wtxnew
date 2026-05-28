@@ -9,6 +9,7 @@ import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { FilterPanel } from 'apps/buyer/components/seller-search/FilterPanel';
 import { PPD_SEARCH } from 'apps/buyer/graphql/queries/ppd-search';
 import { CustomerReviewsModal } from 'apps/buyer/components/seller-search/CustomerReviewsModal';
+import { PpdCardSkeletonList } from './PpdCardSkeleton';
 import styles from './page.module.css';
 
 const PpdSearchPage = () => {
@@ -264,13 +265,10 @@ const PpdSearchPage = () => {
           )}
 
           {loading ? (
-            <div className={styles.loadingState}>
-              <div
-                className={`spinner-border text-primary ${styles.loadingSpinner}`}
-                role="status"
-                aria-label="Loading PPD search results"
-              />
-              <p className={styles.loadingText}>Searching processing partners...</p>
+            <div className={styles.ppdListContainer}>
+              <div className={styles.ppdList}>
+                <PpdCardSkeletonList count={3} />
+              </div>
             </div>
           ) : (
             <>

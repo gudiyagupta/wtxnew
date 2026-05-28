@@ -1347,7 +1347,7 @@ body {
   }
 }
 
-/* Boneyard-style skeleton bone shimmer (fallback) */
+/* Skeleton bone shimmer — soft, low-contrast horizontal drift */
 @keyframes skeletonShimmer {
   0% {
     background-position: -200% 0;

@@ -1,46 +1,13 @@
 'use client';
 
-import { Skeleton, configureBoneyard } from 'boneyard-js/react';
-
-// Configure boneyard globally for soft shimmer style:
-// - 1.8s shimmer duration
-// - Subtle shimmer highlight color
-// - 110° angle for elegant horizontal drift
-configureBoneyard({
-  speed: '1.8s',
-  shimmerColor: 'rgba(0, 0, 0, 0.06)',
-  darkShimmerColor: 'rgba(255, 255, 255, 0.06)',
-  shimmerAngle: 110,
-});
+import React from 'react';
 
 /**
  * Skeleton placeholder for ProductCard3.
- * Uses boneyard-js with soft shimmer style:
- * - Low contrast bone color
- * - 1.8s shimmer duration
- * - Subtle horizontal drift animation
+ * Soft shimmer, low contrast, 1.8s horizontal drift animation.
+ * Uses the global .skeleton-bone class from styles/index.css.
  */
 const ProductCard3Skeleton = () => {
-  return (
-    <Skeleton
-      name="product-card-3"
-      loading={true}
-      animate="shimmer"
-      color="rgba(0, 0, 0, 0.04)"
-      darkColor="rgba(255, 255, 255, 0.04)"
-      fallback={<ProductCard3SkeletonFallback />}
-    >
-      {/* Empty — skeleton shows bones while loading */}
-      <div />
-    </Skeleton>
-  );
-};
-
-/**
- * Manual fallback skeleton matching ProductCard3 layout.
- * Shown if boneyard bones haven't been generated yet.
- */
-const ProductCard3SkeletonFallback = () => {
   return (
     <div
       className="card h-100"

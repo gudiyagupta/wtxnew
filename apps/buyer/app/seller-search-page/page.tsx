@@ -10,7 +10,7 @@ import {
   Vendor,
   Product,
 } from '../../components/seller-search/VendorCard';
-import { Spinner } from '@wtx/shared/ui';
+import { VendorCardSkeletonList } from '../../components/seller-search/VendorCardSkeleton';
 import { CustomPagination } from '../../components';
 import { SELLERS_BY_PRODUCT } from '../../graphql/queries';
 import { BECOME_SELLER, WTX_LOGO_2 } from '../../assets';
@@ -148,7 +148,7 @@ const mapApiResponseToVendor = (item: {
     rating: seller.rating || 0,
     reviewCount: seller.reviewCount || 0,
     address,
-    icon: undefined, // Can be set based on business type or category
+    icon: undefined,
     brandText,
     logoImage,
     products: mappedProducts,
@@ -172,7 +172,7 @@ const SellerSearchPage = () => {
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(0);
-  const pageSize = 10; // Items per page
+  const pageSize = 10;
 
   // Filter states
   const [minRating, setMinRating] = useState('');
@@ -212,21 +212,16 @@ const SellerSearchPage = () => {
       sellerState: null,
       sellerCity: null,
       productSubCategoryName: null,
-      // productSubCategoryId: null,
       productCategoryName: null,
-      // category: null,
     };
 
-    // Set product search query in seller field (using debounced value)
     if (debouncedSearchQuery) {
       input.seller = debouncedSearchQuery;
     }
 
-    // Set pagination
     input.skip = currentPage * pageSize;
     input.limit = pageSize;
 
-    // Apply filters
     if (appliedFilters.minRating) {
       input.minRating = parseFloat(appliedFilters.minRating);
     }
@@ -235,11 +230,17 @@ const SellerSearchPage = () => {
       input.countries = appliedFilters.selectedCountries;
     }
 
-    if (appliedFilters.selectedStates && appliedFilters.selectedStates.length > 0) {
+    if (
+      appliedFilters.selectedStates &&
+      appliedFilters.selectedStates.length > 0
+    ) {
       input.sellerState = appliedFilters.selectedStates;
     }
 
-    if (appliedFilters.selectedCities && appliedFilters.selectedCities.length > 0) {
+    if (
+      appliedFilters.selectedCities &&
+      appliedFilters.selectedCities.length > 0
+    ) {
       input.sellerCity = appliedFilters.selectedCities;
     }
 
@@ -249,8 +250,6 @@ const SellerSearchPage = () => {
       input.verified = false;
     }
 
-    // Apply category filters (only when there's no product search query)
-    // Send both productCategoryName and productSubCategoryName when filtering by categories
     if (!debouncedSearchQuery) {
       if (appliedFilters.category) {
         input.productCategoryName = appliedFilters.category.name;
@@ -289,12 +288,12 @@ const SellerSearchPage = () => {
       ? resultsMessage.replace('%d', String(totalItems))
       : `${resultsMessage}`
     : `${totalItems} Growers & Suppliers found`;
+
   // Update search query from URL params and clear category filters when search query changes
   useEffect(() => {
     const urlQuery = searchParams.get('q') || '';
     setSearchQuery(urlQuery);
 
-    // Clear category filters when a search query is present
     if (urlQuery) {
       setSelectedCategory(null);
       setSelectedSubcategory(null);
@@ -311,7 +310,7 @@ const SellerSearchPage = () => {
     setCurrentPage(0);
   }, [debouncedSearchQuery, appliedFilters]);
 
-  // Update URL when debounced search query changes (only if different from current URL)
+  // Update URL when debounced search query changes
   useEffect(() => {
     const currentQuery = searchParams.get('q') || '';
     const debouncedQuery = debouncedSearchQuery.trim();
@@ -336,9 +335,7 @@ const SellerSearchPage = () => {
     setSelectedCities([]);
   }, [selectedStates]);
 
-  const handleRatingChange = (rating: string) => {
-    setMinRating(rating);
-  };
+  const handleRatingChange = (rating: string) => setMinRating(rating);
 
   const handleCountryToggle = (country: string) => {
     setSelectedCountries((prev) =>
@@ -348,13 +345,11 @@ const SellerSearchPage = () => {
     );
   };
 
-  const handleCountrySearchChange = (search: string) => {
+  const handleCountrySearchChange = (search: string) =>
     setCountrySearch(search);
-  };
 
-  const handleVerifiedFilterChange = (filter: string) => {
+  const handleVerifiedFilterChange = (filter: string) =>
     setVerifiedFilter(filter);
-  };
 
   const handleStateToggle = (state: string) => {
     setSelectedStates((prev) =>
@@ -378,7 +373,6 @@ const SellerSearchPage = () => {
       category: selectedCategory,
       subcategory: selectedSubcategory,
     });
-    // Note: refetch() is not needed here - useQuery will automatically refetch when appliedFilters changes
   };
 
   const handleReset = () => {
@@ -400,7 +394,6 @@ const SellerSearchPage = () => {
       subcategory: null,
     });
     setCurrentPage(0);
-    // Note: refetch() is not needed here - useQuery will automatically refetch when appliedFilters changes
   };
 
   const handleCategoryClick = (
@@ -423,7 +416,6 @@ const SellerSearchPage = () => {
     setSelectedCategory(newCategory);
     setSelectedSubcategory(newSubcategory);
 
-    // Auto-apply the filter when category/subcategory is selected
     setAppliedFilters({
       minRating,
       selectedCountries,
@@ -434,14 +426,11 @@ const SellerSearchPage = () => {
       subcategory: newSubcategory,
     });
 
-    // Reset to first page when filter changes
     setCurrentPage(0);
   };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    // The debounce will handle the API call and URL update automatically
-    // This just prevents form submission default behavior
   };
 
   const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -449,23 +438,19 @@ const SellerSearchPage = () => {
   };
 
   const handlePostRequirement = (vendorId: string) => {
-    // TODO: Implement post requirement functionality
     console.log('Post requirement for vendor:', vendorId);
   };
 
   const handleChatNow = (vendorId: string) => {
-    // TODO: Implement chat functionality
     console.log('Chat with vendor:', vendorId);
   };
 
   const handleViewStorefront = (vendorId: string) => {
     console.log('View storefront for vendor:', vendorId);
-    // window.location.href = `/storefront/${vendorId}`;
   };
 
   const handlePageChange = (selectedPage: number) => {
     setCurrentPage(selectedPage);
-    // Scroll to top when page changes
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -518,9 +503,6 @@ const SellerSearchPage = () => {
                   className={styles.searchInput}
                 />
               </div>
-              {/* <button type="submit" className={styles.searchButton}>
-                Search
-              </button> */}
             </form>
           </div>
 
@@ -528,57 +510,62 @@ const SellerSearchPage = () => {
             <h2 className={styles.resultsCount}>{resultsCountText}</h2>
           </div>
 
-          <Spinner show={loading}>
-            {error && (
-              <div className={styles.noResults}>
-                <p>Error loading vendors. Please try again.</p>
-                <button
-                  className={styles.clearFiltersBtn}
-                  onClick={() => refetch()}
-                >
-                  Retry
-                </button>
+          {/* Loading state — skeleton cards */}
+          {loading && (
+            <div className={styles.vendorsList}>
+              <VendorCardSkeletonList count={4} />
+            </div>
+          )}
+
+          {/* Error state */}
+          {!loading && error && (
+            <div className={styles.noResults}>
+              <p>Error loading vendors. Please try again.</p>
+              <button
+                className={styles.clearFiltersBtn}
+                onClick={() => refetch()}
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {/* Results */}
+          {!loading && !error && vendors.length > 0 && (
+            <>
+              <div className={styles.vendorsList}>
+                {vendors.map((vendor: Vendor) => (
+                  <VendorCard
+                    key={vendor.id}
+                    vendor={vendor}
+                    onPostRequirement={handlePostRequirement}
+                    onChatNow={handleChatNow}
+                    onViewStorefront={handleViewStorefront}
+                  />
+                ))}
               </div>
-            )}
-            {!error && vendors.length > 0 ? (
-              <>
-                <div className={styles.vendorsList}>
-                  {vendors.map((vendor: Vendor) => (
-                    <VendorCard
-                      key={vendor.id}
-                      vendor={vendor}
-                      onPostRequirement={handlePostRequirement}
-                      onChatNow={handleChatNow}
-                      onViewStorefront={handleViewStorefront}
-                    />
-                  ))}
+              {totalItems > pageSize && (
+                <div className={styles.paginationContainer}>
+                  <CustomPagination
+                    totalItems={totalItems}
+                    currentPage={currentPage}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                  />
                 </div>
-                {totalItems > pageSize && (
-                  <div className={styles.paginationContainer}>
-                    <CustomPagination
-                      totalItems={totalItems}
-                      currentPage={currentPage}
-                      pageSize={pageSize}
-                      onPageChange={handlePageChange}
-                    />
-                  </div>
-                )}
-              </>
-            ) : (
-              !loading &&
-              !error && (
-                <div className={styles.noResults}>
-                  <p>No vendors found matching your criteria.</p>
-                  <button
-                    className={styles.clearFiltersBtn}
-                    onClick={handleReset}
-                  >
-                    Clear all filters
-                  </button>
-                </div>
-              )
-            )}
-          </Spinner>
+              )}
+            </>
+          )}
+
+          {/* Empty state */}
+          {!loading && !error && vendors.length === 0 && (
+            <div className={styles.noResults}>
+              <p>No vendors found matching your criteria.</p>
+              <button className={styles.clearFiltersBtn} onClick={handleReset}>
+                Clear all filters
+              </button>
+            </div>
+          )}
         </main>
       </div>
     </div>
