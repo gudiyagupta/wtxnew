@@ -19,6 +19,8 @@ export type FilterValues = {
   minOrder: string;
   unitType: string;
   selectedCountries: string[];
+  selectedStates: string[];
+  selectedCities: string[];
   listingType: ListingType;
   productType: ProductType;
   productCategory: ProductCategory;
@@ -58,6 +60,13 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
   const [countryData, setCountryData] = useState<Country[]>([]);
   const [expand, setExpand] = useState(true);
 
+  const [stateData, setStateData] = useState<string[]>([]);
+  const [cityData, setCityData] = useState<string[]>([]);
+  const [stateSearch, setStateSearch] = useState('');
+  const [citySearch, setCitySearch] = useState('');
+  const [statesExpand, setStatesExpand] = useState(true);
+  const [citiesExpand, setCitiesExpand] = useState(true);
+
   useEffect(() => {
     if (countryArray.length > 0 && onCountryArrayFetched) {
       onCountryArrayFetched(countryArray);
@@ -96,7 +105,52 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
       ? current.filter((c) => c !== countryName)
       : [...current, countryName];
     formik.setFieldValue('selectedCountries', updated);
+    formik.setFieldValue('selectedStates', []);
+    formik.setFieldValue('selectedCities', []);
+    setStateData([]);
+    setCityData([]);
   };
+
+  useEffect(() => {
+    const countries = formik.values.selectedCountries;
+    if (!countries.length) { setStateData([]); setCityData([]); return; }
+    Promise.all(
+      countries.map((country) =>
+        fetch('https://countriesnow.space/api/v0.1/countries/states', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ country }),
+        })
+          .then((r) => r.json())
+          .then((res) => (res?.data?.states || []).map((s: any) => s.name || s))
+          .catch(() => [])
+      )
+    ).then((results) => {
+      const all = Array.from(new Set(results.flat()));
+      setStateData(all);
+    });
+  }, [formik.values.selectedCountries]);
+
+  useEffect(() => {
+    const states = formik.values.selectedStates;
+    const countries = formik.values.selectedCountries;
+    if (!states.length || !countries.length) { setCityData([]); return; }
+    Promise.all(
+      states.map((state) =>
+        fetch('https://countriesnow.space/api/v0.1/countries/state/cities', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ country: countries[0], state }),
+        })
+          .then((r) => r.json())
+          .then((res) => res?.data || [])
+          .catch(() => [])
+      )
+    ).then((results) => {
+      const all = Array.from(new Set(results.flat()));
+      setCityData(all);
+    });
+  }, [formik.values.selectedStates]);
 
   useEffect(() => {
     if (!countrySearch) {
@@ -316,6 +370,94 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
             </div>
           )}
         </section>
+        {stateData.length > 0 && (
+          <section className="mb-4">
+            <div
+              className="d-flex justify-content-between align-items-center cursor-pointer mb-2"
+              onClick={() => setStatesExpand(!statesExpand)}
+            >
+              <h5 className="fw-bold text-[16px] mb-0" style={{ color: navyBlue }}>Seller State</h5>
+              <img src={statesExpand ? arrowUp.src : arrowDown.src} alt="toggle" width={12} />
+            </div>
+            {statesExpand && (
+              <div className="mt-2">
+                <input
+                  type="search"
+                  className="form-control mb-2"
+                  placeholder="Search states..."
+                  value={stateSearch}
+                  onChange={(e) => setStateSearch(e.target.value)}
+                />
+                <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                  {stateData
+                    .filter((s) => !stateSearch || s.toLowerCase().includes(stateSearch.toLowerCase()))
+                    .map((s) => (
+                      <div key={s} className="form-check mb-1">
+                        <input
+                          className="form-check-input"
+                          type="checkbox"
+                          id={`state-${s}-${isMobile ? 'm' : 'd'}`}
+                          value={s}
+                          checked={formik.values.selectedStates.includes(s)}
+                          onChange={() => {
+                            const cur = formik.values.selectedStates;
+                            const upd = cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s];
+                            formik.setFieldValue('selectedStates', upd);
+                            formik.setFieldValue('selectedCities', []);
+                          }}
+                        />
+                        <label className="form-check-label fw-medium" htmlFor={`state-${s}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>{s}</label>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {cityData.length > 0 && (
+          <section className="mb-4">
+            <div
+              className="d-flex justify-content-between align-items-center cursor-pointer mb-2"
+              onClick={() => setCitiesExpand(!citiesExpand)}
+            >
+              <h5 className="fw-bold text-[16px] mb-0" style={{ color: navyBlue }}>Seller City</h5>
+              <img src={citiesExpand ? arrowUp.src : arrowDown.src} alt="toggle" width={12} />
+            </div>
+            {citiesExpand && (
+              <div className="mt-2">
+                <input
+                  type="search"
+                  className="form-control mb-2"
+                  placeholder="Search cities..."
+                  value={citySearch}
+                  onChange={(e) => setCitySearch(e.target.value)}
+                />
+                <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                  {cityData
+                    .filter((c) => !citySearch || c.toLowerCase().includes(citySearch.toLowerCase()))
+                    .map((c) => (
+                      <div key={c} className="form-check mb-1">
+                        <input
+                          className="form-check-input"
+                          type="checkbox"
+                          id={`city-${c}-${isMobile ? 'm' : 'd'}`}
+                          value={c}
+                          checked={formik.values.selectedCities.includes(c)}
+                          onChange={() => {
+                            const cur = formik.values.selectedCities;
+                            const upd = cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c];
+                            formik.setFieldValue('selectedCities', upd);
+                          }}
+                        />
+                        <label className="form-check-label fw-medium" htmlFor={`city-${c}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>{c}</label>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       <div className="filters-section-footer">

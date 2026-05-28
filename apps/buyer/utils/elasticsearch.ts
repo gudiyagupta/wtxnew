@@ -268,6 +268,14 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     });
   }
+
+  if (filters.states && filters.states.length > 0) {
+    filterTerms.push({ terms: { state: filters.states } });
+  }
+
+  if (filters.cities && filters.cities.length > 0) {
+    filterTerms.push({ terms: { city: filters.cities } });
+  }
  
   // Add future harvest filter
   if (filters.listingType && filters.listingType !== 'all') {
