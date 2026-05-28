@@ -85,6 +85,7 @@ interface RFQDetailsSectionProps {
     };
     integrityTracker?: boolean;
     additionalNotes?: string;
+    requiredTracker?: boolean;
     farmName?: string;
     category?: {
       name?: string;
@@ -834,7 +835,7 @@ export default function RFQDetailsSection({
               </div>
             </div>
 
-            {!isLivestockProduct && !isTransxRFQ && quoteData?.trackerData  && (
+            {!isLivestockProduct && !isTransxRFQ && rfqData?.requiredTracker && quoteData?.trackerData  && (
               <div className={styles.detailsSubSection}>
                 <div className={styles.subSectionTitle}>Tracker Requirement</div>
                 <div className={styles.subSectionContent}>

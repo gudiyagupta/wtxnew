@@ -47,7 +47,12 @@ export async function AddPpdQuoteRecommendation(
              window.location.href = '/app/ongoing-rfq';
         }, 1000);
   } catch (error: any) {
-    toast.error(error.response?.data || error.message);
+    const errorMessage = typeof error?.message === 'string'
+            ? error.message
+            : error?.networkError?.message
+              || error?.graphQLErrors?.[0]?.message
+              || 'Failed to submit quote. Please try again.';
+    toast.error(errorMessage);
     throw error;
   }
 }

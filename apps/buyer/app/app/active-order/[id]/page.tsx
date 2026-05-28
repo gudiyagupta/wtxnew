@@ -391,6 +391,7 @@ const mapToQuoteCardData = (order: any): QuoteCardData | null => {
     sellerImage: vendor?.image || '',
     isVerified: false, // This would come from vendor data
     averageRating: order.averageRating || 0, // This would come from vendor/order data
+    productRating: order.productRating || order.averageRating || 0,
     address: address,
     farmName: vendor?.farmName || order.farmName || '',
     aiMatch: 80, // This could be calculated or come from API
