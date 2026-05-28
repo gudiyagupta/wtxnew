@@ -659,7 +659,7 @@ const ProfileControl = () => {
       value: userDetail?.step1Data?.registeredBusinessName || 'N/A',
     },
     {
-      label: 'Business Association Number',
+      label: 'USDA (FSA) Farm Number',
       value: userDetail?.step1Data?.businessAssociationNumber || 'N/A',
     },
     {
@@ -916,7 +916,7 @@ const ProfileControl = () => {
             </div>
           </ProfileCard>
 
-          {onboardingPending && <OnboardingWarning />}
+          {!onboardingComplete && <OnboardingWarning />}
           <div className={profileStyles.sectionGrid}>
             <ProfileCard
               className={profileStyles.pairedCard}

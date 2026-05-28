@@ -91,6 +91,7 @@ interface PackageDimension {
   height: string;
   unit: string;
   weight: string;
+  weightUnit: string;
   noOfBoxes: string;
 }
 
@@ -222,6 +223,7 @@ const RfqSubmit = () => {
               return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
             })(),
             weight: pkg.weight?.toString() || '',
+            weightUnit: (pkg.weightUnit || pkg.weight_unit || 'kg') as string,
             noOfBoxes: pkg.boxCount?.toString() || '',
           }))
         : [{
@@ -230,6 +232,7 @@ const RfqSubmit = () => {
             height: '',
             unit: 'cm',
             weight: '',
+            weightUnit: 'kg',
             noOfBoxes: '',
           }];
 
@@ -287,13 +290,14 @@ const RfqSubmit = () => {
       provider: 'Select'
     }],
     pickupDeliveryAddress: '',
-    packageDimensions: [{ 
-      length: '', 
-      width: '', 
-      height: '', 
-      unit: 'cm', 
-      weight: '', 
-      noOfBoxes: '' 
+    packageDimensions: [{
+      length: '',
+      width: '',
+      height: '',
+      unit: 'cm',
+      weight: '',
+      weightUnit: 'kg',
+      noOfBoxes: ''
     }],
     trackerRequirement: {
       requiredTrackers: 0,
@@ -1149,7 +1153,7 @@ const RfqSubmit = () => {
                   },
                   weight: {
                     noOfboxes: pkg.weight,
-                    unit: 'kg' as 'kg' | 'lbs' | '',
+                    unit: (pkg.weightUnit === 'kg' || pkg.weightUnit === 'lbs' ? pkg.weightUnit : 'kg') as 'kg' | 'lbs' | '',
                   },
                   numberOfBoxes: pkg.noOfBoxes,
                 }))}
@@ -1169,10 +1173,9 @@ const RfqSubmit = () => {
                       weight: value,
                     };
                   } else if (key === 'unit') {
-                    // Weight unit - we store it but the current structure doesn't have a separate weight unit field
-                    // So we'll just update the weight value
                     updated[index] = {
                       ...updated[index],
+                      weightUnit: value,
                     };
                   }
                   setFieldValue('packageDimensions', updated);
@@ -1200,6 +1203,7 @@ const RfqSubmit = () => {
                       height: '',
                       unit: 'cm',
                       weight: '',
+                      weightUnit: 'kg',
                       noOfBoxes: '',
                     },
                   ]);

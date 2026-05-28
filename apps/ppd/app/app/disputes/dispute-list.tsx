@@ -337,6 +337,7 @@ const DisputeList = () => {
         <div className={styles.summaryRow}>
           <div className={styles.summaryGrid}>
             {summaryCards.map((item) => (
+              item.label === 'New' ? null : (
               <div key={item.label} className={styles.summaryCard}>
                 <div className={styles.summaryMeta}>
                   <span className={styles.summaryLabel}>{item.label}</span>
@@ -346,6 +347,7 @@ const DisputeList = () => {
                   <span className={styles.summaryIcon}>{item.icon}</span>
                 )}
               </div>
+              )
             ))}
           </div>
         </div>
