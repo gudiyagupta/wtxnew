@@ -97,7 +97,8 @@ export default function RegisterControl() {
     },
     {
       id: 'LaborX',
-         titleLine1: 'LaborX &',
+      title: 'LaborX & Workforce',
+      titleLine1: 'LaborX &',
       titleLine2: 'Workforce',
       description: 'Your visa, your work history, your verified employer, in one secure digital credential. Built for workers. Held by workers. Controlled by workers.',
       icon: TradeLaberx,
