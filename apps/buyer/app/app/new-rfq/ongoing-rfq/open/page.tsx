@@ -53,7 +53,7 @@ const mapQuoteToCardData = (
     );
   })();
   // Calculate AI match score from totalScore
-  const aiMatch = quote?.totalScore ? Math.round(quote.totalScore) : 0;
+  const aiMatch = quote?.totalScore ? (quote.totalScore).toFixed(1) : 0;
 
   // Determine if quote should be highlighted (new or updated)
   const isHighlighted = quote?.newQuote || quote?.quoteUpdated;
@@ -142,7 +142,8 @@ const mapQuoteToCardData = (
     sellerImage: quote?.sellerImage?.image || '',
     tooltipText: getMatchBreakdownTooltip(quote),
     isVerified: quote?.sellerVerified || true,
-    averageRating: quote?.averageRating || 0,
+    averageRating: quote?.productRating || 0,
+    productRating: quote?.productRating || 0,
     isSelectedForPayment: quote?.isSelectedForPayment || false,
     address: address,
     farmName: quote?.farmName || '',

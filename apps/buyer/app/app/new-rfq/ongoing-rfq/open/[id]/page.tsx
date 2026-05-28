@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
@@ -56,8 +57,7 @@ import {
 import { buildPayxExtraBody, getMatchBreakdownTooltip, getUserData } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { PROFILE_LOG_ICON } from 'libs/shared/new-rfq/assets';
-import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import { WTX_LOGO_2 } from 'apps/buyer/assets';
 import VERIFY_BADGE from 'apps/buyer/assets/verify-badge.png';
 import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
@@ -151,6 +151,9 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
       serviceSnapshot?.ppd_service_rating !== undefined && serviceSnapshot?.ppd_service_rating !== null
         ? Number(serviceSnapshot.ppd_service_rating)
         : quote?.averageRating || 0, // Not available in current query
+    productRating: quote?.productRating !== undefined && quote?.productRating !== null
+      ? Number(quote.productRating)
+      : 0, // Not available in current query
     address: address,
     farmName: quote?.farmName || rfq?.farmName || '',
     isSelectedForPayment: (quote?.isSelectedForPayment || rfq?.isSelectedForPayment || false),
@@ -600,14 +603,10 @@ export default function QuoteDetailPage({
         return;
       }
 
-      // Remove Google Translate if present
-      // @ts-ignore
-      if (window.google && window.google.translate) {
-        // @ts-ignore
-        delete window.google.translate;
-      }
-      const element = document?.getElementById('google-translate-script');
-      if (element) element.remove();
+      // NOTE: Removed direct Google Translate DOM manipulation here.
+      // Deleting window.google.translate and removing the script element
+      // causes React reconciliation errors (removeChild) because Google Translate
+      // wraps text nodes in <font> tags that React doesn't know about.
 
       // Determine success status and message based on sourcing type
       const isSuccess = sourcing === 'SellerRFQ'
@@ -925,13 +924,13 @@ export default function QuoteDetailPage({
     resolveImageUrl(quoteData?.transxImage?.image) ||
     resolveImageUrl(quoteData?.transxImage) ||
     fallbackProductImage ||
-    PROFILE_LOG_ICON.src;
+    WTX_LOGO_2.src;
   const resolvedProfileImage = profileImageError
-    ? NO_IMAGE_AVAILABLE_ICON?.src || PROFILE_LOG_ICON.src
+    ? WTX_LOGO_2?.src
     : profileImage;
 
   useEffect(() => {
-    if (profileImage && profileImage !== PROFILE_LOG_ICON.src) {
+    if (profileImage && profileImage !== WTX_LOGO_2.src) {
       setProfileImageError(false);
     }
   }, [profileImage]);
@@ -1145,7 +1144,7 @@ export default function QuoteDetailPage({
                 )
               }
             </div >
-            {(quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) ? (
+            {(quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && (
               <div className={styles.moreMenuWrapper}>
                 <button
                   onClick={() => setShowMoreMenu((prev) => !prev)}
@@ -1156,7 +1155,7 @@ export default function QuoteDetailPage({
                 >
                   <MoreVertical size={20} />
                 </button>
-                {showMoreMenu ? (
+                {showMoreMenu && (
                   <div className={styles.moreMenu} role="menu">
                     <button
                       className={styles.moreMenuItem}
@@ -1168,10 +1167,9 @@ export default function QuoteDetailPage({
                       Mark as unselect
                     </button>
                   </div>
-                ) : null}
+                )}
               </div>
-            ) : null
-            }
+            )}
           </div >
 
           {/* Status Tracker with Pay Button - Always show when selected for payment */}
@@ -1325,12 +1323,13 @@ export default function QuoteDetailPage({
                 {/* Profile Card */}
                 <div className={styles.profileCard}>
                   {/* Logo Section */}
-                  <img
+                   <Image
                     src={resolvedProfileImage}
                     className={styles.logoSection}
                     alt="Profile Logo"
                     width={58}
                     height={58}
+                    unoptimized
                     onError={() => setProfileImageError(true)}
                   />
 
@@ -1343,23 +1342,35 @@ export default function QuoteDetailPage({
                           : quoteCardData?.farmName || quoteData?.sellerName || quoteData?.ppdName || rfqData?.sellerName || 'Company Name'}
                       </h3>
                       <div className={styles.ratingStars}>
-                        {Array.from({ length: 5 }).map((_, i) => {
-                          const rating = Math.floor(quoteData?.averageRating || 0);
-                          return (
-                            <svg
-                              key={`star-${i}`}
-                              width="16"
-                              height="16"
-                              viewBox="0 0 24 24"
-                              fill={i < rating ? "#FFB800" : "none"}
-                              stroke={i < rating ? "#FFB800" : "#E5E7EB"}
-                              strokeWidth={1}
-                              className={styles.starIcon}
-                            >
-                              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                            </svg>
-                          );
-                        })}
+                        {(() => {
+                          const rating = quoteData?.averageRating || 0;
+                          return Array.from({ length: 5 }).map((_, i) => {
+                            const fillPercent = Math.min(Math.max((rating - i) * 100, 0), 100);
+
+                            return (
+                              <svg
+                                key={`star-${i}`}
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                className={styles.starIcon}
+                              >
+                                <defs>
+                                  <linearGradient id={`star-fill-${i}`}>
+                                    <stop offset={`${fillPercent}%`} stopColor="#FFB800" />
+                                    <stop offset={`${fillPercent}%`} stopColor="transparent" />
+                                  </linearGradient>
+                                </defs>
+                                <path
+                                  d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                                  fill={`url(#star-fill-${i})`}
+                                  stroke="#E5E7EB"
+                                  strokeWidth={1}
+                                />
+                              </svg>
+                            );
+                          });
+                        })()}
                       </div>
                     </div>
                     <p className={styles.companyAddress}>

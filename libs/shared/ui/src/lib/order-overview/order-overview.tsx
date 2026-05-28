@@ -34,6 +34,7 @@ interface OrderOverviewData {
     subCategoryName?: string;
     price?: number;
     quantity?: number;
+    rating?: number;
     unit?: string;
   };
   productName?: string;
@@ -189,7 +190,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
         .join(', ') || null);
 
   // Rating - default to 4.7 if not available
-  const rating = orderData?.productRating ? Number(orderData?.productRating) : 0;
+  const rating = orderData?.item?.rating ? Number(orderData?.item?.rating) : 0;
 
   // Order identifiers
   const rfqId =

@@ -32,13 +32,12 @@ export const RFQTableRow: React.FC<RFQTableRowProps> = React.memo(
             <span>—</span>
           )}
         </td>
-        {showBoxCount ? (
+        <td className={materialStyles.statusColumn}>
+            <span>{getStatusDisplay(formatted.status)}</span>
+        </td>
+        {showBoxCount && (
           <td className={materialStyles.boxColumn}>
             <span>{rfq.packageCount || '—'}</span>
-          </td>
-        ) : (
-          <td className={materialStyles.statusColumn}>
-            <span>{getStatusDisplay(formatted.status)}</span>
           </td>
         )}
         <td className={materialStyles.actionColumn}>

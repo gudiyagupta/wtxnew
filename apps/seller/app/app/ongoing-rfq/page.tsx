@@ -21,8 +21,9 @@ import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
+import { useMessageSocketHook } from 'apps/seller/utils';
 import toast from 'react-hot-toast';
-import { Messagesocket } from 'apps/ppd/utils/messageSocket';
+import { Messagesocket } from 'apps/seller/utils/messageSocket';
 import { SOCKET_MESSAGE_EVENTS } from 'apps/seller/utils';
 import { useRouter } from 'next/navigation';
 
@@ -198,6 +199,7 @@ const formatCountLabel = (count: number) => {
 
 const OngoingRfqPage = () => {
   const router = useRouter();
+  const Messagesocket = useMessageSocketHook();
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [openCancel, setOpenCancel] = useState(false);
   const [cancelQuoteId, setCancelQuoteId] = useState('');

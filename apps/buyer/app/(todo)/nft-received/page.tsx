@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSpring, animated } from '@react-spring/web';
 import Image from 'next/image';
 import Logo from '../../../assets/wtx-logo.png';
@@ -12,29 +12,45 @@ const NftReceivedCard = (props: any) => {
     order,
     setshowNftReceivedCard,
     handleClick,
-    refetchData
+    refetchData,
+    vanished: externalVanished,
+    isfly,
+    isflyUp,
   } = props;
 
-  // --- React Spring for smooth fly + flip ---
-  const [styles] = useSpring(() => ({
-    from: {
-      transform: 'translateY(-200px) rotateY(0deg) scale(0.8)',
-      opacity: 0,
-    },
-    to: async (next) => {
-      // Fly down and flip twice smoothly
-      await next({
+const [internalVanished, setInternalVanished] = useState(false);
+
+  // --- React Spring controlled by parent props ---
+  const [styles, api] = useSpring(() => ({
+    transform: 'translateY(-200px) rotateY(0deg) scale(0.8)',
+    opacity: 0,
+    config: { mass: 2, tension: 80, friction: 18 },
+  }));
+
+  const isVanished = externalVanished || internalVanished;
+
+  useEffect(() => {
+    if (isfly || isflyUp) {
+      api.start({
         transform: 'translateY(0px) rotateY(720deg) scale(1)',
         opacity: 1,
-        config: { mass: 2, tension: 80, friction: 18, clamp: true },
+        config: { mass: 2, tension: 80, friction: 18 },
       });
-      // Small settle for realism
-      await next({
-        transform: 'translateY(0px) rotateY(720deg) scale(1)',
-        config: { tension: 50, friction: 10 },
+    }
+  }, [isfly, isflyUp, api]);
+
+  useEffect(() => {
+    if (isVanished) {
+      api.start({
+        transform: 'translateY(-200px) rotateY(0deg) scale(0.8)',
+        opacity: 0,
+        config: { mass: 2, tension: 80, friction: 18 },
+        onRest: () => {
+          setshowNftReceivedCard?.(false);
+        },
       });
-    },
-  }));
+    }
+  }, [isVanished, api, setshowNftReceivedCard]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -43,6 +59,11 @@ const NftReceivedCard = (props: any) => {
     }, 9000);
     return () => clearTimeout(timer);
   }, [handleClick, refetchData]);
+
+  const handleClose = () => {
+    // Trigger exit animation first, then unmount after animation completes
+    setInternalVanished(true);
+  };
 
   return (
     <div
@@ -57,7 +78,7 @@ const NftReceivedCard = (props: any) => {
         overflow: 'hidden',
         zIndex: 1000,
       }}
-      onClick={() => setshowNftReceivedCard(false)}
+      onClick={handleClose}
     >
       <animated.div
         className="nft-card cursor-pointer" // Keep your existing class
