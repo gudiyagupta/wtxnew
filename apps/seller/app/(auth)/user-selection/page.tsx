@@ -111,9 +111,9 @@ export default function RegisterControl() {
   return (
     <AuthLayout>
       <h1 className="user-selection-header mb-8">
-        Farmers: find yours 
-        <br/>farm in 10 seconds
-        <br/>claim it in 90
+        Farmers: find your 
+        <br/>farm in 10 seconds.
+        <br/>Claim it in 90.
       </h1>
    <div className="custom-stroke-container text-center my-4">
         <Image
