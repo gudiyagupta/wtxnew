@@ -15,6 +15,7 @@ import {
 import { clearUserData } from 'apps/seller/utils/functions';
 import Cookies from 'js-cookie';
 import AuthLayout from '../components/AuthLayout';
+import customStroke from '../../../assets/custom_stroke 1.png';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -110,11 +111,24 @@ export default function RegisterControl() {
   return (
     <AuthLayout>
       <h1 className="user-selection-header mb-12">
-        Choose your role to continue 
-        <br/>and access the right tools 
-        <br/>for your business.
+        Farmers: find yours 
+        <br/>farm in 10 seconds
+        <br/>claim it in 90
       </h1>
+   <div className="custom-stroke-container text-center my-4">
+        <Image
+          src={customStroke}
+          alt="Decorative stroke"
+          width={280}
+          height={35}
+        />
+      </div>
 
+      {/* CTA Text */}
+      <p className="user-selection-subheading text-center mb-4">
+         Choose your role to continue and <br/>
+         access the right tools for your business. 
+      </p>
       <div className="user-selection-wrapper">
         <div className="user-selection-grid">
           {userTypes.map((type, index) => (
