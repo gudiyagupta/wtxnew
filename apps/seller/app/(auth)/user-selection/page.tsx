@@ -110,7 +110,7 @@ export default function RegisterControl() {
 
   return (
     <AuthLayout>
-      <h1 className="user-selection-header mb-12">
+      <h1 className="user-selection-header mb-8">
         Farmers: find yours 
         <br/>farm in 10 seconds
         <br/>claim it in 90
@@ -125,7 +125,7 @@ export default function RegisterControl() {
       </div>
 
       {/* CTA Text */}
-      <p className="user-selection-subheading text-center mb-4">
+      <p className="user-selection-subheading text-center mb-8">
          Choose your role to continue and <br/>
          access the right tools for your business. 
       </p>
