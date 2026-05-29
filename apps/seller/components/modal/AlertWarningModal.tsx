@@ -1,4 +1,7 @@
+import Image from 'next/image';
 import kycIllustration from '../../assets/auth/kycstart.png';
+import OnboardingImage from '../../assets/auth/onboarding-image.png';
+import styles from './AlertWarningModal.module.css';
 
 interface AlertModalProps {
   textLine1: string;
@@ -6,75 +9,10 @@ interface AlertModalProps {
   handleAlert: () => void;
   handleClose: () => void;
   variant?: 'default' | 'kyc';
+  showOnboardingImage?: boolean;
   title?: string;
   primaryCtaLabel?: string;
 }
-
-const ModalBody: React.FC<{
-  title: string;
-  textLine1: string;
-  textLine2?: string;
-  primaryLabel: string;
-  handleAlert: () => void;
-  handleClose: () => void;
-}> = ({ title, textLine1, textLine2, primaryLabel, handleAlert, handleClose }) => (
-  <div
-    className="modal show d-block"
-    style={{ background: '#00000080' }}
-    role="dialog"
-    aria-modal="true"
-  >
-    <div
-      className="modal-dialog modal-dialog-centered seller-warning-modal-dialog seller-warning-modal-dialog-figma"
-      role="document"
-    >
-      <div className="modal-content border-0 position-relative seller-warning-modal-content seller-warning-modal-content-figma">
-        <div className="seller-warning-modal-header">
-          <span className="seller-warning-modal-title">{title}</span>
-          <button
-            type="button"
-            className="seller-warning-modal-close"
-            onClick={handleClose}
-            aria-label="Close"
-          >
-            X
-          </button>
-        </div>
-        <div className="modal-body px-4 pb-4 pt-0">
-          <div className="seller-warning-illustration">
-            <img
-              src={kycIllustration?.src ?? (kycIllustration as unknown as string)}
-              alt="Onboarding illustration"
-              style={{ width: '80%', height: '80%', objectFit: 'contain' }}
-            />
-          </div>
-          {textLine1 && (
-            <p className="seller-warning-body text-center mb-0">
-              <span className="d-block">{textLine1}</span>
-              {textLine2 && <span className="d-block">{textLine2}</span>}
-            </p>
-          )}
-          <div className="seller-warning-action-row">
-            <button
-              type="button"
-              className="seller-warning-secondary-button seller-warning-secondary-button-figma"
-              onClick={handleClose}
-            >
-              No
-            </button>
-            <button
-              type="button"
-              className="seller-warning-primary-button seller-warning-primary-button-figma"
-              onClick={handleAlert}
-            >
-              {primaryLabel}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-);
 
 const AlertWarningModal: React.FC<AlertModalProps> = ({
   textLine1,
@@ -82,31 +20,97 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
   handleAlert,
   handleClose,
   variant = 'default',
+  showOnboardingImage = true,
   title,
   primaryCtaLabel,
 }) => {
   if (variant === 'kyc') {
+    const description =
+      textLine1 || textLine2
+        ? `${textLine1 || ''} ${textLine2 || ''}`.trim()
+        : 'Please complete your onboarding to continue.';
+    const headingText =
+      typeof title === 'string' && title.trim().length > 0
+        ? title
+        : 'Complete onboarding';
+    const illustrationAsset = showOnboardingImage ? OnboardingImage : kycIllustration;
+
     return (
-      <ModalBody
-        title={title || 'Complete onboarding'}
-        textLine1={textLine1}
-        textLine2={textLine2}
-        primaryLabel={primaryCtaLabel || 'Yes'}
-        handleAlert={handleAlert}
-        handleClose={handleClose}
-      />
+      <div className={styles.backdrop} role="dialog" aria-modal="true">
+        <div className={styles.card}>
+          <div className={styles.headerBar}>
+            <h3 className={styles.title}>{headingText}</h3>
+            <button
+              type="button"
+              className={styles.closeButton}
+              onClick={handleClose}
+              aria-label="Close onboarding alert"
+            >
+              X
+            </button>
+          </div>
+          <div className={styles.content}>
+            <div className={styles.illustration}>
+              <div className={styles.illustrationCircle}>
+                <Image
+                  src={illustrationAsset}
+                  alt={showOnboardingImage ? 'Onboarding' : 'KYC verification'}
+                  width={140}
+                  height={140}
+                  className={styles.illustrationImage}
+                />
+              </div>
+            </div>
+            {description && <p className={styles.subtitle}>{description}</p>}
+            <div className={styles.actionRow}>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={handleClose}
+              >
+                No
+              </button>
+              <button
+                type="button"
+                className={`${styles.primaryButton} ${styles.onboardingPrimaryButton}`}
+                onClick={handleAlert}
+              >
+                {primaryCtaLabel || 'Yes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 
+  // Default variant
   return (
-    <ModalBody
-      title={title || 'Complete onboarding'}
-      textLine1={textLine1}
-      textLine2={textLine2}
-      primaryLabel={primaryCtaLabel || 'Yes'}
-      handleAlert={handleAlert}
-      handleClose={handleClose}
-    />
+    <div className={styles.backdrop} role="dialog" aria-modal="true">
+      <div className={styles.defaultCard}>
+        <div className={styles.defaultTextSection}>
+          {title && <h3 className={styles.defaultTitle}>{title}</h3>}
+          <p className={styles.defaultText}>{textLine1}</p>
+          {textLine2 && <p className={styles.defaultText}>{textLine2}</p>}
+        </div>
+        <div className={styles.defaultActions}>
+          <button
+            type="button"
+            className={styles.defaultNoButton}
+            onClick={handleClose}
+          >
+            No
+          </button>
+          <button
+            type="button"
+            className={styles.defaultProceedButton}
+            onClick={handleAlert}
+          >
+            {primaryCtaLabel || 'Yes'}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 };
 
