@@ -42,7 +42,11 @@ export default function HeroSection() {
             Find Your Farm
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <Link href="#how-it-works" className={styles.btnOutline}>
+          <Link
+            href="#how-it-works"
+            className={styles.btnOutline}
+            title="See how World TradeX works"
+          >
             How It Works
             <Play size={14} aria-hidden="true" />
           </Link>
