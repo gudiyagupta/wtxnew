@@ -12,7 +12,7 @@ import {
   VINEGARS,
   Supplement,
   Fronge,
-  Seasonal
+  Seasonal,
 } from 'apps/buyer/assets';
 import React from 'react';
 
@@ -55,14 +55,27 @@ const TopCategories: React.FC<TopCategoriesProps> = ({
       <div className="container-fluid">
         <div className="text-center mb-5">
           <h2 className="fw-bold display-6 mb-3 text-dark">
-             What's moving on the platform
+            What's moving on the platform
           </h2>
-          <p className="fs-5 text-muted mx-auto" style={{ maxWidth: '600px' }}>
-            Active trade is running across more than 29+ verified categories 
-            Buyers post RFQs. AI-matches the verified sellers and PPDs with capacity, location, and certifications that fit. Quotes come back side-by-side. 
-            Citrus shipment from Veracruz. Specialty coffee from Colombia. Cold-chain dairy headed to Riyadh. Processed sauce on contract for a national grocery brand. 
-            The fragmented food supply chain doesn't get fixed by another catalog. It gets fixed by infrastructure.
-
+          <p
+            className="fs-5 text-muted mx-auto text-start"
+            style={{ maxWidth: '600px' }}
+          >
+            <p>
+              Active trade is running across more than 29+ verified categories
+            </p>
+            <p>
+              Buyers post RFQs. AI-matches the verified sellers and PPDs with
+              capacity, location, and certifications that fit. Quotes come back
+              side-by-side.
+            </p>
+            <p>
+              Citrus shipment from Veracruz. Specialty coffee from Colombia.
+              Cold-chain dairy headed to Riyadh. Processed sauce on contract for
+              a national grocery brand.
+            </p>
+            The fragmented food supply chain doesn't get fixed by another
+            catalog. It gets fixed by infrastructure.
           </p>
         </div>
 
@@ -96,9 +109,9 @@ const TopCategories: React.FC<TopCategoriesProps> = ({
             ))} */}
           </div>
         </div>
-          <div className="categories-row d-flex justify-content-center">
+        <div className="categories-row d-flex justify-content-center">
           <div className="categories-scroll">
-            {categories.slice(6 ,12).map((category, index) => (
+            {categories.slice(6, 12).map((category, index) => (
               <div key={`row1-${index}`} className="category-item">
                 <div className="category-icon">
                   <img

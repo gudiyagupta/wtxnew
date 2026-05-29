@@ -13,6 +13,7 @@ import {
   TRANSX_URL,
 } from '../../../constants/env';
 import { clearUserData } from '../../../utils/functions';
+import customStroke from '../../../assets/custom_stroke.png';
 import Cookies from 'js-cookie';
 import AuthLayout from '../components/AuthLayout';
 
@@ -58,30 +59,38 @@ export default function RegisterControl() {
     {
       id: 'Buyer',
       title: 'Traders & Buyers',
+      titleLine1: 'Traders &',
+      titleLine2: 'Buyers',
       description: 'Source direct from 97% of U.S. farms indexed and verified global producers. Payouts in 40+ countries. No middlemen. Escrow-protected.',
       icon: TradeBuyer,
-      accentColor: '#3B82F6',  // Blue
-      bgColor: '#EFF6FF',      // Light blue
+      accentColor: '#2F6BFF',
+      bgColor: '#EFF6FF',
     },
     {
       id: 'Seller',
       title: 'Farmers & Sellers',
+      titleLine1: 'Farmers &',
+      titleLine2: 'Sellers',
       description: 'Your farm is likely already here. Claim it. Sell direct to global buyers, paid in local currency.',
       icon: TradeSeller,
-      accentColor: '#22C55E',  // Green
-      bgColor: '#F0FDF4',      // Light green
+      accentColor: '#2DBE60',
+      bgColor: '#F0FDF4',
     },
     {
       id: 'PPD',
       title: 'Packers, Processors & Distributors',
+      titleLine1: 'Packers, Processors &',
+      titleLine2: 'Distributors',
       description: 'Fill your capacity. Raw materials in, finished goods out, one auditable chain.',
       icon: TradePpd,
-      accentColor: '#F59E0B',  // Yellow
-      bgColor: '#FEF9E7',      // Light yellow
+      accentColor: '#FF9F1C',
+      bgColor: '#FFF7E6',
     },
     {
       id: 'TRANSX',
       title: 'GoX & Transport',
+      titleLine1: 'GoX &',
+      titleLine2: 'Transport',
       description: 'Bid on food freight across truck, rail, air, and sea. Tracked every mile, even when the signal drops. Paid on delivery, not net-60. Your fleet, matched to live loads.',
       icon: TradeGox,
       accentColor: '#8B5CF6',  // Purple
@@ -90,6 +99,8 @@ export default function RegisterControl() {
     {
       id: 'LaborX',
       title: 'LaborX & Workforce',
+      titleLine1: 'LaborX &',
+      titleLine2: 'Workforce',
       description: 'Your visa, your work history, your verified employer, in one secure digital credential. Built for workers. Held by workers. Controlled by workers.',
       icon: TradeLaberx,
       accentColor: '#A855F7',  // Lavender
@@ -111,15 +122,24 @@ export default function RegisterControl() {
 
       {/* Subheading */}
       <p className="user-selection-subheading text-center mb-2">
-        Every buyer on World TradeX clears the same verification we apply to every supplier.
-      </p>
-      <p className="user-selection-subheading text-center mb-2">
+        Every buyer on World TradeX clears the same <br/> verification we apply to every supplier.<br/>
         That's why the platform works.
       </p>
 
+      {/* Custom Stroke Divider */}
+      <div className="custom-stroke-container text-center my-4">
+        <Image
+          src={customStroke}
+          alt="Decorative stroke"
+          width={280}
+          height={35}
+        />
+      </div>
+
       {/* CTA Text */}
-      <p className="user-selection-cta text-center mb-4">
-        Tell us about your business — we review applications within 48 hours.
+      <p className="user-selection-subheading text-center mb-4">
+        Tell us about your business — <br/>
+         we review applications within 48 hours.
       </p>
 
       <div className="user-selection-wrapper">
@@ -150,13 +170,13 @@ export default function RegisterControl() {
                     <Image
                       src={type.icon}
                       alt={type.title}
-                      width={22}
-                      height={22}
+                      width={50}
+                      height={45}
                     />
                   </div>
                   <div>
                     <h3 className="user-selection-title" style={{ color: '#1E293B' }}>
-                      {type.title}
+                      {type.titleLine1}<br/>{type.titleLine2}
                     </h3>
                     <div className="card-divider" style={{ backgroundColor: type.accentColor }} />
                   </div>
@@ -165,15 +185,18 @@ export default function RegisterControl() {
               </div>
               <div
                 className={`card-arrow-btn ${selected === type.id ? 'card-selected-btn' : ''}`}
-                style={{ backgroundColor: type.bgColor }}
+                style={{
+                  backgroundColor: selected === type.id ? type.accentColor : type.bgColor,
+                  color: selected === type.id ? '#ffffff' : type.accentColor
+                }}
               >
                 {selected === type.id ? (
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={type.accentColor} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={type.accentColor} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M9 18l6-6-6-6"/>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
                   </svg>
                 )}
               </div>
@@ -182,7 +205,7 @@ export default function RegisterControl() {
         </div>
       </div>
       {/* Sign In Link */}
-      <div className="text-center mt-4">
+      <div className="text-center mt-10">
         <p className="mb-0 auth-footer-text">
           Already have an account?{' '}
           <span

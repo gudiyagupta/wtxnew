@@ -36,7 +36,7 @@ const SourceHero: React.FC = () => {
             <div className="col-lg-6">
               <div className="">
                 <h1 className="source-hero-title">
-                  Skip three layers of margin (Packer, Processor, Distributors)
+                  Skip three layers of margin
                 </h1>
                 <p className="mb-8 source-step-description">
                 Most food businesses lose 18–34% of their margin to brokers, repackagers, and middlemen they never meet. The growers and processors who actually produce their inventory? They've never spoken. 
