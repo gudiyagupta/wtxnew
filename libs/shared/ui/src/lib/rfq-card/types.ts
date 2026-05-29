@@ -38,6 +38,7 @@ export interface RfqCardProps {
   rfq: RfqItem;
   onSubmitQuotation?: (rfqId: string, type: 'open' | 'invited') => void;
   onMenuClick?: (rfqId: string, event: React.MouseEvent) => void;
+  onUnverified?: () => void;
   className?: string;
   verificationStatus?: string;
   showMoreOptions?: boolean;

@@ -20,6 +20,7 @@ import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
 import { GET_USER_DATA, FETCH_BANK_LIST } from 'apps/ppd/graphql/queries/index';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import InlineAlertBanner from 'apps/ppd/components/modal/InlineAlertBanner';
 import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { KycStatus } from 'apps/ppd/utils';
@@ -154,6 +155,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [currentPPD, setCurrentPPD] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [showBankAlert, setShowBankAlert] = useState(false);
   const [showBankModal, setShowBankModal] = useState(false);
   const [pendingRfqId, setPendingRfqId] = useState<string | null>(null);
@@ -394,6 +396,21 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           </div>
         )}
 
+        {showBankAlert && (
+          <InlineAlertBanner
+            textLine1="Please add your bank account before sending a quote."
+            textLine2="Click on proceed to continue."
+            onProceed={() => {
+              setShowBankAlert(false);
+              setShowBankModal(true);
+            }}
+            onClose={() => {
+              setShowBankAlert(false);
+              setPendingRfqId(null);
+            }}
+          />
+        )}
+
         {!loading && hasRfqData && !noResults && (
           <>
             <div className={styles.rfqGrid}>
@@ -403,6 +420,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                   rfq={rfq}
                   verificationStatus={verificationStatus}
                   showMoreOptions={false}
+                  onUnverified={() => setShowOnboardingAlert(true)}
                   onSubmitQuotation={(rfqId) => {
                     if (!isBankAccountAdded) {
                       setPendingRfqId(rfqId);
@@ -429,18 +447,15 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           </>
         )}
       </div>
-      {showBankAlert && (
+      {showOnboardingAlert && (
         <AlertWarningModal
-          textLine1="Please add your bank account before sending a quote."
-          textLine2="To add bank account, please click Yes."
+          textLine1="Please complete your onboarding."
+          textLine2="To complete onboarding, please click Yes."
           handleAlert={() => {
-            setShowBankAlert(false);
-            setShowBankModal(true);
+            setShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
           }}
-          handleClose={() => {
-            setShowBankAlert(false);
-            setPendingRfqId(null);
-          }}
+          handleClose={() => setShowOnboardingAlert(false)}
         />
       )}
 
