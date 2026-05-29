@@ -1,5 +1,4 @@
 import kycIllustration from '../../assets/auth/kycstart.png';
-import styles from './AlertWarningModal.module.css';
 
 interface AlertModalProps {
   textLine1: string;
@@ -11,6 +10,72 @@ interface AlertModalProps {
   primaryCtaLabel?: string;
 }
 
+const ModalBody: React.FC<{
+  title: string;
+  textLine1: string;
+  textLine2?: string;
+  primaryLabel: string;
+  handleAlert: () => void;
+  handleClose: () => void;
+}> = ({ title, textLine1, textLine2, primaryLabel, handleAlert, handleClose }) => (
+  <div
+    className="modal show d-block"
+    style={{ background: '#00000080' }}
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      className="modal-dialog modal-dialog-centered seller-warning-modal-dialog seller-warning-modal-dialog-figma"
+      role="document"
+    >
+      <div className="modal-content border-0 position-relative seller-warning-modal-content seller-warning-modal-content-figma">
+        <div className="seller-warning-modal-header">
+          <span className="seller-warning-modal-title">{title}</span>
+          <button
+            type="button"
+            className="seller-warning-modal-close"
+            onClick={handleClose}
+            aria-label="Close"
+          >
+            X
+          </button>
+        </div>
+        <div className="modal-body px-4 pb-4 pt-0">
+          <div className="seller-warning-illustration">
+            <img
+              src={kycIllustration?.src ?? (kycIllustration as unknown as string)}
+              alt="Onboarding illustration"
+              style={{ width: '80%', height: '80%', objectFit: 'contain' }}
+            />
+          </div>
+          {textLine1 && (
+            <p className="seller-warning-body text-center mb-0">
+              <span className="d-block">{textLine1}</span>
+              {textLine2 && <span className="d-block">{textLine2}</span>}
+            </p>
+          )}
+          <div className="seller-warning-action-row">
+            <button
+              type="button"
+              className="seller-warning-secondary-button seller-warning-secondary-button-figma"
+              onClick={handleClose}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              className="seller-warning-primary-button seller-warning-primary-button-figma"
+              onClick={handleAlert}
+            >
+              {primaryLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 const AlertWarningModal: React.FC<AlertModalProps> = ({
   textLine1,
   textLine2,
@@ -21,126 +86,27 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
   primaryCtaLabel,
 }) => {
   if (variant === 'kyc') {
-    const description =
-      textLine1 || textLine2 ? `${textLine1 || ''} ${textLine2 || ''}`.trim() : '';
-
     return (
-      <div className={styles.backdrop} role="dialog" aria-modal="true">
-        <div className={styles.card}>
-          <div className={styles.headerRow}>
-            <button
-              type="button"
-              className={styles.backButton}
-              onClick={handleClose}
-              aria-label="Go back"
-            >
-              &#8592;
-            </button>
-            <h3 className={styles.title}>{title || 'KYB Verification'}</h3>
-          </div>
-          <div className={styles.illustration}>
-            <img src={kycIllustration?.src} alt="KYB verification" />
-          </div>
-          {description && <p className={styles.subtitle}>{description}</p>}
-          <div className={styles.actionRow}>
-            <button
-              type="button"
-              className={styles.primaryButton}
-              onClick={handleAlert}
-            >
-              {primaryCtaLabel || 'Start'}
-            </button>
-          </div>
-        </div>
-      </div>
+      <ModalBody
+        title={title || 'Complete onboarding'}
+        textLine1={textLine1}
+        textLine2={textLine2}
+        primaryLabel={primaryCtaLabel || 'Yes'}
+        handleAlert={handleAlert}
+        handleClose={handleClose}
+      />
     );
   }
 
-  const primaryLabel = primaryCtaLabel || 'Yes';
-
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.45)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '18px',
-        zIndex: 1055,
-      }}
-      role="dialog"
-      aria-labelledby="alertWarningTitle"
-    >
-      <div
-        style={{
-          background: '#ffffff',
-          border: '1px solid #e2e8f0',
-          borderRadius: '12px',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.14)',
-          maxWidth: '700px',
-          width: '100%',
-          padding: '20px 24px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '24px',
-          flexWrap: 'wrap',
-        }}
-      >
-        {/* Text */}
-        <div style={{ flex: '1 1 0', minWidth: 0 }}>
-          <p
-            id="alertWarningTitle"
-            style={{ fontSize: '15px', color: '#1e293b', fontWeight: 500, margin: 0, lineHeight: '1.5' }}
-          >
-            {textLine1}
-          </p>
-          {textLine2 && (
-            <p style={{ fontSize: '15px', color: '#1e293b', margin: '2px 0 0', lineHeight: '1.5' }}>
-              {textLine2}
-            </p>
-          )}
-        </div>
-
-        {/* Buttons */}
-        <div style={{ display: 'flex', gap: '12px', flexShrink: 0 }}>
-          <button
-            type="button"
-            onClick={handleClose}
-            style={{
-              padding: '9px 28px',
-              border: '1px solid #cbd5e1',
-              borderRadius: '8px',
-              background: '#ffffff',
-              color: '#475569',
-              fontSize: '14px',
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
-          >
-            No
-          </button>
-          <button
-            type="button"
-            onClick={handleAlert}
-            style={{
-              padding: '9px 28px',
-              border: 'none',
-              borderRadius: '8px',
-              background: '#183b59',
-              color: '#ffffff',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            {primaryLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+    <ModalBody
+      title={title || 'Complete onboarding'}
+      textLine1={textLine1}
+      textLine2={textLine2}
+      primaryLabel={primaryCtaLabel || 'Yes'}
+      handleAlert={handleAlert}
+      handleClose={handleClose}
+    />
   );
 };
 
