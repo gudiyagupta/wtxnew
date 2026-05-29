@@ -28,7 +28,7 @@ import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 
 type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
-// Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
+//Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
 type GraphQLRfqItem = {
   id: string;
   productName: string;
