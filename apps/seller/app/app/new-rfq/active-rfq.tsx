@@ -2,6 +2,7 @@
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
+import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
 import {
   FilterOption,
@@ -18,13 +19,12 @@ import {
 } from '@wtx/shared/ui';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
-import { Spinner } from '@wtx/shared/ui';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
-import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
+import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants } from 'apps/seller/utils/motionVariants';
 
 type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
@@ -378,6 +378,9 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     }
   };
 
+  // isSoftening: loading while cards are already mounted — dims without unmounting (no flash)
+  const isSoftening = loading && hasRfqData;
+
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
@@ -418,45 +421,116 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           }
         />
 
-        {loading ? (
-          <div className={styles.loadingContainer}>
-            <CenteredLoader />
-          </div>
-        ) : (
-          <>
-            {rfqs?.length > 0 ? (
-              <>
-                <>
-                  <div className={`${styles.rfqGrid} cursor-pointer `}>
-                    {rfqs.map((rfq) => (
+        {/*
+          4-step fluid recomposition — mirrors buyer new-rfq behaviour:
+          Step 1: Container dims to 0.55 opacity the moment a fetch starts —
+                  old cards stay mounted, no white flash.
+          Step 2: Cards no longer in the result set fade-drift upward (160ms)
+                  via AnimatePresence popLayout, concurrently with the soften.
+          Step 3: Surviving cards reposition smoothly via layout + layoutId
+                  (spring physics, 280ms).
+          Step 4: Incoming cards emerge progressively (220ms staggered) once
+                  isSoftening resolves to false.
+        */}
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {loading && !hasRfqData ? (
+              /* ── Initial skeleton — same card shape as RfqCard ── */
+              <motion.div
+                key="seller-rfq-skeleton"
+                className={styles.rfqGrid}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <motion.div
+                    key={i}
+                    className={styles.rfqCard}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, delay: i * 0.06, ease: [0.0, 0.0, 0.2, 1] }}
+                    style={{ minHeight: 120 }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                      <div style={{ height: 14, width: '40%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'rfqShimmer 1.6s ease-in-out infinite' }} />
+                      <div style={{ height: 18, width: '65%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'rfqShimmer 1.6s ease-in-out infinite 0.06s' }} />
+                      <div style={{ height: 11, width: '85%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'rfqShimmer 1.6s ease-in-out infinite 0.12s' }} />
+                      <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                        {[0, 1, 2].map((j) => (
+                          <div key={j} style={{ height: 26, width: 70, borderRadius: 8, background: 'linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: `rfqShimmer 1.6s ease-in-out infinite ${0.06 * (j + 2)}s` }} />
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            ) : noResults ? (
+              /* ── No results / empty state ── */
+              <motion.div
+                key="seller-rfq-empty"
+                variants={zeroResultsVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              >
+                <div className={styles.emptyResult}>
+                  <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
+                </div>
+              </motion.div>
+            ) : (
+              /* ── Card list with per-card animations ── */
+              <motion.div key="seller-rfq-list">
+                <div className={`${styles.rfqGrid} cursor-pointer`}>
+                  {rfqs.map((rfq, index) => (
+                    <motion.div
+                      key={rfq.id}
+                      custom={index}
+                      variants={cardExitVariants}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      layout
+                      layoutId={rfq.id}
+                      style={{ willChange: 'transform, opacity' }}
+                    >
                       <RfqCard
-                        key={rfq.id}
                         rfq={rfq}
                         onSubmitQuotation={handleSubmitQuotation}
                         showMoreOptions={false}
                       />
-                    ))}
-                  </div>
-                  {!propRfqs && totalItems > pageSize && (
-                    <CustomPaginationSeller
-                      totalItems={totalItems}
-                      currentPage={currentPage}
-                      pageSize={pageSize}
-                      onPageChange={handlePageChange}
-                    />
-                  )}
-                </>
-              </>
-            ) : (
-              <>
-                <div className={styles.emptyResult}>
-                  <h2 className={styles.emptyResultTitle}>
-                    No active RFQ
-                  </h2>
+                    </motion.div>
+                  ))}
                 </div>
-              </>
+              </motion.div>
             )}
-          </>
+          </AnimatePresence>
+        </motion.div>
+
+        {!isSoftening && hasRfqData && !propRfqs && (
+          <AnimatePresence>
+            {totalItems > pageSize && (
+              <motion.div
+                key="seller-rfq-pagination"
+                variants={paginationVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                <CustomPaginationSeller
+                  totalItems={totalItems}
+                  currentPage={currentPage}
+                  pageSize={pageSize}
+                  onPageChange={handlePageChange}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         )}
         {showOnboardingAlert && (
           <AlertWarningModal

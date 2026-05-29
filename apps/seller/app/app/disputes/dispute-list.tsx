@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
+import { motion, AnimatePresence } from 'framer-motion';
 // custom
-import { Spinner } from '@wtx/shared/ui';
+import { tableRowVariants, filterOverlayVariants, filterDrawerVariants, zeroResultsVariants } from 'apps/seller/utils/motionVariants';
 import CreateRequestModal from './CreateRequestModal';
 import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
 import PaginatedItems from 'apps/seller/components/pagination/pagination';
@@ -380,13 +381,22 @@ const DisputeList = () => {
         </div>
         </div>
 
+        <AnimatePresence>
         {showFilterModal && (
-          <div
+          <motion.div
             className={styles.filterModalBackdrop}
+            variants={filterOverlayVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             onClick={closeFilterModal}
           >
-            <div
+            <motion.div
               className={styles.filterModal}
+              variants={filterDrawerVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               onClick={(event) => event.stopPropagation()}
             >
               <div className={styles.filterModalHeader}>
@@ -497,12 +507,12 @@ const DisputeList = () => {
                   Apply
                 </button>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         <div className={`card h-100 card-lg  disputes-card ${styles.card}`}>
-          <Spinner show={ticketListLoading}>
             <div className={`card-body ${styles.cardBody}`}>
               <div className={styles.tableContainer}>
                 <table className={`table ${styles.table}`}>
@@ -543,9 +553,16 @@ const DisputeList = () => {
                   </thead>
                   <tbody>
                     {currentItems?.length !== 0 ? (
-                      currentItems?.map((ticket: any) => {
+                      currentItems?.map((ticket: any, rowIndex: number) => {
                         return (
-                          <tr className={styles.tableRow} key={ticket?.id}>
+                          <motion.tr
+                            className={styles.tableRow}
+                            key={ticket?.id}
+                            custom={rowIndex}
+                            variants={tableRowVariants}
+                            initial="hidden"
+                            animate="visible"
+                          >
                             {/* Ticket ID */}
                             <td className={styles.ticketId}>{ticket?.id}</td>
                             {/* Subject */}
@@ -566,17 +583,18 @@ const DisputeList = () => {
                             </td>
                             {/* action */}
                             <td className={styles.actionCell}>
-                              <button
+                              <motion.button
                                 className={styles.viewButton}
                                 onClick={() => {
                                   window.location.href = `/app/disputes/${ticket?.id}`;
                                 }}
                                 type="button"
+                                whileTap={{ scale: 0.97 }}
                               >
                                 View
-                              </button>
+                              </motion.button>
                             </td>
-                          </tr>
+                          </motion.tr>
                         );
                       })
                     ) : (
@@ -607,7 +625,6 @@ const DisputeList = () => {
                 </div>
               )}
             </div>
-          </Spinner>
         </div>
       </div>
 

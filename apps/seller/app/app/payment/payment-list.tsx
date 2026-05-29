@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Spinner } from '@wtx/shared/ui';
+import { motion } from 'framer-motion';
 import { useQuery } from '@apollo/client';
 
 //static imports
@@ -160,8 +160,7 @@ const PaymentList = () => {
 
           <div className="payment-table-wrapper">
             <div className="table-responsive">
-              <Spinner show={spinner}>
-                <table className="payment-table">
+                <table className="payment-table" style={{ opacity: spinner ? 0.55 : 1, transition: 'opacity 0.16s ease' }}>
                   <thead>
                     <tr>
                       {paymentJson?.data[
@@ -199,9 +198,14 @@ const PaymentList = () => {
                   </thead>
                   <tbody>
                     {currentItems?.length !== 0 ? (
-                      currentItems?.map((paymnet: any) => {
+                      currentItems?.map((paymnet: any, rowIndex: number) => {
                         return (
-                          <tr key={paymnet?.id}>
+                          <motion.tr
+                            key={paymnet?.id}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.18, delay: Math.min(rowIndex * 0.04, 0.24), ease: [0.0, 0.0, 0.2, 1] }}
+                          >
                             <td>{paymnet?.orderNumber || 'N/A'}</td>
                             <td>$ {paymnet?.amount ?? '--'}</td>
                             <td>{paymnet?.currency || 'USD'}</td>
@@ -211,17 +215,18 @@ const PaymentList = () => {
                             </td>
                             <td>{formatDate(paymnet?.createdAt)}</td>
                             <td className="payment-action">
-                              <button
+                              <motion.button
                                 type="button"
                                 className="payment-view-btn"
                                 onClick={() => {
                                   window.location.href = `/app/payment/${paymnet?.id}`;
                                 }}
+                                whileTap={{ scale: 0.97 }}
                               >
                                 View
-                              </button>
+                              </motion.button>
                             </td>
-                          </tr>
+                          </motion.tr>
                         );
                       })
                     ) : (
@@ -233,7 +238,6 @@ const PaymentList = () => {
                     )}
                   </tbody>
                 </table>
-              </Spinner>
             </div>
           </div>
 

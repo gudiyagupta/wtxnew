@@ -1,9 +1,10 @@
-                                      'use client';
+'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useLazyQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
+import { motion, AnimatePresence } from 'framer-motion';
 import { GET_ORDER_DETAIL, GET_ORDER_LIST } from 'apps/seller/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
@@ -12,6 +13,7 @@ import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../co
 import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
+import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants } from 'apps/seller/utils/motionVariants';
 import styles from './active-order.module.css';
 
 type StatusFilter = 'all' | string;
@@ -401,15 +403,7 @@ const ActiveOrderPage = () => {
     }
   };
 
-  if (loading && orders.length === 0) {
-    return (
-      <section className={styles.container}>
-        <div className={styles.inner}>
-          <CenteredLoader />
-        </div>
-      </section>
-    );
-  }
+  const isSoftening = loading && (filteredOrders?.length ?? 0) > 0;
 
   return (
     <section className={styles.container}>
@@ -447,46 +441,89 @@ const ActiveOrderPage = () => {
           customUpdateTimeRange={customUpdateDateRange}
         />
 
-        {!loading && filteredOrders?.length === 0 && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Completed Orders Found</h2>
-          </div>
-        )}
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {loading && (filteredOrders?.length ?? 0) === 0 ? (
+              <motion.div
+                key="completed-order-loading"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                <CenteredLoader />
+              </motion.div>
+            ) : !loading && (filteredOrders?.length ?? 0) === 0 ? (
+              <motion.div
+                key="completed-order-empty"
+                variants={zeroResultsVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0 }}
+              >
+                <div className={styles.emptyResult}>
+                  <h2 className={styles.emptyResultTitle}>No Completed Orders Found</h2>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div key="completed-order-list">
+                <div className={styles.orderList + ' cursor-pointer'}>
+                  {filteredOrders?.map((order, index) => {
+                    const rfqItem = mapOrderToRfqItem(order);
+                    return (
+                      <motion.div
+                        key={order.id}
+                        custom={index}
+                        variants={cardExitVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        layout
+                        layoutId={order.id}
+                        style={{ willChange: 'transform, opacity' }}
+                      >
+                        <OngoingRfqCard
+                          rfq={rfqItem}
+                          prefix="PO"
+                          hideBadges={true}
+                          showMoreOptions={false}
+                          showTitleMessageButton={false}
+                          onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
+                          onMessageClick={() => handleMessageClick(order)}
+                          onMenuClick={() => {}}
+                        />
+                      </motion.div>
+                    );
+                  })}
+                </div>
 
-        {filteredOrders?.length > 0 && (
-          <>
-            <div className={styles.orderList + ' cursor-pointer'}>
-              {filteredOrders?.map((order) => {
-                const rfqItem = mapOrderToRfqItem(order);
-
-                return (
-                  <OngoingRfqCard
-                    key={order.id}
-                    rfq={rfqItem}
-                    prefix="PO"
-                    hideBadges={true}
-                    showMoreOptions={false}
-                    showTitleMessageButton={false}
-                    onCardClick={(rfqId) => handleViewOrder(rfqId, order.poType)}
-                    onMessageClick={() => handleMessageClick(order)}
-                    onMenuClick={() => {}}
-                  />
-                );
-              })}
-            </div>
-
-            {totalCount > pageSize && (
-              <div className={styles.paginationWrapper}>
-                <CustomPaginationSeller
-                  totalItems={totalCount}
-                  currentPage={currentPage - 1}
-                  pageSize={pageSize}
-                  onPageChange={handlePageChange}
-                />
-              </div>
+                <AnimatePresence>
+                  {totalCount > pageSize && (
+                    <motion.div
+                      key="completed-order-pagination"
+                      className={styles.paginationWrapper}
+                      variants={paginationVariants}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                    >
+                      <CustomPaginationSeller
+                        totalItems={totalCount}
+                        currentPage={currentPage - 1}
+                        pageSize={pageSize}
+                        onPageChange={handlePageChange}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
             )}
-          </>
-        )}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );

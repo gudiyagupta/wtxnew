@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useLazyQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
+import { motion, AnimatePresence } from 'framer-motion';
 import { GET_ORDER_DETAIL, GET_ORDER_LIST } from 'apps/seller/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
@@ -13,6 +14,7 @@ import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
 import MessageDropdown from 'apps/seller/components/message/message-dropdown';
+import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants } from 'apps/seller/utils/motionVariants';
 import styles from './active-order.module.css';
 
 type StatusFilter = 'all' | string;
@@ -409,15 +411,7 @@ const ActiveOrderPage = () => {
     }
   };
 
-  if (loading && orders.length === 0) {
-    return (
-      <section className={styles.container}>
-        <div className={styles.inner}>
-          <CenteredLoader />
-        </div>
-      </section>
-    );
-  }
+  const isSoftening = loading && orders.length > 0;
 
   return (
     <section className={styles.container}>
@@ -442,16 +436,38 @@ const ActiveOrderPage = () => {
           statusOptions={STATUS_OPTIONS}
         />
 
-        {!loading && orders.length === 0 && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
-          </div>
-        )}
-
-        {orders.length > 0 && (
-          <>
+        <motion.div
+          variants={listSoftenVariants}
+          animate={isSoftening ? 'transitioning' : 'idle'}
+          style={{ willChange: 'opacity' }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {loading && orders.length === 0 ? (
+              <motion.div
+                key="active-order-loading"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                <CenteredLoader />
+              </motion.div>
+            ) : !loading && orders.length === 0 ? (
+              <motion.div
+                key="active-order-empty"
+                variants={zeroResultsVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0 }}
+              >
+                <div className={styles.emptyResult}>
+                  <h2 className={styles.emptyResultTitle}>No Active Orders</h2>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div key="active-order-list">
             <div className={styles.orderList + ' cursor-pointer'}>
-              {orders.map((order) => {
+              {orders.map((order, index) => {
                 const rfqItem = mapOrderToRfqItem(order);
                 const quantityLabel =
                   typeof rfqItem.quantity === 'number'
@@ -483,7 +499,18 @@ const ActiveOrderPage = () => {
                 ];
 
                 return (
-                  <div key={order.id} className={styles.orderCardWrapper}>
+                  <motion.div
+                    key={order.id}
+                    className={styles.orderCardWrapper}
+                    custom={index}
+                    variants={cardExitVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    layout
+                    layoutId={order.id}
+                    style={{ willChange: 'transform, opacity' }}
+                  >
                     <OngoingRfqCard
                       rfq={rfqItem}
                       customMetricColumns={customMetricColumns}
@@ -511,23 +538,34 @@ const ActiveOrderPage = () => {
                         />
                       </div>
                     )}
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
 
-            {totalCount > pageSize && (
-              <div className={styles.paginationWrapper}>
-                <CustomPaginationSeller
-                  totalItems={totalCount}
-                  currentPage={currentPage - 1}
-                  pageSize={pageSize}
-                  onPageChange={handlePageChange}
-                />
-              </div>
+            <AnimatePresence>
+              {totalCount > pageSize && (
+                <motion.div
+                  key="active-order-pagination"
+                  className={styles.paginationWrapper}
+                  variants={paginationVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                >
+                  <CustomPaginationSeller
+                    totalItems={totalCount}
+                    currentPage={currentPage - 1}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+              </motion.div>
             )}
-          </>
-        )}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );
