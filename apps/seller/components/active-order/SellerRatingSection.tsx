@@ -1067,7 +1067,9 @@ export default function SellerRatingSection({
           </div>
           <div className={styles.companyText}>
             <div className={styles.companyName}>
-              <div className={styles.targetRoleBadge}>Feedback for {targetRoleLabel}</div>
+              {currentCompany.name}
+            </div>
+            <div className={styles.targetRoleBadge}>Feedback for {targetRoleLabel}</div>
             <div className={styles.companyAddress}>{currentCompany.address}</div>
           </div>
         </div>
@@ -1178,7 +1180,6 @@ export default function SellerRatingSection({
           </div>
         )}
       </>
-    </div>
     </div>
   );
 }
