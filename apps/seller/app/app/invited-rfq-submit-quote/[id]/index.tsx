@@ -909,11 +909,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             : (rfqDetails as any)?.attachments || []
                         }
                         businessDetails={businessDetails}
+                        businessAddress={businessDetails?.address?.[0]}
                         formatDate={formatDate}
-                        preferredVendorLocation={
-                          (rfqDetails as any)?.preferredLocation
-                        }
-                        preferredVendorLocationDisplay="inline"
+                        showpreferredVendorLocation={false}
                         onViewProfile={() => {
                           const buyerId =
                             matchedItem?.buyerId ||

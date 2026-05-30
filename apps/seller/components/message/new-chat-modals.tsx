@@ -220,7 +220,6 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
       const buyerId = Cookies.get('userId');
       if (!buyerId) return;
 
-      console.log(`Fetching seller RFQs, page: ${page}`);
       const result = await rfqProfileQuery.fetchAllRFQsForNewChat(buyerId, 'seller', pageSize, page, searchTerm);
 
       if (result.success) {
@@ -265,9 +264,9 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                   if (onChatSelect) {
                     // Handle chat selection/creation
                     onChatSelect({
-                      buyerId: rfq.buyerId,
-                      buyerName: rfq.buyerName || 'Buyer',
-                      buyerImage: rfq.buyerImage || null,
+                      userId: rfq.buyerId,
+                      userName: rfq.buyerName || 'Buyer',
+                      userImage: rfq.buyerImage || null,
                       userType: 'buyer',
                       rfqData: rfq
                     });
@@ -645,8 +644,6 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
             },
           }
         );
-        
-        console.log('Order users response:', response.data);
         
         // Transform the data to user list format
         if (response.data && response.data.success) {

@@ -1,5 +1,6 @@
-﻿import React, { useEffect, useRef, useState } from "react";
-import { Offcanvas, ProgressBar } from "react-bootstrap";
+﻿'use client';
+import React, { useEffect, useRef, useState } from "react";
+import { ProgressBar } from "react-bootstrap";
 import { Camera, Loader2, Upload, X, FileText } from "lucide-react";
 import toast from "react-hot-toast";
 import "./productCreation.css";
@@ -52,6 +53,18 @@ export default function ProductAIUploadModal({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Lock body scroll when panel is open
+  useEffect(() => {
+    if (show) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [show]);
 
   const validateFileSize = (f: File) => {
     if (f.size === 0) {
@@ -298,143 +311,144 @@ export default function ProductAIUploadModal({
     );
   };
 
-  return (
-    <Offcanvas
-      className={`aiu-offcanvas${disableSlideOver ? ' aiu-offcanvas-static' : ''}`}
-      backdropClassName={!disableSlideOver ? 'aiu-offcanvas-backdrop' : undefined}
-      placement="end"
-      show={show}
-      onHide={closeModal}
-      backdrop="static"
-      keyboard={false}
-      scroll={disableSlideOver}
-    >
-      <Offcanvas.Body className="aiu-shell">
-        <div className="aiu-header">
-          <div className="aiu-title">AI Mode</div>
-          <button
-            type="button"
-            className="aiu-close-btn"
-            onClick={handleCloseButtonClick}
-            aria-label="Close"
-          >
-            <X size={20} />
-          </button>
-        </div>
+  if (!show) return null;
 
-        <div className="aiu-body p-3 p-sm-4">
-          <div className="text-center mb-3">
-            <h5 className="aiu-heading mb-1">Capture or upload product image/file</h5>
-            <p className="aiu-subtitle mb-0">
-              Upload product image or PDF/DOC file. AI will extract details automatically.
-            </p>
+  return (
+    <>
+      {/* Custom backdrop - immune to Bootstrap native JS conflicts */}
+      {!disableSlideOver && (
+        <div className="aiu-custom-backdrop" />
+      )}
+
+      {/* Slide-in panel */}
+      <div className={`aiu-panel${disableSlideOver ? ' aiu-panel-static' : ''}`}>
+        <div className="aiu-shell">
+          <div className="aiu-header">
+            <div className="aiu-title">AI Mode</div>
+            <button
+              type="button"
+              className="aiu-close-btn"
+              onClick={handleCloseButtonClick}
+              aria-label="Close"
+            >
+              <X size={20} />
+            </button>
           </div>
 
-          {renderHeader()}
-
-          {step === "ai-upload" && !stream && (
-            <div
-              className="pc-upload-zone"
-              onDrop={onDrop}
-              onDragOver={(e) => e.preventDefault()}
-              role="button"
-              tabIndex={0}
-            >
-              <div className="aiu-actions">
-                <button
-                  type="button"
-                  className="aiu-btn"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload size={18} color="#111827" />
-                  Choose File
-                </button>
-
-                <button type="button" className="aiu-btn" onClick={startCamera}>
-                  <Camera size={18} color="#111827" />
-                  Take Photo
-                </button>
-              </div>
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                hidden
-                onChange={onPickFile}
-              />
-
-              <div className="pc-upload-title">Add Product (Image, PDF, DOCX)</div>
-              <div className="pc-upload-hint">
-                Drag and drop your file here or use buttons above
-              </div>
-            </div>
-          )}
-
-          {step === "ai-upload" && stream && (
-            <div className="pc-camera-view text-center">
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                style={{ width: "100%", maxHeight: "400px", background: "#000" }}
-              />
-              <canvas ref={canvasRef} style={{ display: "none" }} />
-
-              <div className="d-flex justify-content-center gap-2 mt-3 flex-wrap">
-                <button type="button" className="aiu-btn" onClick={capturePhoto}>
-                  <Camera className="me-1" size={18} color="#111827" />
-                  Capture
-                </button>
-                <button type="button" className="aiu-btn" onClick={stopCamera}>
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === "ai-preview" && (
-            <>
-              <div className="text-center mb-3">
-                <h5 className="aiu-heading mb-1">
-                  Review Uploaded {uploadType === "image" ? "Image" : "File"}
-                </h5>
-                <p className="aiu-subtitle mb-0">
-                  Review your {uploadType}. You can re-upload or confirm to proceed.
-                </p>
-              </div>
-
-              {renderPreview()}
-
-              <div className="d-flex justify-content-center gap-2 mt-3 flex-wrap">
-                <button type="button" className="aiu-btn" onClick={() => setStep("ai-upload")}>
-                  <Upload size={18} color="#111827" />
-                  Re-upload
-                </button>
-
-                <button type="button" className="aiu-btn aiu-btn-primary" onClick={startProcessing}>
-                  Confirm & Proceed
-                </button>
-              </div>
-            </>
-          )}
-
-          {step === "ai-processing" && (
-            <div className="pc-processing">
-              <div className="pc-spinner">
-                <Loader2 className="pc-spin" size={26} />
-              </div>
-              <div className="pc-processing-title">AI Processing in Progress</div>
-              <p className="pc-subtitle text-center mb-4">
-                This usually takes 10-15 seconds
+          <div className="aiu-body p-3 p-sm-4">
+            <div className="text-center mb-3">
+              <h5 className="aiu-heading mb-1">Capture or upload product image/file</h5>
+              <p className="aiu-subtitle mb-0">
+                Upload product image or PDF/DOC file. AI will extract details automatically.
               </p>
-
-              <ProgressBar className="pc-progress my-3" now={(progressStep / 4) * 100} />
             </div>
-          )}
+
+            {renderHeader()}
+
+            {step === "ai-upload" && !stream && (
+              <div
+                className="pc-upload-zone"
+                onDrop={onDrop}
+                onDragOver={(e) => e.preventDefault()}
+                role="button"
+                tabIndex={0}
+              >
+                <div className="aiu-actions">
+                  <button
+                    type="button"
+                    className="aiu-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Upload size={18} color="#111827" />
+                    Choose File
+                  </button>
+
+                  <button type="button" className="aiu-btn" onClick={startCamera}>
+                    <Camera size={18} color="#111827" />
+                    Take Photo
+                  </button>
+                </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  hidden
+                  onChange={onPickFile}
+                />
+
+                <div className="pc-upload-title">Add Product (Image, PDF, DOCX)</div>
+                <div className="pc-upload-hint">
+                  Drag and drop your file here or use buttons above
+                </div>
+              </div>
+            )}
+
+            {step === "ai-upload" && stream && (
+              <div className="pc-camera-view text-center">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  style={{ width: "100%", maxHeight: "400px", background: "#000" }}
+                />
+                <canvas ref={canvasRef} style={{ display: "none" }} />
+
+                <div className="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                  <button type="button" className="aiu-btn" onClick={capturePhoto}>
+                    <Camera className="me-1" size={18} color="#111827" />
+                    Capture
+                  </button>
+                  <button type="button" className="aiu-btn" onClick={stopCamera}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {step === "ai-preview" && (
+              <>
+                <div className="text-center mb-3">
+                  <h5 className="aiu-heading mb-1">
+                    Review Uploaded {uploadType === "image" ? "Image" : "File"}
+                  </h5>
+                  <p className="aiu-subtitle mb-0">
+                    Review your {uploadType}. You can re-upload or confirm to proceed.
+                  </p>
+                </div>
+
+                {renderPreview()}
+
+                <div className="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                  <button type="button" className="aiu-btn" onClick={() => setStep("ai-upload")}>
+                    <Upload size={18} color="#111827" />
+                    Re-upload
+                  </button>
+
+                  <button type="button" className="aiu-btn aiu-btn-primary" onClick={startProcessing}>
+                    Confirm & Proceed
+                  </button>
+                </div>
+              </>
+            )}
+
+            {step === "ai-processing" && (
+              <div className="pc-processing">
+                <div className="pc-spinner">
+                  <Loader2 className="pc-spin" size={26} />
+                </div>
+                <div className="pc-processing-title">AI Processing in Progress</div>
+                <p className="pc-subtitle text-center mb-4">
+                  This usually takes 10-15 seconds
+                </p>
+
+                <ProgressBar className="pc-progress my-3" now={(progressStep / 4) * 100} />
+              </div>
+            )}
+          </div>
         </div>
-      </Offcanvas.Body>
-    </Offcanvas>
+      </div>
+    </>
   );
 }
