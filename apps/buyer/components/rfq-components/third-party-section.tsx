@@ -6,6 +6,7 @@ import styles from './third-party.module.css';
 import CenteredLoader from '../loader/CenteredLoader';
 import moment from 'moment';
 import IoTWarningModal from '../third-party-flow/IoTWarningModal';
+import { getStatusDisplay } from './material-provisioning-card/utils';
 
 export const ThirdPartySection = ({
   pickupDate,
@@ -88,7 +89,7 @@ export const ThirdPartySection = ({
               router.push(`/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}`);
             }}
           >
-            Post New Requirement
+            Post New GoX Requirement
           </button>
           <button
             className={styles.assignButton}
@@ -110,9 +111,9 @@ export const ThirdPartySection = ({
                   <th>Vendor</th>
                   <th>ID</th>
                   <th>Project Heading</th>
+                  <th>Status</th>
                   <th>Posted Date</th>
                   <th>No. of Box</th>
-                 
                 </tr>
               </thead>
               <tbody>
@@ -161,6 +162,7 @@ export const ThirdPartySection = ({
                       </td>
                       <td className={styles.idColumn}>{displayId}</td>
                       <td className={styles.headingColumn}>{rfqTitle}</td>
+                      <td className={styles.statusColumn}>{getStatusDisplay(rfq.status)}</td>
                       <td className={styles.dateColumn}>{postedDate}</td>
                       <td className={styles.boxColumn}>
                         <div className={styles.boxCountWrapper}>
