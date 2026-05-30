@@ -91,7 +91,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
   }
 
   // Calculate AI match score
-  const aiMatch = quote?.totalScore ? Math.round(quote.totalScore) : 0;
+  const aiMatch = quote?.totalScore ? (quote.totalScore).toFixed(1) : 0;
 
   // Determine seller name based on sourcing type
   const sellerName = sourcing === 'TransxRFQ'
