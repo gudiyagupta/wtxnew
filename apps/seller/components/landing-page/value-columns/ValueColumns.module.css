@@ -1,0 +1,343 @@
+.section {
+  padding: 2rem 0;
+  background-color: #f8fafc;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Main grid: Part A (left) | Part B (right) */
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 28px;
+}
+
+/* Part A - Left panel containing top and bottom rows */
+.leftPanel {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 28px;
+}
+
+/* C - Top row (E & F side by side, equal height) */
+.topRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+/* D - Bottom row (E & F side by side, equal height) */
+.bottomRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+/* Part B - Right panel (solo, full height, scrollable if needed) */
+.rightPanel {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.column {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Header row: icon + heading inline */
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.iconWrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #eff6ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon {
+  color: #2563eb;
+}
+
+.heading {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.text {
+  font-size: 0.88rem;
+  color: #4b5563;
+  line-height: 1.75;
+  margin: 0 0 12px;
+}
+
+.text:last-child {
+  margin-bottom: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Benefit list (What you keep) */
+.benefitList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.benefitItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.benefitItem:last-child {
+  margin-bottom: 0;
+}
+
+.benefitCheck {
+  color: #16a34a;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.tagline {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #16a34a;
+  margin: 16px 0 0;
+}
+
+.ctaText {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1e40af;
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+/* CTA card with illustration */
+.ctaCard {
+  position: relative;
+}
+
+.ctaContent {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  height: 100%;
+}
+
+.ctaContent > div:first-child {
+  flex: 1;
+}
+
+.ctaIllustration {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+}
+
+.ctaIllustrationIcon {
+  color: #1e3a8a;
+  opacity: 0.85;
+}
+
+/* Definition list (What's different here) */
+.definitionList {
+  margin: 0;
+  padding: 0;
+}
+
+.definitionItem {
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #f3f4f6;
+  padding-left: 22px;
+  position: relative;
+}
+
+.definitionItem:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.checkIcon {
+  color: #2563eb;
+  font-weight: 700;
+  position: absolute;
+  left: 0;
+  top: 2px;
+}
+
+.definitionTerm {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.7;
+  display: inline;
+  margin: 0;
+}
+
+.definitionDesc {
+  font-size: 0.85rem;
+  color: #4b5563;
+  line-height: 1.7;
+  margin: 0;
+  display: inline;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .section {
+    padding: 2rem 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .topRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .bottomRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .column {
+    padding: 28px 24px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .section {
+    padding: 1.5rem 0;
+  }
+
+  .container {
+    padding: 0 20px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .topRow {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .bottomRow {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .column {
+    padding: 24px 20px;
+  }
+
+  .heading {
+    font-size: 1.1rem;
+  }
+
+  .text {
+    font-size: 0.85rem;
+  }
+
+  .definitionTerm {
+    font-size: 0.85rem;
+  }
+
+  .definitionDesc {
+    font-size: 0.82rem;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .section {
+    padding: 1.5rem 0;
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+
+  .leftPanel {
+    gap: 16px;
+  }
+
+  .topRow {
+    gap: 16px;
+  }
+
+  .bottomRow {
+    gap: 16px;
+  }
+
+  .column {
+    padding: 20px 16px;
+    border-radius: 8px;
+  }
+
+  .iconWrapper {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 14px;
+  }
+
+  .heading {
+    font-size: 1rem;
+    margin-bottom: 12px;
+  }
+
+  .text {
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+}

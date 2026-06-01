@@ -14,10 +14,7 @@ import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
 import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
-import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import archiveIcon from "../../../assets/Vector.png"
-import progressIcon from "../../../assets/Progress.png"
-import newIcon from "../../../assets/NewIcon.png"
+import { ArrowUpRight, CheckCircle2, Clock, Archive } from 'lucide-react';
 
 const columns = [
   { name: 'Ticket ID', key: 'ticketID', status: false },
@@ -29,11 +26,6 @@ const columns = [
 
 const summaryConfig = [
   {
-    label: 'New',
-    keys: ['new'],
-    icon: <img src={newIcon.src} alt="New Icon" width={24} height={24}/>,
-  },
-  {
     label: 'Open',
     keys: ['open'],
     icon: <ArrowUpRight size={22} strokeWidth={1.8} />,
@@ -41,12 +33,12 @@ const summaryConfig = [
   {
     label: 'Pending',
     keys: ['in_progress', 'pending'],
-    icon: <img src={progressIcon.src} alt="progress Icon" width={24} height={24}/>,
+    icon: <Clock size={22} strokeWidth={1.8} />,
   },
   {
     label: 'Closed',
     keys: ['closed'],
-    icon: <img src={archiveIcon.src} alt="archive Icon" width={24} height={24}/>,
+    icon: <Archive size={22} strokeWidth={1.8} />,
   },
   {
     label: 'Resolved',

@@ -657,7 +657,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           )}
           
           {/* Show suggestions if available from suggestions array */}
-          {msg?.suggestions && msg.suggestions.length > 0 && (
+          {Array.isArray(msg?.suggestions) && msg.suggestions.length > 0 && (
             <div className="suggestions-container">
               {msg.suggestions.map((suggestion, suggestionIdx) => (
                 <button
