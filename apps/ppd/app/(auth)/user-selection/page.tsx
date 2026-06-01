@@ -104,16 +104,12 @@ export default function RegisterControl() {
       {/* Main Heading */}
       <div className="text-center mb-2">
         <h1 className="user-selection-main-heading">
-          Empty capacity <br/>
-is dead money.
+          Empty capacity is dead money.
         </h1>
       </div>
 
      <p className="user-selection-subheading text-center mb-2">
-      Match your processing, packing, and <br/>
-  cold-chain capacity to live buyer demand — in minutes.<br/>
-  Raw materials coordinated. Freight booked.<br/>
-  Paid on completion, escrow-protected.<br/>
+      Match your processing, packing, and cold-chain capacity to live buyer demand — in minutes. Raw materials coordinated. Freight booked. Paid on completion, escrow-protected.
         </p>
 
       {/* Custom Stroke Divider */}
@@ -128,8 +124,7 @@ is dead money.
 
       {/* CTA Text */}
       <p className="user-selection-subheading text-center mb-4">
-         Choose your role to continue and <br/>
-access the right tools for your business. 
+        Choose your role to continue and access the right tools for your business.
       </p>
       <div className="user-selection-wrapper">
         <div className="user-selection-grid">

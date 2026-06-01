@@ -122,8 +122,7 @@ export default function RegisterControl() {
 
       {/* Subheading */}
       <p className="user-selection-subheading text-center mb-2">
-        Every buyer on World TradeX clears the same <br/> verification we apply to every supplier.<br/>
-        That's why the platform works.
+        Every buyer on World TradeX clears the same verification we apply to every supplier. That's why the platform works.
       </p>
 
       {/* Custom Stroke Divider */}
@@ -138,8 +137,7 @@ export default function RegisterControl() {
 
       {/* CTA Text */}
       <p className="user-selection-subheading text-center mb-4">
-        Tell us about your business — <br/>
-         we review applications within 48 hours.
+        Tell us about your business — we review applications within 48 hours.
       </p>
 
       <div className="user-selection-wrapper">
