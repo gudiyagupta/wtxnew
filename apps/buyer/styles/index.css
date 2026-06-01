@@ -3111,6 +3111,15 @@ z-index: 1000;
   overflow: hidden;
 }
 
+.source-hero-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(rgb(0 0 0 / 49%) 20%, rgb(0 0 0) 100%);
+}
+
 .source-hero-bg {
   position: absolute;
   top: 0;
@@ -3131,9 +3140,8 @@ z-index: 1000;
 
 .source-hero-overlay {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   padding: 100px 0 40px;
-    background: linear-gradient(rgb(0 0 0 / 49%) 20%, rgb(0 0 0) 100%);
 }
 
 .source-hero-title {
@@ -3166,9 +3174,8 @@ z-index: 1000;
 
 .source-steps-section {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   padding: 68px 0 60px;
-    background: linear-gradient(rgb(0 0 0 / 49%) 20%, rgb(0 0 0) 100%);
 }
 
 .source-steps-container {
@@ -3468,7 +3475,6 @@ background: rgb(0 0 0);
   gap: 12px;
   padding: 40px;
   max-width: 55%;
-  background: rgba(0, 0, 0, 0.3);
   border-radius: 8px;
 }
 

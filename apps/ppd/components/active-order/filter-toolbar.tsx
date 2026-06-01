@@ -51,6 +51,8 @@ const datePresets = [
   { label: 'Custom', value: 'custom' as DatePresetKey },
 ];
 
+const DEFAULT_DATE_RANGE = { startDate: null, endDate: null };
+
 export const FilterToolbar = ({
   searchValue,
   placeholder,
@@ -71,27 +73,30 @@ export const FilterToolbar = ({
   onPostedOnChange,
   updateTimeValue,
   onUpdateTimeChange,
-  customPostedOnRange = { startDate: null, endDate: null },
-  customUpdateTimeRange = { startDate: null, endDate: null },
+  customPostedOnRange,
+  customUpdateTimeRange,
   showPostedOnFilter = true,
   showUpdateTimeFilter = true,
   showStatusFilter = true,
 }: FilterToolbarProps) => {
+  const postedOnRange = customPostedOnRange ?? DEFAULT_DATE_RANGE;
+  const updateTimeRange = customUpdateTimeRange ?? DEFAULT_DATE_RANGE;
+
   const [isPostedDropdownOpen, setIsPostedDropdownOpen] = useState(false);
   const [isUpdateDropdownOpen, setIsUpdateDropdownOpen] = useState(false);
-  const [localPostedRange, setLocalPostedRange] = useState(customPostedOnRange);
-  const [localUpdateRange, setLocalUpdateRange] = useState(customUpdateTimeRange);
+  const [localPostedRange, setLocalPostedRange] = useState(postedOnRange);
+  const [localUpdateRange, setLocalUpdateRange] = useState(updateTimeRange);
   
   const postedDropdownRef = useRef<HTMLDivElement | null>(null);
   const updateDropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setLocalPostedRange(customPostedOnRange);
-  }, [customPostedOnRange]);
+    setLocalPostedRange(postedOnRange);
+  }, [postedOnRange.startDate, postedOnRange.endDate]);
 
   useEffect(() => {
-    setLocalUpdateRange(customUpdateTimeRange);
-  }, [customUpdateTimeRange]);
+    setLocalUpdateRange(updateTimeRange);
+  }, [updateTimeRange.startDate, updateTimeRange.endDate]);
 
   const handleDatePresetSelect = useCallback(
     (presetKey: DatePresetKey, isUpdate = false) => {

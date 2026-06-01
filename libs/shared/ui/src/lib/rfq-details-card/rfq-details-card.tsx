@@ -110,7 +110,7 @@ const formatRfqId = (id: string): string => {
   return numbers ? `RFQ${numbers}` : id.toUpperCase();
 };
 
-const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY'): string => {
+const defaultFormatDate = (dateValue: any, format = 'MM/DD/YYYY'): string => {
   if (!dateValue) return 'N/A';
 
   try {
@@ -538,12 +538,12 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
           )}
 
           {/* Delivery Address */}
-          {/* {deliveryAddress && (
+          {deliveryAddress && (
             <div className={styles.expandedSectionItem}>
               <h6 className={styles.expandedSectionTitle}>Delivery Address</h6>
               <p className={styles.expandedSectionContent}>{deliveryAddress}</p>
             </div>
-          )} */}
+          )}
 
           {/* Requirement Details */}
           {requirementDetails && (

@@ -111,9 +111,7 @@ export default function RegisterControl() {
   return (
     <AuthLayout>
       <h1 className="user-selection-header mb-8">
-        Farmers: find your 
-        <br/>farm in 10 seconds.
-        <br/>Claim it in 90.
+        Farmers: find your farm in 10 seconds. Claim it in 90.
       </h1>
    <div className="custom-stroke-container text-center my-4">
         <Image
@@ -126,8 +124,7 @@ export default function RegisterControl() {
 
       {/* CTA Text */}
       <p className="user-selection-subheading text-center mb-8">
-         Choose your role to continue and <br/>
-         access the right tools for your business. 
+        Choose your role to continue and access the right tools for your business.
       </p>
       <div className="user-selection-wrapper">
         <div className="user-selection-grid">

@@ -26,9 +26,7 @@ export default function MenuItem({
 
   return (
     <li
-      className={`${styles.navItem} ${isActive ? styles.active : ''}`}
-      data-bs-dismiss="offcanvas"
-    >
+      className={`${styles.navItem} ${isActive ? styles.active : ''}`}>
       <Link className={styles.navLink} href={href} onClick={onClick}>
         <div className={styles.navLinkContent}>
           <span className={styles.navLinkIcon}>

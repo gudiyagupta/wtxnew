@@ -63,6 +63,37 @@ const AddFarm = (props: any) => {
   const [placeDetails, setPlaceDetails] = useState(null);
   const searchBoxRef: any = useRef(null);
 
+  const fetchCity = (country: string, state: string) => {
+    const mappingOfCountryCode = countriesAndStates.find(
+      (item: any) => item?.name === country
+    );
+    const mappingOfStateCode = mappingOfCountryCode?.states?.find(
+      (item1: any) => item1?.name === state
+    );
+    const raw = {
+      country: mappingOfCountryCode?.name,
+      state: mappingOfStateCode?.name,
+    };
+
+    const requestOptions: any = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(raw),
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/state/cities',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCities(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+  };
+
 const updateAddressFields = (
   addressValues: any,
   setFieldValue: any,
@@ -143,6 +174,7 @@ const updateAddressFields = (
   };
 
 const handleMapClick = useCallback(
+  // eslint-disable-next-line
   (event: any, setFieldValue: any) => {
     const clickedLat = event.latLng.lat();
     const clickedLng = event.latLng.lng();
@@ -201,6 +233,11 @@ const handleMapClick = useCallback(
           setFieldValue("location.country", country);
           setFieldValue("location.zipCode", zipCode);
 
+          // Fetch cities based on detected country and state
+          if (country && state) {
+            fetchCity(country, state);
+          }
+
           setPlaceDetails(results[0]);
         } else {
           console.error("Geocoder failed due to: " + status);
@@ -208,7 +245,7 @@ const handleMapClick = useCallback(
       }
     );
   },
-  []
+  [countriesAndStates, setCities]
 );
 
 
@@ -360,37 +397,6 @@ const handleUseCurrentLocation = (setFieldValue: any) => {
         setLoading(false);
       }
     }
-  };
-
-  const fetchCity = (country: string, state: string) => {
-    const mappingOfCountryCode = countriesAndStates.find(
-      (item: any) => item?.name === country
-    );
-    const mappingOfStateCode = mappingOfCountryCode?.states?.find(
-      (item1: any) => item1?.name === state
-    );
-    const raw = {
-      country: mappingOfCountryCode?.name,
-      state: mappingOfStateCode?.name,
-    };
-
-    const requestOptions: any = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(raw),
-    };
-
-    fetch(
-      'https://countriesnow.space/api/v0.1/countries/state/cities',
-      requestOptions
-    )
-      .then((response) => response.json())
-      .then((result) => {
-        setCities(result?.data);
-      })
-      .catch((error) => console.log('error', error));
   };
 
   return (

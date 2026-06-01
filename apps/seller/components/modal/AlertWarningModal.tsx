@@ -1,4 +1,6 @@
+import Image from 'next/image';
 import kycIllustration from '../../assets/auth/kycstart.png';
+import OnboardingImage from '../../assets/auth/onboarding-image.png';
 import styles from './AlertWarningModal.module.css';
 
 interface AlertModalProps {
@@ -7,6 +9,7 @@ interface AlertModalProps {
   handleAlert: () => void;
   handleClose: () => void;
   variant?: 'default' | 'kyc';
+  showOnboardingImage?: boolean;
   title?: string;
   primaryCtaLabel?: string;
 }
@@ -17,126 +20,93 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
   handleAlert,
   handleClose,
   variant = 'default',
+  showOnboardingImage = true,
   title,
   primaryCtaLabel,
 }) => {
   if (variant === 'kyc') {
     const description =
-      textLine1 || textLine2 ? `${textLine1 || ''} ${textLine2 || ''}`.trim() : '';
+      textLine1 || textLine2
+        ? `${textLine1 || ''} ${textLine2 || ''}`.trim()
+        : 'Please complete your onboarding to continue.';
+    const headingText =
+      typeof title === 'string' && title.trim().length > 0
+        ? title
+        : 'Complete onboarding';
+    const illustrationAsset = showOnboardingImage ? OnboardingImage : kycIllustration;
 
     return (
       <div className={styles.backdrop} role="dialog" aria-modal="true">
         <div className={styles.card}>
-          <div className={styles.headerRow}>
+          <div className={styles.headerBar}>
+            <h3 className={styles.title}>{headingText}</h3>
             <button
               type="button"
-              className={styles.backButton}
+              className={styles.closeButton}
               onClick={handleClose}
-              aria-label="Go back"
+              aria-label="Close onboarding alert"
             >
-              &#8592;
+              X
             </button>
-            <h3 className={styles.title}>{title || 'KYB Verification'}</h3>
           </div>
-          <div className={styles.illustration}>
-            <img src={kycIllustration?.src} alt="KYB verification" />
-          </div>
-          {description && <p className={styles.subtitle}>{description}</p>}
-          <div className={styles.actionRow}>
-            <button
-              type="button"
-              className={styles.primaryButton}
-              onClick={handleAlert}
-            >
-              {primaryCtaLabel || 'Start'}
-            </button>
+          <div className={styles.content}>
+            <div className={styles.illustration}>
+              <div className={styles.illustrationCircle}>
+                <Image
+                  src={illustrationAsset}
+                  alt={showOnboardingImage ? 'Onboarding' : 'KYC verification'}
+                  width={140}
+                  height={140}
+                  className={styles.illustrationImage}
+                />
+              </div>
+            </div>
+            {description && <p className={styles.subtitle}>{description}</p>}
+            <div className={styles.actionRow}>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={handleClose}
+              >
+                No
+              </button>
+              <button
+                type="button"
+                className={`${styles.primaryButton} ${styles.onboardingPrimaryButton}`}
+                onClick={handleAlert}
+              >
+                {primaryCtaLabel || 'Yes'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
     );
   }
 
-  const primaryLabel = primaryCtaLabel || 'Yes';
-
+  // Default variant
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.45)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '18px',
-        zIndex: 1055,
-      }}
-      role="dialog"
-      aria-labelledby="alertWarningTitle"
-    >
-      <div
-        style={{
-          background: '#ffffff',
-          border: '1px solid #e2e8f0',
-          borderRadius: '12px',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.14)',
-          maxWidth: '700px',
-          width: '100%',
-          padding: '20px 24px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '24px',
-          flexWrap: 'wrap',
-        }}
-      >
-        {/* Text */}
-        <div style={{ flex: '1 1 0', minWidth: 0 }}>
-          <p
-            id="alertWarningTitle"
-            style={{ fontSize: '15px', color: '#1e293b', fontWeight: 500, margin: 0, lineHeight: '1.5' }}
-          >
-            {textLine1}
-          </p>
-          {textLine2 && (
-            <p style={{ fontSize: '15px', color: '#1e293b', margin: '2px 0 0', lineHeight: '1.5' }}>
-              {textLine2}
-            </p>
-          )}
+    <div className={styles.backdrop} role="dialog" aria-modal="true">
+      <div className={styles.defaultCard}>
+        <div className={styles.defaultTextSection}>
+          {title && <h3 className={styles.defaultTitle}>{title}</h3>}
+          <p className={styles.defaultText}>{textLine1}</p>
+          {textLine2 && <p className={styles.defaultText}>{textLine2}</p>}
         </div>
-
-        {/* Buttons */}
-        <div style={{ display: 'flex', gap: '12px', flexShrink: 0 }}>
+        <div className={styles.defaultActions}>
           <button
             type="button"
+            className={styles.defaultNoButton}
             onClick={handleClose}
-            style={{
-              padding: '9px 28px',
-              border: '1px solid #cbd5e1',
-              borderRadius: '8px',
-              background: '#ffffff',
-              color: '#475569',
-              fontSize: '14px',
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
           >
             No
           </button>
           <button
             type="button"
+            className={styles.defaultProceedButton}
             onClick={handleAlert}
-            style={{
-              padding: '9px 28px',
-              border: 'none',
-              borderRadius: '8px',
-              background: '#183b59',
-              color: '#ffffff',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
           >
-            {primaryLabel}
+            {primaryCtaLabel || 'Yes'}
           </button>
         </div>
       </div>
