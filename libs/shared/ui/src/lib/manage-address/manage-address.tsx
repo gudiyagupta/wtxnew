@@ -1,8 +1,41 @@
+/* global google */
 import React from 'react';
 import styles from './manage-address.module.css';
 import { ConfirmationDialog } from '../confirmation-dialog/confirmation-dialog';
 
 const COUNTRY_API_ENDPOINT = 'https://countriesnow.space/api/v0.1/countries';
+const GOOGLE_MAPS_API_KEY = 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4';
+
+const loadGoogleMapsScript = (() => {
+  let promise: Promise<void> | null = null;
+  return () => {
+    if (promise) return promise;
+    promise = new Promise<void>((resolve) => {
+      if (
+        typeof window !== 'undefined' &&
+        typeof google !== 'undefined' &&
+        google.maps?.places
+      ) {
+        resolve();
+        return;
+      }
+      const existing = document.querySelector(
+        `script[src*="maps.googleapis.com"]`
+      );
+      if (existing) {
+        existing.addEventListener('load', () => resolve());
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places`;
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve();
+      document.head.appendChild(script);
+    });
+    return promise;
+  };
+})();
 
 type LocationOption = {
   label: string;
@@ -85,6 +118,18 @@ const normalizeItems = (items: ManageAddressItem[]) =>
     contactPhone: item.contactPhone || '',
   }));
 
+type DraftErrors = Partial<Record<keyof ManageAddressItem, string>>;
+
+const validateDraft = (draft: ManageAddressItem): DraftErrors => {
+  const errors: DraftErrors = {};
+  if (!draft.addressLine1?.trim()) errors.addressLine1 = 'Address is required.';
+  if (!draft.country?.trim()) errors.country = 'Country is required.';
+  if (!draft.state?.trim()) errors.state = 'State is required.';
+  if (!draft.city?.trim()) errors.city = 'City is required.';
+  if (!draft.zipCode?.trim()) errors.zipCode = 'Zip/postal code is required.';
+  return errors;
+};
+
 const blankDraft = (): ManageAddressItem => ({
   id: `new-${Date.now()}`,
   label: '',
@@ -123,7 +168,10 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
   );
   const [stateOptions, setStateOptions] = React.useState<LocationOption[]>([]);
   const [cityOptions, setCityOptions] = React.useState<LocationOption[]>([]);
+  const [draftErrors, setDraftErrors] = React.useState<DraftErrors>({});
   const wrapperRef = React.useRef<HTMLElement | null>(null);
+  const addressLine1Ref = React.useRef<HTMLInputElement | null>(null);
+  const isEditingAny = isCreating || Boolean(editingId);
 
   React.useEffect(() => {
     setAddressList(normalizeItems(items));
@@ -142,7 +190,90 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const isEditingAny = isCreating || Boolean(editingId);
+  // Init Google Places Autocomplete on Address Line 1 when editor opens
+  React.useEffect(() => {
+    if (!isEditingAny) return;
+    let autocomplete: google.maps.places.Autocomplete | null = null;
+    loadGoogleMapsScript().then(() => {
+      if (!addressLine1Ref.current) return;
+      autocomplete = new google.maps.places.Autocomplete(
+        addressLine1Ref.current,
+        { types: ['address'] }
+      );
+      autocomplete.addListener('place_changed', async () => {
+        if (!autocomplete) return;
+        const place = autocomplete.getPlace();
+        const components = place?.address_components || [];
+
+        const addressLineParts: string[] = [];
+        let country = '';
+        let state = '';
+        let city = '';
+        let postalCode = '';
+
+        for (const item of components) {
+          const type = item.types[0];
+          switch (type) {
+            case 'street_number':
+            case 'route':
+            case 'premise':
+            case 'subpremise':
+            case 'neighborhood':
+            case 'sublocality':
+            case 'sublocality_level_1':
+            case 'sublocality_level_2':
+            case 'sublocality_level_3':
+              addressLineParts.push(item.long_name);
+              break;
+            case 'locality':
+              city = item.long_name;
+              break;
+            case 'administrative_area_level_1':
+              state = item.long_name;
+              break;
+            case 'country':
+              country = item.long_name;
+              break;
+            case 'postal_code':
+              postalCode = item.long_name;
+              break;
+          }
+        }
+
+        const addressLine = addressLineParts.join(' ');
+
+        setDraft((prev) => ({
+          ...prev,
+          addressLine1: addressLine || prev.addressLine1,
+          country,
+          state,
+          city,
+          zipCode: postalCode,
+        }));
+
+        // Cascade dropdowns
+        if (country) {
+          await handleCountryChange(country);
+          if (state) {
+            await fetchCitiesByState(country, state);
+            setDraft((prev) => ({ ...prev, state, city }));
+          }
+        }
+
+        // Clear errors for auto-filled fields
+        setDraftErrors((prev) => {
+          const next = { ...prev };
+          if (addressLine) delete next.addressLine1;
+          if (country) delete next.country;
+          if (state) delete next.state;
+          if (city) delete next.city;
+          if (postalCode) delete next.zipCode;
+          return next;
+        });
+      });
+    });
+  }, [isEditingAny]);
+
   const defaultContact = React.useMemo(() => {
     const firstWithContact = addressList.find(
       (item) => item.contactName || item.contactEmail || item.contactPhone
@@ -155,10 +286,14 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
   }, [addressList]);
 
   const handleFieldChange = (field: keyof ManageAddressItem, value: string) => {
-    setDraft((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setDraft((prev) => ({ ...prev, [field]: value }));
+    if (draftErrors[field]) {
+      setDraftErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
   };
 
   const mapStatesByCountry = React.useCallback(
@@ -222,6 +357,9 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       state: '',
       city: '',
     }));
+    if (draftErrors.country) {
+      setDraftErrors((prev) => { const n = { ...prev }; delete n.country; return n; });
+    }
   };
 
   const handleStateChange = async (selectedState: string) => {
@@ -231,6 +369,9 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       state: selectedState,
       city: '',
     }));
+    if (draftErrors.state) {
+      setDraftErrors((prev) => { const n = { ...prev }; delete n.state; return n; });
+    }
     await fetchCitiesByState(selectedCountry, selectedState);
   };
 
@@ -279,6 +420,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     setIsCreating(true);
     setEditingId(null);
     setActiveMenuId(null);
+    setDraftErrors({});
     setDraft({
       ...blankDraft(),
       label: `Address ${addressList.length + 1}`,
@@ -293,16 +435,25 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     setEditingId(item.id);
     setIsCreating(false);
     setActiveMenuId(null);
+    setDraftErrors({});
     setDraft({ ...item });
   };
 
   const handleCancel = () => {
     setIsCreating(false);
     setEditingId(null);
+    setDraftErrors({});
     setDraft(blankDraft());
   };
 
   const handleSave = async () => {
+    const errors = validateDraft(draft);
+    if (Object.keys(errors).length > 0) {
+      setDraftErrors(errors);
+      return;
+    }
+    setDraftErrors({});
+
     const nextItem: ManageAddressItem = {
       ...draft,
       id: draft.id || `address-${Date.now()}`,
@@ -365,70 +516,99 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       <p className={styles.label}>{label}</p>
       <div className={styles.editorContent}>
         <div className={styles.fieldGrid}>
-          <input
-            className={styles.input}
-            value={draft.addressLine1 || ''}
-            onChange={(event) =>
-              handleFieldChange('addressLine1', event.target.value)
-            }
-            placeholder="Address line 1"
-          />
-          <input
-            className={styles.input}
-            value={draft.addressLine2 || ''}
-            onChange={(event) =>
-              handleFieldChange('addressLine2', event.target.value)
-            }
-            placeholder="Address line 2"
-          />
-          <select
-            className={styles.select}
-            value={draft.country || ''}
-            onChange={(event) => handleCountryChange(event.target.value)}
-          >
-            <option value="">Select country</option>
-            {ensureSelectedOption(countryOptions, draft.country).map(
-              (option) => (
+          <div className={styles.fieldWrapper}>
+            <input
+              ref={addressLine1Ref}
+              className={`${styles.input}${draftErrors.addressLine1 ? ` ${styles.inputError}` : ''}`}
+              value={draft.addressLine1 || ''}
+              onChange={(event) =>
+                handleFieldChange('addressLine1', event.target.value)
+              }
+              placeholder="Address line 1"
+              autoComplete="off"
+            />
+            {draftErrors.addressLine1 && (
+              <p className={styles.errorText}>{draftErrors.addressLine1}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <input
+              className={styles.input}
+              value={draft.addressLine2 || ''}
+              onChange={(event) =>
+                handleFieldChange('addressLine2', event.target.value)
+              }
+              placeholder="Address line 2"
+            />
+          </div>
+          <div className={styles.fieldWrapper}>
+            <select
+              className={`${styles.select}${draftErrors.country ? ` ${styles.inputError}` : ''}`}
+              value={draft.country || ''}
+              onChange={(event) => handleCountryChange(event.target.value)}
+            >
+              <option value="">Select country</option>
+              {ensureSelectedOption(countryOptions, draft.country).map(
+                (option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                )
+              )}
+            </select>
+            {draftErrors.country && (
+              <p className={styles.errorText}>{draftErrors.country}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <select
+              className={`${styles.select}${draftErrors.state ? ` ${styles.inputError}` : ''}`}
+              value={draft.state || ''}
+              onChange={(event) => handleStateChange(event.target.value)}
+              disabled={!draft.country}
+            >
+              <option value="">Select state</option>
+              {ensureSelectedOption(stateOptions, draft.state).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
-              )
+              ))}
+            </select>
+            {draftErrors.state && (
+              <p className={styles.errorText}>{draftErrors.state}</p>
             )}
-          </select>
-          <select
-            className={styles.select}
-            value={draft.state || ''}
-            onChange={(event) => handleStateChange(event.target.value)}
-            disabled={!draft.country}
-          >
-            <option value="">Select state</option>
-            {ensureSelectedOption(stateOptions, draft.state).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <select
-            className={styles.select}
-            value={draft.city || ''}
-            onChange={(event) => handleFieldChange('city', event.target.value)}
-            disabled={!draft.state}
-          >
-            <option value="">Select city</option>
-            {ensureSelectedOption(cityOptions, draft.city).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <input
-            className={styles.input}
-            value={draft.zipCode || ''}
-            onChange={(event) =>
-              handleFieldChange('zipCode', event.target.value)
-            }
-            placeholder="Zip code"
-          />
+          </div>
+          <div className={styles.fieldWrapper}>
+            <select
+              className={`${styles.select}${draftErrors.city ? ` ${styles.inputError}` : ''}`}
+              value={draft.city || ''}
+              onChange={(event) => handleFieldChange('city', event.target.value)}
+              disabled={!draft.state}
+            >
+              <option value="">Select city</option>
+              {ensureSelectedOption(cityOptions, draft.city).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            {draftErrors.city && (
+              <p className={styles.errorText}>{draftErrors.city}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <input
+              className={`${styles.input}${draftErrors.zipCode ? ` ${styles.inputError}` : ''}`}
+              value={draft.zipCode || ''}
+              onChange={(event) =>
+                handleFieldChange('zipCode', event.target.value)
+              }
+              placeholder="Zip code"
+            />
+            {draftErrors.zipCode && (
+              <p className={styles.errorText}>{draftErrors.zipCode}</p>
+            )}
+          </div>
           <input
             className={`${styles.input} ${styles.readonlyInput}`}
             value={draft.contactName || ''}

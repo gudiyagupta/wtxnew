@@ -134,6 +134,21 @@
   color: #667085;
 }
 
+.fieldWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.inputError {
+  border-color: #d92d20 !important;
+}
+
+.errorText {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #d92d20;
+}
+
 .editorActions {
   display: flex;
   justify-content: flex-end;
