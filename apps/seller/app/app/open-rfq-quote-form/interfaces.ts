@@ -48,6 +48,7 @@ export interface businessProps {
   createdAt: string;
   phone: string;
   businessType: string;
+  address?: businessAddressProps[];
 }
 
 export interface attachmentProps {

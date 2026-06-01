@@ -168,7 +168,8 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
   );
   const [stateOptions, setStateOptions] = React.useState<LocationOption[]>([]);
   const [cityOptions, setCityOptions] = React.useState<LocationOption[]>([]);
-  const [draftErrors, setDraftErrors] = React.useState<DraftErrors>({});
+  const [draftErrors, setDraftErrors] = React.useState<Partial<Record<keyof ManageAddressItem, string>>>({});
+  const [draftTouched, setDraftTouched] = React.useState<Partial<Record<keyof ManageAddressItem, boolean>>>({});
   const wrapperRef = React.useRef<HTMLElement | null>(null);
   const addressLine1Ref = React.useRef<HTMLInputElement | null>(null);
   const isEditingAny = isCreating || Boolean(editingId);
@@ -285,15 +286,38 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     };
   }, [addressList]);
 
+  const validateDraft = (data: ManageAddressItem) => {
+    const errors: Partial<Record<keyof ManageAddressItem, string>> = {};
+    if (!data.addressLine1?.trim()) errors.addressLine1 = 'Address Line 1 is required';
+    if (!data.country?.trim()) errors.country = 'Country is required';
+    if (!data.state?.trim()) errors.state = 'State is required';
+    if (!data.city?.trim()) errors.city = 'City is required';
+    if (!data.zipCode?.trim()) errors.zipCode = 'Zip Code is required';
+    return errors;
+  };
+
   const handleFieldChange = (field: keyof ManageAddressItem, value: string) => {
-    setDraft((prev) => ({ ...prev, [field]: value }));
-    if (draftErrors[field]) {
-      setDraftErrors((prev) => {
-        const next = { ...prev };
-        delete next[field];
-        return next;
-      });
-    }
+    setDraft((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+    setDraftTouched((prev) => ({ ...prev, [field]: true }));
+    setDraftErrors((prev) => {
+      const updated = { ...prev };
+      if (value.trim()) {
+        delete updated[field];
+      } else if (['addressLine1', 'country', 'state', 'city', 'zipCode'].includes(field as string)) {
+        const messages: Partial<Record<keyof ManageAddressItem, string>> = {
+          addressLine1: 'Address Line 1 is required',
+          country: 'Country is required',
+          state: 'State is required',
+          city: 'City is required',
+          zipCode: 'Zip Code is required',
+        };
+        updated[field] = messages[field];
+      }
+      return updated;
+    });
   };
 
   const mapStatesByCountry = React.useCallback(
@@ -357,9 +381,15 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       state: '',
       city: '',
     }));
-    if (draftErrors.country) {
-      setDraftErrors((prev) => { const n = { ...prev }; delete n.country; return n; });
-    }
+    setDraftTouched((prev) => ({ ...prev, country: true }));
+    setDraftErrors((prev) => {
+      const updated = { ...prev };
+      if (selectedCountry.trim()) delete updated.country;
+      else updated.country = 'Country is required';
+      delete updated.state;
+      delete updated.city;
+      return updated;
+    });
   };
 
   const handleStateChange = async (selectedState: string) => {
@@ -369,9 +399,14 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       state: selectedState,
       city: '',
     }));
-    if (draftErrors.state) {
-      setDraftErrors((prev) => { const n = { ...prev }; delete n.state; return n; });
-    }
+    setDraftTouched((prev) => ({ ...prev, state: true }));
+    setDraftErrors((prev) => {
+      const updated = { ...prev };
+      if (selectedState.trim()) delete updated.state;
+      else updated.state = 'State is required';
+      delete updated.city;
+      return updated;
+    });
     await fetchCitiesByState(selectedCountry, selectedState);
   };
 
@@ -415,12 +450,92 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     fetchCitiesByState(draft.country, draft.state);
   }, [draft.country, draft.state, fetchCitiesByState]);
 
+  // Attach Google Autocomplete to addressLine1 when the editor form becomes visible
+  React.useEffect(() => {
+    if (!isCreating && !editingId) return;
+    const timer = setTimeout(() => {
+      const input = document.getElementById('manage-address-line1') as HTMLInputElement;
+      if (!input || typeof google === 'undefined') return;
+      const autocomplete = new google.maps.places.Autocomplete(input);
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        const place = autocomplete.getPlace();
+        if (!place?.address_components) return;
+        const newAdd: string[] = [];
+        const newAdd1: string[] = [];
+        let detectedCountry = '';
+        let detectedState = '';
+        let detectedCity = '';
+        let detectedZip = '';
+
+        for (const component of place.address_components) {
+          switch (component.types[0]) {
+            case 'floor':
+            case 'neighborhood':
+            case 'premise':
+            case 'room':
+            case 'route':
+            case 'street_number':
+            case 'subpremise':
+              newAdd.push(component.long_name);
+              break;
+            case 'intersection':
+            case 'landmark':
+            case 'sublocality':
+            case 'sublocality_level_1':
+            case 'sublocality_level_2':
+            case 'sublocality_level_3':
+            case 'sublocality_level_4':
+            case 'sublocality_level_5':
+              newAdd1.push(component.long_name);
+              break;
+            case 'country':
+              detectedCountry = component.long_name;
+              break;
+            case 'administrative_area_level_1':
+              detectedState = component.long_name;
+              break;
+            case 'locality':
+              detectedCity = component.long_name;
+              break;
+            case 'postal_code':
+              detectedZip = component.long_name;
+              break;
+            default:
+              break;
+          }
+        }
+
+        const line1 = newAdd.length > 0 ? newAdd.join(' ') : (place.address_components[0]?.long_name || '');
+        const line2 = newAdd1.join(' ');
+
+        setDraft((prev) => ({
+          ...prev,
+          addressLine1: line1,
+          addressLine2: line2,
+          zipCode: detectedZip,
+        }));
+
+        if (detectedCountry) {
+          await handleCountryChange(detectedCountry);
+          if (detectedState) {
+            await handleStateChange(detectedState);
+          }
+        }
+        if (detectedCity) {
+          setDraft((prev) => ({ ...prev, city: detectedCity }));
+        }
+      });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [isCreating, editingId]);
+
   const handleStartCreate = () => {
     if (isLoading) return;
     setIsCreating(true);
     setEditingId(null);
     setActiveMenuId(null);
     setDraftErrors({});
+    setDraftTouched({});
     setDraft({
       ...blankDraft(),
       label: `Address ${addressList.length + 1}`,
@@ -436,6 +551,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     setIsCreating(false);
     setActiveMenuId(null);
     setDraftErrors({});
+    setDraftTouched({});
     setDraft({ ...item });
   };
 
@@ -443,6 +559,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     setIsCreating(false);
     setEditingId(null);
     setDraftErrors({});
+    setDraftTouched({});
     setDraft(blankDraft());
   };
 
@@ -450,10 +567,9 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     const errors = validateDraft(draft);
     if (Object.keys(errors).length > 0) {
       setDraftErrors(errors);
+      setDraftTouched({ addressLine1: true, country: true, state: true, city: true, zipCode: true });
       return;
     }
-    setDraftErrors({});
-
     const nextItem: ManageAddressItem = {
       ...draft,
       id: draft.id || `address-${Date.now()}`,
@@ -516,34 +632,31 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       <p className={styles.label}>{label}</p>
       <div className={styles.editorContent}>
         <div className={styles.fieldGrid}>
-          <div className={styles.fieldWrapper}>
+          <div>
             <input
-              ref={addressLine1Ref}
-              className={`${styles.input}${draftErrors.addressLine1 ? ` ${styles.inputError}` : ''}`}
+              id="manage-address-line1"
+              className={styles.input}
               value={draft.addressLine1 || ''}
               onChange={(event) =>
                 handleFieldChange('addressLine1', event.target.value)
               }
               placeholder="Address line 1"
-              autoComplete="off"
             />
-            {draftErrors.addressLine1 && (
-              <p className={styles.errorText}>{draftErrors.addressLine1}</p>
+            {draftErrors.addressLine1 && draftTouched.addressLine1 && (
+              <p className="text-danger" style={{ fontSize: '12px', marginTop: '4px', marginBottom: 0 }}>{draftErrors.addressLine1}</p>
             )}
           </div>
-          <div className={styles.fieldWrapper}>
-            <input
-              className={styles.input}
-              value={draft.addressLine2 || ''}
-              onChange={(event) =>
-                handleFieldChange('addressLine2', event.target.value)
-              }
-              placeholder="Address line 2"
-            />
-          </div>
-          <div className={styles.fieldWrapper}>
+          <input
+            className={styles.input}
+            value={draft.addressLine2 || ''}
+            onChange={(event) =>
+              handleFieldChange('addressLine2', event.target.value)
+            }
+            placeholder="Address line 2"
+          />
+          <div>
             <select
-              className={`${styles.select}${draftErrors.country ? ` ${styles.inputError}` : ''}`}
+              className={styles.select}
               value={draft.country || ''}
               onChange={(event) => handleCountryChange(event.target.value)}
             >
@@ -556,13 +669,13 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
                 )
               )}
             </select>
-            {draftErrors.country && (
-              <p className={styles.errorText}>{draftErrors.country}</p>
+            {draftErrors.country && draftTouched.country && (
+              <p className="text-danger" style={{ fontSize: '12px', marginTop: '4px', marginBottom: 0 }}>{draftErrors.country}</p>
             )}
           </div>
-          <div className={styles.fieldWrapper}>
+          <div>
             <select
-              className={`${styles.select}${draftErrors.state ? ` ${styles.inputError}` : ''}`}
+              className={styles.select}
               value={draft.state || ''}
               onChange={(event) => handleStateChange(event.target.value)}
               disabled={!draft.country}
@@ -574,13 +687,13 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
                 </option>
               ))}
             </select>
-            {draftErrors.state && (
-              <p className={styles.errorText}>{draftErrors.state}</p>
+            {draftErrors.state && draftTouched.state && (
+              <p className="text-danger" style={{ fontSize: '12px', marginTop: '4px', marginBottom: 0 }}>{draftErrors.state}</p>
             )}
           </div>
-          <div className={styles.fieldWrapper}>
+          <div>
             <select
-              className={`${styles.select}${draftErrors.city ? ` ${styles.inputError}` : ''}`}
+              className={styles.select}
               value={draft.city || ''}
               onChange={(event) => handleFieldChange('city', event.target.value)}
               disabled={!draft.state}
@@ -592,21 +705,21 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
                 </option>
               ))}
             </select>
-            {draftErrors.city && (
-              <p className={styles.errorText}>{draftErrors.city}</p>
+            {draftErrors.city && draftTouched.city && (
+              <p className="text-danger" style={{ fontSize: '12px', marginTop: '4px', marginBottom: 0 }}>{draftErrors.city}</p>
             )}
           </div>
-          <div className={styles.fieldWrapper}>
+          <div>
             <input
-              className={`${styles.input}${draftErrors.zipCode ? ` ${styles.inputError}` : ''}`}
+              className={styles.input}
               value={draft.zipCode || ''}
               onChange={(event) =>
                 handleFieldChange('zipCode', event.target.value)
               }
               placeholder="Zip code"
             />
-            {draftErrors.zipCode && (
-              <p className={styles.errorText}>{draftErrors.zipCode}</p>
+            {draftErrors.zipCode && draftTouched.zipCode && (
+              <p className="text-danger" style={{ fontSize: '12px', marginTop: '4px', marginBottom: 0 }}>{draftErrors.zipCode}</p>
             )}
           </div>
           <input

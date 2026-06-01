@@ -112,7 +112,6 @@ export const ThirdPartySection = ({
                   <th>Project Heading</th>
                   <th>Posted Date</th>
                   <th>No. of Box</th>
-                 
                 </tr>
               </thead>
               <tbody>
