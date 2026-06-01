@@ -50,7 +50,7 @@ export const PickupAddressCard: React.FC<PickupAddressCardProps> = ({
     <ContentCard title="Select your Pickup address" className={className}>
       {/* Address Cards List */}
       {sortedAddresses.length > 0 && (
-        <div className={sortedAddresses.length > 3 ? styles.addressListScroll : styles.addressList}>
+        <div className={sortedAddresses.length >= 3 ? styles.addressListScroll : styles.addressList}>
           {sortedAddresses.map((address) => (
             <AddressCard
               key={address.id}
