@@ -4495,6 +4495,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
   query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
     getPPDRFQDetails(input: $input) {
       data {
+       companyLogo
         isBankAdded
         productName
         ppdBankAccountAdded
@@ -4549,6 +4550,16 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
             image
           }
           furtherNegotiationPossible
+            trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+          trackerOrderStatus
+          trackingLink
+        }
           additionalRequiredProduct {
             productId
             name

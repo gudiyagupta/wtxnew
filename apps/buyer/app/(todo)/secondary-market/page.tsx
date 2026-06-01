@@ -316,7 +316,7 @@ export default function SecondaryProductData(props: any) {
                     productImage={productImage}
                     description={description}
                     enableDescriptionToggle={true}
-                    descriptionPreviewLimit={200}
+                    descriptionPreviewLimit={180}
                     categoryName={categoryName}
                     subcategoryName={subcategoryName}
                     listedPrice={listedPrice}

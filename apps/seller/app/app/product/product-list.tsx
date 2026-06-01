@@ -90,6 +90,18 @@ const ProductList = () => {
     }
   }, []);
 
+  // Check if URL has openDrawer param to open creation modal
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('openDrawer') === 'true') {
+        setShoeCreationModal(true);
+        // Clean up the URL without reloading
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    }
+  }, []);
+
   const sortTable = (keyName: string) => {
     const params = {
       order:

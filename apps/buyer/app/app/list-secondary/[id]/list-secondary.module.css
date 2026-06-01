@@ -3,7 +3,7 @@
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
 }
 
 .card {
@@ -214,11 +214,18 @@
 }
 
 /* Product Info Section */
+.badgeContainer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 0;
+}
+
 .productInfoSection {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0px;
-  margin-top: 24px;
+  margin-top: 8px;
   width: 100%;
   align-items: flex-start;
   border: 1px solid #D7D7D7;

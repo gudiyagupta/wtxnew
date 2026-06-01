@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import moment from 'moment';
 import styles from './new-rfq.module.css';
 import parse from 'html-react-parser';
 
@@ -191,12 +190,6 @@ interface RFQDetailsSectionProps {
   sourcing?: string;
   className?: string;
 }
-
-// Helper function to format date
-const formatDate = (dateString?: string) => {
-  if (!dateString) return 'N/A';
-  return moment(dateString).local().format('D-MMM-YY, HH:mm');
-};
 
 // Helper function to format pickup address
 const formatPickupAddress = (pickUpAddress?: any) => {
@@ -495,7 +488,7 @@ export default function RFQDetailsSection({
               </div>
             </div>
 
-            {!isTransxRFQ && rfqData?.requiredTracker && quoteData?.trackerData  && (
+            {!isTransxRFQ && (rfqData?.requiredTracker || rfqData?.integrityTracker) && quoteData?.trackerData && (
               <div className={styles.detailsSubSection}>
                 <div className={styles.subSectionTitle}>Tracker Requirement</div>
                 <div className={styles.subSectionContent}>

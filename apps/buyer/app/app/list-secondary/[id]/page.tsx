@@ -243,16 +243,6 @@ export default function ListSecondaryPage() {
       <PageHeader
         title={productName}
         onBack={() => router.back()}
-        leftBadges={
-          <>
-            {isActive && (
-              <Badge variant="active">Active</Badge>
-            )}
-            {locationText && (
-              <Badge>{locationText}</Badge>
-            )}
-          </>
-        }
       />
 
       <div className={styles.card}>
@@ -329,6 +319,16 @@ export default function ListSecondaryPage() {
             {publishing ? 'Publishing...' : 'Publish Listing'}
           </button>
         </div>
+      </div>
+
+      {/* Badges outside the card */}
+      <div className={styles.badgeContainer}>
+        {isActive && (
+          <Badge variant="active">Active</Badge>
+        )}
+        {locationText && (
+          <Badge>{locationText}</Badge>
+        )}
       </div>
 
       {/* Product Info and Order Details Section */}

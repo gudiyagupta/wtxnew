@@ -117,6 +117,12 @@
   gap: 12px 16px;
 }
 
+.fieldWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .input,
 .select {
   width: 100%;
@@ -127,6 +133,17 @@
   font-size: 14px;
   color: #344054;
   background: #fff;
+}
+
+.invalidField {
+  border-color: #d92d20 !important;
+}
+
+.fieldError {
+  margin: 4px 0 0;
+  color: #d92d20;
+  font-size: 12px;
+  line-height: 16px;
 }
 
 .readonlyInput {
