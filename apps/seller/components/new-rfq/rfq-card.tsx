@@ -161,9 +161,11 @@ const formatRfqId = (id: string): string => {
 export const RfqCard = ({
   rfq,
   styles,
+  onSubmitQuotation,
 }: {
   rfq: RfqItem;
   styles: Record<string, string>;
+  onSubmitQuotation?: (rfqId: string, type: 'open' | 'invited') => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -174,7 +176,14 @@ export const RfqCard = ({
 
   const handleSubmitQuotation = () => {
     if (rfq.id) {
-      window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
+      // Determine type based on status
+      const type = rfq.status === 'Invited' ? 'invited' : 'open';
+      if (onSubmitQuotation) {
+        onSubmitQuotation(rfq.id, type);
+      } else {
+        // Fallback to direct navigation if prop not provided
+        window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
+      }
     }
   };
 

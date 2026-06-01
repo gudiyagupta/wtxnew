@@ -90,6 +90,7 @@ export default function Id(props: Props) {
     setReviewImage(image);
   };
 
+
   const handleRequest = (mode: 'quotation' | 'sample') => {
     if (!buyerToken) {
       const tempVisitorId = uuidv4();
@@ -112,6 +113,7 @@ export default function Id(props: Props) {
       return;
     }
 
+    
     trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION, {
       product_id: id,
       request_type: mode,
