@@ -68,6 +68,14 @@ const ProfileControl = () => {
   // states
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
 
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
+
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
   const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);

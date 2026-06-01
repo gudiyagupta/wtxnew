@@ -88,7 +88,7 @@ export const ThirdPartySection = ({
               router.push(`/app/new-rfq/create-gox-rfq?ppdPoId=${ppdPoId}`);
             }}
           >
-            Post New Requirement
+            Post New GoX Requirement
           </button>
           <button
             className={styles.assignButton}
@@ -111,8 +111,8 @@ export const ThirdPartySection = ({
                   <th>ID</th>
                   <th>Project Heading</th>
                   <th>Posted Date</th>
+                  <th>Status</th>
                   <th>No. of Box</th>
-                 
                 </tr>
               </thead>
               <tbody>
@@ -162,6 +162,7 @@ export const ThirdPartySection = ({
                       <td className={styles.idColumn}>{displayId}</td>
                       <td className={styles.headingColumn}>{rfqTitle}</td>
                       <td className={styles.dateColumn}>{postedDate}</td>
+                      <td className={styles.statusColumn}>{rfq?.status ?? 'N/A'}</td>
                       <td className={styles.boxColumn}>
                         <div className={styles.boxCountWrapper}>
                           <span>{boxCount}</span>

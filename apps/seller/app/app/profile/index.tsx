@@ -178,6 +178,19 @@ const UserProfile = () => {
     }
   }, [onboardingProgressData]);
 
+  // Check URL for openDrawer param to open bank drawer
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const openDrawer = params.get('openDrawer');
+      if (openDrawer === 'bank') {
+        setSelectBankOption(true);
+        // Clean up the URL without reloading
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
