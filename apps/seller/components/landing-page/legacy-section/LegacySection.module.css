@@ -1,0 +1,192 @@
+.section {
+  background-color: #ffffff;
+  padding: 2.5rem 0 0 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.95fr) 1.05fr;
+  gap: 0;
+  background-color: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.imageWrapper {
+  position: relative;
+  min-height: 300px;
+  margin: 16px;
+  margin-right: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.content {
+  padding: 32px 40px 32px 28px;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  column-gap: 14px;
+  row-gap: 18px;
+  align-content: center;
+}
+
+.headingRow {
+  display: contents;
+}
+
+.plantIcon {
+  display: block;
+}
+
+.heading {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.35;
+  align-self: start;
+}
+
+.iconWrapper {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.body {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0;
+  min-width: 0;
+}
+
+.text {
+  font-size: 0.88rem;
+  color: #374151;
+  line-height: 1.7;
+  margin: 0 0 14px;
+}
+
+.text:last-of-type {
+  margin-bottom: 16px;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklistItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+.checklistIcon {
+  color: #22c55e;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .card {
+    grid-template-columns: minmax(220px, 0.9fr) 1.1fr;
+  }
+
+  .imageWrapper {
+    min-height: 280px;
+  }
+
+  .content {
+    padding: 28px 32px 28px 20px;
+  }
+
+  .heading {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 2rem 0;
+  }
+
+  .container {
+    padding: 0 20px;
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+  }
+
+  .imageWrapper {
+    min-height: 220px;
+    max-height: 260px;
+    margin: 16px 16px 0;
+  }
+
+  .content {
+    padding: 24px 24px 28px;
+    grid-template-columns: 40px 1fr;
+    column-gap: 10px;
+  }
+
+  .heading {
+    font-size: 1.15rem;
+  }
+
+  .text,
+  .checklistItem {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .card {
+    border-radius: 10px;
+  }
+
+  .imageWrapper {
+    min-height: 190px;
+    max-height: 220px;
+    margin: 12px 12px 0;
+  }
+
+  .content {
+    padding: 20px 18px 24px;
+  }
+
+  .heading {
+    font-size: 1.05rem;
+  }
+
+  .iconWrapper svg {
+    width: 40px;
+    height: 40px;
+  }
+}

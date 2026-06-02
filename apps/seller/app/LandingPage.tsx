@@ -12,6 +12,7 @@ import {
   FarmSection,
   ValueColumns,
   BottomSection,
+  LegacySection
 } from '../components/landing-page';
 import Cookies from 'js-cookie';
 
@@ -30,6 +31,7 @@ const LandingPage = () => {
       <main id="main-content">
         <HeroSection />
         <TrustBadges />
+        <LegacySection />
         <PatternSection />
         <FarmSection />
         <ValueColumns />
