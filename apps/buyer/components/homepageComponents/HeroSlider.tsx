@@ -30,26 +30,34 @@ const HeroSlider = () => {
     return () => clearInterval(interval);
   }, [heroImages.length]);
 
-  const messages = useMemo(() => [
+
+
+const messages = useMemo(
+  () => [
     {
-      title: 'Connecting the World\'s Food Supply Chain',
-      desc1: 'Trade only with trusted and authenticated suppliers.',
-      desc2: 'Protect every transaction with safe digital payments.',
-      desc3: 'Get your goods delivered on time, every time.',
+      title: 'The Operating System for Global Food Trade',
+      subTitle:"Source to settlement. Six integrated apps. One verified network.",
+      desc1: 'Verified growers, processors, packers, and logistics across 40+ countries.',
+      desc2: 'Every trade traceable from the field to your dock.',
+      desc3: 'Built where fragmented supply chains used to be.',
     },
     {
-      title: 'Transformation in Agriculture & Food Systems',
-      desc1: 'Broken Value Chain Dependence on brokers reduces profits and market access for farmers.',
-      desc2: 'Lack of transparency drives higher consumer prices and limits trust.',
-      desc3: 'Small-scale farmers are excluded from global markets and growth potential',
+      title: '97% U.S. farms. Already on the map. Trade is moving',
+      subTitle:'We pre-loaded the entire national catalog, and let the farmers come claim what was already theirs.',
+      desc1: 'Farmers: find your farm in 10 seconds. Claim it in 90.',
+      desc2: '6.1M+ products pre-cataloged with active quotes across 29+ verified categories.',
+      desc3: 'Buyers post requirements. AI-matched quotes returned in minutes, not weeks. Verified sellers and PPDs compete to be selected.',
     },
     {
-      title: 'World TradeX – Transforming Global Agri-Trade',
-      desc1: 'Farmers and producers list products directly cutting out middlemen.',
-      desc2: 'Integrated logistics & financial systems ensure smooth transactions.',
-      desc3: 'Buyers access a worldwide commodity database with fair',
+      title: 'Not Every Supplier Gets In',
+      subTitle:'The food businesses on World TradeX have cleared a verification stack most platforms skip entirely.',
+      desc1: 'Business registration, KYB document review, and continuous sanctions screening on every entity.',
+      desc2: 'Every dollar flows through a regulated US banking partner with conditional escrow release.',
+      desc3: 'Every shipment tracked field-to-dock — even when the signal drops.',
     },
-  ], []);
+  ],
+  []
+);
 
   return (
     <div className="position-relative w-100 overflow-hidden new-hero-section">
@@ -67,17 +75,20 @@ const HeroSlider = () => {
         />
       ))}
 
-      <div
+        <div
         className="position-absolute top-0 start-0 w-100 h-100"
         style={{
-          background: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 20%, rgba(0,0,0,0.8) 100%)',
+            background: 'linear-gradient(rgb(0 0 0 / 49%) 20%, rgb(0 0 0) 100%)'
         }}
       />
 
       <div className="position-relative container mt-16 mt-md-10 h-100 d-flex flex-column justify-content-center" >
-        <h1 className="hero-main-title fw-bold text-white text-start display-5 mb-8 line-clamp-2">
+        <h1 className="hero-main-title fw-bold text-white text-start display-5 line-clamp-2">
           {messages[currentSlide].title}
         </h1>
+          <p className="mb-8   source-step-description">
+         {messages[currentSlide].subTitle}
+        </p>
         <div className="position-relative ai-search-bar-width mb-8">
           <div className="hero-search-tabs">
             <div
