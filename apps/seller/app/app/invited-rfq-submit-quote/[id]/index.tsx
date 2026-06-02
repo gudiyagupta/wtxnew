@@ -35,6 +35,7 @@ import {
   Weight,
 } from '../../open-rfq-quote-form/interfaces';
 import AddressComponent from '../../open-rfq-quote-form/AddressComponent';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
@@ -124,6 +125,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
 
   const [currentSeller, setcurrentSeller] = useState<any>(null);
+
+  // fetch seller profile to get step1Data addresses (same as open-rfq-quote-form)
+  const { data: sellerDetailsData } = useQuery(GET_USER_DETAILS, {
+    variables: { sellerId: currentSeller },
+    skip: !currentSeller,
+    fetchPolicy: 'network-only',
+  });
 
   // Tracker inventory (for TrackerRequirementCard - same as open form)
   const { data: trackerInventoryData } = useQuery(GET_TRACKER_INVENTORY, {
@@ -605,6 +613,58 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   }, [matchedItem]);
 
+   // Re-populate addresses when seller profile data arrives (step1Data.addresses)
+   useEffect(() => {
+    if (!matchedItem || !sellerDetailsData) return;
+    const farm = matchedItem?.farmLocation;
+    const step1Addresses: any[] = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.addresses || [];
+    const registeredBusinessName = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.registeredBusinessName || '';
+    const sellerAddresses = step1Addresses.map((addr: any, index: number) => ({
+      id: `seller-addr-${index}`,
+      companyName: registeredBusinessName || (matchedItem?.buyerData as any)?.businessName || '',
+      addressLine1: addr?.addressLine1 || '',
+      addressLine2: addr?.addressLine2 || '',
+      city: addr?.city || '',
+      state: addr?.provinceState || '',
+      country: addr?.country || '',
+      zipCode: addr?.zipPostalCode || '',
+      contactName: (matchedItem?.sellerName as string) || (matchedItem?.buyerData as any)?.name || '',
+      phone: (matchedItem?.buyerData as any)?.phone || '',
+      email: '',
+    }));
+
+    if (farm && (farm.addressLine1 || farm.country || farm.city)) {
+      const defaultAddress = {
+        id: 'default-' + (matchedItem?.id || ''),
+        companyName: registeredBusinessName || (matchedItem?.buyerData as any)?.businessName || '',
+        addressLine1: farm.addressLine1 || '',
+        addressLine2: farm.addressLine2 || '',
+        city: farm.city || '',
+        state: farm.state || '',
+        country: farm.country || '',
+        zipCode: farm.zipCode || '',
+        contactName: (matchedItem?.sellerName as string) || (matchedItem?.buyerData as any)?.name || '',
+        phone: (matchedItem?.buyerData as any)?.phone || '',
+        email: '',
+      };
+      const remainingSellerAddresses = sellerAddresses.filter(
+        (addr) => addr.addressLine1 !== defaultAddress.addressLine1
+      );
+      setAddresses((prev) => {
+        // Keep any manually-added addresses (id starts with 'address-')
+        const manualAddresses = prev.filter((a) => a.id?.startsWith('address-'));
+        return [defaultAddress, ...remainingSellerAddresses, ...manualAddresses];
+      });
+      setSelectedAddressId((prev) => prev || defaultAddress.id);
+    } else if (sellerAddresses.length > 0) {
+      setAddresses((prev) => {
+        const manualAddresses = prev.filter((a) => a.id?.startsWith('address-'));
+        return [...sellerAddresses, ...manualAddresses];
+      });
+      setSelectedAddressId((prev) => prev || sellerAddresses[0].id);
+    }
+  }, [sellerDetailsData, matchedItem]);
+
   const fetchDetails = (matchedItem: any) => {
     try {
       setShowSpinner(true);
@@ -636,11 +696,31 @@ const InvitedRfqSumbitQuote = (props: any) => {
         state: farm?.state,
         zipCode: farm?.zipCode,
       });
+
+      // Populate addresses for PickupAddressCard (same as open-rfq-quote-form)
+      const step1Addresses: any[] = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.addresses || [];
+      const registeredBusinessName = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.registeredBusinessName || '';
+      const sellerAddresses = step1Addresses.map((addr: any, index: number) => ({
+        id: `seller-addr-${index}`,
+        companyName: registeredBusinessName || (matchedItem?.buyerData as any)?.businessName || '',
+        addressLine1: addr?.addressLine1 || '',
+        addressLine2: addr?.addressLine2 || '',
+        city: addr?.city || '',
+        state: addr?.provinceState || '',
+        country: addr?.country || '',
+        zipCode: addr?.zipPostalCode || '',
+        contactName: (matchedItem?.sellerName as string) || (matchedItem?.buyerData as any)?.name || '',
+        phone: (matchedItem?.buyerData as any)?.phone || '',
+        email: '',
+      }));
+
+
+
       // Populate addresses for PickupAddressCard (same as open form)
       if (farm && (farm.addressLine1 || farm.country || farm.city)) {
         const defaultAddress = {
-          id: 'invited-pickup-' + (matchedItem?.id || Date.now()),
-          companyName: (matchedItem?.buyerData as any)?.businessName || '',
+          id: 'default-' + (matchedItem?.id || Date.now()),
+          companyName: registeredBusinessName || (matchedItem?.buyerData as any)?.businessName || '',
           addressLine1: farm.addressLine1 || '',
           addressLine2: farm.addressLine2 || '',
           city: farm.city || '',
@@ -652,9 +732,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
             (matchedItem?.buyerData as any)?.name ||
             '',
           phone: (matchedItem?.buyerData as any)?.phone || '',
+          email: '',
         };
-        setAddresses([defaultAddress]);
+        const remainingSellerAddresses = sellerAddresses.filter(
+          (addr) => addr.addressLine1 !== defaultAddress.addressLine1
+        );
+        setAddresses([defaultAddress, ...remainingSellerAddresses]);
         setSelectedAddressId(defaultAddress.id);
+      } else if (sellerAddresses.length > 0) {
+        setAddresses(sellerAddresses);
+        setSelectedAddressId(sellerAddresses[0].id);
       }
       setShowSpinner(false);
       // }
@@ -920,6 +1007,86 @@ const InvitedRfqSumbitQuote = (props: any) => {
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
+  // Attach Google Autocomplete to the "Add New Address" form input when it becomes visible
+  useEffect(() => {
+    if (!showAddAddressForm) return;
+    const timer = setTimeout(() => {
+      const input = document.getElementById('addressLine1') as HTMLInputElement;
+      if (!input) return;
+      const autocomplete: any = new google.maps.places.Autocomplete(input);
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        const place = autocomplete.getPlace();
+        if (!place?.address_components) return;
+        let newAdd: any[] = [];
+        let newAdd1: any[] = [];
+        let temp: any;
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            { method: 'GET', redirect: 'follow' as RequestRedirect }
+          );
+          const result = await response.json();
+          temp = result?.data;
+          setCountriesAndStates(result?.data);
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor':
+            case 'neighborhood':
+            case 'premise':
+            case 'room':
+            case 'route':
+            case 'street_number':
+            case 'subpremise':
+              newAdd.push(item?.long_name);
+              break;
+            case 'intersection':
+            case 'landmark':
+            case 'sublocality':
+            case 'sublocality_level_1':
+            case 'sublocality_level_2':
+            case 'sublocality_level_3':
+            case 'sublocality_level_4':
+            case 'sublocality_level_5':
+              newAdd1.push(item?.long_name);
+              break;
+            case 'country':
+              country = item?.long_name;
+              setNewAddressData((prev: any) => ({
+                ...prev,
+                addressLine1: newAdd.length > 0 ? newAdd.join(' ') : place.address_components[0].long_name,
+                addressLine2: newAdd1.join(' '),
+                country: item.long_name,
+              }));
+              break;
+            case 'administrative_area_level_1':
+              state = item?.long_name;
+              setNewAddressData((prev: any) => ({ ...prev, state: item.long_name }));
+              break;
+            case 'locality':
+              setNewAddressData((prev: any) => ({ ...prev, city: item.long_name }));
+              break;
+            case 'postal_code':
+              setNewAddressData((prev: any) => ({ ...prev, zipCode: item.long_name }));
+              break;
+            default:
+              break;
+          }
+        }
+        if (temp) {
+          const selectedCountryData = temp.find((item: any) => item?.name === country);
+          setStates(selectedCountryData?.states || []);
+          getCities(state, country);
+        }
+      });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [showAddAddressForm]);
+
   return (
     <section className="mt-12">
       <div className="container">
@@ -1091,17 +1258,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             productDetails={
                               productDetailData?.getProductDetailsById?.data
                             }
-                            onRemoveProduct={null}
-                            // onRemoveProduct={() => {
-                            //   setProductId('');
-                            //   setFormData((prev: any) => ({
-                            //     ...prev,
-                            //     product: '',
-                            //     category: '',
-                            //     subCategory: '',
-                            //     hsnCode: '',
-                            //   }));
-                            // }}
+                            onRemoveProduct={() => {
+                              setProductId('');
+                              setFormData((prev: any) => ({
+                                ...prev,
+                                product: '',
+                                category: '',
+                                subCategory: '',
+                                hsnCode: '',
+                              }));
+                            }}
                             hsnCode={
                               formData?.hsnCode ||
                               productDetailData?.getProductDetailsById?.data
@@ -1188,7 +1354,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                           setProductId('');
                                         }
                                       }}
-                                      isClearable={false}
+                                      isClearable
+                                    styles={{
+                                      clearIndicator: (provided) => ({
+                                        ...provided,
+                                        cursor: 'pointer',
+                                      }),
+                                    }}
                                     />
                                   </div>
                                 </div>

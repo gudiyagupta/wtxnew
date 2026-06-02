@@ -189,8 +189,8 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
         .filter(Boolean)
         .join(', ') || null);
 
-  // Rating - default to 4.7 if not available
-  const rating = orderData?.item?.rating ? Number(orderData?.item?.rating) : 0;
+ // Rating - sourced from productRating field returned by getOrderDetailsById API
+ const rating = orderData?.productRating ? Number(orderData?.productRating) : 0;
 
   // Order identifiers
   const rfqId =
