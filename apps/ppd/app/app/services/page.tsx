@@ -144,7 +144,7 @@ const ServicesPage = () => {
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value as '' | 'active' | 'inactive')}
             >
-              <option value="">Status</option>
+              <option value="">All</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </select>

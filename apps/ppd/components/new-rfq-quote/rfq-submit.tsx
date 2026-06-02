@@ -7,8 +7,7 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
-import { GET_PPD_SERVICES, GET_RFQ_VIEW_DETAIL, GET_USER_DATA } 
-from '../../graphql/queries/index';
+import { GET_PPD_SERVICES, GET_RFQ_VIEW_DETAIL, GET_USER_DATA } from '../../graphql/queries/index';
 import { SEND_QUOTE_BY_PPD, UPDATE_QUOTE_BY_PPD, ADD_STEP1_ADDRESS, GET_TOTAL_COST } from '../../graphql/mutation/query/index';
 import { AddPpdQuoteRecommendation } from 'apps/ppd/utils/axiosClient';
 import Cookies from 'js-cookie';
@@ -93,6 +92,7 @@ interface PackageDimension {
   height: string;
   unit: string;
   weight: string;
+  weightUnit: string;
   noOfBoxes: string;
 }
 
@@ -180,7 +180,7 @@ const RfqSubmit = () => {
   });
 
   const rfqData = data?.getRfqViewDetail?.data;
-  console.log("🚀 ~ RfqSubmit ~ rfqData:", rfqData)
+  // console.log("🚀 ~ RfqSubmit ~ rfqData:", rfqData)
   const userId = Cookies.get('userId');
 
   const { data: servicesData } = useQuery(GET_PPD_SERVICES, {
@@ -225,6 +225,7 @@ const RfqSubmit = () => {
               return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
             })(),
             weight: pkg.weight?.toString() || '',
+            weightUnit: (pkg.weightUnit || pkg.weight_unit || 'kg') as string,
             noOfBoxes: pkg.boxCount?.toString() || '',
           }))
         : [{
@@ -233,6 +234,7 @@ const RfqSubmit = () => {
             height: '',
             unit: 'cm',
             weight: '',
+            weightUnit: 'kg',
             noOfBoxes: '',
           }];
 
@@ -296,6 +298,7 @@ const RfqSubmit = () => {
       height: '', 
       unit: 'cm', 
       weight: '', 
+      weightUnit: 'kg',
       noOfBoxes: '' 
     }],
     trackerRequirement: {
@@ -1152,7 +1155,7 @@ const RfqSubmit = () => {
                   },
                   weight: {
                     noOfboxes: pkg.weight,
-                    unit: 'kg' as 'kg' | 'lbs' | '',
+                    unit: (pkg.weightUnit === 'kg' || pkg.weightUnit === 'lbs' ? pkg.weightUnit : 'kg') as 'kg' | 'lbs' | '',
                   },
                   numberOfBoxes: pkg.noOfBoxes,
                 }))}
@@ -1169,7 +1172,7 @@ const RfqSubmit = () => {
                   if (key === 'noOfboxes') {
                     updated[index] = {
                       ...updated[index],
-                      weight: value,
+                      weightUnit: value,
                     };
                   } else if (key === 'unit') {
                     // Weight unit - we store it but the current structure doesn't have a separate weight unit field
@@ -1203,6 +1206,7 @@ const RfqSubmit = () => {
                       height: '',
                       unit: 'cm',
                       weight: '',
+                      weightUnit: 'kg',
                       noOfBoxes: '',
                     },
                   ]);

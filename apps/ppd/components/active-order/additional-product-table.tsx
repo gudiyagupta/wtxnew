@@ -1,6 +1,6 @@
 import styles from './additional-product.module.css';
 export const AdditionalProductTable = ({
-  additionalRequiredProduct,
+  additionalRequiredProduct = [],
 }: {
   additionalRequiredProduct: any[];
 }) => {
@@ -18,7 +18,7 @@ export const AdditionalProductTable = ({
             </tr>
           </thead>
           <tbody>
-            {additionalRequiredProduct.map((material: any, index: number) => (
+            {(additionalRequiredProduct || []).map((material: any, index: number) => (
               <tr key={material.productId || index}>
                 <td>{material.name || '-'}</td>
                 <td>{material.unit || '-'}</td>

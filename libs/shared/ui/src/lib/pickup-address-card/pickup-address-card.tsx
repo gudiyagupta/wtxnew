@@ -3,6 +3,7 @@
 import React from 'react';
 import { ContentCard } from '../content-card';
 import { AddressCard } from '../address-card';
+import styles from './pickup-address-card.module.css';
 
 export interface Address {
   id?: string;
@@ -49,7 +50,7 @@ export const PickupAddressCard: React.FC<PickupAddressCardProps> = ({
     <ContentCard title="Select your Pickup address" className={className}>
       {/* Address Cards List */}
       {sortedAddresses.length > 0 && (
-        <div style={{ marginBottom: '20px' }}>
+        <div className={sortedAddresses.length >= 3 ? styles.addressListScroll : styles.addressList}>
           {sortedAddresses.map((address) => (
             <AddressCard
               key={address.id}

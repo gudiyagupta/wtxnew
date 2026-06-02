@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { Building2 } from 'lucide-react';
@@ -43,15 +43,22 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     setSkipStep,
   } = useOnboarding();
 
+  // Handle both formats: API returns addresses[0], SSO consent returns flat structure
+  const primaryAddress = useMemo(() => {
+    if (stepData?.addresses && stepData?.addresses?.[0]) {
+      return stepData?.addresses?.[0];
+    }
+    return stepData;
+  }, [stepData?.addresses, stepData]);
+
   // form values - step 1
-  const primaryAddress = stepData?.addresses?.[0];
   const stepOneInitialValues = {
     registeredBusinessName: stepData?.registeredBusinessName || '',
-    addressLine: primaryAddress?.addressLine1 || stepData?.addressLine || '',
-    country: primaryAddress?.country || stepData?.country || '',
-    provinceState: primaryAddress?.provinceState || primaryAddress?.state || stepData?.provinceState || '',
-    city: primaryAddress?.city || stepData?.city || '',
-    zipPostalCode: primaryAddress?.zipPostalCode || primaryAddress?.zipCode || stepData?.zipPostalCode || '',
+    addressLine: primaryAddress?.addressLine1 || primaryAddress?.addressLine || '',
+    country: primaryAddress?.country || '',
+    provinceState: primaryAddress?.state || primaryAddress?.provinceState || '',
+    city: primaryAddress?.city || '',
+    zipPostalCode: primaryAddress?.zipCode || primaryAddress?.zipPostalCode || '',
     serviceProvidedIn: stepData?.serviceProvidedIn || [],
     businessAssociationNumber: stepData?.businessAssociationNumber || '',
   };
@@ -169,18 +176,31 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   // fetch address dropdown values
   useEffect(() => {
     const fetchList = async () => {
-      const defaultCountry = primaryAddress?.country || stepData?.country;
-      const defaultState = primaryAddress?.provinceState || primaryAddress?.state || stepData?.provinceState;
-      if (defaultCountry && countryOptions?.length > 0) {
-        await handleCountryChange(defaultCountry);
-        if (defaultState) {
-          handleStateChange(defaultState, defaultCountry);
-        }
+      const defaultCountry = primaryAddress?.country;
+      const defaultState = primaryAddress?.state || primaryAddress?.provinceState;
+      if (!defaultCountry || countryOptions?.length === 0) return;
+
+      const tempList = countryOptions?.find((c: any) => c?.value === defaultCountry);
+      if (tempList?.states) {
+        const formattedStates = tempList?.states?.map((state: any) => ({
+          label: state?.name,
+          value: state?.name,
+          state_code: state.state_code,
+        }));
+        setStateOptions(formattedStates);
+      }
+
+      if (defaultState) {
+        const cities = await fetchCities(defaultState, defaultCountry);
+        setCityOptions(cities);
       }
     };
 
     fetchList();
-  }, [primaryAddress?.country, primaryAddress?.provinceState, primaryAddress?.state, stepData?.country, stepData?.provinceState, countryOptions]);
+  }, [stepData, countryOptions]);
+
+  // Force Formik to fully remount when stepData changes (e.g. after SSO autofill)
+  const formKey = stepData ? JSON.stringify(stepData) : 'initial';
 
   return (
     <>
@@ -210,6 +230,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       </div>
 
       <Formik
+        key={formKey}
         initialValues={stepOneInitialValues}
         validationSchema={stepOneValidationSchema}
         enableReinitialize

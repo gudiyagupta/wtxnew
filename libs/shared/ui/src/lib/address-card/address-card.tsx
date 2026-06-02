@@ -28,37 +28,31 @@ export const AddressCard: React.FC<AddressCardProps> = ({
   isLinkedToProduct = false,
   onSelect,
 }) => {
-  const fullAddress = [
-    address.addressLine1,
-    address.addressLine2,
+  const line1 = [address.addressLine1, address.addressLine2]
+    .filter(Boolean)
+    .join(', ');
+
+  const line2 = [
     address.city,
     address.state,
     address.country,
-    address.zipCode,
+    address.zipCode ? `- ${address.zipCode}` : '',
   ]
     .filter(Boolean)
     .join(', ');
 
-  const contactInfo = [
-    address.contactName,
-    address.phone,
-    address.email,
-  ]
+  const contactInfo = [address.contactName, address.phone, address.email]
     .filter(Boolean)
     .join(', ');
 
   return (
-    <div
-      className={`${styles.addressCard} ${
-        isSelected ? styles.selected : ''
-      }`}
-      onClick={onSelect}
-    >
+    <div className={styles.addressCard} onClick={onSelect}>
       <div className={styles.addressContent}>
         {address.companyName && (
           <div className={styles.companyName}>{address.companyName}</div>
         )}
-        <div className={styles.address}>{fullAddress}</div>
+        {line1 && <div className={styles.addressLine}>{line1}</div>}
+        {line2 && <div className={styles.addressLine}>{line2}</div>}
         {contactInfo && (
           <div className={styles.contactInfo}>{contactInfo}</div>
         )}
@@ -79,4 +73,3 @@ export const AddressCard: React.FC<AddressCardProps> = ({
     </div>
   );
 };
-
