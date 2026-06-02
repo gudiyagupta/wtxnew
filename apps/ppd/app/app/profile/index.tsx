@@ -129,6 +129,13 @@ const ProfileControl = () => {
     setSelectBankOption(true)
     // setAddBankModal(true); // Open the modal
   };
+    useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
   const handleRemobePayxAccount = async (Index: any) => {
     setIsLoading(true);
     try {

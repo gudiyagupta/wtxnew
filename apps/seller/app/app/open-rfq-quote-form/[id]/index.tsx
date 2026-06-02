@@ -1479,7 +1479,7 @@ const RfqOpenSendQuote = (props: any) => {
                                             No products are created.
                                           </p>
                                           <a
-                                            href="/app/product/create"
+                                           href="/app/product?openDrawer=true"
                                             style={{
                                               color: '#2563eb',
                                               fontSize: '14px',

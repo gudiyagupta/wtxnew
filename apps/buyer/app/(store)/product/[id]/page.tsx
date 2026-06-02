@@ -41,7 +41,7 @@ import AlbyData from 'apps/buyer/components/alby/alby';
 import { formattedAddress, slugify } from 'apps/buyer/utils/functions';
 import "../styles.css"
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
-import verifiedFarmBadge from '../../../../assets/verified_farm_badge.png';
+import verifiedFarmBadge from '../../../../assets/verified_farm_badge.svg';
 
 interface Props {
   params: { id: string };

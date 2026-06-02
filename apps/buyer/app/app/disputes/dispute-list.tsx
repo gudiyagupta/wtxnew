@@ -18,7 +18,6 @@ import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
 import archiveIcon from "../../../assets/Vector.png"
 import progressIcon from "../../../assets/Progress.png"
-import newIcon from "../../../assets/NewIcon.png"
 
 
 
@@ -31,7 +30,6 @@ const columns = [
 ];
 
 const summaryConfig = [
-  { label: 'New', keys: ['new'] },
   { label: 'Open', keys: ['open'] },
   { label: 'Pending', keys: ['in_progress', 'pending'] },
   { label: 'Closed', keys: ['closed'] },
@@ -39,9 +37,6 @@ const summaryConfig = [
 ];
 
 const summaryIconMap: Record<string, JSX.Element> = {
-  New: (
-    <img src={newIcon.src} alt="New Icon" width={24} height={24}/>
-  ),
   Open: (
     <ArrowUpRight size={22} strokeWidth={1.8} />
   ),

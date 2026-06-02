@@ -180,7 +180,9 @@ export const RfqCard = ({
               </p>
             )}
             <h2 className={styles.rfqTitle}>
-              {rfq?.title?.startsWith('PO ') ? '' : `RFQ ${rfq?.id} - `}{rfq?.title}
+               {rfq?.title?.startsWith('PO ') ? '' : (
+                <span translate="no" className="notranslate">{`RFQ ${rfq?.id} - `}</span>
+              )}{rfq?.title}
             </h2>
             <p className={styles.rfqDateTime}>For {createdForLabel}</p>
           </div>

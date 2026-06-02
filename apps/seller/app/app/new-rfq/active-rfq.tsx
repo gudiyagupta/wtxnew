@@ -639,12 +639,70 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       setPostedTimeRange(range);
     }
   };
+ const checkOnboardingStatus = () => {
+    const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
+    if (!isOnboardingComplete) {
+      SetShowOnboardingAlert(true);
+      setAlertText({
+        title: 'Complete Onboarding',
+        line1: 'Please complete your onboarding before sending a quote.',
+        line2: 'Click on proceed to continue.',
+        ctaLabel: 'Proceed',
+      });
+      return false;
+    }
+    return true;
+  };
+
+  // Check KYC status
+  const checkKycStatus = () => {
+    const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null);
+    const isKycDone = !rawKycFlag;
+    if (!isKycDone) {
+      SetShowOnboardingAlert(true);
+      setAlertText({
+        title: 'KYC Verification',
+        line1: 'Please complete your KYB before sending a quote.',
+        line2: 'Click on proceed to continue.',
+        ctaLabel: 'Proceed',
+      });
+      return false;
+    }
+    return true;
+  };
+
+  // Check bank account
+  const checkBankAccount = () => {
+    const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded;
+    if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
+      SetShowOnboardingAlert(true);
+      setAlertText({
+        title: 'Add Bank Account',
+        line1: 'Please add your bank account before sending a quote.',
+        line2: 'Click on proceed to continue.',
+        ctaLabel: 'Proceed',
+      });
+      return false;
+    }
+    return true;
+  };
+
+  // Combined check for all validations
+  const validateBeforeSubmit = () => {
+    // First check onboarding
+    if (!checkOnboardingStatus()) return false;
+    // Then check KYC
+    if (!checkKycStatus()) return false;
+    // Then check bank account
+    if (!checkBankAccount()) return false;
+    return true;
+  };
 
   const handleSubmitQuotation = (rfqId: string, type: 'open' | 'invited') => {
     console.log("type", type);
     console.log("rfqId", rfqId);
     if (rfqId) {
-      const isAllowed: boolean = handleCheckOnboarding();
+     const isAllowed: boolean = validateBeforeSubmit();
       if (isAllowed) {
         if (type === 'invited') {
           window.location.href = `/app/invited-rfq-submit-quote/${rfqId}`;
@@ -945,10 +1003,16 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             primaryCtaLabel={alertText.ctaLabel || 'Start'}
             handleAlert={() => {
               SetShowOnboardingAlert(false)
-              window.location.href = '/app/profile'
+                SetShowOnboardingAlert(false);
+              // If it's bank account check, open bank drawer on profile
+              if (alertText.title === 'Add Bank Account') {
+                window.location.href = '/app/profile?openDrawer=bank';
+              } else {
+                window.location.href = '/app/profile';
+              }
             }}
             handleClose={() => {
-              SetShowOnboardingAlert(false)
+              SetShowOnboardingAlert(false);
             }}
             textLine1={alertText.line1}
             textLine2={alertText.line2}

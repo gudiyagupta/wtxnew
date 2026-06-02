@@ -665,7 +665,7 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             productImage={order?.poDetails?.item?.image}
                             description={order?.description || 'No description available'}
                             enableDescriptionToggle={true}
-                            descriptionPreviewLimit={200}
+                            descriptionPreviewLimit={180}
                             categoryName={undefined}
                             subcategoryName={undefined}
                             listedPrice={listedPriceValue}

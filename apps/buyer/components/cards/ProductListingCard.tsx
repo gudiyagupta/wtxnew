@@ -164,11 +164,8 @@ export const ProductListingCard: React.FC<ProductListingCardProps> = ({
   const daysUntilExpiry = calculateDaysUntilExpiry(expiresIn);
   const isInTransitVariant = cardVariant === 'in-transit';
   const isActive = status === 'active';
-  const normalizedDescriptionLength = (description || '').trim().length;
-  const effectiveToggleLimit =
-    descriptionPreviewLimit > 0 ? Math.min(descriptionPreviewLimit, 120) : 120;
   const hasLongDescriptionByLimit =
-    normalizedDescriptionLength > effectiveToggleLimit;
+    enableDescriptionToggle && isDescriptionOverflowing;
   const hasLongDescription =
     enableDescriptionToggle &&
     (hasLongDescriptionByLimit || isDescriptionOverflowing);
