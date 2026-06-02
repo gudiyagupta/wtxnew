@@ -1,6 +1,6 @@
 import styles from './additional-product.module.css';
 export const AdditionalProductTable = ({
-  additionalRequiredProduct: [],
+  additionalRequiredProduct = [],
 }: {
   additionalRequiredProduct: any[];
 }) => {
