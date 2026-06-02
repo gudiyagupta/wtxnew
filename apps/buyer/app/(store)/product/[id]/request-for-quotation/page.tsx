@@ -18,6 +18,7 @@ import Counter from '../../../../../components/cartCounter/cartCounter';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import { getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
 import { Spinner } from '@wtx/shared/ui';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
 import { Storage } from 'aws-amplify';
