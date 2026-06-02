@@ -362,7 +362,6 @@ const Message = () => {
     if (!Messagesocket) return;
 
     const handleNewMessage = (data: any) => {
-      console.log('[Seller] newMessage event:', data);
       const newMsg = data?.data;
       const isCurrentChat = selectedUser?.id === newMsg?.chatId;
 
@@ -405,7 +404,6 @@ const Message = () => {
 
     // Handle message delivered status
     const handleMessageDelivered = (payload: any) => {
-      console.log('Message delivered event:', payload);
       
       // Handle array format: ["User_Online_Message_Delivered", {...}]
       const data = Array.isArray(payload) ? payload[1] : payload;
@@ -430,7 +428,6 @@ const Message = () => {
 
     // Handle message read status
     const handleMessageRead = (payload: any) => {
-      console.log('Message read event:', payload);
       
       // Handle array format: ["User_Online_Message_Read", {...}]
       const data = Array.isArray(payload) ? payload[1] : payload;
@@ -455,7 +452,6 @@ const Message = () => {
 
     // Handle user online/offline status
     const handleUserStatus = (payload: any) => {
-      console.log('User status event:', payload);
       
       // Handle array format or direct payload
       const data = Array.isArray(payload) ? payload[1] : payload;
@@ -520,10 +516,7 @@ const Message = () => {
       
       
       // The status field contains 'typing' or 'stopTyping'
-      const status = data?.status;
-      
-      console.log('Status:', status, 'Success:', data?.success);
-      
+      const status = data?.status;      
       // If success is true and we have a status
       if (data?.success && status) {
         if (status === 'typing') {
@@ -955,9 +948,6 @@ const Message = () => {
   };
 
   const handleUserTypeSelect = (userType: any) => {
-    console.log('Selected RFQ/PO:', selectedRFQPO);
-    console.log('Selected User Type:', userType);
-    
     // TODO: Implement logic to create new chat with selected RFQ/PO and user type
     // This will involve calling your backend API to create a new conversation
     toast.success(`Starting new chat with ${userType.type} about ${selectedRFQPO?.id}`);
@@ -1022,11 +1012,7 @@ const Message = () => {
           sellerId: currentSellerId,
           [userTypeField]: userId,
         };
-
-        console.log('[handleChatSelect] Emitting createChat:', CreateChatBody);
-
         const successHandler = (data: any) => {
-          console.log('[handleChatSelect] Received success:', data);
           if (data?.success && data?.data) {
             resolve(data.data);
           } else {
@@ -1047,8 +1033,6 @@ const Message = () => {
         Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
         Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
       });
-
-      console.log('[handleChatSelect] Chat created/exists:', createdChat);
 
       // Ensure receiverUser has the fullName from our selection
       const chatWithName = {

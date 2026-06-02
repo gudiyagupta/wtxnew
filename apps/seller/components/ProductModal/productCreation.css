@@ -329,6 +329,42 @@
 }
 
 /* ---------- AI upload (Figma alignment) ---------- */
+.aiu-custom-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1055;
+}
+
+.aiu-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1056;
+  width: 520px;
+  max-width: 100%;
+  background: #ffffff;
+  box-shadow: -18px 0 38px rgba(0, 0, 0, 0.14);
+  border-left: 1px solid #e5e7eb;
+  overflow-y: auto;
+  animation: aiu-slide-in 0.3s ease forwards;
+}
+
+.aiu-panel-static {
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  border: none;
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes aiu-slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
 .aiu-shell {
   padding: 8px 8px 16px;
 }
@@ -506,6 +542,33 @@
 }
 
 /* ---------- Choose mode (Figma) ---------- */
+.pcm-custom-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1055;
+}
+
+.pcm-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1056;
+  width: 520px;
+  max-width: 100%;
+  background: #ffffff;
+  box-shadow: -20px 0 45px rgba(0, 0, 0, 0.08);
+  border-left: 1px solid #e5e7eb;
+  overflow-y: auto;
+  animation: pcm-slide-in 0.3s ease forwards;
+}
+
+@keyframes pcm-slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
 .pcm-body {
   position: relative;
   padding: 16px 18px 22px;

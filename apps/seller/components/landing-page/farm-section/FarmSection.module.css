@@ -1,0 +1,208 @@
+.section {
+  padding: 2rem 0;
+  background-color: #f9fafb;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 1.2fr 1.8fr;
+  background-color: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5e7eb;
+}
+
+.imageWrapper {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  border-radius: 12px 0 0 12px;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.content {
+  padding: 40px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.iconWrapper {
+  flex-shrink: 0;
+}
+
+.headingRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.farmIcon {
+  display: block;
+  color: #22c55e;
+}
+
+.body {
+  margin-left: 58px;
+}
+
+.heading {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.text {
+  font-size: 0.88rem;
+  color: #4b5563;
+  line-height: 1.75;
+  margin: 0 0 14px;
+}
+
+.text:last-child {
+  margin-bottom: 0;
+}
+
+.emphasis {
+  font-weight: 600;
+  text-decoration: underline;
+  color: #22c55e;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: #374151;
+  line-height: 1.5;
+}
+
+.stepIcon {
+  color: #22c55e;
+  flex-shrink: 0;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .section {
+    padding: 2rem 0;
+  }
+
+  .card {
+    grid-template-columns: 1.2fr 1.6fr;
+  }
+
+  .imageWrapper {
+    min-height: 300px;
+  }
+
+  .content {
+    padding: 32px 36px;
+  }
+
+  .heading {
+    font-size: 1.25rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .section {
+    padding: 1.5rem 0;
+  }
+
+  .container {
+    padding: 0 20px;
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+  }
+
+  .imageWrapper {
+    min-height: 200px;
+    max-height: 240px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .content {
+    padding: 28px 24px;
+  }
+
+  .heading {
+    font-size: 1.15rem;
+  }
+
+  .text {
+    font-size: 0.85rem;
+  }
+
+  .step {
+    font-size: 0.85rem;
+  }
+
+  .body {
+    margin-left: 0;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .section {
+    padding: 1.5rem 0;
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+
+  .card {
+    border-radius: 8px;
+  }
+
+  .imageWrapper {
+    min-height: 170px;
+    max-height: 210px;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .content {
+    padding: 22px 18px;
+  }
+
+  .heading {
+    font-size: 1.05rem;
+  }
+
+  .text {
+    font-size: 0.82rem;
+  }
+
+  .step {
+    font-size: 0.82rem;
+    gap: 8px;
+  }
+}
