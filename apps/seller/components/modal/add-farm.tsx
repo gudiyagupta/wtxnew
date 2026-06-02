@@ -63,7 +63,7 @@ const AddFarm = (props: any) => {
   const [coordinates, setCoordinates] = useState(center);
   const [placeDetails, setPlaceDetails] = useState(null);
   const searchBoxRef: any = useRef(null);
-    const fetchCity = (country: string, state: string) => {
+  const fetchCity = useCallback((country: string, state: string) => {
     const mappingOfCountryCode = countriesAndStates.find(
       (item: any) => item?.name === country
     );
@@ -83,7 +83,7 @@ const AddFarm = (props: any) => {
       .then((res) => res.json())
       .then((result) => setCities(result?.data))
       .catch((error) => console.log('error', error));
-  };
+  }, [countriesAndStates, setCities]);
 
 const updateAddressFields = (
   addressValues: any,
@@ -222,6 +222,11 @@ const handleMapClick = useCallback(
           setFieldValue("location.country", country);
           setFieldValue("location.zipCode", zipCode);
 
+          // Fetch cities dropdown based on detected country and state
+          if (country && state) {
+            fetchCity(country, state);
+          }
+
           setPlaceDetails(results[0]);
         } else {
           console.error("Geocoder failed due to: " + status);
@@ -229,7 +234,7 @@ const handleMapClick = useCallback(
       }
     );
   },
-  []
+  [fetchCity]
 );
 
 

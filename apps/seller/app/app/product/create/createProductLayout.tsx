@@ -57,6 +57,7 @@ import TextEditor from 'apps/seller/components/text-editor/TextEditor';
 import Cookies from 'js-cookie';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import ProductLimitModal from 'apps/seller/components/modal/ProductLimitModal';
 import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 import { Button } from 'react-bootstrap';
 import { FaChevronDown } from 'react-icons/fa6';
@@ -257,6 +258,8 @@ const CreateProductLayout = () => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [textline1,setTextline1]=useState('')
   const [textline2,setTextline2]=useState('')
+  const [showLimitModal, setShowLimitModal] = useState(false)
+  const [limitModalMessage, setLimitModalMessage] = useState('')
   const [aitype,setaitype]=useState<any>('')
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
@@ -1106,8 +1109,18 @@ const CreateProductLayout = () => {
           return;
         }
       }
-       else {
-        toast.error(data?.checkProductDuplication?.message);
+      else {
+        const message = data?.checkProductDuplication?.message || '';
+        const lowerMessage = message.toLowerCase();
+        const isLimitMessage =
+          lowerMessage.includes('maximum of 5') || lowerMessage.includes('5 times');
+
+        if (isLimitMessage) {
+          setLimitModalMessage(message);
+          setShowLimitModal(true);
+        } else {
+          toast.error(message);
+        }
       }
     } catch (err: any) {
       console.error('DEBUG: Error during submission:', err);
@@ -3457,6 +3470,13 @@ useEffect(()=>{
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
+      {/* Product Listing Limit Modal */}
+      {showLimitModal && (
+        <ProductLimitModal
+          message={limitModalMessage}
+          onClose={() => setShowLimitModal(false)}
+        />
+      )}
       <Lightbox
         open={lightboxOpen}
         close={() => setLightboxOpen(false)}
