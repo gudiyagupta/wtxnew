@@ -542,6 +542,24 @@ export default function ShipmentTrackingCard({
               communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
             />
           </div>
+          {(() => {
+            type ARP = { provider?: string; orderStatus?: string | null; connectedOrder?: { orderStatus?: string } | null };
+            const buyerMaterials = (additionalRequiredProduct ?? [] as ARP[]).filter(
+              (p: ARP) => p?.provider === 'Buyer'
+            );
+            const totalCount = buyerMaterials.length;
+            const deliveredCount = buyerMaterials.filter((p: ARP) =>
+              p?.orderStatus === 'DELIVERED' ||
+              p?.connectedOrder?.orderStatus === 'DELIVERED'
+            ).length;
+            return (
+              <div className={styles.paymentVerifiedSection}>
+                <p className={styles.paymentVerifiedMessage}>
+                  {deliveredCount} of {totalCount} materials have been delivered to you.
+                </p>
+              </div>
+            );
+          })()}
           {orderDetailsData?.logisticsBy === 'ThirdParty' && (
             <DynamicThirdPartyLogisticsAccordion
               orderData={orderDetailsData}
