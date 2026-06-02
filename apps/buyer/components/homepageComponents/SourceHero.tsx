@@ -36,10 +36,14 @@ const SourceHero: React.FC = () => {
             <div className="col-lg-6">
               <div className="">
                 <h1 className="source-hero-title">
-                  Source direct from Farmer, Producer or PPD (Packer, Processor, Distributors)
+                  Skip three layers of margin
                 </h1>
+                <p className="mb-8 source-step-description">
+                Most food businesses lose 18–34% of their margin to brokers, repackagers, and middlemen they never meet. The growers and processors who actually produce their inventory? They've never spoken. 
+World TradeX puts them in the same room.
+</p>
                 {!buyerId && (<Link href="/user-selection" className="btn btn-light text-black">
-                  Create an Account
+                  Apply for Buyer Access
                 </Link>)}
               </div>
             </div>
@@ -59,10 +63,10 @@ const SourceHero: React.FC = () => {
                 <div className="fs-5 text-white">Step 1</div>
                   <div className="source-step-content">
                     <h3 className="source-step-title">
-                      Take Factory Live Tours
+                      Verify the source
                     </h3>
                     <p className="source-step-description">
-                      Experience real-time factory operations and see the production process firsthand.
+                      Tour live operations, review certifications, see the field your goods are growing in, before a single dollar moves.
                     </p>
                   </div>
                   </div>
@@ -77,10 +81,10 @@ const SourceHero: React.FC = () => {
                   <div className="fs-5 text-white">Step 2</div>
                   <div className="source-step-content">
                     <h3 className="source-step-title">
-                      Connect with Top Manufacturers
+                      Build direct relationships.
                     </h3>
                     <p className="source-step-description">
-                      Build direct relationships with verified manufacturers for reliable and efficient sourcing.
+                      Connect with farmers, processors, packers, and distributors who've already cleared verification, including KYB, business registration, and certifications reviewed by our team.
                     </p>
                   </div>
                   </div>
@@ -95,10 +99,10 @@ const SourceHero: React.FC = () => {
                   <div className="fs-5 mb-5 text-white">Step 3</div>
                   <div className="source-step-content">
                     <h3 className="source-step-title">
-                      Get Samples
+                      Sample before you scale
                     </h3>
                     <p className="source-step-description">
-                      Request product samples to check quality before making bulk orders.
+                       Order a test batch. Inspect it. Then commit to volume, with escrow protection on every dollar.
                     </p>
                   </div>
                   </div>

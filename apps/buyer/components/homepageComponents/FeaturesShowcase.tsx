@@ -19,24 +19,23 @@ const FeaturesShowcase: React.FC = () => {
 
   const features = [
     {
-      title: "Direct Farmer Partnerships",
-      description: "Get fresh produce straight from farmers with fair, transparent pricing.",
+   description:
+    "From source to settlement, farmer to buyer, harvest to wire transfer, on a single platform.\nOther marketplaces hand you a supplier list and walk away.",
       background: FUTURE_OF_B2B.src,
-      chatMessage: "I'm looking to purchase 2 tons of Rice this October. My budget is $47,383 — please send me your best quotation"
+      chatMessage: "Sourcing 5,000 MT US #2 Yellow Soybeans for Q1 export. Origin: Iowa / Illinois. Min 35% protein, ≤13% moisture, ≤2% FM. FOB New Orleans. Need verified growers and co-op aggregators only."
     },
     {
-      title: "Secure Payments",
-      description: "Safe, blockchain-powered transactions with guaranteed protection.",
+      description: "World TradeX moves the entire trade: verified sourcing, escrow-held payments, multi-modal logistics, customs clearance, and local-currency payout in 40+ countries, every step traceable from the field to your dock.",
       background: FUTURE_OF_B2B2.src,
-      chatMessage: "I need secure payment processing for my bulk orders."
+      chatMessage: "Sourcing 5,000 MT US #2 Yellow Soybeans for Q1 export. Origin: Iowa / Illinois. Min 35% protein, ≤13% moisture, ≤2% FM. FOB New Orleans. Need verified growers and co-op aggregators only."
     },
     {
-      title: "Seamless Logistics via GoX",
-      description: "Reliable, on-time deliveries with zero transport hassle.",
+      description: "Six apps. One ecosystem. Built for the businesses replacing fragmented food supply chains with infrastructure.",
       background: FUTURE_OF_B2B3.src,
-      chatMessage: "I'm interested in your logistics services for international shipping. What are your delivery timelines?"
+      chatMessage: "Sourcing 5,000 MT US #2 Yellow Soybeans for Q1 export. Origin: Iowa / Illinois. Min 35% protein, ≤13% moisture, ≤2% FM. FOB New Orleans. Need verified growers and co-op aggregators only."
     }
   ];
+
 
   return (
     <section className="container my-12">
@@ -58,12 +57,12 @@ const FeaturesShowcase: React.FC = () => {
           <div className="row h-100 mt-10 px-10">
             {/* Left side - Features */}
             <div className="col-lg-5 col-12 d-flex flex-column gap-3 gap-md-4 justify-content-center">
-              <h2 className="text-black fw-bold mb-4 mb-md-0" style={{ fontSize: 'clamp(1.5rem, 4vw, 2.5rem)' }}>
-                What Sets Us Apart
+                 <h2 className="text-black fw-bold mb-4 mb-md-0" style={{ fontSize: 'clamp(1.5rem, 4vw, 2.5rem)' }}>
+                The Operating System 
                 <br />
-                Key Features Powering the
-                <br />
-                Future of B2B
+                for Global Food Trade
+                 <br />
+              
               </h2>
 
               {features.map((feature, index) => (
@@ -79,8 +78,8 @@ const FeaturesShowcase: React.FC = () => {
                     transition: 'all 0.3s ease'
                   }}
                 >
-                  <div className="fw-semibold mb-1 text-dark">{feature.title}</div>
-                  <div className="text-muted small">{feature.description}</div>
+                  {/* <div className="fw-semibold mb-1 text-dark">{feature.title}</div> */}
+                  <div className="text-muted small" style={{ whiteSpace: 'pre-line' }}>{feature.description}</div>
                 </div>
               ))}
             </div>
