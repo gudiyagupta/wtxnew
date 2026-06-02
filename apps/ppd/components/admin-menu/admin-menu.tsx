@@ -72,7 +72,7 @@ export function AdminMenu() {
   const { data: activeOrderData } = useQuery(GET_ORDER_LIST, {
     variables: {
       skip: 0,
-      limit: 1,
+      limit: 10,
     },
     skip: !ppdId || isActiveOrderPage,
     fetchPolicy: 'no-cache',

@@ -17,8 +17,11 @@ import {
 } from '@wtx/shared/ui';
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
-import { GET_USER_DATA } from 'apps/ppd/graphql/queries/index';
+import { GET_USER_DATA, FETCH_BANK_LIST } from 'apps/ppd/graphql/queries/index';
 import Cookies from 'js-cookie';
+import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import InlineAlertBanner from 'apps/ppd/components/modal/InlineAlertBanner';
+import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
 import { KycStatus } from 'apps/ppd/utils';
 import moment from 'moment';
@@ -133,9 +136,8 @@ const formatCountLabel = (count: number) => {
   if (count === 0) {
     return 'New Request for Quotation';
   }
-  return `${count} New Request${
-    count === 1 ? '' : 's'
-  } for Quotation`;
+  return `${count} New Request${count === 1 ? '' : 's'
+    } for Quotation`;
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
@@ -152,6 +154,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [currentPPD, setCurrentPPD] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
+  const [showBankAlert, setShowBankAlert] = useState(false);
+  const [showBankModal, setShowBankModal] = useState(false);
+  const [pendingRfqId, setPendingRfqId] = useState<string | null>(null);
+  const [countriesList, setCountriesList] = useState<any[]>([]);
+
 
   // Get PPD ID from cookies
   useEffect(() => {
@@ -238,6 +246,32 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     },
     skip: !currentPPD,
   });
+
+  const { data: bankListData } = useQuery(FETCH_BANK_LIST, {
+    variables: { userType: 'PPD' },
+    context: { clientName: 'plaid' },
+    fetchPolicy: 'network-only',
+    skip: !currentPPD,
+  });
+
+  const isBankAccountAdded =
+    userData?.getUser?.data?.isAccountAdded ||
+    !!bankListData?.fetchPlaidDetail?.accounts;
+
+  useEffect(() => {
+    fetch('https://countriesnow.space/api/v0.1/countries/states')
+      .then((r) => r.json())
+      .then((result) => {
+        const mapped = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+        }));
+        setCountriesList(mapped || []);
+      })
+      .catch(() => { });
+  }, []);
+
+
 
   const verificationStatus = userData?.getUser?.data
     ? KycStatus(userData.getUser.data.kyc?.status || '')
@@ -364,6 +398,23 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           </div>
         )}
 
+        {showBankAlert && (
+          <InlineAlertBanner
+            textLine1="Please add your bank account before sending a quote."
+            textLine2="Click on proceed to continue."
+            onProceed={() => {
+              setShowBankAlert(false);
+              setShowBankModal(true);
+            }}
+            onClose={() => {
+              setShowBankAlert(false);
+              setPendingRfqId(null);
+            }}
+          />
+        )}
+
+
+
         {!loading && hasRfqData && !noResults && (
           <>
             <div className={styles.rfqGrid}>
@@ -373,7 +424,14 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                   rfq={rfq}
                   verificationStatus={verificationStatus}
                   showMoreOptions={false}
+                  onUnverified={() => setShowOnboardingAlert(true)}
                   onSubmitQuotation={(rfqId) => {
+                    if (!isBankAccountAdded) {
+                      setPendingRfqId(rfqId);
+                      setShowBankAlert(true);
+                      return;
+                    }
+
                     window.location.href = `/app/new-rfq-details/${rfqId}`;
                   }}
                   onMenuClick={(rfqId, e) => {
@@ -394,6 +452,34 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           </>
         )}
       </div>
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          textLine1="Please complete your onboarding."
+          textLine2="To complete onboarding, please click Yes."
+          handleAlert={() => {
+            setShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => setShowOnboardingAlert(false)}
+        />
+      )}
+
+      {showBankModal && (
+        <BankDetailsModal
+          onClose={() => {
+            setShowBankModal(false);
+            setPendingRfqId(null);
+          }}
+          countriesList={countriesList}
+          isAccountAdded={userData?.getUser?.data?.isAccountAdded ?? false}
+          refetchUserDetails={() => {
+            if (pendingRfqId) {
+              window.location.href = `/app/new-rfq-details/${pendingRfqId}`;
+            }
+          }}
+        />
+      )}
+
     </section>
   );
 };

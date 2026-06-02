@@ -119,6 +119,15 @@ const ProfileControl = () => {
     fetchPolicy: 'network-only',
   });
 
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
+
+
   // api - get onboarding progress
   const {
     data: onboardingProgressData,
@@ -666,7 +675,7 @@ const ProfileControl = () => {
       value: userDetail?.step1Data?.registeredBusinessName || 'N/A',
     },
     {
-      label: 'Business Association Number',
+      label: 'USDA (FSA) Farm Number',
       value: userDetail?.step1Data?.businessAssociationNumber || 'N/A',
     },
     {
@@ -676,7 +685,7 @@ const ProfileControl = () => {
     {
       label: 'Services Provided In',
       value:
-         userDetail?.step1Data?.serviceProvidedIn?.length > 0
+      userDetail?.step1Data?.serviceProvidedIn?.length > 0
           ? userDetail.step1Data?.serviceProvidedIn.join(', ')
           : 'N/A',
     },
@@ -923,7 +932,7 @@ const ProfileControl = () => {
             </div>
           </ProfileCard>
 
-          {onboardingPending && <OnboardingWarning />}
+          {!onboardingPending && <OnboardingWarning />}
           <div className={profileStyles.sectionGrid}>
             <ProfileCard
               className={profileStyles.pairedCard}
