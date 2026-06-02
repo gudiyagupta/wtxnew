@@ -9,8 +9,8 @@ import { Galleria } from 'primereact/galleria';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
-import verifiedFarmBadge from '../../assets/verified_farm_badge.png';
-import verifiedSellerBadge from '../../assets/verified_seller_badge.png';
+import verifiedFarmBadge from '../../assets/verified_farm_badge.svg';
+import verifiedSellerBadge from '../../assets/verified_seller_badge.svg';
 import WTXLogo from '../../assets/blackLogo.png';
 
 

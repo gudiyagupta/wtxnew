@@ -491,7 +491,7 @@ export default function SecondaryProductData(props: any) {
                     productImage={mappedItem.productImage || undefined}
                     description={mappedItem.description}
                     enableDescriptionToggle={true}
-                    descriptionPreviewLimit={200}
+                     descriptionPreviewLimit={180}
                     categoryName={mappedItem.categoryName || undefined}
                     subcategoryName={mappedItem.subcategoryName || undefined}
                     listedPrice={mappedItem.listedPrice}

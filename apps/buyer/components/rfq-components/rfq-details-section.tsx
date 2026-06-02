@@ -834,8 +834,8 @@ export default function RFQDetailsSection({
                 )}
               </div>
             </div>
-
-            {!isLivestockProduct && !isTransxRFQ && rfqData?.requiredTracker && quoteData?.trackerData  && (
+ 
+         {!isLivestockProduct && !isTransxRFQ && (rfqData?.requiredTracker || rfqData?.integrityTracker) && quoteData?.trackerData && (
               <div className={styles.detailsSubSection}>
                 <div className={styles.subSectionTitle}>Tracker Requirement</div>
                 <div className={styles.subSectionContent}>
