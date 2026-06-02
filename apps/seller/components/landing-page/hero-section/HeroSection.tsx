@@ -2,9 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Play } from 'lucide-react';
 import styles from './HeroSection.module.css';
-// import FarmImage from 'apps/seller/assets/usda.svg';
+import FarmImage from 'apps/seller/assets/usda.svg';
 import HeroVideoEmbed from './HeroVideoEmbed';
-
 
 export default function HeroSection() {
   return (
@@ -23,18 +22,29 @@ export default function HeroSection() {
             </p>
           </blockquote>
           <p className={styles.heroDescription}>
-            Most farmers stop reading right there. They&apos;ve been promised
-            &ldquo;global buyers&rdquo; and &ldquo;fair prices&rdquo; by every
-            middleman who ever stood between them and the people eating their
-            food, and most of those promises made someone else rich. We&apos;re
-            not writing this for them. We&apos;re writing it for the one producer
-            in ten who reads that and says &ldquo;Show me.&rdquo; Not by magic, by
-            knowledge, and by the pattern of every marketplace that ever connected
-            producers to buyers.
+            But this isn&apos;t for every farmer.
+            <br />
+            If you&apos;re someone who is a leader that cares.
+            <br />
+            Someone who wants their farm to outlive them, and grow stronger with
+            every generation that takes over.
+            <br />
+            Then this is for you.
+            <br />
+            <br />
+            Because what I&apos;m about to show you is how the producers who
+            broke free finally earned the respect, and the prices, their work was
+            worth all along.
           </p>
           <nav className={styles.heroButtons} aria-label="Primary actions">
             <Link href="/register" className={styles.btnPrimary}>
-              {/* <Image src={FarmImage} alt="Farm" width={20} height={20} /> */}
+              <Image
+                src={FarmImage}
+                alt="Farm"
+                width={52}
+                height={52}
+                className={styles.btnLogo}
+              />
               Find Your Farm
               <ArrowRight size={16} aria-hidden="true" />
             </Link>

@@ -2874,13 +2874,13 @@ setAttributes(updatedAttributes);
       )}
         {continueModal && (
         <AlertWarningModal
-        handleAlert={() => {
-          if (addedexistingproduct) {
-            handleDuplicateAction();
-          } else {
-            handleDuplicateAction(matchProductId);
-          }
-        }}
+          handleAlert={() => {
+            if (addedexistingproduct) {
+              handleDuplicateAction();
+            } else {
+              handleDuplicateAction(matchProductId);
+            }
+          }}
           handleClose={() => {
             setContinueModal(false);
           }}
