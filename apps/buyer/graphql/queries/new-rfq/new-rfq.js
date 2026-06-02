@@ -1261,6 +1261,7 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
         orderStatus
         status
         country
+         companyLogo
         isBankAdded
         transxPlaidAccountAdded
         transxBankAccountAdded
@@ -1587,6 +1588,8 @@ export const GET_ORDER_DETAIL = gql`
           email
           phone
           kyc
+          joinedWorldtradexDate
+          businessType
         }
         transx {
           businessName
@@ -2127,6 +2130,16 @@ export const GET_PPDRFQ_DETAILS = gql`
             country
             zipCode
           }
+          trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+          trackerOrderStatus
+          trackingLink
+        }
           additionalRequiredProduct {
             productId
             name
@@ -2161,6 +2174,7 @@ export const GET_PPDRFQ_DETAILS = gql`
           estimateTimeScore
         }
         country
+         companyLogo
         isBankAdded
         ppdPlaidAccountAdded
         ppdBankAccountAdded

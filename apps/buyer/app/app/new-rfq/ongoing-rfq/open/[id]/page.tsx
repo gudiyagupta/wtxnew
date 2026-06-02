@@ -923,6 +923,8 @@ export default function QuoteDetailPage({
     resolveImageUrl(quoteData?.ppdImage) ||
     resolveImageUrl(quoteData?.transxImage?.image) ||
     resolveImageUrl(quoteData?.transxImage) ||
+    (sourcing === 'PpdrRFQ' ? ppdrData?.getPPDRFQDetails?.data?.companyLogo : '') ||
+    (sourcing === 'TransxRFQ' ? transxData?.getTransxRFQDetails?.data?.companyLogo : '') ||
     fallbackProductImage ||
     WTX_LOGO_2.src;
   const resolvedProfileImage = profileImageError

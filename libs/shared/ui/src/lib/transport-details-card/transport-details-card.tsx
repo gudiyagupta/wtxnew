@@ -942,7 +942,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
           {!hasLivestockDetails && hasTracker && integrityTracker && (
             <div className={styles.section}>
               <div className={styles.sectionTitle}>
-                Package dimension/weight
+              Tracker Requirement
               </div>
 
               <div className={styles.rowItem}>

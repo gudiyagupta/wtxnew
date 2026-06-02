@@ -9,6 +9,7 @@ import { useQuery, useMutation } from '@apollo/client';
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import datepickerImage from '../../../../../assets/datepicker.png';
+import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import cloudUploadIcon from '../../../../../assets/cloudUploadIcon.png';
 import deleteIcon from '../../../../../assets/deleteIcon.png';
 import { GET_PRODUCT, GET_PROFILE_INFO } from '../../../../../graphql/queries';
@@ -16,14 +17,16 @@ import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
 import Counter from '../../../../../components/cartCounter/cartCounter';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
-import { getKycStatus } from 'apps/buyer/utils/functions';
+import { getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
 import { Spinner } from '@wtx/shared/ui';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
 import { Storage } from 'aws-amplify';
 import requestProductQuoteValidationSchema, { createValidationSchema } from 'apps/buyer/validations/requestProductQuoteValidation';
 import Cookies from 'js-cookie';
-import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
+import WarningModal from 'apps/buyer/components/modal/WarningModal';
+import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { ArrowLeft } from 'lucide-react';
 import { IoWarning } from 'react-icons/io5';
 
@@ -37,34 +40,39 @@ const RequestForQuotation = (props: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const totalItems = Number(window.localStorage.getItem('itemUnit')) || 1;
-  const [buyerId, setBuyerId] = useState('');
+  const [buyerId, setBuyerId] = useState<string>(Cookies.get('userId') || '');
   const [count, setCount] = useState(totalItems);
   const [formattedTotalPrice, setFormattedTotalPrice] = useState('0.00');
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [openTracker, setOpenTracker] = useState(false);
-  const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(0);
   const [isTooltipActive, setIsTooltipActive] = useState(false);
   const [tooltipPlacement, setTooltipPlacement] = useState<'top' | 'bottom'>('top');
   const [tooltipShift, setTooltipShift] = useState(0);
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
   const tooltipBubbleRef = useRef<HTMLSpanElement | null>(null);
-  const getBuyerID = () => {
-    const userID = Cookies.get('userId') || '';
-    setBuyerId(userID);
-  };
-  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+
+  
+   const [showOnboardingAlert, setShowOnboardingAlert] = useState<boolean>(false);
+  const [showKycModal, setShowKycModal] = useState<boolean>(false);
+  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+    line1: '',
+    line2: ''
+  });
+  const [pendingFormValues, setPendingFormValues] = useState<any>(null);
+  const [kycLoading, setKycLoading] = useState<boolean>(false);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
+
+  const { data: profileData, refetch: refetchProfile } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
     skip: !buyerId,
   });
   const buyerData = profileData?.getBuyer?.data;
-  useEffect(() => {
-    getBuyerID();
-  }, []);
+
   useEffect(() => {
     window.localStorage.setItem('itemUnit', String(count ?? 0));
   }, [count]);
@@ -164,32 +172,99 @@ const RequestForQuotation = (props: any) => {
   }, [totalPrice]);
   // For showing the kyb/kyc status to user
 
-  const handleAlert = () => {
-    setShowOnboardingAlert(false);
-    window.location.href = '/app/profile';
-  };
-
-  const handleClose = () => {
-    setShowOnboardingAlert(false);
-  };
-
-  useEffect(() => {
-    if (!buyerData) return;
-
-    if (!buyerData?.onboardedStatus) {
-      setShowOnboardingAlert(true);
-      setShowAddressPopup(false);
-      return;
-    }
-    if (buyerData && getKycStatus(buyerData?.kyc) && buyerData?.onboardedStatus) {
-      setShowOnboardingAlert(false);
-      setShowAddressPopup(true);
-    }
-  }, [buyerData]);
-
   useEffect(() => {
     setSelectedAddressIndex(0);
   }, [buyerData?.address]);
+
+    useEffect(() => {
+    if (buyerId && typeof refetchProfile === 'function') {
+      refetchProfile();
+    }
+  }, [buyerId]);
+
+  useEffect(() => {
+    if (!buyerData) {
+      // fallback to localStorage profile if server profile not yet available
+      const stored = typeof window !== 'undefined' ? window.localStorage.getItem('profile') : null;
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          if (!parsed?.onboardedStatus) {
+            setAlertText({ line1: 'Please complete your onboarding before raising an RFQ.', line2: 'To complete onboarding, please click Yes.' });
+            setShowOnboardingAlert(true);
+            return;
+          }
+          if (getKycStatus(parsed?.kyc)) {
+            setShowKycModal(true);
+            return;
+          }
+        } catch (err) {
+          console.error('profile parse error', err);
+        }
+      }
+      return;
+    }
+
+    try {
+      if (!buyerData?.onboardedStatus) {
+        setAlertText({ line1: 'Please complete your onboarding before raising an RFQ.', line2: 'To complete onboarding, please click Yes.' });
+        setShowOnboardingAlert(true);
+        return;
+      }
+      // If KYC object is missing (null/undefined), treat as not started and show KYC modal
+      if (buyerData?.kyc == null) {
+        setShowKycModal(true);
+        return;
+      }
+      if (getKycStatus(buyerData?.kyc)) {
+        setShowKycModal(true);
+        return;
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }, [buyerData]);
+
+  // Check onboarding and KYC status before raising RFQ
+  const checkAndRaiseRFQ = (values: any) => {
+    const isOnboardingComplete = buyerData && buyerData?.onboardedStatus;
+
+    if (!isOnboardingComplete) {
+      setPendingFormValues(values);
+      setShowOnboardingAlert(true);
+      setAlertText({
+        line1: 'Please complete your onboarding before raising an RFQ.',
+        line2: 'To complete onboarding, please click Yes.'
+      });
+      return;
+    }
+
+    // If KYC is missing, prompt user to start KYC
+    if (buyerData?.kyc == null) {
+      setPendingFormValues(values);
+      setShowKycModal(true);
+      return;
+    }
+
+    const rawKycFlag = getKycStatus(buyerData?.kyc ?? null);
+    const isKycDone = !rawKycFlag;
+
+    if (!isKycDone) {
+      setPendingFormValues(values);
+      setShowKycModal(true);
+      return;
+    }
+
+    // Both checks passed, proceed with raising RFQ
+    handleRaiseRequest(values);
+  };
+
+  const handleOnboardingRedirect = () => {
+    setShowOnboardingAlert(false);
+    router.push('/onboarding');
+  };
+    const handleKycStart = async () => {
+  };
 
   const updateTooltipPosition = () => {
     if (!tooltipRef.current || !tooltipBubbleRef.current) return;
@@ -238,10 +313,6 @@ const RequestForQuotation = (props: any) => {
   }, [isTooltipActive]);
 
   const handleRaiseRequest = async (values: any) => {
-    if (getKycStatus(buyerData?.kyc)) {
-      setShowAddressPopup(true);
-      return;
-    }
     if (!isSampleProduct && Number(count) < minQuantityValue) {
       toast.error('Please add quantity greater than minimum order quantity');
       return;
@@ -372,7 +443,7 @@ const RequestForQuotation = (props: any) => {
         enableReinitialize
         validationSchema={createValidationSchema(isLivestockProduct)}
         onSubmit={(values) => {
-          handleRaiseRequest(values);
+                    checkAndRaiseRFQ(values);
         }}
       >
         {({
@@ -834,13 +905,20 @@ const RequestForQuotation = (props: any) => {
                   />
                 )}
                 {showOnboardingAlert && (
-                  <AlertWarningModal
-                    textLine1="Please complete your onboarding."
-                    textLine2="To complete onboarding, please click yes."
-                    handleAlert={handleAlert}
-                    handleClose={handleClose}
+                      <WarningModal
+                    handleAlert={handleOnboardingRedirect}
+                    handleClose={() => setShowOnboardingAlert(false)}
+                    textLine1={alertText.line1}
+                    textLine2={alertText.line2}
                   />
                 )}
+                 <KycStartModal
+                  open={showKycModal}
+                  loading={kycLoading}
+                  businessType="Buyer"
+                  onClose={() => setShowKycModal(false)}
+                  onStart={handleKycStart}
+                />
               </div>
             </Spinner>
           </>
