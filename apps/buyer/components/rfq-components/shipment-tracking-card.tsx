@@ -2,11 +2,14 @@
 
 import { useState } from 'react';
 import moment from 'moment';
+import Image from 'next/image';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
 import QRCodeModal from '../modal/qr-code-modal';
 import styles from './shipment-tracking-card.module.css';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
+import { WTX_LOGO_2 } from 'apps/buyer/assets';
+
 
 interface ShipmentTrackingCardProps {
   orderData?: any;
@@ -34,6 +37,9 @@ export default function ShipmentTrackingCard({
 
   // Extract data from orderData
   const transx = orderData?.transx;
+  const carrierImage =
+    orderData?.transxImage ||
+    WTX_LOGO_2;
   const transxPo = orderData?.transxPo;
   const pickupAddress = orderData?.pickupAddress;
   const deliveryAddress = orderData?.deliveryAddress?.[0];
@@ -169,24 +175,14 @@ export default function ShipmentTrackingCard({
       <div className={styles.carrierSection}>
         <div className={styles.carrierInfo}>
           <div className={styles.carrierLogo}>
-            <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
-              <path
-                d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
-                fill="url(#flameGradient)"
-              />
-              <defs>
-                <linearGradient
-                  id="flameGradient"
-                  x1="0%"
-                  y1="0%"
-                  x2="0%"
-                  y2="100%"
-                >
-                  <stop offset="0%" stopColor="#FF8C00" />
-                  <stop offset="100%" stopColor="#FFD700" />
-                </linearGradient>
-              </defs>
-            </svg>
+            <Image
+              src={carrierImage}
+              alt={transx?.businessName || 'Transport Company'}
+              className={styles.carrierLogoImage}
+              width={48}
+              height={48}
+              unoptimized
+            />
           </div>
           <div className={styles.carrierDetails}>
             <div className={styles.carrierHeader}>
