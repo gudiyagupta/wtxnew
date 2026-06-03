@@ -6,6 +6,7 @@ export interface ParsedSearchIntent {
     country: string | null;
     state: string | null;
     city: string | null;
+    zipcode: string | null;
   };
   supplier_features: {
     verified_farm: boolean | null;
@@ -13,6 +14,7 @@ export interface ParsedSearchIntent {
   };
   product_type: 'future_harvest' | 'ready_stock' | null;
   harvest_status: 'harvested' | 'not_harvested' | null;
+  moq: { value: number | null; unit: string | null };
   quantity: { value: number | null; unit: string | null };
   price: { min: number | null; max: number | null };
   raw_query: string;
@@ -32,10 +34,12 @@ const AIFilterChips: React.FC<AIFilterChipsProps> = ({ filters, onRemoveFilter }
   if (filters.location.country) chips.push({ key: 'location.country', label: 'Country', value: filters.location.country });
   if (filters.location.state) chips.push({ key: 'location.state', label: 'State', value: filters.location.state });
   if (filters.location.city) chips.push({ key: 'location.city', label: 'City', value: filters.location.city });
+  if (filters.location.zipcode) chips.push({ key: 'location.zipcode', label: 'Zipcode', value: filters.location.zipcode });
   if (filters.supplier_features.verified_farm) chips.push({ key: 'supplier_features.verified_farm', label: 'Verified Farm', value: 'Yes' });
   if (filters.supplier_features.verified_seller) chips.push({ key: 'supplier_features.verified_seller', label: 'Verified Seller', value: 'Yes' });
   if (filters.product_type) chips.push({ key: 'product_type', label: 'Type', value: filters.product_type.replace('_', ' ') });
   if (filters.harvest_status) chips.push({ key: 'harvest_status', label: 'Harvest', value: filters.harvest_status.replace('_', ' ') });
+  if (filters.moq?.value) chips.push({ key: 'moq', label: 'MOQ', value: `${filters.moq.value}${filters.moq.unit ? ' ' + filters.moq.unit : ''}` });
   if (filters.quantity.value) chips.push({ key: 'quantity', label: 'Quantity', value: `${filters.quantity.value}${filters.quantity.unit ? ' ' + filters.quantity.unit : ''}` });
   if (filters.price.min !== null || filters.price.max !== null) {
     const priceStr = filters.price.min !== null && filters.price.max !== null

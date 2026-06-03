@@ -275,6 +275,14 @@ const SearchPage = ({ params }: SearchPageProps) => {
         if (intent.location?.state) updates.selectedStates = [intent.location.state];
         if (intent.location?.city) updates.selectedCities = [intent.location.city];
         if (intent.supplier_features?.verified_farm) updates.wtxApprovedFarm = true;
+        if (intent.supplier_features?.verified_seller) updates.wtxApprovedSeller = true;
+        if (intent.product_type === 'future_harvest') updates.listingType = 'future';
+        else if (intent.product_type === 'ready_stock') updates.listingType = 'current';
+        if (intent.harvest_status === 'harvested') updates.productType = 'harvested';
+        else if (intent.harvest_status === 'not_harvested') updates.productType = 'not-harvested';
+        if (intent.moq?.value) updates.minOrder = String(intent.moq.value);
+        if (intent.price?.min !== null && intent.price?.min !== undefined) updates.minPrice = String(intent.price.min);
+        if (intent.price?.max !== null && intent.price?.max !== undefined) updates.maxPrice = String(intent.price.max);
         if (Object.keys(updates).length > 0) {
           setAppliedFilters((prev) => ({ ...prev, ...updates }));
         }
@@ -307,11 +315,13 @@ const SearchPage = ({ params }: SearchPageProps) => {
     if (key === 'location.state') { updated.location.state = null; setAppliedFilters((p) => ({ ...p, selectedStates: [] })); }
     if (key === 'location.city') { updated.location.city = null; setAppliedFilters((p) => ({ ...p, selectedCities: [] })); }
     if (key === 'supplier_features.verified_farm') { updated.supplier_features.verified_farm = null; setAppliedFilters((p) => ({ ...p, wtxApprovedFarm: false })); }
-    if (key === 'supplier_features.verified_seller') updated.supplier_features.verified_seller = null;
-    if (key === 'product_type') updated.product_type = null;
-    if (key === 'harvest_status') updated.harvest_status = null;
+    if (key === 'supplier_features.verified_seller') { updated.supplier_features.verified_seller = null; setAppliedFilters((p) => ({ ...p, wtxApprovedSeller: false })); }
+    if (key === 'product_type') { updated.product_type = null; setAppliedFilters((p) => ({ ...p, listingType: 'all' })); }
+    if (key === 'harvest_status') { updated.harvest_status = null; setAppliedFilters((p) => ({ ...p, productType: 'all' })); }
+    if (key === 'location.zipcode') { if (updated.location) updated.location.zipcode = null; }
+    if (key === 'moq') { if (updated.moq) { updated.moq.value = null; updated.moq.unit = null; } setAppliedFilters((p) => ({ ...p, minOrder: '' })); }
     if (key === 'quantity') { updated.quantity.value = null; updated.quantity.unit = null; }
-    if (key === 'price') { updated.price.min = null; updated.price.max = null; }
+    if (key === 'price') { updated.price.min = null; updated.price.max = null; setAppliedFilters((p) => ({ ...p, minPrice: '', maxPrice: '' })); }
     setAiIntent(updated);
   };
 
@@ -340,6 +350,14 @@ const SearchPage = ({ params }: SearchPageProps) => {
         if (decoded.location?.city) updates.selectedCities = [decoded.location.city];
         if (decoded.location?.country) updates.selectedCountries = [decoded.location.country];
         if (decoded.supplier_features?.verified_farm) updates.wtxApprovedFarm = true;
+        if (decoded.supplier_features?.verified_seller) updates.wtxApprovedSeller = true;
+        if (decoded.product_type === 'future_harvest') updates.listingType = 'future';
+        else if (decoded.product_type === 'ready_stock') updates.listingType = 'current';
+        if (decoded.harvest_status === 'harvested') updates.productType = 'harvested';
+        else if (decoded.harvest_status === 'not_harvested') updates.productType = 'not-harvested';
+        if (decoded.moq?.value) updates.minOrder = String(decoded.moq.value);
+        if (decoded.price?.min !== null && decoded.price?.min !== undefined) updates.minPrice = String(decoded.price.min);
+        if (decoded.price?.max !== null && decoded.price?.max !== undefined) updates.maxPrice = String(decoded.price.max);
         if (Object.keys(updates).length > 0) {
           setAppliedFilters((prev) => ({ ...prev, ...updates }));
         }

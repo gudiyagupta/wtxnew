@@ -14,6 +14,12 @@ import type {
 
 type SmartFillState = 'idle' | 'uploading' | 'success' | 'error' | 'applied';
 
+function toUserWarning(w: string): string | null {
+  const truncMatch = w.match(/^truncated_to_(\d+)_pages$/);
+  if (truncMatch) return `Only the first ${truncMatch[1]} pages were analyzed.`;
+  return null;
+}
+
 interface SmartFillCardProps {
   onApply: (data: SmartFillDataPayload | null) => void;
   onDismiss: () => void;
@@ -262,13 +268,15 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
               </div>
             )}
 
-            {extracted.warnings && extracted.warnings.length > 0 && (
-              <div className="alert alert-warning py-2 px-2 mb-2 small">
-                {extracted.warnings.map((w, i) => (
-                  <div key={i}>⚠ {w}</div>
-                ))}
-              </div>
-            )}
+            {(() => {
+              const userWarnings = (extracted.warnings ?? []).map(toUserWarning).filter(Boolean);
+              if (!userWarnings.length) return null;
+              return (
+                <div className="alert alert-warning py-2 px-2 mb-2 small">
+                  {userWarnings.map((msg, i) => <div key={i}>⚠ {msg}</div>)}
+                </div>
+              );
+            })()}
 
             <hr className="my-2" />
 
