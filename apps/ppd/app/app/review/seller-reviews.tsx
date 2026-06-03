@@ -104,7 +104,7 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
     useState<ReviewRatingFilter>('All');
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
-
+  const debouncedSearch = useDebounce(search, 1000);
 
   const reviewQueryVariables = useMemo(
     () => {
@@ -125,9 +125,8 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
         limit: itemsPerPage,
       };
     },
-    [currentPage, itemsPerPage, reviewRating]
+    [currentPage, itemsPerPage, reviewRating, debouncedSearch]
   );
- const debouncedSearch = useDebounce(search, 1000);
   const { data, loading, error } = useQuery(GET_MY_REVIEWS, {
     variables: reviewQueryVariables,
     fetchPolicy: 'network-only',
