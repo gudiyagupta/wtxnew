@@ -60,8 +60,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
   const [countryData, setCountryData] = useState<Country[]>([]);
   const [expand, setExpand] = useState(true);
 
-  const [stateData, setStateData] = useState<string[]>([]);
-  const [cityData, setCityData] = useState<string[]>([]);
+  const [stateData, setStateData] = useState<Array<{name: string; country: string}>>([]);
+  const [cityData, setCityData] = useState<Array<{name: string; state: string; country: string}>>([]);
   const [stateSearch, setStateSearch] = useState('');
   const [citySearch, setCitySearch] = useState('');
   const [statesExpand, setStatesExpand] = useState(true);
@@ -122,12 +122,18 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
           body: JSON.stringify({ country }),
         })
           .then((r) => r.json())
-          .then((res) => (res?.data?.states || []).map((s: any) => s.name || s))
+          .then((res) => (res?.data?.states || []).map((s: any) => ({ name: s.name || s, country })))
           .catch(() => [])
       )
     ).then((results) => {
-      const all = Array.from(new Set(results.flat()));
-      setStateData(all);
+      const flat = results.flat() as Array<{name: string; country: string}>;
+      const seen = new Set<string>();
+      setStateData(flat.filter((s) => {
+        const key = `${s.country}|${s.name}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }));
     });
   }, [formik.values.selectedCountries]);
 
@@ -143,12 +149,18 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
           body: JSON.stringify({ country: countries[0], state }),
         })
           .then((r) => r.json())
-          .then((res) => res?.data || [])
+          .then((res) => (res?.data || []).map((city: string) => ({ name: city, state, country: countries[0] })))
           .catch(() => [])
       )
     ).then((results) => {
-      const all = Array.from(new Set(results.flat()));
-      setCityData(all);
+      const flat = results.flat() as Array<{name: string; state: string; country: string}>;
+      const seen = new Set<string>();
+      setCityData(flat.filter((c) => {
+        const key = `${c.country}|${c.state}|${c.name}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }));
     });
   }, [formik.values.selectedStates]);
 
@@ -390,23 +402,25 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                 />
                 <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
                   {stateData
-                    .filter((s) => !stateSearch || s.toLowerCase().includes(stateSearch.toLowerCase()))
+                    .filter((s) => !stateSearch || s.name.toLowerCase().includes(stateSearch.toLowerCase()))
                     .map((s) => (
-                      <div key={s} className="form-check mb-1">
+                      <div key={`${s.country}-${s.name}`} className="form-check mb-1">
                         <input
                           className="form-check-input"
                           type="checkbox"
-                          id={`state-${s}-${isMobile ? 'm' : 'd'}`}
-                          value={s}
-                          checked={formik.values.selectedStates.includes(s)}
+                          id={`state-${s.country}-${s.name}-${isMobile ? 'm' : 'd'}`}
+                          value={s.name}
+                          checked={formik.values.selectedStates.includes(s.name)}
                           onChange={() => {
                             const cur = formik.values.selectedStates;
-                            const upd = cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s];
+                            const upd = cur.includes(s.name) ? cur.filter((x) => x !== s.name) : [...cur, s.name];
                             formik.setFieldValue('selectedStates', upd);
                             formik.setFieldValue('selectedCities', []);
                           }}
                         />
-                        <label className="form-check-label fw-medium" htmlFor={`state-${s}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>{s}</label>
+                        <label className="form-check-label fw-medium" htmlFor={`state-${s.country}-${s.name}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
+                          <span className="text-xs" style={{ color: '#888' }}>{s.country} ›</span> {s.name}
+                        </label>
                       </div>
                     ))}
                 </div>
@@ -435,22 +449,24 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                 />
                 <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
                   {cityData
-                    .filter((c) => !citySearch || c.toLowerCase().includes(citySearch.toLowerCase()))
+                    .filter((c) => !citySearch || c.name.toLowerCase().includes(citySearch.toLowerCase()))
                     .map((c) => (
-                      <div key={c} className="form-check mb-1">
+                      <div key={`${c.country}-${c.state}-${c.name}`} className="form-check mb-1">
                         <input
                           className="form-check-input"
                           type="checkbox"
-                          id={`city-${c}-${isMobile ? 'm' : 'd'}`}
-                          value={c}
-                          checked={formik.values.selectedCities.includes(c)}
+                          id={`city-${c.country}-${c.state}-${c.name}-${isMobile ? 'm' : 'd'}`}
+                          value={c.name}
+                          checked={formik.values.selectedCities.includes(c.name)}
                           onChange={() => {
                             const cur = formik.values.selectedCities;
-                            const upd = cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c];
+                            const upd = cur.includes(c.name) ? cur.filter((x) => x !== c.name) : [...cur, c.name];
                             formik.setFieldValue('selectedCities', upd);
                           }}
                         />
-                        <label className="form-check-label fw-medium" htmlFor={`city-${c}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>{c}</label>
+                        <label className="form-check-label fw-medium" htmlFor={`city-${c.country}-${c.state}-${c.name}-${isMobile ? 'm' : 'd'}`} style={{ color: navyBlue }}>
+                          <span className="text-xs" style={{ color: '#888' }}>{c.country} › {c.state} ›</span> {c.name}
+                        </label>
                       </div>
                     ))}
                 </div>

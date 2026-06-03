@@ -135,6 +135,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   const [appliedFilters, setAppliedFilters] = useState<FilterValues>(getInitialFilterValues());
   const [aiIntent, setAiIntent] = useState<ParsedSearchIntent | null>(null);
+  const [isAiEnabled, setIsAiEnabled] = useState(false);
+  const [isAiThinking, setIsAiThinking] = useState(false);
+  const [aiThinkingSteps, setAiThinkingSteps] = useState<string[]>([]);
 
   const [countryArray, setCountryArray] = useState<Country[]>([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -242,6 +245,49 @@ const SearchPage = ({ params }: SearchPageProps) => {
     }, 300);
     return () => clearTimeout(delayDebounce);
   }, [fetchProducts]);
+
+  const handleAiSearch = (query: string) => {
+    if (!query.trim()) return;
+    setIsAiThinking(true);
+    setAiThinkingSteps([]);
+    setAiIntent(null);
+
+    // Immediately run keyword search in parallel
+    fetchProducts(query);
+
+    const rfqAiUrl = process.env.NEXT_PUBLIC_RFQ_AI_BE_URL || 'http://localhost:8000';
+    const es = new EventSource(`${rfqAiUrl}/parse-search-intent/stream?query=${encodeURIComponent(query)}`);
+
+    es.addEventListener('thinking', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        setAiThinkingSteps((prev) => [...prev, data.message]);
+      } catch {}
+    });
+
+    es.addEventListener('complete', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        const intent = data.intent as ParsedSearchIntent;
+        setAiIntent(intent);
+        const updates: Partial<FilterValues> = {};
+        if (intent.location?.country) updates.selectedCountries = [intent.location.country];
+        if (intent.location?.state) updates.selectedStates = [intent.location.state];
+        if (intent.location?.city) updates.selectedCities = [intent.location.city];
+        if (intent.supplier_features?.verified_farm) updates.wtxApprovedFarm = true;
+        if (Object.keys(updates).length > 0) {
+          setAppliedFilters((prev) => ({ ...prev, ...updates }));
+        }
+      } catch {}
+      setIsAiThinking(false);
+      es.close();
+    });
+
+    es.addEventListener('error', () => {
+      setIsAiThinking(false);
+      es.close();
+    });
+  };
 
   const handleFilterApply = (values: FilterValues) => {
     setAppliedFilters(values);
@@ -437,6 +483,12 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   setSearchValue(e.target.value);
                   setCurrentPage(0);
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && isAiEnabled && searchValue.trim()) {
+                    e.preventDefault();
+                    handleAiSearch(searchValue);
+                  }
+                }}
               />
               <button
                 className="btn btn-outline-secondary d-md-none search-filter-inline"
@@ -447,6 +499,70 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 <i className="pi pi-sliders-h" />
               </button>
             </div>
+            <div className="d-flex align-items-center gap-2 mt-2">
+              <button
+                type="button"
+                className="btn btn-sm d-flex align-items-center gap-2"
+                style={{
+                  backgroundColor: isAiEnabled ? navyBlue : '#f0f0f0',
+                  color: isAiEnabled ? '#fff' : '#555',
+                  borderRadius: '20px',
+                  fontSize: '13px',
+                  padding: '4px 14px',
+                  border: 'none',
+                }}
+                onClick={() => setIsAiEnabled((v) => !v)}
+                disabled={isAiThinking}
+              >
+                <span>Ask AI</span>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '28px',
+                    height: '16px',
+                    borderRadius: '8px',
+                    backgroundColor: isAiEnabled ? '#fff' : '#bbb',
+                    position: 'relative',
+                    transition: 'background 0.2s',
+                  }}
+                >
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '2px',
+                      left: isAiEnabled ? '14px' : '2px',
+                      width: '12px',
+                      height: '12px',
+                      borderRadius: '50%',
+                      backgroundColor: isAiEnabled ? navyBlue : '#fff',
+                      transition: 'left 0.2s',
+                    }}
+                  />
+                </span>
+              </button>
+              {isAiEnabled && !isAiThinking && (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  style={{ backgroundColor: navyBlue, color: '#fff', borderRadius: '20px', fontSize: '13px', padding: '4px 14px', border: 'none' }}
+                  onClick={() => handleAiSearch(searchValue)}
+                  disabled={!searchValue.trim()}
+                >
+                  Search
+                </button>
+              )}
+            </div>
+            {isAiThinking && (
+              <div className="mt-2 p-3 rounded" style={{ background: '#f8f9ff', border: '1px solid #e0e6f0', fontSize: '13px' }}>
+                <div className="d-flex align-items-center gap-2 mb-2" style={{ color: navyBlue, fontWeight: 600 }}>
+                  <span className="spinner-border spinner-border-sm" role="status" />
+                  <span>AI is thinking...</span>
+                </div>
+                {aiThinkingSteps.map((step, i) => (
+                  <div key={i} style={{ color: '#555', paddingLeft: '8px' }}>✓ {step}</div>
+                ))}
+              </div>
+            )}
 
             {showSpellCorrection && spellCorrection && (
               <div className="spell-correction-banner my-4">

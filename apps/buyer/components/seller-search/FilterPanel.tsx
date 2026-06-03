@@ -111,8 +111,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     new Set()
   );
-  const [stateOptions, setStateOptions] = useState<string[]>([]);
-  const [cityOptions, setCityOptions] = useState<string[]>([]);
+  const [stateOptions, setStateOptions] = useState<Array<{name: string; country: string}>>([]);
+  const [cityOptions, setCityOptions] = useState<Array<{name: string; state: string; country: string}>>([]);
   const [stateSearch, setStateSearch] = useState('');
   const [citySearch, setCitySearch] = useState('');
   const [isStateExpanded, setIsStateExpanded] = useState(true);
@@ -350,11 +350,18 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           body: JSON.stringify({ country }),
         })
           .then((r) => r.json())
-          .then((res) => (res?.data?.states || []).map((s: any) => s.name || s))
+          .then((res) => (res?.data?.states || []).map((s: any) => ({ name: s.name || s, country })))
           .catch(() => [])
       )
     ).then((results) => {
-      setStateOptions(Array.from(new Set(results.flat())));
+      const flat = results.flat() as Array<{name: string; country: string}>;
+      const seen = new Set<string>();
+      setStateOptions(flat.filter((s) => {
+        const key = `${s.country}|${s.name}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }));
       setCityOptions([]);
     });
   }, [selectedCountries]);
@@ -369,11 +376,18 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           body: JSON.stringify({ country: selectedCountries[0], state }),
         })
           .then((r) => r.json())
-          .then((res) => res?.data || [])
+          .then((res) => (res?.data || []).map((city: string) => ({ name: city, state, country: selectedCountries[0] })))
           .catch(() => [])
       )
     ).then((results) => {
-      setCityOptions(Array.from(new Set(results.flat())));
+      const flat = results.flat() as Array<{name: string; state: string; country: string}>;
+      const seen = new Set<string>();
+      setCityOptions(flat.filter((c) => {
+        const key = `${c.country}|${c.state}|${c.name}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }));
     });
   }, [selectedStates, selectedCountries]);
 
@@ -714,22 +728,22 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                     </div>
                     <div className={styles.countryList}>
                       {stateOptions
-                        .filter((s) => !stateSearch || s.toLowerCase().includes(stateSearch.toLowerCase()))
-                        .map((state) => (
-                          <div key={state} className={styles.checkboxItem}>
+                        .filter((s) => !stateSearch || s.name.toLowerCase().includes(stateSearch.toLowerCase()))
+                        .map((s) => (
+                          <div key={`${s.country}-${s.name}`} className={styles.checkboxItem}>
                             <input
                               type="checkbox"
-                              id={`state-${state}`}
-                              checked={selectedStates.includes(state)}
-                              onChange={() => onStateToggle(state)}
+                              id={`state-${s.country}-${s.name}`}
+                              checked={selectedStates.includes(s.name)}
+                              onChange={() => onStateToggle(s.name)}
                               className={styles.checkboxInput}
                             />
-                            <label htmlFor={`state-${state}`} className={styles.checkboxLabel}>
-                              <span>{state}</span>
+                            <label htmlFor={`state-${s.country}-${s.name}`} className={styles.checkboxLabel}>
+                              <span className={styles.countryHierarchy}>{s.country} ›</span> {s.name}
                             </label>
                           </div>
                         ))}
-                      {stateOptions.filter((s) => !stateSearch || s.toLowerCase().includes(stateSearch.toLowerCase())).length === 0 && (
+                      {stateOptions.filter((s) => !stateSearch || s.name.toLowerCase().includes(stateSearch.toLowerCase())).length === 0 && (
                         <p className={styles.noResults}>No states found</p>
                       )}
                     </div>
@@ -757,22 +771,22 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                     </div>
                     <div className={styles.countryList}>
                       {cityOptions
-                        .filter((c) => !citySearch || c.toLowerCase().includes(citySearch.toLowerCase()))
-                        .map((city) => (
-                          <div key={city} className={styles.checkboxItem}>
+                        .filter((c) => !citySearch || c.name.toLowerCase().includes(citySearch.toLowerCase()))
+                        .map((c) => (
+                          <div key={`${c.country}-${c.state}-${c.name}`} className={styles.checkboxItem}>
                             <input
                               type="checkbox"
-                              id={`city-${city}`}
-                              checked={selectedCities.includes(city)}
-                              onChange={() => onCityToggle(city)}
+                              id={`city-${c.country}-${c.state}-${c.name}`}
+                              checked={selectedCities.includes(c.name)}
+                              onChange={() => onCityToggle(c.name)}
                               className={styles.checkboxInput}
                             />
-                            <label htmlFor={`city-${city}`} className={styles.checkboxLabel}>
-                              <span>{city}</span>
+                            <label htmlFor={`city-${c.country}-${c.state}-${c.name}`} className={styles.checkboxLabel}>
+                              <span className={styles.countryHierarchy}>{c.country} › {c.state} ›</span> {c.name}
                             </label>
                           </div>
                         ))}
-                      {cityOptions.filter((c) => !citySearch || c.toLowerCase().includes(citySearch.toLowerCase())).length === 0 && (
+                      {cityOptions.filter((c) => !citySearch || c.name.toLowerCase().includes(citySearch.toLowerCase())).length === 0 && (
                         <p className={styles.noResults}>No cities found</p>
                       )}
                     </div>
