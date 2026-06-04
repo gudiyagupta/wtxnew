@@ -168,7 +168,7 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
             type="button"
             className="btn-close"
             aria-label="Dismiss Smart Fill"
-            onClick={onDismiss}
+            onClick={state === 'uploading' || state === 'success' ? handleRetry : onDismiss}
           />
         </div>
 

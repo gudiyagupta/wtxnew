@@ -1176,11 +1176,14 @@ const RfqOpenSendQuote = (props: any) => {
       // Undo — reset pre-filled fields to empty
       setFormData((prev: any) => ({
         ...prev,
+        product: '',
         productQuotePrice: '',
         estimatedPreparationTime: '',
         estimatedInvoiceAmount: '',
         additionalNotes: '',
       }));
+      setProductId('');
+      setSelectedProduct('');
       setPackages([
         {
           id: 1,
