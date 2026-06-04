@@ -17,7 +17,7 @@ import {
 import { RfqItem, RfqStatus } from 'apps/seller/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
-import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
+import OngoingRfqSkeletonCard from 'apps/seller/components/spinner/OngoingRfqSkeletonCard';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import toast from 'react-hot-toast';
 import { useMessageSocketHook } from 'apps/seller/utils';
@@ -425,7 +425,11 @@ const OngoingRfqPage = () => {
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
-            <h3 className={styles.pageTitle}>
+            <h3
+              className={`${styles.pageTitle} ${
+                showLoader ? styles.pageTitleHidden : styles.pageTitleVisible
+              }`}
+            >
               {formatCountLabel(totalItems || rfqs.length)}
             </h3>
           </div>
@@ -462,8 +466,10 @@ const OngoingRfqPage = () => {
         />
 
         {showLoader ? (
-          <div className={styles.loadingContainer}>
-            <CenteredLoader />
+          <div className={styles.rfqGrid}>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <OngoingRfqSkeletonCard key={i} />
+            ))}
           </div>
         ) : (
           <>
@@ -471,14 +477,15 @@ const OngoingRfqPage = () => {
               <>
                 <div className={styles.rfqGrid}>
                   {rfqs.map((rfq) => (
-                    <OngoingRfqCard
-                      key={rfq.id}
-                      rfq={rfq}
-                      showMoreOptions={false}
-                      showTitleMessageButton={false}
-                      notificationCount={rfq.unreadChangeRequestCount || 0}
-                      onMessageClick={handleMessageClick}
-                    />
+                    <div key={rfq.id} className={styles.contentFadeIn}>
+                      <OngoingRfqCard
+                        rfq={rfq}
+                        showMoreOptions={false}
+                        showTitleMessageButton={false}
+                        notificationCount={rfq.unreadChangeRequestCount || 0}
+                        onMessageClick={handleMessageClick}
+                      />
+                    </div>
                   ))}
                 </div>
                 {totalItems > pageSize && (
