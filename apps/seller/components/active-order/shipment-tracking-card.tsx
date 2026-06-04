@@ -438,8 +438,10 @@ export default function ShipmentTrackingCard({
 
   // Check if ready for pickup (for both single and multiple orders)
   const isReadyForPickup = hasTransxOrderDetailsArray
-    ? (effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' || effectiveOrderStatus === 'PROCESSING')
-    : isReadyForPickupSeller;
+    ? (effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' ||
+       effectiveOrderStatus === 'PROCESSING' ||
+       effectiveOrderStatus === 'DRIVER_CONFIRMED')
+    : (isReadyForPickupSeller || orderStatus === 'DRIVER_CONFIRMED');
 
   // Determine PO ID to display - use transxOrderDetails id when available, otherwise use prop poId
   const displayPoId = hasTransxOrderDetailsArray && transxOrderDetails?.id
