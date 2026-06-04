@@ -6,7 +6,7 @@ import Cookies from 'js-cookie';
 import moment from 'moment';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GET_ORDER_DETAIL, GET_ORDER_LIST } from 'apps/seller/graphql/queries/new-rfq';
-import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
+import OngoingRfqSkeletonCard from 'apps/seller/components/spinner/OngoingRfqSkeletonCard';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
@@ -178,6 +178,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
 
 const ActiveOrderPage = () => {
   const [sellerId, setSellerId] = useState<string>('');
+  const [hasFetched, setHasFetched] = useState(false);
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
@@ -260,6 +261,7 @@ const ActiveOrderPage = () => {
     fetchPolicy: 'network-only',
     skip: !sellerId,
     onCompleted: (data) => {
+      setHasFetched(true);
       if (data?.getOrderListBySellerId?.data) {
         setOrders(data.getOrderListBySellerId.data);
       }
@@ -403,6 +405,10 @@ const ActiveOrderPage = () => {
     }
   };
 
+  // isInitialising: sellerId not yet resolved from cookie — treat as loading
+  const isInitialising = !sellerId;
+  // Show no results only after the query has actually completed and confirmed empty
+  const noResults = !isInitialising && !loading && hasFetched && (filteredOrders?.length ?? 0) === 0;
   const isSoftening = loading && (filteredOrders?.length ?? 0) > 0;
 
   return (
@@ -410,11 +416,30 @@ const ActiveOrderPage = () => {
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
-            <h3 className={styles.pageTitle}>
-              {formatCountLabel(totalCount)}
-            </h3>
+            {hasFetched ? (
+              <h3 className={styles.pageTitle}>
+                {formatCountLabel(totalCount)}
+              </h3>
+            ) : (
+              <div
+                style={{
+                  width: 220,
+                  height: 28,
+                  borderRadius: 6,
+                  background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)',
+                  backgroundSize: '200% 100%',
+                  animation: 'completedOrderTitleShimmer 1.4s ease-in-out infinite',
+                }}
+              />
+            )}
           </div>
         </header>
+        <style>{`
+          @keyframes completedOrderTitleShimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+          }
+        `}</style>
 
         <FilterToolbar
           searchValue={searchTerm}
@@ -447,7 +472,7 @@ const ActiveOrderPage = () => {
           style={{ willChange: 'opacity' }}
         >
           <AnimatePresence mode="popLayout" initial={false}>
-            {loading && (filteredOrders?.length ?? 0) === 0 ? (
+            {(isInitialising || loading) && !hasFetched ? (
               <motion.div
                 key="completed-order-loading"
                 initial={{ opacity: 0 }}
@@ -455,9 +480,11 @@ const ActiveOrderPage = () => {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18 }}
               >
-                <CenteredLoader />
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <OngoingRfqSkeletonCard key={i} />
+                ))}
               </motion.div>
-            ) : !loading && (filteredOrders?.length ?? 0) === 0 ? (
+            ) : noResults ? (
               <motion.div
                 key="completed-order-empty"
                 variants={zeroResultsVariants}

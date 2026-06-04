@@ -5,7 +5,6 @@ import React, { useState, useEffect } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import {
-  Spinner,
   PageHeader,
   Badge,
   RFQDetailsCard,
@@ -16,6 +15,7 @@ import {
   AdditionalNotesCard,
   ContentCard,
 } from '@wtx/shared/ui';
+import { OpenRfqSkeleton } from './OpenRfqSkeleton';
 import { useQuery, useLazyQuery, useMutation } from '@apollo/client';
 import Select from 'react-select';
 // custom
@@ -1151,14 +1151,17 @@ const RfqOpenSendQuote = (props: any) => {
   // Removed duplicate useEffect - API call is now handled in TrackerRequirementCard with debouncing
 
 
+  if (showSpinner || openrfqloading || ongoingQuoteLoading) {
+    return <OpenRfqSkeleton />;
+  }
+
   return (
     <section className="mt-12">
       <div className="container">
         <div className="row">
           <div className="col-12 col-md-12 col-lg-12">
             <div className="mt-3 rfq_card">
-              <Spinner show={showSpinner || openrfqloading || ongoingQuoteLoading}>
-                <PageHeader
+              <PageHeader
                   title={(rfqDetails as any)?.productName || type === 'invited' && 'Invited RFQ' || (isOngoingUpdate ? 'Update Quote' : 'Open RFQ')}
                   onBack={() => router.back()}
                   leftBadges={
@@ -1821,7 +1824,6 @@ const RfqOpenSendQuote = (props: any) => {
                     />
                   )}
                 </div>
-              </Spinner>
             </div>
           </div>
         </div>

@@ -15,7 +15,8 @@ import {
   ASSIGN_BOXES_TO_TRANSX_RFQ,
 } from 'apps/seller/graphql/queries/order';
 import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
-import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
+import { motion } from 'framer-motion';
+import { ActiveOrderDetailSkeleton } from './ActiveOrderDetailSkeleton';
 import {
   ActivityLogDrawer,
   DownloadDocumentsPopover,
@@ -706,11 +707,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // Now safe to do conditional returns after all hooks
   if (loading && !orderData) {
-    return (
-      <div className={styles.container}>
-        <CenteredLoader />
-      </div>
-    );
+    return <ActiveOrderDetailSkeleton />;
   }
 
   if (!orderData) {
@@ -979,7 +976,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   };
 
   return (
-    <div className={styles.container}>
+    <motion.div
+      className={styles.container}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.25, ease: 'easeOut' }}
+    >
       <div className={styles.inner}>
         {/* Header Section */}
         <PageHeader
@@ -1622,6 +1624,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
-    </div>
+    </motion.div>
   );
 }

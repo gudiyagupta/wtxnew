@@ -7,7 +7,6 @@ import { useMutation, useQuery, useLazyQuery } from '@apollo/client';
 import Select from 'react-select';
 import toast from 'react-hot-toast';
 import {
-  Spinner,
   PageHeader,
   Badge,
   RFQDetailsCard,
@@ -18,6 +17,7 @@ import {
   AdditionalNotesCard,
   TrackerRequirementCard,
 } from '@wtx/shared/ui';
+import { InvitedRfqSkeleton } from './InvitedRfqSkeleton';
 import Filters from '../../../../components/modal/view-full-screen';
 import {
   GET_TOTAL_COST,
@@ -855,14 +855,17 @@ const InvitedRfqSumbitQuote = (props: any) => {
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
+  if (showSpinner || invitedListLoading) {
+    return <InvitedRfqSkeleton />;
+  }
+
   return (
     <section className="mt-12">
       <div className="container">
         <div className="row">
           <div className="col-12 col-md-12 col-lg-12">
             <div className="mt-3 rfq_card">
-              <Spinner show={showSpinner || invitedListLoading}>
-                <PageHeader
+              <PageHeader
                   title={rfqDetails?.productName || 'Invited RFQ'}
                   onBack={() => router.back()}
                   leftBadges={
@@ -1526,7 +1529,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
                   onProceed={handleStockWarningProceed}
                   isLoading={loading}
                 />
-              </Spinner>
             </div>
           </div>
         </div>

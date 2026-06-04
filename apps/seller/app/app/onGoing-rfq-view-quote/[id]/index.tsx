@@ -5,7 +5,8 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Spinner, RFQDetailsCard, ChangeRequestCard, PageHeader, Badge, QuoteDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
+import { RFQDetailsCard, ChangeRequestCard, PageHeader, Badge, QuoteDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
+import { OngoingRfqViewSkeleton } from './OngoingRfqViewSkeleton';
 import { Formik } from 'formik';
 import parse from 'html-react-parser';
 // import article from '../../../../assets/article.png';
@@ -721,14 +722,17 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   const showQuoteForm = false;
 
+  if (showSpinner || getRfqLoading) {
+    return <OngoingRfqViewSkeleton />;
+  }
+
   return (
     <section className="">
       <div className="container">
         <div className="row">
           <div className="col-12 col-md-12 col-lg-12">
             <div className="mt-3  rfq_card">
-              <Spinner show={showSpinner || getRfqLoading}>
-                <PageHeader
+              <PageHeader
                   title={rfqDetails?.productName || matchedItem?.productName || 'Ongoing RFQ'}
                   onBack={() => router.back()}
                   leftBadges={
@@ -2019,7 +2023,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
                   </div>
                 </div>
 
-              </Spinner>
             </div>
           </div>
         </div>
