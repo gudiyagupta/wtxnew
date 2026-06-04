@@ -48,6 +48,7 @@
     "lucide-react": "^0.487.0",
     "mixpanel-browser": "^2.65.0",
     "moment": "^2.29.4",
+    "motion": "^12.40.0",
     "next": "13.4.1",
     "primeflex": "^3.3.1",
     "primeicons": "^7.0.0",

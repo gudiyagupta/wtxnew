@@ -7,14 +7,30 @@ import PublicHeader from '../components/public-header/public-header';
 import ChatbotButton from '../components/chatbotButton/ChatbotButton';
 import {
   HeroSection,
-  TrustBadges,
-  PatternSection,
-  FarmSection,
-  ValueColumns,
-  BottomSection,
-  LegacySection
+  // TrustBadges,
+  // PatternSection,
+  // FarmSection,
+  // ValueColumns,
+  // BottomSection,
+  // LegacySection,
+  NarrativeIntro,
+  PatternSectionNew,
+  FirstMeans,
+  ClaimFarm,
+  LocalBuyer,
+  WhatWereNot,
+  WhatsDifferent,
+  WhatYouKeep,
+  AtStake,
+  HowToStart,
+  Timeline,
+  WhoWeSayNo,
+  YourMove,
+  MarketAccessEngine,
+  MathCharts
 } from '../components/landing-page';
 import Cookies from 'js-cookie';
+import '../components/landing-page/landing-page.css';
 
 const LandingPage = () => {
   const searchParams = useSearchParams();
@@ -30,12 +46,21 @@ const LandingPage = () => {
       {!hide && <PublicHeader />}
       <main id="main-content">
         <HeroSection />
-        <TrustBadges />
-        <LegacySection />
-        <PatternSection />
-        <FarmSection />
-        <ValueColumns />
-        <BottomSection />
+        <NarrativeIntro />
+        <PatternSectionNew />
+        <FirstMeans />
+        <ClaimFarm />
+        <LocalBuyer />
+        <WhatWereNot />
+        <WhatsDifferent />
+        <MarketAccessEngine />
+        <WhatYouKeep />
+        <MathCharts />
+        <AtStake />
+        <HowToStart />
+        <Timeline />
+        <WhoWeSayNo />
+        <YourMove />
       </main>
       {!hide && <PublicFooter />}
       {!hide && <ChatbotButton targetId="search-section" />}
