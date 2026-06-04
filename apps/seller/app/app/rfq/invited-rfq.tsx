@@ -1,7 +1,6 @@
 // 'use client';
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
 import { trackMixpanelEvent } from 'apps/seller/utils';
@@ -17,7 +16,7 @@ import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 const PAGE_SIZE = 5;
 
 const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [rfqList, setRfqList] = useState<any[]>([]);
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -210,40 +209,55 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={isLoading}>
-          {rfqList.length > 0 ? (
-            <>
-              {rfqList.map((item, index) => (
-                <RFQCard
-                  data={item}
-                  type="invited-rfq"
-                  key={item}
-                  index={index}
-                  onSendQuote={() => {
-                    const isOnboarded: boolean = handleCheckOnboarding();
-                    if (!isOnboarded) {
-                      SetShowOnboardingAlert(true);
-                    } else {
-                      window.location.href = `/app/invited-rfq-submit-quote/${item?.id}`;
-                    }
-                  }}
-                />
-              ))}
-              <CustomPaginatedItems
-                currentPage={currentPage}
-                totalPages={totalPages}
-                handlePageChange={handlePageChange}
+        {isLoading ? (
+          <div>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="rfq-skeleton-card">
+                <span className="rfq-skeleton rfq-skeleton-img" />
+                <div className="rfq-skeleton-body">
+                  <span className="rfq-skeleton rfq-skeleton-title" />
+                  <span className="rfq-skeleton rfq-skeleton-line" />
+                  <span className="rfq-skeleton rfq-skeleton-line-sm" />
+                  <span className="rfq-skeleton rfq-skeleton-tag" />
+                </div>
+                <div className="rfq-skeleton-actions">
+                  <span className="rfq-skeleton rfq-skeleton-btn" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : rfqList.length > 0 ? (
+          <div className="rfq-list-loaded">
+            {rfqList.map((item, index) => (
+              <RFQCard
+                data={item}
+                type="invited-rfq"
+                key={item}
+                index={index}
+                onSendQuote={() => {
+                  const isOnboarded: boolean = handleCheckOnboarding();
+                  if (!isOnboarded) {
+                    SetShowOnboardingAlert(true);
+                  } else {
+                    window.location.href = `/app/invited-rfq-submit-quote/${item?.id}`;
+                  }
+                }}
               />
-            </>
-          ) : (
-            <div className="text-center py-3">
-              <h3 className="m-0 text-muted py-4">
-                <i className="fa fa-warning me-2" />
-                No Result Found
-              </h3>
-            </div>
-          )}
-        </Spinner>
+            ))}
+            <CustomPaginatedItems
+              currentPage={currentPage}
+              totalPages={totalPages}
+              handlePageChange={handlePageChange}
+            />
+          </div>
+        ) : (
+          <div className="text-center py-3">
+            <h3 className="m-0 text-muted py-4">
+              <i className="fa fa-warning me-2" />
+              No Result Found
+            </h3>
+          </div>
+        )}
       </div>
       {/* onboarding alert modal */}
       {showOnboardingAlert && (

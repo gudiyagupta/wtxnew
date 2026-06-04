@@ -333,8 +333,10 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   ]);
 
   const hasRfqData = rfqs.length > 0;
-  // Show no results if: not loading, no data, or there's an error
-  const noResults = !loading && (rfqs.length === 0 || error);
+  // queryInput is null until currentSeller resolves — treat that as still loading
+  const isInitialising = !currentSeller || !queryInput;
+  // Show no results only after the query has actually run and returned nothing
+  const noResults = !isInitialising && !loading && (rfqs.length === 0 || error);
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -438,7 +440,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           style={{ willChange: 'opacity' }}
         >
           <AnimatePresence mode="popLayout" initial={false}>
-            {loading && !hasRfqData ? (
+            {(isInitialising || loading) && !hasRfqData ? (
               /* ── Initial skeleton — same card shape as RfqCard ── */
               <motion.div
                 key="seller-rfq-skeleton"

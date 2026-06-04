@@ -266,14 +266,16 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   }, []);
 
   const hasRfqData = rfqs.length > 0;
+  // buyerId is set in a useEffect — treat pre-resolution as still initialising
+  const isInitialising = !buyerId;
   // Track if user has interacted with search or filters
   const hasUserInteracted = searchTerm.trim() !== '' || statusFilter !== 'all';
-  // Show empty state only when no interaction and list is empty (and not loading)
-  const showEmptyState = !loading && !hasRfqData && !hasUserInteracted;
-  // Show no results when user has interacted and list is empty (and not loading)
-  const showNoResults = !loading && !hasRfqData && hasUserInteracted;
-  // Show loading only when actually loading and no data
-  const showLoading = loading && !hasRfqData;
+  // Show empty state only after buyerId resolved, fetch done, no data, no interaction
+  const showEmptyState = !isInitialising && !loading && !hasRfqData && !hasUserInteracted;
+  // Show no results only after buyerId resolved, fetch done, no data, with interaction
+  const showNoResults = !isInitialising && !loading && !hasRfqData && hasUserInteracted;
+  // Show loading when initialising or actively fetching with no data yet
+  const showLoading = (isInitialising || loading) && !hasRfqData;
 
   const handleSearchChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
