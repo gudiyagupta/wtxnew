@@ -130,6 +130,16 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
     setErrorMessage('');
   };
 
+  const handleReplace = () => {
+    setState('idle');
+    setFilename('');
+    setExtracted(null);
+    setErrorMessage('');
+    setEditMode(false);
+    setEditedAttrs({});
+    setTimeout(() => fileInputRef.current?.click(), 0);
+  };
+
   const tradeAttrs = extracted?.data?.tradeAttributes ?? {};
   const keywords = extracted?.data?.keywords ?? [];
   const conflicts = extracted?.data?.conflictsDetected ?? [];
@@ -192,17 +202,6 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
               <li>✓ Extract packing details</li>
               <li>✓ Extract certifications &amp; notes</li>
             </ul>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,.docx,.png,.jpg,.jpeg"
-              style={{ display: 'none' }}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) handleFileSelect(file);
-                e.target.value = '';
-              }}
-            />
           </>
         )}
 
@@ -236,6 +235,15 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
                 <span className="text-muted" style={{ fontSize: '0.72rem' }}>
                   {filename}
                 </span>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-link p-0 text-muted"
+                  style={{ fontSize: '0.72rem' }}
+                  onClick={handleReplace}
+                  title="Upload a different file"
+                >
+                  Replace
+                </button>
                 {extracted.sourceType && (
                   <span
                     className="badge"
@@ -371,6 +379,17 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
             </button>
           </div>
         )}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.docx,.png,.jpg,.jpeg"
+          style={{ display: 'none' }}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) handleFileSelect(file);
+            e.target.value = '';
+          }}
+        />
       </div>
     </div>
   );
