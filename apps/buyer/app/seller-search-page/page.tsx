@@ -427,6 +427,8 @@ const SellerSearchPage = () => {
     setAppliedFilters({
       minRating,
       selectedCountries,
+      selectedStates,
+      selectedCities,
       verifiedFilter,
       category: newCategory,
       subcategory: newSubcategory,

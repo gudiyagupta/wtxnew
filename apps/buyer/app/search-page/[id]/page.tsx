@@ -138,6 +138,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const [isAiEnabled, setIsAiEnabled] = useState(false);
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [aiThinkingSteps, setAiThinkingSteps] = useState<string[]>([]);
+  const [aiThinkingPhase, setAiThinkingPhase] = useState(0);
 
   const [countryArray, setCountryArray] = useState<Country[]>([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -251,6 +252,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
     setIsAiThinking(true);
     setAiThinkingSteps([]);
     setAiIntent(null);
+    setAiThinkingPhase(1);
 
     // Immediately run keyword search in parallel
     fetchProducts(query);
@@ -262,6 +264,10 @@ const SearchPage = ({ params }: SearchPageProps) => {
       try {
         const data = JSON.parse(e.data);
         setAiThinkingSteps((prev) => [...prev, data.message]);
+        const step = data.step as string;
+        if (step === 'analyzing') setAiThinkingPhase(1);
+        else if (step === 'processing') setAiThinkingPhase(2);
+        else if (['product', 'location', 'feature', 'moq'].includes(step)) setAiThinkingPhase(3);
       } catch {}
     });
 
@@ -286,6 +292,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
         if (Object.keys(updates).length > 0) {
           setAppliedFilters((prev) => ({ ...prev, ...updates }));
         }
+        setAiThinkingPhase(4);
       } catch {}
       setIsAiThinking(false);
       es.close();
@@ -293,6 +300,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
     es.addEventListener('error', () => {
       setIsAiThinking(false);
+      setAiThinkingPhase(0);
       es.close();
     });
   };
@@ -570,17 +578,6 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 </button>
               )}
             </div>
-            {isAiThinking && (
-              <div className="mt-2 p-3 rounded" style={{ background: '#f8f9ff', border: '1px solid #e0e6f0', fontSize: '13px' }}>
-                <div className="d-flex align-items-center gap-2 mb-2" style={{ color: navyBlue, fontWeight: 600 }}>
-                  <span className="spinner-border spinner-border-sm" role="status" />
-                  <span>AI is thinking...</span>
-                </div>
-                {aiThinkingSteps.map((step, i) => (
-                  <div key={i} style={{ color: '#555', paddingLeft: '8px' }}>✓ {step}</div>
-                ))}
-              </div>
-            )}
 
             {showSpellCorrection && spellCorrection && (
               <div className="spell-correction-banner my-4">
@@ -628,7 +625,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
             )}
           </div>
 
-          <DeepSearchPanel parsedIntent={aiIntent} />
+          <DeepSearchPanel parsedIntent={aiIntent} thinkingPhase={aiThinkingPhase} />
           <Spinner show={loading}>
             {productListData.length > 0 ? (
               <>

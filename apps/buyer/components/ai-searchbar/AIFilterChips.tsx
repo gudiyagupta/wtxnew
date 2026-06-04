@@ -63,32 +63,31 @@ const AIFilterChips: React.FC<AIFilterChipsProps> = ({ filters, onRemoveFilter }
           gap: 4px;
           padding: 4px 10px;
           border-radius: 20px;
-          background: #ede9fe;
-          color: #5b21b6;
+          background: #ffedd5;
+          color: #9a3412;
           font-size: 13px;
           font-weight: 500;
-          border: 1px solid #c4b5fd;
+          border: 1px solid #fed7aa;
           animation: fadeInUp 0.3s ease;
         }
         .ai-chip-remove {
           cursor: pointer;
           font-size: 14px;
           line-height: 1;
-          color: #7c3aed;
+          color: #ea580c;
           background: none;
           border: none;
           padding: 0 0 0 2px;
         }
-        .ai-chip-remove:hover { color: #4c1d95; }
+        .ai-chip-remove:hover { color: #9a3412; }
       `}</style>
-      <span style={{ fontSize: '11px', fontWeight: 700, background: '#7c3aed', color: 'white', padding: '2px 8px', borderRadius: '4px', letterSpacing: '0.05em' }}>
-        AI APPLIED
+      <span style={{ fontSize: '11px', fontWeight: 700, background: '#f97316', color: 'white', padding: '2px 8px', borderRadius: '4px', letterSpacing: '0.05em' }}>
+        + AI APPLIED
       </span>
       {chips.map((chip) => (
         <span key={chip.key} className="ai-chip">
-          <span style={{ color: '#6d28d9', fontSize: '11px' }}>{chip.label}:</span>
-          {chip.value}
-          <button className="ai-chip-remove" onClick={() => onRemoveFilter(chip.key)} aria-label={`Remove ${chip.label} filter`}>✕</button>
+          + {chip.value}
+          <button className="ai-chip-remove" onClick={() => onRemoveFilter(chip.key)} aria-label={`Remove ${chip.label} filter`}>×</button>
         </span>
       ))}
     </div>

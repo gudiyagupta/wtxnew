@@ -139,19 +139,19 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
 
   useEffect(() => {
     const states = formik.values.selectedStates;
-    const countries = formik.values.selectedCountries;
-    if (!states.length || !countries.length) { setCityData([]); return; }
+    if (!states.length) { setCityData([]); return; }
     Promise.all(
-      states.map((state) =>
-        fetch('https://countriesnow.space/api/v0.1/countries/state/cities', {
+      states.map((state) => {
+        const stateCountry = stateData.find((s) => s.name === state)?.country || formik.values.selectedCountries[0];
+        return fetch('https://countriesnow.space/api/v0.1/countries/state/cities', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ country: countries[0], state }),
+          body: JSON.stringify({ country: stateCountry, state }),
         })
           .then((r) => r.json())
-          .then((res) => (res?.data || []).map((city: string) => ({ name: city, state, country: countries[0] })))
-          .catch(() => [])
-      )
+          .then((res) => (res?.data || []).map((city: string) => ({ name: city, state, country: stateCountry })))
+          .catch(() => []);
+      })
     ).then((results) => {
       const flat = results.flat() as Array<{name: string; state: string; country: string}>;
       const seen = new Set<string>();
@@ -162,7 +162,7 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
         return true;
       }));
     });
-  }, [formik.values.selectedStates]);
+  }, [formik.values.selectedStates, stateData]);
 
   useEffect(() => {
     if (!countrySearch) {

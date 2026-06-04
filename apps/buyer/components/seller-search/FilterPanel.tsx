@@ -342,17 +342,20 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
   useEffect(() => {
     if (!selectedCountries.length) { setStateOptions([]); setCityOptions([]); return; }
+    // Resolve ISO code or name → full country name for countriesnow API (PPD uses ISO codes)
+    const resolveCountryName = (key: string) => countries.find((c) => c.value === key || c.name === key)?.name || key;
     Promise.all(
-      selectedCountries.map((country) =>
-        fetch('https://countriesnow.space/api/v0.1/countries/states', {
+      selectedCountries.map((country) => {
+        const countryName = resolveCountryName(country);
+        return fetch('https://countriesnow.space/api/v0.1/countries/states', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ country }),
+          body: JSON.stringify({ country: countryName }),
         })
           .then((r) => r.json())
-          .then((res) => (res?.data?.states || []).map((s: any) => ({ name: s.name || s, country })))
-          .catch(() => [])
-      )
+          .then((res) => (res?.data?.states || []).map((s: any) => ({ name: s.name || s, country: countryName })))
+          .catch(() => []);
+      })
     ).then((results) => {
       const flat = results.flat() as Array<{name: string; country: string}>;
       const seen = new Set<string>();
@@ -364,21 +367,23 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       }));
       setCityOptions([]);
     });
-  }, [selectedCountries]);
+  }, [selectedCountries, countries]);
 
   useEffect(() => {
-    if (!selectedStates.length || !selectedCountries.length) { setCityOptions([]); return; }
+    if (!selectedStates.length) { setCityOptions([]); return; }
     Promise.all(
-      selectedStates.map((state) =>
-        fetch('https://countriesnow.space/api/v0.1/countries/state/cities', {
+      selectedStates.map((state) => {
+        // Use the country stored in stateOptions for this state (already resolved to full name)
+        const stateCountry = stateOptions.find((s) => s.name === state)?.country || selectedCountries[0];
+        return fetch('https://countriesnow.space/api/v0.1/countries/state/cities', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ country: selectedCountries[0], state }),
+          body: JSON.stringify({ country: stateCountry, state }),
         })
           .then((r) => r.json())
-          .then((res) => (res?.data || []).map((city: string) => ({ name: city, state, country: selectedCountries[0] })))
-          .catch(() => [])
-      )
+          .then((res) => (res?.data || []).map((city: string) => ({ name: city, state, country: stateCountry })))
+          .catch(() => []);
+      })
     ).then((results) => {
       const flat = results.flat() as Array<{name: string; state: string; country: string}>;
       const seen = new Set<string>();
@@ -389,7 +394,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         return true;
       }));
     });
-  }, [selectedStates, selectedCountries]);
+  }, [selectedStates, selectedCountries, stateOptions]);
 
   const defaultRatingOptions = [
     { label: 'All', value: '' },
