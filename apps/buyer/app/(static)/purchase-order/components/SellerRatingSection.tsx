@@ -55,7 +55,7 @@ interface SellerRatingSectionProps {
   uploadNoteText?: string;
   resetOnSuccess?: boolean;
   fetchReviewAfterSubmit?: boolean;
-  orderFlow?: 'BSG' | 'BSPG' | string;
+  orderFlow?: 'BSG' | 'BSPG' | 'B2B' | string;
 }
 
 const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSectionProps>(
@@ -220,8 +220,7 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       try {
         const toRole =
           target === 'Transx' ? 'GoX' : target === 'Ppd' ? 'PPD' : target;
-        const resolvedOrderFlow =
-          target === 'Transx' ? 'B2B' : target === 'Ppd' ? 'BSPG' : 'BSG';
+        const resolvedOrderFlow = orderFlow;
 
         if (isNewReviewApiSupported) {
           try {
