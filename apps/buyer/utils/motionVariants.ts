@@ -141,6 +141,20 @@ export const gridContainerVariants: Variants = {
   },
 };
 
+// ─── Table row: staggered entrance ───────────────────────────────────────────
+export const tableRowVariants: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      delay: Math.min(i * 0.04, 0.24),
+      duration: 0.18,
+      ease: ease.out,
+    },
+  }),
+};
+
 // ─── Stage 7: Skeleton / Loading ─────────────────────────────────────────────
 export const skeletonShimmerDuration = 1.8; // seconds
 
