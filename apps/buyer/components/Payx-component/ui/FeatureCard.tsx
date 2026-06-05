@@ -1,12 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { LucideIcon } from 'lucide-react';
-
 interface FeatureCardProps {
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: React.ElementType;
   delay?: number;
   colorClass?: string;
   bgColorClass?: string;
@@ -36,7 +34,7 @@ const FeatureCard = ({
       scale: 1,
       opacity: 2,
       transition: {
-        type: 'spring',
+        type: 'spring' as const,
         stiffness: 260,
         damping: 20,
         delay: delay + 0.2,
