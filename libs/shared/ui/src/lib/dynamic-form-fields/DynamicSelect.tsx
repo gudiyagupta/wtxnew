@@ -58,7 +58,7 @@ export interface DynamicSelectProps {
   [key: string]: any;
 }
 
-const DynamicSelect: React.FC<DynamicSelectProps> = ({
+const DynamicSelect = ({
   label = '',
   name,
   placeholder = 'Select',
@@ -87,7 +87,7 @@ const DynamicSelect: React.FC<DynamicSelectProps> = ({
   onFocus,
   id,
   ...restProps
-}) => {
+}: DynamicSelectProps) => {
   // Tooltip state
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipAbove, setTooltipAbove] = useState(false);
