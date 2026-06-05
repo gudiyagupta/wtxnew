@@ -13,6 +13,7 @@ import './training.css';
 const Training = () => {
   const [searchParam, setSearchParam] = useState<string>('');
   const [selectFilter, setSelectFilter] = useState<any>('latest to oldest');
+  const [hasFetched, setHasFetched] = useState(false);
 
   const { data, loading } = useQuery(GET_TRAINING_LIST, {
     variables: {
@@ -25,6 +26,8 @@ const Training = () => {
         platforms: 'WEB_APP',
       },
     },
+    onCompleted: () => setHasFetched(true),
+    onError: () => setHasFetched(true),
   });
   const tutorials = data?.getTutorialDetails?.data;
 
@@ -59,7 +62,7 @@ const Training = () => {
         </div>
 
         <AnimatePresence mode="wait">
-          {loading ? (
+          {loading || !hasFetched ? (
             <motion.div
               key="training-loading"
               className="training-table"
@@ -72,18 +75,19 @@ const Training = () => {
                 <motion.div
                   key={i}
                   className="training-row"
-                  style={{ opacity: 0.5 }}
                   initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 0.5, y: 0 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.18, delay: i * 0.06, ease: [0.0, 0.0, 0.2, 1] }}
                 >
                   <div className="training-row-info">
-                    <div className="training-row-thumb" style={{ background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite', borderRadius: 8 }} />
-                    <div className="training-row-text">
-                      <div style={{ height: 14, width: '55%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite', marginBottom: 8 }} />
-                      <div style={{ height: 10, width: '80%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite' }} />
+                    <div className="training-row-thumb" style={{ background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)', backgroundSize: '1200px 100%', animation: 'shimmer 1.4s ease-in-out infinite', border: 'none' }} />
+                    <div className="training-row-text" style={{ flex: 1 }}>
+                      <div style={{ height: 14, width: '55%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)', backgroundSize: '1200px 100%', animation: 'shimmer 1.4s ease-in-out infinite', marginBottom: 10 }} />
+                      <div style={{ height: 11, width: '80%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)', backgroundSize: '1200px 100%', animation: 'shimmer 1.4s ease-in-out infinite', marginBottom: 6 }} />
+                      <div style={{ height: 11, width: '60%', borderRadius: 6, background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)', backgroundSize: '1200px 100%', animation: 'shimmer 1.4s ease-in-out infinite' }} />
                     </div>
                   </div>
+                  <div style={{ width: 90, height: 38, borderRadius: 10, background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)', backgroundSize: '1200px 100%', animation: 'shimmer 1.4s ease-in-out infinite', flexShrink: 0 }} />
                 </motion.div>
               ))}
             </motion.div>
@@ -144,7 +148,27 @@ const Training = () => {
               initial="hidden"
               animate="visible"
             >
-              No training resources found.
+              <span className="training-empty__icon">📚</span>
+              <p className="training-empty__title">
+                {searchParam ? 'No results for your search' : 'No training resources yet'}
+              </p>
+              <p className="training-empty__sub">
+                {searchParam
+                  ? 'Try a different keyword or clear the search to browse all available resources.'
+                  : 'Training materials will appear here once they are published. Check back soon.'}
+              </p>
+              {searchParam && (
+                <motion.button
+                  className="training-empty__action"
+                  type="button"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, delay: 0.12, ease: [0.0, 0.0, 0.2, 1] }}
+                  onClick={() => setSearchParam('')}
+                >
+                  Clear search
+                </motion.button>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

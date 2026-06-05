@@ -65,6 +65,7 @@ const TrackerManagerPage = () => {
   const [platformAmount, setPlatformAmount] = useState<string>('');
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [trackerOrders, setTrackerOrders] = useState<any[]>([]);
+  const [hasFetchedTrackerOrders, setHasFetchedTrackerOrders] = useState(false);
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
 
@@ -429,29 +430,32 @@ const TrackerManagerPage = () => {
 
   // Get all tracker orders from API (excluding delivered orders)
   useEffect(() => {
+    if (trackerOrdersData) {
+      setHasFetchedTrackerOrders(true);
+    }
     if (trackerOrdersData?.getTrackerOrdersBySellerId?.success && trackerOrdersData?.getTrackerOrdersBySellerId?.data) {
       const ordersData = trackerOrdersData.getTrackerOrdersBySellerId.data;
       // Handle both array and single object responses
       const orders = Array.isArray(ordersData) ? ordersData : [ordersData];
-      
+
       if (orders.length > 0) {
         // Filter out delivered orders - only show non-delivered orders
-        const nonDeliveredOrders = orders.filter((order: any) => 
-          order.orderStatus && 
+        const nonDeliveredOrders = orders.filter((order: any) =>
+          order.orderStatus &&
           order.orderStatus.toLowerCase() !== 'delivered'
         );
-        
+
         // Store only non-delivered orders
         setTrackerOrders(nonDeliveredOrders);
-        
+
         // Set the first non-delivered order as active for backward compatibility
-        const activeOrder = nonDeliveredOrders.length > 0 
-          ? nonDeliveredOrders.find((order: any) => 
-              order.orderStatus && 
+        const activeOrder = nonDeliveredOrders.length > 0
+          ? nonDeliveredOrders.find((order: any) =>
+              order.orderStatus &&
               order.orderStatus.toLowerCase() !== 'cancelled'
             ) || nonDeliveredOrders[0]
           : null;
-        
+
         if (activeOrder) {
           setActiveOrderId(activeOrder._id);
           const nextQuantity = activeOrder.totalTrackerQuantity || 100;
@@ -653,7 +657,7 @@ const TrackerManagerPage = () => {
               </div>
             </div>
           </div>
-        ) : trackerOrders.length > 0 ? (
+        ) : hasFetchedTrackerOrders && trackerOrders.length > 0 ? (
           trackerOrders.map((order: any) => {
             const status = order.orderStatus?.toLowerCase();
             const statusLabel = order.orderStatus
@@ -700,7 +704,7 @@ const TrackerManagerPage = () => {
               </div>
             );
           })
-        ) : (
+        ) : hasFetchedTrackerOrders ? (
           <div className={styles.orderBanner}>
             <div className={styles.bannerContent}>
               <div className={styles.bannerLeft}>
@@ -709,7 +713,7 @@ const TrackerManagerPage = () => {
               </div>
             </div>
           </div>
-        )}
+        ) : null}
 
         {/* Summary Cards and Buy Section */}
         <div className={styles.summarySection}>

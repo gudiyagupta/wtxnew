@@ -415,8 +415,8 @@ const ActiveOrderPage = () => {
 
   // isInitialising: sellerId not yet resolved from cookie — treat as loading
   const isInitialising = !sellerId;
-  // Show no results only after the query has actually completed and confirmed empty
-  const noResults = !isInitialising && !loading && hasFetched && orders.length === 0;
+  // Show no results only after a real fetch has completed (sellerId present = query was not skipped)
+  const noResults = !!sellerId && !loading && hasFetched && orders.length === 0;
   const isSoftening = loading && orders.length > 0;
 
   return (

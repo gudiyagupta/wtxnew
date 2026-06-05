@@ -1,6 +1,6 @@
 'use client';
 // third party modules
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -110,6 +110,12 @@ const DisputeList = () => {
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
   const [optimisticTickets, setOptimisticTickets] = useState<any[]>([]);
+  // hasFetched: stays false until LIST_TICKET_API has returned its first real
+  // response. The query is gated behind a 2-step waterfall (cookie → user
+  // details → clientCreated), so ticketListLoading is false the whole time the
+  // chain is resolving. Without this flag currentItems=[] immediately, which
+  // renders "No Tickets Found" before any fetch has happened.
+  const [hasFetched, setHasFetched] = useState<boolean>(false);
   const [issueTypeFilter, setIssueTypeFilter] =
     useState<IssueTypeFilterValue>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilterValue>('all');
@@ -277,6 +283,10 @@ const DisputeList = () => {
 
   // update ticket list
   useEffect(() => {
+    if (ticketListData !== undefined) {
+      // Mark as fetched as soon as we have any response (data or empty)
+      setHasFetched(true);
+    }
     if (
       ticketListData?.listTicket?.data &&
       ticketListData?.listTicket?.data?.results?.length
@@ -325,8 +335,26 @@ const DisputeList = () => {
 
   const recordCount = filteredTickets.length;
 
+  // Inline skeleton helper — avoids adding CSS classes for a single-use animation
+  const skeletonBase: React.CSSProperties = {
+    display: 'inline-block',
+    background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)',
+    backgroundSize: '800px 100%',
+    animation: 'disputeShimmer 1.4s ease-in-out infinite',
+    borderRadius: 6,
+  };
+  const skeletonBone = (w: string, h: string, extra?: React.CSSProperties): React.CSSProperties => ({
+    ...skeletonBase, width: w, height: h, ...extra,
+  });
+
   return (
     <>
+      <style>{`
+        @keyframes disputeShimmer {
+          0%   { background-position: -800px 0; }
+          100% { background-position:  800px 0; }
+        }
+      `}</style>
       <div className={styles.page}>
         <div className={styles.pageHeader}>
           <h2 className={styles.pageTitle}>Disputes</h2>
@@ -337,9 +365,12 @@ const DisputeList = () => {
             {summaryCards.map((item) => {
               return (
                 <div key={item.label} className={styles.summaryCard}>
-                  <div >
+                  <div>
                     <p className={styles.summaryLabel}>{item.label}</p>
-                    <p className={styles.summaryValue}>{item.count}</p>
+                    {hasFetched
+                      ? <p className={styles.summaryValue}>{item.count}</p>
+                      : <span style={{ ...skeletonBone('40px', '28px', { borderRadius: 6, display: 'block', marginTop: 2 }) }} />
+                    }
                   </div>
                   {item?.icon}
                 </div>
@@ -350,7 +381,10 @@ const DisputeList = () => {
 
         <div className={styles.recordsRow}>
           <div className={styles.recordsText}>
-            {recordCount} {recordCount === 1 ? 'Record Found' : 'Records Found'}
+            {hasFetched
+              ? `${recordCount} ${recordCount === 1 ? 'Record Found' : 'Records Found'}`
+              : <span style={{ display: 'inline-block', width: 100, height: 14, borderRadius: 6, background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)', backgroundSize: '800px 100%', animation: 'disputeShimmer 1.4s ease-in-out infinite', verticalAlign: 'middle' }} />
+            }
           </div>
           <div className={styles.recordsActions}>
           <button
@@ -552,7 +586,18 @@ const DisputeList = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {currentItems?.length !== 0 ? (
+                    {!hasFetched ? (
+                      /* Skeleton rows — shown until LIST_TICKET_API responds */
+                      Array.from({ length: 6 }).map((_, i) => (
+                        <tr key={i} style={{ opacity: 1 - i * 0.12 }}>
+                          <td className={styles.ticketId}><span style={skeletonBone('90px', '13px')} /></td>
+                          <td><span style={skeletonBone('55%', '13px')} /></td>
+                          <td><span style={skeletonBone('64px', '22px', { borderRadius: 999 })} /></td>
+                          <td><span style={skeletonBone('80px', '13px')} /></td>
+                          <td className={styles.actionCell}><span style={skeletonBone('64px', '32px', { borderRadius: 10 })} /></td>
+                        </tr>
+                      ))
+                    ) : currentItems?.length !== 0 ? (
                       currentItems?.map((ticket: any, rowIndex: number) => {
                         return (
                           <motion.tr
@@ -598,14 +643,20 @@ const DisputeList = () => {
                         );
                       })
                     ) : (
-                      <tr className="text-center py-15">
-                        <td colSpan={10}>
-                          <h3 className="m-0 text-muted py-4">
-                            <i className="fa fa-warning me-2" />
-                            No Tickets Found
-                          </h3>
+                      <motion.tr
+                        className="text-center"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.24, ease: [0.0, 0.0, 0.2, 1] }}
+                      >
+                        <td colSpan={5}>
+                          <div style={{ padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                            <span style={{ fontSize: '1.6rem', opacity: 0.3 }}>🎫</span>
+                            <p style={{ margin: 0, fontWeight: 600, color: '#4b5563', fontSize: '0.9375rem' }}>No Tickets Found</p>
+                            <p style={{ margin: 0, color: '#9ca3af', fontSize: '0.875rem' }}>Create a new support ticket to get started.</p>
+                          </div>
                         </td>
-                      </tr>
+                      </motion.tr>
                     )}
                   </tbody>
                 </table>

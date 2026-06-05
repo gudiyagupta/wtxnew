@@ -23,6 +23,7 @@ const PaymentList = () => {
 
   const [totalPayments, setTotalPayments] = useState<any>();
   const [spinner, showSpinner] = useState<boolean>(false);
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>({
     status: '',
     field: 'createdAt',
@@ -62,10 +63,17 @@ const PaymentList = () => {
   };
 
   // api call - get payment list
-  const { data } = useQuery(GET_PAYMENT_DETAILS, {
+  const { data, loading: apolloLoading } = useQuery(GET_PAYMENT_DETAILS, {
     variables: productInput,
     skip: !productInput?.sellerId,
   });
+
+  // Clear initial loading only after a real fetch completes (skip phase doesn't count)
+  useEffect(() => {
+    if (productInput?.sellerId && !apolloLoading) {
+      setIsInitialLoading(false);
+    }
+  }, [apolloLoading, productInput?.sellerId]);
 
   // function to handle selected value from dropdown
   const handleSelectedFilterValue = (val: string) => {
@@ -113,9 +121,11 @@ const PaymentList = () => {
         const updatedProductList = data?.getPaymentDetailsBySellerId?.data;
         setListPayments(updatedProductList);
         setItemOffset(0);
+        setIsInitialLoading(false);
       }
     } catch (error) {
       console.log(error);
+      setIsInitialLoading(false);
     } finally {
       showSpinner(false);
     }
@@ -141,7 +151,7 @@ const PaymentList = () => {
         <div className="payment-card">
           <div className="payment-header">
             <p className="payment-records">
-              {totalPayments ? `${totalPayments} Records Found` : 'No Records Found'}
+              {isInitialLoading ? ' ' : totalPayments ? `${totalPayments} Records Found` : 'No Records Found'}
             </p>
             <div className="payment-filter">
               <select
@@ -197,7 +207,18 @@ const PaymentList = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {currentItems?.length !== 0 ? (
+                    {isInitialLoading ? (
+                      Array.from({ length: 6 }).map((_, i) => (
+                        <tr key={i} className="payment-skeleton-row">
+                          <td><span className="payment-skeleton-bone" style={{ width: '80px', height: '14px' }} /></td>
+                          <td><span className="payment-skeleton-bone" style={{ width: '60px', height: '14px' }} /></td>
+                          <td><span className="payment-skeleton-bone" style={{ width: '40px', height: '14px' }} /></td>
+                          <td><span className="payment-skeleton-bone" style={{ width: '70px', height: '14px' }} /></td>
+                          <td><span className="payment-skeleton-bone" style={{ width: '90px', height: '14px' }} /></td>
+                          <td className="payment-action"><span className="payment-skeleton-bone" style={{ width: '56px', height: '32px', borderRadius: '10px' }} /></td>
+                        </tr>
+                      ))
+                    ) : currentItems?.length !== 0 ? (
                       currentItems?.map((paymnet: any, rowIndex: number) => {
                         return (
                           <motion.tr
@@ -230,9 +251,18 @@ const PaymentList = () => {
                         );
                       })
                     ) : (
-                      <tr className="text-center py-3">
+                      <tr>
                         <td colSpan={8}>
-                          <p className="payment-empty">No Payments Available</p>
+                          <motion.div
+                            className="payment-empty-state"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.28, ease: [0.0, 0.0, 0.2, 1] }}
+                          >
+                            <span className="payment-empty-state__icon">📋</span>
+                            <p className="payment-empty-state__title">No Payments Available</p>
+                            <p className="payment-empty-state__sub">Transactions will appear here once orders are processed.</p>
+                          </motion.div>
                         </td>
                       </tr>
                     )}
