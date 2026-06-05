@@ -51,7 +51,7 @@ export default function HeroSection() {
             <Link
               href="#how-it-works"
               className={styles.btnOutline}
-              title="See how World TradeX works"
+              title="Coming soon"
             >
               How It Works
               <Play size={14} aria-hidden="true" />
