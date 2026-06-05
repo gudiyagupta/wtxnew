@@ -87,12 +87,13 @@ interface OrderOverviewData {
 
 export interface OrderOverviewProps {
   orderData: OrderOverviewData;
-  poType?: 'Transx' | 'Ppd' | 'Seller';
+  poType?: 'Transx' | 'Ppd' | 'Seller' | 'GOX';
   className?: string;
   useConnectedPpdServices?: boolean;
 }
 const TypeHeader = {
   Transx: 'GoX Solution ',
+  GOX: 'GoX Solution ',
   Ppd: 'PPD Company',
   Seller: 'Seller Company',
 }
