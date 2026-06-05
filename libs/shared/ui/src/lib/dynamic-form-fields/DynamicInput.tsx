@@ -1,6 +1,6 @@
 'use client';
 // third party
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, memo } from 'react';
 import { getIn } from 'formik';
 import { AlertTriangle, Eye, EyeOff, HelpCircle } from 'lucide-react';
 import { FieldInputProps, FormikProps } from 'formik';
@@ -64,11 +64,10 @@ export interface DynamicInputProps {
   
   // Additional props
   id?: string;
-  ref?: React.Ref<HTMLInputElement>;
   [key: string]: any; // Allow any additional props
 }
 
-const DynamicInput: React.FC<DynamicInputProps> = ({
+const DynamicInputComponent = ({
   label = '',
   name,
   type = 'text',
@@ -109,7 +108,7 @@ const DynamicInput: React.FC<DynamicInputProps> = ({
   onKeyUp,
   id,
   ...restProps
-}) => {
+}: DynamicInputProps) => {
   // Internal password visibility state (if not controlled)
   const [internalPasswordVisible, setInternalPasswordVisible] = useState(false);
   
@@ -295,7 +294,7 @@ const DynamicInput: React.FC<DynamicInputProps> = ({
         {/* Input field */}
         <div className={hasRightIcon ? 'position-relative' : ''}>
           <input 
-            {...inputProps} 
+            {...inputProps}
             style={{
               ...inputProps.style,
               ...(hasRightIcon ? { paddingRight: shouldShowPasswordToggle && tooltip ? '70px' : '40px' } : {})
@@ -377,5 +376,4 @@ const DynamicInput: React.FC<DynamicInputProps> = ({
   );
 };
 
-export default DynamicInput;
-
+export default DynamicInputComponent;
