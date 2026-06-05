@@ -12,6 +12,7 @@ import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components
 import styles from './active-order.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { NewActiveOrderCard } from '@wtx/shared/ui';
+import MessageDropdown from 'apps/buyer/components/message/message-dropdown';
 
 type StatusFilter = 'all' | string;
 
@@ -129,6 +130,7 @@ const ActiveOrderPage = () => {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
+  const [openMessageDropdownId, setOpenMessageDropdownId] = useState<string | null>(null);
   
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10;
@@ -448,17 +450,34 @@ const ActiveOrderPage = () => {
                 const isLoadingSubs = false;
 
                 return (
-                  <NewActiveOrderCard
-                    key={orderKey}
-                    order={order}
-                    isExpanded={isExpanded}
-                    subOrders={subOrders}
-                    isLoadingSubs={isLoadingSubs}
-                    onToggleSubOrders={() => toggleSubOrders(order)}
-                    onViewOrder={handleViewOrder}
-                    showMoreOptions={false}
-                    notificationCount={order.unreadNotificationCount || 0}
-                  />
+                  <div key={orderKey} className={styles.orderCardWrapper}>
+                    <NewActiveOrderCard
+                      order={order}
+                      isExpanded={isExpanded}
+                      subOrders={subOrders}
+                      isLoadingSubs={isLoadingSubs}
+                      onToggleSubOrders={() => toggleSubOrders(order)}
+                      onViewOrder={handleViewOrder}
+                      showMoreOptions={false}
+                      showHeaderMessageButton={true}
+                      onMessageClick={() => setOpenMessageDropdownId(openMessageDropdownId === orderKey ? null : orderKey)}
+                      notificationCount={order.unreadNotificationCount || 0}
+                    />
+                    {openMessageDropdownId === orderKey && (
+                      <div className={styles.messageDropdownContainer}>
+                        <MessageDropdown
+                          orderId={orderKey}
+                          orderDetails={order}
+                          className={styles.messageDropdown}
+                          isOpen={true}
+                          onToggle={(isOpen) => {
+                            if (!isOpen) setOpenMessageDropdownId(null);
+                          }}
+                          hideButton={true}
+                        />
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
