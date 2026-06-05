@@ -36,7 +36,7 @@ const FeatureCard = ({
       scale: 1,
       opacity: 2,
       transition: {
-        type: 'spring',
+        type: 'spring' as const,
         stiffness: 260,
         damping: 20,
         delay: delay + 0.2,
