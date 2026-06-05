@@ -57,12 +57,10 @@ const normalizeStatus = (status: string | null) =>
 type IssueTypeFilterValue = 'all' | 'payment related' | 'order related' | 'generic';
 type StatusFilterValue =
   | 'all'
-  | 'new'
   | 'open'
   | 'pending'
   | 'closed'
-  | 'hold'
-  | 'in_progress';
+  | 'solved';
 type SortOrderValue = 'asc' | 'desc';
 type SortOrderDraftValue = SortOrderValue | '';
 
@@ -73,12 +71,10 @@ const issueTypeOptions: Array<{ label: string; value: IssueTypeFilterValue }> = 
 ];
 
 const statusFilterOptions: Array<{ label: string; value: StatusFilterValue }> = [
-  { label: 'New', value: 'new' },
   { label: 'Open', value: 'open' },
   { label: 'Pending', value: 'pending' },
-  { label: 'closed', value: 'closed' },
-  { label: 'Hold', value: 'hold' },
-  { label: 'In progress', value: 'in_progress' },
+  { label: 'Closed', value: 'closed' },
+  { label: 'Resolved', value: 'solved' },
 ];
 
 const sortOptions: Array<{ label: string; value: SortOrderValue }> = [

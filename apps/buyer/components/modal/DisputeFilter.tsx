@@ -18,13 +18,10 @@ const issueTypeOptions: Array<{ label: string; value: string }> = [
 ];
 
 const statusOptions: Array<{ label: string; value: string }> = [
-    { label: 'New', value: 'new' },
     { label: 'Open', value: 'open' },
     { label: 'Pending', value: 'pending' },
-    { label: 'Solved', value: 'solved' },
-    { label: 'Hold', value: 'hold' },
-    { label: 'In Progress', value: 'in_progress' },
-    { label: 'Resolved', value: 'resolved' },
+    { label: 'Closed', value: 'closed' },
+    { label: 'Resolved', value: 'solved' },
 ];
 
 const FilterModal = ({ onClose, onApply, currentFilters, currentSort, }: FilterModalProps) => {

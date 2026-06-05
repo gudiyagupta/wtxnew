@@ -48,8 +48,13 @@ export default function NewArrivalProducts(props: any) {
       try {
         const result = await elasticSearchRequest({
           query: {
-            match: {
-              active: true,
+            bool: {
+              must: [
+                { match: { active: true } },
+              ],
+              must_not: [
+                { term: { isSellerSuspended: true } },
+              ],
             },
           },
           from: 0,
