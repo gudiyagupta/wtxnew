@@ -210,7 +210,7 @@ export function WorldTradeXPage() {
               one adds cost, loses traceability, and strips value from the
               people who actually grow the food.
             </p>
-            <div className="mt-8 grid grid-cols-3 gap-4 max-w-xl">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:max-w-xl">
               {[
                 { v: '11', l: 'Hands per pound' },
                 { v: '8', l: 'Intermediaries' },
@@ -984,7 +984,7 @@ function TrustArchitectureStack() {
       </div>
 
       {/* Stack body */}
-      <div className="relative grid grid-cols-[64px_1fr] md:grid-cols-[80px_1fr]">
+      <div className="relative grid grid-cols-[40px_1fr] md:grid-cols-[80px_1fr]">
         {/* Left rail: data packet pulses down the stack */}
         <div className="relative border-r border-white/5">
           <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-accent-green/0 via-accent-green/40 to-accent-violet/40" />
@@ -1018,7 +1018,7 @@ function TrustArchitectureStack() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.15 + i * 0.1 }}
-              className="relative px-6 md:px-10 py-7 md:py-9 group"
+              className="relative px-3 md:px-10 py-5 md:py-9 group"
             >
               {/* Faint accent band on the left of each layer */}
               <div
@@ -1030,7 +1030,7 @@ function TrustArchitectureStack() {
               />
 
               {/* Layer header */}
-              <div className="flex items-baseline justify-between gap-4 mb-5">
+              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4 mb-5">
                 <div className="flex items-baseline gap-3">
                   <span
                     className="text-[10px] font-mono tracking-[0.22em] px-1.5 py-0.5 rounded border"
@@ -1046,7 +1046,7 @@ function TrustArchitectureStack() {
                     {layer.name}
                   </h4>
                 </div>
-                <p className="text-[11px] md:text-xs text-white/50 text-right max-w-[260px]">
+                <p className="text-[11px] md:text-xs text-white/50 sm:text-right max-w-[260px]">
                   {layer.caption}
                 </p>
               </div>
@@ -1416,7 +1416,7 @@ function EcosystemMap() {
               className="rounded-full"
             >
               <div
-                className="w-28 h-28 md:w-36 md:h-36 rounded-full flex flex-col items-center justify-center text-center backdrop-blur-md border"
+                className="w-16 h-16 xs:w-20 xs:h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-36 lg:h-36 rounded-full flex flex-col items-center justify-center text-center backdrop-blur-md border"
                 style={{
                   background:
                     'radial-gradient(circle at 30% 30%, rgba(63,182,255,0.45), rgba(3,65,137,0.85))',
@@ -1425,11 +1425,11 @@ function EcosystemMap() {
                     '0 0 60px rgba(63,182,255,0.45), inset 0 0 30px rgba(255,255,255,0.08)',
                 }}
               >
-                <Sparkles size={20} className="shrink-0 text-white/90" style={{ width: '1.25rem', height: '1.25rem' }} />
-                <div className="mt-1 text-[10px] uppercase tracking-[0.22em] text-white/70">
+                <Sparkles className="shrink-0 text-white/90 w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" />
+                <div className="mt-0.5 text-[7px] sm:text-[8px] md:text-[10px] uppercase tracking-[0.18em] text-white/70">
                   WTX
                 </div>
-                <div className="text-[11px] md:text-xs font-semibold leading-tight px-2">
+                <div className="text-[8px] sm:text-[9px] md:text-[11px] lg:text-xs font-semibold leading-tight px-1">
                   Operating System
                 </div>
               </div>
@@ -1478,29 +1478,21 @@ function EcosystemMap() {
                       />
                     )}
                     <div
-                      className="relative backdrop-blur-md border transition-transform"
+                      className="relative backdrop-blur-md border transition-transform rounded-full flex items-center justify-center shrink-0 w-7 h-7 xs:w-8 xs:h-8 sm:w-10 sm:h-10 md:w-12 md:h-12"
                       style={{
-                        width: '3rem',
-                        height: '3rem',
-                        borderRadius: '9999px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
                         background: `linear-gradient(135deg, ${n.color}55, ${n.color}28), #04122B`,
                         borderColor: `${n.color}90`,
                         boxShadow: `0 0 24px ${n.color}55`,
                       }}
                     >
                       <n.Icon
-                        size={20}
-                        className="shrink-0"
-                        style={{ color: n.color, width: '1.25rem', height: '1.25rem' }}
+                        className="shrink-0 w-3 h-3 xs:w-3.5 xs:h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5"
+                        style={{ color: n.color }}
                       />
                     </div>
                   </div>
                   <span
-                    className="mt-2 text-[10px] md:text-[11px] uppercase tracking-[0.16em] font-medium text-white/85 whitespace-nowrap"
+                    className="mt-2 text-[7px] xs:text-[8px] sm:text-[9px] md:text-[10px] lg:text-[11px] uppercase tracking-[0.08em] sm:tracking-[0.12em] md:tracking-[0.16em] font-medium text-white/85 whitespace-nowrap"
                     style={isActive ? { color: n.color } : undefined}
                   >
                     {n.label}
@@ -2073,17 +2065,17 @@ function WTXFlywheel() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, delay: 0.15 }}
-          className="mt-16 rounded-3xl border border-white/10 bg-gradient-to-br from-primary/30 via-transparent to-accent-green/10 p-6 md:p-8 flex flex-wrap items-center justify-between gap-6"
+          className="mt-16 rounded-3xl border border-white/10 bg-gradient-to-br from-primary/30 via-transparent to-accent-green/10 p-5 md:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5"
         >
           <div className="max-w-2xl">
             <div className="text-[11px] uppercase tracking-[0.28em] text-accent-green font-semibold">
               The principle
             </div>
-            <p className="mt-2 text-2xl md:text-3xl font-bold tracking-tight leading-tight">
+            <p className="mt-2 text-xl md:text-3xl font-bold tracking-tight leading-tight">
               The chain rebuilds itself, one verified trade at a time.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-3 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-center w-full">
             {[
               { k: '5', l: 'Forces' },
               { k: '1', l: 'Loop' },
@@ -2091,12 +2083,12 @@ function WTXFlywheel() {
             ].map((m) => (
               <div
                 key={m.l}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 min-w-[88px]"
+                className="rounded-2xl border border-white/10 bg-white/[0.04] px-2 py-3"
               >
                 <div className="text-2xl font-bold text-accent-green tabular-nums">
                   {m.k}
                 </div>
-                <div className="text-[10px] uppercase tracking-[0.2em] text-white/55 mt-0.5">
+                <div className="text-[9px] uppercase tracking-[0.05em] text-white/55 mt-0.5 break-words">
                   {m.l}
                 </div>
               </div>

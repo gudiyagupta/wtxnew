@@ -716,10 +716,10 @@ export function Timeline() {
               <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition-colors hover:border-emerald/40 hover:bg-white/[0.07]">
                 <div className="flex items-center justify-between">
                   <span
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald/15"
-                    style={{ color: "var(--emerald)" }}
+                    className="inline-flex shrink-0 items-center justify-center rounded-full bg-emerald/15"
+                    style={{ color: "var(--emerald)", width: '2.5rem', height: '2.5rem', minWidth: '2.5rem', minHeight: '2.5rem' }}
                   >
-                    <s.icon className="h-5 w-5" />
+                    <s.icon size={20} className="shrink-0" style={{ width: '1.25rem', height: '1.25rem' }} />
                   </span>
                   <span className="font-display text-xs font-extrabold text-white/30">
                     0{i + 1}

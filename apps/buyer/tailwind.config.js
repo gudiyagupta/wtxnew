@@ -11,6 +11,9 @@ module.exports = {
   },
   theme: {
     extend: {
+      screens: {
+        xs: '375px',
+      },
       colors: {
         // primary, accent-green, accent-violet use hex so opacity modifiers work in Tailwind v3
         // (e.g. from-primary/30, text-accent-green/90). Other colors use oklch for accuracy.
