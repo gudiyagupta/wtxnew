@@ -505,6 +505,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         )}
         {showOnboardingAlert && (
           <AlertWarningModal
+            variant={alertText.title === 'Add Bank Account' ? 'default' : 'kyc'}
             title={alertText.title}
             primaryCtaLabel={alertText.ctaLabel || 'Start'}
             handleAlert={() => {

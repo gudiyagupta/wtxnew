@@ -115,6 +115,94 @@ const LogisticsDateInput = forwardRef<HTMLInputElement, DateInputProps>(
 
 LogisticsDateInput.displayName = 'LogisticsDateInput';
 
+const DEFAULT_DUPLICATE_LISTING_LINE1 =
+  'You already have a listing for this product.';
+const DEFAULT_DUPLICATE_LISTING_LINE2 =
+  'Do you want to edit the existing listing?';
+const DEFAULT_SIMILAR_LISTING_LINE1 =
+  'This product appears to be very similar to an existing listing in your inventory.';
+const DEFAULT_SIMILAR_LISTING_LINE2 = 'Do you still want to proceed?';
+const DEFAULT_LISTING_LIMIT_MESSAGE =
+  'You have already listed this product 5 times. To keep the marketplace clear, we limit each seller to a maximum of 5 active or pending listings per product. Please edit or remove an existing listing before creating a new one.';
+
+type DuplicationModalCase = 'exact-duplicate' | 'similar' | 'limit' | null;
+
+const isProductListingLimitMessage = (message: string) => {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes('maximum of 5') ||
+    lower.includes('5 times') ||
+    lower.includes('listed this product 5') ||
+    lower.includes('edit or remove an existing listing')
+  );
+};
+
+const isDuplicateExistingListingMessage = (message: string) => {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes('already have a listing') ||
+    lower.includes('listing for this product') ||
+    lower.includes('edit the existing listing')
+  );
+};
+
+const isSimilarListingMessage = (message: string) => {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes('very similar') ||
+    lower.includes('similar to an existing listing') ||
+    (lower.includes('similar') && lower.includes('proceed'))
+  );
+};
+
+const DEFAULT_DUPLICATE_LISTING_MESSAGE = `${DEFAULT_DUPLICATE_LISTING_LINE1} ${DEFAULT_DUPLICATE_LISTING_LINE2}`;
+const DEFAULT_SIMILAR_LISTING_MESSAGE = `${DEFAULT_SIMILAR_LISTING_LINE1} ${DEFAULT_SIMILAR_LISTING_LINE2}`;
+
+const resolveDuplicationModalCase = (
+  message: string,
+  existingListingId?: string | null,
+  warning?: boolean
+): DuplicationModalCase => {
+  if (isProductListingLimitMessage(message)) {
+    return 'limit';
+  }
+
+  if (isSimilarListingMessage(message)) {
+    return 'similar';
+  }
+
+  if (existingListingId || isDuplicateExistingListingMessage(message)) {
+    return 'exact-duplicate';
+  }
+
+  if (warning) {
+    return 'similar';
+  }
+
+  return null;
+};
+
+const getDuplicateListingModalCopy = (apiMessage: string) => {
+  const trimmed = apiMessage.trim();
+  return {
+    line1: trimmed || DEFAULT_DUPLICATE_LISTING_MESSAGE,
+    line2: '',
+  };
+};
+
+const getSimilarListingModalCopy = (apiMessage: string) => {
+  const trimmed = apiMessage.trim();
+  return {
+    line1: trimmed || DEFAULT_SIMILAR_LISTING_MESSAGE,
+    line2: '',
+  };
+};
+
+const getListingLimitModalMessage = (apiMessage: string) => {
+  const trimmed = apiMessage.trim();
+  return trimmed || DEFAULT_LISTING_LIMIT_MESSAGE;
+};
+
 const parseDateString = (value?: string) => {
   if (!value) return null;
   const trimmed = value.trim();
@@ -150,7 +238,9 @@ const CreateProductLayout = () => {
   const [showKybPopup, setShowKybPopup] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
-  const [addedexistingproduct,setAddedexistingproduct]=useState(false)
+  const [duplicateModalMode, setDuplicateModalMode] = useState<
+    'similar' | 'edit-existing' | null
+  >(null);
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
     { id: '', label: 'Other', value: 'Other' },
   ]);
@@ -194,6 +284,7 @@ const CreateProductLayout = () => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [textline1,setTextline1]=useState('')
   const [textline2,setTextline2]=useState('')
+  const [duplicateModalTitle, setDuplicateModalTitle] = useState('')
   const [showLimitModal, setShowLimitModal] = useState(false)
   const [limitModalMessage, setLimitModalMessage] = useState('')
   const [aitype,setaitype]=useState<any>('')
@@ -709,8 +800,39 @@ const CreateProductLayout = () => {
       router.push('/app/product');
     }, 2000);
   };
+
+  const showListingLimitModal = (apiMessage: string) => {
+    setLimitModalMessage(getListingLimitModalMessage(apiMessage));
+    setShowLimitModal(true);
+  };
+
+  const showExactDuplicateModal = (
+    apiMessage: string,
+    existingListingId?: string
+  ) => {
+    const { line1, line2 } = getDuplicateListingModalCopy(apiMessage);
+
+    setDuplicateModalTitle('Duplicate Listing Detected');
+    setTextline1(line1);
+    setTextline2(line2);
+    setMatchProductId(existingListingId || '');
+    setDuplicateModalMode('edit-existing');
+    setContinueModal(true);
+  };
+
+  const showSimilarListingModal = (apiMessage: string) => {
+    const { line1, line2 } = getSimilarListingModalCopy(apiMessage);
+
+    setDuplicateModalTitle('Similar Listing Found');
+    setTextline1(line1);
+    setTextline2(line2);
+    setDuplicateModalMode('similar');
+    setContinueModal(true);
+  };
+
   const handleDuplicateAction = async (productIdOverride?: string) => {
     setContinueModal(false);
+    setDuplicateModalMode(null);
 
     const input = productInputRef.current;
 
@@ -880,58 +1002,59 @@ const CreateProductLayout = () => {
         },
       });
 
-      // handle response
-      if (data?.checkProductDuplication?.success) {
+      const duplicationMessage = data?.checkProductDuplication?.message || '';
+      const existingListingId = data?.checkProductDuplication?.data?.id;
+      const duplicationWarning = data?.checkProductDuplication?.warning;
+      const duplicationSuccess = data?.checkProductDuplication?.success;
+
+      if (duplicationSuccess) {
         productInputRef.current = input;
         handleDuplicateAction();
-      } 
-      else if (!data?.checkProductDuplication?.success && data?.checkProductDuplication?.warning ){
-        if(data?.checkProductDuplication?.data)
-        {
-          setTextline1("You already have a listing for this product.")
-          setTextline2("Do you want to edit the existing listing, please click yes.")
-          setMatchProductId(data?.checkProductDuplication?.data?.id)
-          setContinueModal(true)
-          setAddedexistingproduct(false)
-          productInputRef.current = input;
-        }
-        else{
-          setTextline1("This product appears to be very similar to an existing listing ")
-          setTextline2("in your inventory. Do you still want to proceed ?.")
-          setContinueModal(true)
-          setAddedexistingproduct(true)
-          productInputRef.current = input;
-        }
-      
-
+        return;
       }
-      else if (id) {
-        const message = (data?.checkProductDuplication?.message || '').toLowerCase();
-        const isLimitMessage =
-          message.includes('maximum of 5') || message.includes('5 times');
+
+      const modalCase = resolveDuplicationModalCase(
+        duplicationMessage,
+        existingListingId,
+        duplicationWarning
+      );
+
+      if (modalCase === 'limit') {
+        showListingLimitModal(duplicationMessage);
+        return;
+      }
+
+      if (modalCase === 'exact-duplicate') {
+        productInputRef.current = input;
+        showExactDuplicateModal(duplicationMessage, existingListingId);
+        return;
+      }
+
+      if (modalCase === 'similar') {
+        productInputRef.current = input;
+        showSimilarListingModal(duplicationMessage);
+        return;
+      }
+
+      // Edit flow: allow update when at listing limit but product name unchanged
+      if (id) {
         const isSameProductName =
           originalProductName &&
           formData?.productName &&
           originalProductName.toLowerCase() === formData.productName.toLowerCase();
 
-        if (isLimitMessage && isSameProductName) {
+        if (
+          isProductListingLimitMessage(duplicationMessage) &&
+          isSameProductName
+        ) {
           productInputRef.current = input;
           handleDuplicateAction(id);
           return;
         }
       }
-      else {
-        const message = data?.checkProductDuplication?.message || '';
-        const lowerMessage = message.toLowerCase();
-        const isLimitMessage =
-          lowerMessage.includes('maximum of 5') || lowerMessage.includes('5 times');
 
-        if (isLimitMessage) {
-          setLimitModalMessage(message);
-          setShowLimitModal(true);
-        } else {
-          toast.error(message);
-        }
+      if (duplicationMessage) {
+        toast.error(duplicationMessage);
       }
     } catch (err: any) {
       // product request
@@ -2874,26 +2997,45 @@ setAttributes(updatedAttributes);
       )}
         {continueModal && (
         <AlertWarningModal
+          title={duplicateModalTitle || undefined}
+          primaryCtaLabel="Proceed"
+          secondaryCtaLabel="Cancel"
           handleAlert={() => {
-            if (addedexistingproduct) {
-              handleDuplicateAction();
-            } else {
-              handleDuplicateAction(matchProductId);
+            if (duplicateModalMode === 'edit-existing') {
+              setContinueModal(false);
+              setDuplicateModalMode(null);
+              productInputRef.current = null;
+
+              if (matchProductId) {
+                router.push(`/app/product/edit/${matchProductId}`);
+              } else {
+                toast.error(
+                  'Unable to open the existing listing. Please try again from your product list.'
+                );
+              }
+              return;
             }
+
+            handleDuplicateAction();
           }}
           handleClose={() => {
             setContinueModal(false);
+            setDuplicateModalMode(null);
           }}
           textLine1={textline1}
-          textLine2={textline2}
+          textLine2={textline2 || undefined}
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
       {/* Product Listing Limit Modal */}
       {showLimitModal && (
         <ProductLimitModal
-          message={limitModalMessage}
-          onClose={() => setShowLimitModal(false)}
+          message={
+            limitModalMessage || DEFAULT_LISTING_LIMIT_MESSAGE
+          }
+          onClose={() => {
+            setShowLimitModal(false);
+          }}
         />
       )}
       <Lightbox

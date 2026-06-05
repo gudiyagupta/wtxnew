@@ -2,7 +2,7 @@ import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 import { Clock, CheckCircle2 } from 'lucide-react';
 
 const HarvestTimer = (props: any) => {
-  const { item, endTime, startTime, productype } = props;
+  const { item, endTime, startTime, productype, futureHarvestStatus } = props;
 
   const { days, hours, minutes, seconds } = useCountdownTimer(
     endTime,
@@ -11,7 +11,7 @@ const HarvestTimer = (props: any) => {
   );
 
   const isExpired = days === 0 && hours === 0 && minutes === 0 && seconds === 0;
-  const isHarvestReady = isExpired && productype === "main";
+  const isHarvestReady = (isExpired && productype === "main") || futureHarvestStatus === "harvested";
 
   const formatDate = (dateString: string) => {
     if (!dateString) return '';

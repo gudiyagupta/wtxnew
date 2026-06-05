@@ -190,57 +190,80 @@
   background-color: #183855;
 }
 
-/* Default variant styles */
+/* Default variant — content stacked above footer actions */
 .defaultCard {
-  width: min(800px, 100%);
+  width: min(480px, calc(100vw - 32px));
   background-color: #ffffff;
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px;
-  min-height: 60px;
-  gap: 24px;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.defaultTextSection {
-  flex: 1;
-  margin-bottom: 0;
+.defaultContent {
+  padding: 24px 28px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .defaultTitle {
+  display: block;
+  width: 100%;
   font-size: 16px;
   font-weight: 700;
   color: #183b59;
-  margin: 0 0 4px;
-  line-height: 1.4;
+  margin: 0;
+  line-height: 1.35;
 }
 
 .defaultText {
+  display: block;
+  width: 100%;
   font-size: 14px;
-  color: #5b6475;
-  line-height: 1.4;
+  font-weight: 400;
+  color: #6b7280;
+  line-height: 1.5;
   margin: 0;
 }
 
-.defaultActions {
+.defaultFooter {
   display: flex;
-  gap: 12px;
+  flex-direction: row;
   justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 20px 15px;
+  margin-top: 8px;
+  border-top: 1px solid #f2f4f7;
 }
 
-.defaultNoButton {
-  padding: 10px 24px;
-  background-color: #ffffff;
-  color: #374151;
-  border: 1px solid #d1d5db;
+.defaultNoButton,
+.defaultProceedButton {
+  box-sizing: border-box;
+  min-width: 104px;
+  height: 40px;
+  padding: 0 20px;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1;
   cursor: pointer;
-  transition: all 0.2s ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.defaultNoButton {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
 }
 
 .defaultNoButton:hover {
@@ -249,22 +272,30 @@
 }
 
 .defaultProceedButton {
-  padding: 10px 24px;
   background-color: #183b59;
   color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  border: 1px solid #183b59;
 }
 
 .defaultProceedButton:hover {
   background-color: #122840;
+  border-color: #122840;
 }
 
 @media (max-width: 575.98px) {
+  .defaultContent {
+    padding: 20px 20px 8px;
+  }
+
+  .defaultFooter {
+    padding: 16px 20px 20px;
+  }
+
+  .defaultNoButton,
+  .defaultProceedButton {
+    min-width: 88px;
+  }
+
   .card {
     max-width: 360px;
     min-height: 420px;

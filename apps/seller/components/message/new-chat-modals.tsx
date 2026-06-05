@@ -181,12 +181,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
               key: 'Created On: ',
               value: formatDate(order.createdAt, 'D-MMM-YY, HH:mm'),
               index: 1,
-            },
-            {
-              key: 'Service Type: ',
-              value: order.serviceType || 'N/A',
-              index: 2,
-            },
+            }
           ],
           actions: [
             {
