@@ -210,7 +210,7 @@ export function WorldTradeXPage() {
               one adds cost, loses traceability, and strips value from the
               people who actually grow the food.
             </p>
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:max-w-xl">
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4 max-w-full lg:max-w-xs">
               {[
                 { v: '11', l: 'Hands per pound' },
                 { v: '8', l: 'Intermediaries' },
@@ -218,10 +218,10 @@ export function WorldTradeXPage() {
               ].map((s) => (
                 <div
                   key={s.l}
-                  className="rounded-2xl bg-white p-5 border border-border"
+                  className="rounded-2xl bg-white p-3 sm:p-5 border border-border overflow-hidden min-w-0"
                 >
-                  <div className="text-3xl font-bold text-primary">{s.v}</div>
-                  <div className="text-xs text-muted-foreground mt-1">
+                  <div className="text-sm sm:text-2xl lg:text-3xl font-bold text-primary break-words">{s.v}</div>
+                  <div className="text-[9px] sm:text-xs text-muted-foreground mt-1 leading-tight">
                     {s.l}
                   </div>
                 </div>
@@ -2075,7 +2075,7 @@ function WTXFlywheel() {
               The chain rebuilds itself, one verified trade at a time.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-center w-full">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 text-center w-full">
             {[
               { k: '5', l: 'Forces' },
               { k: '1', l: 'Loop' },
@@ -2083,12 +2083,12 @@ function WTXFlywheel() {
             ].map((m) => (
               <div
                 key={m.l}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] px-2 py-3"
+                className="rounded-2xl border border-white/10 bg-white/[0.04] px-2 py-3 overflow-hidden min-w-0"
               >
-                <div className="text-2xl font-bold text-accent-green tabular-nums">
+                <div className="text-lg sm:text-2xl font-bold text-accent-green tabular-nums break-words">
                   {m.k}
                 </div>
-                <div className="text-[9px] uppercase tracking-[0.05em] text-white/55 mt-0.5 break-words">
+                <div className="text-[9px] uppercase tracking-[0.05em] text-white/55 mt-0.5 break-words leading-tight">
                   {m.l}
                 </div>
               </div>
