@@ -234,12 +234,16 @@ export default function Id(props: Props) {
     }
   }, [product]);
 
+  // Only re-calculate when the user manually changes count — NOT when product loads.
+  // product is intentionally excluded from deps to prevent overwriting the value set above.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
+    if (!product) return;
     const price = product?.discountedPrice
       ? product?.discountedPrice
       : product?.unitPrice;
     setItemTotal(count * price);
-  }, [count, product]);
+  }, [count]);
 
   const reviews = fetchCount(reviewType, true) || [];
   const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 2);
