@@ -542,6 +542,7 @@ export default function Id(props: Props) {
                 <div className='mt-3'>
                   <HarvestTimer
                     productype="main"
+                    futureHarvestStatus={product?.futureHarvestStatus}
                     endTime={product?.futureHarvestDateRange?.endDate}
                     startTime={product?.futureHarvestDateRange?.startDate}
                   />

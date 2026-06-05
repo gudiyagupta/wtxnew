@@ -980,8 +980,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         .filter(Boolean)
                         .join(', ')}
                       ratingValue={
-                        productListData?.find((p: any) => p.id === matchedItem?.productId)
-                          ?.rating
+                        matchedItem?.averageRating ??
+                        (productListData?.find((p: any) => p.id === matchedItem?.productId)
+                          ?.rating || productListData?.find((p: any) => p.id === matchedItem?.productId)?.averageRating)
                       }
                     />
 
