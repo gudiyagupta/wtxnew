@@ -1,31 +1,56 @@
-import Image from "next/image";
+'use client';
+// import Image, { StaticImageData } from 'next/image';
+// import React from 'react';
+
+// interface HeroSectionProps {
+//   imageUrl: string | StaticImageData;
+//   headingText: string;
+//   subText?: string;
+// }
+
+// const HeroSection: React.FC<HeroSectionProps> = ({
+//   imageUrl,
+//   headingText = '',
+//   subText = '',
+// }) => {
+//   return (
+//     <header className="d-flex flex-column position-relative min-vh-50 w-100 overflow-hidden text-white fw-bold justify-content-center px-5 py-5">
+//       <Image
+//         src={imageUrl}
+//         alt="Hero background"
+//         className="position-absolute h-100 w-100 object-cover top-0 start-0"
+//       />
+//       <h1 className="text-white position-relative w-75 max-w-100 px-3 fs-1">
+//         {headingText}
+//       </h1>
+//       {subText && (
+//         <p className="text-secondary position-relative w-75 max-w-100 px-3 fs-6">
+//           {subText}
+//         </p>
+//       )}
+//     </header>
+//   );
+// };
+
+// export default HeroSection;
+
+
+// mew ui code
+
 import { motion } from "motion/react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
-import { TRADE_HERO_SECTION } from "apps/buyer/assets";
+const heroPort = "https://images.unsplash.com/photo-1577416412292-747c6607f055?auto=format&fit=crop&w=1920&q=80";
 
 export default function HeroSection() {
   return (
     <section className="relative overflow-hidden bg-ink text-white">
-
-      {/* ── Background layers ── */}
       <div className="absolute inset-0">
-        {/* Layer 1: hero image — low opacity so it acts as a subtle texture, not a distraction */}
-        <Image src={TRADE_HERO_SECTION} alt="Global shipping port" className="h-full w-full object-cover opacity-25" width={1920} height={1080} priority />
-
-        {/* Layer 2: solid black overlay — strengthens contrast so white text is always readable */}
-        <div className="absolute inset-0 bg-black/60" />
-
-        {/* Layer 3: gradient — blends bottom of hero smoothly into the ink-colored page below */}
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/85 to-ink" />
-
-        {/* Layer 4: grid texture — decorative pattern, defined in tailwind.config as bg-grid */}
+        <img src={heroPort} alt="Global shipping port" className="h-full w-full object-cover opacity-40" width={1920} height={1080} />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/80 to-ink" />
         <div className="absolute inset-0 bg-grid opacity-30" />
       </div>
 
-      {/* ── Foreground content ── */}
       <div className="relative mx-auto max-w-7xl px-6 pt-32 pb-24 md:pt-40 md:pb-32">
-
-        {/* Badge / pill label */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -43,7 +68,7 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.1 }}
           className="mt-6 max-w-4xl text-balance text-5xl font-semibold leading-[1.05] md:text-7xl"
         >
-          Every global sale is a <span className="text-emerald">leap of faith.</span>
+          Every global trade is a <span className="text-emerald">leap of faith.</span>
           <br />
           WTX is the rail beneath the leap.
         </motion.h1>
@@ -82,10 +107,10 @@ export default function HeroSection() {
           className="mt-20 grid grid-cols-2 gap-4 md:grid-cols-4"
         >
           {[
-            { k: "6",     v: "Protection layers" },
-            { k: "100%",  v: "KYC / KYB verified" },
-            { k: "0",     v: "PII on chain" },
-            { k: "24/7",  v: "Integrity tracking" },
+            { k: "6", v: "Protection layers" },
+            { k: "100%", v: "KYC / KYB verified" },
+            { k: "0", v: "PII on chain" },
+            { k: "24/7", v: "Integrity tracking" },
           ].map((s, i) => (
             <motion.div
               key={s.v}
