@@ -175,7 +175,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             },
             {
               key: 'Service Type: ',
-              value: order.serviceType || 'N/A',
+              value: order.serviceType ?? order.transportedBy ?? order.poType ?? 'N/A',
               index: 2,
             },
           ],

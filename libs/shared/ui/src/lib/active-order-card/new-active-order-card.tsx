@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
+import Image from 'next/image';
 import moment from 'moment';
 import styles from './new-active-order-card.module.css';
 import NO_IMAGE from '../../assets/noimage.jpg';
+import messageIcon from '../../assets/message-icon.png';
 
 // Helper function to get image source string
 const getImageSrc = (image: string | { src: string } | undefined): string => {
@@ -63,9 +65,15 @@ export interface NewActiveOrderCardProps {
   onToggleSubOrders?: () => void;
   onViewOrder?: (orderId: string, poType?: string) => void;
   onMenuClick?: () => void;
+  onMessageClick?: () => void;
   notificationCount?: number;
   showMoreOptions?: boolean;
+  showHeaderMessageButton?: boolean;
 }
+
+const MessageIcon = () => (
+  <Image src={messageIcon} alt="Chat" width={24} height={24} />
+);
 
 const MoreIcon = () => (
   <svg
@@ -233,9 +241,11 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   onToggleSubOrders,
   onViewOrder,
   onMenuClick,
+  onMessageClick,
   notificationCount = 0,
   averageRating,
   showMoreOptions = true,
+  showHeaderMessageButton = false,
 }) => {
   const orderPrefix = order.poType === 'Transx' ? 'POI' : 'PO';
   const productName = getProductName(order);
@@ -314,6 +324,18 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
               <div className={styles.notificationBadge}>
                 {String(notificationCount).padStart(2, '0')}
               </div>
+            )}
+            {showHeaderMessageButton && (
+              <button
+                className={styles.menuButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onMessageClick?.();
+                }}
+                aria-label="Message"
+              >
+                <MessageIcon />
+              </button>
             )}
             {showMoreOptions && (
               <button
@@ -399,8 +421,10 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
             </div>
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>
-                {vendorInfo.type === 'PPD' || vendorInfo.type === 'Transx' 
-                  ? 'Service Quote Price ($):' 
+                {vendorInfo.type === 'Transx'
+                  ? 'Transport Quote Price ($):'
+                  : vendorInfo.type === 'PPD'
+                  ? 'Service Quote Price ($):'
                   : 'Product Quote Price ($):'}
               </span>
               <span className={styles.detailValue}>{formatCurrency(productQuotePrice, currency)}</span>
