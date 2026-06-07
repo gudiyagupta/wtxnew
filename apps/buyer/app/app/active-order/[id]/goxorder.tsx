@@ -33,7 +33,7 @@ import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
-import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
+import NftSentCard from 'apps/buyer/app/(todo)/nft-sent/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import Cookies from 'js-cookie';
 
@@ -155,11 +155,6 @@ export default function GoxOrder({
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
-  const [flipped, setFlipped] = useState(false);
-  const [vanished, setVanished] = useState(false);
-  const [initial, setInitial] = useState(false);
-  const [isflyDown, setFlyDown] = useState(true);
-  const [isflyUp, setFlyUp] = useState(true);
   const [isAwaitingPickupTransfer, setIsAwaitingPickupTransfer] =
     useState(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
@@ -223,14 +218,23 @@ export default function GoxOrder({
     setShowNft(true);
   };
 
-  const handleClick = () => {
-    if (!flipped) {
-      setFlipped(true);
-    }
+  const isPickupTransferStatus = (status?: string | null) => {
+    const normalizedStatus = String(status || '').toUpperCase();
+    return (
+      normalizedStatus === 'IN_TRANSIT' ||
+      normalizedStatus === 'IN_TRANSIT_PPD' ||
+      normalizedStatus === 'IN_TRANSIT_BUYER'
+    );
   };
 
+  const handleNftTransferUpdate = useCallback(() => {
+    setshowNftReceivedCard(false);
+    refetchOrderDetails?.();
+    window.location.reload();
+  }, [refetchOrderDetails]);
+
   const triggerPickupTransferAnimation = useCallback(() => {
-    if (!isAwaitingPickupTransfer || pickupTransferHandledRef.current) {
+    if (pickupTransferHandledRef.current) {
       return;
     }
 
@@ -242,9 +246,7 @@ export default function GoxOrder({
     }
 
     setQrData(null);
-    setFlyDown(false);
     setshowNftReceivedCard(true);
-    setFlyUp(true);
     refetchOrderDetails?.();
 
     if (pickupTransferTimeoutRef.current) {
@@ -252,18 +254,20 @@ export default function GoxOrder({
     }
 
     pickupTransferTimeoutRef.current = window.setTimeout(() => {
-      setFlyUp(false);
       setshowNftReceivedCard(false);
       refetchOrderDetails?.();
       window.location.reload();
     }, 8000);
-  }, [isAwaitingPickupTransfer, refetchOrderDetails, showQRModal]);
+  }, [refetchOrderDetails, showQRModal]);
 
   useEffect(() => {
-    if (
-      currentBuyerOrderStatus === 'IN_TRANSIT' ||
-      currentBuyerOrderStatus === 'IN_TRANSIT_PPD'
-    ) {
+    if (isPickupTransferStatus(orderData?.orderStatus)) {
+      pickupTransferHandledRef.current = true;
+    }
+  }, [orderData?.orderStatus]);
+
+  useEffect(() => {
+    if (isPickupTransferStatus(currentBuyerOrderStatus)) {
       triggerPickupTransferAnimation();
     }
   }, [currentBuyerOrderStatus, triggerPickupTransferAnimation]);
@@ -293,18 +297,10 @@ export default function GoxOrder({
   }, []);
 
   useEffect(() => {
-    if (
-      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT' ||
-      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD'
-    ) {
+    if (isPickupTransferStatus(OrderStatusCheckInfo?.orderStatus)) {
       triggerPickupTransferAnimation();
     }
-  }, [
-    OrderStatusCheckInfo,
-    isAwaitingPickupTransfer,
-    showQRModal,
-    triggerPickupTransferAnimation,
-  ]);
+  }, [OrderStatusCheckInfo, triggerPickupTransferAnimation]);
 
   const handleChat = () => {
     // Extract Transx/GoX data
@@ -643,24 +639,7 @@ export default function GoxOrder({
         />
       )}
       {showNftReceivedCard && (
-        <NftReceivedCard
-          flipped={flipped}
-          setFlipped={setFlipped}
-          vanished={vanished}
-          setVanished={setVanished}
-          initial={initial}
-          setInitial={setInitial}
-          handleClick={handleClick}
-          refetchData={() => {
-            refetchOrderDetails?.();
-          }}
-          order={orderData}
-          id={orderData?.id}
-          name={orderData?.transx?.businessName || ''}
-          setshowNftReceivedCard={setshowNftReceivedCard}
-          isfly={isflyDown}
-          isflyUp={isflyUp}
-        />
+        <NftSentCard order={orderData} handleUpdate={handleNftTransferUpdate} />
       )}
 
       {/* NFT Card Preview */}

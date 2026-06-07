@@ -86,6 +86,7 @@ const mapApiStatusToStep = (apiStatus: string): string => {
     READY_FOR_PICKUP_PPD: 'Ready To Pick-up',
     IN_TRANSIT: 'In Transit',
     IN_TRANSIT_PPD: 'In Transit',
+    IN_TRANSIT_BUYER: 'In Transit',
     DELIVERED: 'Delivered',
 
     PAYMENT_FAILED: 'Payment Initiated',
@@ -105,6 +106,12 @@ export default function RFQStatusTrackerGox({
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const lastPickupVerifiedStatusRef = useRef<string | null>(null);
+  const shouldPollPickupStatus = [
+    'READY_FOR_PICKUP',
+    'READY_FOR_PICKUP_BUYER',
+    'READY_FOR_PICKUP_SELLER',
+    'READY_FOR_PICKUP_PPD',
+  ].includes(String(orderData?.orderStatus || '').toUpperCase());
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const {
@@ -116,6 +123,7 @@ export default function RFQStatusTrackerGox({
     },
     skip: !orderId, // Only call when orderId is provided
     fetchPolicy: 'network-only',
+    pollInterval: shouldPollPickupStatus ? 5000 : 0,
   });
 
   // Use the appropriate data based on which query was called
@@ -146,7 +154,9 @@ export default function RFQStatusTrackerGox({
 
   useEffect(() => {
     const isPickupVerified =
-      statusToUse === 'IN_TRANSIT' || statusToUse === 'IN_TRANSIT_PPD';
+      statusToUse === 'IN_TRANSIT' ||
+      statusToUse === 'IN_TRANSIT_PPD' ||
+      statusToUse === 'IN_TRANSIT_BUYER';
 
     if (!isPickupVerified) {
       lastPickupVerifiedStatusRef.current = null;
