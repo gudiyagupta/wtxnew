@@ -10,7 +10,7 @@ const shimmerVariants = {
     transition: {
       duration: skeletonShimmerDuration,
       repeat: Infinity,
-      ease: 'linear',
+      ease: 'linear' as const,
     },
   },
 };
