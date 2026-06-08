@@ -1,10 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import styles from './HeroSection.module.css';
-// import FarmImage from 'apps/seller/assets/usda.svg';
+import FarmImage from 'apps/seller/assets/usda.svg';
 import HeroVideoEmbed from './HeroVideoEmbed';
-
 
 export default function HeroSection() {
   return (
@@ -22,29 +21,25 @@ export default function HeroSection() {
               look for when they search for what you grow.&rdquo;
             </p>
           </blockquote>
-          <p className={styles.heroDescription}>
-            Most farmers stop reading right there. They&apos;ve been promised
-            &ldquo;global buyers&rdquo; and &ldquo;fair prices&rdquo; by every
-            middleman who ever stood between them and the people eating their
-            food, and most of those promises made someone else rich. We&apos;re
-            not writing this for them. We&apos;re writing it for the one producer
-            in ten who reads that and says &ldquo;Show me.&rdquo; Not by magic, by
-            knowledge, and by the pattern of every marketplace that ever connected
-            producers to buyers.
-          </p>
           <nav className={styles.heroButtons} aria-label="Primary actions">
             <Link href="/register" className={styles.btnPrimary}>
-              {/* <Image src={FarmImage} alt="Farm" width={20} height={20} /> */}
+              <Image
+                src={FarmImage}
+                alt="Farm"
+                width={52}
+                height={52}
+                className={styles.btnLogo}
+              />
               Find Your Farm
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link
-              href="#how-it-works"
+              href="#different"
               className={styles.btnOutline}
-              title="See how World TradeX works"
+              title="Coming soon"
             >
-              How It Works
-              <Play size={14} aria-hidden="true" />
+              See what's different
+              <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </nav>
         </div>
