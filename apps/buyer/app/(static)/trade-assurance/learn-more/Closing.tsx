@@ -2,6 +2,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useMemo } from "react";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
 // Deterministic pseudo-random — keeps SSR + client identical
 function seeded(seed: number) {
@@ -258,13 +259,13 @@ export function Closing() {
           transition={{ duration: 0.7, delay: 0.9 }}
           className="mt-14 flex flex-col items-center justify-center gap-4 sm:flex-row"
         >
-          <a
-            href="#top"
+          <Link
+            href="/"
             className="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-ink transition hover:bg-emerald hover:text-ink"
           >
             Operate on WTX
             <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </a>
+          </Link>
           <a
             href="#layers"
             className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-7 py-3.5 text-sm font-medium text-white/80 backdrop-blur transition hover:border-white/40 hover:text-white"
