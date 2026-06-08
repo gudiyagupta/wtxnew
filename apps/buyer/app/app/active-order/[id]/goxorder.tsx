@@ -663,7 +663,7 @@ export default function GoxOrder({
 
       {/* Order Overview Section */}
       {!isFedexThirdPartyTransport && (
-        <OrderOverview orderData={{ ...orderData, platformFeeItem }} poType={poType as 'Transx' | 'Ppd' | 'Seller'} />
+        <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType as 'Transx' | 'Ppd' | 'Seller'} />
       )}
       {/* <OrderOverview orderData={orderData} /> */}
       {(quoteData.packageDimensions?.length > 0 ||

@@ -452,7 +452,7 @@ export default function RFQStatusTracker({
               'Pending'
             ) : (
               <>
-                {!isLivestockOrder && (
+                {!isLivestockOrder  && !orderData?.isConnectedToPPDOrder && (
                   <button
                     className={styles.postSecondaryButton}
                     onClick={onPostSecondaryMarket}

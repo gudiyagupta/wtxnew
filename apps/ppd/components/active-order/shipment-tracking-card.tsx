@@ -576,6 +576,7 @@ export default function ShipmentTrackingCard({
               (p: ARP) => p?.provider === 'Buyer'
             );
             const totalCount = buyerMaterials.length;
+            if (totalCount === 0) return null;
             const deliveredCount = buyerMaterials.filter((p: ARP) =>
               p?.orderStatus === 'DELIVERED' ||
               p?.connectedOrder?.orderStatus === 'DELIVERED'
