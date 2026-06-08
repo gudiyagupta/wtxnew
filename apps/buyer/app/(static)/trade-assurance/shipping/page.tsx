@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { PAGE_TITLE } from '@wtx/helper';
-import CoverageSection from '../learn-more/CoverageSection';
+import CoverageSection from '../learn-more/CoverageSectionLegacy';
 import useLearnMore from '../useLearnMore';
 import { TRADE_SHIPPING_COVER } from 'apps/buyer/assets';
 import Banner from '../learn-more/Banner';

@@ -21,7 +21,7 @@ const getStartedCards = [
   {
     label: 'Sellers, PPDs, Logistics Providers',
     action: 'Apply to join the network',
-    href: '/user-select?type=seller',
+    href: '/user-selection?type=seller',
   },
   {
     label: 'Banks, payment processors, corridor partners',
@@ -113,7 +113,7 @@ export function TrustWhySection() {
                           {g.action} →
                         </button>
                         {showTooltip && (
-                          <span className="absolute -top-22 left-2 whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-black shadow-lg ring-1 ring-white/15">
+                          <span className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-black shadow-lg ring-1 ring-white/15">
                             Coming soon!
                           </span>
                         )}

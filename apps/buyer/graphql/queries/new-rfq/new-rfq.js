@@ -1867,6 +1867,7 @@ export const GET_ORDER_DETAIL = gql`
         productQuotePrice
         estimateTime
         poType
+        isConnectedToPPDOrder
         isCurrentlyListed
       }
     }
