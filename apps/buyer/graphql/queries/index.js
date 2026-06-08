@@ -2552,6 +2552,7 @@ export const GET_PROFILE_INFO = gql`
         }
         isAccountAdded
         isSocialSignedUp
+        averageRating
         kyc {
           verification_url
           reference
