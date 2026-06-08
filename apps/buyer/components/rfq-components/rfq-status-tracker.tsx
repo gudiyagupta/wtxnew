@@ -418,13 +418,15 @@ export default function RFQStatusTracker({
               'Pending'
             ) : (
               <>
-                <button
-                  className={styles.postSecondaryButton}
-                  onClick={onPostSecondaryMarket}
-                  disabled={isProcessing}
-                >
-                  Post on Secondary Market
-                </button>
+                {!orderData?.isConnectedToPPDOrder && (
+                  <button
+                    className={styles.postSecondaryButton}
+                    onClick={onPostSecondaryMarket}
+                    disabled={isProcessing}
+                  >
+                    Post on Secondary Market
+                  </button>
+                )}
                 <button
                   className={styles.startProcessingButton}
                   onClick={async () => {

@@ -29,7 +29,7 @@ export function AdminMenu() {
   const [activeOrderUnreadCount, setActiveOrderUnreadCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
 
-  // Get seller ID from cookies
+  //Get seller ID from cookies
   useEffect(() => {
     const id = Cookies.get('userId') || null;
     setSellerId(id);
