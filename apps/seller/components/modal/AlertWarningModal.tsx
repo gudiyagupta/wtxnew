@@ -12,6 +12,7 @@ interface AlertModalProps {
   showOnboardingImage?: boolean;
   title?: string;
   primaryCtaLabel?: string;
+  secondaryCtaLabel?: string;
 }
 
 const AlertWarningModal: React.FC<AlertModalProps> = ({
@@ -23,6 +24,7 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
   showOnboardingImage = true,
   title,
   primaryCtaLabel,
+  secondaryCtaLabel,
 }) => {
   if (variant === 'kyc') {
     const description =
@@ -33,7 +35,9 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
       typeof title === 'string' && title.trim().length > 0
         ? title
         : 'Complete onboarding';
-    const illustrationAsset = showOnboardingImage ? OnboardingImage : kycIllustration;
+    const illustrationAsset = showOnboardingImage
+      ? OnboardingImage
+      : kycIllustration;
 
     return (
       <div className={styles.backdrop} role="dialog" aria-modal="true">
@@ -68,7 +72,7 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
                 className={styles.secondaryButton}
                 onClick={handleClose}
               >
-                No
+                {secondaryCtaLabel || 'No'}
               </button>
               <button
                 type="button"
@@ -84,22 +88,25 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
     );
   }
 
-  // Default variant
+  const showTitle = Boolean(title?.trim());
+  const showLine1 = Boolean(textLine1?.trim());
+  const showLine2 = Boolean(textLine2?.trim());
+
   return (
     <div className={styles.backdrop} role="dialog" aria-modal="true">
       <div className={styles.defaultCard}>
-        <div className={styles.defaultTextSection}>
-          {title && <h3 className={styles.defaultTitle}>{title}</h3>}
-          <p className={styles.defaultText}>{textLine1}</p>
-          {textLine2 && <p className={styles.defaultText}>{textLine2}</p>}
+        <div className={styles.defaultContent}>
+          {showTitle && <h3 className={styles.defaultTitle}>{title}</h3>}
+          {showLine1 && <p className={styles.defaultText}>{textLine1}</p>}
+          {showLine2 && <p className={styles.defaultText}>{textLine2}</p>}
         </div>
-        <div className={styles.defaultActions}>
+        <div className={styles.defaultFooter}>
           <button
             type="button"
             className={styles.defaultNoButton}
             onClick={handleClose}
           >
-            No
+            {secondaryCtaLabel || 'No'}
           </button>
           <button
             type="button"
