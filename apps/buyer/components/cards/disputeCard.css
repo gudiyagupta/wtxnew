@@ -27,7 +27,7 @@
   font-weight: 600;
 }
 
-.message-content {
+.dispute-message-content {
   display: flex;
   flex-direction: column;
   max-width: 70%;
@@ -35,11 +35,11 @@
   gap: 2px;
 }
 
-.message-content.user {
+.dispute-message-content.user {
   align-items: flex-end;
 }
 
-.message-content.admin {
+.dispute-message-content.admin {
   align-items: flex-start;
 }
 

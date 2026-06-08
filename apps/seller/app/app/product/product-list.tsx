@@ -90,13 +90,12 @@ const ProductList = () => {
     }
   }, []);
 
-  // Check if URL has openDrawer param to open creation modal
+  // Only open creation modal when explicitly redirected with openDrawer=true (e.g. from RFQ "Create New Product" link)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       if (params.get('openDrawer') === 'true') {
         setShoeCreationModal(true);
-        // Clean up the URL without reloading
         window.history.replaceState({}, '', window.location.pathname);
       }
     }

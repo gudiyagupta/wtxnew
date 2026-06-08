@@ -1868,6 +1868,7 @@ export const GET_ORDER_DETAIL = gql`
         estimateTime
         poType
         isConnectedToPPDOrder
+        isCurrentlyListed
       }
     }
   }

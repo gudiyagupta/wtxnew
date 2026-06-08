@@ -99,7 +99,7 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
         <p className="message-label">{!isUser && 'From: Support Team'}</p>
       </div>
 
-      <div className={`message-content ${isUser ? 'user' : 'admin'}`}>
+      <div className={`dispute-message-content ${isUser ? 'user' : 'admin'}`}>
         <div className={`message-bubble ${isUser ? 'user' : 'admin'}`}>
           <div className="message-body">{parseHtmlString(content)}</div>
         </div>

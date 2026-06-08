@@ -26,6 +26,7 @@ export default function ListSecondaryPage() {
   const [description, setDescription] = useState('');
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [showExpiresDropdown, setShowExpiresDropdown] = useState(false);
+  const [showAlreadyListedModal, setShowAlreadyListedModal] = useState(false);
 
   // Fetch order details
   const { data, loading } = useQuery(GET_ORDER_DETAIL, {
@@ -35,6 +36,15 @@ export default function ListSecondaryPage() {
   });
 
   const orderData = data?.getOrder?.data;
+
+  const isCurrentlyListed = !!orderData?.isCurrentlyListed;
+
+  // Show "already listed" popup if the order is already on the secondary market
+  useEffect(() => {
+    if (orderData?.isCurrentlyListed) {
+      setShowAlreadyListedModal(true);
+    }
+  }, [orderData?.isCurrentlyListed]);
 
   // Populate actual cost and preparation time when data is loaded (this is read-only, from order)
   useEffect(() => {
@@ -302,22 +312,35 @@ export default function ListSecondaryPage() {
 
         {/* Action Section */}
         <div className={styles.actionSection}>
-          <label className={styles.checkboxLabel}>
-            <input
-              type="checkbox"
-              checked={agreeToTerms}
-              onChange={(e) => setAgreeToTerms(e.target.checked)}
-              className={styles.checkbox}
-            />
-            <span>I Agree with Terms and Conditions</span>
-          </label>
-          <button
-            className={styles.publishButton}
-            onClick={handlePublish}
-            disabled={!agreeToTerms || publishing || !listedPrice || !description.trim()}
-          >
-            {publishing ? 'Publishing...' : 'Publish Listing'}
-          </button>
+          {!isCurrentlyListed && (
+            <label className={styles.checkboxLabel}>
+              <input
+                type="checkbox"
+                checked={agreeToTerms}
+                onChange={(e) => setAgreeToTerms(e.target.checked)}
+                className={styles.checkbox}
+              />
+              <span>I Agree with Terms and Conditions</span>
+            </label>
+          )}
+          {isCurrentlyListed ? (
+            <button
+              className={styles.publishButton}
+              style={{ backgroundColor: '#6b7280', cursor: 'not-allowed' }}
+              onClick={() => setShowAlreadyListedModal(true)}
+              disabled
+            >
+              Already Listed
+            </button>
+          ) : (
+            <button
+              className={styles.publishButton}
+              onClick={handlePublish}
+              disabled={!agreeToTerms || publishing || !listedPrice || !description.trim()}
+            >
+              {publishing ? 'Publishing...' : 'Publish Listing'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -442,6 +465,66 @@ export default function ListSecondaryPage() {
             notes={notes || 'N/A'}
             hideFooter={true}
           />
+        </div>
+      )}
+
+      {/* Already Listed Modal */}
+      {showAlreadyListedModal && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, zIndex: 9999,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '16px',
+          }}
+          onClick={() => setShowAlreadyListedModal(false)}
+        >
+          <div
+            style={{
+              background: '#fff', borderRadius: '12px', padding: '32px 28px',
+              maxWidth: '420px', width: '100%', textAlign: 'center',
+              boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{
+              width: '56px', height: '56px', borderRadius: '50%',
+              backgroundColor: '#fef3c7', display: 'flex',
+              alignItems: 'center', justifyContent: 'center',
+              margin: '0 auto 16px',
+            }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                  stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#111827', marginBottom: '8px' }}>
+              Order Already Listed
+            </h3>
+            <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '24px', lineHeight: 1.6 }}>
+              This order is already listed on the Secondary Marketplace. You cannot create a duplicate listing for the same order.
+            </p>
+            <button
+              onClick={() => router.push('/app/orders')}
+              style={{
+                width: '100%', padding: '11px', borderRadius: '8px',
+                backgroundColor: '#111827', color: '#fff', border: 'none',
+                fontSize: '14px', fontWeight: 600, cursor: 'pointer', marginBottom: '10px',
+              }}
+            >
+              Go to My Orders
+            </button>
+            <button
+              onClick={() => setShowAlreadyListedModal(false)}
+              style={{
+                width: '100%', padding: '11px', borderRadius: '8px',
+                backgroundColor: '#f3f4f6', color: '#374151', border: 'none',
+                fontSize: '14px', fontWeight: 600, cursor: 'pointer',
+              }}
+            >
+              Close
+            </button>
+          </div>
         </div>
       )}
     </div>
