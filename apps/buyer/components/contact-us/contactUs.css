@@ -1,0 +1,63 @@
+@tailwind utilities;
+
+:root {
+  --radius: 0.875rem;
+
+  --primary: #034189;
+  --primary-foreground: #FFFFFF;
+  --primary-deep: #0A0D12;
+
+  --background: #FFFFFF;
+  --foreground: #0A0D12;
+  --surface: #F3F4F8;
+
+  --card: #FFFFFF;
+  --card-foreground: #0A0D12;
+
+  --secondary: #F3F4F8;
+  --secondary-foreground: #0A0D12;
+  --muted: #F3F4F8;
+  --muted-foreground: #4B5563;
+  --accent: #F3F4F8;
+  --accent-foreground: #034189;
+
+  --success: #00C461;
+  --violet: #643AFF;
+  --coral: #FF6E4D;
+  --rose: #FF5561;
+
+  /* Mapped vars used by inline styles: var(--color-*) */
+  --color-success: #00C461;
+  --color-violet: #643AFF;
+  --color-coral: #FF6E4D;
+
+  --destructive: #FF5561;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #E5E7EF;
+  --input: #E5E7EF;
+  --ring: #034189;
+
+  --shadow-soft: 0 10px 40px -10px rgba(3, 65, 137, 0.18);
+  --shadow-card: 0 4px 24px -6px rgba(10, 13, 18, 0.08);
+  --gradient-hero: linear-gradient(135deg, #034189 0%, #0A0D12 100%);
+  --gradient-accent: linear-gradient(135deg, #034189 0%, #643AFF 100%);
+}
+
+/*
+ * Bootstrap's .border shorthand sets border-color via !important, overriding
+ * Tailwind's border-white/* opacity utilities. Counter with higher-specificity
+ * !important scoped to .contact-us-page so only this page is affected.
+ */
+.contact-us-page .h-5 { height: 1.25rem !important; }
+.contact-us-page .w-5 { width: 1.25rem !important; }
+.contact-us-page .border-white\/20 { border-color: rgba(255,255,255,0.20) !important; }
+.contact-us-page .border-white\/30 { border-color: rgba(255,255,255,0.30) !important; }
+.contact-us-page .bg-white\/10      { background-color: rgba(255,255,255,0.10) !important; }
+.contact-us-page .hover\:bg-white\/10:hover { background-color: rgba(255,255,255,0.10) !important; }
+.contact-us-page .text-white\/90    { color: rgba(255,255,255,0.90) !important; }
+.contact-us-page .bg-background\/80              { background-color: rgba(255,255,255,0.80) !important; }
+.contact-us-page .bg-primary                    { background-color: #034189 !important; }
+.contact-us-page .text-primary                  { color: #034189 !important; }
+.contact-us-page .hover\:border-primary:hover   { border-color: #034189 !important; }
+.contact-us-page .focus\:ring-primary:focus     { --tw-ring-color: #034189 !important; }
