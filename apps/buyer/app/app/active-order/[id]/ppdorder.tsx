@@ -439,7 +439,7 @@ export default function PpdOrder({
       {/* Order Overview Section */}
       {!isFedexThirdPartyTransport && (
         <OrderOverview
-          orderData={{ ...orderData, platformFeeItem, poType: 'Ppd', trackerFee: computedTrackerFee }}
+          orderData={{ ...orderData, platformFeeItem, poType: 'Ppd', trackerFee: computedTrackerFee, productRating: orderData?.item?.rating ?? null }}
           poType={poType}
           useConnectedPpdServices
         />

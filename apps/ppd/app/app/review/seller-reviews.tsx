@@ -105,7 +105,7 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
     useState<ReviewRatingFilter>('All');
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
-
+  
   const debouncedSearch = useDebounce(search, 1000);
 
   const reviewQueryVariables = useMemo(
