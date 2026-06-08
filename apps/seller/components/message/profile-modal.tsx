@@ -741,7 +741,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
         },
         {
           key: 'Service Type: ',
-          value: order.serviceType || 'N/A',
+          value: order.serviceType ?? order.transportedBy ?? order.poType ?? 'N/A',
           index: 3,
         },
       ],

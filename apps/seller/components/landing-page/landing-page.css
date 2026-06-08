@@ -1,0 +1,83 @@
+/* preflight: false in tailwind.config.js means this injects layer ordering +
+   internal --tw-* variable initialisers, but NOT the CSS reset */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ----------------------------------------------------------------
+   CSS Custom Properties
+   Values match the design tokens described in the landing page theme.
+---------------------------------------------------------------- */
+:root {
+  --radius: 0.875rem;
+
+  /* Primary brand palette */
+  --ink: oklch(0.17 0.012 256);
+  --ink-foreground: oklch(0.98 0.004 270);
+  --brand: oklch(0.44 0.122 256);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-bright: oklch(0.64 0.155 252);
+  --surface: oklch(0.969 0.004 270);
+
+  /* Accent palette */
+  --emerald: oklch(0.73 0.184 156);
+  --emerald-foreground: oklch(0.17 0.012 256);
+  --violet: oklch(0.53 0.25 285);
+  --ember: oklch(0.72 0.166 41);
+  --coral: oklch(0.68 0.2 18);
+
+  /* Semantic tokens */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.17 0.012 256);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0.012 256);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0.012 256);
+  --primary: oklch(0.44 0.122 256);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.969 0.004 270);
+  --secondary-foreground: oklch(0.17 0.012 256);
+  --muted: oklch(0.969 0.004 270);
+  --muted-foreground: oklch(0.45 0.02 256);
+  --accent: oklch(0.73 0.184 156);
+  --accent-foreground: oklch(0.17 0.012 256);
+  --destructive: oklch(0.68 0.2 18);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.9 0.006 270);
+  --input: oklch(0.9 0.006 270);
+  --ring: oklch(0.73 0.184 156);
+
+  /* Chart tokens */
+  --chart-1: oklch(0.73 0.184 156);
+  --chart-2: oklch(0.44 0.122 256);
+  --chart-3: oklch(0.72 0.166 41);
+  --chart-4: oklch(0.53 0.25 285);
+  --chart-5: oklch(0.68 0.2 18);
+}
+
+/* ----------------------------------------------------------------
+   Landing page base styles
+---------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ----------------------------------------------------------------
+   Component utilities
+---------------------------------------------------------------- */
+@layer components {
+  .text-gradient {
+    background: linear-gradient(100deg, var(--brand), var(--emerald) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .mark-hl {
+    background: linear-gradient(
+      transparent 62%,
+      color-mix(in oklab, var(--emerald) 38%, transparent) 0
+    );
+    padding: 0 0.1em;
+  }
+}

@@ -171,45 +171,46 @@ export function PublicHeader() {
                 </div>
                 <div className="d-flex align-items-center justify-content-between">
                   <ul className="navbar-nav align-items-center">
-                    {headerData?.map((data: any, index: number) =>
-                      data?.subMenu?.length ? (
-                        <li
-                          className="nav-item dropdown w-100 w-lg-auto"
-                          key={index}
-                        >
-                          <a
-                            className="nav-link dropdown-toggle"
-                            role="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
+                    {loggedIn &&
+                      headerData?.map((data: any, index: number) =>
+                        data?.subMenu?.length ? (
+                          <li
+                            className="nav-item dropdown w-100 w-lg-auto"
+                            key={index}
                           >
-                            {data?.label}
-                          </a>
-                          <ul className="dropdown-menu">
-                            {data?.subMenu?.map(
-                              (subData: any, index: number) => (
-                                <li key={index}>
-                                  <Link
-                                    className="dropdown-item cursor-pointer"
-                                    href={subData?.link}
-                                  >
-                                    {subData?.label}
-                                  </Link>
-                                </li>
-                              )
-                            )}
-                          </ul>
-                        </li>
-                      ) : (
-                        <li
-                          className="nav-item w-100 w-lg-auto cursor-pointer"
-                          key={index}
-                        >
-                          <Link className="nav-link" href={data?.link}>
-                            {data?.label}
-                          </Link>
-                        </li>
-                      )
+                            <a
+                              className="nav-link dropdown-toggle"
+                              role="button"
+                              data-bs-toggle="dropdown"
+                              aria-expanded="false"
+                            >
+                              {data?.label}
+                            </a>
+                            <ul className="dropdown-menu">
+                              {data?.subMenu?.map(
+                                (subData: any, index: number) => (
+                                  <li key={index}>
+                                    <Link
+                                      className="dropdown-item cursor-pointer"
+                                      href={subData?.link}
+                                    >
+                                      {subData?.label}
+                                    </Link>
+                                  </li>
+                                )
+                              )}
+                            </ul>
+                          </li>
+                        ) : (
+                          <li
+                            className="nav-item w-100 w-lg-auto cursor-pointer"
+                            key={index}
+                          >
+                            <Link className="nav-link" href={data?.link}>
+                              {data?.label}
+                            </Link>
+                          </li>
+                        )
                     )}
                     {loggedIn && (
                       <li className="nav-item dropdown w-100 w-lg-auto">
