@@ -45,8 +45,9 @@ export default function HeroSection() {
   return (
     <section className="relative overflow-hidden bg-ink text-white">
       <div className="absolute inset-0">
-        <img src={heroPort} alt="Global shipping port" className="h-full w-full object-cover opacity-40" width={1920} height={1080} />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/80 to-ink" />
+        <img src={heroPort} alt="Global shipping port" className="h-full w-full object-cover opacity-25" width={1920} height={1080} />
+        <div className="absolute inset-0 bg-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/85 to-ink" />
         <div className="absolute inset-0 bg-grid opacity-30" />
       </div>
 
