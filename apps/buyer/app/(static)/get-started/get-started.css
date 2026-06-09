@@ -171,6 +171,29 @@
   z-index: 10;
 }
 
+/* Above-badge variant — floats directly above the chip button */
+.coming-soon-tooltip--below-badge {
+  left: 0;
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Centered variant — used on tile video cards */
+.coming-soon-tooltip--center {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Below variant — aligned to start of link text */
+.coming-soon-tooltip--above {
+  left: 0;
+  top: calc(100% + 8px);
+  transform: none;
+}
+
 /* Video card hover bar */
 .video-card-bar {
   height: 0.25rem;
