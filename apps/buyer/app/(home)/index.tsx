@@ -37,6 +37,7 @@ import FeaturesShowcase from 'apps/buyer/components/homepageComponents/FeaturesS
 import TradeConfidence from 'apps/buyer/components/homepageComponents/TradeConfidence';
 import TopCategories from 'apps/buyer/components/homepageComponents/TopCategories';
 import SourceHero from 'apps/buyer/components/homepageComponents/SourceHero';
+import { EcosystemMap } from 'apps/buyer/components/homepageComponents/ecosystem/EcosystemMap';
 import { BECOME_BUYER, BECOME_LOGISTICS, BECOME_PPD, BECOME_SELLER } from '../../assets';
 
 export default function Home() {
@@ -159,8 +160,12 @@ export default function Home() {
         </div>
 }
         
-        {/* Features section */}
-        <FeaturesShowcase />
+        {/* Ecosystem Map section */}
+        <div className="wtx-page">
+          <div className="mx-auto max-w-7xl px-6 py-8">
+            <EcosystemMap />
+          </div>
+        </div>
         
         {/* Trade Confidence section */}
         <TradeConfidence />
