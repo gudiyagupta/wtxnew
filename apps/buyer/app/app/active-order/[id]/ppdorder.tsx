@@ -456,10 +456,12 @@ export default function PpdOrder({
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
-            farmName={orderData?.farmData?.farmName}
             isLivestockProduct={quoteData.isLivestockProduct}
             livestockDetails={quoteData.livestockDetails}
             livestockData={quoteData.livestockData}
+            deliveryAddress={orderData?.materialsDeliveryAddress}
+            ppd={orderData?.ppd}
+            poType="Ppd"
           />
         )}
 
