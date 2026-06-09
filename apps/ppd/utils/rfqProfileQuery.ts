@@ -188,9 +188,18 @@ export class RFQProfileQuery {
       size: pageSize,
       query: {
         bool: {
-          must: [
-            { terms: { status: ["Raised", "Ongoing_Discussion", "Accepted"] } }
+          should: [
+            { term: { status: "Accepted" } },
+            {
+              bool: {
+                must: [
+                  { term: { status: "Ongoing_Discussion" } },
+                  { range: { expiryDate: { gte: "now" } } }
+                ]
+              }
+            }
           ],
+          minimum_should_match: 1,
           must_not: [
             { terms: { quoteSenderIds: [buyerId] } },
             { terms: { cancelledQuoteSenderIds: [buyerId] } }
