@@ -41,7 +41,7 @@ const LandingPage = () => {
   }, [platform]);
 
   return (
-    <>
+    <div className="lp-root">
       {!hide && <PublicHeader />}
       <main id="main-content">
         <HeroSection />
@@ -63,7 +63,7 @@ const LandingPage = () => {
       </main>
       {!hide && <PublicFooter />}
       {!hide && <ChatbotButton targetId="search-section" />}
-    </>
+    </div>
   );
 };
 
