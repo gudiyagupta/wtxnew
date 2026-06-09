@@ -1,30 +1,28 @@
-/* preflight: false in tailwind.config.js means this injects layer ordering +
-   internal --tw-* variable initialisers, but NOT the CSS reset */
+/* Tailwind v3 directives — scoped to landing page via tailwind.config.js content paths */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ----------------------------------------------------------------
-   CSS Custom Properties
-   Values match the design tokens described in the landing page theme.
+   CSS Custom Properties — design tokens from landing page theme
 ---------------------------------------------------------------- */
 :root {
   --radius: 0.875rem;
 
   /* Primary brand palette */
-  --ink:              oklch(0.17 0.012 256);
+  --ink:              oklch(0.17 0.012 256);   /* #0A0D12 */
   --ink-foreground:   oklch(0.98 0.004 270);
-  --brand:            oklch(0.44 0.122 256);
+  --brand:            oklch(0.44 0.122 256);   /* #034189 */
   --brand-foreground: oklch(0.99 0 0);
-  --brand-bright:     oklch(0.64 0.155 252);
-  --surface:          oklch(0.969 0.004 270);
+  --brand-bright:     oklch(0.64 0.155 252);   /* lighter blue for dark surfaces */
+  --surface:          oklch(0.969 0.004 270);  /* #F3F4F8 */
 
   /* Accent palette */
-  --emerald:            oklch(0.73 0.184 156);
+  --emerald:            oklch(0.73 0.184 156); /* #00C461 */
   --emerald-foreground: oklch(0.17 0.012 256);
-  --violet:             oklch(0.53 0.25 285);
-  --ember:              oklch(0.72 0.166 41);
-  --coral:              oklch(0.68 0.2 18);
+  --violet:             oklch(0.53 0.25 285);  /* #643AFF */
+  --ember:              oklch(0.72 0.166 41);  /* #FF6E4D */
+  --coral:              oklch(0.68 0.2 18);    /* #FF5561 */
 
   /* Semantic tokens */
   --background:              oklch(1 0 0);
@@ -53,13 +51,93 @@
   --chart-3: oklch(0.72 0.166 41);
   --chart-4: oklch(0.53 0.25 285);
   --chart-5: oklch(0.68 0.2 18);
+
+  /* --color-* aliases — equivalent to Tailwind v4's @theme inline block.
+     These let @layer base rules reference var(--color-border) etc. */
+  --color-background:           var(--background);
+  --color-foreground:           var(--foreground);
+  --color-card:                 var(--card);
+  --color-card-foreground:      var(--card-foreground);
+  --color-popover:              var(--popover);
+  --color-popover-foreground:   var(--popover-foreground);
+  --color-primary:              var(--primary);
+  --color-primary-foreground:   var(--primary-foreground);
+  --color-secondary:            var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted:                var(--muted);
+  --color-muted-foreground:     var(--muted-foreground);
+  --color-accent:               var(--accent);
+  --color-accent-foreground:    var(--accent-foreground);
+  --color-destructive:          var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border:               var(--border);
+  --color-input:                var(--input);
+  --color-ring:                 var(--ring);
+  --color-ink:                  var(--ink);
+  --color-ink-foreground:       var(--ink-foreground);
+  --color-brand:                var(--brand);
+  --color-brand-foreground:     var(--brand-foreground);
+  --color-brand-bright:         var(--brand-bright);
+  --color-emerald:              var(--emerald);
+  --color-emerald-foreground:   var(--emerald-foreground);
+  --color-violet:               var(--violet);
+  --color-ember:                var(--ember);
+  --color-coral:                var(--coral);
+  --color-surface:              var(--surface);
+  --color-chart-1:              var(--chart-1);
+  --color-chart-2:              var(--chart-2);
+  --color-chart-3:              var(--chart-3);
+  --color-chart-4:              var(--chart-4);
+  --color-chart-5:              var(--chart-5);
+
+  /* Font tokens */
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:    "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius scale */
+  --radius-sm:  calc(var(--radius) - 4px);
+  --radius-md:  calc(var(--radius) - 2px);
+  --radius-lg:  var(--radius);
+  --radius-xl:  calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  /* Shadow tokens */
+  --shadow-soft: 0 1px 2px rgba(10, 13, 18, 0.04), 0 8px 30px rgba(10, 13, 18, 0.06);
+  --shadow-glow: 0 20px 60px -20px color-mix(in oklab, var(--emerald) 45%, transparent);
 }
 
 /* ----------------------------------------------------------------
-   Landing page base styles
+   Base styles
+   * stays in @layer so it's a low-priority default.
+   body / html / headings are intentionally UNLAYERED so they beat
+   any theme.min.css rules that also live in @layer base.
 ---------------------------------------------------------------- */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+/* Scoped to .lp-root so theme.min.css body rules never conflict */
+.lp-root {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.lp-root h1,
+.lp-root h2,
+.lp-root h3,
+.lp-root h4,
+.lp-root h5 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 /* ----------------------------------------------------------------
