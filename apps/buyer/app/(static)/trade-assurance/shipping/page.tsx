@@ -36,7 +36,7 @@ function Shipping() {
           titleClassName="text-left"
         />
 
-        {/* How It Works */}
+        {/*How It Works*/}
         <OrderSteps
           title={howShippingWorks.title}
           steps={howShippingWorks.steps}
