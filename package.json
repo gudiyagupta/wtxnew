@@ -10,7 +10,8 @@
     "build:tailwind-seller": "npx tailwindcss -c ./apps/seller/app/(static)/seller-storefront/tailwind.config.js -i ./apps/seller/app/(static)/seller-storefront/tailwind.css -o ./apps/seller/app/(static)/seller-storefront/seller-storefront.tailwind.min.css --minify",
     "build:tailwind-storefront-ppd": "npx tailwindcss -c ./apps/ppd/app/(static)/storefront/tailwind.config.js -i ./apps/ppd/app/(static)/storefront/tailwind.css -o ./apps/ppd/app/(static)/storefront/storefront.tailwind.min.css --minify",
     "build:tailwind-get-to-know-us": "npx tailwindcss -c ./apps/buyer/tailwind.config.js -i ./apps/buyer/app/(static)/get-to-know-us/get-to-know-us.css -o ./apps/buyer/app/(static)/get-to-know-us/get-to-know-us.min.css --minify",
-    "build:tailwind-safe-payments": "npx tailwindcss -c \"./apps/buyer/app/(static)/safe-and-easy-payments/tailwind.safe-payments.config.js\" -i \"./apps/buyer/app/(static)/safe-and-easy-payments/safe-and-easy-payments.css\" -o \"./apps/buyer/app/(static)/safe-and-easy-payments/safe-and-easy-payments.min.css\" --minify"
+    "build:tailwind-safe-payments": "npx tailwindcss -c \"./apps/buyer/app/(static)/safe-and-easy-payments/tailwind.safe-payments.config.js\" -i \"./apps/buyer/app/(static)/safe-and-easy-payments/safe-and-easy-payments.css\" -o \"./apps/buyer/app/(static)/safe-and-easy-payments/safe-and-easy-payments.min.css\" --minify",
+    "build:tailwind-verified-supplier": "npx tailwindcss -c \"./apps/buyer/app/(static)/verified-supplier/tailwind.verified-supplier.config.js\" -i \"./apps/buyer/app/(static)/verified-supplier/verified-supplier.css\" -o \"./apps/buyer/app/(static)/verified-supplier/verified-supplier.min.css\" --minify"
   },
   "private": true,
   "dependencies": {
