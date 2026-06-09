@@ -35,6 +35,30 @@
   gap: 24px;
 }
 
+.packagesScrollContainer {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.packagesScrollContainer::-webkit-scrollbar {
+  width: 5px;
+}
+
+.packagesScrollContainer::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.packagesScrollContainer::-webkit-scrollbar-thumb {
+  background: #D7D7D7;
+  border-radius: 4px;
+}
+
+.packagesScrollContainer::-webkit-scrollbar-thumb:hover {
+  background: #b0b0b0;
+}
+
 .packageAccordion {
   overflow: hidden;
   background: #fff;
@@ -139,8 +163,8 @@
 
 .addressMeta {
   font-size: 14px;
-  font-weight: 500;
-  color: #4B5563;
+  font-weight: 700;
+  color: #111827;
   margin-bottom: 2px;
 }
 

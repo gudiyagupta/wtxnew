@@ -63,6 +63,7 @@ export interface TransportDetailsCardProps {
     phone?: string;
   } | null;
   ppd?: {
+    businessName?: string;
     registeredBusinessName?: string;
     phone?: string;
   } | null;
@@ -167,51 +168,47 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         .join(' ')
     : '';
 
-  // Pickup contact based on poType
-  const getPickupContact = () => {
-    // Use sellerDetails.businessName directly, no fallback
-    if (sellerDetails?.businessName || seller?.phone) {
+  const getPickup = () => {
+    if(poType === 'Ppd') {
       return {
-        name: sellerDetails?.businessName || '',
-        phone: seller?.phone || '',
-      };
-    }
-
-    if (buyer?.businessName || buyer?.fullName || buyer?.name || buyer?.phone) {
-      return {
-        name: buyer?.businessName || buyer?.fullName || buyer?.name || '',
-        phone: buyer?.phone || '',
-      };
-    }
-
-    if (poType === 'Ppd') {
-      return {
-        name: ppd?.registeredBusinessName || '',
+        name:  ppd?.businessName || ppd?.registeredBusinessName || '',
         phone: ppd?.phone || '',
-      };
+      }
     }
 
-    if (poType === 'Transx') {
+    if(poType === 'Seller') {
       return {
-        name: transx?.businessName || '',
-        phone: transx?.phone || '',
-      };
+        name: seller?.businessName || '',
+        phone: seller?.phone || '',
+      }
     }
 
-    // Fallback to pickupAddress fields
-    return {
-      name:
-        pickupAddress?.contactPerson ||
-        pickupAddress?.contactName ||
-        pickupAddress?.name ||
-        '',
-      phone: pickupAddress?.phoneNumber || pickupAddress?.phone || '',
-    };
-  };
+    if(poType === 'Transx') {
+      return {}
+    }
+    return {};
+  }
 
-  const pickupContact = getPickupContact();
-  const pickupContactName = pickupContact.name;
-  const pickupPhone = pickupContact.phone;
+  const getDelivery = () =>  {
+    if(poType === 'Ppd') {
+      return {
+        name: ppd?.registeredBusinessName || ppd?.businessName || '',
+        phone: ppd?.phone || '',
+      }
+    }
+
+    if(poType === 'Seller') {
+      return {
+        name: buyer?.fullName || buyer?.businessName || '',
+        phone: buyer?.phone || '',
+      }
+    }
+
+    if(poType === 'Transx') {
+      return {}
+    }
+    return {};
+  }
 
   const cleanValue = (value?: string | null) => {
     const text = (value || '').trim();
@@ -224,7 +221,8 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     primaryContactName?: string | null,
     fallbackContactName?: string | null,
     primaryPhone?: string | null,
-    fallbackPhone?: string | null
+    fallbackPhone?: string | null,
+    farm?: string | null
   ) => {
     const resolvedAddress = primaryAddress || fallbackAddress;
     const firmName = cleanValue(resolvedAddress?.firmName);
@@ -251,7 +249,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         ? ''
         : contactNameValue;
     const phone = cleanValue(primaryPhone || fallbackPhone);
-    const farmName = cleanValue(resolvedAddress?.farmName);
+    const farmName = cleanValue(farm);
 
     return {
       firmName,
@@ -268,25 +266,22 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   const deliverySectionData = buildAddressSectionData(
     deliveryAddress,
-    pickupAddress,
-    deliveryAddress?.contactPerson ||
-      deliveryAddress?.contactName ||
-      deliveryAddress?.name,
-    buyer?.fullName || pickupContactName,
-    deliveryAddress?.phoneNumber || deliveryAddress?.phone,
-    buyer?.phone || pickupPhone
+    null,
+    getDelivery()?.name,
+    null,
+    getDelivery()?.phone,
+    null,
+    null
   );
 
   const pickupSectionData = buildAddressSectionData(
     pickupAddress,
-    deliveryAddress,
-    pickupContactName,
-    buyer?.fullName ||
-      deliveryAddress?.contactPerson ||
-      deliveryAddress?.contactName ||
-      deliveryAddress?.name,
-    pickupPhone,
-    buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
+    null,
+    getPickup()?.name,
+    null,
+    getPickup()?.phone,
+    null,
+    farmName
   );
 
   const hasMappedAddressData =
@@ -297,89 +292,92 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       <div className={styles.header}>Transport Details</div>
       <div className={styles.body}>
         <div className={styles.leftColumn}>
-          {hasPackages &&
-            packages.map((pkg, index) => {
-              const isExpanded = expandedPackages.has(index);
-              return (
-                <div key={index} className={styles.packageAccordion}>
-                  <div
-                    className={styles.packageHeader}
-                    onClick={() => togglePackage(index)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        togglePackage(index);
-                      }
-                    }}
-                  >
-                    <span className={styles.packageTitle}>
-                      Package {index + 1}
-                    </span>
-                    <span className={styles.packageIcon}>
-                      {isExpanded ? '−' : '+'}
-                    </span>
-                  </div>
-                  {isExpanded && (
-                    <div className={styles.packageContent}>
-                      <div className={styles.section}>
-                        <div className={styles.sectionTitle}>
-                          Package dimension/weight
-                        </div>
+          {hasPackages && (
+            <div className={styles.packagesScrollContainer}>
+              {packages.map((pkg, index) => {
+                const isExpanded = expandedPackages.has(index);
+                return (
+                  <div key={index} className={styles.packageAccordion}>
+                    <div
+                      className={styles.packageHeader}
+                      onClick={() => togglePackage(index)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          togglePackage(index);
+                        }
+                      }}
+                    >
+                      <span className={styles.packageTitle}>
+                        Package {index + 1}
+                      </span>
+                      <span className={styles.packageIcon}>
+                        {isExpanded ? '−' : '+'}
+                      </span>
+                    </div>
+                    {isExpanded && (
+                      <div className={styles.packageContent}>
+                        <div className={styles.section}>
+                          <div className={styles.sectionTitle}>
+                            Package dimension/weight
+                          </div>
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>Length</span>
-                          <span className={styles.value}>
-                            {pkg.length ?? 'N/A'}{' '}
-                            {formatUnit(pkg.measurementUnit)}
-                          </span>
-                        </div>
+                          <div className={styles.rowItem}>
+                            <span className={styles.label}>Length</span>
+                            <span className={styles.value}>
+                              {pkg.length ?? 'N/A'}{' '}
+                              {formatUnit(pkg.measurementUnit)}
+                            </span>
+                          </div>
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>Width</span>
-                          <span className={styles.value}>
-                            {pkg.width ?? 'N/A'}{' '}
-                            {formatUnit(pkg.measurementUnit)}
-                          </span>
-                        </div>
+                          <div className={styles.rowItem}>
+                            <span className={styles.label}>Width</span>
+                            <span className={styles.value}>
+                              {pkg.width ?? 'N/A'}{' '}
+                              {formatUnit(pkg.measurementUnit)}
+                            </span>
+                          </div>
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>Height</span>
-                          <span className={styles.value}>
-                            {pkg.height ?? 'N/A'}{' '}
-                            {formatUnit(pkg.measurementUnit)}
-                          </span>
-                        </div>
+                          <div className={styles.rowItem}>
+                            <span className={styles.label}>Height</span>
+                            <span className={styles.value}>
+                              {pkg.height ?? 'N/A'}{' '}
+                              {formatUnit(pkg.measurementUnit)}
+                            </span>
+                          </div>
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>Weight (Per Box)</span>
-                          <span className={styles.value}>
-                            {pkg.weight ?? 'N/A'}{' '}
-                            {formatUnit(
-                              isWeightUnit(pkg.weightUnit)
-                                ? pkg.weightUnit
-                                : isWeightUnit(pkg.unit)
-                                ? pkg.unit
-                                : isDimensionUnit(pkg.unit)
-                                ? 'kg'
-                                : pkg.unit
-                            )}
-                          </span>
-                        </div>
+                          <div className={styles.rowItem}>
+                            <span className={styles.label}>Weight (Per Box)</span>
+                            <span className={styles.value}>
+                              {pkg.weight ?? 'N/A'}{' '}
+                              {formatUnit(
+                                isWeightUnit(pkg.weightUnit)
+                                  ? pkg.weightUnit
+                                  : isWeightUnit(pkg.unit)
+                                  ? pkg.unit
+                                  : isDimensionUnit(pkg.unit)
+                                  ? 'kg'
+                                  : pkg.unit
+                              )}
+                            </span>
+                          </div>
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>No. of Boxes</span>
-                          <span className={styles.value}>
-                            {pkg.boxCount ?? 'N/A'}
-                          </span>
+                          <div className={styles.rowItem}>
+                            <span className={styles.label}>No. of Boxes</span>
+                            <span className={styles.value}>
+                              {pkg.boxCount ?? 'N/A'}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           {hasTracker && integrityTracker && (
             <div className={styles.section}>
