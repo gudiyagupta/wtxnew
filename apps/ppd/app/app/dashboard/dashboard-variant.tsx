@@ -36,7 +36,7 @@ import './dashboard-variant.css';
 // Stage 1: shell entry
 const shellVariants = {
   hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.18, ease: 'easeOut' } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.18, ease: 'easeOut' as const } },
 };
 
 // Stage 2: chart card cascade
@@ -49,7 +49,7 @@ const chartCardVariants = {
   hidden: { opacity: 0, y: 20, scale: 0.97 },
   visible: {
     opacity: 1, y: 0, scale: 1,
-    transition: { duration: 0.42, ease: [0.25, 0.46, 0.45, 0.94] },
+    transition: { duration: 0.42, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] },
   },
 };
 
@@ -63,7 +63,7 @@ const kpiCardVariants = {
   hidden: { opacity: 0, y: 24, scale: 0.96 },
   visible: {
     opacity: 1, y: 0, scale: 1,
-    transition: { duration: 0.38, ease: [0.25, 0.46, 0.45, 0.94] },
+    transition: { duration: 0.38, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] },
   },
 };
 
@@ -77,14 +77,14 @@ const orderCardVariants = {
   hidden: { opacity: 0, y: 16, scale: 0.97 },
   visible: {
     opacity: 1, y: 0, scale: 1,
-    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] },
+    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] },
   },
 };
 
 // Section fade-up (recent orders header + stock)
 const sectionVariants = {
   hidden: { opacity: 0, y: 18 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' as const } },
 };
 
 // ─── Stage 3: KPI count-up hook ───────────────────────────────────────────────

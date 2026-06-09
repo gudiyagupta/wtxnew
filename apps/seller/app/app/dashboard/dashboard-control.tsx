@@ -35,7 +35,7 @@ const shellVariants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.18, ease: 'easeOut' },
+    transition: { duration: 0.18, ease: 'easeOut' as const },
   },
 };
 
@@ -55,7 +55,7 @@ const kpiCardVariants = {
     scale: 1,
     transition: {
       duration: 0.38,
-      ease: [0.25, 0.46, 0.45, 0.94],
+      ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number],
     },
   },
 };
@@ -66,7 +66,7 @@ const sectionVariants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.4, ease: 'easeOut' },
+    transition: { duration: 0.4, ease: 'easeOut' as const },
   },
 };
 
@@ -86,7 +86,7 @@ const chartCardVariants = {
     scale: 1,
     transition: {
       duration: 0.42,
-      ease: [0.25, 0.46, 0.45, 0.94],
+      ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number],
     },
   },
 };
@@ -105,7 +105,7 @@ const orderCardVariants = {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] },
+    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] },
   },
 };
 

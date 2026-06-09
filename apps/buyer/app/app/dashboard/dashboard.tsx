@@ -21,44 +21,53 @@ import KycCompleteModal from 'apps/buyer/components/modal/kyc/KycCompleteModal';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
-// Stage 1: shell entry — sidebar/bg/header animate via CSS on mount (see index.css)
-// Stage 2: KPI cascade variants
+// Premium easing — fast start, controlled middle, gentle landing on the final 20%
+const EASE_SETTLE = [0.22, 1, 0.36, 1] as const;      // custom ease-out with slow tail
+const EASE_SOFT   = [0.25, 0.46, 0.45, 0.94] as const; // subtle ease-out for secondary items
+
+// Stage 1: shell entry — slower background fade creates depth vs foreground
+// (background layer: slower opacity, smaller y — feels "behind" the content)
+// Stage 2: KPI cascade — arrives after shell settles, larger inter-group gap
 const kpiContainerVariants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.075, delayChildren: 0.22 },
+    transition: { staggerChildren: 0.09, delayChildren: 0.32 }, // stronger delay after shell
   },
 };
 
 const kpiCardVariants = {
-  hidden: { opacity: 0, y: 24, scale: 0.96 },
+  hidden: { opacity: 0, y: 14, scale: 0.97 },  // reduced from y:24 → 14, scale:0.96 → 0.97
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.38, ease: [0.25, 0.46, 0.45, 0.94] },
+    transition: { duration: 0.52, ease: EASE_SETTLE }, // longer duration, gentle tail
   },
 };
 
-// Section fade-up used for RFQ list and recently viewed
+// Stage 3: sections — arrive later than KPIs, feel like a separate foreground layer
 const sectionVariants = {
-  hidden: { opacity: 0, y: 18 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 10 },  // reduced from y:18 → 10 (enterprise subtlety)
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: EASE_SETTLE }, // slow settle on final 20%
+  },
 };
 
-// RFQ card stagger
+// Stage 4: RFQ cards — independent timing from section header for depth
 const rfqContainerVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.08 } }, // tighter stagger
 };
 
 const rfqCardVariants = {
-  hidden: { opacity: 0, y: 16, scale: 0.97 },
+  hidden: { opacity: 0, y: 10, scale: 0.98 },  // reduced from y:16 → 10, scale:0.97 → 0.98
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] },
+    transition: { duration: 0.44, ease: EASE_SOFT }, // smooth deceleration, no abrupt stop
   },
 };
 
@@ -346,11 +355,11 @@ const { convertPrice } = useConvertedPrice();
   return (
       <>
         <IntercomDemo />
-        {/* Stage 1: dashboard shell entry — 180ms easeOut fade+slide */}
+        {/* Stage 1: dashboard shell — background layer, slower fade creates depth */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="dashboard-top">
             <div>
@@ -405,7 +414,7 @@ const { convertPrice } = useConvertedPrice();
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
-            transition={{ delay: 0.32 }}
+            transition={{ delay: 0.52 }}
           >
             <div className="section-header">
               <div className="section-title-row">
@@ -508,7 +517,7 @@ const { convertPrice } = useConvertedPrice();
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
-            transition={{ delay: 0.48 }}
+            transition={{ delay: 0.72 }}
           >
             <div className="section-header">
               <div>
