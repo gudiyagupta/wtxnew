@@ -258,6 +258,7 @@ export const QuoteCard = ({
       (quote.productImage as any)?.image?.trim() ||
       '';
   })();
+  console.log("🚀 ~ QuoteCard ~ resolvedProductImage:", resolvedProductImage)
   const serviceSlug = quote.connectedPpdServices?.[0]?.snapshot?.slug?.trim() || '';
 
   return (
