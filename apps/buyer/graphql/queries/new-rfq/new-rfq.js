@@ -157,6 +157,7 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
       message
       success
       data {
+        companyLogo
         HSNCode
         additionalNotes
         farmName
@@ -307,6 +308,7 @@ export const GET_ALL_OPEN_QUOTE = gql`
   query Items($input: GetQuotesRFQInput!) {
     getQuotesRFQ(input: $input) {
       items {
+        companyLogo
         transportQuote
         id
         sellerName
