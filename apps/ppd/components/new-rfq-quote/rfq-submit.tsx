@@ -1172,13 +1172,12 @@ const RfqSubmit = () => {
                   if (key === 'noOfboxes') {
                     updated[index] = {
                       ...updated[index],
-                      weightUnit: value,
+                      weight: value,
                     };
                   } else if (key === 'unit') {
-                    // Weight unit - we store it but the current structure doesn't have a separate weight unit field
-                    // So we'll just update the weight value
                     updated[index] = {
                       ...updated[index],
+                      weightUnit: value,
                     };
                   }
                   setFieldValue('packageDimensions', updated);
