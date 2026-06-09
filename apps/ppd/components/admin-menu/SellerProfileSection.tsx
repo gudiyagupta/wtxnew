@@ -10,6 +10,8 @@ interface SellerProfileSectionProps {
   sellerData: {
     fullName?: string;
     image?: any
+    onboardedStatus?: boolean;
+    kyc?: { status?: string } | null;
     step1Data?: {
       addresses?: Array<{
         city?: string;
@@ -80,6 +82,10 @@ export default function SellerProfileSection({
     return parts.length > 0 ? parts.join(', ') : 'Location not set';
   }, [sellerData]);
 
+  const isVerified =
+    sellerData?.onboardedStatus === true &&
+    sellerData?.kyc?.status === 'verification.accepted';
+
   const normalizedRating =
     typeof rating === 'number' ? rating : rating != null ? Number(rating) : null;
   const hasValidRating =
@@ -129,9 +135,11 @@ export default function SellerProfileSection({
         <div className={styles.profileInfo}>
           <div className={styles.nameRow}>
             <span className={styles.name}>{sellerName}</span>
-            <span className={styles.verifiedBadge}>
-              <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
-            </span>
+            {isVerified && (
+              <span className={styles.verifiedBadge}>
+                <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
+              </span>
+            )}
           </div>
           <div className={styles.location}>{location}</div>
         </div>
