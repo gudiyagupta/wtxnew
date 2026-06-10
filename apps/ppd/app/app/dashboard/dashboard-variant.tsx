@@ -466,7 +466,7 @@ function PpdLaunchpad() {
       title: 'Manage Orders',
       description: 'Track production progress, manage active projects, and oversee completed orders.',
       cta: 'View Orders',
-      href: '/app/order-history',
+      href: '/app/active-order',
     },
   ];
 
