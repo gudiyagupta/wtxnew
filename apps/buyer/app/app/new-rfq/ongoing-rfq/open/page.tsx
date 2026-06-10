@@ -73,11 +73,16 @@ const mapQuoteToCardData = (
   }
 
   // Get estimated days (prefer quote, fallback rfq details)
-  const estimatedDays = quote?.estimateTime
-    ? Number(quote.estimateTime)
-    : rfqDetails?.estimateTime
-      ? Number(rfqDetails.estimateTime)
-      : 0;
+  // TransxRFQ quotes return estimatedTime; other types return estimateTime
+  const estimatedDays = isTransxRFQ
+    ? quote?.estimatedTime
+      ? Number(quote.estimatedTime)
+      : 0
+    : quote?.estimateTime
+      ? Number(quote.estimateTime)
+      : rfqDetails?.estimateTime
+        ? Number(rfqDetails.estimateTime)
+        : 0;
 
   // Get product/transport quote price
   const productQuotePrice = isTransxRFQ
@@ -112,7 +117,7 @@ const mapQuoteToCardData = (
 
   const productImage =
     resolveImageUrl(quote?.productImage) ||
-    resolveImageUrl(quote?.productExtraImage?.[0]) ||
+    resolveImageUrl(quote?.companyLogo) ||
     '';
 
   return {

@@ -370,6 +370,16 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
     []
   );
 
+  // Reset search state when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      setRfqSearchTerm('');
+      setOrdersSearchTerm('');
+      setRfqCurrentPage(0);
+      setOrdersCurrentPage(0);
+    }
+  }, [isOpen]);
+
   // Fetch RFQs when modal opens
   useEffect(() => {
     if (isOpen && activeTab === 'rfq') {

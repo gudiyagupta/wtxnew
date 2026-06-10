@@ -361,7 +361,7 @@ export default function SellerOrder({
 
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem }} poType={poType} />
+      <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType} />
       {/* <OrderOverview orderData={orderData} /> */}
       {(quoteData.packageDimensions?.length > 0 ||
         quoteData.pickUpAddress ||
@@ -369,10 +369,11 @@ export default function SellerOrder({
           <TransportDetailsCard
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
+            deliveryAddress={orderData.deliveryAddress[0] || null}
             pickupAddress={quoteData.pickUpAddress}
-            hidePreparationAddress
             pickupAddressTitle="Pickup Address"
             seller={orderData?.seller}
+            buyer={orderData?.buyer}
             farmName={orderData?.farmData?.farmName} 
             poType={poType}
             integrityTracker={orderData?.integrityTracker || false}

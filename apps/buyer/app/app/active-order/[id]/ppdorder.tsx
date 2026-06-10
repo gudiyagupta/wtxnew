@@ -357,7 +357,7 @@ export default function PpdOrder({
 
       {/* Order Overview Section */}
       <OrderOverview
-        orderData={{ ...orderData, platformFeeItem, poType: 'Ppd', trackerFee: computedTrackerFee }}
+        orderData={{ ...orderData, platformFeeItem, poType: 'Ppd', trackerFee: computedTrackerFee, productRating: orderData?.item?.rating ?? null }}
         poType={poType}
         useConnectedPpdServices
       />
@@ -372,7 +372,9 @@ export default function PpdOrder({
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
-            farmName={orderData?.farmData?.farmName}
+            deliveryAddress={orderData?.materialsDeliveryAddress}
+            ppd={orderData?.ppd}
+            poType="Ppd"
           />
         )}
 

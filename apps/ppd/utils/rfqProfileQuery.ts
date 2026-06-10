@@ -189,12 +189,9 @@ export class RFQProfileQuery {
       query: {
         bool: {
           must: [
-            { terms: { status: ["Raised", "Ongoing_Discussion", "Accepted"] } }
+            { term: { quoteSenderIds: buyerId } },
+            { terms: { status: ["Accepted", "Ongoing_Discussion"] } }
           ],
-          must_not: [
-            { terms: { quoteSenderIds: [buyerId] } },
-            { terms: { cancelledQuoteSenderIds: [buyerId] } }
-          ]
         }
       },
       sort: [
