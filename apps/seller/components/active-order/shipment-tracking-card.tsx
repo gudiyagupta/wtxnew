@@ -1024,7 +1024,6 @@ export default function ShipmentTrackingCard({
             )}
           {/* View Items Link */}
           {packageDetails?.length > 0 &&
-            isAllItemsAdded &&
             (!hasMultipleTransxOrders ||
               statusToUse !== 'DELIVERED' ||
               isPrimaryTransxReviewCard) && (

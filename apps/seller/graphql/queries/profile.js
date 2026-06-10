@@ -176,6 +176,8 @@ export const GET_USER_DETAILS = gql`
       wtxApprovedSellerStatus
       verificationExpiredAt
       verificationStatus
+        furtherNegotiationPossible
+      averageRating
     }
     success
     message

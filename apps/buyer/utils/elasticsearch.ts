@@ -348,17 +348,12 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
     
     ]
   };
- 
-  if (searchTerms.length === 0 && filterTerms.length === 0) {
-    query.query = { match_all: {} };
-  } else {
-    query.query = {
-      bool: {
-        must: [...searchTerms],
-        filter: [...filterTerms]
-      }
-    };
-  }
+ query.query = {
+    bool: {
+      must: [{ term: { active: true } }, ...searchTerms],
+      ...(filterTerms.length > 0 && { filter: filterTerms }),
+    },
+  };
  
   // Add spell correction suggestions if we have a search query
   if (searchQuery && searchQuery.trim()) {

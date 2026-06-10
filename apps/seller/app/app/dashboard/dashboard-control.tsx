@@ -444,7 +444,7 @@ const DashboardControl = () => {
             )}
           </div>
         </div>
-
+  {stockAlerts.length > 0 && (
         <div className="stock-overview">
           <div className="stock-overview__header">
             <h3>Stock Overview</h3>
@@ -511,7 +511,7 @@ const DashboardControl = () => {
               </div>
             )}
           </div>
-        </div>
+        </div>)}
 
         {showOnboardingAlert && (
           <AlertWarningModal
