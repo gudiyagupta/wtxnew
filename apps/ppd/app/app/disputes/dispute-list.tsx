@@ -57,7 +57,7 @@ type StatusFilterValue =
   | 'open'
   | 'pending'
   | 'closed'
-  | 'resolved';
+  | 'solved';
 type SortOrderValue = 'asc' | 'desc';
 type SortOrderDraftValue = SortOrderValue | '';
 
@@ -68,11 +68,10 @@ const issueTypeOptions: Array<{ label: string; value: IssueTypeFilterValue }> = 
 ];
 
 const statusFilterOptions: Array<{ label: string; value: StatusFilterValue }> = [
-  { label: 'New', value: 'new' },
   { label: 'Open', value: 'open' },
   { label: 'Pending', value: 'pending' },
   { label: 'Closed', value: 'closed' },
-  { label: 'Resolved', value: 'resolved' },
+  { label: 'Resolved', value: 'solved' },
 ];
 
 const sortOptions: Array<{ label: string; value: SortOrderValue }> = [
