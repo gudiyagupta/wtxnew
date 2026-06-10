@@ -58,6 +58,7 @@ export { default as NOTE_ICON } from './trade-assurance/note_icon.png';
 export { default as GROUP_ICON } from './trade-assurance/Group.png';
 export { default as CLAIM_ICON } from './trade-assurance/claim.png';
 export { default as LEARN_MORE } from './trade-assurance/learn_more.jpg';
+export { default as TRADE_HERO_SECTION } from './trade-assurance/trade-hero-section.webp';
 
 // get started - why Trade X
 export { default as GET_STARTED_COVER } from './get_started_cover.png';
