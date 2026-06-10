@@ -134,8 +134,9 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
   const productImage =
     serviceMediaUrl ||
     resolveImageUrl(quote?.productImage) ||
-    resolveImageUrl(quote?.productExtraImage?.[0]) ||
     resolveImageUrl(rfq?.productImage) ||
+    resolveImageUrl(rfq?.companyLogo) ||
+    resolveImageUrl(quote?.productExtraImage?.[0]) ||
     '';
 
   return {
@@ -341,13 +342,13 @@ export default function QuoteDetailPage({
     : undefined;
 
   // Merge connectedPpdServices into quoteData if available
-  const quoteData = rfqData?.quote
-    ? {
+  const quoteData = useMemo(() => {
+    if (!rfqData?.quote) return undefined;
+    return {
       ...rfqData.quote,
-      // Use services from root level if available, otherwise from quote
       connectedPpdServices: connectedPpdServicesFromRoot || rfqData.quote?.connectedPpdServices,
-    }
-    : undefined;
+    };
+  }, [rfqData, connectedPpdServicesFromRoot]);
   const Rfq_Quote_Detail = rfqData;
   const QuoteDetail = quoteData;
   useEffect(() => {
@@ -909,12 +910,6 @@ export default function QuoteDetailPage({
     return (value?.url || value?.image || '').trim();
   };
 
-  const fallbackProductImage =
-    resolveImageUrl(quoteData?.productImage) ||
-    resolveImageUrl(quoteData?.productExtraImage?.[0]) ||
-    resolveImageUrl(rfqData?.productImage) ||
-    '';
-
   const profileImage =
     profileImageOverride ||
     resolveImageUrl(quoteData?.sellerImage?.image) ||
@@ -925,7 +920,6 @@ export default function QuoteDetailPage({
     resolveImageUrl(quoteData?.transxImage) ||
     (sourcing === 'PpdrRFQ' ? ppdrData?.getPPDRFQDetails?.data?.companyLogo : '') ||
     (sourcing === 'TransxRFQ' ? transxData?.getTransxRFQDetails?.data?.companyLogo : '') ||
-    fallbackProductImage ||
     WTX_LOGO_2.src;
   const resolvedProfileImage = profileImageError
     ? WTX_LOGO_2?.src
