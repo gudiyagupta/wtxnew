@@ -8,6 +8,11 @@ interface ExtractedDetailsTableProps {
   attributes: SmartFillTradeAttributeMap;
   keywords?: string[];
   editable?: boolean;
+  // Live edited values, keyed the same as `attributes`. When provided, these
+  // drive what each row displays (in both edit and view mode) so the table
+  // stays in sync with the parent's edit state. `attributes` is still used for
+  // row visibility, tier badges and rawText tooltips.
+  values?: Record<string, string>;
   onChange?: (key: string, value: string) => void;
 }
 
@@ -21,6 +26,7 @@ const ExtractedDetailsTable = ({
   attributes,
   keywords = [],
   editable = false,
+  values,
   onChange,
 }: ExtractedDetailsTableProps) => {
   const entries = Object.entries(attributes).filter(([, field]) => {
@@ -38,7 +44,12 @@ const ExtractedDetailsTable = ({
         <table className="table table-sm mb-2">
           <tbody>
             {entries.map(([key, field]) => {
-              const value = readValue(field);
+              const original = readValue(field);
+              // Prefer the live edited value when present; fall back to the
+              // original only when no edit exists (undefined). A deliberately
+              // cleared field ('') must stay cleared.
+              const edited = values?.[key];
+              const display = edited !== undefined ? edited : original ?? '';
               const tier = readTier(field);
               const tierMeta = TIER_STYLE[tier] ?? null;
               const rawText = readRawText(field);
@@ -68,13 +79,11 @@ const ExtractedDetailsTable = ({
                       <input
                         type="text"
                         className="form-control form-control-sm"
-                        defaultValue={
-                          value === null || value === undefined ? '' : String(value)
-                        }
+                        value={String(display)}
                         onChange={(e) => onChange?.(key, e.target.value)}
                       />
                     ) : (
-                      <span>{value === null || value === undefined ? '' : String(value)}</span>
+                      <span>{String(display)}</span>
                     )}
                   </td>
                 </tr>

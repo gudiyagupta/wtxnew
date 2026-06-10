@@ -301,6 +301,7 @@ const SmartFillCard = ({ onApply, onDismiss }: SmartFillCardProps) => {
                 attributes={tradeAttrs}
                 keywords={keywords}
                 editable={editMode}
+                values={editedAttrs}
                 onChange={(key, value) =>
                   setEditedAttrs((prev) => ({ ...prev, [key]: value }))
                 }
