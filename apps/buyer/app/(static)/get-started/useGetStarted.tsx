@@ -8,6 +8,7 @@ import {
 
 const useGetStarted = () => {
 
+
   const getStartedData = [
     {
       iconSrc: STEP1_GREEN_ICON,
