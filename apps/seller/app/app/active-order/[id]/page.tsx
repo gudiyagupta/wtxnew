@@ -1410,6 +1410,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             detailRequirements: rfqData.additionalNotes,
             integrityTracker: rfqData.integrityTracker,
             buyerName: rfqData.buyerName,
+            buyerData: {
+              image: orderData?.buyer?.image,
+            },
           }}
           businessDetails={{
             fullName: orderData.buyer?.fullName || orderData.buyer?.name,
