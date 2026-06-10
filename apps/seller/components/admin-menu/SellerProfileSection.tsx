@@ -129,22 +129,24 @@ const isVerified = sellerData?.verificationStatus === 'APPROVED';
         <div className={styles.profileInfo}>
           <div className={styles.nameRow}>
             <span className={styles.name}>{sellerName}</span>
-            {isVerified && (
-              <span className={styles.verifiedBadge}>
-                <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
-              </span>
-            )}
           </div>
           <div className={styles.location}>{location}</div>
         </div>
-        {rating && rating > 0 && (
-          <div className={styles.ratingBadge}>
-            <span className={styles.ratingValue}>{displayRating}</span>
-            <span className={styles.starIcon}>
-              <Image src={starIcon} alt="Star" width={8} height={7} />
+        <div className={styles.rightBadges}>
+          {isVerified && (
+            <span className={styles.verifiedBadge}>
+              <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
             </span>
-          </div>
-        )}
+          )}
+          {rating && rating > 0 && (
+            <div className={styles.ratingBadge}>
+              <span className={styles.ratingValue}>{displayRating}</span>
+              <span className={styles.starIcon}>
+                <Image src={starIcon} alt="Star" width={8} height={7} />
+              </span>
+            </div>
+          )}
+        </div>
       </div>
       {isPPD && (
         <div className={styles.ppdTag}>
