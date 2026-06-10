@@ -104,7 +104,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                         >
                           <span className={styles.packageName}>{pkg.packageName}</span>
                           {pkg.transxId && (
-                            <span className={styles.transxId}>Transx ID: {pkg.transxId}</span>
+                            <span className={styles.transxId}>GoX ID: {pkg.transxId}</span>
                           )}
                         </button>
                       ))}

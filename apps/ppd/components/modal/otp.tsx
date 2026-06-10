@@ -166,16 +166,38 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
         <p className="otp-verify-subtitle">
           {`We've sent a one-time password to your email ${maskEmail(email)}. Enter it below.`}
         </p>
-        <input
-          type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          className="otp-full-input"
-          placeholder="Enter OTP"
-          value={otp}
-          maxLength={6}
-          onChange={(e) => handleChange(e.target.value)}
-        />
+        <div className="otp-boxes-container">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <input
+              key={idx}
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={1}
+              className={`otp-box-input${otp[idx] ? ' otp-box-filled' : ''}${idx === otp.length ? ' otp-box-active' : ''}`}
+              value={otp[idx] || ''}
+              onChange={(e) => {
+                const val = e.target.value.replace(/\D/g, '');
+                if (!val) {
+                  const newOtp = otp.slice(0, idx) + otp.slice(idx + 1);
+                  handleChange(newOtp);
+                } else {
+                  const newOtp = (otp.slice(0, idx) + val + otp.slice(idx + 1)).slice(0, 6);
+                  handleChange(newOtp);
+                  const next = e.target.closest('.otp-boxes-container')?.querySelectorAll('.otp-box-input')[idx + 1] as HTMLInputElement;
+                  if (next) next.focus();
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Backspace' && !otp[idx]) {
+                  const prev = e.currentTarget.closest('.otp-boxes-container')?.querySelectorAll('.otp-box-input')[idx - 1] as HTMLInputElement;
+                  if (prev) prev.focus();
+                }
+              }}
+              onFocus={(e) => e.target.select()}
+            />
+          ))}
+        </div>
         <div className="otp-timer-row">
           <span>{isTimerActive ? `${timer} Second` : "Didn't receive the code?"}</span>
           {!isTimerActive && (
@@ -206,7 +228,7 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           </button>
         </div>
         <button type="button" className="otp-back-link" onClick={backButton}>
-          Back to Signup
+        Back to Sign Up
         </button>
       </div>
     </div>
