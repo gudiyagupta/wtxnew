@@ -49,6 +49,8 @@ const Message = () => {
   const [loading, setloading] = useState<boolean>(true);
   const [messsageLoading, setmesssageLoading] = useState<boolean>(false);
   const chatContainerRef = useRef<any>(null);
+  const isMountedRef = useRef(true);
+  useEffect(() => () => { isMountedRef.current = false; }, []);
   const [messageId, setMessageId] = useState('');
   const [activeChatIndex, setActiveChatIndex] = useState(0);
   const [selectedUser, setSelectedUser] = useState<any>(null);
@@ -1480,19 +1482,26 @@ const Message = () => {
       });
       setmesssageLoading(true);
       setReplyToMessage(null); // Clear reply when clearing chat
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
+      const clearChatMessageHandler = (data: any) => {
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, clearChatMessageHandler);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, clearChatErrorHandler);
+        if (!isMountedRef.current) return;
         const updatedList = [...(data?.items || [])]?.sort(
           (a: any, b: any) =>
             new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
         );
         setMessageList(updatedList || []);
         setmesssageLoading(false);
-        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);
-      });
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
-        handleMessageResponse
-      );
+      };
+      const clearChatErrorHandler = (response: any) => {
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, clearChatMessageHandler);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, clearChatErrorHandler);
+        if (!isMountedRef.current) return;
+        handleMessageResponse(response);
+        setmesssageLoading(false);
+      };
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, clearChatMessageHandler);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, clearChatErrorHandler);
     } catch (err: any) {
       console.log('Error:', err.message);
     }

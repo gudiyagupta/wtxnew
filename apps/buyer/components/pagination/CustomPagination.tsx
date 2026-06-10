@@ -25,6 +25,7 @@ const CustomPagination: React.FC<PaginatedItemsProps> = ({
   return (
     <div className="pagination-wrapper">
       <ReactPaginate
+        key={pageCount}
         breakLabel="..."
         nextLabel="Next >"
         onPageChange={handlePageClick}
