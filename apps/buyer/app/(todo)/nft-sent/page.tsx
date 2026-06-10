@@ -10,7 +10,7 @@ const NftSentCard = (props: any) => {
 
   const [startFly, setStartFly] = useState(false);
 
-  // Step 1: Center in and fade up
+  //Step 1: Center in and fade up
   const centerAnim = useSpring({
     from: { scale: 0.8, opacity: 0, y: 80 },
     to: { scale: 1, opacity: 1, y: 0 },
