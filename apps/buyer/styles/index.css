@@ -3558,6 +3558,167 @@ z-index: 1000;
 }
 
 
+/* ── Buyer Launchpad ─────────────────────────────────── */
+
+.buyer-launchpad {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.buyer-launchpad__hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  padding: 2.25rem 2.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+.buyer-launchpad__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at top right, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at top right, black 30%, transparent 75%);
+}
+
+.buyer-launchpad__content {
+  position: relative;
+  max-width: 640px;
+}
+
+.buyer-launchpad__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #4f46e5;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.buyer-launchpad__title {
+  margin: 0.9rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.25;
+}
+
+.buyer-launchpad__desc {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: #6b7280;
+  line-height: 1.6;
+  max-width: 560px;
+}
+
+/* Action cards */
+
+.buyer-launchpad__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.buyer-action-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  padding: 1.5rem;
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.buyer-action-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  border-color: #c7d2fe;
+  text-decoration: none;
+  color: inherit;
+}
+
+.buyer-action-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: #4f46e5;
+  flex-shrink: 0;
+}
+
+.buyer-action-card__title {
+  margin: 1rem 0 0;
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: #111827;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.buyer-action-card__desc {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.buyer-action-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #4f46e5;
+}
+
+.buyer-action-card__arrow {
+  transition: transform 0.2s ease;
+}
+
+.buyer-action-card:hover .buyer-action-card__arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 992px) {
+  .buyer-launchpad__cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 576px) {
+  .buyer-launchpad__hero {
+    padding: 1.5rem 1.25rem;
+  }
+  .buyer-launchpad__title {
+    font-size: 1.35rem;
+  }
+  .buyer-launchpad__cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── End Buyer Launchpad ─────────────────────────────── */
+
 /* Buyer Dashboard */
 .buyer-dashboard {
   padding: 28px 24px 48px;
