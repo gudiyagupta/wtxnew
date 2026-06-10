@@ -190,8 +190,8 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
         .filter(Boolean)
         .join(', ') || null);
 
- // Rating - sourced from productRating field returned by getOrderDetailsById API
- const rating = orderData?.productRating ? Number(orderData?.productRating) : 0;
+  // Rating - sourced from productRating field returned by getOrderDetailsById API
+  const rating = orderData?.productRating ? Math.round(Number(orderData?.productRating) * 10) / 10 : 0;
 
   // Order identifiers
   const rfqId =

@@ -135,7 +135,7 @@ const mapQuoteToCardData = (
 
   const productImage =
     resolveImageUrl(quote?.productImage) ||
-    resolveImageUrl(quote?.productExtraImage?.[0]) ||
+    resolveImageUrl(quote?.companyLogo) ||
     '';
 
   return {
