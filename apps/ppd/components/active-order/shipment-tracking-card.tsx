@@ -349,7 +349,7 @@ export default function ShipmentTrackingCard({
   const displayVehicleNumber = (assignedVehicleNumber ?? formatVehicle()) || 'N/A';
 
   // Check if order status is READY_FOR_PICKUP_SELLER
-  const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
+  const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD'|| orderStatus === 'READY_FOR_PICKUP';
   const isInTransit = orderStatus === 'IN_TRANSIT';
   const flowSignal = [
     rfqType,
@@ -520,10 +520,9 @@ export default function ShipmentTrackingCard({
     : Boolean(transxOrderDetails);
   const shouldShowBuyerTransportWaitingText =
     (showBuyerTransportWaitingMessage && !isAllItemsAdded) ||
-    (variant === 'full' &&
-      statusToUse === 'READY_FOR_PICKUP_PPD' &&
-      !hasTransportDetails &&
-      !isAllItemsAdded);
+    (!isHeaderOnly &&
+      (statusToUse === 'READY_FOR_PICKUP_PPD' || statusToUse === 'READY_FOR_PICKUP') &&
+      !hasTransportDetails);
   const cardClassName = isContentOnly
     ? styles.shipmentCardContentOnly
     : isHeaderOnly
@@ -814,7 +813,7 @@ export default function ShipmentTrackingCard({
       )}
 
       {/* Carrier Information Section - Show when transxOrderDetails has data and status is Ready For Pickup or In Transit */}
-              {variant === 'full' && transxOrderDetails && (statusToUse === 'READY_FOR_PICKUP' ||
+            {!isHeaderOnly && hasTransportDetails && (statusToUse === 'READY_FOR_PICKUP' ||
           statusToUse === 'READY_FOR_PICKUP_PPD' ||
           statusToUse === 'IN_TRANSIT') && (
         <>
@@ -1029,7 +1028,7 @@ export default function ShipmentTrackingCard({
           />
         </>
       )}
-      {variant === 'full' && packageDetails?.length > 0 && (
+      {!isHeaderOnly && hasTransportDetails && packageDetails?.length > 0 && (
         <div className={styles.viewItemsSection}>
           {/* Items Table */}
           {showItems && (
