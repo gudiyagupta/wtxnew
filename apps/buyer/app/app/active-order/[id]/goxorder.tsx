@@ -230,7 +230,6 @@ export default function GoxOrder({
   const handleNftTransferUpdate = useCallback(() => {
     setshowNftReceivedCard(false);
     refetchOrderDetails?.();
-    window.location.reload();
   }, [refetchOrderDetails]);
 
   const triggerPickupTransferAnimation = useCallback(() => {
@@ -243,9 +242,9 @@ export default function GoxOrder({
 
     if (showQRModal) {
       setShowQRModal(false);
+      setQrData(null);
     }
 
-    setQrData(null);
     setshowNftReceivedCard(true);
     refetchOrderDetails?.();
 
@@ -255,8 +254,8 @@ export default function GoxOrder({
 
     pickupTransferTimeoutRef.current = window.setTimeout(() => {
       setshowNftReceivedCard(false);
-      refetchOrderDetails?.();
       window.location.reload();
+      refetchOrderDetails?.();
     }, 8000);
   }, [refetchOrderDetails, showQRModal]);
 

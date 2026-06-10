@@ -10,21 +10,23 @@ const NftSentCard = (props: any) => {
 
   const [startFly, setStartFly] = useState(false);
 
+  // Step 1: Center in and fade up
   const centerAnim = useSpring({
     from: { scale: 0.8, opacity: 0, y: 80 },
     to: { scale: 1, opacity: 1, y: 0 },
     config: config.gentle,
     onRest: () => {
-      setTimeout(() => setStartFly(true), 1000);
+      setTimeout(() => setStartFly(true), 1000); // wait 1 sec before flying
     },
   });
 
+  // Step 2: Fly upward + flip twice (720°) + fade out
   const flyAnim = useSpring({
     from: { y: 0, opacity: 1, rotateY: 0, scale: 1 },
     to: startFly
       ? { y: -600, opacity: 0, rotateY: 720, scale: 0.9 }
       : { y: 0, opacity: 1, rotateY: 0, scale: 1 },
-    config: { mass: 3, tension: 25, friction: 15 },
+    config: { mass: 3, tension: 25, friction: 15 }, // slower, smooth
     onRest: () => {
       if (startFly) {
         setTimeout(() => handleUpdate && handleUpdate(), 500);
@@ -36,13 +38,14 @@ const NftSentCard = (props: any) => {
     <div
       style={{
         position: 'fixed',
-        inset: 0,
+        top: '55%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: '100vw',
-        height: '100vh',
-        background: '#00000080',
+        width: '100%',
+        height: '100%',
         perspective: '1000px',
         zIndex: 1000,
       }}
@@ -60,6 +63,7 @@ const NftSentCard = (props: any) => {
         }}
         onClick={handleUpdate}
       >
+        {/* nft-card-order resets buyer global .nft-card absolute positioning */}
         <div className="nft-card nft-card-order">
           <div className="inner-nft-card">
             <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
