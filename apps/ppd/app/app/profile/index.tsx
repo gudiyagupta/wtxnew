@@ -932,7 +932,7 @@ const ProfileControl = () => {
             </div>
           </ProfileCard>
 
-          {!onboardingPending && <OnboardingWarning />}
+          {onboardingPending && <OnboardingWarning />}
           <div className={profileStyles.sectionGrid}>
             <ProfileCard
               className={profileStyles.pairedCard}
