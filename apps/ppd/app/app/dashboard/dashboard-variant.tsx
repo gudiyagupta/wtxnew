@@ -29,6 +29,7 @@ import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
 import moment from 'moment';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import { Sparkles, FileText, Factory, ClipboardList, ArrowRight } from 'lucide-react';
 import './dashboard-variant.css';
 
 const Dashboard = () => {
@@ -266,6 +267,8 @@ const Dashboard = () => {
           <section className="ppd-dashboard__inner">
             <h1 className="ppd-dashboard__title">Welcome, {displayName}</h1>
 
+            <PpdLaunchpad />
+
             <div className="ppd-dashboard__chart-grid">
               <div className="ppd-chart-card">
                 <div className="ppd-chart-card__header">
@@ -441,6 +444,67 @@ const Dashboard = () => {
     </>
   );
 };
+
+function PpdLaunchpad() {
+  const actions = [
+    {
+      icon: <FileText size={22} />,
+      title: 'Reply to RFQs',
+      description: 'Review sourcing requests from buyers and submit competitive manufacturing quotations.',
+      cta: 'View RFQs',
+      href: '/app/rfq',
+    },
+    {
+      icon: <Factory size={22} />,
+      title: 'Create Your PPD Services',
+      description: 'List your manufacturing capabilities, processing services, production capacities, and certifications.',
+      cta: 'Create Service',
+      href: '/app/services/create',
+    },
+    {
+      icon: <ClipboardList size={22} />,
+      title: 'Manage Orders',
+      description: 'Track production progress, manage active projects, and oversee completed orders.',
+      cta: 'View Orders',
+      href: '/app/active-order',
+    },
+  ];
+
+  return (
+    <div className="ppd-launchpad">
+      <div className="ppd-launchpad__hero">
+        <div className="ppd-launchpad__grid" aria-hidden />
+        <div className="ppd-launchpad__content">
+          <span className="ppd-launchpad__badge">
+            <Sparkles size={12} /> Get Started
+          </span>
+          <h2 className="ppd-launchpad__title">
+            Grow your manufacturing business on{' '}
+            <span className="ppd-launchpad__gradient">World TradeX</span>
+          </h2>
+          <p className="ppd-launchpad__desc">
+            Showcase your manufacturing capabilities, respond to buyer RFQs, and manage
+            production orders from one centralized platform. Your business insights and
+            opportunities will appear here as you start receiving projects.
+          </p>
+        </div>
+      </div>
+
+      <div className="ppd-launchpad__cards">
+        {actions.map((action) => (
+          <a key={action.href} href={action.href} className="ppd-action-card">
+            <div className="ppd-action-card__icon">{action.icon}</div>
+            <h3 className="ppd-action-card__title">{action.title}</h3>
+            <p className="ppd-action-card__desc">{action.description}</p>
+            <span className="ppd-action-card__cta">
+              {action.cta} <ArrowRight size={14} className="ppd-action-card__arrow" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default Dashboard;
 
