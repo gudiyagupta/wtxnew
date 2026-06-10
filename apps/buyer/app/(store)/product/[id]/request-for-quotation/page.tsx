@@ -930,7 +930,7 @@ const RequestForQuotation = (props: any) => {
                 <KycStartModal
                   open={showKycModal}
                   loading={kycLoading}
-                  businessType="Buyer"
+                  businessType="Individual"
                   onClose={() => setShowKycModal(false)}
                   onStart={handleKycStart}
                 />
