@@ -562,6 +562,11 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+.report-button:hover {
+  color: #dc3545 !important;
+  border-color: #dc3545 !important;
+}
+
 /* Reply Indicator Styles */
 .reply-indicator {
   width: 60%;
