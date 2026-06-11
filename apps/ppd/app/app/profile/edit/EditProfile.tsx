@@ -518,7 +518,35 @@ const EditProfile = () => {
     try {
       setIsSubmitting(true);
       const profileId = userDetail?.id || userId;
-      if (userDetail && profileId && values.fullName !== userDetail.fullName) {
+
+      const fullNameChanged = userDetail && profileId && values.fullName !== userDetail.fullName;
+      const step1Fields: (keyof FormValues)[] = [
+        'registeredBusinessName',
+        'businessAssociationNumber',
+        'serviceProvidedIn',
+        'addressLine',
+        'country',
+        'provinceState',
+        'city',
+        'zipPostalCode',
+      ];
+      const step2Fields: (keyof FormValues)[] = [
+        'businessRegistrationNumber',
+        'typeOfBusiness',
+        'typeOfIndustry',
+        'businessEmailId',
+        'businessPhoneNumber',
+        'companyWebsite',
+        'aboutCompany',
+      ];
+      const step1Changed = step1Fields.some(
+        (field) => JSON.stringify(values[field]) !== JSON.stringify(initialValues[field])
+      );
+      const step2Changed = step2Fields.some(
+        (field) => JSON.stringify(values[field]) !== JSON.stringify(initialValues[field])
+      );
+
+      if (fullNameChanged) {
         const profileResponse = await updateUserData({
           variables: {
             input: {
@@ -537,66 +565,71 @@ const EditProfile = () => {
         }
       }
 
-      const stepOneResponse = await stepWiseOnboardingAction({
-        variables: {
-          input: {
-            step: 'STEP_1',
-            skipStep: false,
-            step1Data: {
-              registeredBusinessName: values.registeredBusinessName,
-              serviceProvidedIn: values.serviceProvidedIn,
-              businessAssociationNumber: values.businessAssociationNumber,
-              addresses: [
-                {
-                  addressLine1: values.addressLine,
-                  country: values.country,
-                  state: values.provinceState,
-                  city: values.city,
-                  zipCode: values.zipPostalCode,
-                },
-              ],
+      if (step1Changed) {
+        const stepOneResponse = await stepWiseOnboardingAction({
+          variables: {
+            input: {
+              step: 'STEP_1',
+              skipStep: false,
+              step1Data: {
+                registeredBusinessName: values.registeredBusinessName,
+                serviceProvidedIn: values.serviceProvidedIn,
+                businessAssociationNumber: values.businessAssociationNumber,
+                addresses: [
+                  {
+                    addressLine1: values.addressLine,
+                    country: values.country,
+                    state: values.provinceState,
+                    city: values.city,
+                    zipCode: values.zipPostalCode,
+                  },
+                ],
+              },
             },
           },
-        },
-      });
+        });
 
-      if (!stepOneResponse?.data?.stepWiseOnboarding?.success) {
-        toast.error(
-          stepOneResponse?.data?.stepWiseOnboarding?.message ||
-            'Failed to update address information.'
-        );
-        setIsSubmitting(false);
-        return;
+        if (!stepOneResponse?.data?.stepWiseOnboarding?.success) {
+          toast.error(
+            stepOneResponse?.data?.stepWiseOnboarding?.message ||
+              'Failed to update address information.'
+          );
+          setIsSubmitting(false);
+          return;
+        }
       }
 
-      const stepTwoResponse = await stepWiseOnboardingAction({
-        variables: {
-          input: {
-            step: 'STEP_2',
-            skipStep: false,
-            step2Data: {
-              businessRegistrationNumber: values.businessRegistrationNumber,
-              typeOfBusiness: values.typeOfBusiness,
-              typeOfIndustry: values.typeOfIndustry,
-              businessEmailId: values.businessEmailId,
-              businessPhoneNumber: values.businessPhoneNumber || '',
-              companyWebsite: values.companyWebsite,
-              aboutCompany: values.aboutCompany,
+      if (step2Changed) {
+        const stepTwoResponse = await stepWiseOnboardingAction({
+          variables: {
+            input: {
+              step: 'STEP_2',
+              skipStep: false,
+              step2Data: {
+                businessRegistrationNumber: values.businessRegistrationNumber,
+                typeOfBusiness: values.typeOfBusiness,
+                typeOfIndustry: values.typeOfIndustry,
+                businessEmailId: values.businessEmailId,
+                businessPhoneNumber: values.businessPhoneNumber || '',
+                companyWebsite: values.companyWebsite,
+                aboutCompany: values.aboutCompany,
+              },
             },
           },
-        },
-      });
+        });
 
-      if (!stepTwoResponse?.data?.stepWiseOnboarding?.success) {
-        toast.error(
-          stepTwoResponse?.data?.stepWiseOnboarding?.message ||
-            'Failed to update company profile.'
-        );
-        setIsSubmitting(false);
-        return;
+        if (!stepTwoResponse?.data?.stepWiseOnboarding?.success) {
+          toast.error(
+            stepTwoResponse?.data?.stepWiseOnboarding?.message ||
+              'Failed to update company profile.'
+          );
+          setIsSubmitting(false);
+          return;
+        }
       }
 
-      toast.success('Company information updated successfully!');
+      await refetch?.();
+      toast.success('Profile updated successfully!');
       router.push('/app/profile');
     } catch (error: any) {
       console.log(error);
