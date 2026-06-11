@@ -63,7 +63,7 @@ export const ProductCard1 = (props: any) => {
                     <span className="current-price">{convertPrice(item?.unitPrice)}</span>
                   )
                 )}
-                <span className="price-unit">Per {item?.unitType}</span>
+                <span className="price-unit notranslate" translate="no">Per {item?.unitType}</span>
               </div>
               <p className="mb-0 font-size-14">
                 Min. Order : {item?.minQuantity || '0'}{' '}
