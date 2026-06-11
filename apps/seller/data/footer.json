@@ -2,14 +2,14 @@
   {
     "title": "Customer Support",
     "links": [
-      { "text": "Help Center", "url": "/contact-us" }
+      { "text": "Help Center", "base": "buyer", "path": "/contact-us" }
     ]
   },
   {
     "title": "Buyer Protection",
     "links": [
-      { "text": "Safe and Easy Payments", "url": "/safe-and-easy-payments" },
-      { "text": "On-Time Shipping", "url": "https://gox.worldtradex.com" }
+      { "text": "Safe and Easy Payments", "base": "buyer", "path": "/safe-and-easy-payments" },
+      { "text": "On-Time Shipping", "base": "gox", "path": "" }
     ]
   },
   {
@@ -21,20 +21,20 @@
   {
     "title": "Source on World TradeX",
     "links": [
-      { "text": "World TradeX Logistics", "url": "https://gox.worldtradex.com" }
+      { "text": "World TradeX Logistics", "base": "gox", "path": "" }
     ]
   },
   {
     "title": "Sell on World TradeX",
     "links": [
       { "text": "Become a Verified Supplier", "url": "/verified-supplier" },
-      { "text": "Partnerships", "url": "/contact-us" }
+      { "text": "Partnerships", "base": "buyer", "path": "/contact-us" }
     ]
   },
   {
     "title": "Get to Know Us",
     "links": [
-      { "text": "About World TradeX", "url": "/get-to-know-us" }
+      { "text": "About World TradeX", "base": "buyer", "path": "/get-to-know-us" }
     ]
   }
 ]
