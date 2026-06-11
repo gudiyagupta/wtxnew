@@ -108,7 +108,7 @@ export const ProductTile: React.FC<ProductTileProps> = ({
               }
             {/* <span className='tile-price me-1'>{discountedPrice}</span>
             <div className="original-price me-1">{priceLabel} </div> */}
-            <span className='text-white price-unit'>Per {unitType}</span>
+            <span className='text-white price-unit notranslate' translate="no">Per {unitType}</span>
             </div>
             )}
             {minOrder && <div className="tile-meta">{minOrder}</div>}
