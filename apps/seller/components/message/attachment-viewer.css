@@ -406,6 +406,11 @@
     color: white;
   }
 
+.report-button:hover {
+  color: #dc3545 !important;
+  border-color: #dc3545 !important;
+}
+
 /* New Reply Bubble Styles - Light Gray Theme */
 .reply-indicator {
   margin-bottom: 16px;

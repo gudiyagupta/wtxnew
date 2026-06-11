@@ -3529,6 +3529,10 @@ input:disabled {
   }
 }
 
+.cursor-pointer {
+  cursor: pointer;
+}
+
 /* Make replied message box look clickable */
 .replied-message-box.cursor-pointer:hover {
   opacity: 0.8;

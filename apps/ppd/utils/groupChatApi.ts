@@ -154,6 +154,34 @@ export const clearGroupChat = async (groupChatId: string) => {
   }
 };
 
+export interface ReportUserPayload {
+  reportedUserId: string;
+  reportedUserType: string;
+  reason: string;
+  concern: string;
+  groupChatId: string;
+}
+
+export const reportUser = async (payload: ReportUserPayload) => {
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/reports`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    }
+
+    const data = await response.json();
+    return data.data ?? data;
+  } catch (error: any) {
+    handleError(error, 'Failed to submit report');
+    return null;
+  }
+};
+
 /** Transform API group data for PPD (unreadCount.ppd) */
 export const transformGroupData = (apiGroup: any) => {
   const isMuted = apiGroup.muted ?? apiGroup.mute ?? false;
