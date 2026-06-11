@@ -190,7 +190,7 @@ export default function TopRanking(props: any) {
                                 <span className="top-ranking-card__price-old">${originalPrice}</span>
                               )}
                               {prod?.unitType && (
-                                <span className="top-ranking-card__price-unit">Per {prod.unitType}</span>
+                                <span className="top-ranking-card__price-unit notranslate" translate="no">Per {prod.unitType}</span>
                               )}
                               <span className="top-ranking-card__meta">Min order– {minOrder}</span>
                             </div>

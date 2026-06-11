@@ -79,7 +79,7 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
       </span>
     )
   )}
-  <span className="price-unit">Per {unitType}</span>
+  <span className="price-unit notranslate" translate="no">Per {unitType}</span>
 </div>
 
         
