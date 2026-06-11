@@ -78,7 +78,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           {formattedPrice ? (
             <span className={styles.price}>
               {formattedPrice}
-              {unit ? <span>Per {unit}</span> : null}
+              {unit ? <span className="notranslate" translate="no">Per {unit}</span> : null}
             </span>
           ) : null}
           {formattedPreviousPrice ? (
