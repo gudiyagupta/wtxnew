@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 import { TRADE_HERO_SECTION } from "apps/buyer/assets";
 
