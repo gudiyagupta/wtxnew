@@ -1102,9 +1102,14 @@ export const CREATE_GOX_RFQ = gql`
   }
 `;
 export const GET_TRANSX_RFQ_DETAIL = gql`
-  query Data($input: GetPPDRFQDetailsInput!) {
+  query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
     getTransxRFQDetails(input: $input) {
       data {
+        id
+        buyerId
+        buyerName
+        createdFor
+        deleted
         title
         productName
         expiryDate
@@ -1113,33 +1118,84 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
         ppdPoId
         totalView
         exceptedAmount
-        expectedDeliveryDate
         deliveryData {
-          deliveryAddress {
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
+          PackageDimensions {
+            unit
+            boxCount
+            length
+            width
+            weight
+            measurementUnit
+            height
+            dimensionUnit
+            weightUnit
+            allocatedBoxCount
+            remainingBoxCount
+            packageType
           }
           PackageDimesions {
-            boxCount
-            height
-            length
-            weight
-            width
-            measurementUnit
             unit
+            boxCount
+            length
+            width
+            weight
+            measurementUnit
+            height
             dimensionUnit
+            weightUnit
+            allocatedBoxCount
+            remainingBoxCount
+            packageType
           }
+          packageType
+        }
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
         }
         transportedBy
         shipmentType
+        inTransitTradePermission
         headcount
         avgWeightPerAnimal
         species
         breed
+        shipmentDetails
+        livestockTransportDetails {
+          animalType
+          species
+          breed
+          headcount
+          avgWeightPerAnimal
+          transportType
+        }
         createdAt
         updatedAt
         overallPrice
@@ -1154,22 +1210,40 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
         isBST
         deliveryAddress {
           addressLine1
-          country
-          zipCode
           addressLine2
-          state
+          streetLines
           city
+          state
+          stateOrProvinceCode
+          country
+          countryCode
+          zipCode
+          postalCode
+          residential
+          longitude
+          latitude
           phone
+          contactName
+          contactPhone
         }
         bstPOId
         pickupAddress {
           addressLine1
-          country
-          zipCode
           addressLine2
-          state
+          streetLines
           city
+          state
+          stateOrProvinceCode
+          country
+          countryCode
+          zipCode
+          postalCode
+          residential
+          longitude
+          latitude
           phone
+          contactName
+          contactPhone
         }
         PackageDimesions {
           boxCount
@@ -1180,6 +1254,9 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
           measurementUnit
           unit
           dimensionUnit
+          allocatedBoxCount
+          remainingBoxCount
+          packageType
         }
         ppdPOId
         quote {
@@ -1188,8 +1265,11 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
           overallPrice
           productQuotePrice
           additionalNotes
+          changeRequest {
+            message
+            read
+          }
           ppdName
-          transportQuote
           ppdId
           transxName
           transxId
@@ -1219,6 +1299,13 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
             labelData
             provider
             mandatory
+            title
+            createdAt
+            rfqId
+            connectedAt
+            isPending
+            hubName
+            connectedOrder
           }
           estimatedTime
           productScore
@@ -1229,41 +1316,26 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
           notesScore
           estimateTimeScore
           isSelectedForPayment
-          deliveryAddress {
-            addressLine1
-            country
-            zipCode
-            addressLine2
-            state
-            city
-            phone
+          transportQuote
+          quantity
+          quantityUnit
+          shipmentDetails
+          unitNormalizations {
+            original_quantity
+            original_unit
+            normalized_quantity
+            normalized_unit
           }
-          PackageDimesions {
-            boxCount
-            height
-            length
-            weight
-            width
-            measurementUnit
-            unit
-            dimensionUnit
-          }
-          pickupAddress {
-            addressLine1
-            country
-            zipCode
-            addressLine2
-            state
-            city
-            phone
-          }
+          productUnitType
         }
         quantity
+        quantityUnit
+        packageCount
         unit
         orderStatus
         status
         country
-         companyLogo
+        companyLogo
         isBankAdded
         transxPlaidAccountAdded
         transxBankAccountAdded
@@ -1272,8 +1344,8 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
         preferredLocation
         isSelectedForPayment
       }
-      message
       success
+      message
     }
   }
 `;
@@ -2600,6 +2672,30 @@ export const GET_AIT_PURCHASE_FLOW = gql`
           joinedWorldtradexDate
           businessType
         }
+      }
+    }
+  }
+`;
+
+export const GET_PACKAGE_TYPES = gql`
+  query GetPackageTypes {
+    getPackageTypes {
+      success
+      message
+      data {
+        id
+        name
+        label
+        fields {
+          key
+          label
+          fieldType
+          required
+          options
+        }
+        isActive
+        createdAt
+        updatedAt
       }
     }
   }

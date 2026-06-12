@@ -21,7 +21,8 @@ import { AddressSelector } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { TransportTypeSelect } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { OrderDropdown } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { RequiredPackagesModal } from 'apps/buyer/components/new-rfq/create-gox-rfq';
-import type { Package } from 'apps/buyer/components/new-rfq/create-gox-rfq';
+import type { Package, PackageType } from 'apps/buyer/components/new-rfq/create-gox-rfq';
+import { FIELD_KEY_MAP } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import type { Address } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import type { Order } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import {
@@ -32,6 +33,7 @@ import {
   GET_ALL_SELLER_PPD_ORDER_LIST,
   GET_BUYER_LIVESTOCK_ORDERS,
   CONNECT_GOX_RFQ_ORDER,
+  GET_PACKAGE_TYPES,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import './styles.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
@@ -92,10 +94,13 @@ const CreateGoxPage = () => {
   const [packages, setPackages] = useState<Package[]>([
     {
       id: 1,
+      packageTypeId: '',
+      packageTypeName: '',
       dimensionUnit: 'CM',
       length: '',
       width: '',
       height: '',
+      diameter: '',
       weightUnit: 'KG',
       weight: '',
       numberOfBoxes: '',
@@ -324,6 +329,10 @@ const CreateGoxPage = () => {
   } = useQuery(GER_ADDRESS, {
     skip: !buyerId,
   });
+
+  // Fetch package types
+  const { data: packageTypesData, loading: packageTypesLoading } = useQuery(GET_PACKAGE_TYPES);
+  const packageTypes: PackageType[] = (packageTypesData?.getPackageTypes?.data ?? []).filter((t: PackageType) => t.isActive);
 
   // Auto-select livestock order when ppdPoId is provided in URL
   useEffect(() => {
@@ -903,10 +912,13 @@ const CreateGoxPage = () => {
             const pkg = delivery.PackageDimesions || {};
             return {
               id: index + 1,
+              packageTypeId: '',
+              packageTypeName: pkg.packageTypeName || '',
               dimensionUnit: pkg.measurementUnit || pkg.dimensionUnit || 'CM',
               length: pkg.length ? String(pkg.length) : '',
               width: pkg.width ? String(pkg.width) : '',
               height: pkg.height ? String(pkg.height) : '',
+              diameter: pkg.diameter ? String(pkg.diameter) : '',
               weightUnit: pkg.unit || 'KG',
               weight: pkg.weight ? String(pkg.weight) : '',
               numberOfBoxes: pkg.boxCount ? String(pkg.boxCount) : '',
@@ -922,10 +934,13 @@ const CreateGoxPage = () => {
         setPackages([
           {
             id: 1,
+            packageTypeId: '',
+            packageTypeName: pkg.packageTypeName || '',
             dimensionUnit: pkg.measurementUnit || pkg.dimensionUnit || 'CM',
             length: pkg.length ? String(pkg.length) : '',
             width: pkg.width ? String(pkg.width) : '',
             height: pkg.height ? String(pkg.height) : '',
+            diameter: pkg.diameter ? String(pkg.diameter) : '',
             weightUnit: pkg.unit || 'KG',
             weight: pkg.weight ? String(pkg.weight) : '',
             numberOfBoxes: pkg.boxCount ? String(pkg.boxCount) : '',
@@ -1086,13 +1101,50 @@ const CreateGoxPage = () => {
     }
   };
 
+  const handleTypeChange = (
+    index: number,
+    packageTypeId: string,
+    packageTypeName: string
+  ) => {
+    const selectedType = packageTypes.find((t) => t.id === packageTypeId);
+    const resetFields: Partial<Package> = {
+      packageTypeId,
+      packageTypeName,
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weight: '',
+      numberOfBoxes: '',
+    };
+    if (selectedType) {
+      selectedType.fields.forEach((field) => {
+        if (field.fieldType === 'dropdown' && field.options?.length) {
+          const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof Package;
+          resetFields[mappedKey] = field.options[0];
+        }
+      });
+    }
+    const updatedPackages = [...packages];
+    updatedPackages[index] = { ...updatedPackages[index], ...resetFields };
+    setPackages(updatedPackages);
+    setPackageErrors((prev) => {
+      const updated = { ...prev };
+      delete updated[index];
+      return updated;
+    });
+  };
+
   const handleAddPackage = () => {
     const newPackage: Package = {
       id: packages.length + 1,
+      packageTypeId: '',
+      packageTypeName: '',
       dimensionUnit: 'CM',
       length: '',
       width: '',
       height: '',
+      diameter: '',
       weightUnit: 'KG',
       weight: '',
       numberOfBoxes: '',
@@ -1105,31 +1157,29 @@ const CreateGoxPage = () => {
     let hasErrors = false;
 
     packages.forEach((pkg, index) => {
-      const packageErrors: Partial<Record<keyof Package, string>> = {};
+      const pkgErrors: Partial<Record<keyof Package, string>> = {};
 
-      if (!pkg.length || !pkg.length.trim()) {
-        packageErrors.length = 'Length is required';
+      if (!pkg.packageTypeId) {
+        pkgErrors.packageTypeId = 'Package type is required';
         hasErrors = true;
-      }
-      if (!pkg.width || !pkg.width.trim()) {
-        packageErrors.width = 'Width is required';
-        hasErrors = true;
-      }
-      if (!pkg.height || !pkg.height.trim()) {
-        packageErrors.height = 'Height is required';
-        hasErrors = true;
-      }
-      if (!pkg.weight || !pkg.weight.trim()) {
-        packageErrors.weight = 'Weight is required';
-        hasErrors = true;
-      }
-      if (!pkg.numberOfBoxes || !pkg.numberOfBoxes.trim()) {
-        packageErrors.numberOfBoxes = 'Number of boxes is required';
-        hasErrors = true;
+      } else {
+        const selectedType = packageTypes.find((t) => t.id === pkg.packageTypeId);
+        if (selectedType) {
+          selectedType.fields.forEach((field) => {
+            if (field.required && field.fieldType === 'number') {
+              const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof Package;
+              const val = pkg[mappedKey] as string;
+              if (!val || !String(val).trim()) {
+                pkgErrors[mappedKey] = `${field.label} is required`;
+                hasErrors = true;
+              }
+            }
+          });
+        }
       }
 
-      if (Object.keys(packageErrors).length > 0) {
-        errors[index] = packageErrors;
+      if (Object.keys(pkgErrors).length > 0) {
+        errors[index] = pkgErrors;
       }
     });
 
@@ -1335,10 +1385,13 @@ const CreateGoxPage = () => {
         const mappedPackages: Package[] = order.packageDimensions.map(
           (pkgItem: any, index: number) => ({
             id: index + 1,
+            packageTypeId: '',
+            packageTypeName: '',
             dimensionUnit: (pkgItem.measurementUnit || 'CM').toUpperCase(),
             length: pkgItem.length ? String(pkgItem.length) : '',
             width: pkgItem.width ? String(pkgItem.width) : '',
             height: pkgItem.height ? String(pkgItem.height) : '',
+            diameter: '',
             weightUnit: (pkgItem.unit || 'KG').toUpperCase(),
             weight: pkgItem.weight ? String(pkgItem.weight) : '',
             numberOfBoxes: pkgItem.boxCount ? String(pkgItem.boxCount) : '',
@@ -1449,10 +1502,13 @@ const CreateGoxPage = () => {
     // Create new packages from the array
     const newPackages: Package[] = packagesData.map((pkgData, index) => ({
       id: packages.length + index + 1,
+      packageTypeId: '',
+      packageTypeName: '',
       dimensionUnit: pkgData.dimensionUnit,
       length: pkgData.length,
       width: pkgData.width,
       height: pkgData.height,
+      diameter: '',
       weightUnit: pkgData.weightUnit,
       weight: pkgData.weight,
       numberOfBoxes: pkgData.numberOfBoxes,
@@ -1677,44 +1733,49 @@ const CreateGoxPage = () => {
         : {};
 
       // Prepare deliveryData with package dimensions
+      const toNum = (v?: string) => (v?.trim() && !isNaN(Number(v)) ? Number(v) : null);
       const deliveryData = isLivestockShipmentType
         ? null
-        : packages.map((pkg) => ({
-            PackageDimesions: {
-              boxCount:
-                pkg.numberOfBoxes && pkg.numberOfBoxes.trim()
-                  ? isNaN(Number(pkg.numberOfBoxes))
-                    ? null
-                    : Number(pkg.numberOfBoxes)
-                  : null,
-              height:
-                pkg.height && pkg.height.trim()
-                  ? isNaN(Number(pkg.height))
-                    ? null
-                    : Number(pkg.height)
-                  : null,
-              length:
-                pkg.length && pkg.length.trim()
-                  ? isNaN(Number(pkg.length))
-                    ? null
-                    : Number(pkg.length)
-                  : null,
-              measurementUnit: pkg.dimensionUnit || null,
-              unit: pkg.weightUnit || null,
-              weight:
-                pkg.weight && pkg.weight.trim()
-                  ? isNaN(Number(pkg.weight))
-                    ? null
-                    : Number(pkg.weight)
-                  : null,
-              width:
-                pkg.width && pkg.width.trim()
-                  ? isNaN(Number(pkg.width))
-                    ? null
-                    : Number(pkg.width)
-                  : null,
-            },
-          }));
+        : packages.map((pkg) => {
+            const type = pkg.packageTypeName?.toUpperCase();
+            const packageTypeEnum = type
+              ? type.charAt(0) + type.slice(1).toLowerCase()
+              : null;
+            return {
+              packageType: packageTypeEnum,
+              boxDimensions: type === 'BOX' ? {
+                dimensionUnit: pkg.dimensionUnit || null,
+                length: toNum(pkg.length),
+                width: toNum(pkg.width),
+                height: toNum(pkg.height),
+                weightUnit: pkg.weightUnit || null,
+                weightPerBox: toNum(pkg.weight),
+                numberOfBoxes: toNum(pkg.numberOfBoxes),
+              } : null,
+              bagDimensions: type === 'BAG' ? {
+                weightUnit: pkg.weightUnit || null,
+                weightPerBag: toNum(pkg.weight),
+                numberOfBags: toNum(pkg.numberOfBoxes),
+              } : null,
+              barrelDimensions: type === 'BARREL' ? {
+                dimensionUnit: pkg.dimensionUnit || null,
+                diameter: toNum(pkg.diameter),
+                height: toNum(pkg.height),
+                weightUnit: pkg.weightUnit || null,
+                weightPerBarrel: toNum(pkg.weight),
+                numberOfBarrels: toNum(pkg.numberOfBoxes),
+              } : null,
+              containerDimensions: type === 'CONTAINER' ? {
+                dimensionUnit: pkg.dimensionUnit || null,
+                length: toNum(pkg.length),
+                width: toNum(pkg.width),
+                height: toNum(pkg.height),
+                weightUnit: pkg.weightUnit || null,
+                weightPerContainer: toNum(pkg.weight),
+                numberOfContainers: toNum(pkg.numberOfBoxes),
+              } : null,
+            };
+          });
 
       // Prepare API input
       const input = {
@@ -1760,6 +1821,7 @@ const CreateGoxPage = () => {
           contactPhone: selectedDeliveryAddress.contactPhone || null,
         },
       };
+      console.log("🚀 ~ handleSubmit ~ input:", input)
 
       // Call API
       const { data } = await createGoxRfqMutation({
@@ -2524,7 +2586,10 @@ const CreateGoxPage = () => {
                  <div className="create-gox-card-content">
                   <PackageDimensionsForm
                     packages={packages}
+                    packageTypes={packageTypes}
+                    packageTypesLoading={packageTypesLoading}
                     onChange={isDetailMode ? () => {} : handlePackageChange}
+                    onTypeChange={isDetailMode ? (_i: number, _id: string, _n: string) => undefined : handleTypeChange}
                     onAdd={isDetailMode ? () => {} : handleAddPackage}
                     onRemove={isDetailMode ? () => {} : handleRemovePackage}
                     packageErrors={packageErrors}
