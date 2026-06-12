@@ -4,6 +4,15 @@ import Link from 'next/link';
 import Cookies from 'js-cookie';
 import footer from '../../data/footer.json';
 
+const BUYER_BASE = process.env.NEXT_PUBLIC_BASE_URL_BUYER ?? '';
+const GOX_BASE = process.env.NEXT_PUBLIC_BASE_URL_TRANSX ?? '';
+
+function resolveFooterUrl(link: { url?: string; base?: string; path?: string }): string {
+  if (link.base === 'buyer') return `${BUYER_BASE}${link.path ?? ''}`;
+  if (link.base === 'gox') return `${GOX_BASE}${link.path ?? ''}`;
+  return link.url ?? '';
+}
+
 function isExternalUrl(url: string) {
   return url.startsWith('http://') || url.startsWith('https://');
 }
@@ -11,13 +20,15 @@ function isExternalUrl(url: string) {
 function FooterLink({
   href,
   className,
+  newTab,
   children,
 }: {
   href: string;
   className?: string;
+  newTab?: boolean;
   children: React.ReactNode;
 }) {
-  if (isExternalUrl(href)) {
+  if (isExternalUrl(href) || newTab) {
     return (
       <a
         href={href}
@@ -41,13 +52,17 @@ export function PublicFooter() {
   const token = Cookies.get('accessToken');
   const modifiedFooter = footer?.map((section: any) => ({
     ...section,
-    links: section?.links?.map((link: any) => ({
-      ...link,
-      url:
-        ['/app/disputes', '/app/orders']?.includes(link.url) && !token
-          ? '/login'
-          : link.url,
-    })),
+    links: section?.links?.map((link: any) => {
+      const resolved = resolveFooterUrl(link);
+      return {
+        ...link,
+        url:
+          ['/app/disputes', '/app/orders']?.includes(resolved) && !token
+            ? '/login'
+            : resolved,
+        newTab: !!link.base,
+      };
+    }),
   }));
 
   const leftColumn = modifiedFooter?.slice(0, 3);
@@ -111,6 +126,7 @@ export function PublicFooter() {
                             <FooterLink
                               href={link.url}
                               className={`footer-link ${isPolicyLink ? 'footer-bold' : ''}`}
+                              newTab={link.newTab}
                             >
                               {link.text}
                             </FooterLink>
@@ -129,7 +145,7 @@ export function PublicFooter() {
                     <ul className="footer-links">
                       {data.links.map((link: any, linkIndex: number) => (
                         <li key={linkIndex} className="footer-link-item mb-1">
-                          <FooterLink href={link.url} className="footer-link">
+                          <FooterLink href={link.url} className="footer-link" newTab={link.newTab}>
                             {link.text}
                           </FooterLink>
                         </li>
