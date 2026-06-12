@@ -480,6 +480,14 @@ export default function ShipmentTrackingCard({
       {showContent && (
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
+          {/* Payment Initiated - Show verification message */}
+          {statusToUse === 'PAYMENT_INITIATED' && (
+            <div className={styles.paymentVerifiedSection}>
+              <p className={styles.paymentVerifiedMessage}>
+                Payment is in verification process, Please wait it might take 1-2 days
+              </p>
+            </div>
+          )}
           {/* Date Selection Section - Show when status is OPEN */}
           {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && !isAllItemsAdded && (
             <div className={styles.paymentVerifiedSection}>
@@ -936,8 +944,9 @@ export default function ShipmentTrackingCard({
                 />
               </>
             )}
-          {/* View Items Link */}
+          {/* View Items Link - only show from READY_FOR_PICKUP_SELLER onwards */}
           {packageDetails?.length > 0 &&
+            ['READY_FOR_PICKUP_SELLER', 'READY_FOR_PICKUP_BUYER', 'READY_FOR_PICKUP_PPD', 'IN_TRANSIT', 'IN_TRANSIT_PPD'].includes(statusToUse) &&
             (!hasMultipleTransxOrders ||
               statusToUse !== 'DELIVERED' ||
               isPrimaryTransxReviewCard) && (
