@@ -74,7 +74,7 @@ const ProductList = () => {
     sellerId: currentSeller,
   };
 
-  // context
+  //context
   const {
     sessionId,
     parsedProducts,
