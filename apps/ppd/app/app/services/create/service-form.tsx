@@ -5,6 +5,7 @@ import { useMutation } from '@apollo/client';
 import { AdditionalNotesCard, ContentCard, PageHeader } from '@wtx/shared/ui';
 import styles from './create-service.module.css';
 import { CREATE_PPD_SERVICE, UPDATE_PPD_SERVICE } from '../service-queries';
+import { DETAIL_DESCRIPTION_MIN } from './constants';
 import { useServiceDropdowns } from 'apps/ppd/hooks/useServiceDropdowns';
 import toast from 'react-hot-toast';
 import { useDocumentManager } from './useDocumentManager';
@@ -22,7 +23,7 @@ type ServiceFormProps = {
 };
 
 const ServiceForm = ({ mode = 'create', serviceId, initialData, backHref }: ServiceFormProps) => {
-  // Mutations
+  //Mutations
   const [createPpdService, { loading: createLoading }] = useMutation(CREATE_PPD_SERVICE);
   const [updatePpdService, { loading: updateLoading }] = useMutation(UPDATE_PPD_SERVICE);
   const { orderSizes, marketGeographies, productTypes, loading: dropdownsLoading } = useServiceDropdowns();
@@ -51,6 +52,10 @@ const ServiceForm = ({ mode = 'create', serviceId, initialData, backHref }: Serv
     if (isSubmitting) return;
     if (!title.trim() || !shortDesc.trim()) {
       toast.error('Please fill in the required fields.');
+      return;
+    }
+    if (detailDesc.trim().length > 0 && detailDesc.trim().length < DETAIL_DESCRIPTION_MIN) {
+      toast.error(`Detailed Description must be at least ${DETAIL_DESCRIPTION_MIN} characters.`);
       return;
     }
     if (useCases.useCases.length < 1) {
