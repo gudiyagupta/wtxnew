@@ -131,6 +131,11 @@ interface RFQDetailsSectionProps {
       dimensionUnit?: string;
       unit?: string;
       boxCount?: number;
+      packageType?: string;
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number };
+      boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number };
+      containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number };
     }>;
     deliveryData?: Array<{
       packageType?: string;
@@ -332,6 +337,11 @@ interface RFQDetailsSectionProps {
       dimensionUnit?: string;
       unit?: string;
       boxCount?: number;
+      packageType?: string;
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number };
+      boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number };
+      containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number };
     }>;
     PackageDimensions?: {
       length?: number;

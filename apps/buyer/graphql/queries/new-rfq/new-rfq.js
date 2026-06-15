@@ -268,6 +268,38 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
             measurementUnit
             unit
             dimensionUnit
+            packageType
+            bagDimensions {
+              weightUnit
+              weightPerBag
+              numberOfBags
+            }
+            barrelDimensions {
+              dimensionUnit
+              diameter
+              height
+              weightUnit
+              weightPerBarrel
+              numberOfBarrels
+            }
+            boxDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerBox
+              numberOfBoxes
+            }
+            containerDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerContainer
+              numberOfContainers
+            }
           }
           totalScore
           subCategoryId
@@ -2237,6 +2269,38 @@ export const GET_PPDRFQ_DETAILS = gql`
           measurementUnit
           unit
           dimensionUnit
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            dimensionUnit
+            diameter
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
+          }
+          packageType
         }
         sellerPoId
         quantity
