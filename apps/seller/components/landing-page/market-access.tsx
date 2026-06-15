@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'motion/react';
+import { useRef } from "react";
+import { motion, useScroll, useTransform, useSpring } from "motion/react";
 import {
   Sprout,
   Factory,
@@ -13,8 +13,8 @@ import {
   MapPin,
   Map,
   Plane,
-} from 'lucide-react';
-import { Reveal, Eyebrow } from './reveal';
+} from "lucide-react";
+import { Reveal, Eyebrow } from "./reveal";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -22,39 +22,39 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const stages = [
   {
     icon: Sprout,
-    label: 'Producer',
-    sub: 'You grow it',
-    color: 'var(--emerald)',
+    label: "Producer",
+    sub: "You grow it",
+    color: "var(--emerald)",
   },
   {
     icon: Factory,
-    label: 'Processor',
-    sub: 'Prepared & graded',
-    color: 'var(--brand)',
+    label: "Processor",
+    sub: "Prepared & graded",
+    color: "var(--brand)",
   },
   {
     icon: ShieldCheck,
-    label: 'Verified Network',
-    sub: 'KYC/KYB cleared',
-    color: 'var(--violet)',
+    label: "Verified Network",
+    sub: "KYC/KYB cleared",
+    color: "var(--violet)",
   },
   {
     icon: Globe2,
-    label: 'Global Buyers',
-    sub: 'Demand worldwide',
-    color: 'var(--brand)',
+    label: "Global Buyers",
+    sub: "Demand worldwide",
+    color: "var(--brand)",
   },
   {
     icon: Handshake,
-    label: 'Trade Execution',
-    sub: 'Quote to contract',
-    color: 'var(--ember)',
+    label: "Trade Execution",
+    sub: "Quote to contract",
+    color: "var(--ember)",
   },
   {
     icon: Banknote,
-    label: 'Settlement',
-    sub: 'Paid, your currency',
-    color: 'var(--emerald)',
+    label: "Settlement",
+    sub: "Paid, your currency",
+    color: "var(--emerald)",
   },
 ];
 
@@ -62,27 +62,27 @@ const stages = [
 const markets = [
   {
     icon: MapPin,
-    label: 'Local Market',
-    reach: 'Your county line',
-    color: 'var(--brand)',
+    label: "Local Market",
+    reach: "Your county line",
+    color: "var(--brand)",
   },
   {
     icon: Map,
-    label: 'Regional Market',
-    reach: 'State & neighboring buyers',
-    color: 'var(--violet)',
+    label: "Regional Market",
+    reach: "State & neighboring buyers",
+    color: "var(--violet)",
   },
   {
     icon: Plane,
-    label: 'International Market',
-    reach: 'Cross-border buyers',
-    color: 'var(--ember)',
+    label: "International Market",
+    reach: "Cross-border buyers",
+    color: "var(--ember)",
   },
   {
     icon: Building2,
-    label: 'Enterprise Buyers',
-    reach: 'Verified at scale',
-    color: 'var(--emerald)',
+    label: "Enterprise Buyers",
+    reach: "Verified at scale",
+    color: "var(--emerald)",
   },
 ];
 
@@ -92,14 +92,14 @@ function FlowParticle({ delay }: { delay: number }) {
     <motion.span
       aria-hidden
       className="absolute left-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-emerald shadow-[0_0_12px_2px_color-mix(in_oklab,var(--emerald)_70%,transparent)]"
-      initial={{ left: '0%', opacity: 0 }}
-      animate={{ left: '100%', opacity: [0, 1, 1, 0] }}
+      initial={{ left: "0%", opacity: 0 }}
+      animate={{ left: "100%", opacity: [0, 1, 1, 0] }}
       transition={{
         duration: 2.4,
         delay,
         repeat: Infinity,
         repeatDelay: 0.6,
-        ease: 'linear',
+        ease: "linear",
       }}
     />
   );
@@ -109,11 +109,11 @@ export function MarketAccessEngine() {
   const trackRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: trackRef,
-    offset: ['start 80%', 'end 40%'],
+    offset: ["start 80%", "end 40%"],
   });
   const fill = useSpring(
-    useTransform(scrollYProgress, [0, 1], ['0%', '100%']),
-    { stiffness: 60, damping: 20 }
+    useTransform(scrollYProgress, [0, 1], ["0%", "100%"]),
+    { stiffness: 60, damping: 20 },
   );
 
   return (
@@ -129,8 +129,8 @@ export function MarketAccessEngine() {
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage:
-            'linear-gradient(var(--ink-foreground) 1px, transparent 1px), linear-gradient(90deg, var(--ink-foreground) 1px, transparent 1px)',
-          backgroundSize: '44px 44px',
+            "linear-gradient(var(--ink-foreground) 1px, transparent 1px), linear-gradient(90deg, var(--ink-foreground) 1px, transparent 1px)",
+          backgroundSize: "44px 44px",
         }}
       />
 
@@ -167,7 +167,7 @@ export function MarketAccessEngine() {
                 key={s.label}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
+                viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.6, ease, delay: i * 0.12 }}
                 className="relative flex flex-col items-center text-center"
               >
@@ -221,17 +221,14 @@ export function MarketAccessEngine() {
                 key={m.label}
                 initial={{ opacity: 0, x: -24 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
+                viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.6, ease, delay: i * 0.12 }}
                 className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
               >
                 <div className="flex items-center gap-4">
                   <span
                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
-                    style={{
-                      background: `color-mix(in oklab, ${m.color} 18%, transparent)`,
-                      color: m.color,
-                    }}
+                    style={{ background: `color-mix(in oklab, ${m.color} 18%, transparent)`, color: m.color }}
                   >
                     <m.icon className="h-6 w-6" />
                   </span>
@@ -284,11 +281,7 @@ export function MarketAccessEngine() {
                     transform: `rotate(${deg}deg) translateY(-180px)`,
                   }}
                   animate={{ opacity: [0.2, 1, 0.2], scale: [0.8, 1.2, 0.8] }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    delay: i * 0.25,
-                  }}
+                  transition={{ duration: 2, repeat: Infinity, delay: i * 0.25 }}
                 />
               ))}
 
