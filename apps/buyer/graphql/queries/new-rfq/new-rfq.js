@@ -1132,20 +1132,37 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
             allocatedBoxCount
             remainingBoxCount
             packageType
-          }
-          PackageDimesions {
-            unit
-            boxCount
-            length
-            width
-            weight
-            measurementUnit
-            height
-            dimensionUnit
-            weightUnit
-            allocatedBoxCount
-            remainingBoxCount
-            packageType
+            containerDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerContainer
+              numberOfContainers
+            }
+            boxDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerBox
+              numberOfBoxes
+            }
+            bagDimensions {
+              weightUnit
+              weightPerBag
+              numberOfBags
+            }
+            barrelDimensions {
+              dimensionUnit
+              diameter
+              height
+              weightUnit
+              weightPerBarrel
+              numberOfBarrels
+            }
           }
           packageType
         }
@@ -1552,7 +1569,7 @@ export const GET_ORDER_DETAIL = gql`
         taxTotal
         deliveryTotal
         deliveryData {
-          PackageDimesions {
+            PackageDimesions {
             unit
             boxCount
             length
@@ -1560,6 +1577,42 @@ export const GET_ORDER_DETAIL = gql`
             weight
             measurementUnit
             height
+            dimensionUnit
+            weightUnit
+            allocatedBoxCount
+            remainingBoxCount
+            packageType
+            boxDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerBox
+              numberOfBoxes
+            }
+            bagDimensions {
+              weightUnit
+              weightPerBag
+              numberOfBags
+            }
+            barrelDimensions {
+              dimensionUnit
+              diameter
+              height
+              weightUnit
+              weightPerBarrel
+              numberOfBarrels
+            }
+            containerDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerContainer
+              numberOfContainers
+            }
           }
           deliveryAddress {
             addressLine1
@@ -1764,6 +1817,38 @@ export const GET_ORDER_DETAIL = gql`
           dimensionUnit
           allocatedBoxCount
           remainingBoxCount
+          packageType
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            diameter
+            dimensionUnit
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
+          }
         }
         integrityTracker
         livestockData
