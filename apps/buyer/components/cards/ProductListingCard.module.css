@@ -164,23 +164,23 @@
 
 .statusBadge {
   padding: 4px 12px;
-  border-radius: 5px;
-  font-size: 16px;
-  font-weight: 400;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
-  border: 1px solid;
+  border: 1px solid transparent;
 }
 
 .statusBadgeActive {
-  background-color: transparent;
-  color: #1FC16B;
-  border-color: #1FC16B;
+  background-color: #f0fdf4;
+  color: #16a34a;
+  border-color: #bbf7d0;
 }
 
 .statusBadgeInactive {
-  background-color: transparent;
+  background-color: #f9fafb;
   color: #6b7280;
-  border-color: #6b7280;
+  border-color: #e5e7eb;
 }
 
 .statusBadgeInTransit {

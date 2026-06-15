@@ -1,0 +1,432 @@
+/* ── Keyframes ─────────────────────────────────────────── */
+@keyframes modalFadeIn {
+  from { opacity: 0; transform: scale(0.95) translateY(24px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);    }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes progressPulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.7; }
+}
+@keyframes stepPop {
+  0%   { transform: scale(0.5); opacity: 0; }
+  60%  { transform: scale(1.2); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+@keyframes stepGlow {
+  0%, 100% { box-shadow: 0 0 0 0   rgba(31, 193, 107, 0.45); }
+  50%       { box-shadow: 0 0 0 8px rgba(31, 193, 107, 0);    }
+}
+@keyframes lineGrow {
+  from { transform: scaleX(0); transform-origin: left; }
+  to   { transform: scaleX(1); transform-origin: left; }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+@keyframes btnShimmer {
+  0%   { left: -100%; }
+  60%, 100% { left: 150%; }
+}
+@keyframes ripple {
+  0%   { transform: scale(0); opacity: 0.4; }
+  100% { transform: scale(4); opacity: 0; }
+}
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-2px); }
+}
+
+/* ── Custom modal card ──────────────────────────────────── */
+.customModal {
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.12),
+    0 8px 24px  rgba(0, 0, 0, 0.06),
+    0 1px 3px   rgba(0, 0, 0, 0.04);
+  position: relative;
+  border: 1px solid #f1f5f9;
+  overflow: hidden;
+  animation: modalFadeIn 350ms cubic-bezier(0.34, 1.15, 0.64, 1) forwards;
+}
+
+
+/* ── Header — pure white ─────────────────────────────────── */
+.modalHeader {
+  background: #ffffff;
+  padding: 20px 26px 16px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid #f1f5f9;
+}
+.modalHeaderAccent  { display: none; }
+.modalHeaderAccent2 { display: none; }
+
+/* Close button */
+.closeBtn {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 26px;
+  height: 26px;
+  background: #f1f5f9;
+  border: 1.5px solid #e2e8f0;
+  cursor: pointer;
+  color: #64748b;
+  border-radius: 50%;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 160ms, border-color 160ms, color 160ms, transform 160ms;
+  z-index: 1;
+  animation: fadeIn 300ms ease forwards;
+}
+.closeBtn:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #ef4444;
+  transform: scale(1.1) rotate(90deg);
+}
+
+/* ── Step bar ────────────────────────────────────────────── */
+.stepBar {
+  display: flex;
+  align-items: center;
+  animation: fadeIn 320ms ease forwards;
+}
+.stepItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Base inactive dot */
+.stepDot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+  transition: all 300ms ease;
+}
+
+/* Active step */
+.stepDotActive {
+  border-color: #1FC16B;
+  background: #1FC16B;
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(31, 193, 107, 0.35);
+  animation: stepPop 360ms cubic-bezier(0.34, 1.5, 0.64, 1) forwards,
+             stepGlow 2s ease-in-out 360ms infinite;
+}
+
+/* Done / completed step */
+.stepDotDone {
+  border-color: #1FC16B;
+  background: #1FC16B;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(31, 193, 107, 0.25);
+}
+
+/* Connector line */
+.stepLine {
+  flex: 1;
+  height: 2px;
+  background: #e2e8f0;
+  margin: 0 10px;
+  margin-bottom: 26px;
+  border-radius: 2px;
+  transition: background 350ms;
+  overflow: hidden;
+}
+.stepLineActive {
+  background: #1FC16B;
+  animation: lineGrow 450ms ease forwards;
+}
+
+/* Step labels */
+.stepLabel {
+  font-size: 11px;
+  font-weight: 500;
+  color: #cbd5e1;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+.stepLabelActive {
+  color: #1FC16B;
+  font-weight: 700;
+}
+
+/* ── Modal body ─────────────────────────────────────────── */
+.modalBody {
+  padding: 24px 26px 28px;
+}
+
+/* Step content animation */
+.stepContent {
+  animation: slideUp 300ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Title + subtitle */
+.modalTitle {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 6px;
+  letter-spacing: -0.3px;
+}
+.modalSubtitle {
+  font-size: 13.5px;
+  color: #64748b;
+  margin: 0 0 24px;
+  line-height: 1.55;
+}
+
+/* Bank detail box */
+.bankBox {
+  background: #fafafa;
+  border: 1.5px solid #e8f5ee;
+  border-left: 4px solid #1FC16B;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  color: #1e293b;
+  line-height: 1.85;
+  text-align: left;
+}
+
+/* Info note */
+.infoNote {
+  background: #f0fdf7;
+  border: 1.5px solid #a7f3d0;
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-size: 12.5px;
+  color: #065f46;
+  margin-bottom: 24px;
+  text-align: left;
+  line-height: 1.55;
+  display: flex;
+  gap: 8px;
+}
+
+/* ── Form ───────────────────────────────────────────────── */
+.formGroup {
+  margin-bottom: 18px;
+  animation: slideUp 300ms ease forwards;
+}
+.formGroup:nth-child(2) { animation-delay: 60ms; }
+.formGroup:nth-child(3) { animation-delay: 120ms; }
+
+.formLabel {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.required { color: #ef4444; margin-left: 2px; }
+
+.formInput {
+  width: 100%;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 200ms, box-shadow 200ms, background 200ms;
+  background: #f8fafc;
+  box-sizing: border-box;
+}
+.formInput:focus {
+  border-color: #1FC16B;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(31, 193, 107, 0.1);
+}
+.formInput::placeholder { color: #b0bec5; }
+.errorText { font-size: 12px; color: #ef4444; margin-top: 5px; }
+
+/* ── Upload zone ────────────────────────────────────────── */
+.uploadZone {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px dashed #d4dde6;
+  border-radius: 16px;
+  padding: 36px 24px;
+  text-align: center;
+  cursor: pointer;
+  background: #f8fafc;
+  transition: border-color 220ms, background 220ms, transform 160ms, box-shadow 220ms;
+  animation: fadeIn 380ms ease forwards;
+}
+.uploadZone:hover {
+  border-color: #1FC16B;
+  background: #f0fdf7;
+  transform: scale(1.006);
+  box-shadow: 0 4px 24px rgba(31, 193, 107, 0.1);
+}
+.uploadZoneDragging {
+  border-color: #1FC16B;
+  background: #eafbf3;
+  transform: scale(1.01);
+  box-shadow: 0 8px 28px rgba(31, 193, 107, 0.16);
+}
+.uploadIcon { font-size: 34px; margin-bottom: 12px; display: block; }
+.uploadText {
+  font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 5px;
+}
+.uploadHint { font-size: 12px; color: #94a3b8; }
+
+/* ── Upload progress ────────────────────────────────────── */
+.progressWrapper {
+  border: none;
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: #ffffff;
+  animation: fadeIn 240ms ease forwards;
+}
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.progressFileName {
+  font-size: 13px; color: #1e293b; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 75%;
+}
+.progressPercent {
+  display: none;
+}
+.progressTrack {
+  width: 100%; height: 7px;
+  background: #f1f5f9;
+  border-radius: 99px; overflow: hidden;
+}
+.progressBar {
+  height: 100%;
+  background: linear-gradient(90deg, #034189, #01255C);
+  border-radius: 99px;
+  transition: width 220ms ease;
+  animation: progressPulse 1.6s ease-in-out infinite;
+}
+
+/* ── Uploaded row ───────────────────────────────────────── */
+.uploadedRow {
+  display: flex; align-items: center; gap: 12px;
+  border: 1.5px solid #bbf7d0;
+  border-radius: 14px; padding: 13px 16px;
+  background: linear-gradient(135deg, #f0fdf7, #f8fffb);
+  animation: slideUp 260ms ease forwards;
+}
+.uploadedRowIcon { font-size: 18px; flex-shrink: 0; }
+.uploadedRowName {
+  flex: 1; font-size: 13px; font-weight: 600; color: #0f172a;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
+}
+.uploadedRowChange {
+  background: none;
+  border: 1.5px solid #1FC16B;
+  font-size: 11.5px; color: #1FC16B; font-weight: 700;
+  cursor: pointer; padding: 5px 12px; border-radius: 8px; flex-shrink: 0;
+  transition: background 160ms, color 160ms;
+}
+.uploadedRowChange:hover { background: #1FC16B; color: #fff; }
+
+/* ── Primary / Submit button ─────────────────────────────── */
+.primaryBtn {
+  width: 100%;
+  background: linear-gradient(135deg, #183B59 0%, #0f2840 60%, #183B59 100%);
+  background-size: 200% auto;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 15px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+  letter-spacing: 0.3px;
+  transition: background-position 500ms ease, transform 180ms ease, box-shadow 200ms ease;
+  box-shadow:
+    0 4px 18px rgba(24, 59, 89, 0.38),
+    0 1px 4px  rgba(24, 59, 89, 0.2),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  animation: slideUp 400ms ease forwards;
+  position: relative;
+  overflow: hidden;
+}
+/* Sliding shimmer sweep on hover */
+.primaryBtn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255,255,255,0.18) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: none;
+}
+/* Top gloss */
+.primaryBtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, transparent 60%);
+  pointer-events: none;
+  border-radius: inherit;
+}
+.primaryBtn:hover:not(:disabled) {
+  background-position: right center;
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 28px rgba(24, 59, 89, 0.45),
+    0 3px 8px   rgba(24, 59, 89, 0.25),
+    inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.primaryBtn:hover:not(:disabled)::before {
+  animation: btnShimmer 0.7s ease forwards;
+}
+.primaryBtn:active:not(:disabled) {
+  transform: scale(0.98) translateY(0);
+  box-shadow:
+    0 3px 10px rgba(24, 59, 89, 0.3),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.primaryBtn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
+  animation: none;
+}
+
+/* ── Legacy classes ─────────────────────────────────────── */
+.modalAnimated { animation: modalFadeIn 300ms cubic-bezier(0.34, 1.3, 0.64, 1) forwards; }
+.submitBtn { transition: transform 150ms, box-shadow 150ms !important; }
+.submitBtn:hover:not(:disabled) { transform: translateY(-1px) !important; box-shadow: 0 4px 14px rgba(0,0,0,0.25) !important; }
+.uploadedFileName { font-size: 13px; color: #1FC16B; font-weight: 500; margin-top: 6px; }
