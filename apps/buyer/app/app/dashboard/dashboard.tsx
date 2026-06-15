@@ -304,6 +304,18 @@ const Dashboard = () => {
   const firstName =
     buyerData?.fullName?.split(' ')?.[0] || buyerData?.fullName || 'Buyer';
 const { convertPrice } = useConvertedPrice();
+
+  const isDashboardEmpty =
+    !dashboardLoader &&
+    !activeRfqLoading &&
+    (!getData ||
+      (getData.invitedRFQs === 0 &&
+        getData.ongoingRFQs === 0 &&
+        getData.acceptedRFQs === 0 &&
+        getData.poRecived === 0)) &&
+    activeRfqList.length === 0 &&
+    recentlyViewed.length === 0;
+
   return (
     <Spinner show={profileLoader || dashboardLoader}>
       <>
@@ -315,7 +327,7 @@ const { convertPrice } = useConvertedPrice();
             </div>
           </div>
 
-          <BuyerLaunchpad />
+          {isDashboardEmpty && <BuyerLaunchpad />}
 
           {getKycStatus(buyerData?.kyc) && (
             <div className="verify-banner">

@@ -260,6 +260,15 @@ const Dashboard = () => {
     return [];
   }, [dashboardData?.recentOrders, orderData]);
 
+  const isPpdEmpty =
+    !dashboardLoader &&
+    !loading &&
+    rfqRequestCount === 0 &&
+    poReceivedCount === 0 &&
+    totalEarningsValue === 0 &&
+    totalOrdersCount === 0 &&
+    normalizedRecentOrders.length === 0;
+
   return (
     <>
       <div className="ppd-dashboard">
@@ -267,7 +276,7 @@ const Dashboard = () => {
           <section className="ppd-dashboard__inner">
             <h1 className="ppd-dashboard__title">Welcome, {displayName}</h1>
 
-            <PpdLaunchpad />
+            {isPpdEmpty && <PpdLaunchpad />}
 
             <div className="ppd-dashboard__chart-grid">
               <div className="ppd-chart-card">
