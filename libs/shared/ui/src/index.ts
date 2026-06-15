@@ -1,3 +1,4 @@
+export * from './lib/trade-documents';
 export * from './lib/admin-menu/admin-menu';
 export { AdminPageHeader } from './lib/admin-page-header/admin-page-header';
 export { ClientHeader } from './lib/client-header/client-header';

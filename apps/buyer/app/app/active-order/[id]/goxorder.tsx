@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import RFQStatusTrackerGox from 'apps/buyer/components/rfq-components/rfq-status-tracker-gox';
 import SellerOrderSummary from 'apps/buyer/components/rfq-components/seller-order-summary';
+import { TradeDocumentsSection } from '@wtx/shared/ui';
+import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
 import styles from './page.module.css';
@@ -644,6 +646,13 @@ export default function GoxOrder({
           onPickupVerified={() => {
             triggerPickupTransferAnimation();
           }}
+        />
+
+        {/* International Trade Documents — visible from READY_FOR_PICKUP → DELIVERED */}
+        <TradeDocumentsSection
+          orderStatus={orderData?.orderStatus ?? ''}
+          canUpload={true}
+          AttachmentViewer={AttachmentViewer}
         />
 
         {orderData?.orderStatus === 'DELIVERED' && (
