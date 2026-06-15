@@ -25,6 +25,7 @@ export default function ShipmentTrackingCard({
   qrLoading = false,
   refetchOrderDetails,
 }: ShipmentTrackingCardProps) {
+  console.log("🚀 ~ ShipmentTrackingCard ~ orderData:", orderData)
   const [showItems, setShowItems] = useState(false);
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
@@ -66,11 +67,6 @@ export default function ShipmentTrackingCard({
     deliveryAddress?.pickupDate ||
     orderData?.deliveryDate ||
     orderData?.expectedDeliveryDate;
-  const estimatedDeliveryDays =
-    pickupDate && expectedDeliveryDate
-      ? moment(expectedDeliveryDate).diff(moment(pickupDate), 'days')
-      : null;
-
   // Extract pricing
   const productQuotePrice = orderData?.subTotal || 0;
   const totalEstimatedValue = orderData?.total || 0;
@@ -118,16 +114,6 @@ export default function ShipmentTrackingCard({
     if (!dateString) return 'N/A';
     try {
       return moment(dateString).format('DD MMM YYYY h:mm A');
-    } catch {
-      return 'N/A';
-    }
-  };
-
-  // Helper function to format date without time
-  const formatDateOnly = (dateString?: string) => {
-    if (!dateString) return 'N/A';
-    try {
-      return moment(dateString).format('DD MMM YYYY');
     } catch {
       return 'N/A';
     }
@@ -287,9 +273,7 @@ export default function ShipmentTrackingCard({
               Estimated Delivery (days)
             </span>
             <span className={styles.detailValue}>
-              {estimatedDeliveryDays !== null
-                ? `${estimatedDeliveryDays} days`
-                : formatDateOnly(expectedDeliveryDate)}
+              {orderData?.estimateTime != null ? orderData.estimateTime : 'N/A'}
             </span>
           </div>
           <div className={styles.detailRow}>
