@@ -347,6 +347,8 @@ const { convertPrice } = useConvertedPrice();
             </div>
           )}
 
+          {!isDashboardEmpty && (
+            <>
           <div className="stats-grid">
             {stats.map((stat) => (
               <div key={stat.label} className="stat-box">
@@ -536,11 +538,13 @@ const { convertPrice } = useConvertedPrice();
               <p className="rfq-loading">No recently viewed products yet.</p>
             )}
           </section>
+            </>
+          )}
 
           <AitPaymentRequiredCards />
         </div>
 
-        
+
         {ShowOnboardingModal && (
           <WarningModal
             handleAlert={() => {
