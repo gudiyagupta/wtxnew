@@ -15,6 +15,7 @@ import Cookies from 'js-cookie';
 import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import IntercomDemo from 'apps/buyer/components/intercom';
 import { FiBell, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { TrendingUp, Search, FilePlus, Factory, ArrowRight } from 'lucide-react';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import { show } from '@intercom/messenger-js-sdk';
 import KycCompleteModal from 'apps/buyer/components/modal/kyc/KycCompleteModal';
@@ -303,6 +304,18 @@ const Dashboard = () => {
   const firstName =
     buyerData?.fullName?.split(' ')?.[0] || buyerData?.fullName || 'Buyer';
 const { convertPrice } = useConvertedPrice();
+
+  const isDashboardEmpty =
+    !dashboardLoader &&
+    !activeRfqLoading &&
+    (!getData ||
+      (getData.invitedRFQs === 0 &&
+        getData.ongoingRFQs === 0 &&
+        getData.acceptedRFQs === 0 &&
+        getData.poRecived === 0)) &&
+    activeRfqList.length === 0 &&
+    recentlyViewed.length === 0;
+
   return (
     <Spinner show={profileLoader || dashboardLoader}>
       <>
@@ -313,6 +326,8 @@ const { convertPrice } = useConvertedPrice();
               <h1 className="welcome-title">Welcome , {firstName}</h1>
             </div>
           </div>
+
+          {isDashboardEmpty && <BuyerLaunchpad />}
 
           {getKycStatus(buyerData?.kyc) && (
             <div className="verify-banner">
@@ -572,5 +587,69 @@ const { convertPrice } = useConvertedPrice();
      
   );
 };
+
+function BuyerLaunchpad() {
+  const actions = [
+    {
+      icon: <Search size={20} />,
+      emoji: '🔍',
+      title: 'Search Products',
+      description: 'Browse products from suppliers worldwide and discover new sourcing opportunities.',
+      cta: 'Browse Products',
+      href: '/search-page',
+    },
+    {
+      icon: <FilePlus size={20} />,
+      emoji: '📝',
+      title: 'Create RFQ',
+      description: 'Receive quotations from multiple suppliers by submitting your sourcing requirements.',
+      cta: 'Create RFQ',
+      href: '/app/new-rfq',
+    },
+    {
+      icon: <Factory size={20} />,
+      emoji: '🏭',
+      title: 'Explore Verified Suppliers',
+      description: 'Connect with trusted and verified suppliers across the World TradeX network.',
+      cta: 'Explore Suppliers',
+      href: '/verified-supplier',
+    },
+  ];
+
+  return (
+    <div className="buyer-launchpad">
+      <div className="buyer-launchpad__hero">
+        <div className="buyer-launchpad__grid" aria-hidden />
+        <div className="buyer-launchpad__content">
+          <span className="buyer-launchpad__badge">
+            <TrendingUp size={13} /> Get Started
+          </span>
+          <h2 className="buyer-launchpad__title">
+            Kick off your sourcing journey on World TradeX
+          </h2>
+          <p className="buyer-launchpad__desc">
+            Discover verified suppliers, request quotations, and manage every order from one
+            workspace. Your trade analytics will populate here as you take your first actions below.
+          </p>
+        </div>
+      </div>
+
+      <div className="buyer-launchpad__cards">
+        {actions.map((action) => (
+          <a key={action.href} href={action.href} className="buyer-action-card">
+            <div className="buyer-action-card__icon">{action.icon}</div>
+            <h3 className="buyer-action-card__title">
+              <span aria-hidden>{action.emoji}</span> {action.title}
+            </h3>
+            <p className="buyer-action-card__desc">{action.description}</p>
+            <span className="buyer-action-card__cta">
+              {action.cta} <ArrowRight size={14} className="buyer-action-card__arrow" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default Dashboard;
