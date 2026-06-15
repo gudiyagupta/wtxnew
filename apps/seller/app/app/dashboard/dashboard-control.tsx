@@ -318,6 +318,8 @@ const DashboardControl = () => {
 
         {isSellerEmpty && <GrowSection />}
 
+        {!isSellerEmpty && (
+          <>
         <div className="seller-dashboard__chart-grid">
           <div className="chart-card">
             <div className="chart-card__header">
@@ -513,6 +515,8 @@ const DashboardControl = () => {
               )}
             </div>
           </div>
+        )}
+          </>
         )}
 
         {showOnboardingAlert && (

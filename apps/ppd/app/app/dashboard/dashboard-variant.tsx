@@ -278,6 +278,8 @@ const Dashboard = () => {
 
             {isPpdEmpty && <PpdLaunchpad />}
 
+            {!isPpdEmpty && (
+              <>
             <div className="ppd-dashboard__chart-grid">
               <div className="ppd-chart-card">
                 <div className="ppd-chart-card__header">
@@ -430,6 +432,8 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
+              </>
+            )}
           </section>
         </Spinner>
 
