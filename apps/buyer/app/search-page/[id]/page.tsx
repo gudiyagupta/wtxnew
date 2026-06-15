@@ -7,7 +7,10 @@ import {
   useState,
 } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
+import AIFilterChips, { ParsedSearchIntent } from 'apps/buyer/components/ai-searchbar/AIFilterChips';
+import DeepSearchPanel from 'apps/buyer/components/ai-searchbar/DeepSearchPanel';
 
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
@@ -37,6 +40,8 @@ type SearchFilters = {
   minOrder?: number | string;
   unitType?: string;
   countries?: string[];
+  states?: string[];
+  cities?: string[];
   listingType?: ListingType;
   productType?: ProductType;
   productCategory?: ProductCategory;
@@ -101,6 +106,8 @@ const getInitialFilterValues = (): FilterValues => ({
   minOrder: '',
   unitType: '',
   selectedCountries: [],
+  selectedStates: [],
+  selectedCities: [],
   listingType: 'all',
   productType: 'all',
   productCategory: 'all',
@@ -110,6 +117,7 @@ const getInitialFilterValues = (): FilterValues => ({
 
 const SearchPage = ({ params }: SearchPageProps) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const decodedId = params.id ? decodeURIComponent(params.id) : '';
   const navyBlue = '#183B59';
 
@@ -126,6 +134,11 @@ const SearchPage = ({ params }: SearchPageProps) => {
     useState<boolean>(false);
 
   const [appliedFilters, setAppliedFilters] = useState<FilterValues>(getInitialFilterValues());
+  const [aiIntent, setAiIntent] = useState<ParsedSearchIntent | null>(null);
+  const [isAiEnabled, setIsAiEnabled] = useState(false);
+  const [isAiThinking, setIsAiThinking] = useState(false);
+  const [aiThinkingSteps, setAiThinkingSteps] = useState<string[]>([]);
+  const [aiThinkingPhase, setAiThinkingPhase] = useState(0);
 
   const [countryArray, setCountryArray] = useState<Country[]>([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -139,6 +152,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
     appliedFilters.minOrder !== '' ||
     appliedFilters.unitType !== '' ||
     appliedFilters.selectedCountries.length > 0 ||
+    appliedFilters.selectedStates.length > 0 ||
+    appliedFilters.selectedCities.length > 0 ||
     appliedFilters.listingType !== 'all' ||
     appliedFilters.productType !== 'all' ||
     appliedFilters.productCategory !== 'all' ||
@@ -180,6 +195,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
         unitType: appliedFilters.unitType,
         averageRating: normalizedMinRating !== undefined && isNaN(normalizedMinRating) ? undefined : normalizedMinRating,
         countries: appliedFilters.selectedCountries,
+        states: appliedFilters.selectedStates,
+        cities: appliedFilters.selectedCities,
         listingType: appliedFilters.listingType,
         productType: appliedFilters.productType,
         productCategory: appliedFilters.productCategory === 'all' ? undefined : appliedFilters.productCategory,
@@ -230,6 +247,64 @@ const SearchPage = ({ params }: SearchPageProps) => {
     return () => clearTimeout(delayDebounce);
   }, [fetchProducts]);
 
+  const handleAiSearch = (query: string) => {
+    if (!query.trim()) return;
+    setIsAiThinking(true);
+    setAiThinkingSteps([]);
+    setAiIntent(null);
+    setAiThinkingPhase(1);
+
+    // Immediately run keyword search in parallel
+    fetchProducts(query);
+
+    const rfqAiUrl = process.env.NEXT_PUBLIC_RFQ_AI_BE_URL || 'http://localhost:8000';
+    const es = new EventSource(`${rfqAiUrl}/parse-search-intent/stream?query=${encodeURIComponent(query)}`);
+
+    es.addEventListener('thinking', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        setAiThinkingSteps((prev) => [...prev, data.message]);
+        const step = data.step as string;
+        if (step === 'analyzing') setAiThinkingPhase(1);
+        else if (step === 'processing') setAiThinkingPhase(2);
+        else if (['product', 'location', 'feature', 'moq'].includes(step)) setAiThinkingPhase(3);
+      } catch {}
+    });
+
+    es.addEventListener('complete', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        const intent = data.intent as ParsedSearchIntent;
+        setAiIntent(intent);
+        const updates: Partial<FilterValues> = {};
+        if (intent.location?.country) updates.selectedCountries = [intent.location.country];
+        if (intent.location?.state) updates.selectedStates = [intent.location.state];
+        if (intent.location?.city) updates.selectedCities = [intent.location.city];
+        if (intent.supplier_features?.verified_farm) updates.wtxApprovedFarm = true;
+        if (intent.supplier_features?.verified_seller) updates.wtxApprovedSeller = true;
+        if (intent.product_type === 'future_harvest') updates.listingType = 'future';
+        else if (intent.product_type === 'ready_stock') updates.listingType = 'current';
+        if (intent.harvest_status === 'harvested') updates.productType = 'harvested';
+        else if (intent.harvest_status === 'not_harvested') updates.productType = 'not-harvested';
+        if (intent.moq?.value) updates.minOrder = String(intent.moq.value);
+        if (intent.price?.min !== null && intent.price?.min !== undefined) updates.minPrice = String(intent.price.min);
+        if (intent.price?.max !== null && intent.price?.max !== undefined) updates.maxPrice = String(intent.price.max);
+        if (Object.keys(updates).length > 0) {
+          setAppliedFilters((prev) => ({ ...prev, ...updates }));
+        }
+        setAiThinkingPhase(4);
+      } catch {}
+      setIsAiThinking(false);
+      es.close();
+    });
+
+    es.addEventListener('error', () => {
+      setIsAiThinking(false);
+      setAiThinkingPhase(0);
+      es.close();
+    });
+  };
+
   const handleFilterApply = (values: FilterValues) => {
     setAppliedFilters(values);
     setCurrentPage(0);
@@ -238,6 +313,24 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const handleFilterReset = () => {
     setAppliedFilters(getInitialFilterValues());
     setCurrentPage(0);
+  };
+
+  const handleRemoveAiFilter = (key: string) => {
+    if (!aiIntent) return;
+    const updated = JSON.parse(JSON.stringify(aiIntent)) as ParsedSearchIntent;
+    if (key === 'product') updated.product = null;
+    if (key === 'location.country') { updated.location.country = null; setAppliedFilters((p) => ({ ...p, selectedCountries: [] })); }
+    if (key === 'location.state') { updated.location.state = null; setAppliedFilters((p) => ({ ...p, selectedStates: [] })); }
+    if (key === 'location.city') { updated.location.city = null; setAppliedFilters((p) => ({ ...p, selectedCities: [] })); }
+    if (key === 'supplier_features.verified_farm') { updated.supplier_features.verified_farm = null; setAppliedFilters((p) => ({ ...p, wtxApprovedFarm: false })); }
+    if (key === 'supplier_features.verified_seller') { updated.supplier_features.verified_seller = null; setAppliedFilters((p) => ({ ...p, wtxApprovedSeller: false })); }
+    if (key === 'product_type') { updated.product_type = null; setAppliedFilters((p) => ({ ...p, listingType: 'all' })); }
+    if (key === 'harvest_status') { updated.harvest_status = null; setAppliedFilters((p) => ({ ...p, productType: 'all' })); }
+    if (key === 'location.zipcode') { if (updated.location) updated.location.zipcode = null; }
+    if (key === 'moq') { if (updated.moq) { updated.moq.value = null; updated.moq.unit = null; } setAppliedFilters((p) => ({ ...p, minOrder: '' })); }
+    if (key === 'quantity') { updated.quantity.value = null; updated.quantity.unit = null; }
+    if (key === 'price') { updated.price.min = null; updated.price.max = null; setAppliedFilters((p) => ({ ...p, minPrice: '', maxPrice: '' })); }
+    setAiIntent(updated);
   };
 
   const handleCountryArrayFetched = (countries: Country[]) => {
@@ -251,6 +344,36 @@ const SearchPage = ({ params }: SearchPageProps) => {
       document.body.style.overflow = 'auto';
     };
   }, [showMobileFilters]);
+
+  useEffect(() => {
+    const isAi = searchParams.get('ai') === '1';
+    const intentParam = searchParams.get('intent');
+    if (isAi && intentParam) {
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(intentParam))));
+        setAiIntent(decoded);
+        // Pre-populate filters from intent
+        const updates: Partial<FilterValues> = {};
+        if (decoded.location?.state) updates.selectedStates = [decoded.location.state];
+        if (decoded.location?.city) updates.selectedCities = [decoded.location.city];
+        if (decoded.location?.country) updates.selectedCountries = [decoded.location.country];
+        if (decoded.supplier_features?.verified_farm) updates.wtxApprovedFarm = true;
+        if (decoded.supplier_features?.verified_seller) updates.wtxApprovedSeller = true;
+        if (decoded.product_type === 'future_harvest') updates.listingType = 'future';
+        else if (decoded.product_type === 'ready_stock') updates.listingType = 'current';
+        if (decoded.harvest_status === 'harvested') updates.productType = 'harvested';
+        else if (decoded.harvest_status === 'not_harvested') updates.productType = 'not-harvested';
+        if (decoded.moq?.value) updates.minOrder = String(decoded.moq.value);
+        if (decoded.price?.min !== null && decoded.price?.min !== undefined) updates.minPrice = String(decoded.price.min);
+        if (decoded.price?.max !== null && decoded.price?.max !== undefined) updates.maxPrice = String(decoded.price.max);
+        if (Object.keys(updates).length > 0) {
+          setAppliedFilters((prev) => ({ ...prev, ...updates }));
+        }
+      } catch {
+        // ignore malformed intent
+      }
+    }
+  }, [searchParams]);
 
   const handleSpellCorrectionSearch = async (correction: string) => {
     setLoading(true);
@@ -386,6 +509,12 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   setSearchValue(e.target.value);
                   setCurrentPage(0);
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && isAiEnabled && searchValue.trim()) {
+                    e.preventDefault();
+                    handleAiSearch(searchValue);
+                  }
+                }}
               />
               <button
                 className="btn btn-outline-secondary d-md-none search-filter-inline"
@@ -395,6 +524,59 @@ const SearchPage = ({ params }: SearchPageProps) => {
               >
                 <i className="pi pi-sliders-h" />
               </button>
+            </div>
+            <div className="d-flex align-items-center gap-2 mt-2">
+              <button
+                type="button"
+                className="btn btn-sm d-flex align-items-center gap-2"
+                style={{
+                  backgroundColor: isAiEnabled ? navyBlue : '#f0f0f0',
+                  color: isAiEnabled ? '#fff' : '#555',
+                  borderRadius: '20px',
+                  fontSize: '13px',
+                  padding: '4px 14px',
+                  border: 'none',
+                }}
+                onClick={() => setIsAiEnabled((v) => !v)}
+                disabled={isAiThinking}
+              >
+                <span>Ask AI</span>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '28px',
+                    height: '16px',
+                    borderRadius: '8px',
+                    backgroundColor: isAiEnabled ? '#fff' : '#bbb',
+                    position: 'relative',
+                    transition: 'background 0.2s',
+                  }}
+                >
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '2px',
+                      left: isAiEnabled ? '14px' : '2px',
+                      width: '12px',
+                      height: '12px',
+                      borderRadius: '50%',
+                      backgroundColor: isAiEnabled ? navyBlue : '#fff',
+                      transition: 'left 0.2s',
+                    }}
+                  />
+                </span>
+              </button>
+              {isAiEnabled && !isAiThinking && (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  style={{ backgroundColor: navyBlue, color: '#fff', borderRadius: '20px', fontSize: '13px', padding: '4px 14px', border: 'none' }}
+                  onClick={() => handleAiSearch(searchValue)}
+                  disabled={!searchValue.trim()}
+                >
+                  Search
+                </button>
+              )}
             </div>
 
             {showSpellCorrection && spellCorrection && (
@@ -429,6 +611,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
               </div>
             )}
 
+            <AIFilterChips filters={aiIntent} onRemoveFilter={handleRemoveAiFilter} />
+
             {zeroResultMode && !loading && !hasActiveFilters && (
               <div
                 className="alert alert-light border my-4 py-3 px-4"
@@ -441,6 +625,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
             )}
           </div>
 
+          <DeepSearchPanel parsedIntent={aiIntent} thinkingPhase={aiThinkingPhase} />
           <Spinner show={loading}>
             {productListData.length > 0 ? (
               <>

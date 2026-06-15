@@ -60,6 +60,10 @@ interface FilterPanelProps {
   orderSizeTitle?: string;
   productTypesTitle?: string;
   countryTitle?: string;
+  selectedStates?: string[];
+  onStateToggle?: (state: string) => void;
+  selectedCities?: string[];
+  onCityToggle?: (city: string) => void;
 }
 
 export const FilterPanel: React.FC<FilterPanelProps> = ({
@@ -89,6 +93,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   orderSizeTitle = 'Order Size Range',
   productTypesTitle = 'Applicable Product Types',
   countryTitle = 'Vendor country/region',
+  selectedStates = [],
+  onStateToggle,
+  selectedCities = [],
+  onCityToggle,
 }) => {
   const [localCountrySearch, setLocalCountrySearch] = useState('');
   const [countries, setCountries] = useState<Country[]>([]);
@@ -103,6 +111,12 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     new Set()
   );
+  const [stateOptions, setStateOptions] = useState<Array<{name: string; country: string}>>([]);
+  const [cityOptions, setCityOptions] = useState<Array<{name: string; state: string; country: string}>>([]);
+  const [stateSearch, setStateSearch] = useState('');
+  const [citySearch, setCitySearch] = useState('');
+  const [isStateExpanded, setIsStateExpanded] = useState(true);
+  const [isCityExpanded, setIsCityExpanded] = useState(true);
 
   const effectiveCountrySearch = countrySearch ?? localCountrySearch;
   const handleCountrySearchChange =
@@ -325,6 +339,62 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       setFilteredCountries(filtered);
     }
   }, [effectiveCountrySearch, countries]);
+
+  useEffect(() => {
+    if (!selectedCountries.length) { setStateOptions([]); setCityOptions([]); return; }
+    // Resolve ISO code or name → full country name for countriesnow API (PPD uses ISO codes)
+    const resolveCountryName = (key: string) => countries.find((c) => c.value === key || c.name === key)?.name || key;
+    Promise.all(
+      selectedCountries.map((country) => {
+        const countryName = resolveCountryName(country);
+        return fetch('https://countriesnow.space/api/v0.1/countries/states', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ country: countryName }),
+        })
+          .then((r) => r.json())
+          .then((res) => (res?.data?.states || []).map((s: any) => ({ name: s.name || s, country: countryName })))
+          .catch(() => []);
+      })
+    ).then((results) => {
+      const flat = results.flat() as Array<{name: string; country: string}>;
+      const seen = new Set<string>();
+      setStateOptions(flat.filter((s) => {
+        const key = `${s.country}|${s.name}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }));
+      setCityOptions([]);
+    });
+  }, [selectedCountries, countries]);
+
+  useEffect(() => {
+    if (!selectedStates.length) { setCityOptions([]); return; }
+    Promise.all(
+      selectedStates.map((state) => {
+        // Use the country stored in stateOptions for this state (already resolved to full name)
+        const stateCountry = stateOptions.find((s) => s.name === state)?.country || selectedCountries[0];
+        return fetch('https://countriesnow.space/api/v0.1/countries/state/cities', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ country: stateCountry, state }),
+        })
+          .then((r) => r.json())
+          .then((res) => (res?.data || []).map((city: string) => ({ name: city, state, country: stateCountry })))
+          .catch(() => []);
+      })
+    ).then((results) => {
+      const flat = results.flat() as Array<{name: string; state: string; country: string}>;
+      const seen = new Set<string>();
+      setCityOptions(flat.filter((c) => {
+        const key = `${c.country}|${c.state}|${c.name}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }));
+    });
+  }, [selectedStates, selectedCountries, stateOptions]);
 
   const defaultRatingOptions = [
     { label: 'All', value: '' },
@@ -643,6 +713,92 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 </div>
               )}
             </div>
+
+            {stateOptions.length > 0 && onStateToggle && (
+              <div className={styles.filterContent}>
+                {renderSectionHeader('Seller State/Region', isStateExpanded, () =>
+                  setIsStateExpanded(!isStateExpanded)
+                )}
+                {isStateExpanded && (
+                  <div className={styles.countrySection}>
+                    <div className={styles.searchWrapper}>
+                      <Search size={16} className={styles.searchIcon} />
+                      <input
+                        type="search"
+                        placeholder="Search states"
+                        value={stateSearch}
+                        onChange={(e) => setStateSearch(e.target.value)}
+                        className={styles.searchInput}
+                      />
+                    </div>
+                    <div className={styles.countryList}>
+                      {stateOptions
+                        .filter((s) => !stateSearch || s.name.toLowerCase().includes(stateSearch.toLowerCase()))
+                        .map((s) => (
+                          <div key={`${s.country}-${s.name}`} className={styles.checkboxItem}>
+                            <input
+                              type="checkbox"
+                              id={`state-${s.country}-${s.name}`}
+                              checked={selectedStates.includes(s.name)}
+                              onChange={() => onStateToggle(s.name)}
+                              className={styles.checkboxInput}
+                            />
+                            <label htmlFor={`state-${s.country}-${s.name}`} className={styles.checkboxLabel}>
+                              <span className={styles.countryHierarchy}>{s.country} ›</span> {s.name}
+                            </label>
+                          </div>
+                        ))}
+                      {stateOptions.filter((s) => !stateSearch || s.name.toLowerCase().includes(stateSearch.toLowerCase())).length === 0 && (
+                        <p className={styles.noResults}>No states found</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {cityOptions.length > 0 && onCityToggle && (
+              <div className={styles.filterContent}>
+                {renderSectionHeader('Seller City', isCityExpanded, () =>
+                  setIsCityExpanded(!isCityExpanded)
+                )}
+                {isCityExpanded && (
+                  <div className={styles.countrySection}>
+                    <div className={styles.searchWrapper}>
+                      <Search size={16} className={styles.searchIcon} />
+                      <input
+                        type="search"
+                        placeholder="Search cities"
+                        value={citySearch}
+                        onChange={(e) => setCitySearch(e.target.value)}
+                        className={styles.searchInput}
+                      />
+                    </div>
+                    <div className={styles.countryList}>
+                      {cityOptions
+                        .filter((c) => !citySearch || c.name.toLowerCase().includes(citySearch.toLowerCase()))
+                        .map((c) => (
+                          <div key={`${c.country}-${c.state}-${c.name}`} className={styles.checkboxItem}>
+                            <input
+                              type="checkbox"
+                              id={`city-${c.country}-${c.state}-${c.name}`}
+                              checked={selectedCities.includes(c.name)}
+                              onChange={() => onCityToggle(c.name)}
+                              className={styles.checkboxInput}
+                            />
+                            <label htmlFor={`city-${c.country}-${c.state}-${c.name}`} className={styles.checkboxLabel}>
+                              <span className={styles.countryHierarchy}>{c.country} › {c.state} ›</span> {c.name}
+                            </label>
+                          </div>
+                        ))}
+                      {cityOptions.filter((c) => !citySearch || c.name.toLowerCase().includes(citySearch.toLowerCase())).length === 0 && (
+                        <p className={styles.noResults}>No cities found</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {showProductTypes && onProductTypeToggle && (
               <div className={styles.filterContent}>

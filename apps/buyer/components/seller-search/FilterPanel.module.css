@@ -289,3 +289,9 @@
   color: #6b7280;
   font-size: 0.875rem;
 }
+
+.countryHierarchy {
+  font-size: 11px;
+  color: #888;
+  margin-right: 3px;
+}

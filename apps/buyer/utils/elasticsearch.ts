@@ -190,23 +190,25 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   }
  
   // Add filters
-  if (filters.minPrice || filters.maxPrice) {
+  const minPrice = filters.minPrice !== undefined && filters.minPrice !== '' ? parseFloat(String(filters.minPrice)) : undefined;
+  const maxPrice = filters.maxPrice !== undefined && filters.maxPrice !== '' ? parseFloat(String(filters.maxPrice)) : undefined;
+  if ((minPrice !== undefined && !isNaN(minPrice)) || (maxPrice !== undefined && !isNaN(maxPrice))) {
     filterTerms.push({
       bool: {
         should: [
           {
             range: {
               discountedPrice: {
-                ...(filters.minPrice && { gte: filters.minPrice }),
-                ...(filters.maxPrice && { lte: filters.maxPrice }),
+                ...(minPrice !== undefined && !isNaN(minPrice) && { gte: minPrice }),
+                ...(maxPrice !== undefined && !isNaN(maxPrice) && { lte: maxPrice }),
               },
             },
           },
           {
             range: {
               price: {
-                ...(filters.minPrice && { gte: filters.minPrice }),
-                ...(filters.maxPrice && { lte: filters.maxPrice }),
+                ...(minPrice !== undefined && !isNaN(minPrice) && { gte: minPrice }),
+                ...(maxPrice !== undefined && !isNaN(maxPrice) && { lte: maxPrice }),
               },
             },
           },
@@ -267,6 +269,14 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
         country: filters.countries,
       }
     });
+  }
+
+  if (filters.states && filters.states.length > 0) {
+    filterTerms.push({ terms: { state: filters.states } });
+  }
+
+  if (filters.cities && filters.cities.length > 0) {
+    filterTerms.push({ terms: { city: filters.cities } });
   }
  
   // Add future harvest filter
