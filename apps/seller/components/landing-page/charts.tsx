@@ -60,7 +60,9 @@ function PriceChart({
             <LabelList
               dataKey="value"
               position="top"
-              formatter={(v: number) => `$${v.toFixed(2)}${unit}`}
+              formatter={(v) =>
+                typeof v === 'number' ? `$${v.toFixed(2)}${unit}` : v
+              }
               style={{ fontSize: 12, fontWeight: 700, fill: "var(--foreground)" }}
             />
           </Bar>
