@@ -149,7 +149,6 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
   // Simple video handling - no complex URL testing
   useEffect(() => {
     if (currentAttachment && fileInfo?.category === 'video') {
-      console.log('Video attachment detected:', currentAttachment.url);
       // Clear any existing errors for videos since we're using fallback approach
       setError(null);
     }
@@ -196,12 +195,6 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
   const renderVideoViewer = () => {
     const attachment = currentAttachment || attachments[safeCurrentIndex];
     const attachmentFileInfo = fileInfo || getFileTypeInfo(attachment?.url || '', attachment?.type);
-    
-    console.log('Rendering video:', {
-      url: attachment?.url,
-      mimeType: attachmentFileInfo?.mimeType,
-      extension: attachmentFileInfo?.extension
-    });
 
     return (
       <div className="d-flex flex-column justify-content-center align-items-center h-100">
@@ -214,18 +207,9 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
               console.error('Video error:', e);
               setError('Video failed to load. Please try the alternative options below.');
             }}
-            onLoadStart={() => {
-              console.log('Video loading started');
-              setError(null);
-            }}
-            onCanPlay={() => {
-              console.log('Video can play');
-              setError(null);
-            }}
-            onLoadedData={() => {
-              console.log('Video loaded successfully');
-              setError(null);
-            }}
+            onLoadStart={() => setError(null)}
+            onCanPlay={() => setError(null)}
+            onLoadedData={() => setError(null)}
           >
             <source src={attachment?.url} type={attachmentFileInfo?.mimeType || 'video/mp4'} />
             <source src={attachment?.url} type="video/webm" />
@@ -358,7 +342,6 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
             }}
             title={`Document Viewer - ${attachment?.name || 'Document'}`}
             onLoad={() => {
-              console.log('Document viewer loaded successfully');
               // Hide loading overlay when iframe loads
               const loadingOverlay = document.querySelector('.document-loading-overlay');
               if (loadingOverlay) {
@@ -366,7 +349,6 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
               }
             }}
             onError={() => {
-              console.log('Document viewer failed to load');
               // Try alternative viewer
               const iframe = document.querySelector('iframe');
               if (iframe) {
@@ -433,19 +415,10 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
   };
 
   const renderContentViewer = () => {
-    console.log('Rendering content viewer:', {
-      currentAttachment,
-      fileInfo,
-      category: fileInfo?.category,
-      attachments,
-      currentIndex
-    });
-
     // If no currentAttachment, try to get it from attachments array
     const attachment = currentAttachment || attachments[safeCurrentIndex];
-    
+
     if (!attachment) {
-      console.log('No attachment found at current index:', safeCurrentIndex);
       return (
         <div className="d-flex justify-content-center align-items-center h-100">
           <div className="text-center">
@@ -460,31 +433,22 @@ const AttachmentViewer: React.FC<AttachmentViewerProps> = ({
 
     // Generate file info if not available
     const attachmentFileInfo = fileInfo || getFileTypeInfo(attachment.url, attachment.type);
-    
-    console.log('Using attachment:', attachment);
-    console.log('Using file info:', attachmentFileInfo);
 
     switch (attachmentFileInfo.category) {
       case 'image':
-        console.log('Rendering image viewer');
         return renderImageViewer();
       case 'video':
-        console.log('Rendering video viewer');
         return renderVideoViewer();
       case 'pdf':
-        console.log('Rendering PDF viewer');
         return renderPDFViewer();
       case 'document':
-        console.log('Rendering document viewer');
         return renderDocumentViewer();
       default:
-        console.log('Rendering default document viewer');
         return renderDocumentViewer();
     }
   };
 
   if (!isOpen || !attachments.length) {
-    console.error('AttachmentViewer not rendering:', { isOpen, attachmentsLength: attachments.length });
     return <></>;
   }
 

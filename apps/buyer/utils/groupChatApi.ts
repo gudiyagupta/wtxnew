@@ -290,6 +290,38 @@ export const clearGroupChat = async (groupChatId: string) => {
 };
 
 /**
+ * API 9: Report User
+ * Report a user for an objectionable message
+ */
+export interface ReportUserPayload {
+  reportedUserId: string;
+  reportedUserType: string;
+  reason: string;
+  concern: string;
+  groupChatId: string;
+}
+
+export const reportUser = async (payload: ReportUserPayload) => {
+  try {
+    const response = await fetch(`${GROUP_CHAT_BASE_URL}/reports`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw { response: { status: response.status, data: await response.json().catch(() => ({})) } };
+    }
+
+    const data = await response.json();
+    return data.data ?? data;
+  } catch (error: any) {
+    handleError(error, 'Failed to submit report');
+    return null;
+  }
+};
+
+/**
  * Transform API group data to match frontend format
  */
 export const transformGroupData = (apiGroup: any) => {
@@ -340,6 +372,7 @@ export const transformMessageData = (apiMessage: any) => {
   return {
     id: apiMessage.id || apiMessage._id,
     sender: apiMessage.senderRole || apiMessage.sender || 'buyer',
+    senderId: apiMessage.senderId || apiMessage.senderUserId || null,
     senderName: apiMessage.senderDisplayName,
     senderAvatar: apiMessage.senderAvatarUrl,
     content: apiMessage.content,
@@ -431,6 +464,13 @@ export interface DirectChatItem {
   updatedAt: string;
   createdAt: string;
   isGroup?: boolean;
+  isBlockedByMe?: boolean;
+  blocked?: {
+    buyer?: boolean;
+    seller?: boolean;
+    ppd?: boolean;
+    transx?: boolean;
+  };
 }
 
 export interface DirectChatsResponse {
@@ -519,6 +559,7 @@ export interface TransformedDirectChat {
     ppd: boolean;
     transx: boolean;
   };
+  isBlockedByMe: boolean;
   updatedAt: string;
   createdAt: string;
 }
@@ -556,6 +597,9 @@ export const transformDirectChatData = (apiChat: DirectChatItem): TransformedDir
       ppd: apiChat.muted?.ppd || false,
       transx: apiChat.muted?.transx || false,
     },
+    isBlockedByMe: apiChat.blocked
+      ? !!(apiChat.blocked.seller || apiChat.blocked.ppd || apiChat.blocked.transx)
+      : (apiChat.isBlockedByMe ?? false),
     updatedAt: apiChat.updatedAt,
     createdAt: apiChat.createdAt,
   };
