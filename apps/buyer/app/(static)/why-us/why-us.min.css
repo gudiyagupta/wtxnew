@@ -1,0 +1,452 @@
+/* Tailwind utility classes for why-us — isolated, no effect on other pages */
+.relative{position:relative}.absolute{position:absolute}.inset-0{inset:0}.overflow-hidden{overflow:hidden}
+.flex{display:flex}.inline-flex{display:inline-flex}
+.h-full{height:100%}.w-full{width:100%}.h-4{height:1rem}.w-4{width:1rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-9{margin-top:2.25rem}
+.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}
+.w-full{width:100%}
+.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}
+.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-28{padding-top:7rem;padding-bottom:7rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}.text-base{font-size:1rem;line-height:1.5rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}
+.leading-\[1\.05\]{line-height:1.05}
+.text-balance{text-wrap:balance}
+.items-center{align-items:center}.justify-center{justify-content:center}.flex-wrap{flex-wrap:wrap}.gap-2{gap:.5rem}.gap-4{gap:1rem}
+.rounded-full{border-radius:9999px}
+.border{border-width:1px}
+.object-cover{-o-object-fit:cover;object-fit:cover}
+.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}
+.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+
+/* min-h-[92vh] */
+.min-h-\[92vh\]{min-height:92vh}
+
+/* Colors — ink, emerald, white opacities */
+.bg-ink{background-color:oklch(.165 .018 256)}
+.text-ink{color:oklch(.165 .018 256)}
+.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}
+.text-white\/70{color:rgba(255,255,255,.7)}
+.text-white\/85{color:rgba(255,255,255,.85)}
+
+/* Emerald — #10b981 */
+.bg-emerald{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}
+.text-emerald{--tw-text-opacity:1;color:rgb(16 185 129/var(--tw-text-opacity,1))}
+
+/* White bg opacities */
+.bg-white\/5{background-color:rgba(255,255,255,.05)}
+.bg-white\/10{background-color:rgba(255,255,255,.1)}
+
+/* Border colors */
+.border-white\/20{border-color:rgba(255,255,255,.20)}
+.border-white\/30{border-color:rgba(255,255,255,.30)}
+
+/* bg-gradient-hero — dark overlay gradient for hero image */
+.bg-gradient-hero{background:linear-gradient(105deg,rgba(10,13,18,.82) 0%,rgba(10,13,18,.55) 60%,rgba(10,13,18,.20) 100%)}
+
+/* shadow-glow — emerald glow on CTA button */
+.shadow-glow{box-shadow:0 0 20px rgba(16,185,129,.45),0 4px 14px rgba(0,0,0,.25)}
+
+/* hover states */
+.hover\:scale-\[1\.03\]:hover{--tw-scale-x:1.03;--tw-scale-y:1.03;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
+.hover\:bg-white\/15:hover{background-color:rgba(255,255,255,.15)}
+
+/* Responsive — sm */
+@media (min-width:640px){
+  .sm\:text-5xl{font-size:3rem;line-height:1}
+  .sm\:text-xl{font-size:1.25rem;line-height:1.75rem}
+}
+
+/* Responsive — lg */
+@media (min-width:1024px){
+  .lg\:text-6xl{font-size:3.75rem;line-height:1}
+}
+
+/* CSS custom properties */
+.wtx-page{
+  --emerald: #10b981;
+  --ink:     oklch(.165 .018 256);
+}
+
+/* wtx-page scoping — Bootstrap override guards */
+.wtx-page h1,.wtx-page h2,.wtx-page h3,.wtx-page h4,.wtx-page h5,.wtx-page h6{color:inherit}
+.wtx-page .text-white{color:#ffffff!important}
+.wtx-page .text-white svg,.wtx-page .text-white>svg{color:#ffffff!important;stroke:currentColor}
+
+/* Force SVG sizing */
+.wtx-page svg.h-4{width:1rem!important;height:1rem!important}
+.wtx-page svg.w-4{width:1rem!important}
+
+/* Bootstrap overrides for anchor/button resets */
+.wtx-page a{text-decoration:none}
+.wtx-page a.rounded-full{border-radius:9999px!important;text-decoration:none!important}
+
+/* "Start sourcing" — primary CTA */
+.wtx-page a.bg-emerald{
+  background-color:#10b981!important;
+  color:oklch(.165 .018 256)!important;
+  border:none!important;
+  box-shadow:0 0 20px rgba(16,185,129,.45),0 4px 14px rgba(0,0,0,.25)!important;
+  font-weight:600!important;
+}
+.wtx-page a.bg-emerald:hover{
+  background-color:#10b981!important;
+  color:oklch(.165 .018 256)!important;
+}
+
+/* "See what we rebuilt" — secondary outline CTA */
+/* Use double-class specificity to beat Bootstrap's !important on .border */
+.wtx-page a.bg-white\/5,
+.wtx-page a.bg-white\/5.border,
+.wtx-page a.border.bg-white\/5{
+  background-color:rgba(255,255,255,.05)!important;
+  color:#ffffff!important;
+  border:1px solid rgba(255,255,255,.30)!important;
+  border-radius:9999px!important;
+  font-weight:600!important;
+  box-shadow:none!important;
+}
+.wtx-page a.bg-white\/5:hover,
+.wtx-page a.bg-white\/5.border:hover,
+.wtx-page a.border.bg-white\/5:hover{
+  background-color:rgba(255,255,255,.15)!important;
+  color:#ffffff!important;
+  border:1px solid rgba(255,255,255,.30)!important;
+}
+
+/* Generic anchor overrides */
+.wtx-page a.text-ink{color:oklch(.165 .018 256)!important}
+.wtx-page a.text-white{color:#ffffff!important}
+.wtx-page a.border-white\/30{border-color:rgba(255,255,255,.30)!important;border-width:1px!important;border-style:solid!important}
+.wtx-page a.border-white\/20{border-color:rgba(255,255,255,.20)!important;border-width:1px!important;border-style:solid!important}
+.wtx-page a.hover\:bg-white\/15:hover{background-color:rgba(255,255,255,.15)!important}
+
+/* Override Bootstrap's global .border class inside wtx-page
+   Bootstrap theme.min.css sets: .border { border: 1px solid #dee2e6 !important }
+   We must out-specificy it so the white/30 border shows correctly */
+.wtx-page a.border{border-color:rgba(255,255,255,.30)!important;border-width:1px!important;border-style:solid!important}
+.wtx-page span.border{border-color:rgba(255,255,255,.20)!important;border-width:1px!important;border-style:solid!important}
+
+/* Force border on the badge span */
+.wtx-page span.border-white\/20{border-color:rgba(255,255,255,.20)!important;border-width:1px!important;border-style:solid!important}
+.wtx-page span.bg-white\/10{background-color:rgba(255,255,255,.1)!important}
+
+/* ─── WtxHero ─────────────────────────────────────────────────────────────── */
+/* Force emerald color on SVG icons — Bootstrap resets currentColor on SVGs */
+.wtx-page svg.text-emerald{color:#10b981!important;stroke:currentColor}
+/* Force badge span full styling — background, border, text, icon alignment */
+.wtx-page span.inline-flex.bg-white\/10{background-color:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:9999px!important;color:#ffffff!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+/* Force primary CTA arrow SVG to inherit ink color */
+.wtx-page a.bg-emerald svg{color:oklch(.165 .018 256)!important;stroke:currentColor}
+/* Force secondary button text and border */
+.wtx-page a.bg-white\/5.backdrop-blur{background-color:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.30)!important;color:#ffffff!important}
+
+/* Force font-semibold — Bootstrap may reset font-weight */
+.wtx-page .font-semibold{font-weight:600!important}
+.wtx-page .font-bold{font-weight:700!important}
+
+/* Force backdrop-blur on the secondary button */
+.wtx-page a.backdrop-blur{
+  -webkit-backdrop-filter:blur(8px)!important;
+  backdrop-filter:blur(8px)!important;
+}
+
+/* ─── SourcingTodaySection ─────────────────────────────────────────────────── */
+
+/* Layout */
+.py-24{padding-top:6rem;padding-bottom:6rem}
+.mt-12{margin-top:3rem}.mt-14{margin-top:3.5rem}.mt-16{margin-top:4rem}.mt-8{margin-top:2rem}.mt-10{margin-top:2.5rem}
+.mt-1{margin-top:.25rem}.mt-3{margin-top:.75rem}.mt-5{margin-top:1.25rem}
+.gap-3{gap:.75rem}.gap-6{gap:1.5rem}
+.grid{display:grid}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.p-7{padding:1.75rem}.p-8{padding:2rem}.p-5{padding:1.25rem}
+.shrink-0{flex-shrink:0}
+.h-10{height:2.5rem}.w-10{width:2.5rem}
+.h-5{height:1.25rem}.w-5{width:1.25rem}
+.h-6{height:1.5rem}.w-6{width:1.5rem}
+.h-1\.5{height:.375rem}.w-12{width:3rem}.h-12{height:3rem}
+.right-3{right:.75rem}.top-3{top:.75rem}
+
+/* Typography */
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.leading-relaxed{line-height:1.625}
+.tracking-wide{letter-spacing:.025em}
+.uppercase{text-transform:uppercase}
+
+/* Design tokens — colours */
+/* mist: a very light blue-grey tint */
+.bg-mist{background-color:#eef2f7}
+.text-mist{color:#eef2f7}
+
+/* card: white surface */
+.bg-card{background-color:#ffffff}
+
+/* coral: warm accent */
+.text-coral{color:#ff6e4d}
+
+/* muted-foreground */
+.text-muted-foreground{color:oklch(.45 .02 256)}
+
+/* primary text */
+.text-primary{color:#034189}
+
+/* ink */
+.text-ink{color:oklch(.165 .018 256)}
+
+/* border-border: light grey divider */
+.border-border{border-color:oklch(.91 .01 256)}
+
+/* shadow-card */
+.shadow-card{box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.06)}
+
+/* accent CSS custom properties used via style={{ background: "var(--X)" }} */
+.wtx-page{
+  --accent-coral: #ff6e4d;
+  --accent-rose:  #f43f5e;
+  --accent-violet:#643aff;
+}
+
+/* Responsive */
+@media (min-width:640px){
+  .sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}
+}
+@media (min-width:768px){
+  .md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+  .lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+/* Bootstrap override guards for SourcingTodaySection */
+/* Force card backgrounds — Bootstrap may set bg-card or bg-white to something else */
+.wtx-page .bg-card{background-color:#ffffff!important}
+.wtx-page .bg-mist{background-color:#eef2f7!important}
+/* Force text colors */
+.wtx-page .text-ink{color:oklch(.165 .018 256)!important}
+.wtx-page .text-primary{color:#034189!important}
+.wtx-page .text-coral{color:#ff6e4d!important}
+.wtx-page .text-muted-foreground{color:oklch(.45 .02 256)!important}
+/* Force border-border — Bootstrap .border overrides color to #dee2e6 */
+.wtx-page div.border,
+.wtx-page div.border.border-border{
+  border:1px solid oklch(.91 .01 256)!important;
+}
+/* Force rounded-2xl / rounded-3xl — Bootstrap may strip border-radius */
+.wtx-page .rounded-2xl{border-radius:1rem!important}
+.wtx-page .rounded-3xl{border-radius:1.5rem!important}
+.wtx-page .rounded-xl{border-radius:.75rem!important}
+/* Force SVG sizing for section icons */
+.wtx-page svg.h-5{width:1.25rem!important;height:1.25rem!important}
+.wtx-page svg.h-6{width:1.5rem!important;height:1.5rem!important}
+.wtx-page svg.w-5{width:1.25rem!important}
+.wtx-page svg.w-6{width:1.5rem!important}
+/* Force accent bar dimensions — Bootstrap resets height/width on span elements */
+.wtx-page span.h-1\.5{height:.375rem!important;min-height:.375rem!important;max-height:.375rem!important}
+.wtx-page span.w-12{width:3rem!important;min-width:3rem!important;max-width:3rem!important}
+.wtx-page span.block{display:block!important}
+.wtx-page span.rounded-full{border-radius:9999px!important}
+/* Force icon container dimensions — Bootstrap resets width/height on divs */
+.wtx-page .h-10{height:2.5rem!important}
+.wtx-page .w-10{width:2.5rem!important}
+.wtx-page .h-5{height:1.25rem!important}
+.wtx-page .w-5{width:1.25rem!important}
+/* Force shrink-0 so the icon container never shrinks */
+.wtx-page .shrink-0{flex-shrink:0!important}
+/* Force grid layout for the layer chain — Bootstrap may override display:grid */
+.wtx-page .grid{display:grid!important}
+.wtx-page .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (min-width:640px){
+  .wtx-page .sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (min-width:768px){
+  .wtx-page .md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (min-width:1024px){
+  .wtx-page .lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+/* Force gap on grid */
+.wtx-page .gap-3{gap:.75rem!important}
+/* Force items-center on flex containers */
+.wtx-page .items-center{align-items:center!important}
+/* Force justify-center on icon container */
+.wtx-page .justify-center{justify-content:center!important}
+/* Force flex on icon container */
+.wtx-page div.flex{display:flex!important}
+/* Force inline-flex */
+.wtx-page span.inline-flex{display:inline-flex!important}
+
+/* ─── RebuiltSection ──────────────────────────────────────────────────────── */
+.space-y-8>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem*var(--tw-space-y-reverse))}
+.mt-6{margin-top:1.5rem}
+.h-14{height:3.5rem}.w-14{width:3.5rem}
+.h-7{height:1.75rem}.w-7{width:1.75rem}
+.gap-5{gap:1.25rem}.gap-8{gap:2rem}
+.pl-4{padding-left:1rem}
+.items-baseline{align-items:baseline}
+.border-l-2{border-left-width:2px}
+/* bg-black/20 */
+.bg-black\/20{background-color:rgba(0,0,0,.20)}
+/* rose */
+.text-rose{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}
+.bg-rose\/10{background-color:rgba(244,63,94,.10)}
+/* emerald opacities */
+.border-emerald\/30{border-color:rgba(16,185,129,.30)}
+.bg-emerald\/10{background-color:rgba(16,185,129,.10)}
+.bg-emerald\/20{background-color:rgba(16,185,129,.20)}
+/* white opacities */
+.text-white\/85{color:rgba(255,255,255,.85)}
+.text-white\/70{color:rgba(255,255,255,.70)}
+/* lg col-span grid */
+.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}
+.lg\:col-span-1{grid-column:span 1/span 1}
+.lg\:col-span-5{grid-column:span 5/span 5}
+.lg\:col-span-6{grid-column:span 6/span 6}
+.lg\:col-span-11{grid-column:span 11/span 11}
+.lg\:p-10{padding:2.5rem}
+/* sm:grid-cols-2 already defined; add for rebuilt cards */
+@media (min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ─── SourcingFlowSection ─────────────────────────────────────────────────── */
+.border-l-2{border-left-width:2px}
+.pl-8{padding-left:2rem}
+.mb-9{margin-bottom:2.25rem}
+.mt-1\.5{margin-top:.375rem}
+.h-9{height:2.25rem}.w-9{width:2.25rem}
+/* negative left for timeline dot */
+.-left-\[1\.35rem\]{left:-1.35rem}
+.gap-10{gap:2.5rem}
+/* lg:grid-cols-[1.4fr_1fr] */
+.lg\:grid-cols-\[1\.4fr_1fr\]{grid-template-columns:1.4fr 1fr}
+/* space-y-6 */
+.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}
+/* bg-gradient-navy — deep navy gradient for callout box */
+.bg-gradient-navy{background:linear-gradient(135deg,#034189 0%,#01255c 100%)}
+/* shadow-glow already defined in WtxHero section above; re-confirm for navy box */
+/* mt-4 already defined */
+
+/* ─── WhySection ──────────────────────────────────────────────────────────── */
+.max-w-4xl{max-width:56rem}
+.bg-mist{background-color:#eef2f7}
+/* text-center, mx-auto already defined */
+
+/* ─── NotForEveryoneSection ───────────────────────────────────────────────── */
+.p-9{padding:2.25rem}
+@media (min-width:768px){
+  .md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* bg-rose/10, text-rose, bg-emerald/20, text-emerald, bg-gradient-navy — all defined above */
+
+/* ─── FinalCtaSection ─────────────────────────────────────────────────────── */
+.max-w-5xl{max-width:64rem}
+.gap-1\.5{gap:.375rem}
+.bg-white\/\[0\.04\]{background-color:rgba(255,255,255,.04)}
+.text-white\/60{color:rgba(255,255,255,.60)}
+.hover\:bg-white\/\[0\.08\]:hover{background-color:rgba(255,255,255,.08)}
+/* sm:grid-cols-3 already defined */
+/* group hover translate-x-1 for arrow */
+.group:hover .group-hover\:translate-x-1{--tw-translate-x:0.25rem;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
+
+/* ─── FxChart ─────────────────────────────────────────────────────────────── */
+.min-h-\[180px\]{min-height:180px}
+.text-white\/50{color:rgba(255,255,255,.50)}
+.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}
+.mb-1{margin-bottom:.25rem}
+.h-2{height:.5rem}
+.bg-rose\/70{background-color:rgba(244,63,94,.70)}
+
+/* ─── Bootstrap override guards for all new sections ─────────────────────── */
+/* RebuiltSection — dark bg section */
+.wtx-page section.bg-ink .text-white{color:#ffffff!important}
+.wtx-page section.bg-ink .text-white\/70{color:rgba(255,255,255,.70)!important}
+.wtx-page section.bg-ink .text-white\/85{color:rgba(255,255,255,.85)!important}
+.wtx-page section.bg-ink .text-emerald{color:#10b981!important}
+.wtx-page section.bg-ink .text-rose{color:rgb(244 63 94)!important}
+.wtx-page section.bg-ink .bg-white\/10{background-color:rgba(255,255,255,.10)!important}
+.wtx-page section.bg-ink .bg-black\/20{background-color:rgba(0,0,0,.20)!important}
+.wtx-page section.bg-ink .bg-emerald\/10{background-color:rgba(16,185,129,.10)!important}
+.wtx-page section.bg-ink .bg-emerald\/20{background-color:rgba(16,185,129,.20)!important}
+.wtx-page section.bg-ink .border-white\/10{border-color:rgba(255,255,255,.10)!important;border-width:1px!important;border-style:solid!important}
+.wtx-page section.bg-ink .border-emerald\/30{border-color:rgba(16,185,129,.30)!important;border-width:1px!important;border-style:solid!important}
+.wtx-page section.bg-ink .rounded-3xl{border-radius:1.5rem!important}
+.wtx-page section.bg-ink .rounded-2xl{border-radius:1rem!important}
+/* Force SVG sizes in dark sections */
+.wtx-page svg.h-7{width:1.75rem!important;height:1.75rem!important}
+.wtx-page svg.w-7{width:1.75rem!important}
+.wtx-page svg.h-9{width:2.25rem!important;height:2.25rem!important}
+
+/* FxChart — kill Bootstrap border on SVG wrapper div and SVG itself */
+.wtx-page section#rebuilt svg{border:none!important;outline:none!important;box-shadow:none!important}
+.wtx-page section#rebuilt svg + div{border:none!important;outline:none!important}
+
+/* SourcingFlowSection — light section */
+.wtx-page .border-l-2.border-border{border-left:2px solid oklch(.91 .01 256)!important}
+/* Force border-l-2 on p elements — Bootstrap resets border-left-width to 0 on p */
+.wtx-page p.border-l-2{border-left-width:2px!important;border-left-style:solid!important}
+/* Kill Bootstrap ol/li list-style counters — Bootstrap adds "1. 2." via list-style:decimal */
+.wtx-page ol#flow-timeline,
+.wtx-page ol#flow-timeline li{list-style:none!important;list-style-type:none!important}
+.wtx-page ol#flow-timeline::before,
+.wtx-page ol#flow-timeline li::before,
+.wtx-page ol#flow-timeline li::marker{content:none!important;display:none!important}
+/* Force the left border on the ol timeline */
+.wtx-page ol.border-l-2{border-left:2px solid oklch(.91 .01 256)!important;padding-left:2rem!important}
+/* Force li position:relative for absolute dot positioning */
+.wtx-page ol.border-l-2 li{position:relative!important;list-style:none!important}
+.wtx-page .bg-gradient-navy{background:linear-gradient(135deg,#034189 0%,#01255c 100%)!important}
+.wtx-page .bg-gradient-navy .text-white{color:#ffffff!important}
+.wtx-page .bg-gradient-navy .text-white\/70{color:rgba(255,255,255,.70)!important}
+.wtx-page img.rounded-3xl{border-radius:1.5rem!important}
+
+/* WhySection — mist bg */
+.wtx-page section.bg-mist{background-color:#eef2f7!important}
+.wtx-page section.bg-mist .text-ink{color:oklch(.165 .018 256)!important}
+.wtx-page section.bg-mist .text-primary{color:#034189!important}
+.wtx-page section.bg-mist .text-muted-foreground{color:oklch(.45 .02 256)!important}
+.wtx-page section.bg-mist .bg-white{background-color:#ffffff!important}
+.wtx-page section.bg-mist .shadow-card{box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.06)!important}
+
+/* NotForEveryoneSection */
+.wtx-page .bg-rose\/10{background-color:rgba(244,63,94,.10)!important}
+.wtx-page .text-rose{color:rgb(244 63 94)!important}
+.wtx-page div.bg-gradient-navy{background:linear-gradient(135deg,#034189 0%,#01255c 100%)!important}
+.wtx-page div.bg-gradient-navy .text-white\/80{color:rgba(255,255,255,.80)!important}
+@media (min-width:768px){
+  .wtx-page .md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* FinalCtaSection — dark bg */
+.wtx-page section#start.bg-ink .bg-emerald{background-color:#10b981!important}
+.wtx-page section#start.bg-ink .text-ink{color:oklch(.165 .018 256)!important}
+.wtx-page section#start.bg-ink .text-emerald{color:#10b981!important}
+.wtx-page section#start.bg-ink .text-white\/60{color:rgba(255,255,255,.60)!important}
+.wtx-page section#start.bg-ink .border-white\/10{border-color:rgba(255,255,255,.10)!important;border-width:1px!important;border-style:solid!important}
+.wtx-page section#start.bg-ink .bg-white\/\[0\.04\]{background-color:rgba(255,255,255,.04)!important}
+.wtx-page section#start.bg-ink a{color:inherit!important;text-decoration:none!important}
+.wtx-page section#start.bg-ink .rounded-3xl{border-radius:1.5rem!important}
+.wtx-page section#start.bg-ink .rounded-2xl{border-radius:1rem!important}
+/* Force icon container square dimensions — Bootstrap resets height on divs */
+.wtx-page section#start.bg-ink div.h-12{height:3rem!important;min-height:3rem!important}
+.wtx-page section#start.bg-ink div.w-12{width:3rem!important;min-width:3rem!important}
+/* Force heading size — Bootstrap overrides h2 font-size */
+.wtx-page section#start.bg-ink h2{font-size:1.875rem;line-height:2.25rem}
+@media (min-width:640px){
+  .wtx-page section#start.bg-ink h2.sm\:text-5xl{font-size:3rem!important;line-height:1!important}
+}
+/* Force card title size — Bootstrap overrides h3 font-size */
+.wtx-page section#start.bg-ink h3.text-lg{font-size:1.125rem!important;line-height:1.75rem!important}
+/* Force card link (a) sizing and padding */
+.wtx-page section#start.bg-ink a.p-7{padding:1.75rem!important}
+/* Force gap on the cards grid */
+.wtx-page section#start.bg-ink .gap-5{gap:1.25rem!important}
+/* Force SVG sizing inside icon container */
+.wtx-page section#start.bg-ink div.bg-emerald svg{width:1.5rem!important;height:1.5rem!important}
+
+/* FxChart inside RebuiltSection */
+.wtx-page .bg-rose\/70{background-color:rgba(244,63,94,.70)!important}
+.wtx-page .text-white\/50{color:rgba(255,255,255,.50)!important}
