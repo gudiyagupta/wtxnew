@@ -1337,37 +1337,39 @@ export default function QuoteDetailPage({
                           ? quoteCardData?.farmName || quoteData?.transxName || rfqData?.transxName || 'Company Name'
                           : quoteCardData?.farmName || quoteData?.sellerName || quoteData?.ppdName || rfqData?.sellerName || 'Company Name'}
                       </h3>
-                      <div className={styles.ratingStars}>
-                        {(() => {
-                          const rating = quoteData?.averageRating || 0;
-                          return Array.from({ length: 5 }).map((_, i) => {
-                            const fillPercent = Math.min(Math.max((rating - i) * 100, 0), 100);
+                      {(quoteData?.averageRating > 0) && (
+                        <div className={styles.ratingStars}>
+                          {(() => {
+                            const rating = quoteData?.averageRating || 0;
+                            return Array.from({ length: 5 }).map((_, i) => {
+                              const fillPercent = Math.min(Math.max((rating - i) * 100, 0), 100);
 
-                            return (
-                              <svg
-                                key={`star-${i}`}
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                className={styles.starIcon}
-                              >
-                                <defs>
-                                  <linearGradient id={`star-fill-${i}`}>
-                                    <stop offset={`${fillPercent}%`} stopColor="#FFB800" />
-                                    <stop offset={`${fillPercent}%`} stopColor="transparent" />
-                                  </linearGradient>
-                                </defs>
-                                <path
-                                  d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-                                  fill={`url(#star-fill-${i})`}
-                                  stroke="#E5E7EB"
-                                  strokeWidth={1}
-                                />
-                              </svg>
-                            );
-                          });
-                        })()}
-                      </div>
+                              return (
+                                <svg
+                                  key={`star-${i}`}
+                                  width="16"
+                                  height="16"
+                                  viewBox="0 0 24 24"
+                                  className={styles.starIcon}
+                                >
+                                  <defs>
+                                    <linearGradient id={`star-fill-${i}`}>
+                                      <stop offset={`${fillPercent}%`} stopColor="#FFB800" />
+                                      <stop offset={`${fillPercent}%`} stopColor="transparent" />
+                                    </linearGradient>
+                                  </defs>
+                                  <path
+                                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                                    fill={`url(#star-fill-${i})`}
+                                    stroke="#E5E7EB"
+                                    strokeWidth={1}
+                                  />
+                                </svg>
+                              );
+                            });
+                          })()}
+                        </div>
+                      )}
                     </div>
                     <p className={styles.companyAddress}>
                       {

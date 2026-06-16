@@ -1,20 +1,20 @@
 'use client';
 
-import Image from "next/image";
 import { motion } from "motion/react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
-import { WHY_US } from "apps/buyer/assets";
+
+const heroPort =
+  "https://images.unsplash.com/photo-1605281317010-fe5ffe798166?auto=format&fit=crop&w=1920&q=80";
 
 export default function WtxHero() {
   return (
     <section className="relative min-h-[92vh] flex items-center overflow-hidden">
-      <Image
-        src={WHY_US}
+      <img
+        src={heroPort}
         alt="Cargo containers stacked at an international shipping port"
         width={1920}
         height={1080}
         className="absolute inset-0 h-full w-full object-cover"
-        priority
       />
       <div className="absolute inset-0 bg-gradient-hero" />
 

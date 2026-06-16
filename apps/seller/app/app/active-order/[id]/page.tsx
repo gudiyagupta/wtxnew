@@ -533,8 +533,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // For single order: check if main orderStatus is READY_FOR_PICKUP_SELLER
   const shouldPoll = qrData && (
     hasMultipleTransxOrders
-      ? (transxDetail?.orderStatus === 'PROCESSING' || transxDetail?.orderStatus === 'READY_FOR_PICKUP_SELLER')
-      : orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+      ? (transxDetail?.orderStatus === 'PROCESSING' ||
+         transxDetail?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+         transxDetail?.orderStatus === 'DRIVER_CONFIRMED')
+      : (orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+         orderData?.orderStatus === 'DRIVER_CONFIRMED')
   );
 
   const { data: checkOrderData } = useQuery(CheckOrderStatus, {
@@ -899,9 +902,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     refetchOrderDetails();
   };
 
-  // Check if order status is READY_FOR_PICKUP_SELLER
+  // Check if order status is READY_FOR_PICKUP_SELLER or DRIVER_CONFIRMED (new driver confirmation flow)
   const showActionButtons =
-    orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER';
+    orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+    orderData?.orderStatus === 'DRIVER_CONFIRMED';
   const isInTransit = orderData?.orderStatus === 'IN_TRANSIT';
   const itemsAdded = selectedPackages.length > 0;
 

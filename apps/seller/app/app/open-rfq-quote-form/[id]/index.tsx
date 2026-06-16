@@ -55,6 +55,23 @@ import { Edit3, MessageCircle } from 'lucide-react';
 import { PackageDimensionsCard } from '../package-dimensions-card';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import { getCalendarDayDifference } from '@wtx/helper';
+import {
+  buildSmartFillNotes,
+  buildSmartFillPackage,
+  fieldValue,
+  flattenSmartFillAttributes,
+  normalizeSmartFillText,
+  parseSmartFillDays,
+  parseSmartFillNumber,
+  shouldFill,
+  SmartFillCard,
+  smartFillTokens,
+} from 'apps/seller/components/SmartFill';
+import type {
+  SmartFillDataPayload,
+} from 'apps/seller/components/SmartFill/types';
+
+const SMART_FILL_ENABLED = process.env.NEXT_PUBLIC_SMART_FILL_ENABLED === 'true';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -120,6 +137,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [supportingDocs, setSupportingDocs] = useState<any[]>([]);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [showSmartFill, setShowSmartFill] = useState(SMART_FILL_ENABLED);
   const [newAddressData, setNewAddressData] = useState({
     addressLine1: '',
     addressLine2: '',
@@ -1150,6 +1168,106 @@ const RfqOpenSendQuote = (props: any) => {
   // api call - get total cost based on tracker inputs
   // Removed duplicate useEffect - API call is now handled in TrackerRequirementCard with debouncing
 
+  // Smart Fill: pre-fill form from extracted document data; pass null to undo.
+  // Accepts the structured per-field-confidence payload defined in
+  // apps/seller/components/SmartFill/types.ts.
+  const handleSmartFillApply = (extracted: SmartFillDataPayload | null) => {
+    if (!extracted) {
+      // Undo — reset pre-filled fields to empty
+      setFormData((prev: any) => ({
+        ...prev,
+        product: '',
+        productQuotePrice: '',
+        estimatedPreparationTime: '',
+        estimatedInvoiceAmount: '',
+        additionalNotes: '',
+      }));
+      setProductId('');
+      setSelectedProduct('');
+      setPackages([
+        {
+          id: 1,
+          dimension: { length: '', width: '', height: '', unit: '' },
+          weight: { noOfboxes: '', unit: '' },
+          numberOfBoxes: '',
+        },
+      ]);
+      return;
+    }
+
+    const d = extracted;
+    const priceField = d.productQuotePrice;
+    const prepField = d.estimatedPreparationTime;
+    const totalField = d.totalAmount;
+    const productNameField = d.productName;
+    const descriptionField = d.productDescription;
+
+    const quotePrice = shouldFill(priceField)
+      ? parseSmartFillNumber(fieldValue(priceField))
+      : '';
+    const preparationDays = shouldFill(prepField)
+      ? parseSmartFillDays(fieldValue(prepField))
+      : '';
+    const totalAmount = shouldFill(totalField)
+      ? parseSmartFillNumber(fieldValue(totalField))
+      : '';
+
+    const keywords = Array.isArray(d.keywords) ? d.keywords : [];
+
+    // Product matching always searches over EVERYTHING the LLM saw, even
+    // manual_required values, because we just want to suggest a product
+    // — not auto-fill a field.
+    const productNameAny = String(fieldValue(productNameField) ?? '');
+    const descriptionAny = String(fieldValue(descriptionField) ?? '');
+    const tradeAttributesAny = flattenSmartFillAttributes(d.tradeAttributes);
+    const productSearchText = [
+      productNameAny,
+      descriptionAny,
+      keywords.join(' '),
+      Object.values(tradeAttributesAny).join(' '),
+    ].join(' ');
+    const extractedTokens = new Set(smartFillTokens(productSearchText));
+    const matchedProduct = (productList || [])
+      .map((product: any) => {
+        const productLabel = product.productName || product.label || product.value || '';
+        const productTokens = smartFillTokens(productLabel);
+        const overlap = productTokens.filter((token) => extractedTokens.has(token)).length;
+        const normalizedProduct = normalizeSmartFillText(productLabel);
+        const normalizedExtracted = normalizeSmartFillText(productSearchText);
+        const substringScore =
+          normalizedProduct && normalizedExtracted.includes(normalizedProduct)
+            ? 3
+            : normalizedProduct
+                .split(' ')
+                .some((token) => token.length > 2 && normalizedExtracted.includes(token))
+              ? 1
+              : 0;
+        return { product, score: overlap + substringScore };
+      })
+      .sort((a, b) => b.score - a.score)[0];
+    const selectedSmartFillProduct = matchedProduct?.score > 0 ? matchedProduct.product : null;
+
+    const smartFillNotes = buildSmartFillNotes(d);
+
+    setFormData((prev: any) => ({
+      ...prev,
+      ...(quotePrice ? { productQuotePrice: quotePrice } : {}),
+      ...(preparationDays ? { estimatedPreparationTime: preparationDays } : {}),
+      ...(totalAmount ? { estimatedInvoiceAmount: totalAmount } : {}),
+      ...(selectedSmartFillProduct?.id ? { product: selectedSmartFillProduct.id } : {}),
+      ...(smartFillNotes ? { additionalNotes: smartFillNotes } : {}),
+    }));
+
+    if (selectedSmartFillProduct?.id) {
+      setProductId(selectedSmartFillProduct.id);
+      setSelectedProduct(selectedSmartFillProduct.id);
+    }
+
+    const builtPackage = buildSmartFillPackage(d);
+    if (builtPackage) {
+      setPackages([builtPackage]);
+    }
+  };
 
   return (
     <section className="mt-12">
@@ -1250,12 +1368,22 @@ const RfqOpenSendQuote = (props: any) => {
                         setFieldTouched
                       }) => (
                         <>
-                          <form 
+                          <form
                             onSubmit={(e) => {
                                 setHasAttemptedSubmit(true);
                                 handleSubmit(e);
                             }}
                           >
+                            {/* Smart Fill — AI document extraction (feature-flagged) */}
+                            {showSmartFill && (
+                              <div className="mt-4 mb-3">
+                                <SmartFillCard
+                                  onApply={handleSmartFillApply}
+                                  onDismiss={() => setShowSmartFill(false)}
+                                />
+                              </div>
+                            )}
+
                             {/* Quotation Form Card */}
                             <QuotationFormCard
                               productQuotePrice={formData?.productQuotePrice}

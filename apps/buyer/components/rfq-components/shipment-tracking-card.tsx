@@ -93,10 +93,9 @@ export default function ShipmentTrackingCard({
   // Check status conditions
   const isReadyForPickup =
     orderStatus === 'READY_FOR_PICKUP' ||
-    orderStatus === 'READY_FOR_PICKUP_BUYER';
-  const isInTransit =
-    ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) &&
-    orderData?.isBuyerToBuyerDelivery;
+    orderStatus === 'READY_FOR_PICKUP_BUYER' ||
+    orderStatus === 'DRIVER_CONFIRMED';
+  const isInTransit = ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) && orderData?.isBuyerToBuyerDelivery;
   const hasPackageDetails =
     orderData?.packageDetails && orderData.packageDetails.length > 0;
 

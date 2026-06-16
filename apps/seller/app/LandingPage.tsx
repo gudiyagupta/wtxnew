@@ -4,7 +4,6 @@ import { useSearchParams } from 'next/navigation';
 import PublicFooter from '../components/public-footer/public-footer';
 import PublicHeader from '../components/public-header/public-header';
 import ChatbotButton from '../components/chatbotButton/ChatbotButton';
-import Cookies from 'js-cookie';
 import {
   HeroSection,
   // TrustBadges,
@@ -12,7 +11,7 @@ import {
   // FarmSection,
   // ValueColumns,
   // BottomSection,
-  // LegacySection
+  // LegacySection,
   NarrativeIntro,
   PatternSectionNew,
   FirstMeans,
