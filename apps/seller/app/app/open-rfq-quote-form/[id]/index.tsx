@@ -15,6 +15,9 @@ import {
   TrackerRequirementCard,
   AdditionalNotesCard,
   ContentCard,
+  PackageDimensionsForm,
+  type GoxPackage,
+  type PackageType,
 } from '@wtx/shared/ui';
 import { useQuery, useLazyQuery, useMutation } from '@apollo/client';
 import Select from 'react-select';
@@ -26,16 +29,14 @@ import {
   attachmentProps,
   businessAddressProps,
   businessProps,
-  Dimension,
-  Package,
   Product,
   RfqProps,
-  Weight,
 } from '../interfaces';
 import useOpenRfqQuote from '../useOpenRfqQuote';
 import { formatDate } from 'apps/seller/utils/functions';
 import AddressComponent from '../AddressComponent';
 import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
+import { GET_PACKAGE_TYPES } from 'apps/seller/graphql/queries';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import Filters from '../../../../components/modal/view-full-screen';
 import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
@@ -52,7 +53,6 @@ import { GET_TRACKER_INVENTORY } from 'apps/seller/graphql/queries/tracker';
 import StockWarningModal from '../../../../components/modal/StockWarningModal';
 import moment from 'moment';
 import { Edit3, MessageCircle } from 'lucide-react';
-import { PackageDimensionsCard } from '../package-dimensions-card';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import { getCalendarDayDifference } from '@wtx/helper';
 import {
@@ -159,6 +159,10 @@ const RfqOpenSendQuote = (props: any) => {
   });
 
   const [addStep1Address] = useMutation(ADD_STEP1_ADDRESS);
+
+  // Package types for the new package dimensions form
+  const { data: packageTypesData, loading: packageTypesLoading } = useQuery(GET_PACKAGE_TYPES);
+  const packageTypes: PackageType[] = (packageTypesData?.getPackageTypes?.data ?? []).filter((t: PackageType) => t.isActive);
 
   // Tracker inventory (for banner visibility)
 
@@ -293,17 +297,16 @@ const RfqOpenSendQuote = (props: any) => {
         if (matchedItem?.packageDimensions?.length > 0) {
           const formattedPackages = matchedItem.packageDimensions.map((pkg: any, index: number) => ({
             id: index + 1,
-            dimension: {
-              length: pkg.length?.toString() || '',
-              width: pkg.width?.toString() || '',
-              height: pkg.height?.toString() || '',
-              unit: pkg.measurementUnit || '',
-            },
-            weight: {
-              noOfboxes: pkg.boxCount?.toString() || '',
-              unit: pkg.unit || '',
-            },
-            numberOfBoxes: pkg.weight?.toString() || '',
+            packageTypeId: '',
+            packageTypeName: '',
+            dimensionUnit: pkg.measurementUnit || '',
+            length: pkg.length?.toString() || '',
+            width: pkg.width?.toString() || '',
+            height: pkg.height?.toString() || '',
+            diameter: '',
+            weightUnit: pkg.unit || '',
+            weight: pkg.weight?.toString() || '',
+            numberOfBoxes: pkg.boxCount?.toString() || '',
           }));
           setPackages(formattedPackages);
         }
@@ -384,11 +387,18 @@ const RfqOpenSendQuote = (props: any) => {
     setSupportingDocs((prev: any[]) => prev.filter((doc) => doc.id !== id));
   };
 
-  const [packages, setPackages] = useState<Package[]>([
+  const [packages, setPackages] = useState<GoxPackage[]>([
     {
       id: 1,
-      dimension: { length: '', width: '', height: '', unit: '' },
-      weight: { noOfboxes: '', unit: '' },
+      packageTypeId: '',
+      packageTypeName: '',
+      dimensionUnit: '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: '',
+      weight: '',
       numberOfBoxes: '',
     },
   ]);
@@ -451,43 +461,51 @@ const RfqOpenSendQuote = (props: any) => {
   };
 
   const addPackage = () => {
-    const newPackage = {
+    const newPackage: GoxPackage = {
       id: packages.length + 1,
-      dimension: { length: '', width: '', height: '', unit: '' },
-      weight: { noOfboxes: '', unit: '' },
+      packageTypeId: '',
+      packageTypeName: '',
+      dimensionUnit: '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: '',
+      weight: '',
       numberOfBoxes: '',
     };
     setPackages([...packages, newPackage]);
   };
 
-  const removePackage = (index: any) => {
-    const updatedPackages = packages.filter((_, i) => i !== index);
+  const removePackage = (index: number) => {
+    setPackages(packages.filter((_, i) => i !== index));
+  };
+
+  const handlePackageChange = (index: number, field: keyof GoxPackage, value: string) => {
+    const updatedPackages = [...packages];
+    (updatedPackages[index] as any)[field] = value;
     setPackages(updatedPackages);
   };
 
-  const handleDimensionChange = (
-    index: number,
-    key: keyof Dimension,
-    value: string
-  ) => {
-    const updatedPackages = [...packages];
-    updatedPackages[index].dimension[key] = value;
-    setPackages(updatedPackages);
-  };
+  const handlePackageTypeChange = (index: number, packageTypeId: string, packageTypeName: string) => {
+    const selectedType = packageTypes.find((t) => t.id === packageTypeId);
+    const dimensionUnitField = selectedType?.fields.find((f) => f.key === 'dimensionUnit');
+    const weightUnitField = selectedType?.fields.find((f) => f.key === 'weightUnit');
 
-  const handleWeightChange = (
-    index: number,
-    key: keyof Weight,
-    value: string
-  ) => {
     const updatedPackages = [...packages];
-    updatedPackages[index].weight[key] = value;
-    setPackages(updatedPackages);
-  };
-
-  const handleNumberOfBoxesChange = (index: number, value: string) => {
-    const updatedPackages = [...packages];
-    updatedPackages[index].numberOfBoxes = value;
+    updatedPackages[index] = {
+      ...updatedPackages[index],
+      packageTypeId,
+      packageTypeName,
+      dimensionUnit: dimensionUnitField?.options?.[0] ?? '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: weightUnitField?.options?.[0] ?? '',
+      weight: '',
+      numberOfBoxes: '',
+    };
     setPackages(updatedPackages);
   };
 
@@ -815,15 +833,7 @@ const RfqOpenSendQuote = (props: any) => {
 
     // check for package data
     for (const pkg of packages) {
-      if (
-        !pkg.dimension.length ||
-        !pkg.dimension.height ||
-        !pkg.dimension.width ||
-        !pkg.dimension.unit ||
-        !pkg.weight.noOfboxes ||
-        !pkg.weight.unit ||
-        !pkg.numberOfBoxes
-      ) {
+      if (!pkg.packageTypeId || !pkg.numberOfBoxes || !pkg.weight) {
         setPackageError(true);
         return;
       }
@@ -844,16 +854,59 @@ const RfqOpenSendQuote = (props: any) => {
     //   return;
     // }
 
+    // Resolve a unit field: use state value if set, otherwise fall back to the
+    // first option defined on the package type (handles the case where the user
+    // never touched the unit dropdown, which stays empty in state even though
+    // the form visually shows the first option as default).
+    const resolveUnit = (pkg: GoxPackage, fieldKey: 'weightUnit' | 'dimensionUnit'): string | null => {
+      if (pkg[fieldKey]) return pkg[fieldKey];
+      const pt = packageTypes.find((t) => t.id === pkg.packageTypeId);
+      return pt?.fields.find((f) => f.key === fieldKey)?.options?.[0] ?? null;
+    };
+
     // Prepare quote data for stock verification
-    const newPackageDimensions = packages.map((obj) => ({
-      length: parseFloat(obj.dimension.length),
-      height: parseFloat(obj.dimension.height),
-      width: parseFloat(obj.dimension.width),
-      measurementUnit: obj.dimension.unit,
-      weight: parseFloat(obj.weight.noOfboxes),
-      unit: obj.weight.unit,
-      boxCount: parseFloat(obj.numberOfBoxes),
-    }));
+    const bagDimensions = packages
+      .filter((pkg) => pkg.packageTypeName.toLowerCase() === 'bag')
+      .map((pkg) => ({
+        numberOfBags: parseFloat(pkg.numberOfBoxes) || null,
+        weightPerBag: parseFloat(pkg.weight) || null,
+        weightUnit: resolveUnit(pkg, 'weightUnit'),
+      }));
+
+    const barrelDimensions = packages
+      .filter((pkg) => pkg.packageTypeName.toLowerCase() === 'barrel')
+      .map((pkg) => ({
+        diameter: parseFloat(pkg.diameter) || null,
+        dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+        height: parseFloat(pkg.height) || null,
+        numberOfBarrels: parseFloat(pkg.numberOfBoxes) || null,
+        weightPerBarrel: parseFloat(pkg.weight) || null,
+        weightUnit: resolveUnit(pkg, 'weightUnit'),
+      }));
+
+    const boxDimensions = packages
+      .filter((pkg) => pkg.packageTypeName.toLowerCase() === 'box')
+      .map((pkg) => ({
+        dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+        height: parseFloat(pkg.height) || null,
+        length: parseFloat(pkg.length) || null,
+        numberOfBoxes: parseFloat(pkg.numberOfBoxes) || null,
+        weightPerBox: parseFloat(pkg.weight) || null,
+        weightUnit: resolveUnit(pkg, 'weightUnit'),
+        width: parseFloat(pkg.width) || null,
+      }));
+
+    const containerDimensions = packages
+      .filter((pkg) => pkg.packageTypeName.toLowerCase() === 'container')
+      .map((pkg) => ({
+        dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+        height: parseFloat(pkg.height) || null,
+        length: parseFloat(pkg.length) || null,
+        numberOfContainers: parseFloat(pkg.numberOfBoxes) || null,
+        weightPerContainer: parseFloat(pkg.weight) || null,
+        weightUnit: resolveUnit(pkg, 'weightUnit'),
+        width: parseFloat(pkg.width) || null,
+      }));
 
     const input: any = {
       productId: productId,
@@ -874,7 +927,10 @@ const RfqOpenSendQuote = (props: any) => {
       additionalNotes: values.additionalNotes,
       furtherNegotiationPossible:
         values.furtherNegotiationPossible === 'Yes' ? true : false,
-      packageDimensions: newPackageDimensions,
+      ...(bagDimensions.length > 0 && { bagDimensions }),
+      ...(barrelDimensions.length > 0 && { barrelDimensions }),
+      ...(boxDimensions.length > 0 && { boxDimensions }),
+      ...(containerDimensions.length > 0 && { containerDimensions }),
     };
 
     // check if integrityTracker is true or any tracker data is provided
@@ -932,7 +988,8 @@ const RfqOpenSendQuote = (props: any) => {
       }
 
       // If stock check passes, proceed with quote submission
-      await submitQuote(quoteData);
+      // await submitQuote(quoteData);
+      console.log("🚀 ~ onSubmit ~ quoteData:", quoteData)
     } catch (error: any) {
       toast.dismiss(stockCheckToastId);
       setLoading(false);
@@ -1187,8 +1244,15 @@ const RfqOpenSendQuote = (props: any) => {
       setPackages([
         {
           id: 1,
-          dimension: { length: '', width: '', height: '', unit: '' },
-          weight: { noOfboxes: '', unit: '' },
+          packageTypeId: '',
+          packageTypeName: '',
+          dimensionUnit: '',
+          length: '',
+          width: '',
+          height: '',
+          diameter: '',
+          weightUnit: '',
+          weight: '',
           numberOfBoxes: '',
         },
       ]);
@@ -1265,7 +1329,20 @@ const RfqOpenSendQuote = (props: any) => {
 
     const builtPackage = buildSmartFillPackage(d);
     if (builtPackage) {
-      setPackages([builtPackage]);
+      const goxPackage: GoxPackage = {
+        id: builtPackage.id,
+        packageTypeId: '',
+        packageTypeName: '',
+        dimensionUnit: builtPackage.dimension.unit,
+        length: builtPackage.dimension.length,
+        width: builtPackage.dimension.width,
+        height: builtPackage.dimension.height,
+        diameter: '',
+        weightUnit: builtPackage.weight.unit,
+        weight: builtPackage.weight.noOfboxes,
+        numberOfBoxes: builtPackage.numberOfBoxes,
+      };
+      setPackages([goxPackage]);
     }
   };
 
@@ -1721,45 +1798,26 @@ const RfqOpenSendQuote = (props: any) => {
                             )}
 
                             {/* Package dimension/weight */}
-                            <PackageDimensionsCard
-                              packages={packages.map((pkg) => ({
-                                dimension: {
-                                  ...pkg.dimension,
-                                  unit: (pkg.dimension.unit === 'cm' || pkg.dimension.unit === 'in' ? pkg.dimension.unit : '') as 'cm' | 'in' | '',
-                                },
-                                weight: {
-                                  ...pkg.weight,
-                                  unit: (pkg.weight.unit === 'kg' || pkg.weight.unit === 'lbs' ? pkg.weight.unit : '') as 'kg' | 'lbs' | '',
-                                },
-                                numberOfBoxes: pkg.numberOfBoxes,
-                              }))}
-                              onDimensionChange={handleDimensionChange}
-                              onWeightChange={handleWeightChange}
-                              onNumberOfBoxesChange={handleNumberOfBoxesChange}
-                              onAddPackage={addPackage}
-                              onRemovePackage={removePackage}
-                              packageError={
-                                packageError ||
-                                (hasAttemptedSubmit &&
-                                  packages.some(
-                                    (pkg) =>
-                                      !pkg.dimension.length ||
-                                      !pkg.dimension.height ||
-                                      !pkg.dimension.width ||
-                                      !pkg.dimension.unit ||
-                                      !pkg.weight.noOfboxes ||
-                                      !pkg.weight.unit ||
-                                      !pkg.numberOfBoxes
-                                  ))
-                                  ? PACKAGE_DETAILS_REQUIRED
-                                  : undefined
-                              }
+                            <PackageDimensionsForm
+                              packages={packages}
+                              packageTypes={packageTypes}
+                              packageTypesLoading={packageTypesLoading}
+                              onChange={handlePackageChange}
+                              onTypeChange={handlePackageTypeChange}
+                              onAdd={addPackage}
+                              onRemove={removePackage}
                               tooltipContent={
                                 <Tooltip>
                                   <RecommendedDimensions />
                                 </Tooltip>
                               }
-                              removeIcon={<img src={trash.src} alt="delete" style={{ width: '20px', height: '20px' }} />}
+                              error={
+                                packageError ||
+                                (hasAttemptedSubmit &&
+                                  packages.some((pkg) => !pkg.packageTypeId || !pkg.numberOfBoxes || !pkg.weight))
+                                  ? PACKAGE_DETAILS_REQUIRED
+                                  : undefined
+                              }
                             />
 
 

@@ -1375,6 +1375,14 @@ const CreateGoxPage = () => {
     setFieldError?: (field: string, message: string | undefined) => void
   ) => {
     try {
+      if (
+        !order.packageDimensions ||
+        !Array.isArray(order.packageDimensions) ||
+        order.packageDimensions.length === 0
+      ) {
+        toast.error('No package dimensions available for this order');
+        return;
+      }
       setSelectedOrder(order);
       // Map package dimensions - packageDimensions is an array
       if (
@@ -1383,19 +1391,25 @@ const CreateGoxPage = () => {
         order.packageDimensions.length > 0
       ) {
         const mappedPackages: Package[] = order.packageDimensions.map(
-          (pkgItem: any, index: number) => ({
-            id: index + 1,
-            packageTypeId: '',
-            packageTypeName: '',
-            dimensionUnit: (pkgItem.measurementUnit || 'CM').toUpperCase(),
-            length: pkgItem.length ? String(pkgItem.length) : '',
-            width: pkgItem.width ? String(pkgItem.width) : '',
-            height: pkgItem.height ? String(pkgItem.height) : '',
-            diameter: '',
-            weightUnit: (pkgItem.unit || 'KG').toUpperCase(),
-            weight: pkgItem.weight ? String(pkgItem.weight) : '',
-            numberOfBoxes: pkgItem.boxCount ? String(pkgItem.boxCount) : '',
-          })
+          (pkgItem: any, index: number) => {
+            const matchedType = packageTypes.find(
+              (t) =>
+                t.name.toLowerCase() === (pkgItem.packageType || '').toLowerCase()
+            );
+            return {
+              id: index + 1,
+              packageTypeId: matchedType?.id ?? '',
+              packageTypeName: matchedType?.name ?? '',
+              dimensionUnit: pkgItem.measurementUnit || 'cm',
+              length: pkgItem.length ? String(pkgItem.length) : '',
+              width: pkgItem.width ? String(pkgItem.width) : '',
+              height: pkgItem.height ? String(pkgItem.height) : '',
+              diameter: '',
+              weightUnit: pkgItem.unit || 'kg',
+              weight: pkgItem.weight ? String(pkgItem.weight) : '',
+              numberOfBoxes: pkgItem.boxCount ? String(pkgItem.boxCount) : '',
+            };
+          }
         );
 
         if (mappedPackages.length > 0) {

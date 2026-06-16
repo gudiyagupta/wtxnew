@@ -7,22 +7,24 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
-import { GET_PPD_SERVICES, GET_RFQ_VIEW_DETAIL, GET_USER_DATA } from '../../graphql/queries/index';
+import { GET_PPD_SERVICES, GET_RFQ_VIEW_DETAIL, GET_USER_DATA, GET_PACKAGE_TYPES } from '../../graphql/queries/index';
 import { SEND_QUOTE_BY_PPD, UPDATE_QUOTE_BY_PPD, ADD_STEP1_ADDRESS, GET_TOTAL_COST } from '../../graphql/mutation/query/index';
 import { AddPpdQuoteRecommendation } from 'apps/ppd/utils/axiosClient';
 import Cookies from 'js-cookie';
 import { getCalendarDayDifference } from '@wtx/helper';
-import { 
-  PageHeader, 
-  Badge, 
-  RFQDetailsCard, 
-  QuotationFormCard, 
-  PickupAddressCard, 
+import {
+  PageHeader,
+  Badge,
+  RFQDetailsCard,
+  QuotationFormCard,
+  PickupAddressCard,
   Address,
   TrackerRequirementCard,
-  PackageDimensionsCard,
+  PackageDimensionsForm,
+  FIELD_KEY_MAP,
   AdditionalNotesCard,
-  Package
+  type GoxPackage as Package,
+  type PackageType,
 } from '@wtx/shared/ui';
 
 // Components
@@ -60,12 +62,13 @@ const rfqValidationSchema = yup.object({
   pickupDeliveryAddress: yup.string().required('Pickup/Delivery Address is required'),
   packageDimensions: yup.array().of(
     yup.object({
+      packageTypeId: yup.string().required('Package type is required'),
       length: yup.number().required('Length is required').positive('Must be positive'),
       width: yup.number().required('Width is required').positive('Must be positive'),
       height: yup.number().required('Height is required').positive('Must be positive'),
-      unit: yup.string().required('Unit is required'),
+      dimensionUnit: yup.string().required('Dimension unit is required'),
       weight: yup.number().required('Weight is required').positive('Must be positive'),
-      noOfBoxes: yup.number().required('Number of boxes is required').positive('Must be positive').integer('Must be a whole number'),
+      numberOfBoxes: yup.number().required('Number of boxes is required').positive('Must be positive').integer('Must be a whole number'),
     })
   ).min(1, 'At least one package dimension is required'),
   trackerRequirement: yup.object({
@@ -86,16 +89,6 @@ interface Material {
   provider: string;
 }
 
-interface PackageDimension {
-  length: string;
-  width: string;
-  height: string;
-  unit: string;
-  weight: string;
-  weightUnit: string;
-  noOfBoxes: string;
-}
-
 interface TrackerRequirement {
   requiredTrackers: number;
   perBox: string;
@@ -110,16 +103,16 @@ interface FormValues {
   selectedServices: string[];
   requiredMaterials: Material[];
   pickupDeliveryAddress: string;
-  packageDimensions: PackageDimension[];
+  packageDimensions: Package[];
   trackerRequirement: TrackerRequirement;
   additionalNotes: string;
   furtherNegotiation: boolean;
   supportingDocs: { id: string; name: string; file?: File }[];
 }
 
-const getTotalBoxesFromPackages = (packages: PackageDimension[] = []): number =>
+const getTotalBoxesFromPackages = (packages: Package[] = []): number =>
   packages.reduce(
-    (sum, pkg) => sum + (parseInt(String(pkg.noOfBoxes), 10) || 0),
+    (sum, pkg) => sum + (parseInt(String(pkg.numberOfBoxes), 10) || 0),
     0
   );
 
@@ -188,6 +181,15 @@ const RfqSubmit = () => {
     fetchPolicy: 'network-only',
   });
 
+  const { data: packageTypesData, loading: packageTypesLoading } = useQuery(GET_PACKAGE_TYPES);
+  const packageTypes: PackageType[] = (packageTypesData?.getPackageTypes?.data ?? []).filter(
+    (t: PackageType) => t.isActive
+  );
+
+  const [packageErrors, setPackageErrors] = useState<
+    Record<number, Partial<Record<keyof Package, string>>>
+  >({});
+
   const activeServices = useMemo(() => {
     const items = servicesData?.getPpdServices?.items ?? [];
     return items.filter((item: any) => (item.status || '').toLowerCase() === 'active');
@@ -214,28 +216,35 @@ const RfqSubmit = () => {
   // Get initial values - populate from API if in update mode
   const initialValues: FormValues = useMemo(() => {
     if (isUpdateMode && rfqData) {
-      const mappedPackageDimensions: PackageDimension[] = rfqData.packageDimensions?.length > 0
-        ? rfqData.packageDimensions.map((pkg: any) => ({
+      const mappedPackageDimensions: Package[] = rfqData.packageDimensions?.length > 0
+        ? rfqData.packageDimensions.map((pkg: any, index: number) => ({
+            id: index + 1,
+            packageTypeId: '',
+            packageTypeName: pkg.packageType || '',
+            dimensionUnit: (() => {
+              const unit = pkg.measurementUnit || pkg.unit || 'cm';
+              return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
+            })(),
             length: pkg.length?.toString() || '',
             width: pkg.width?.toString() || '',
             height: pkg.height?.toString() || '',
-            unit: (() => {
-              const unit = pkg.measurementUnit || pkg.unit || 'cm';
-              // Convert 'meters' to 'cm' if needed
-              return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
-            })(),
-            weight: pkg.weight?.toString() || '',
+            diameter: '',
             weightUnit: (pkg.weightUnit || pkg.weight_unit || 'kg') as string,
-            noOfBoxes: pkg.boxCount?.toString() || '',
+            weight: pkg.weight?.toString() || '',
+            numberOfBoxes: pkg.boxCount?.toString() || '',
           }))
         : [{
+            id: 1,
+            packageTypeId: '',
+            packageTypeName: '',
+            dimensionUnit: 'cm',
             length: '',
             width: '',
             height: '',
-            unit: 'cm',
-            weight: '',
+            diameter: '',
             weightUnit: 'kg',
-            noOfBoxes: '',
+            weight: '',
+            numberOfBoxes: '',
           }];
 
       const totalTrackersFromPackages = getTotalBoxesFromPackages(
@@ -292,14 +301,18 @@ const RfqSubmit = () => {
       provider: 'Select'
     }],
     pickupDeliveryAddress: '',
-    packageDimensions: [{ 
-      length: '', 
-      width: '', 
-      height: '', 
-      unit: 'cm', 
-      weight: '', 
+    packageDimensions: [{
+      id: 1,
+      packageTypeId: '',
+      packageTypeName: '',
+      dimensionUnit: 'cm',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
       weightUnit: 'kg',
-      noOfBoxes: '' 
+      weight: '',
+      numberOfBoxes: '',
     }],
     trackerRequirement: {
       requiredTrackers: 0,
@@ -366,9 +379,10 @@ const RfqSubmit = () => {
             width: pkg.width ? parseFloat(pkg.width) : null,
             height: pkg.height ? parseFloat(pkg.height) : null,
             unit: pkg.weightUnit || 'kg',
-            measurementUnit: pkg.unit || null,
+            measurementUnit: pkg.dimensionUnit || null,
             weight: pkg.weight ? parseFloat(pkg.weight) : null,
-            boxCount: pkg.noOfBoxes ? parseInt(pkg.noOfBoxes) : null,
+            boxCount: pkg.numberOfBoxes ? parseInt(pkg.numberOfBoxes) : null,
+            packageType: pkg.packageTypeName || null,
           })),
         
         // Address fields - will be populated from selected address
@@ -457,10 +471,11 @@ const RfqSubmit = () => {
               length: pkg.length ? parseFloat(pkg.length) : null,
               width: pkg.width ? parseFloat(pkg.width) : null,
               height: pkg.height ? parseFloat(pkg.height) : null,
-              unit: pkg.unit || 'kg',
-              measurementUnit: pkg.unit || null,
+              unit: pkg.weightUnit || 'kg',
+              measurementUnit: pkg.dimensionUnit || null,
               weight: pkg.weight ? parseFloat(pkg.weight) : null,
-              boxCount: pkg.noOfBoxes ? parseInt(pkg.noOfBoxes) : null,
+              boxCount: pkg.numberOfBoxes ? parseInt(pkg.numberOfBoxes) : null,
+              packageType: pkg.packageTypeName || null,
             })),
         };
 
@@ -1145,87 +1160,78 @@ const RfqSubmit = () => {
                 }
               />
 
-              <PackageDimensionsCard
-                packages={values.packageDimensions.map((pkg) => ({
-                  dimension: {
-                    length: pkg.length,
-                    width: pkg.width,
-                    height: pkg.height,
-                    unit: (pkg.unit === 'cm' || pkg.unit === 'in' ? pkg.unit : (pkg.unit === 'meters' ? 'cm' : '')) as 'cm' | 'in' | '',
-                  },
-                  weight: {
-                    noOfboxes: pkg.weight,
-                    unit: (pkg.weightUnit === 'kg' || pkg.weightUnit === 'lbs' ? pkg.weightUnit : 'kg') as 'kg' | 'lbs' | '',
-                  },
-                  numberOfBoxes: pkg.noOfBoxes,
-                }))}
-                onDimensionChange={(index, key, value) => {
+              <PackageDimensionsForm
+                packages={values.packageDimensions}
+                packageTypes={packageTypes}
+                packageTypesLoading={packageTypesLoading}
+                onChange={(index, field, value) => {
                   const updated = [...values.packageDimensions];
-                  updated[index] = {
-                    ...updated[index],
-                    [key]: value,
-                  };
+                  updated[index] = { ...updated[index], [field]: value };
                   setFieldValue('packageDimensions', updated);
-                }}
-                onWeightChange={(index, key, value) => {
-                  const updated = [...values.packageDimensions];
-                  if (key === 'noOfboxes') {
-                    updated[index] = {
-                      ...updated[index],
-                      weight: value,
-                    };
-                  } else if (key === 'unit') {
-                    updated[index] = {
-                      ...updated[index],
-                      weightUnit: value,
-                    };
+                  if (field === 'numberOfBoxes') {
+                    const totalBoxes = getTotalBoxesFromPackages(updated);
+                    setFieldValue('trackerRequirement', {
+                      ...values.trackerRequirement,
+                      totalTrackers: totalBoxes,
+                      cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
+                    });
                   }
-                  setFieldValue('packageDimensions', updated);
-                }}
-                onNumberOfBoxesChange={(index, value) => {
-                  const updated = [...values.packageDimensions];
-                  updated[index] = {
-                    ...updated[index],
-                    noOfBoxes: value,
-                  };
-                  setFieldValue('packageDimensions', updated);
-                  const totalBoxes = getTotalBoxesFromPackages(updated);
-                  setFieldValue('trackerRequirement', {
-                    ...values.trackerRequirement,
-                    totalTrackers: totalBoxes,
-                    cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
+                  setPackageErrors((prev) => {
+                    const next = { ...prev };
+                    if (next[index]) {
+                      const entry = { ...next[index] };
+                      delete entry[field];
+                      next[index] = entry;
+                    }
+                    return next;
                   });
                 }}
-                onAddPackage={() => {
+                onTypeChange={(index, packageTypeId, packageTypeName) => {
+                  const selectedType = packageTypes.find((t) => t.id === packageTypeId);
+                  const resetFields: Partial<Package> = {
+                    packageTypeId,
+                    packageTypeName,
+                    dimensionUnit: '',
+                    length: '',
+                    width: '',
+                    height: '',
+                    diameter: '',
+                    weightUnit: '',
+                    weight: '',
+                    numberOfBoxes: '',
+                  };
+                  if (packageTypeId && selectedType) {
+                    selectedType.fields.forEach((field) => {
+                      const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof Package;
+                      if (field.fieldType === 'dropdown' && field.options && field.options.length > 0) {
+                        (resetFields as unknown as Record<keyof Package, string>)[mappedKey] = field.options[0];
+                      }
+                    });
+                  }
+                  const updated = [...values.packageDimensions];
+                  updated[index] = { ...updated[index], ...resetFields };
+                  setFieldValue('packageDimensions', updated);
+                  setPackageErrors((prev) => ({ ...prev, [index]: {} }));
+                }}
+                onAdd={() => {
                   setFieldValue('packageDimensions', [
                     ...values.packageDimensions,
                     {
+                      id: values.packageDimensions.length + 1,
+                      packageTypeId: '',
+                      packageTypeName: '',
+                      dimensionUnit: 'cm',
                       length: '',
                       width: '',
                       height: '',
-                      unit: 'cm',
-                      weight: '',
+                      diameter: '',
                       weightUnit: 'kg',
-                      noOfBoxes: '',
+                      weight: '',
+                      numberOfBoxes: '',
                     },
                   ]);
                 }}
-                removeIcon={
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="m19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
-                }
-                onRemovePackage={(index) => {
+                onRemove={(index) => {
                   handleDeleteConfirmation(() => {
                     const updated = values.packageDimensions.filter((_, i) => i !== index);
                     setFieldValue('packageDimensions', updated);
@@ -1235,9 +1241,25 @@ const RfqSubmit = () => {
                       totalTrackers: totalBoxes,
                       cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
                     });
+                    setPackageErrors((prev) => {
+                      const next: typeof prev = {};
+                      Object.entries(prev).forEach(([k, v]) => {
+                        const ki = parseInt(k);
+                        if (ki < index) next[ki] = v;
+                        else if (ki > index) next[ki - 1] = v;
+                      });
+                      return next;
+                    });
                   });
                 }}
-                packageError={touched.packageDimensions && errors.packageDimensions ? (typeof errors.packageDimensions === 'string' ? errors.packageDimensions : 'Package dimensions are required') : undefined}
+                packageErrors={packageErrors}
+                error={
+                  touched.packageDimensions && errors.packageDimensions
+                    ? typeof errors.packageDimensions === 'string'
+                      ? errors.packageDimensions
+                      : 'Package dimensions are required'
+                    : undefined
+                }
               />
 
               {rfqData?.integrityTracker !== 'No' && rfqData?.integrityTracker !== false && (
