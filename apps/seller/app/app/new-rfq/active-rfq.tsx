@@ -1,7 +1,7 @@
 'use client';
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import styles from './active-rfq.module.css';
 import {
   FilterOption,
@@ -17,6 +17,7 @@ import {
   RfqStatus,
 } from '@wtx/shared/ui';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
+import { SET_SELLER_SERVICE_LOCATION } from 'apps/seller/graphql/mutation/rfq';
 import Cookies from 'js-cookie';
 import { Spinner } from '@wtx/shared/ui';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
@@ -178,7 +179,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [locationLabel, setLocationLabel] = useState('');
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [activeQuickFilter, setActiveQuickFilter] = useState<LocationFilterType | null>(null);
-  const [countryFilterValue, setCountryFilterValue] = useState('');
+  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
+  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
   const [aiRecommended, setAiRecommended] = useState(false);
   const [recommendedRfqPage, setRecommendedRfqPage] = useState(0);
@@ -293,8 +295,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       };
     }
 
-    if (LOCATION_FILTER_ENABLED && locationFilter) {
-      input.locationFilter = locationFilter;
+    if (LOCATION_FILTER_ENABLED) {
+      if (selectedCountries.length > 0) {
+        input.countries = selectedCountries.map((code) => countryOptions.find((o) => o.code === code)?.name || code);
+      } else if (locationFilter && locationFilter.type !== 'MANUAL' && locationFilter.type !== 'COUNTRY') {
+        input.quickFilter = locationFilter.type;
+      }
     }
 
     return input;
@@ -311,6 +317,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     maxAmount,
     locationFilter,
     aiRecommended,
+    selectedCountries,
+    countryOptions,
   ]);
 
   // Fetch RFQs from GraphQL
@@ -352,7 +360,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
 
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
+  const [setSellerServiceLocation] = useMutation(SET_SELLER_SERVICE_LOCATION);
+
   const sellerLocation: LocationState | null = useMemo(() => {
+    // Prefer saved serviceLocation over registrationInformation/address
+    const svc = SellerDetail?.serviceLocation;
+    if (svc?.country || svc?.state) {
+      const label = [svc.city, svc.state, svc.country].filter(Boolean).join(', ');
+      return {
+        label: label || svc.country || svc.state,
+        countryCode: svc.country,
+        countryName: svc.country,
+        state: svc.state || '',
+        city: svc.city,
+      } as LocationState & { countryName?: string };
+    }
+
     const address = SellerDetail?.address || {};
     const registration = SellerDetail?.registrationInformation || {};
     const countryCode = address.countryCode || registration.countryCode || '';
@@ -387,91 +410,51 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   };
 
   const handleQuickFilter = (filterType: LocationFilterType) => {
-    if (filterType === 'INTERNATIONAL') {
-      setCountryFilterValue('');
-      applyLocationFilter({ type: 'INTERNATIONAL' }, '', 'INTERNATIONAL');
+    if (activeQuickFilter === filterType) {
+      setSelectedCountries([]);
+      applyLocationFilter(null, '', null);
       return;
     }
-
-    if (filterType === 'SAME_COUNTRY') {
-      if (!sellerLocation?.countryCode && !sellerLocation?.countryName) {
-        setShowLocationModal(true);
-        return;
-      }
-
-      setCountryFilterValue('');
-      applyLocationFilter(
-        {
-          type: 'SAME_COUNTRY',
-          countryCode: sellerLocation.countryCode,
-          countryName: (sellerLocation as LocationState & { countryName?: string }).countryName,
-        },
-        sellerLocation.label,
-        'SAME_COUNTRY'
-      );
-      return;
-    }
-
-    if (filterType === 'SAME_STATE') {
-      if ((!sellerLocation?.countryCode && !sellerLocation?.countryName) || !sellerLocation?.state) {
-        setShowLocationModal(true);
-        return;
-      }
-
-      setCountryFilterValue('');
-      applyLocationFilter(
-        {
-          type: 'SAME_STATE',
-          countryCode: sellerLocation.countryCode,
-          countryName: (sellerLocation as LocationState & { countryName?: string }).countryName,
-          state: sellerLocation.state,
-        },
-        sellerLocation.label,
-        'SAME_STATE'
-      );
-      return;
-    }
-
-    if (!sellerLocation?.countryCode && !sellerLocation?.countryName && !sellerLocation?.state) {
-      setShowLocationModal(true);
-      return;
-    }
-
-    setCountryFilterValue('');
-    applyLocationFilter(
-      {
-        type: 'NEAR_ME',
-        countryCode: sellerLocation.countryCode,
-        countryName: sellerLocation.countryName,
-        state: sellerLocation.state,
-        lat: sellerLocation.lat,
-        lon: sellerLocation.lon,
-        radiusKm: 100,
-      },
-      sellerLocation.label,
-      'NEAR_ME'
-    );
+    setSelectedCountries([]);
+    applyLocationFilter({ type: filterType }, '', filterType);
   };
 
-  const handleCountryFilterChange = (countryCode: string) => {
-    setCountryFilterValue(countryCode);
-
-    if (!countryCode) {
-      applyLocationFilter(null);
-      return;
+  const handleCountryToggle = (code: string) => {
+    const next = selectedCountries.includes(code)
+      ? selectedCountries.filter((c) => c !== code)
+      : [...selectedCountries, code];
+    setSelectedCountries(next);
+    if (next.length > 0) {
+      setActiveQuickFilter(null);
+      setLocationFilter({ type: 'COUNTRY' });
+      setCurrentPage(0);
+    } else {
+      applyLocationFilter(null, '', null);
     }
-
-    const selectedCountry = countryOptions.find((country) => country.code === countryCode);
-    applyLocationFilter(
-      { type: 'COUNTRY', countryCode, countryName: selectedCountry?.name },
-      selectedCountry?.name || countryCode,
-      'COUNTRY'
-    );
   };
 
   const handleApplyLocation = (location: LocationState) => {
+    const city = location.city || '';
+    const state = location.state || '';
+    const country = location.countryName || location.countryCode || '';
+    const hasCoordinates = location.lat != null && location.lon != null;
+
+    if (city || state || country) {
+      setSellerServiceLocation({
+        variables: {
+          sellerId: currentSeller,
+          input: {
+            city,
+            state,
+            country,
+            source: hasCoordinates ? 'DETECTED' : 'MANUAL',
+          },
+        },
+      }).catch(() => {});
+    }
+
     if (location.searchText?.trim()) {
-      setCountryFilterValue('');
+      setSelectedCountries([]);
       applyLocationFilter(
         {
           type: 'MANUAL',
@@ -484,21 +467,20 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       return;
     }
 
-    const hasCoordinates = location.lat != null && location.lon != null;
     const filterType: LocationFilterType = hasCoordinates
       ? 'NEAR_ME'
-      : location.state
+      : state
         ? 'SAME_STATE'
         : 'SAME_COUNTRY';
 
-    setCountryFilterValue('');
+    setSelectedCountries([]);
     applyLocationFilter(
       {
         type: filterType,
         countryCode: location.countryCode,
         countryName: location.countryName,
-        state: location.state,
-        city: location.city,
+        state,
+        city,
         postalCode: location.postalCode,
         lat: location.lat,
         lon: location.lon,
@@ -724,10 +706,20 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         lon: locationFilter?.lon,
       }
     : sellerLocation;
-  const showLocationBanner = LOCATION_FILTER_ENABLED
-    && !!locationFilter
-    && locationFilter.type !== 'INTERNATIONAL'
-    && !!locationLabel;
+
+  const apiRecentLocations: LocationState[] = useMemo(() => {
+    const raw = SellerDetail?.recentLocations;
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter((l: any) => l?.country || l?.state)
+      .map((l: any) => ({
+        label: [l.city, l.state, l.country].filter(Boolean).join(', '),
+        countryCode: l.country || '',
+        countryName: l.country || '',
+        state: l.state || '',
+        city: l.city || '',
+      }));
+  }, [SellerDetail]);
 
   return (
     <section className={styles.container}>
@@ -741,39 +733,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
         {LOCATION_FILTER_ENABLED && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {showLocationBanner && (
-              <div
-                style={{
-                  alignItems: 'center',
-                  background: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
-                  borderRadius: '12px',
-                  color: '#166534',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  padding: '10px 14px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: 600 }}>
-                  <i className="fa fa-map-marker" />
-                  <span>Showing results near: {locationLabel}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowLocationModal(true)}
-                  style={{
-                    background: 'transparent',
-                    border: 0,
-                    color: '#166534',
-                    cursor: 'pointer',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                  }}
-                >
-                  Change Location
-                </button>
+            <div style={{ alignItems: 'center', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
+              <div style={{ alignItems: 'center', display: 'flex', gap: '8px', fontSize: '14px' }}>
+                <i className="fa fa-map-marker" style={{ color: '#1fc16b', fontSize: '16px' }} />
+                <span style={{ color: '#667085' }}>Showing results near:</span>
+                <span style={{ color: '#101828', fontWeight: 700 }}>
+                  {locationLabel || sellerLocation?.label || 'Set your location'}
+                </span>
               </div>
-            )}
+              <button
+                type="button"
+                onClick={() => setShowLocationModal(true)}
+                style={{ background: 'transparent', border: 0, color: '#1570EF', cursor: 'pointer', fontSize: '13px', fontWeight: 600, textDecoration: 'underline' }}
+              >
+                Change Location
+              </button>
+            </div>
 
             <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between' }}>
               <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -833,28 +808,57 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 </button>
               </div>
 
-              <select
-                value={countryFilterValue}
-                onChange={(event) => handleCountryFilterChange(event.target.value)}
-                aria-label="Filter RFQs by country"
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #d7d7d7',
-                  borderRadius: '10px',
-                  color: '#101828',
-                  fontSize: '14px',
-                  height: '42px',
-                  minWidth: '220px',
-                  padding: '8px 12px',
-                }}
-              >
-                <option value="">Country filter</option>
-                {countryOptions.map((country) => (
-                  <option key={country.code} value={country.code}>
-                    {country.name}
-                  </option>
-                ))}
-              </select>
+              <div style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowCountryDropdown((prev) => !prev)}
+                  style={{ alignItems: 'center', background: '#ffffff', border: `1px solid ${selectedCountries.length > 0 ? '#1fc16b' : '#d7d7d7'}`, borderRadius: '10px', color: selectedCountries.length > 0 ? '#101828' : '#667085', cursor: 'pointer', display: 'flex', fontSize: '14px', gap: '6px', minWidth: '220px', padding: '8px 12px' }}
+                >
+                  <span style={{ flex: 1, textAlign: 'left' }}>
+                    {selectedCountries.length === 0
+                      ? 'Country filter'
+                      : selectedCountries.length === 1
+                        ? countryOptions.find((c) => c.code === selectedCountries[0])?.name || selectedCountries[0]
+                        : `${selectedCountries.length} countries selected`}
+                  </span>
+                  <i className={`fa fa-chevron-${showCountryDropdown ? 'up' : 'down'}`} style={{ color: '#667085', fontSize: '12px' }} />
+                </button>
+                {showCountryDropdown && (
+                  <>
+                    <div onClick={() => setShowCountryDropdown(false)} style={{ bottom: 0, left: 0, position: 'fixed', right: 0, top: 0, zIndex: 99 }} />
+                    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.12)', maxHeight: '240px', minWidth: '240px', overflowY: 'auto', position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 100 }}>
+                      {selectedCountries.length > 0 && (
+                        <div style={{ borderBottom: '1px solid #f1f5f9', padding: '6px 12px' }}>
+                          <button
+                            type="button"
+                            onClick={() => { setSelectedCountries([]); applyLocationFilter(null, '', null); }}
+                            style={{ background: 'transparent', border: 0, color: '#ef4444', cursor: 'pointer', fontSize: '12px', fontWeight: 600, padding: 0 }}
+                          >
+                            Clear all
+                          </button>
+                        </div>
+                      )}
+                      {countryOptions.map((country) => {
+                        const isChecked = selectedCountries.includes(country.code);
+                        return (
+                          <label
+                            key={country.code}
+                            style={{ alignItems: 'center', background: isChecked ? '#f0fdf4' : 'transparent', cursor: 'pointer', display: 'flex', gap: '8px', padding: '8px 12px' }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => handleCountryToggle(country.code)}
+                              style={{ accentColor: '#1fc16b', cursor: 'pointer', height: '16px', width: '16px' }}
+                            />
+                            <span style={{ color: '#101828', fontSize: '13px' }}>{country.name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -1025,6 +1029,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             currentLocation={locationModalCurrent}
             onApply={handleApplyLocation}
             onClose={() => setShowLocationModal(false)}
+            apiRecentLocations={apiRecentLocations}
           />
         )}
       </div>

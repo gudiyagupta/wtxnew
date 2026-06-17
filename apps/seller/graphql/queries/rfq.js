@@ -823,6 +823,22 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
     total
     totalRfqCount
     unreadChangeRequestCountTotal
+    appliedLocation {
+      city
+      state
+      country
+    }
+    emptyStateContext {
+      selectedCountry
+      hasResultsInSelectedCountry
+      locationMissing
+    }
+    groupedRFQs {
+      preferredMatches { id matchScore matchTier expiryDate }
+      nearYou          { id matchScore matchTier expiryDate }
+      withinCountry    { id matchScore matchTier expiryDate }
+      global           { id matchScore matchTier expiryDate }
+    }
     items {
       id
       typename
@@ -916,6 +932,13 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       trackerData
       selectedQuoteId
       sellerPoId
+      matchScore
+      matchTier
+      preferredVendorLocations {
+        city
+        state
+        country
+      }
       changeRequest {
         message
         read
