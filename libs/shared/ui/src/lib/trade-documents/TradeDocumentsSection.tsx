@@ -37,6 +37,8 @@ type Props = {
   documents?: TradeDocument[];
   canUpload?: boolean;
   onUpload?: (payload: UploadTradeDocumentPayload) => Promise<void> | void;
+  /** Skip status-gate and always render (used on pre-shipment pages) */
+  forceVisible?: boolean;
   /** Inject the app-specific AttachmentViewer so the shared lib stays decoupled */
   AttachmentViewer?: React.ComponentType<{
     isOpen: boolean;
@@ -44,6 +46,8 @@ type Props = {
     attachments: ViewerItem[];
     initialIndex?: number;
   }>;
+  /** Order type — passed only from PPD (gox | thirdParty) */
+  orderType?: string;
 };
 
 const BADGE_MAP: Record<string, string> = {
@@ -115,7 +119,9 @@ export function TradeDocumentsSection({
   documents = DUMMY_DOCUMENTS,
   canUpload = true,
   onUpload,
+  forceVisible = false,
   AttachmentViewer,
+  orderType,
 }: Props) {
   const [showModal, setShowModal] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -130,14 +136,32 @@ export function TradeDocumentsSection({
     setViewerOpen(true);
   };
 
+  const downloadFile = async (doc: TradeDocument) => {
+    try {
+      const response = await fetch(doc.url);
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = doc.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      // fallback: just open in new tab
+    }
+    window.open(doc.url, '_blank');
+  };
+
   const visibleDocs = expanded ? documents : documents.slice(0, PREVIEW_COUNT);
   const hasMore = documents.length > PREVIEW_COUNT;
 
-  /* Only render when status qualifies */
-  if (!TRADE_DOC_VISIBLE_STATUSES.includes(orderStatus)) return null;
+  /* Only render when status qualifies (skip gate when forceVisible) */
+  if (!forceVisible && !TRADE_DOC_VISIBLE_STATUSES.includes(orderStatus)) return null;
 
   const handleUpload = async (payload: UploadTradeDocumentPayload) => {
-    if (onUpload) await onUpload(payload);
+    if (onUpload) await onUpload({ ...payload, orderType });
   };
 
   return (
@@ -152,13 +176,19 @@ export function TradeDocumentsSection({
             <button className={styles.infoBtn} type="button" aria-label="Document info">
               <Info size={14} />
               <div className={styles.tooltip}>
-                Commonly uploaded international trade documents include:{'\n'}
-                • Commercial Invoice{'\n'}
-                • Certificate of Origin{'\n'}
-                • Packing List{'\n'}
-                • Pro Forma Invoice{'\n'}
-                • Export / Import Permits{'\n\n'}
-                Additional documents may be required depending on shipment destination, product category, and customs regulations.
+                <p className={styles.tooltipTitle}>
+                  Commonly uploaded international trade documents include:
+                </p>
+                <ul className={styles.tooltipList}>
+                  <li>Commercial Invoice</li>
+                  <li>Certificate of Origin</li>
+                  <li>Packing List</li>
+                  <li>Pro Forma Invoice</li>
+                  <li>Export/Import permits</li>
+                </ul>
+                <p className={styles.tooltipFooter}>
+                  Additional documents may be required depending on shipment destination, product category, and customs regulations.
+                </p>
               </div>
             </button>
           </div>
@@ -168,6 +198,8 @@ export function TradeDocumentsSection({
               className={styles.uploadBtn}
               type="button"
               onClick={() => setShowModal(true)}
+              disabled={documents.length >= 5}
+              title={documents.length >= 5 ? 'Maximum 5 documents allowed' : undefined}
             >
               <Upload size={14} />
               Upload Document
@@ -204,7 +236,7 @@ export function TradeDocumentsSection({
                         {getDocLabel(doc.documentType)}
                       </span>
                     </td>
-                    <td>{doc.uploadedBy} ({doc.uploadedByRole})</td>
+                    <td>{doc.uploadedByRole ? `${doc.uploadedBy} (${doc.uploadedByRole})` : doc.uploadedBy}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{doc.uploadedAt}</td>
                     <td>
                       <div className={styles.actions}>
@@ -218,7 +250,7 @@ export function TradeDocumentsSection({
                         <button
                           className={styles.downloadBtn}
                           type="button"
-                          onClick={() => openViewer(doc, idx)}
+                          onClick={() => downloadFile(doc)}
                         >
                           <Download size={13} /> Download
                         </button>

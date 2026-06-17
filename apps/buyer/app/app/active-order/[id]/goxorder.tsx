@@ -19,7 +19,9 @@ import {
 } from 'apps/buyer/graphql/queries/order';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
-import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID  } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID, GET_TRADE_DOCUMENTS_LIST, UPLOAD_TRADE_DOCUMENT, ATTACH_FEDEX_POST_DOCUMENT } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { Storage } from 'aws-amplify';
+import type { TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import {
   AdditionalNotesSummaryCard,
   TransportDetailsCard,
@@ -132,6 +134,113 @@ const resolveCurrentOwnerLabel = (value?: string | null) => {
   }
 };
 
+function normalizeDocType(apiType: string): string {
+  const lower = (apiType ?? '').toLowerCase();
+  if (lower === 'other') return 'other_customs';
+  return lower;
+}
+
+function formatTradeDocDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString('en-US', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function formatUploadedByRole(role: string): string {
+  const map: Record<string, string> = { buyer: 'Buyer', seller: 'Seller', ppd: 'PPD', transx: 'GoX' };
+  return map[(role ?? '').toLowerCase()] ?? role ?? '';
+}
+
+function SubOrderTradeDocuments({
+  orderId,
+  orderStatus,
+  isInternational,
+  isFedex,
+}: {
+  orderId: string;
+  orderStatus: string;
+  isInternational: boolean;
+  isFedex: boolean;
+}) {
+  const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
+  const [attachPostMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
+
+  const { data, refetch } = useQuery(GET_TRADE_DOCUMENTS_LIST, {
+    variables: { input: { orderId } },
+    skip: !orderId || !isInternational,
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const documents: TradeDocument[] = (data?.getTradeDocumentsList?.data ?? []).map(
+    (doc: any): TradeDocument => ({
+      id: doc.id,
+      name: doc.document?.name ?? 'Unknown',
+      documentType: normalizeDocType(doc.documentType ?? ''),
+      uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
+      uploadedByRole: '',
+      uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
+      url: doc.document?.url ?? '',
+    })
+  );
+
+  const handleUpload = async (payload: UploadTradeDocumentPayload) => {
+    const toastId = toast.loading('Uploading document...');
+    try {
+      const ext = payload.file.name.split('.').pop() ?? 'bin';
+      const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
+      const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
+      const signedUrl = await Storage.get(stored.key, { level: 'public' });
+      const cleanUrl = (signedUrl as string).split('?')[0];
+      const docInput = { id: stored.key, url: cleanUrl, name: payload.file.name, type: payload.file.type };
+
+      const postStatuses = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'];
+      const trackingNumber = data?.getTradeDocumentsList?.masterTrackingNumber ?? null;
+      const isPostShipment = isFedex && !!trackingNumber && postStatuses.includes(orderStatus);
+
+      let success = false;
+      let errorMsg = 'Upload failed';
+
+      if (isPostShipment) {
+        const { data: res } = await attachPostMutation({
+          variables: { input: { orderId, trackingNumber, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null } },
+        });
+        success = res?.attachFedexPostDocument?.success;
+        errorMsg = res?.attachFedexPostDocument?.message || 'Upload failed';
+      } else {
+        const { data: res } = await uploadMutation({
+          variables: { input: { orderId, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null } },
+        });
+        success = res?.uploadTradeDocument?.success;
+        errorMsg = res?.uploadTradeDocument?.message || 'Upload failed';
+      }
+
+      if (success) { toast.success('Document uploaded successfully'); refetch?.(); }
+      else { toast.error(errorMsg); }
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
+
+  if (!isInternational) return null;
+
+  return (
+    <TradeDocumentsSection
+      orderStatus={orderStatus}
+      documents={documents}
+      canUpload={true}
+      onUpload={handleUpload}
+      AttachmentViewer={AttachmentViewer}
+    />
+  );
+}
+
 export default function GoxOrder({
   orderData,
   connectedOrdersData,
@@ -156,6 +265,101 @@ export default function GoxOrder({
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [GenerateQRDataB2B] = useMutation(GENERATE_QR_DATA_B2B_BUYER);
   const [GenerateLabel] = useLazyQuery(GENERATE_LABEL);
+  const [uploadTradeDocMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
+  const [attachFedexPostDocMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
+
+  const { data: tradeDocsData, refetch: refetchTradeDocs } = useQuery(
+    GET_TRADE_DOCUMENTS_LIST,
+    {
+      variables: { input: { orderId: poId ?? '' } },
+      skip: !poId,
+      fetchPolicy: 'cache-and-network',
+    }
+  );
+
+  const tradeDocuments: TradeDocument[] = (
+    tradeDocsData?.getTradeDocumentsList?.data ?? []
+  ).map((doc: any): TradeDocument => ({
+    id: doc.id,
+    name: doc.document?.name ?? 'Unknown',
+    documentType: normalizeDocType(doc.documentType ?? ''),
+    uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
+    uploadedByRole: '',
+    uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
+    url: doc.document?.url ?? '',
+  }));
+
+  const handleTradeDocUpload = async (payload: UploadTradeDocumentPayload) => {
+    const toastId = toast.loading('Uploading document...');
+    try {
+      const ext = payload.file.name.split('.').pop() ?? 'bin';
+      const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
+      const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
+      const signedUrl = await Storage.get(stored.key, { level: 'public' });
+      const cleanUrl = (signedUrl as string).split('?')[0];
+
+      const docInput = {
+        id: stored.key,
+        url: cleanUrl,
+        name: payload.file.name,
+        type: payload.file.type,
+      };
+
+      const postShipmentStatuses = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'];
+      const trackingNumber =
+        orderData?.trackingNumber ??
+        orderData?.masterTrackingNumber ??
+        orderData?.deliveryData?.[0]?.trackingNumber ??
+        null;
+      const isPostShipment =
+        isFedexThirdPartyTransport &&
+        !!trackingNumber &&
+        postShipmentStatuses.includes(orderData?.orderStatus ?? '');
+
+      let success = false;
+      let errorMsg = 'Upload failed';
+
+      if (isPostShipment) {
+        const { data: uploadData } = await attachFedexPostDocMutation({
+          variables: {
+            input: {
+              orderId: poId,
+              trackingNumber,
+              documentType: payload.documentType.toUpperCase(),
+              document: docInput,
+              notes: payload.notes || null,
+            },
+          },
+        });
+        success = uploadData?.attachFedexPostDocument?.success;
+        errorMsg = uploadData?.attachFedexPostDocument?.message || 'Upload failed';
+      } else {
+        const { data: uploadData } = await uploadTradeDocMutation({
+          variables: {
+            input: {
+              orderId: poId,
+              documentType: payload.documentType.toUpperCase(),
+              document: docInput,
+              notes: payload.notes || null,
+            },
+          },
+        });
+        success = uploadData?.uploadTradeDocument?.success;
+        errorMsg = uploadData?.uploadTradeDocument?.message || 'Upload failed';
+      }
+
+      if (success) {
+        toast.success('Document uploaded successfully');
+        refetchTradeDocs?.();
+      } else {
+        toast.error(errorMsg);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -648,12 +852,45 @@ export default function GoxOrder({
           }}
         />
 
-        {/* International Trade Documents — visible from READY_FOR_PICKUP → DELIVERED */}
-        <TradeDocumentsSection
-          orderStatus={orderData?.orderStatus ?? ''}
-          canUpload={true}
-          AttachmentViewer={AttachmentViewer}
-        />
+        {/* International Trade Documents — per-sub-order in multi-order mode, global otherwise */}
+        {/* FedEx: show only when international; normal orders: always show */}
+        {(isFedexThirdPartyTransport ? !!orderData?.isInternational : true) && (() => {
+          const txDetails = Array.isArray(orderData?.transxOrderDetails)
+            ? orderData.transxOrderDetails
+            : [];
+          if (txDetails.length > 1) {
+            return txDetails.map((transxDetail: any, idx: number) => {
+              const detailPoId =
+                transxDetail?.id ||
+                transxDetail?.transxPo?.transxOrderId ||
+                transxDetail?.transxPo?.ppdPOId ||
+                poId;
+              const detailIsFedex = String(
+                transxDetail?.thirdPartyServiceType ??
+                transxDetail?.serviceType ??
+                orderData?.thirdPartyServiceType ?? ''
+              ).toUpperCase().includes('FEDEX');
+              return (
+                <SubOrderTradeDocuments
+                  key={detailPoId || idx}
+                  orderId={detailPoId || orderData.id}
+                  orderStatus={transxDetail?.orderStatus || orderData?.orderStatus ?? ''}
+                  isInternational={detailIsFedex ? !!orderData?.isInternational : true}
+                  isFedex={detailIsFedex}
+                />
+              );
+            });
+          }
+          return (
+            <TradeDocumentsSection
+              orderStatus={orderData?.orderStatus ?? ''}
+              documents={tradeDocuments}
+              canUpload={true}
+              onUpload={handleTradeDocUpload}
+              AttachmentViewer={AttachmentViewer}
+            />
+          );
+        })()}
 
         {orderData?.orderStatus === 'DELIVERED' && (
           <SellerOrderSummary

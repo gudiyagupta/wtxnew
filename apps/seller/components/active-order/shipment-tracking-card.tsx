@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, forwardRef, useMemo } from 'react';
-import { ExternalLink, MoreVertical, Thermometer, Droplets, Info } from 'lucide-react';
+import { ExternalLink, Globe, MoreVertical, Thermometer, Droplets, Info } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import {
   GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
@@ -983,6 +983,13 @@ export default function ShipmentTrackingCard({
                   </div>
                 </div>
               </div>
+
+              {orderDetailsData?.isInternational && (
+                <div className={styles.internationalBadge}>
+                  <Globe size={13} />
+                  <span>International Shipment &mdash; {orderDetailsData?.pickupAddress?.country || 'N/A'} &rarr; {orderDetailsData?.deliveryAddress?.[0]?.country || 'N/A'}</span>
+                </div>
+              )}
             </>
           )}
           {statusToUse === 'DELIVERED' &&

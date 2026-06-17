@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import moment from 'moment';
 import Image from 'next/image';
-import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
+import { Globe, MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
 import QRCodeModal from '../modal/qr-code-modal';
 import styles from './shipment-tracking-card.module.css';
@@ -330,6 +330,13 @@ export default function ShipmentTrackingCard({
           </div>
         </div>
       </div>
+
+      {orderData?.isInternational && (
+        <div className={styles.internationalBadge}>
+          <Globe size={13} />
+          <span>International Shipment &mdash; {pickupAddress?.country || 'N/A'} &rarr; {deliveryAddress?.country || 'N/A'}</span>
+        </div>
+      )}
 
       {/* View Items Link */}
       {hasPackageDetails && (

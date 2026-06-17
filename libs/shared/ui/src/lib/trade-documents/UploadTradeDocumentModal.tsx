@@ -16,6 +16,7 @@ export type UploadTradeDocumentPayload = {
   documentType: string;
   file: File;
   notes: string;
+  orderType?: string;
 };
 
 type Props = {

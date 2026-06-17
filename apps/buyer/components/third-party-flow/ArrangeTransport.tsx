@@ -3,8 +3,9 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
-import { PageHeader } from '@wtx/shared/ui';
+import { PageHeader, TradeDocumentsSection, TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import { useApolloClient, useQuery, useLazyQuery, useMutation } from '@apollo/client';
+import { Storage } from 'aws-amplify';
 import toast from 'react-hot-toast';
 import DatePickerField from './DatePickerField';
 import TimePickerField from './TimePickerField';
@@ -18,11 +19,13 @@ import {
   GET_RATES,
   CREATE_PICKUP_DATE,
   UPDATE_ORDER_ADDRESS,
+  ATTACH_FEDEX_PRE_DOCUMENT,
 } from '../../graphql/queries/new-rfq/third-party';
 import { SAVE_SHIPMENT_API } from '../../graphql/mutation/shipment';
-import { GER_ADDRESS } from '../../graphql/queries/new-rfq/new-rfq';
+import { GER_ADDRESS, GET_TRADE_DOCUMENTS_LIST } from '../../graphql/queries/new-rfq/new-rfq';
 import Cookies from 'js-cookie';
 import styles from './ArrangeTransport.module.css';
+import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
 
 // Constants
 const DEFAULT_SERVICE_TYPE = 'FEDEX_GROUND';
@@ -378,6 +381,24 @@ const mapDhlRate = (rate: any, index: number): ShippingService => {
   };
 };
 
+function normalizeDocType(apiType: string): string {
+  const lower = (apiType ?? '').toLowerCase();
+  if (lower === 'other') return 'other_customs';
+  return lower;
+}
+function formatTradeDocDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString('en-US', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+  } catch { return iso; }
+}
+function formatUploadedByRole(role: string): string {
+  const map: Record<string, string> = { buyer: 'Buyer', seller: 'Seller', ppd: 'PPD', transx: 'GoX' };
+  return map[(role ?? '').toLowerCase()] ?? role ?? '';
+}
+
 const ArrangeTransport: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -665,6 +686,65 @@ const ArrangeTransport: React.FC = () => {
       toast.error('Failed to save shipment details');
     },
   });
+
+  const [attachFedexPreDocMutation] = useMutation(ATTACH_FEDEX_PRE_DOCUMENT);
+
+  const { data: preTradeDocsData, refetch: refetchPreTradeDocs } = useQuery(
+    GET_TRADE_DOCUMENTS_LIST,
+    {
+      variables: { input: { orderId: poId ?? '' } },
+      skip: !poId,
+      fetchPolicy: 'cache-and-network',
+    }
+  );
+
+  const preTradeDocuments: TradeDocument[] = (
+    preTradeDocsData?.getTradeDocumentsList?.data ?? []
+  ).map((doc: any): TradeDocument => ({
+    id: doc.id,
+    name: doc.document?.name ?? 'Unknown',
+    documentType: normalizeDocType(doc.documentType ?? ''),
+    uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
+    uploadedByRole: '',
+    uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
+    url: doc.document?.url ?? '',
+  }));
+
+  const handlePreDocUpload = async (payload: UploadTradeDocumentPayload) => {
+    const toastId = toast.loading('Uploading document...');
+    try {
+      const ext = payload.file.name.split('.').pop() ?? 'bin';
+      const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
+      const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
+      const signedUrl = await Storage.get(stored.key, { level: 'public' });
+      const cleanUrl = (signedUrl as string).split('?')[0];
+      const { data: uploadData } = await attachFedexPreDocMutation({
+        variables: {
+          input: {
+            orderId: poId,
+            documentType: payload.documentType.toUpperCase(),
+            document: {
+              id: stored.key,
+              url: cleanUrl,
+              name: payload.file.name,
+              type: payload.file.type,
+            },
+            notes: payload.notes || null,
+          },
+        },
+      });
+      if (uploadData?.attachFedexPreDocument?.success) {
+        toast.success('Document uploaded successfully');
+        refetchPreTradeDocs?.();
+      } else {
+        toast.error(uploadData?.attachFedexPreDocument?.message || 'Upload failed');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
 
   // Format address for display
   const formatAddressDisplay = useCallback((address: {
@@ -1383,6 +1463,7 @@ const ArrangeTransport: React.FC = () => {
   const hasRates = fedExServices.length > 0 || upsServices.length > 0 || dhlServices.length > 0;
   const isRatesLoading = loadingRates || loadingGetRates;
   const isGetQuotesDisabled = isRatesLoading;
+  const isInternational = !!orderData?.isInternational;
 
   return (
     <div className={styles.container}>
@@ -1628,6 +1709,18 @@ const ArrangeTransport: React.FC = () => {
             {isRatesLoading ? 'Loading rates...' : 'Get quotes'}
           </button>
         </section>
+
+        {/* International Trade Documents Section - pre-shipment upload */}
+        {isInternational && (
+          <TradeDocumentsSection
+            orderStatus={orderData?.orderStatus ?? ''}
+            documents={preTradeDocuments}
+            canUpload={true}
+            onUpload={handlePreDocUpload}
+            forceVisible={true}
+            AttachmentViewer={AttachmentViewer}
+          />
+        )}
 
         {/* Choose Providers and Package Section - Only show when rates are available */}
         {hasRates && (

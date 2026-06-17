@@ -1014,3 +1014,50 @@ mutation RemovePayxAccountByIndex($input: removePayxAccountByIndexInput!) {
     message
   }
 }`
+
+export const GET_TRADE_DOCUMENTS_LIST = gql`
+  query GetTradeDocumentsList($input: GetTradeDocumentsListInput!) {
+    getTradeDocumentsList(input: $input) {
+      success
+      message
+      masterTrackingNumber
+      data {
+        id
+        orderId
+        orderType
+        documentType
+        uploadPhase
+        trackingNumber
+        document {
+          id
+          url
+          name
+          type
+        }
+        uploadedBy
+        uploadedByUserId
+        status
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
+export const UPLOAD_TRADE_DOCUMENT = gql`
+  mutation UploadTradeDocument($input: UploadTradeDocumentInput!) {
+    uploadTradeDocument(input: $input) {
+      success
+      message
+    }
+  }
+`;
+
+export const ATTACH_FEDEX_POST_DOCUMENT = gql`
+  mutation AttachFedexPostDocument($input: AttachFedexPostDocumentInput!) {
+    attachFedexPostDocument(input: $input) {
+      success
+      message
+    }
+  }
+`;
