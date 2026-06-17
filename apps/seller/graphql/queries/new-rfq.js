@@ -1020,22 +1020,27 @@ export const GET_TRADE_DOCUMENTS_LIST = gql`
     getTradeDocumentsList(input: $input) {
       success
       message
-      masterTrackingNumber
       data {
         id
         orderId
         orderType
+        logisticsDirection
+        thirdPartyShipmentId
+        trackingNumber
         documentType
         uploadPhase
-        trackingNumber
         document {
           id
           url
           name
           type
         }
+        notes
         uploadedBy
         uploadedByUserId
+        isVisibleToDriver
+        fedexPreDocId
+        fedexPostDocId
         status
         createdAt
         updatedAt

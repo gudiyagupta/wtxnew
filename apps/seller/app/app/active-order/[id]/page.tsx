@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import React, { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
@@ -338,11 +338,13 @@ function SubOrderTradeDocuments({
   orderStatus,
   isInternational,
   isFedex,
+  orderType,
 }: {
   orderId: string;
   orderStatus: string;
   isInternational: boolean;
   isFedex: boolean;
+  orderType: string;
 }) {
   const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
   const [attachPostMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
@@ -384,13 +386,13 @@ function SubOrderTradeDocuments({
 
       if (isPostShipment) {
         const { data: res } = await attachPostMutation({
-          variables: { input: { orderId, trackingNumber, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null } },
+          variables: { input: { orderId, trackingNumber, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null, orderType: payload.orderType } },
         });
         success = res?.attachFedexPostDocument?.success;
         errorMsg = res?.attachFedexPostDocument?.message || 'Upload failed';
       } else {
         const { data: res } = await uploadMutation({
-          variables: { input: { orderId, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null } },
+          variables: { input: { orderId, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null, orderType: payload.orderType } },
         });
         success = res?.uploadTradeDocument?.success;
         errorMsg = res?.uploadTradeDocument?.message || 'Upload failed';
@@ -414,6 +416,7 @@ function SubOrderTradeDocuments({
       canUpload={true}
       onUpload={handleUpload}
       AttachmentViewer={AttachmentViewer}
+      orderType={orderType}
     />
   );
 }
@@ -535,6 +538,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               documentType: payload.documentType.toUpperCase(),
               document: docInput,
               notes: payload.notes || null,
+              orderType: payload.orderType,
             },
           },
         });
@@ -548,6 +552,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               documentType: payload.documentType.toUpperCase(),
               document: docInput,
               notes: payload.notes || null,
+              orderType: payload.orderType,
             },
           },
         });
@@ -741,6 +746,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // FedEx orders: show trade docs only when international
   // Normal orders: show trade docs for all (domestic + international)
   const showTradeDocsSection = isFedexOrder ? !!orderData?.isInternational : true;
+  const resolvedOrderType = isFedexOrder ? 'thirdParty' : 'gox';
 
   // Determine which orderId and orderStatus to use for CheckOrderStatus
   // For multiple orders: use the specific transxOrderDetail that QR was generated for
@@ -1510,9 +1516,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     />
                     <SubOrderTradeDocuments
                       orderId={detailPoId || orderData.id}
-                      orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                      orderStatus={orderData.orderStatus}
                       isInternational={detailShowTradeDocs}
                       isFedex={detailIsFedex}
+                      orderType={detailIsFedex ? 'thirdParty' : 'gox'}
                     />
                   </React.Fragment>
                 );
@@ -1645,6 +1652,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             canUpload={true}
             onUpload={handleTradeDocUpload}
             AttachmentViewer={AttachmentViewer}
+            orderType={resolvedOrderType}
           />
         )}
 

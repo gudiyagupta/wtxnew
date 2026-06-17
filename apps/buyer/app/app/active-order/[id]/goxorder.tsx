@@ -161,11 +161,13 @@ function SubOrderTradeDocuments({
   orderStatus,
   isInternational,
   isFedex,
+  orderType,
 }: {
   orderId: string;
   orderStatus: string;
   isInternational: boolean;
   isFedex: boolean;
+  orderType: string;
 }) {
   const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
   const [attachPostMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
@@ -207,13 +209,13 @@ function SubOrderTradeDocuments({
 
       if (isPostShipment) {
         const { data: res } = await attachPostMutation({
-          variables: { input: { orderId, trackingNumber, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null } },
+          variables: { input: { orderId, trackingNumber, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null, orderType: payload.orderType } },
         });
         success = res?.attachFedexPostDocument?.success;
         errorMsg = res?.attachFedexPostDocument?.message || 'Upload failed';
       } else {
         const { data: res } = await uploadMutation({
-          variables: { input: { orderId, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null } },
+          variables: { input: { orderId, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null, orderType: payload.orderType } },
         });
         success = res?.uploadTradeDocument?.success;
         errorMsg = res?.uploadTradeDocument?.message || 'Upload failed';
@@ -237,6 +239,7 @@ function SubOrderTradeDocuments({
       canUpload={true}
       onUpload={handleUpload}
       AttachmentViewer={AttachmentViewer}
+      orderType={orderType}
     />
   );
 }
@@ -328,6 +331,7 @@ export default function GoxOrder({
               documentType: payload.documentType.toUpperCase(),
               document: docInput,
               notes: payload.notes || null,
+              orderType: payload.orderType,
             },
           },
         });
@@ -341,6 +345,7 @@ export default function GoxOrder({
               documentType: payload.documentType.toUpperCase(),
               document: docInput,
               notes: payload.notes || null,
+              orderType: payload.orderType,
             },
           },
         });
@@ -390,6 +395,7 @@ export default function GoxOrder({
     ]
       .filter(Boolean)
       .some((value) => String(value).toUpperCase().includes('FEDEX'));
+  const resolvedOrderType = isFedexThirdPartyTransport ? 'thirdParty' : 'gox';
 
   // State for action buttons
   const [showMessageDropdown, setShowMessageDropdown] = useState(false);
@@ -877,6 +883,7 @@ export default function GoxOrder({
                   orderStatus={transxDetail?.orderStatus || orderData?.orderStatus ?? ''}
                   isInternational={detailIsFedex ? !!orderData?.isInternational : true}
                   isFedex={detailIsFedex}
+                  orderType={detailIsFedex ? 'thirdParty' : 'gox'}
                 />
               );
             });
@@ -888,6 +895,7 @@ export default function GoxOrder({
               canUpload={true}
               onUpload={handleTradeDocUpload}
               AttachmentViewer={AttachmentViewer}
+              orderType={resolvedOrderType}
             />
           );
         })()}
