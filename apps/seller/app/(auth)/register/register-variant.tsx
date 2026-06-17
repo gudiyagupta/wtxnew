@@ -811,40 +811,38 @@ export default function RegisterControl() {
                     </div>
                   )}
                   {/* Data Sharing Consent */}
-                  {!loginViaUSDA && (
-                    <div className="mb-4">
-                      <div className="form-check">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          id="ssoConsent"
-                          name="ssoConsent"
-                          checked={values.ssoConsent || false}
-                          onChange={(e) => {
-                            setFieldValue('ssoConsent', e.target.checked);
-                          }}
-                        />
-                        <label
-                          className="form-check-label d-flex align-items-center"
-                          htmlFor="ssoConsent"
-                        >
-                          <span className="checkbox-label1">
-                            I agree to data sharing across World TradeX platforms
-                          </span>
-                          <RegisterTooltip>
-                            <p className="mb-0 fs-6 text-secondary" style={{ marginBottom: '0' }}>
-                              I authorize <strong>World TradeX</strong> to securely use this account across all its
-                              services to streamline login and onboarding, in accordance with the{' '}
-                              <a href="/privacy-policy" target="_blank" style={{ color: '#183B59', fontWeight: 500 }}>
-                                Privacy Policy
-                              </a>
-                              .
-                            </p>
-                          </RegisterTooltip>
-                        </label>
-                      </div>
+                  <div className="mb-4">
+                    <div className="form-check">
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        id="ssoConsent"
+                        name="ssoConsent"
+                        checked={values.ssoConsent || false}
+                        onChange={(e) => {
+                          setFieldValue('ssoConsent', e.target.checked);
+                        }}
+                      />
+                      <label
+                        className="form-check-label d-flex align-items-center"
+                        htmlFor="ssoConsent"
+                      >
+                        <span className="checkbox-label1">
+                          I agree to data sharing across World TradeX platforms
+                        </span>
+                        <RegisterTooltip>
+                          <p className="mb-0 fs-6 text-secondary" style={{ marginBottom: '0' }}>
+                            I authorize <strong>World TradeX</strong> to securely use this account across all its
+                            services to streamline login and onboarding, in accordance with the{' '}
+                            <a href="/privacy-policy" target="_blank" style={{ color: '#183B59', fontWeight: 500 }}>
+                              Privacy Policy
+                            </a>
+                            .
+                          </p>
+                        </RegisterTooltip>
+                      </label>
                     </div>
-                  )}
+                  </div>
 
                   {/* Terms & Conditions Checkbox */}
                   <div className="mb-4">
