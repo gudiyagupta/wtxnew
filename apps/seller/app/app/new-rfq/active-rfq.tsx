@@ -447,7 +447,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             city,
             state,
             country,
-            source: hasCoordinates ? 'DETECTED' : 'MANUAL',
+            source: hasCoordinates ? 'AUTO_DETECT' : 'MANUAL',
           },
         },
       }).catch(() => {});
