@@ -998,18 +998,6 @@ export default function RegisterControl() {
                 </form>
               )}
             </Formik>
-            <p
-              className="text-center auth-footer-text mb-0"
-              style={{ fontSize: '14px', marginTop: '24px' }}
-            >
-              I have an account?{' '}
-              <span
-                className="auth-footer-link"
-                onClick={() => router.push('/login')}
-              >
-                Sign In
-              </span>
-            </p>
           </>
         ) : (
           <OtpPage
