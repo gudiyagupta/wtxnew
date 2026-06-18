@@ -10,6 +10,7 @@ const PayxConfirmationModal = ({
   prefixType,
   PayxSuccessHandler,
   DirectBankSuccessHandler,
+  successHandler, // CRB "Pay with Bank" → opens CrbBankModal on the parent screen
   TrackerNumber,
   onClose,
   TrackerCost,
@@ -124,7 +125,21 @@ const handlePaymentMethodCheck = (method:string) => {
             ) : (
               <>
                 {/* Payment Method Selection */}
-                <div className="d-flex justify-content-center gap-3 mb-4">
+                <div className="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+                  <label
+                    className={`border rounded-3 px-4 py-2 d-flex align-items-center gap-2 ${
+                      selectedMethod === 'crbbank' ? 'border-primary bg-light' : ''
+                    }`}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <input
+                      type="radio"
+                      name="method"
+                      checked={selectedMethod === 'crbbank'}
+                      onChange={() => setSelectedMethod('crbbank')}
+                    />
+                    <i className="bi bi-bank fs-5"></i> Pay with Bank
+                  </label>
                   <label
                     className={`border rounded-3 px-4 py-2 d-flex align-items-center gap-2 ${
                       selectedMethod === 'payx' ? 'border-primary bg-light' : ''
@@ -212,6 +227,8 @@ const handlePaymentMethodCheck = (method:string) => {
 
     if (selectedMethod === "payx") {
       PayxSuccessHandler();
+    } else if (selectedMethod === "crbbank") {
+      successHandler?.();
     } else {
       DirectBankSuccessHandler();
     }

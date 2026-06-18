@@ -17,7 +17,7 @@ import {
 } from '@wtx/shared/ui';
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
-import { GET_USER_DATA, FETCH_BANK_LIST } from 'apps/ppd/graphql/queries/index';
+import { GET_USER_DATA } from 'apps/ppd/graphql/queries/index';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import InlineAlertBanner from 'apps/ppd/components/modal/InlineAlertBanner';
@@ -136,8 +136,7 @@ const formatCountLabel = (count: number) => {
   if (count === 0) {
     return 'New Request for Quotation';
   }
-  return `${count} New Request${count === 1 ? '' : 's'
-    } for Quotation`;
+  return `${count} New Request${count === 1 ? '' : 's'} for Quotation`;
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
@@ -159,7 +158,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [showBankModal, setShowBankModal] = useState(false);
   const [pendingRfqId, setPendingRfqId] = useState<string | null>(null);
   const [countriesList, setCountriesList] = useState<any[]>([]);
-
 
   // Get PPD ID from cookies
   useEffect(() => {
@@ -222,13 +220,16 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   ]);
 
   // Fetch RFQs from GraphQL
-  const { data, loading, error, startPolling, stopPolling } = useQuery(GET_COMBINED_RFQS, {
-    variables: {
-      input: queryInput,
-    },
-    skip: !queryInput,
-    fetchPolicy: 'network-only',
-  });
+  const { data, loading, error, startPolling, stopPolling } = useQuery(
+    GET_COMBINED_RFQS,
+    {
+      variables: {
+        input: queryInput,
+      },
+      skip: !queryInput,
+      fetchPolicy: 'network-only',
+    }
+  );
 
   // Poll every 30 seconds; stop on unmount to avoid memory leaks
   useEffect(() => {
@@ -247,16 +248,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     skip: !currentPPD,
   });
 
-  const { data: bankListData } = useQuery(FETCH_BANK_LIST, {
-    variables: { userType: 'PPD' },
-    context: { clientName: 'plaid' },
-    fetchPolicy: 'network-only',
-    skip: !currentPPD,
-  });
-
-  const isBankAccountAdded =
-    userData?.getUser?.data?.isAccountAdded ||
-    !!bankListData?.fetchPlaidDetail?.accounts;
+  const isBankAccountAdded = !!userData?.getUser?.data?.isAccountAdded;
 
   useEffect(() => {
     fetch('https://countriesnow.space/api/v0.1/countries/states')
@@ -268,10 +260,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         }));
         setCountriesList(mapped || []);
       })
-      .catch(() => { });
+      .catch(() => {});
   }, []);
-
-
 
   const verificationStatus = userData?.getUser?.data
     ? KycStatus(userData.getUser.data.kyc?.status || '')
@@ -329,7 +319,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
   const handlePostedTimeChange = (
     preset: PostedTimePreset,
-    range?: PostedTimeRange,
+    range?: PostedTimeRange
   ) => {
     setPostedTimePreset(preset);
     if (range) {
@@ -413,8 +403,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           />
         )}
 
-
-
         {!loading && hasRfqData && !noResults && (
           <>
             <div className={styles.rfqGrid}>
@@ -479,7 +467,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           }}
         />
       )}
-
     </section>
   );
 };

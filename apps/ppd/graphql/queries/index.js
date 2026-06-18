@@ -88,7 +88,6 @@ export const GET_MY_REVIEWS = gql`
   }
 `;
 
-
 export const ADD_LOGISTIC = gql`
   mutation AddLogisticOrder(
     $orderId: String!
@@ -203,8 +202,20 @@ export const GET_ORDER_HISTORY = gql`
 `;
 
 export const GET_ORDER_HISTORY_PAGINATION = gql`
-  query GetOrderHistory($limit: Int, $skip: Int, $sort: SortingKey, $search: String, $filter: OrderFilter) {
-    getOrderHistory(limit: $limit, skip: $skip, sort: $sort, search: $search, filter: $filter) {
+  query GetOrderHistory(
+    $limit: Int
+    $skip: Int
+    $sort: SortingKey
+    $search: String
+    $filter: OrderFilter
+  ) {
+    getOrderHistory(
+      limit: $limit
+      skip: $skip
+      sort: $sort
+      search: $search
+      filter: $filter
+    ) {
       hasUnreadOrderNotifications
       success
       message
@@ -218,184 +229,183 @@ export const GET_ORDER_HISTORY_PAGINATION = gql`
         hasMore
       }
       data {
-          id
-          createdAt
-          orderStatus
-          total
-          rfqType
-          poType
-          ppdPo {
-            poId
-          }
-          buyer {
-            email
-            firstName
-            lastName
-            fullName
-            phone
-          }
-          seller {
-            businessName
-            email
-          }
-          item {
-            name
-          }
-          deliveryAddress {
-            assignedDriverId
-            assignedDriverName
-            assignedVehicleId
-          }
-          shipmentDetails {
-            shipmentId
-            labelId
-          }
-          transportedBy
+        id
+        createdAt
+        orderStatus
+        total
+        rfqType
+        poType
+        ppdPo {
+          poId
         }
+        buyer {
+          email
+          firstName
+          lastName
+          fullName
+          phone
+        }
+        seller {
+          businessName
+          email
+        }
+        item {
+          name
+        }
+        deliveryAddress {
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleId
+        }
+        shipmentDetails {
+          shipmentId
+          labelId
+        }
+        transportedBy
+      }
     }
   }
 `;
 
 export const GET_RFQ_VIEW_DETAIL = gql`
-query GetRfqViewDetail($input: GetRfqDetail!) {
-  getRfqViewDetail(input: $input) {
-    data {
-      id
-      additionalNotes
-      buyerId
-      buyerName
-      buyerImage
-      buyerRating
-      buyerAddress {
-        addressLine1
-        addressLine2
-        city
-        country
-        latitude
-        longitude
-        phone
-        pincode
-        state
-        assignedDriverId
-        assignedDriverName
-        assignedDriverPhone
-        assignedVehicleId
-        assignedVehicleNumber
-        assignedVehicleType
-      }
-      sellerName
-      updatedAt
-      createdAt
-      detailRequirements
-      estimateTime
-      expiryDate
-      expectedPrice
-      expectedDeliveryDate
-      integrityTracker
-      trackerRequired
-      trackerCost
-      trackerOn
-      preferredLocation
-      pickUpAddress
-      deliveryAddress
-      productId
-      connectedPpdServices {
+  query GetRfqViewDetail($input: GetRfqDetail!) {
+    getRfqViewDetail(input: $input) {
+      data {
         id
-        serviceId
-        attachedAt
-        snapshot {
-          serviceId
-          title
-          slug
-          shortDescription
-          detailedDescription
-          snapshotCreatedAt
-          serviceMedia
-          complianceDocuments
-          useCases
-     
+        additionalNotes
+        buyerId
+        buyerName
+        buyerImage
+        buyerRating
+        buyerAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          phone
+          pincode
+          state
+          assignedDriverId
+          assignedDriverName
+          assignedDriverPhone
+          assignedVehicleId
+          assignedVehicleNumber
+          assignedVehicleType
         }
-      }
-      productImage
-      productName
-      reason
-      quantity
-      quoteStatus
-      status
-      currentBids
-      category
-      subCategory
-      phoneNo
-      since
-      businessName
-      businessType
-      ordersPerYear
-      quoteId
-      overallPrice
-      productQuotePrice
-      totalEstimatedValue
-      estimatedDeliveryTime
-      quoteAdditionalNotes
-      quoteUpdated
-      newQuote
-      cancelledReason
-      packageDimensions {
-        boxCount
-        height
-        length
-        measurementUnit
-        unit
-        weight
-        width
-      }
-      changeRequest {
-        message
-        read
-      }
-      furtherNegotiationPossible
-      attachments {
-        url
-        desc
-        name
-        type
-        id
-      }
-      unit
-      additionalRequiredProduct {
+        sellerName
+        updatedAt
+        createdAt
+        detailRequirements
+        estimateTime
+        expiryDate
+        expectedPrice
+        expectedDeliveryDate
+        integrityTracker
+        trackerRequired
+        trackerCost
+        trackerOn
+        preferredLocation
+        pickUpAddress
+        deliveryAddress
         productId
-        name
-        HSNCode
-        image
-        price
-        unit
+        connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            slug
+            shortDescription
+            detailedDescription
+            snapshotCreatedAt
+            serviceMedia
+            complianceDocuments
+            useCases
+          }
+        }
+        productImage
+        productName
+        reason
         quantity
-        provider
-        mandatory
-        sellerPoId
-        seller
-        orderStatus
-        serviceType
-        masterTrackingNumber
-        thirdPartyServiceType
-        thirdPartyOrderType
-        logisticsBy
-        labelData
+        quoteStatus
+        status
+        currentBids
+        category
+        subCategory
+        phoneNo
+        since
+        businessName
+        businessType
+        ordersPerYear
+        quoteId
+        overallPrice
+        productQuotePrice
+        totalEstimatedValue
+        estimatedDeliveryTime
+        quoteAdditionalNotes
+        quoteUpdated
+        newQuote
+        cancelledReason
+        packageDimensions {
+          boxCount
+          height
+          length
+          measurementUnit
+          unit
+          weight
+          width
+        }
+        changeRequest {
+          message
+          read
+        }
+        furtherNegotiationPossible
+        attachments {
+          url
+          desc
+          name
+          type
+          id
+        }
+        unit
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
+          unit
+          quantity
+          provider
+          mandatory
+          sellerPoId
+          seller
+          orderStatus
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+        }
+        materialsDeliveryAddress
+        pickupAddress
+        productScore
+        deliveryScore
+        priceScore
+        notesScore
+        quantityScore
+        totalScore
+        rank
+        totalView
       }
-      materialsDeliveryAddress
-      pickupAddress
-      productScore
-      deliveryScore
-      priceScore
-      notesScore
-      quantityScore
-      totalScore
-      rank
-      totalView
+      success
+      message
     }
-    success
-    message
   }
-}
 `;
 
 export const VIEW_RFQ_ORDER_HISTORY = gql`
@@ -757,7 +767,6 @@ export const VIEW_ORDER_HISTORY = gql`
           assignedVehicleId
           assignedVehicleNumber
           assignedVehicleType
-        
         }
         deliveryDate
         deliveryTotal
@@ -1068,164 +1077,164 @@ export const GET_BANK_DETAILS = gql`
 `;
 
 export const GET_USER_DATA = gql`
-query GetUser($getUserId: String!) {
-  getUser(id: $getUserId) {
-    success
-    message
-    data {
-      id
-      fullName
-      email
-      businessName
-      phone
-      country
-      ssoConsent
-      companywebsite
-      businessAssociationNumber
-      serviceProvidedIn
-      images {
-        url
-        desc
-        name
-        type
+  query GetUser($getUserId: String!) {
+    getUser(id: $getUserId) {
+      success
+      message
+      data {
         id
-      }
-      documents {
-        url
-        desc
-        name
-        type
-        id
-      }
-      registrationInformation {
+        fullName
+        email
         businessName
+        phone
         country
-        state
-        city
-        street
-        zipcode
-        businessRegistrationNo
-      }
-      taxInformation {
-        vatGstApplicable
-        vatGstRegistrationNo
-      }
-          payxAccounts {
-        payxAccount
-        token
-        tokenExpiredIn
-        refreshAccessToken
-        refreshTokenExpiresIn
-        isPayxAccountLink
-        email
-      }
-      additionalBusinessInformation {
-        typeOfBusiness
-        typeOfIndustry
-        businessEmailId
-        businessPhone
-        companyWebsite
-        aboutCompany
-        additionalCertificate
-        certificateNo
-      }
-      legalRepresentation
-      representativeInformation {
-        fullName
-        position
-        email
-        identityDocumentNo
-      }
-      aboutYouInformation {
-        fullName
-        position
-        email
-        identityDocumentNo
-      }
-      zendeskUserId
-      kyc {
-        verification_url
-        reference
-        status
-        retries
-        event
-        timestamp
-      }
-      payxAccountId
-      totalRatingCount
-      averageRating
-      isAccountAdded
-      onboardedStatus
-      isSocialSignedUp
-      currentOnboardingStep
-      step1Completed
-      step2Completed
-      step3Completed
-      step1Data {
-        registeredBusinessName
+        ssoConsent
+        companywebsite
         businessAssociationNumber
         serviceProvidedIn
-        addresses {
-          addressLine1
-          addressLine2
-          city
+        images {
+          url
+          desc
+          name
+          type
+          id
+        }
+        documents {
+          url
+          desc
+          name
+          type
+          id
+        }
+        registrationInformation {
+          businessName
           country
           state
-          zipCode
+          city
+          street
+          zipcode
+          businessRegistrationNo
         }
+        taxInformation {
+          vatGstApplicable
+          vatGstRegistrationNo
+        }
+        payxAccounts {
+          payxAccount
+          token
+          tokenExpiredIn
+          refreshAccessToken
+          refreshTokenExpiresIn
+          isPayxAccountLink
+          email
+        }
+        additionalBusinessInformation {
+          typeOfBusiness
+          typeOfIndustry
+          businessEmailId
+          businessPhone
+          companyWebsite
+          aboutCompany
+          additionalCertificate
+          certificateNo
+        }
+        legalRepresentation
+        representativeInformation {
+          fullName
+          position
+          email
+          identityDocumentNo
+        }
+        aboutYouInformation {
+          fullName
+          position
+          email
+          identityDocumentNo
+        }
+        zendeskUserId
+        kyc {
+          verification_url
+          reference
+          status
+          retries
+          event
+          timestamp
+        }
+        payxAccountId
+        totalRatingCount
+        averageRating
+        isAccountAdded
+        onboardedStatus
+        isSocialSignedUp
+        currentOnboardingStep
+        step1Completed
+        step2Completed
+        step3Completed
+        step1Data {
+          registeredBusinessName
+          businessAssociationNumber
+          serviceProvidedIn
+          addresses {
+            addressLine1
+            addressLine2
+            city
+            country
+            state
+            zipCode
+          }
+        }
+        step2Data {
+          businessRegistrationNumber
+          typeOfBusiness
+          typeOfIndustry
+          businessEmailId
+          businessPhoneNumber
+          companyWebsite
+          aboutCompany
+        }
+        step3Data {
+          businessRegistrationCertificate {
+            url
+            desc
+            name
+            type
+            id
+          }
+          additionalCertifications {
+            url
+            desc
+            name
+            type
+            id
+          }
+          companyLogo {
+            url
+            desc
+            name
+            type
+            id
+          }
+          companyImagesVideos {
+            url
+            desc
+            name
+            type
+            id
+          }
+          awardsRecognition {
+            url
+            desc
+            name
+            type
+            id
+          }
+        }
+        createdAt
+        image
+        isStoreFrontEnabled
       }
-      step2Data {
-        businessRegistrationNumber
-        typeOfBusiness
-        typeOfIndustry
-        businessEmailId
-        businessPhoneNumber
-        companyWebsite
-        aboutCompany
-      }
-      step3Data {
-        businessRegistrationCertificate {
-          url
-          desc
-          name
-          type
-          id
-        }
-        additionalCertifications {
-          url
-          desc
-          name
-          type
-          id
-        }
-        companyLogo {
-          url
-          desc
-          name
-          type
-          id
-        }
-        companyImagesVideos {
-          url
-          desc
-          name
-          type
-          id
-        }
-        awardsRecognition {
-          url
-          desc
-          name
-          type
-          id
-        }
-      }
-      createdAt
-      image
-      isStoreFrontEnabled
     }
   }
-}
 `;
 
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
@@ -1684,24 +1693,58 @@ export const FETCH_BANK_LIST = gql`
     }
   }
 `;
+// CRB-native bank list + migration signal (replaces Plaid fetchPlaidDetail).
+// Called with context: { clientName: 'plaid' }.
+export const LIST_BANK_ACCOUNTS = gql`
+  query ListBankAccounts($userType: UserTypes, $requestFrom: String) {
+    listBankAccounts(userType: $userType, requestFrom: $requestFrom) {
+      data {
+        accountId
+        routingNumber
+        accountNumberLast4
+        accountType
+        name
+        verificationStatus
+        verifiedAt
+      }
+      success
+      message
+    }
+  }
+`;
+export const GET_MIGRATION_STATUS = gql`
+  query GetMigrationStatus($userType: UserTypes, $requestFrom: String) {
+    getMigrationStatus(userType: $userType, requestFrom: $requestFrom) {
+      data {
+        migrationStatus
+        requiresRelink
+        hasCrbVerifiedAccount
+        hasPendingCrbAccount
+        hasLegacyPlaidAccount
+      }
+      success
+      message
+    }
+  }
+`;
 
 export const GET_DASHBOARD_STATS = gql`
   query GetDashboardData($startDate: String, $endDate: String) {
-   getDashboardData(startDate: $startDate, endDate: $endDate) {
-    data {
-      totalEarnings
-      poReceived
-      rfqRequest
-      recentOrders {
-        rfqId
-        buyerName
-        rfqType
-        buyerCountry
-        total
+    getDashboardData(startDate: $startDate, endDate: $endDate) {
+      data {
+        totalEarnings
+        poReceived
+        rfqRequest
+        recentOrders {
+          rfqId
+          buyerName
+          rfqType
+          buyerCountry
+          total
+        }
       }
     }
   }
-}
 `;
 
 export const GET_TRANSACTION_DATA = gql`
@@ -1949,7 +1992,6 @@ export const GET_TUTORIAL_BY_ID = gql`
   }
 `;
 
-
 // storefront
 
 export const GET_THEME_BY_PPDID = gql`
@@ -2090,8 +2132,16 @@ export const GET_PPD_SERVICE_BY_ID = gql`
 `;
 
 export const GET_MORE_PPD_SERVICES = gql`
-  query GetMorePpdServices($ppdId: String!, $excludeServiceId: String, $limit: Int) {
-    getMorePpdServices(ppdId: $ppdId, excludeServiceId: $excludeServiceId, limit: $limit) {
+  query GetMorePpdServices(
+    $ppdId: String!
+    $excludeServiceId: String
+    $limit: Int
+  ) {
+    getMorePpdServices(
+      ppdId: $ppdId
+      excludeServiceId: $excludeServiceId
+      limit: $limit
+    ) {
       success
       message
       items {

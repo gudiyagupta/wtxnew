@@ -7,21 +7,17 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
-import { usePlaidLink } from 'react-plaid-link';
 
 import {
   GET_ONGOING_RFQ_DETAIL,
-  GET_LINK_TOKEN,
-  FETCH_BANK_LIST,
 } from '../../../../../../../graphql/queries';
 import CancelOpenRfq from '../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../components/modal/change-request-modal';
-import BankListModal from '../../../../../../../components/modal/select-bank';
+import CrbBankModal from '../../../../../../../components/modal/CrbBankModal';
 import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
 import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import {
   ACCEPT_RFQ,
-  STORE_PLAID_CREDENTIALS,
   MAKE_TRANSFER,
   MARK_UNREAD,
   MARK_READ,
@@ -60,13 +56,10 @@ export default function Id({ params }: Props) {
   const [show, setShow] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
-  const [fetchToken, setFetchToken] = useState('');
-  const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [DirectOpen, setDirectOpen] = useState(false);
   const [amount, setamount] = useState('');
   const [apiSuccess, setApiSuccess] = useState(false);
-  const [bankList, setBankList] = useState([]);
   const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
@@ -95,9 +88,6 @@ export default function Id({ params }: Props) {
     
     return PayxId;
   };
-  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
   const [makeTransfer] = useMutation(MAKE_TRANSFER, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
@@ -111,74 +101,10 @@ export default function Id({ params }: Props) {
     },
     skip: !RfqId,
   });
-  const {
-    loading: bankLoader,
-    data: bankListData,
-    refetch: refetchBankList,
-  } = useQuery(FETCH_BANK_LIST, {
-    variables: {
-      userType: 'BUYER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
-  const {
-    loading: linkTokenLoader,
-    data: linkTokenData,
-    refetch,
-  } = useQuery(GET_LINK_TOKEN, {
-    variables: {
-      userType: 'BUYER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
-
-  useEffect(() => {
-    if (linkTokenData?.getLinkToken?.token)
-      setFetchToken(linkTokenData?.getLinkToken?.token);
-  }, [linkTokenData]);
-
-  useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts?.length)
-      setBankList(bankListData?.fetchPlaidDetail?.accounts);
-  }, [bankListData]);
 
   const OngoingInviteDetail = data?.getRFQDetails?.data;
   const QuoteDetail = data?.getRFQDetails?.data?.quote;
 
-  // Plaid logic starts here
-
-  const config = {
-    token: fetchToken,
-    onSuccess: async (public_token: any, metadata: any) => {
-      setFetchToken('');
-      refetch();
-      try {
-        toastId = toast.loading('Linking bank account...');
-        const { data } = await storePlaidCreds({
-          variables: {
-            publicToken: metadata?.public_token,
-            userType: 'BUYER',
-          },
-        });
-        if (data?.storePlaidCredentials?.success) {
-          toast.success('Bank account added successfully!');
-          refetchBankList();
-          setBankListOpen(true);
-        } else {
-          toast.error(data?.storePlaidCredentials?.message);
-        }
-        toast.dismiss(toastId);
-      } catch (err: any) {
-        console.log(err.message);
-        toast.dismiss(toastId);
-      }
-    },
-    onExit: (error: any, metadata: any) => {
-      existingModal && setBankListOpen(true);
-    },
-  };
-
-  const { open: openPlaid, ready } = usePlaidLink(config);
  const handleBankCheck=()=>{
 if(!OngoingInviteDetail?.sellerBankAccountAdded){
   toast.error('This user is currently not accepting payment via Direct Bank Transfer.')
@@ -192,9 +118,9 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
 
       
 }
-  const makeTransferApiCall = async () => {
-    if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
-      toast.error('Insufficient Funds!');
+  const makeTransferApiCall = async (bank: any = selectedBank) => {
+    if (!bank?.accountId) {
+      toast.error('Select a verified bank account');
       return;
     }
     toastId = toast.loading('Payment Initiated');
@@ -211,7 +137,7 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
       const { data } = await makeTransfer({
         variables: {
           input: {
-            accountId: selectedBank?.account_id,
+            accountId: bank?.accountId,
             amount: QuoteDetail?.trackerData?.trackerCost
               ? (
                   parseFloat(QuoteDetail?.trackerData?.trackerCost) +
@@ -306,11 +232,8 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
   };
 
   const addBankHandler = () => {
-    if (ready && fetchToken.length) {
-      setAcceptOpen(false);
-      if (bankList?.length) setBankListOpen(true);
-      else openPlaid();
-    }
+    setAcceptOpen(false);
+    setBankListOpen(true);
   };
   // Create accept Rfq  api call
   const acceptRFQHandler = async (paymentId: any) => {
@@ -362,8 +285,6 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
         //   'raise-rfq-details',
         //   JSON.stringify(data?.acceptRFQ?.data)
         // );
-
-        refetchBankList();
 
         // setAcceptOpen(false);
       } else {
@@ -1399,26 +1320,18 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
           )}
 
           {bankListOpen && (
-            <BankListModal
-              banks={bankList}
-              loading={bankLoader}
-              addBank={() => {
-                setBankListOpen(false);
-                setExistingModal(true);
-                ready && fetchToken.length && openPlaid();
-              }}
-              onClose={() => {
-                setBankListOpen(false);
-                setExistingModal(false);
-              }}
-              successHandler={() => {
-                makeTransferApiCall();
+            <CrbBankModal
+              userType="BUYER"
+              selectable
+              title="Pay with Bank"
+              onSelect={(bank: any) => {
+                setSelectedBank(bank);
                 setPAyxOpen(false);
                 setDirectOpen(false);
                 setOptionMethod(false);
+                makeTransferApiCall(bank);
               }}
-              selectedBank={selectedBank}
-              setSelectedBank={setSelectedBank}
+              onClose={() => setBankListOpen(false)}
             />
           )}
           {PayxOpen && (

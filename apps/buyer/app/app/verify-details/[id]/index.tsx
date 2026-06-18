@@ -6,12 +6,9 @@ import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import Filters from '../../../../components/modal/plaid-payment';
 import toast from 'react-hot-toast';
-import { usePlaidLink } from 'react-plaid-link';
 
-import BankListModal from '../../../../components/modal/select-bank';
-import { GET_LINK_TOKEN, FETCH_BANK_LIST } from '../../../../graphql/queries';
+import CrbBankModal from '../../../../components/modal/CrbBankModal';
 import {
-  STORE_PLAID_CREDENTIALS,
   MAKE_TRANSFER,
 } from 'apps/buyer/graphql/mutation';
 import { Spinner } from '@wtx/shared/ui';
@@ -31,100 +28,28 @@ const VerifyShipmentDetails = (props: any) => {
   const [isLoading, setIsloading] = useState<boolean>(false);
 
   const [bankListOpen, setBankListOpen] = useState(false);
-  const [fetchToken, setFetchToken] = useState('');
-  const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
-  const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   let toastId: any;
 
-  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
   const [makeTransfer] = useMutation(MAKE_TRANSFER, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
   const { BuyerShipmentData, CarrierData } = useSelector((state: any) => state);
-  
-  const {
-    loading: bankLoader,
-    data: bankListData,
-    refetch: refetchBankList,
-  } = useQuery(FETCH_BANK_LIST, {
-    variables: {
-      userType: 'BUYER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
 
-  const {
-    loading: linkTokenLoader,
-    data: linkTokenData,
-    refetch,
-  } = useQuery(GET_LINK_TOKEN, {
-    variables: {
-      userType: 'BUYER',
-    },
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
-
-  useEffect(() => {
-    if (linkTokenData?.getLinkToken?.token)
-      setFetchToken(linkTokenData?.getLinkToken?.token);
-  }, [linkTokenData]);
-
-  useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts?.length)
-      setBankList(bankListData?.fetchPlaidDetail?.accounts);
-  }, [bankListData]);
-
-  // Plaid logic starts here
-
-  const config = {
-    token: fetchToken,
-    onSuccess: async (public_token: any, metadata: any) => {
-      setFetchToken('');
-      setTranferLoader(true);
-      refetch();
-      try {
-        toastId = toast.loading('Linking bank account...');
-        const { data } = await storePlaidCreds({
-          variables: {
-            publicToken: metadata?.public_token,
-            userType: 'BUYER',
-          },
-        });
-        if (data?.storePlaidCredentials?.success) {
-          toast.success('Bank account added successfully!');
-          refetchBankList();
-          setBankListOpen(true);
-        } else {
-          toast.error(data?.storePlaidCredentials?.message);
-        }
-        toast.dismiss(toastId);
-        setTranferLoader(false);
-      } catch (err: any) {
-        console.log(err.message);
-        toast.dismiss(toastId);
-        setTranferLoader(false);
-      }
-    },
-    onExit: (error: any, metadata: any) => {
-      existingModal && setBankListOpen(true);
-    },
-  };
-
-  const { open: openPlaid, ready } = usePlaidLink(config);
-
-  const makeTransferApiCall = async () => {
+  const makeTransferApiCall = async (bank: any = selectedBank) => {
+    if (!bank?.accountId) {
+      toast.error('Select a verified bank account');
+      return;
+    }
     toastId = toast.loading('Payment in progress...');
     setTranferLoader(true);
     try {
       const { data } = await makeTransfer({
         variables: {
           input: {
-            accountId: selectedBank?.account_id,
+            accountId: bank?.accountId,
             // // Todo : Harcoded for now - Remove after confirmation with Vipin
             amount: parseFloat(carrierDataRateDetail?.shipping_amount?.amount)
               .toFixed(2)
@@ -158,11 +83,8 @@ const VerifyShipmentDetails = (props: any) => {
   };
 
   const addBankHandler = () => {
-    if (ready && fetchToken.length) {
-      setAcceptOpen(false);
-      if (bankList?.length) setBankListOpen(true);
-      else openPlaid();
-    }
+    setAcceptOpen(false);
+    setBankListOpen(true);
   };
 
   useEffect(() => {
@@ -186,7 +108,7 @@ const VerifyShipmentDetails = (props: any) => {
     }
   };
   return (
-    <Spinner show={isLoading || bankLoader}>
+    <Spinner show={isLoading}>
       <div className="container">
         <div className="table-tabs rounded rf-det-container">
           <div className="d-flex justify-content-between detail-top-box">
@@ -578,23 +500,15 @@ const VerifyShipmentDetails = (props: any) => {
 
           {open && <Filters onClose={() => setOpen(false)} />}
           {bankListOpen && (
-            <BankListModal
-              banks={bankList}
-              loading={bankLoader}
-              addBank={() => {
-                setBankListOpen(false);
-                setExistingModal(true);
-                ready && fetchToken.length && openPlaid();
+            <CrbBankModal
+              userType="BUYER"
+              selectable
+              title="Pay with Bank"
+              onSelect={(bank: any) => {
+                setSelectedBank(bank);
+                makeTransferApiCall(bank);
               }}
-              onClose={() => {
-                setBankListOpen(false);
-                setExistingModal(false);
-              }}
-              successHandler={() => {
-                makeTransferApiCall();
-              }}
-              selectedBank={selectedBank}
-              setSelectedBank={setSelectedBank}
+              onClose={() => setBankListOpen(false)}
             />
           )}
         </div>

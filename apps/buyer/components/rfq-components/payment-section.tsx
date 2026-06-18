@@ -24,8 +24,8 @@ interface PaymentSectionProps {
   paymentBreakdown?: PaymentBreakdown;
   currentStatus?: string;
   currentOwner?: string;
-  onPaymentModeChange?: (mode: 'bank' | 'payx') => void;
-  selectedPaymentMode?: 'bank' | 'payx';
+  onPaymentModeChange?: (mode: 'bank' | 'payx' | 'crbbank') => void;
+  selectedPaymentMode?: 'bank' | 'payx' | 'crbbank';
   bankDetails?: {
     accountNumber?: string;
     accountHolderName?: string;
@@ -34,7 +34,7 @@ interface PaymentSectionProps {
     bankType?: string;
     accountType?: string;
   };
-  onPayClick?: (paymentMode: 'bank' | 'payx') => void;
+  onPayClick?: (paymentMode: 'bank' | 'payx' | 'crbbank') => void;
   paymentInstruction?: string;
   // New props for API integration
   orderId?: string;
@@ -79,7 +79,7 @@ export default function PaymentSection({
   hasBankAccount,
   hasPayXAccount,
 }: PaymentSectionProps) {
-  const [paymentMode, setPaymentMode] = useState<'bank' | 'payx'>(selectedPaymentMode);
+  const [paymentMode, setPaymentMode] = useState<'bank' | 'payx' | 'crbbank'>(selectedPaymentMode);
 
   // Sync paymentMode with parent prop when it changes
   useEffect(() => {
@@ -166,12 +166,17 @@ export default function PaymentSection({
   const orderStatusFromAPI = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
   const finalCurrentStatus = orderStatusFromAPI;
 
-  const handlePaymentModeChange = (mode: 'bank' | 'payx') => {
+  const handlePaymentModeChange = (mode: 'bank' | 'payx' | 'crbbank') => {
     setPaymentMode(mode);
     onPaymentModeChange?.(mode);
   };
 
   const handlePayClick = () => {
+    if (paymentMode === 'crbbank') {
+      // CRB pay-in: buyer pulls from own VERIFIED bank → no recipient-side gate.
+      onPayClick?.('crbbank');
+      return;
+    }
     if (paymentMode === 'payx' && !hasPayXAccount) {
       toast.error('This user is currently not accepting payment via PayX.');
       return;
@@ -292,6 +297,21 @@ export default function PaymentSection({
           <h3 className={styles.panelTitle}>Select Payment Mode</h3>
 
           <div className={styles.paymentOptions}>
+            <label
+              className={`${styles.paymentOption} ${paymentMode === 'crbbank' ? styles.paymentOptionActive : ''}`}
+            >
+              <input
+                type="radio"
+                name="paymentMode"
+                value="crbbank"
+                checked={paymentMode === 'crbbank'}
+                onChange={() => handlePaymentModeChange('crbbank')}
+                className={styles.radioInput}
+              />
+              <img src={BANK_ICON.src} alt="Bank Icon" className={styles.optionIcon} />
+              <span>Pay with Bank</span>
+            </label>
+
             <label
               className={`${styles.paymentOption} ${paymentMode === 'bank' ? styles.paymentOptionActive : ''}`}
             >

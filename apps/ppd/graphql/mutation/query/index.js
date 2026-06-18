@@ -286,6 +286,72 @@ export const DELETE_BANK = gql`
     }
   }
 `;
+// CRB-native bank verification (replaces Plaid Link onboarding).
+// All called with context: { clientName: 'plaid' }.
+export const REGISTER_BANK_ACCOUNT = gql`
+  mutation RegisterBankAccount(
+    $userType: UserTypes
+    $requestFrom: String
+    $input: RegisterBankAccountInput!
+  ) {
+    registerBankAccount(
+      userType: $userType
+      requestFrom: $requestFrom
+      input: $input
+    ) {
+      data {
+        accountId
+        routingNumber
+        accountNumberLast4
+        accountType
+        name
+        verificationStatus
+        verifiedAt
+      }
+      success
+      message
+    }
+  }
+`;
+export const CONFIRM_MICRO_DEPOSITS = gql`
+  mutation ConfirmMicroDeposits(
+    $userType: UserTypes
+    $requestFrom: String
+    $accountId: String!
+    $amounts: [Int!]!
+  ) {
+    confirmMicroDeposits(
+      userType: $userType
+      requestFrom: $requestFrom
+      accountId: $accountId
+      amounts: $amounts
+    ) {
+      data {
+        accountId
+        verificationStatus
+        verifiedAt
+      }
+      success
+      message
+    }
+  }
+`;
+export const RESEND_MICRO_DEPOSITS = gql`
+  mutation ResendMicroDeposits(
+    $userType: UserTypes
+    $requestFrom: String
+    $accountId: String!
+  ) {
+    resendMicroDeposits(
+      userType: $userType
+      requestFrom: $requestFrom
+      accountId: $accountId
+    ) {
+      success
+      message
+    }
+  }
+`;
 export const SEND_QUOTE_BY_PPD = gql`
   mutation SendQuotation($input: RfqSendQuotationInput!) {
     sendQuotation(input: $input) {
@@ -441,8 +507,14 @@ export const GET_TOTAL_COST = gql`
 
 // order tracker in bulk
 export const ORDER_TRACKER_IN_BULK = gql`
-  mutation OrderTrackerInBulk($quantity: Int!, $trackerDeliveryAddress: String) {
-    orderTrackerInBulk(quantity: $quantity, trackerDeliveryAddress: $trackerDeliveryAddress) {
+  mutation OrderTrackerInBulk(
+    $quantity: Int!
+    $trackerDeliveryAddress: String
+  ) {
+    orderTrackerInBulk(
+      quantity: $quantity
+      trackerDeliveryAddress: $trackerDeliveryAddress
+    ) {
       success
       message
       orderId

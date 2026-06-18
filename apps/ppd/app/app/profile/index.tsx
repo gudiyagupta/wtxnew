@@ -7,7 +7,8 @@ import { useQuery, useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
 import { Storage } from 'aws-amplify';
 // custom
-import BankDetails from './bankdetails';
+import CrbBankModal from 'apps/ppd/components/modal/CrbBankModal';
+import CrbRelinkBanner from 'apps/ppd/components/CrbRelinkBanner';
 import OnboardingWarning from './OnboardingWarning';
 import { SELLER_URL } from 'apps/ppd/constants/env';
 import {
@@ -54,14 +55,15 @@ import {
   LOGIN_PAYX_USER,
   VERIFY_PAYX_TOKEN,
 } from 'apps/ppd/graphql/queries/gdpr';
-import { LINK_PAYX, REMOVE_PAYX_ACCOUNT_BY_INDEX, UNLINK_PAYX } from 'apps/ppd/graphql/queries/new-rfq';
+import {
+  LINK_PAYX,
+  REMOVE_PAYX_ACCOUNT_BY_INDEX,
+  UNLINK_PAYX,
+} from 'apps/ppd/graphql/queries/new-rfq';
 import LinkedAccounts from 'apps/ppd/components/profile/LinkedAccounts';
 
 const PROFILE_UPLOAD_MAX_SIZE_BYTES = 5 * 1024 * 1024;
-const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set([
-  'image/png',
-  'image/jpeg',
-]);
+const PROFILE_UPLOAD_ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg']);
 const PROFILE_UPLOAD_ALLOWED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg']);
 
 const ProfileControl = () => {
@@ -73,7 +75,9 @@ const ProfileControl = () => {
   const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
   const [buyerToken, setbuyerToken] = useState('');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
-  const [payxLinkPreFillEmail, setPayxLinkPreFillEmail] = useState<string | null>(null);
+  const [payxLinkPreFillEmail, setPayxLinkPreFillEmail] = useState<
+    string | null
+  >(null);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [payxAccountId, setPayxAccountId] = useState<any>(null);
   const [countriesList, setCountrieesList] = useState<any>([]);
@@ -82,8 +86,8 @@ const ProfileControl = () => {
   const [deleteAccount, setdeleteAccount] = useState(false);
   const [manageAccount, setManageAccount] = useState(false);
   const [payxloading, setpayxLoading] = useState(false);
-  const [selectBankOption, setSelectBankOption] = useState(false)
-  const [openplaid, setopenplaid] = useState(false)
+  const [selectBankOption, setSelectBankOption] = useState(false);
+  const [openplaid, setopenplaid] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string>('');
   const [isAvatarUploading, setIsAvatarUploading] = useState<boolean>(false);
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
@@ -129,7 +133,6 @@ const ProfileControl = () => {
     }
   }, [data?.getUser?.data]);
 
-
   // api - get onboarding progress
   const {
     data: onboardingProgressData,
@@ -137,10 +140,10 @@ const ProfileControl = () => {
   } = useQuery(GET_ONBOARDING_PROGRESS);
 
   const handleAddBankClick = () => {
-    setSelectBankOption(true)
+    setSelectBankOption(true);
     // setAddBankModal(true); // Open the modal
   };
-    useEffect(() => {
+  useEffect(() => {
     const onboardedStatus = data?.getUser?.data?.onboardedStatus;
     const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
     if (!onboardedStatus || kycStatus) {
@@ -153,7 +156,7 @@ const ProfileControl = () => {
       const response = await removePayxAccountByIndex({
         variables: {
           input: {
-            "index": Index
+            index: Index,
           },
         },
       });
@@ -196,8 +199,9 @@ const ProfileControl = () => {
     try {
       setIsAvatarUploading(true);
       const ext = file.name.split('.').pop() || '';
-      const key = `WTX-${Math.random().toString(36).substring(2, 15)}${ext ? `.${ext}` : ''
-        }`;
+      const key = `WTX-${Math.random().toString(36).substring(2, 15)}${
+        ext ? `.${ext}` : ''
+      }`;
       const uploaded = await Storage.put(key, file, {
         contentType: file.type,
       });
@@ -279,7 +283,8 @@ const ProfileControl = () => {
 
     if (response?.switchToSellerProfile?.success === true) {
       if (response?.switchToSellerProfile?.generateAuthToken) {
-        const generateAuthToken = response?.switchToSellerProfile?.generateAuthToken;
+        const generateAuthToken =
+          response?.switchToSellerProfile?.generateAuthToken;
         const id = Cookies.get('FcmTokenId');
 
         await deleteFCMToken({
@@ -377,23 +382,16 @@ const ProfileControl = () => {
                 token: loginData?.signIn?.token,
                 refreshAccessToken: loginData?.signIn?.refreshToken,
                 tokenExpiredIn: loginData?.signIn?.tokenExpiredIn,
-                refreshTokenExpiresIn:
-                  loginData?.signIn?.refreshTokenExpiresIn,
+                refreshTokenExpiresIn: loginData?.signIn?.refreshTokenExpiresIn,
               },
             },
           });
 
-          if (
-            response?.data?.verifyAndLinkPayxAccount?.success
-          ) {
-            toast.success(
-              response?.data?.verifyAndLinkPayxAccount?.message
-            );
+          if (response?.data?.verifyAndLinkPayxAccount?.success) {
+            toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
             refetchUserDetails();
           } else {
-            toast.error(
-              response?.data?.verifyAndLinkPayxAccount?.message
-            );
+            toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
           }
         } catch (linkError: any) {
           console.error('PayX link error:', linkError);
@@ -492,7 +490,10 @@ const ProfileControl = () => {
     }
     const refreshToken = userData?.refreshAccessToken;
     if (refreshToken && userData?.payxAccountId) {
-      Cookies.set('payxRefreshToken', refreshToken, { expires: 7, secure: true });
+      Cookies.set('payxRefreshToken', refreshToken, {
+        expires: 7,
+        secure: true,
+      });
       Cookies.set('payxAccountId', userData.payxAccountId, {
         expires: 7,
         secure: true,
@@ -511,13 +512,11 @@ const ProfileControl = () => {
     verificationStatus === 'Verified'
       ? profileStyles.badgeVerified
       : verificationStatus.includes('Pending')
-        ? profileStyles.badgePending
-        : profileStyles.badgeAlert
+      ? profileStyles.badgePending
+      : profileStyles.badgeAlert
   );
   const summaryCountry =
-    userDetail?.step1Data?.addresses?.[0]?.country ||
-    userDetail?.country ||
-    '';
+    userDetail?.step1Data?.addresses?.[0]?.country || userDetail?.country || '';
   const companyName =
     userDetail?.step1Data?.registeredBusinessName ||
     userDetail?.businessName ||
@@ -534,8 +533,8 @@ const ProfileControl = () => {
     userDetail?.ssoConsent === true
       ? 'Revoke Consent'
       : userDetail?.ssoConsent === false
-        ? 'Re-Grant Consent'
-        : 'Grant Consent';
+      ? 'Re-Grant Consent'
+      : 'Grant Consent';
   const businessAddress = formattedAddress(userDetail?.step1Data);
 
   const documents = userDetail?.step3Data;
@@ -565,12 +564,14 @@ const ProfileControl = () => {
   );
 
   if (Array.isArray(documents?.additionalCertificates)) {
-    documents.additionalCertificates.forEach((certificate: any, idx: number) => {
-      pushDocumentTile(
-        certificate?.additionalCertificateName || `Certificate ${idx + 1}`,
-        certificate?.additionalCertifications
-      );
-    });
+    documents.additionalCertificates.forEach(
+      (certificate: any, idx: number) => {
+        pushDocumentTile(
+          certificate?.additionalCertificateName || `Certificate ${idx + 1}`,
+          certificate?.additionalCertifications
+        );
+      }
+    );
   } else if (
     Array.isArray(documents?.additionalCertifications) &&
     documents.additionalCertifications.length
@@ -654,7 +655,9 @@ const ProfileControl = () => {
         id: account?.payxAccount || `payx-${index}`,
         name: 'PayX Account',
         email: account?.email || '',
-        status: account?.isPayxAccountLink ? ('Active' as const) : ('Inactive' as const),
+        status: account?.isPayxAccountLink
+          ? ('Active' as const)
+          : ('Inactive' as const),
         token: account?.token,
         tokenExpiredIn: account?.tokenExpiredIn,
         refreshAccessToken: account?.refreshAccessToken,
@@ -687,7 +690,7 @@ const ProfileControl = () => {
     {
       label: 'Services Provided In',
       value:
-      userDetail?.step1Data?.serviceProvidedIn?.length > 0
+        userDetail?.step1Data?.serviceProvidedIn?.length > 0
           ? userDetail.step1Data?.serviceProvidedIn.join(', ')
           : 'N/A',
     },
@@ -709,9 +712,7 @@ const ProfileControl = () => {
     {
       label: 'Business Email ID',
       value:
-        userDetail?.step2Data?.businessEmailId ||
-        userDetail?.email ||
-        'N/A',
+        userDetail?.step2Data?.businessEmailId || userDetail?.email || 'N/A',
     },
     {
       label: 'Business Phone Number',
@@ -798,7 +799,6 @@ const ProfileControl = () => {
       visible: true,
       onClick: handleManageAddress,
     },
-
   ].filter((item) => item.visible);
 
   const handleMenuSelection = (callback: () => void) => {
@@ -818,7 +818,11 @@ const ProfileControl = () => {
             </li>
           </ul>
         </div>
-        <div className={clsx('container', profileStyles.page)} style={{ paddingTop: "5px" }}>
+        <div
+          className={clsx('container', profileStyles.page)}
+          style={{ paddingTop: '5px' }}
+        >
+          <CrbRelinkBanner userType="PPD" />
           <ProfileCard
             title="PPD Profile"
             actions={
@@ -830,7 +834,7 @@ const ProfileControl = () => {
                     className={clsx(
                       profileStyles.button,
                       action.variant === 'primary' &&
-                      profileStyles.buttonPrimary
+                        profileStyles.buttonPrimary
                     )}
                     disabled={action.loading}
                     onClick={action.onClick}
@@ -862,9 +866,7 @@ const ProfileControl = () => {
                             key={item.label}
                             type="button"
                             className={profileStyles.menuItem}
-                            onClick={() =>
-                              handleMenuSelection(item.onClick)
-                            }
+                            onClick={() => handleMenuSelection(item.onClick)}
                           >
                             {item.label}
                           </button>
@@ -1016,9 +1018,7 @@ const ProfileControl = () => {
                               profileStyles.columnHeaderNoBorder
                             )}
                           >
-                            <h4
-                              className={profileStyles.columnTitle}
-                            >
+                            <h4 className={profileStyles.columnTitle}>
                               {tile.title}
                             </h4>
                           </div>
@@ -1056,9 +1056,7 @@ const ProfileControl = () => {
                             profileStyles.columnHeaderNoBorder
                           )}
                         >
-                          <h4
-                            className={profileStyles.columnTitle}
-                          >
+                          <h4 className={profileStyles.columnTitle}>
                             {tile.title}
                           </h4>
                         </div>
@@ -1160,7 +1158,11 @@ const ProfileControl = () => {
       />
 
       {openplaid && (
-        <BankDetails onClose={() => setopenplaid(false)} />
+        <CrbBankModal
+          userType="PPD"
+          onChanged={refetchUserDetails}
+          onClose={() => setopenplaid(false)}
+        />
       )}
 
       {forgotPasswordOpen && (
@@ -1174,6 +1176,3 @@ const ProfileControl = () => {
 };
 
 export default ProfileControl;
-
-
-
