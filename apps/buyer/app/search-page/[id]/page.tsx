@@ -328,8 +328,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
     if (key === 'harvest_status') { updated.harvest_status = null; setAppliedFilters((p) => ({ ...p, productType: 'all' })); }
     if (key === 'location.zipcode') { if (updated.location) updated.location.zipcode = null; }
     if (key === 'moq') { if (updated.moq) { updated.moq.value = null; updated.moq.unit = null; } setAppliedFilters((p) => ({ ...p, minOrder: '' })); }
-    if (key === 'quantity') { updated.quantity.value = null; updated.quantity.unit = null; }
-    if (key === 'price') { updated.price.min = null; updated.price.max = null; setAppliedFilters((p) => ({ ...p, minPrice: '', maxPrice: '' })); }
+    if (key === 'quantity') { if (updated.quantity) { updated.quantity.value = null; updated.quantity.unit = null; } }
+    if (key === 'price') { if (updated.price) { updated.price.min = null; updated.price.max = null; } setAppliedFilters((p) => ({ ...p, minPrice: '', maxPrice: '' })); }
     setAiIntent(updated);
   };
 
@@ -463,9 +463,10 @@ const SearchPage = ({ params }: SearchPageProps) => {
           className="col-12 col-md-4 col-lg-3 col-xl-2 border-end d-none d-md-block"
           style={{
             position: 'sticky',
-            top: '0',
-            height: '100%',
-            overflowY: 'auto',
+            top: 0,
+            alignSelf: 'flex-start',
+            height: 'calc(100vh - 90px)',
+            overflowY: 'hidden',
           }}
         >
           <FiltersSection
