@@ -46,7 +46,6 @@ interface LocationFilterInput {
   radiusKm?: number;
 }
 
-const LOCATION_FILTER_ENABLED = process.env.NEXT_PUBLIC_LOCATION_FILTER_ENABLED === 'true';
 
 // Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
 type GraphQLRfqItem = {
@@ -234,12 +233,10 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       };
     }
 
-    if (LOCATION_FILTER_ENABLED) {
-      if (selectedCountries.length > 0) {
-        input.countries = selectedCountries.map((code) => countryOptions.find((o) => o.code === code)?.name || code);
-      } else if (locationFilter && locationFilter.type !== 'MANUAL' && locationFilter.type !== 'COUNTRY') {
-        input.quickFilter = locationFilter.type;
-      }
+    if (selectedCountries.length > 0) {
+      input.countries = selectedCountries.map((code) => countryOptions.find((o) => o.code === code)?.name || code);
+    } else if (locationFilter && locationFilter.type !== 'MANUAL' && locationFilter.type !== 'COUNTRY') {
+      input.quickFilter = locationFilter.type;
     }
 
     return input;
@@ -515,8 +512,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           </div>
         </header>
 
-        {LOCATION_FILTER_ENABLED && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ alignItems: 'center', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
               <div style={{ alignItems: 'center', display: 'flex', gap: '8px', fontSize: '14px' }}>
                 <i className="fa fa-map-marker" style={{ color: '#1fc16b', fontSize: '16px' }} />
@@ -610,7 +606,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
               </div>
             </div>
           </div>
-        )}
 
         <RfqToolbar
           styles={styles}
@@ -740,15 +735,13 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         />
       )}
 
-      {LOCATION_FILTER_ENABLED && (
-        <LocationSelectModal
-          open={showLocationModal}
-          currentLocation={locationModalCurrent}
-          onApply={handleApplyLocation}
-          onClose={() => setShowLocationModal(false)}
-          apiRecentLocations={apiRecentLocations}
-        />
-      )}
+      <LocationSelectModal
+        open={showLocationModal}
+        currentLocation={locationModalCurrent}
+        onApply={handleApplyLocation}
+        onClose={() => setShowLocationModal(false)}
+        apiRecentLocations={apiRecentLocations}
+      />
     </section>
   );
 };

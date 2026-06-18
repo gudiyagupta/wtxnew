@@ -950,6 +950,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       buyerName
       unit
       detailRequirements
+      additionalNotes
       status
       productQuotePrice
       createdAt
@@ -967,6 +968,9 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       categoryId
       normalized_product
       ai_tags
+      totalView
+      totalNewQuote
+      quoteSenderIds
       changeRequest {
         message
         read
@@ -978,6 +982,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       buyerName
       unit
       detailRequirements
+      additionalNotes
       status
       productQuotePrice
       createdAt
@@ -995,6 +1000,9 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       categoryId
       normalized_product
       ai_tags
+      totalView
+      totalNewQuote
+      quoteSenderIds
       changeRequest {
         message
         read

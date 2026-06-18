@@ -46,7 +46,6 @@ interface LocationFilterInput {
   radiusKm?: number;
 }
 
-const LOCATION_FILTER_ENABLED = process.env.NEXT_PUBLIC_LOCATION_FILTER_ENABLED === 'true';
 
 // Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
 type GraphQLRfqItem = {
@@ -244,31 +243,17 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       return null;
     }
 
-    if (aiRecommended) {
-      return {
-        status: 'Raised',
-        sort: 'NEW_TO_OLD',
-        sellerId: currentSeller,
-        recommended: true,
-      };
-    }
-
-    const input: any = {
-      status: 'Raised', // Mandatory status
-      sort: sortBy,
-      size: pageSize,
-      sellerId: currentSeller,
-      from: from,
-    };
+    // Filters shared by both normal and AI-recommended modes.
+    const filters: any = {};
 
     // Add typeName filter if status filter is not 'all'
     if (statusFilter !== 'all') {
-      input.typeName = statusFilter;
+      filters.typeName = statusFilter;
     }
 
     // Add search key if search term exists
     if (searchTerm && searchTerm.trim() !== '') {
-      input.search = searchTerm.trim();
+      filters.search = searchTerm.trim();
     }
 
     if (
@@ -282,28 +267,46 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         postedTimeRange.endDate.getDate(),
         23, 59, 59, 999
       );
-      input.createdAt = {
+      filters.createdAt = {
         gte: postedTimeRange.startDate.toISOString(),
         lte: endOfDay.toISOString(),
       };
     }
 
     if (minAmount || maxAmount) {
-      input.overallEstimatedAmount = {
+      filters.overallEstimatedAmount = {
         gte: minAmount ? Number(minAmount) : null,
         lte: maxAmount ? Number(maxAmount) : null,
       };
     }
 
-    if (LOCATION_FILTER_ENABLED) {
-      if (selectedCountries.length > 0) {
-        input.countries = selectedCountries.map((code) => countryOptions.find((o) => o.code === code)?.name || code);
-      } else if (locationFilter && locationFilter.type !== 'MANUAL' && locationFilter.type !== 'COUNTRY') {
-        input.quickFilter = locationFilter.type;
-      }
+    if (selectedCountries.length > 0) {
+      filters.countries = selectedCountries.map((code) => countryOptions.find((o) => o.code === code)?.name || code);
+    } else if (locationFilter && locationFilter.type !== 'MANUAL' && locationFilter.type !== 'COUNTRY') {
+      filters.quickFilter = locationFilter.type;
     }
 
-    return input;
+    if (aiRecommended) {
+      // Recommended results are ranked by AI match score on the backend, so
+      // the date sort is fixed and pagination is handled client-side per
+      // bucket. All other dropdown filters still apply.
+      return {
+        status: 'Raised',
+        sort: 'NEW_TO_OLD',
+        sellerId: currentSeller,
+        recommended: true,
+        ...filters,
+      };
+    }
+
+    return {
+      status: 'Raised', // Mandatory status
+      sort: sortBy,
+      size: pageSize,
+      sellerId: currentSeller,
+      from: from,
+      ...filters,
+    };
   }, [
     currentSeller,
     sortBy,
@@ -731,8 +734,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           </div>
         </header>
 
-        {LOCATION_FILTER_ENABLED && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ alignItems: 'center', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
               <div style={{ alignItems: 'center', display: 'flex', gap: '8px', fontSize: '14px' }}>
                 <i className="fa fa-map-marker" style={{ color: '#1fc16b', fontSize: '16px' }} />
@@ -861,7 +863,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
               </div>
             </div>
           </div>
-        )}
 
         <RfqToolbar
           styles={styles}
@@ -1023,15 +1024,13 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             textLine2={alertText.line2}
           />
         )}
-        {LOCATION_FILTER_ENABLED && (
-          <LocationSelectModal
-            open={showLocationModal}
-            currentLocation={locationModalCurrent}
-            onApply={handleApplyLocation}
-            onClose={() => setShowLocationModal(false)}
-            apiRecentLocations={apiRecentLocations}
-          />
-        )}
+        <LocationSelectModal
+          open={showLocationModal}
+          currentLocation={locationModalCurrent}
+          onApply={handleApplyLocation}
+          onClose={() => setShowLocationModal(false)}
+          apiRecentLocations={apiRecentLocations}
+        />
       </div>
     </section>
   );
