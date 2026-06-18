@@ -968,6 +968,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       categoryId
       normalized_product
       ai_tags
+      recommendationScore
       totalView
       totalNewQuote
       quoteSenderIds
@@ -1000,6 +1001,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       categoryId
       normalized_product
       ai_tags
+      recommendationScore
       totalView
       totalNewQuote
       quoteSenderIds

@@ -125,6 +125,10 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
         : 0,
       quotations: item?.totalNewQuote || 0,
     },
+    matchScorePercent:
+      typeof item?.recommendationScore === 'number'
+        ? Math.round(item.recommendationScore * 100)
+        : undefined,
   };
 
   return mappedItem;
