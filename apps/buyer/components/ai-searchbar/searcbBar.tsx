@@ -8,6 +8,7 @@ const PARSE_SEARCH_INTENT = gql`
     parseSearchIntent(query: $query)
   }
 `;
+
 import { useDispatch } from 'react-redux';
 import { ButtonSpinner } from 'apps/buyer/components';
 import { Search } from 'lucide-react';
@@ -17,8 +18,9 @@ import { BUYER_PRODUCT_SEARCH } from 'apps/buyer/constants/mix_panel_constant';
 import ProductSlider from '../product-slider/ProductSlider';
 import Cookies from 'js-cookie';
 import { MdHistory } from "react-icons/md";
-import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
+import { getRecentSearches, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
 import { PPD_SEARCH_SUGGESTION } from 'apps/buyer/graphql/queries/ppd-search';
+import { AUTOCOMPLETE_PRODUCTS } from 'apps/buyer/graphql/queries/product-search';
 import '../search-producet/search-dropdown.css';
 
 export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' }: any) => {
@@ -34,6 +36,10 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const [fetchPpdSuggestions] = useLazyQuery(PPD_SEARCH_SUGGESTION, {
+    context: { clientName: 'public' },
+    fetchPolicy: 'network-only',
+  });
+  const [fetchAutocompleteProducts] = useLazyQuery(AUTOCOMPLETE_PRODUCTS, {
     context: { clientName: 'public' },
     fetchPolicy: 'network-only',
   });
@@ -139,7 +145,9 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
             setSuggestions(values.map((item: { value: string }) => ({ text: item.value })));
             setRecentSearches([]);
           } else {
-            const { suggestions: fetchedSuggestions, recentSearches: fetchedRecent } = await getAutocompleteSuggestions(query);
+            const result = await fetchAutocompleteProducts({ variables: { prefix: query } });
+            const fetchedSuggestions = result?.data?.autocompleteProducts?.suggestions || [];
+            const fetchedRecent = getRecentSearches(query);
             setSuggestions(fetchedSuggestions);
             setRecentSearches(fetchedRecent);
           }

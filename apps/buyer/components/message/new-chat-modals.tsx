@@ -4,7 +4,7 @@ import { formatDate } from 'apps/buyer/utils/functions';
 import { rfqProfileQuery } from 'apps/buyer/utils/rfqProfileQuery';
 import { debounce } from 'apps/buyer/utils/elasticsearch';
 import CommonInfoCard from '../cards/common-info-card';
-import { GET_ORDERS } from 'apps/buyer/graphql/queries';
+import { GET_CHAT_ORDERS } from 'apps/buyer/graphql/queries/product-search';
 import CustomPagination from '../pagination/CustomPagination';
 import Cookies from 'js-cookie';
 import RightSidebarModal from '../modal/RightSidebarModal';
@@ -142,24 +142,22 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
   const pageSize = 10;
 
   // Orders GraphQL query
-  const { data: ordersResponse, loading: ordersLoading, refetch: refetchOrders } = useQuery(GET_ORDERS, {
+  const { data: ordersResponse, loading: ordersLoading, refetch: refetchOrders } = useQuery(GET_CHAT_ORDERS, {
     variables: {
       input: {
-        skip: ordersCurrentPage * pageSize,
-        buyerId: Cookies.get('userId'),
-        asc: false,
-        limit: pageSize,
-        search: ordersSearchTerm || null
+        from: ordersCurrentPage * pageSize,
+        search: ordersSearchTerm || '',
+        size: pageSize,
       }
     },
     skip: !isOpen || activeTab !== 'orders',
     onCompleted: (data) => {
-      if (data?.searchOrders?.items) {
+      if (data?.getChatOrders?.items) {
         // Transform orders data to RFQ card format
-        const transformedOrders = data.searchOrders.items.map((order: any) => ({
+        const transformedOrders = data.getChatOrders.items.map((order: any) => ({
           title: 'Order ID:',
           title_value: order.id,
-          subtitle1: order.productName || order.item?.name || 'N/A',
+          subtitle1: order.productName || order.title || 'N/A',
           subtitle2: 'Quantity: ',
           subtitle2_value: `${order.item?.quantity || 0} ${order.item?.unit || ''}`,
           items: [
@@ -189,26 +187,26 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                   let userId = null;
                   let userName = null;
                   let userImage = null;
-                  
-                  if (order.sellerId && order.seller?.businessName) {
+
+                  if (order.sellerId) {
                     userType = 'seller';
                     userId = order.sellerId;
-                    userName = order.seller.businessName;
-                    userImage = order.seller.image || null;
-                  } else if (order.ppdId && order.ppd?.businessName) {
+                    userName = order.seller?.businessName || null;
+                    userImage = order.seller?.image || null;
+                  } else if (order.ppdId) {
                     userType = 'ppd';
                     userId = order.ppdId;
-                    userName = order.ppd.businessName;
-                    userImage = order.ppd.image || null;
-                  } else if (order.transxId && order.transx?.businessName) {
+                    userName = order.ppd?.businessName || null;
+                    userImage = order.ppd?.image || null;
+                  } else if (order.transxId) {
                     userType = 'transx';
                     userId = order.transxId;
-                    userName = order.transx.businessName;
-                    userImage = order.transx.image || null;
+                    userName = order.transx?.businessName || null;
+                    userImage = order.transx?.image || null;
                   }
-                  
-                  onSelect({ 
-                    type: 'order', 
+
+                  onSelect({
+                    type: 'order',
                     data: {
                       ...order,
                       userType,
@@ -227,13 +225,13 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             ],
           labels: [
             {
-              name: (order.orderStatus).replace(/_/g, ' ') || 'Order',
+              name: (order.orderStatus || 'Order').replace(/_/g, ' '),
               type: 'basic',
             },
           ],
         }));
         setOrdersData(transformedOrders);
-        setOrdersTotalItems(data.searchOrders.pagination?.totalCount || 0);
+        setOrdersTotalItems(data.getChatOrders.totalHits || 0);
       }
     }
   });
@@ -358,11 +356,9 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
     setOrdersCurrentPage(selectedPage);
     refetchOrders({
       input: {
-        skip: selectedPage * pageSize,
-        buyerId: Cookies.get('userId'),
-        asc: false,
-        limit: pageSize,
-        search: ordersSearchTerm || null
+        from: selectedPage * pageSize,
+        search: ordersSearchTerm || '',
+        size: pageSize,
       }
     });
   };
@@ -381,11 +377,9 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
       setOrdersCurrentPage(0);
       refetchOrders({
         input: {
-          skip: 0,
-          buyerId: Cookies.get('userId'),
-          asc: false,
-          limit: pageSize,
-          search: searchTerm || null
+          from: 0,
+          search: searchTerm || '',
+          size: pageSize,
         }
       });
     }, 1000),

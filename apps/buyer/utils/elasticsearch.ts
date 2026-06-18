@@ -137,267 +137,106 @@ export const clearRecentSearches = () => {
 };
  
  
-// Product search with fuzzy matching and spell correction
+// Product search via GraphQL searchProductsElastic API
 export const searchProducts = async (searchQuery: string, filters: any = {}) => {
-  const searchTerms: any[] = [];
-  const filterTerms: any[] = [];
- 
-  // Add enhanced search with wildcard and keywords matching
-  if (searchQuery && searchQuery.trim()) {
-    searchTerms.push({
-      bool: {
-        should: [
-          {
-            bool: {
-              must: [
-                {
-                  wildcard: {
-                    name: `*${searchQuery.toLowerCase()}*`
-                  }
-                }
-              ],
-              must_not: [
-                { term: { "isSellerSuspended": true } }
-              ],
-              boost: 100
-            }
-          },
-          {
-            match: {
-              keywords: {
-                query: searchQuery,
-                operator: "or",
-                boost: 1
-              }
-            }
-          },
-          // Keep the original fuzzy search as a fallback option (stricter to avoid false positives like "finger" matching "ginger")
-          {
-            match: {
-              searchableName: {
-                query: searchQuery,
-                fuzziness: 1,
-                prefix_length: 2,
-                operator: "and",
-                boost: 0.5
-              }
-            }
-          }
-        ],
-        minimum_should_match: 1
-      }
-    });
-  }
- 
-  // Add filters
-  const minPrice = filters.minPrice !== undefined && filters.minPrice !== '' ? parseFloat(String(filters.minPrice)) : undefined;
-  const maxPrice = filters.maxPrice !== undefined && filters.maxPrice !== '' ? parseFloat(String(filters.maxPrice)) : undefined;
-  if ((minPrice !== undefined && !isNaN(minPrice)) || (maxPrice !== undefined && !isNaN(maxPrice))) {
-    filterTerms.push({
-      bool: {
-        should: [
-          {
-            range: {
-              discountedPrice: {
-                ...(minPrice !== undefined && !isNaN(minPrice) && { gte: minPrice }),
-                ...(maxPrice !== undefined && !isNaN(maxPrice) && { lte: maxPrice }),
-              },
-            },
-          },
-          {
-            range: {
-              price: {
-                ...(minPrice !== undefined && !isNaN(minPrice) && { gte: minPrice }),
-                ...(maxPrice !== undefined && !isNaN(maxPrice) && { lte: maxPrice }),
-              },
-            },
-          },
-        ],
-        minimum_should_match: 1,
-      },
-    });
-  }
- 
-  if (filters.minOrder && filters.minOrder > 0) {
-    filterTerms.push({
-      range: {
-        minQuantity: {
-          gte: filters.minOrder,
-        }
-      }
-    });
-  }
- 
-  if (filters.unitType) {
-    const normalizedUnitType = filters.unitType.toLowerCase();
-    filterTerms.push(
-      normalizedUnitType === "liters" || normalizedUnitType === "litres"
-        ? {
-            bool: {
-              should: [
-                { term: { "unitType": "liters" } },
-                { term: { "unitType": "litres" } },
-              ],
-              minimum_should_match: 1,
-            },
-          }
-        : normalizedUnitType === "head" || normalizedUnitType === "heads"
-        ? {
-            bool: {
-              should: [
-                { term: { "unitType": "head" } },
-                { term: { "unitType": "heads" } },
-              ],
-              minimum_should_match: 1,
-            },
-          }
-        : { term: { "unitType": filters.unitType } }
-    );
-  }
- 
-  if (filters.averageRating && filters.averageRating > 0) {
-    filterTerms.push({
-      term: {
-        averageRating: filters.averageRating,
-      }
-    });
-  }
- 
-  if (filters.countries && filters.countries.length > 0) {
-    filterTerms.push({
-      terms: {
-        country: filters.countries,
-      }
-    });
-  }
+  const graphqlEndpoint =
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
 
-  if (filters.states && filters.states.length > 0) {
-    filterTerms.push({ terms: { state: filters.states } });
-  }
-
-  if (filters.cities && filters.cities.length > 0) {
-    filterTerms.push({ terms: { city: filters.cities } });
-  }
- 
-  // Add future harvest filter
-  if (filters.listingType && filters.listingType !== 'all') {
-    filterTerms.push({
-      term: {
-        isFutureHarvest: filters.listingType === 'future'
-      }
-    });
-  }
- 
-  // Add harvest status filter
-  if (filters.productType && filters.productType !== 'all') {
-    filterTerms.push({
-      term: {
-        "futureHarvestStatus.status":
-          filters.productType === 'harvested' ? 'harvested' : 'pending'
-      }
-    });
-  }
-
-  // Add product category filter
-  if (filters.productCategory && filters.productCategory !== 'all') {
-    const selectedProductType =
-      filters.productCategory === 'agricultural' ? 'Agricultural' : 'Livestock';
-
-    filterTerms.push({
-      bool: {
-        should: [
-          { term: { "productType.keyword": selectedProductType } },
-          { term: { "productType": selectedProductType } },
-          { term: { "productType": selectedProductType.toLowerCase() } },
-          { match_phrase: { productType: selectedProductType } }
-        ],
-        minimum_should_match: 1,
-      },
-    });
-  }
-
-  // Add supplier feature filters
-  if (filters.wtxApprovedFarm === true) {
-    filterTerms.push({
-      term: {
-        wtxApprovedFarm: true
-      }
-    });
-  }
-
-  if (filters.wtxApprovedSeller === true) {
-    filterTerms.push({
-      term: {
-        wtxApprovedSeller: true
-      }
-    });
-  }
-
-  // Build the main query
-  // track_total_hits: true so total count is accurate beyond ES default cap of 10,000
-  const query: any = {
+  const input: any = {
+    searchQuery: searchQuery || '',
     from: filters.from || 0,
     size: filters.size || 10,
-    track_total_hits: true,
-    sort: [
-      {
-        createdAt: { order: "desc" }
-      }
-    ,
-        { isRealProduct: { order: "desc", missing: "_last" } }
-    
-    ]
   };
- query.query = {
-    bool: {
-      must: [{ term: { active: true } }, ...searchTerms],
-      ...(filterTerms.length > 0 && { filter: filterTerms }),
-    },
-  };
- 
-  // Add spell correction suggestions if we have a search query
-  if (searchQuery && searchQuery.trim()) {
-    query.suggest = {
-      "did_you_mean": {
-        text: searchQuery,
-        term: {
-          field: "searchableName",
-          suggest_mode: "always"
+
+  if (filters.minPrice !== undefined && filters.minPrice !== '') {
+    input.minPrice = parseFloat(String(filters.minPrice));
+  }
+  if (filters.maxPrice !== undefined && filters.maxPrice !== '') {
+    input.maxPrice = parseFloat(String(filters.maxPrice));
+  }
+  if (filters.minOrder && Number(filters.minOrder) > 0) {
+    input.minOrder = Number(filters.minOrder);
+  }
+  if (filters.unitType) {
+    input.unitType = filters.unitType;
+  }
+  if (filters.averageRating && Number(filters.averageRating) > 0) {
+    input.averageRating = Number(filters.averageRating);
+  }
+  if (filters.countries && filters.countries.length > 0) {
+    input.countries = filters.countries;
+  }
+  if (filters.states && filters.states.length > 0) {
+    input.states = filters.states;
+  }
+  if (filters.cities && filters.cities.length > 0) {
+    input.cities = filters.cities;
+  }
+  if (filters.listingType && filters.listingType !== 'all') {
+    input.listingType = filters.listingType;
+  }
+  if (filters.productType && filters.productType !== 'all') {
+    input.productType = filters.productType;
+  }
+  if (filters.productCategory && filters.productCategory !== 'all') {
+    input.productCategory = filters.productCategory;
+  }
+  if (filters.wtxApprovedFarm === true) {
+    input.wtxApprovedFarm = true;
+  }
+  if (filters.wtxApprovedSeller === true) {
+    input.wtxApprovedSeller = true;
+  }
+
+  const gqlQuery = `
+    query SearchProductsElastic($input: ProductSearchInput!) {
+      searchProductsElastic(input: $input) {
+        products
+        totalHits
+        spellCorrection
+        suggestions {
+          text
+          score
+          freq
         }
       }
-    };
-  }
- 
-  try {
-    const response = await elasticSearchRequest(query);   
-    // Process results
-    const products = response.hits?.hits?.map((hit: any) => hit._source) || [];
-    const totalHits = response.hits?.total?.value || 0;
-   
-    // Process spell correction suggestions
-    const suggestions = response.suggest?.["did_you_mean"]?.[0]?.options || [];
-    // Only suggest spell correction if:
-    // 1. We have suggestions
-    // 2. The suggested word is different from the original search query
-    // 3. The suggestion has a reasonable confidence score (optional)
-    let spellCorrection = null;
-    if (suggestions.length > 0) {
-      const bestSuggestion = suggestions[0];
-      if (bestSuggestion.text.toLowerCase() !== searchQuery.toLowerCase()) {
-        spellCorrection = bestSuggestion.text;
-      }
     }
- 
+  `;
+
+  try {
+    const response = await fetch(graphqlEndpoint as string, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': (typeof window !== 'undefined' ? (await import('js-cookie')).default.get('accessToken') : '') || '',
+        'IdToken': (typeof window !== 'undefined' ? (await import('js-cookie')).default.get('idToken') : '') || '',
+      },
+      body: JSON.stringify({
+        query: gqlQuery,
+        variables: { input },
+      }),
+    });
+
+    const json = await response.json();
+
+    if (json.errors) {
+      console.error('GraphQL errors:', json.errors);
+      throw new Error(json.errors[0]?.message || 'GraphQL error');
+    }
+
+    const data = json.data?.searchProductsElastic;
+    const products = data?.products || [];
+    const totalHits = data?.totalHits || 0;
+    const spellCorrection = data?.spellCorrection || null;
+    const suggestions = data?.suggestions || [];
+
     return {
       products,
       totalHits,
       spellCorrection,
-      suggestions: suggestions.map((option: any) => ({
-        text: option.text,
-        score: option.score,
-        freq: option.freq
-      })),
-      rawResponse: response // Include raw response for debugging if needed
+      suggestions,
     };
   } catch (error) {
     console.error('Search error:', error);
