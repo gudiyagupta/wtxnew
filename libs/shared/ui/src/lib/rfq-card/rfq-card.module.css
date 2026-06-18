@@ -200,6 +200,13 @@
   color: #393939;
 }
 
+.badgeMatch {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #4f46e5;
+  font-weight: 500;
+}
+
 .toneSuccess {
   background: #ffffff;
   border-color: #a6f4c5;

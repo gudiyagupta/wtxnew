@@ -1,4 +1,10 @@
-export type RfqStatus = 'Open' | 'Invited' | 'draft' | 'pending' | 'awarded' | 'expired';
+export type RfqStatus =
+  | 'Open'
+  | 'Invited'
+  | 'draft'
+  | 'pending'
+  | 'awarded'
+  | 'expired';
 
 export interface RfqMetrics {
   views: number;
@@ -33,6 +39,8 @@ export interface RfqItem {
   rfqId?: string;
   rfqType?: 'open' | 'invited';
   quoteId?: string;
+  // AI recommendation match percentage (0..100). Set only for recommended RFQs.
+  matchScorePercent?: number;
 }
 
 export interface RfqCardProps {
