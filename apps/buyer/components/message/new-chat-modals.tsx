@@ -4,7 +4,7 @@ import { formatDate } from 'apps/buyer/utils/functions';
 import { rfqProfileQuery } from 'apps/buyer/utils/rfqProfileQuery';
 import { debounce } from 'apps/buyer/utils/elasticsearch';
 import CommonInfoCard from '../cards/common-info-card';
-import { GET_CHAT_ORDERS } from 'apps/buyer/graphql/queries/product-search';
+import { GET_ORDERS } from 'apps/buyer/graphql/queries';
 import CustomPagination from '../pagination/CustomPagination';
 import Cookies from 'js-cookie';
 import RightSidebarModal from '../modal/RightSidebarModal';
@@ -142,22 +142,24 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
   const pageSize = 10;
 
   // Orders GraphQL query
-  const { data: ordersResponse, loading: ordersLoading, refetch: refetchOrders } = useQuery(GET_CHAT_ORDERS, {
+  const { data: ordersResponse, loading: ordersLoading, refetch: refetchOrders } = useQuery(GET_ORDERS, {
     variables: {
       input: {
-        from: ordersCurrentPage * pageSize,
-        search: ordersSearchTerm || '',
-        size: pageSize,
+        skip: ordersCurrentPage * pageSize,
+        buyerId: Cookies.get('userId'),
+        asc: false,
+        limit: pageSize,
+        search: ordersSearchTerm || null
       }
     },
     skip: !isOpen || activeTab !== 'orders',
     onCompleted: (data) => {
-      if (data?.getChatOrders?.items) {
+      if (data?.searchOrders?.items) {
         // Transform orders data to RFQ card format
-        const transformedOrders = data.getChatOrders.items.map((order: any) => ({
+        const transformedOrders = data.searchOrders.items.map((order: any) => ({
           title: 'Order ID:',
           title_value: order.id,
-          subtitle1: order.productName || order.title || 'N/A',
+          subtitle1: order.productName || order.item?.name || 'N/A',
           subtitle2: 'Quantity: ',
           subtitle2_value: `${order.item?.quantity || 0} ${order.item?.unit || ''}`,
           items: [
@@ -188,21 +190,21 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                   let userName = null;
                   let userImage = null;
 
-                  if (order.sellerId) {
+                  if (order.sellerId && order.seller?.businessName) {
                     userType = 'seller';
                     userId = order.sellerId;
-                    userName = order.seller?.businessName || null;
-                    userImage = order.seller?.image || null;
-                  } else if (order.ppdId) {
+                    userName = order.seller.businessName;
+                    userImage = order.seller.image || null;
+                  } else if (order.ppdId && order.ppd?.businessName) {
                     userType = 'ppd';
                     userId = order.ppdId;
-                    userName = order.ppd?.businessName || null;
-                    userImage = order.ppd?.image || null;
-                  } else if (order.transxId) {
+                    userName = order.ppd.businessName;
+                    userImage = order.ppd.image || null;
+                  } else if (order.transxId && order.transx?.businessName) {
                     userType = 'transx';
                     userId = order.transxId;
-                    userName = order.transx?.businessName || null;
-                    userImage = order.transx?.image || null;
+                    userName = order.transx.businessName;
+                    userImage = order.transx.image || null;
                   }
 
                   onSelect({
@@ -225,13 +227,13 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             ],
           labels: [
             {
-              name: (order.orderStatus || 'Order').replace(/_/g, ' '),
+              name: (order.orderStatus).replace(/_/g, ' ') || 'Order',
               type: 'basic',
             },
           ],
         }));
         setOrdersData(transformedOrders);
-        setOrdersTotalItems(data.getChatOrders.totalHits || 0);
+        setOrdersTotalItems(data.searchOrders.pagination?.totalCount || 0);
       }
     }
   });
@@ -356,9 +358,11 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
     setOrdersCurrentPage(selectedPage);
     refetchOrders({
       input: {
-        from: selectedPage * pageSize,
-        search: ordersSearchTerm || '',
-        size: pageSize,
+        skip: selectedPage * pageSize,
+        buyerId: Cookies.get('userId'),
+        asc: false,
+        limit: pageSize,
+        search: ordersSearchTerm || null
       }
     });
   };
@@ -377,9 +381,11 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
       setOrdersCurrentPage(0);
       refetchOrders({
         input: {
-          from: 0,
-          search: searchTerm || '',
-          size: pageSize,
+          skip: 0,
+          buyerId: Cookies.get('userId'),
+          asc: false,
+          limit: pageSize,
+          search: searchTerm || null
         }
       });
     }, 1000),
