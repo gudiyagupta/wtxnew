@@ -65,8 +65,34 @@ export function WTXAboutSections() {
   return (
     <div className="wtx-page text-foreground">
       {/* OPERATING SYSTEM */}
-      <section id="system" className="py-24">
+      <section id="system" className="pt-10 pb-24">
         <div className="mx-auto max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mb-0"
+          >
+            <span className="text-xs uppercase tracking-[0.2em] text-primary font-semibold">
+              Not a marketplace
+            </span>
+            <h2 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight text-ink">
+              An operating system.
+            </h2>
+            <p className="mt-6 text-lg text-muted-foreground">
+              Most platforms in food trade serve one slice, sourcing, or
+              payments, or logistics, or compliance. They sit on top of the
+              chaos and charge for the view. WTX rebuilt the chain from the
+              ground up.{' '}
+              <strong className="text-ink">
+                Six integrated apps. One shared infrastructure layer.
+              </strong>{' '}
+              Verified identity, escrow-protected payments, multi-modal
+              logistics, digital custody, blockchain-anchored audit trails, and
+              AI-powered matching, running underneath every transaction.
+            </p>
+          </motion.div>
+
           <EcosystemMap />
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -399,7 +425,7 @@ export function EcosystemMap() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.8 }}
-      className="mt-14 relative rounded-3xl overflow-hidden border border-border bg-[#04122B] text-white"
+      className="mt-10 relative rounded-3xl overflow-hidden border border-border bg-[#04122B] text-white"
       style={{
         backgroundImage:
           'radial-gradient(60% 60% at 50% 50%, #0A2E5C 0%, #04122B 60%, #020814 100%)',
