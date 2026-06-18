@@ -401,18 +401,22 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
                   {formatAmountOrPlaceholder(paymentSummary.itemSubtotal, currency)}
                 </span>
               </div>
-              <div className={styles.paymentSummaryItem}>
-                <span className={styles.paymentSummaryLabel}>Platform Fee:</span>
-                <span className={styles.paymentSummaryAmount}>
-                  {formatAmountOrPlaceholder(paymentSummary.platformFee, currency)}
-                </span>
-              </div>
-              <div className={styles.paymentSummaryItem}>
-                <span className={styles.paymentSummaryLabel}>Tracker:</span>
-                <span className={styles.paymentSummaryAmount}>
-                  {formatAmountOrPlaceholder(paymentSummary.tracker, currency)}
-                </span>
-              </div>
+              {paymentSummary.platformFee != null && paymentSummary.platformFee > 0 && (
+                <div className={styles.paymentSummaryItem}>
+                  <span className={styles.paymentSummaryLabel}>Platform Fee:</span>
+                  <span className={styles.paymentSummaryAmount}>
+                    {formatAmountOrPlaceholder(paymentSummary.platformFee, currency)}
+                  </span>
+                </div>
+              )}
+              {paymentSummary.tracker != null && paymentSummary.tracker > 0 && (
+                <div className={styles.paymentSummaryItem}>
+                  <span className={styles.paymentSummaryLabel}>Tracker:</span>
+                  <span className={styles.paymentSummaryAmount}>
+                    {formatAmountOrPlaceholder(paymentSummary.tracker, currency)}
+                  </span>
+                </div>
+              )}
               <div className={`${styles.paymentSummaryItem} ${styles.paymentSummarySubtotal}`}>
                 <span className={styles.paymentSummaryLabel}>SubTotal:</span>
                 <span className={styles.paymentSummaryAmount}>
