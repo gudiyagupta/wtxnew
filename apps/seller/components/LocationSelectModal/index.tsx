@@ -19,6 +19,7 @@ interface LocationSelectModalProps {
   currentLocation: LocationState | null;
   onApply: (location: LocationState) => void;
   onClose: () => void;
+  apiRecentLocations?: LocationState[];
 }
 
 const LOCATION_HISTORY_KEY = 'rfq_location_history';
@@ -101,6 +102,7 @@ const LocationSelectModal = ({
   currentLocation,
   onApply,
   onClose,
+  apiRecentLocations = [],
 }: LocationSelectModalProps) => {
   const [history, setHistory] = useState<LocationState[]>([]);
   const [selectedLocation, setSelectedLocation] = useState<LocationState | null>(currentLocation);
@@ -112,11 +114,17 @@ const LocationSelectModal = ({
   useEffect(() => {
     if (!open) return;
 
-    setHistory(readLocationHistory());
+    const localHistory = readLocationHistory();
+    const localLabels = new Set(localHistory.map((l) => l.label));
+    const merged = [
+      ...apiRecentLocations.filter((l) => !localLabels.has(l.label)),
+      ...localHistory,
+    ].slice(0, MAX_RECENT_LOCATIONS);
+    setHistory(merged);
     setSelectedLocation(currentLocation);
     setSearchTerm('');
     setError('');
-  }, [currentLocation, open]);
+  }, [currentLocation, open, apiRecentLocations]);
 
   useEffect(() => {
     if (!open) return;
@@ -206,12 +214,6 @@ const LocationSelectModal = ({
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        if (!currentLocation?.countryCode && !currentLocation?.countryName && !currentLocation?.state) {
-          setIsDetecting(false);
-          setError('Your seller country or state is required before using detected location.');
-          return;
-        }
-
         const detectedLocation: LocationState = {
           label: formatCoordinateLabel(
             position.coords.latitude,
@@ -250,17 +252,6 @@ const LocationSelectModal = ({
       }
 
       setError('Select a location before applying.');
-      return;
-    }
-
-    if (
-      selectedLocation.lat != null
-      && selectedLocation.lon != null
-      && !selectedLocation.countryCode
-      && !selectedLocation.countryName
-      && !selectedLocation.state
-    ) {
-      setError('Your seller country or state is required before using detected location.');
       return;
     }
 
