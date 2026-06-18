@@ -50,6 +50,7 @@ type SearchFilters = {
   size?: number;
   wtxApprovedSeller?: boolean;
   wtxApprovedFarm?: boolean;
+  relevanceSort?: boolean;
 };
 
 type Country = {
@@ -135,6 +136,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   const [appliedFilters, setAppliedFilters] = useState<FilterValues>(getInitialFilterValues());
   const [aiIntent, setAiIntent] = useState<ParsedSearchIntent | null>(null);
+  // Effective ES search term when AI is active (the parsed product), distinct from the
+  // displayed phrase in searchValue. null => normal search using searchValue.
+  const [aiSearchKeyword, setAiSearchKeyword] = useState<string | null>(null);
   const [isAiEnabled, setIsAiEnabled] = useState(false);
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [aiThinkingSteps, setAiThinkingSteps] = useState<string[]>([]);
@@ -182,7 +186,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   const fetchProducts = useCallback(async (customSearchValue?: string) => {
     setLoading(true);
-    const searchTarget = customSearchValue ?? searchValue;
+    // AI search keys ES off the parsed product (aiSearchKeyword); normal search uses searchValue.
+    const searchTarget = customSearchValue ?? aiSearchKeyword ?? searchValue;
 
     try {
       const normalizedMinOrder = appliedFilters.minOrder ? Number(appliedFilters.minOrder) : undefined;
@@ -202,6 +207,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
         productCategory: appliedFilters.productCategory === 'all' ? undefined : appliedFilters.productCategory,
         wtxApprovedSeller: appliedFilters.wtxApprovedSeller || undefined,
         wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
+        relevanceSort: aiSearchKeyword != null,
         from: currentPage * pageSize,
         size: pageSize,
       };
@@ -238,7 +244,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
       setLoading(false);
       setInitialLoad(false);
     }
-  }, [searchValue, appliedFilters, currentPage, pageSize]);
+  }, [searchValue, aiSearchKeyword, appliedFilters, currentPage, pageSize]);
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
@@ -254,9 +260,11 @@ const SearchPage = ({ params }: SearchPageProps) => {
     setAiIntent(null);
     setAiThinkingPhase(1);
 
-    // Immediately run keyword search in parallel
-    fetchProducts(query);
+    // No immediate raw-phrase search here: searching the full phrase pulls in unrelated
+    // products via the keywords OR-match. We wait for the parsed product and search that.
+    // The Deep Search thinking panel covers the short streaming wait.
 
+    let completed = false;
     const rfqAiUrl = process.env.NEXT_PUBLIC_RFQ_AI_BE_URL || 'http://localhost:8000';
     const es = new EventSource(`${rfqAiUrl}/parse-search-intent/stream?query=${encodeURIComponent(query)}`);
 
@@ -276,6 +284,10 @@ const SearchPage = ({ params }: SearchPageProps) => {
         const data = JSON.parse(e.data);
         const intent = data.intent as ParsedSearchIntent;
         setAiIntent(intent);
+        // Key the ES search off the parsed product (fall back to the raw query when no
+        // product was detected). Setting this before the filters lets the resulting
+        // fetchProducts run once with the product keyword + relevance sort.
+        setAiSearchKeyword(intent.product || query);
         const updates: Partial<FilterValues> = {};
         if (intent.location?.country) updates.selectedCountries = [intent.location.country];
         if (intent.location?.state) updates.selectedStates = [intent.location.state];
@@ -293,12 +305,19 @@ const SearchPage = ({ params }: SearchPageProps) => {
           setAppliedFilters((prev) => ({ ...prev, ...updates }));
         }
         setAiThinkingPhase(4);
+        completed = true;
       } catch {}
       setIsAiThinking(false);
       es.close();
     });
 
     es.addEventListener('error', () => {
+      // EventSource also emits 'error' right after a normal close — only fall back to a
+      // plain keyword search if intent never resolved.
+      if (!completed) {
+        setAiSearchKeyword(null);
+        fetchProducts(query);
+      }
       setIsAiThinking(false);
       setAiThinkingPhase(0);
       es.close();
@@ -318,7 +337,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const handleRemoveAiFilter = (key: string) => {
     if (!aiIntent) return;
     const updated = JSON.parse(JSON.stringify(aiIntent)) as ParsedSearchIntent;
-    if (key === 'product') updated.product = null;
+    if (key === 'product') { updated.product = null; setAiSearchKeyword(null); }
     if (key === 'location.country') { updated.location.country = null; setAppliedFilters((p) => ({ ...p, selectedCountries: [] })); }
     if (key === 'location.state') { updated.location.state = null; setAppliedFilters((p) => ({ ...p, selectedStates: [] })); }
     if (key === 'location.city') { updated.location.city = null; setAppliedFilters((p) => ({ ...p, selectedCities: [] })); }
@@ -352,6 +371,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
       try {
         const decoded = JSON.parse(decodeURIComponent(escape(atob(intentParam))));
         setAiIntent(decoded);
+        setIsAiEnabled(true);
+        // Search ES by the parsed product (fall back to the raw phrase if none detected).
+        setAiSearchKeyword(decoded.product || decodedId);
         // Pre-populate filters from intent
         const updates: Partial<FilterValues> = {};
         if (decoded.location?.state) updates.selectedStates = [decoded.location.state];
@@ -393,6 +415,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
         productCategory: appliedFilters.productCategory === 'all' ? undefined : appliedFilters.productCategory,
         wtxApprovedSeller: appliedFilters.wtxApprovedSeller || undefined,
         wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
+        relevanceSort: aiSearchKeyword != null,
         from: 0,
         size: pageSize,
       };
@@ -509,6 +532,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 onChange={(e) => {
                   setSearchValue(e.target.value);
                   setCurrentPage(0);
+                  // Manual typing reverts to normal search.
+                  setAiSearchKeyword(null);
+                  setAiIntent(null);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && isAiEnabled && searchValue.trim()) {
