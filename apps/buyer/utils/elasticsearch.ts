@@ -335,18 +335,24 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
 
   // Build the main query
   // track_total_hits: true so total count is accurate beyond ES default cap of 10,000
+  // relevanceSort (AI search only): rank by _score so exact product matches surface first,
+  // then fall back to the default createdAt/isRealProduct order. Normal search keeps the
+  // legacy date-first ordering untouched.
+  const sort = filters.relevanceSort
+    ? [
+        { _score: { order: "desc" } },
+        { createdAt: { order: "desc" } },
+        { isRealProduct: { order: "desc", missing: "_last" } },
+      ]
+    : [
+        { createdAt: { order: "desc" } },
+        { isRealProduct: { order: "desc", missing: "_last" } },
+      ];
   const query: any = {
     from: filters.from || 0,
     size: filters.size || 10,
     track_total_hits: true,
-    sort: [
-      {
-        createdAt: { order: "desc" }
-      }
-    ,
-        { isRealProduct: { order: "desc", missing: "_last" } }
-    
-    ]
+    sort,
   };
  query.query = {
     bool: {
