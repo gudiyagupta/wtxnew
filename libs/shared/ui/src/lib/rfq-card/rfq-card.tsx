@@ -64,7 +64,9 @@ const isExpired = (expiresOn?: string): boolean => {
   return diffInDays !== null && diffInDays < 0;
 };
 
-const getExpiryTone = (expiresOn?: string): 'expired' | 'expiring' | 'neutral' => {
+const getExpiryTone = (
+  expiresOn?: string
+): 'expired' | 'expiring' | 'neutral' => {
   if (!expiresOn) {
     return 'neutral';
   }
@@ -121,7 +123,11 @@ const formatRelativeTime = (createdAt: string): string => {
     return `${diffInDays} Days Ago`;
   }
 
-  return created.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return created.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 };
 
 const isNewRfq = (createdAt: string): boolean => {
@@ -195,17 +201,18 @@ export const RfqCard: React.FC<RfqCardProps> = ({
 
   return (
     <article
-      className={`${styles.rfqCard} ${isNew ? styles.rfqCardNew : ''} ${expired ? styles.rfqCardExpired : ''} ${className}`}
+      className={`${styles.rfqCard} ${isNew ? styles.rfqCardNew : ''} ${
+        expired ? styles.rfqCardExpired : ''
+      } ${className}`}
     >
       {isNew && <span className={styles.newBadge}>New</span>}
 
       <header className={styles.rfqCardHeader}>
         <div className={styles.rfqCardHeaderLeft}>
-          {relativeTime && (
-            <p className={styles.rfqTimeAgo}>{relativeTime}</p>
-          )}
+          {relativeTime && <p className={styles.rfqTimeAgo}>{relativeTime}</p>}
           <h2 className={styles.rfqTitle}>
-            {rfq?.id ? `RFQ ${rfq?.id} - ` : ''}{rfq.title}
+            {rfq?.id ? `RFQ ${rfq?.id} - ` : ''}
+            {rfq.title}
           </h2>
           <p className={styles.rfqSubtitle}>
             Posted by {rfq.buyer}
@@ -239,9 +246,15 @@ export const RfqCard: React.FC<RfqCardProps> = ({
 
       <div className={styles.rfqCardFooter}>
         <div className={styles.rfqMeta}>
+          {typeof rfq.matchScorePercent === 'number' && (
+            <span className={`${styles.badge} ${styles.badgeMatch}`}>
+              {rfq.matchScorePercent}% Match
+            </span>
+          )}
           <span
-            className={`${styles.badge} ${rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
-              }`}
+            className={`${styles.badge} ${
+              rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
+            }`}
           >
             {label}
           </span>
@@ -252,15 +265,17 @@ export const RfqCard: React.FC<RfqCardProps> = ({
             <span className={styles.badge}>{rfq.preferredLocation}</span>
           )} */}
           {rfq?.isSampleOrder && (
-            <span
-              className={styles.badge}
-            >
-              Sample Product
-            </span>
+            <span className={styles.badge}>Sample Product</span>
           )}
         </div>
         <div
-          className={`${styles.expiryBadge} ${styles[`expiry${expiryTone.charAt(0).toUpperCase() + expiryTone.slice(1)}`]}`}
+          className={`${styles.expiryBadge} ${
+            styles[
+              `expiry${
+                expiryTone.charAt(0).toUpperCase() + expiryTone.slice(1)
+              }`
+            ]
+          }`}
         >
           {formatExpiryLabel(rfq.expiresOn)}
         </div>
