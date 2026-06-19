@@ -275,10 +275,12 @@ const LocationSelectModal = ({
 
                     {suggestions.length > 0 && (
                       <div style={{ position: 'absolute', left: 0, right: 0, zIndex: 10, background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.12)', maxHeight: '220px', overflowY: 'auto' }}>
-                        {suggestions.map((suggestion, index) => (
+                        {suggestions.map((suggestion, index) => {
+                          const { key, ...suggestionProps } = getSuggestionItemProps(suggestion);
+                          return (
                           <div
-                            key={index}
-                            {...getSuggestionItemProps(suggestion)}
+                            key={key ?? index}
+                            {...suggestionProps}
                             style={{
                               padding: '10px 14px',
                               cursor: 'pointer',
@@ -296,7 +298,8 @@ const LocationSelectModal = ({
                               </span>
                             )}
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>
