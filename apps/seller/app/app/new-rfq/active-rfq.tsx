@@ -422,8 +422,31 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       applyLocationFilter(null, '', null);
       return;
     }
+
+    const effectiveLabel = locationLabel || sellerLocation?.label || '';
+    const effectiveCountry = locationFilter?.countryName || sellerLocation?.countryName || sellerLocation?.countryCode || '';
+    const effectiveState = locationFilter?.state || sellerLocation?.state || '';
+    const effectiveCity = locationFilter?.city || sellerLocation?.city || '';
+
     setSelectedCountries([]);
-    applyLocationFilter({ type: filterType }, '', filterType);
+
+    if (filterType === 'INTERNATIONAL') {
+      applyLocationFilter({ type: 'INTERNATIONAL' }, '', 'INTERNATIONAL');
+      return;
+    }
+    if (filterType === 'SAME_COUNTRY') {
+      if (!effectiveCountry) { setShowLocationModal(true); return; }
+      applyLocationFilter({ type: 'SAME_COUNTRY', countryName: effectiveCountry }, effectiveLabel, 'SAME_COUNTRY');
+      return;
+    }
+    if (filterType === 'SAME_STATE') {
+      if (!effectiveState) { setShowLocationModal(true); return; }
+      applyLocationFilter({ type: 'SAME_STATE', countryName: effectiveCountry, state: effectiveState }, effectiveLabel, 'SAME_STATE');
+      return;
+    }
+    // NEAR_ME
+    if (!effectiveLabel) { setShowLocationModal(true); return; }
+    applyLocationFilter({ type: 'NEAR_ME', countryName: effectiveCountry, state: effectiveState, city: effectiveCity, radiusKm: 100 }, effectiveLabel, 'NEAR_ME');
   };
 
   const handleCountryToggle = (code: string) => {
