@@ -845,6 +845,30 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       withinCountry    { id matchScore matchTier expiryDate }
       global           { id matchScore matchTier expiryDate }
     }
+    otherAvailableTotal
+    otherAvailableRFQs {
+      id
+      productName
+      status
+      totalView
+      expiryDate
+      createdAt
+      matchTier
+      matchScore
+      preferredLocation
+      preferredVendorLocations {
+        city
+        state
+        country
+      }
+      additionalNotes
+      expectedPrice
+      attachments {
+        url
+        type
+        desc
+      }
+    }
     items {
       id
       typename
