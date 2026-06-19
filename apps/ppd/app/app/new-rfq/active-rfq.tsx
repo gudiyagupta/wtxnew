@@ -117,7 +117,7 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
     expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
     createdAt: String(item?.createdAt || ''),
     metrics: {
-      views: Number(item?.currentBids) || 0,
+      views: Number(item?.totalView) || Number(item?.currentBids) || 0,
       replies: Array.isArray(item?.quoteSenderIds)
         ? item.quoteSenderIds.length
         : 0,
@@ -274,7 +274,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   }, [queryInput, startPolling, stopPolling]);
 
   // Fetch user data to determine KYB verification status
-  const { data: userData } = useQuery(GET_USER_DATA, {
+  const { data: userData, refetch: refetchUserData } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: currentPPD,
     },
@@ -399,9 +399,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             city,
             state,
             country,
-            source: hasCoords ? 'DETECTED' : 'MANUAL',
+            source: hasCoords ? 'AUTO_DETECT' : 'MANUAL',
           },
         },
+      }).then(() => {
+        refetchUserData();
       }).catch(() => {});
     }
 
@@ -437,22 +439,21 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
   // Map GraphQL data to RfqItem format
   const graphqlRfqs = useMemo(() => {
-    // If there's an error, return empty array
-    if (error) {
-      return [];
-    }
-
-    if (!data?.getCombinedRFQs?.items) {
-      return [];
-    }
-
-    const items = data.getCombinedRFQs.items;
-    if (!Array.isArray(items)) {
-      return [];
-    }
-
+    if (error) return [];
+    const items = data?.getCombinedRFQs?.items;
+    if (!Array.isArray(items)) return [];
     return mapGraphQLRfqsToRfqItems(items);
   }, [data, error]);
+
+  const emptyStateContext = data?.getCombinedRFQs?.emptyStateContext;
+
+  const otherAvailableRFQs = useMemo(() => {
+    const items = data?.getCombinedRFQs?.otherAvailableRFQs;
+    if (!Array.isArray(items)) return [];
+    return mapGraphQLRfqsToRfqItems(items);
+  }, [data]);
+
+  const otherAvailableTotal: number = data?.getCombinedRFQs?.otherAvailableTotal || 0;
 
   // Get total count from API
   const totalItems = data?.getCombinedRFQs?.total || 0;
@@ -513,6 +514,24 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         </header>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {userData && !ppdLocation && !locationLabel && (
+              <div style={{ alignItems: 'center', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
+                <div style={{ alignItems: 'center', display: 'flex', gap: '10px', fontSize: '14px' }}>
+                  <i className="fa fa-exclamation-circle" style={{ color: '#f97316', fontSize: '18px' }} />
+                  <span style={{ color: '#9a3412', fontWeight: 500 }}>
+                    Your location is not set. Get your location to see RFQs near you and get better matches.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowLocationModal(true)}
+                  style={{ background: '#f97316', border: 0, borderRadius: '8px', color: '#ffffff', cursor: 'pointer', fontSize: '13px', fontWeight: 600, padding: '6px 14px', whiteSpace: 'nowrap' }}
+                >
+                  Set Location
+                </button>
+              </div>
+            )}
+
             <div style={{ alignItems: 'center', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
               <div style={{ alignItems: 'center', display: 'flex', gap: '8px', fontSize: '14px' }}>
                 <i className="fa fa-map-marker" style={{ color: '#1fc16b', fontSize: '16px' }} />
@@ -648,9 +667,55 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         )}
 
         {!loading && noResults && !propRfqs && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
-          </div>
+          <>
+            {emptyStateContext?.hasResultsInSelectedCountry === false && emptyStateContext?.selectedCountry ? (
+              <div className={styles.emptyResult}>
+                <div style={{ fontSize: 40, marginBottom: 8 }}>🔍</div>
+                <h2 className={styles.emptyResultTitle}>
+                  No RFQs from {emptyStateContext.selectedCountry}
+                </h2>
+                <p className={styles.emptyResultDescription}>
+                  Right now, we don&apos;t have any RFQs from {emptyStateContext.selectedCountry},{' '}
+                  but we have {otherAvailableTotal > 0 ? otherAvailableTotal : 'other'} RFQ{otherAvailableTotal !== 1 ? 's' : ''} for you!
+                </p>
+              </div>
+            ) : (
+              <div className={styles.emptyResult}>
+                <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
+              </div>
+            )}
+
+            {otherAvailableRFQs.length > 0 && (
+              <div>
+                <div className={styles.sectionLabel}>
+                  <span>OTHER AVAILABLE RFQS</span>
+                  <span className={styles.sectionCount}>{otherAvailableTotal || otherAvailableRFQs.length}</span>
+                </div>
+                <div className={styles.rfqGrid}>
+                  {otherAvailableRFQs.map((rfq) => (
+                    <RfqCard
+                      key={rfq.id}
+                      rfq={rfq}
+                      verificationStatus={verificationStatus}
+                      showMoreOptions={false}
+                      onUnverified={() => setShowOnboardingAlert(true)}
+                      onSubmitQuotation={(rfqId) => {
+                        if (!isBankAccountAdded) {
+                          setPendingRfqId(rfqId);
+                          setShowBankAlert(true);
+                          return;
+                        }
+                        window.location.href = `/app/new-rfq-details/${rfqId}`;
+                      }}
+                      onMenuClick={(rfqId, e) => {
+                        e.stopPropagation();
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         {showBankAlert && (
