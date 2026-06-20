@@ -259,48 +259,6 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
           newQuote
           notesScore
           overallPrice
-          packageDimensions {
-            boxCount
-            height
-            length
-            weight
-            width
-            measurementUnit
-            unit
-            dimensionUnit
-            packageType
-            bagDimensions {
-              weightUnit
-              weightPerBag
-              numberOfBags
-            }
-            barrelDimensions {
-              dimensionUnit
-              diameter
-              height
-              weightUnit
-              weightPerBarrel
-              numberOfBarrels
-            }
-            boxDimensions {
-              dimensionUnit
-              length
-              width
-              height
-              weightUnit
-              weightPerBox
-              numberOfBoxes
-            }
-            containerDimensions {
-              dimensionUnit
-              length
-              width
-              height
-              weightUnit
-              weightPerContainer
-              numberOfContainers
-            }
-          }
           totalScore
           subCategoryId
           sellerName
@@ -333,6 +291,40 @@ export const GET_RFQ_QUOTE_DETAIL = gql`
             isPayed
             trackerOrderStatus
             trackingLink
+          }
+        }
+        packageData {
+          packageType
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            dimensionUnit
+            diameter
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
           }
         }
       }
@@ -1152,82 +1144,9 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
         exceptedAmount
         deliveryData {
           PackageDimensions {
-            unit
-            boxCount
-            length
-            width
-            weight
-            measurementUnit
-            height
-            dimensionUnit
-            weightUnit
             allocatedBoxCount
             remainingBoxCount
-            packageType
-            containerDimensions {
-              dimensionUnit
-              length
-              width
-              height
-              weightUnit
-              weightPerContainer
-              numberOfContainers
-            }
-            boxDimensions {
-              dimensionUnit
-              length
-              width
-              height
-              weightUnit
-              weightPerBox
-              numberOfBoxes
-            }
-            bagDimensions {
-              weightUnit
-              weightPerBag
-              numberOfBags
-            }
-            barrelDimensions {
-              dimensionUnit
-              diameter
-              height
-              weightUnit
-              weightPerBarrel
-              numberOfBarrels
-            }
           }
-          packageType
-        }
-        boxDimensions {
-          dimensionUnit
-          length
-          width
-          height
-          weightUnit
-          weightPerBox
-          numberOfBoxes
-        }
-        bagDimensions {
-          weightUnit
-          weightPerBag
-          numberOfBags
-        }
-        barrelDimensions {
-          dimensionUnit
-          diameter
-          height
-          weightUnit
-          weightPerBarrel
-          numberOfBarrels
-        }
-        containerDimensions {
-          dimensionUnit
-          length
-          width
-          height
-          weightUnit
-          weightPerContainer
-          numberOfContainers
         }
         transportedBy
         shipmentType
@@ -1392,6 +1311,40 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
         expectedDeliveryDate
         preferredLocation
         isSelectedForPayment
+        packageData {
+          packageType
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            dimensionUnit
+            diameter
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
+          }
+        }
       }
       success
       message
@@ -1601,50 +1554,9 @@ export const GET_ORDER_DETAIL = gql`
         taxTotal
         deliveryTotal
         deliveryData {
-            PackageDimesions {
-            unit
-            boxCount
-            length
-            width
-            weight
-            measurementUnit
-            height
-            dimensionUnit
-            weightUnit
+          PackageDimesions {
             allocatedBoxCount
             remainingBoxCount
-            packageType
-            boxDimensions {
-              dimensionUnit
-              length
-              width
-              height
-              weightUnit
-              weightPerBox
-              numberOfBoxes
-            }
-            bagDimensions {
-              weightUnit
-              weightPerBag
-              numberOfBags
-            }
-            barrelDimensions {
-              dimensionUnit
-              diameter
-              height
-              weightUnit
-              weightPerBarrel
-              numberOfBarrels
-            }
-            containerDimensions {
-              dimensionUnit
-              length
-              width
-              height
-              weightUnit
-              weightPerContainer
-              numberOfContainers
-            }
           }
           deliveryAddress {
             addressLine1
@@ -2121,8 +2033,42 @@ export const GET_ORDER_DETAIL = gql`
         productQuotePrice
         estimateTime
         poType
-         isCurrentlyListed
+        isCurrentlyListed
         isConnectedToPPDOrder
+        packageData {
+          packageType
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            dimensionUnit
+            diameter
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
+          }
+        }
       }
     }
   }

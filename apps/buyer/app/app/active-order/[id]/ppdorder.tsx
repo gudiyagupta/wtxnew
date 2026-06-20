@@ -133,6 +133,7 @@ export default function PpdOrder({
   orderUpdatesCountdownDurationMs,
 }: SellerOrderProps) {
   const safeOrderData = orderData || {};
+  const deliveryPackageData = safeOrderData?.packageData || [];
   const isFedexThirdPartyTransport =
     (Array.isArray(safeOrderData?.fedexTranxOrder) &&
       safeOrderData.fedexTranxOrder.length > 0) ||
@@ -448,12 +449,12 @@ export default function PpdOrder({
         additionalRequiredProduct={orderData.additionalRequiredProduct}
       />
 
-      {(quoteData.packageDimensions?.length > 0 ||
+      {(deliveryPackageData.length > 0 ||
         quoteData.pickUpAddress ||
         quoteData.trackerData ||
         quoteData.isLivestockProduct) && (
           <TransportDetailsCard
-            packages={quoteData.packageDimensions || []}
+            packages={deliveryPackageData}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
             isLivestockProduct={quoteData.isLivestockProduct}

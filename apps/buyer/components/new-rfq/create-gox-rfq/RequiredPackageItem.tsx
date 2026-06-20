@@ -6,6 +6,7 @@ import styles from './RequiredPackageItem.module.css';
 export interface RequiredPackageData {
   id: string;
   packageName: string;
+  packageType?: string;
   dimensionUnit: string;
   length: string;
   width: string;
@@ -37,7 +38,35 @@ const RequiredPackageItem: React.FC<RequiredPackageItemProps> = ({
   };
 
   const isDisabled = isUsed || isAssigned;
-  const boxLabel = pkg.boxCount === 1 ? 'Box' : 'Boxes';
+
+  const type = pkg.packageType;
+  const countLabel = `${pkg.boxCount} ${type || 'Box'}${pkg.boxCount === 1 ? '' : 's'}`;
+
+  const renderDimensions = () => {
+    if (type === 'Bag') return null;
+    if (type === 'Barrel') {
+      const unit = pkg.dimensionUnit ? ` ${pkg.dimensionUnit}` : '';
+      const dia = pkg.length ? `Dia. ${pkg.length}${unit}` : null;
+      const ht = pkg.height ? `H. ${pkg.height}${unit}` : null;
+      const parts = [dia, ht].filter(Boolean).join(' × ');
+      if (!parts) return null;
+      return (
+        <span className={styles.packageDimensions}>
+          <i className="bi bi-box"></i>
+          {parts}
+        </span>
+      );
+    }
+    // Box / Container
+    const dims = [pkg.length, pkg.width, pkg.height].filter(Boolean).join(' x ');
+    if (!dims) return null;
+    return (
+      <span className={styles.packageDimensions}>
+        <i className="bi bi-box"></i>
+        {dims}{pkg.dimensionUnit ? ` ${pkg.dimensionUnit}` : ''}
+      </span>
+    );
+  };
 
   return (
     <div
@@ -55,7 +84,7 @@ const RequiredPackageItem: React.FC<RequiredPackageItemProps> = ({
     >
       <div className={styles.packageHeader}>
         <span className={styles.packageName}>{pkg.packageName}</span>
-        <span className={styles.boxCountLabel}>{pkg.boxCount} {boxLabel}</span>
+        <span className={styles.boxCountLabel}>{countLabel}</span>
       </div>
       <div className={styles.packageDetails}>
         <div className={styles.checkboxCol}>
@@ -64,10 +93,7 @@ const RequiredPackageItem: React.FC<RequiredPackageItemProps> = ({
           </div>
         </div>
         <div className={styles.packageInfo}>
-          <span className={styles.packageDimensions}>
-            <i className="bi bi-box"></i>
-            {pkg.length} x {pkg.width} x {pkg.height} {pkg.dimensionUnit}
-          </span>
+          {renderDimensions()}
           <span className={styles.packageWeight}>
             <i className="bi bi-clipboard"></i>
             {pkg.weight} {pkg.weightUnit}

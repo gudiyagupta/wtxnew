@@ -122,6 +122,13 @@ interface RFQDetailsSectionProps {
       barrelDimensions?: { diameter?: number; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number; dimensionUnit?: string };
       containerDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number; dimensionUnit?: string };
     };
+    packageData?: Array<{
+      packageType?: string;
+      boxDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerBox?: number | null; numberOfBoxes?: number | null } | null;
+      bagDimensions?: { weightUnit?: string | null; weightPerBag?: number | null; numberOfBags?: number | null } | null;
+      barrelDimensions?: { dimensionUnit?: string | null; diameter?: number | null; height?: number | null; weightUnit?: string | null; weightPerBarrel?: number | null; numberOfBarrels?: number | null } | null;
+      containerDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerContainer?: number | null; numberOfContainers?: number | null } | null;
+    }>;
     packageDimensions?: Array<{
       length?: number;
       width?: number;
@@ -150,11 +157,16 @@ interface RFQDetailsSectionProps {
         weightUnit?: string;
         boxCount?: number;
         packageType?: string;
-        boxDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number; dimensionUnit?: string };
-        bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
-        barrelDimensions?: { diameter?: number; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number; dimensionUnit?: string };
-        containerDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number; dimensionUnit?: string };
+        allocatedBoxCount?: number;
+        remainingBoxCount?: number;
       };
+      packageData?: Array<{
+        packageType?: string;
+        boxDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number; dimensionUnit?: string } | null;
+        bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number } | null;
+        barrelDimensions?: { diameter?: number; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number; dimensionUnit?: string } | null;
+        containerDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number; dimensionUnit?: string } | null;
+      }>;
     }>;
     pickupAddress?: {
       addressLine1?: string;
@@ -342,6 +354,13 @@ interface RFQDetailsSectionProps {
       barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number };
       boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number };
       containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number };
+    }>;
+    packageData?: Array<{
+      packageType?: string;
+      boxDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerBox?: number | null; numberOfBoxes?: number | null } | null;
+      bagDimensions?: { weightUnit?: string | null; weightPerBag?: number | null; numberOfBags?: number | null } | null;
+      barrelDimensions?: { dimensionUnit?: string | null; diameter?: number | null; height?: number | null; weightUnit?: string | null; weightPerBarrel?: number | null; numberOfBarrels?: number | null } | null;
+      containerDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerContainer?: number | null; numberOfContainers?: number | null } | null;
     }>;
     PackageDimensions?: {
       length?: number;
@@ -665,44 +684,16 @@ export default function RFQDetailsSection({
   // Resolve package dimensions - Transx can have multiple from deliveryData
   // For PPD RFQ, check rfqData.packageDimensions first, then quote level
   const packageList = useMemo(() => {
-    const deliveryPackages = Array.isArray(rfqData?.deliveryData)
-      ? (rfqData?.deliveryData as Array<any>)
-      : [];
-    const sellerPackages = Array.isArray(quoteData?.packageDimensions)
-      ? (quoteData?.packageDimensions as Array<any>)
-      : [];
-    const rfqPackages = Array.isArray(rfqData?.packageDimensions)
-      ? (rfqData?.packageDimensions as Array<any>)
-      : [];
-
-    if (isTransxRFQ) {
-      if (quoteData?.PackageDimensions) return [quoteData.PackageDimensions];
-      if (deliveryPackages.length) {
-        return deliveryPackages
-          .map((item) => item?.PackageDimensions)
-          .filter(Boolean);
-      }
-      if (rfqData?.PackageDimensions) return [rfqData.PackageDimensions];
-      return [];
-    }
-
-    // For PPD RFQ, prioritize rfqData.packageDimensions
-    if (sourcing === 'PpdrRFQ' && rfqPackages.length) {
-      return rfqPackages;
-    }
-
-    // Check quote level packageDimensions
-    if (sellerPackages.length) {
-      return sellerPackages;
-    }
-
-    // Fallback to rfq level packageDimensions for other sourcing types
-    if (rfqPackages.length) {
-      return rfqPackages;
-    }
-
-    return [];
-  }, [isTransxRFQ, sourcing, quoteData?.PackageDimensions, quoteData?.packageDimensions, rfqData?.PackageDimensions, rfqData?.packageDimensions, rfqData?.deliveryData]);
+    const rootPackageData = rfqData?.packageData ?? [];
+    return rootPackageData.map((pkg) => ({
+      packageType: pkg?.packageType,
+      boxDimensions: pkg?.boxDimensions ?? null,
+      bagDimensions: pkg?.bagDimensions ?? null,
+      barrelDimensions: pkg?.barrelDimensions ?? null,
+      containerDimensions: pkg?.containerDimensions ?? null,
+    }));
+  }, [rfqData?.packageData]);
+  console.log("🚀 ~ RFQDetailsSection ~ packageList:", packageList)
 
   return (
     <div className={className}>
@@ -757,7 +748,7 @@ export default function RFQDetailsSection({
                     </div>
                   </>
                 ) : packageList.length > 0 ? (
-                  (isTransxRFQ || (sourcing === 'PpdrRFQ' && packageList.length > 1)) ? (
+                  (isTransxRFQ || packageList.length > 1) ? (
                     <div className={styles.packageList}>
                       {packageList.map((pkg: any, index: number) => {
                         const isOpen = packageOpenState[index] ?? true;

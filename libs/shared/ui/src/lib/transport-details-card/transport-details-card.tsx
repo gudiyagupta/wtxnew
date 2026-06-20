@@ -6,6 +6,8 @@ import AttachmentViewer from "../attachmentviewer-card/index"
 import { PackageDimensionRows, PackageDimensionsShape } from '../package-dimensions-card/package-dimension-rows';
 
 export interface TransportPackage {
+  packageType?: string;
+  // flat fields (legacy format)
   length?: number | string;
   width?: number | string;
   height?: number | string;
@@ -15,11 +17,11 @@ export interface TransportPackage {
   unit?: string;
   weightUnit?: string;
   boxCount?: number | string;
-  packageType?: string;
-  boxDimensions?: { numberOfBoxes?: number };
-  bagDimensions?: { numberOfBags?: number };
-  barrelDimensions?: { diameter?: number; numberOfBarrels?: number };
-  containerDimensions?: { numberOfContainers?: number };
+  // nested fields (new packageData format)
+  boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number } | null;
+  bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number } | null;
+  barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number } | null;
+  containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number } | null;
 }
 
 export interface TransportTrackerData {

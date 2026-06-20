@@ -643,14 +643,39 @@ query GetOrderDetailsById($orderId: String!) {
       notes
       orderAcceptance
       orderStatus
-      packageDimensions {
-        boxCount
-        height
-        length
-        measurementUnit
-        unit
-        weight
-        width
+      packageData {
+        packageType
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
       }
       packageDetails
       paymentId

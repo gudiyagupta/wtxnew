@@ -237,6 +237,20 @@ const RfqOpenSendQuote = (props: any) => {
     }
   }, [matchedItem]);
 
+  // Backfill packageTypeId once packageTypes list is available (timing guard)
+  useEffect(() => {
+    if (!packageTypes.length) return;
+    setPackages((prev) =>
+      prev.map((pkg) => {
+        if (pkg.packageTypeId || !pkg.packageTypeName) return pkg;
+        const matched = packageTypes.find(
+          (t: PackageType) => t.name?.toLowerCase() === pkg.packageTypeName.toLowerCase()
+        );
+        return matched ? { ...pkg, packageTypeId: matched.id } : pkg;
+      })
+    );
+  }, [packageTypes]);
+
   // Close product menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -294,20 +308,69 @@ const RfqOpenSendQuote = (props: any) => {
         setProductId(matchedItem?.productId || '');
 
         // Set packages if available
-        if (matchedItem?.packageDimensions?.length > 0) {
-          const formattedPackages = matchedItem.packageDimensions.map((pkg: any, index: number) => ({
-            id: index + 1,
-            packageTypeId: '',
-            packageTypeName: '',
-            dimensionUnit: pkg.measurementUnit || '',
-            length: pkg.length?.toString() || '',
-            width: pkg.width?.toString() || '',
-            height: pkg.height?.toString() || '',
-            diameter: '',
-            weightUnit: pkg.unit || '',
-            weight: pkg.weight?.toString() || '',
-            numberOfBoxes: pkg.boxCount?.toString() || '',
-          }));
+        if (matchedItem?.packageData?.length > 0) {
+          const formattedPackages = matchedItem.packageData.map((pkg: any, index: number) => {
+            const typeName = pkg.packageType?.toLowerCase() || '';
+            const matchedType = packageTypes.find((t: PackageType) =>
+              t.name?.toLowerCase() === typeName
+            );
+
+            let dimensionUnit = '';
+            let length = '';
+            let width = '';
+            let height = '';
+            let diameter = '';
+            let weightUnit = '';
+            let weight = '';
+            let numberOfBoxes = '';
+
+            if (typeName === 'container' && pkg.containerDimensions) {
+              const d = pkg.containerDimensions;
+              dimensionUnit = d.dimensionUnit || '';
+              length = d.length?.toString() || '';
+              width = d.width?.toString() || '';
+              height = d.height?.toString() || '';
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerContainer?.toString() || '';
+              numberOfBoxes = d.numberOfContainers?.toString() || '';
+            } else if (typeName === 'bag' && pkg.bagDimensions) {
+              const d = pkg.bagDimensions;
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerBag?.toString() || '';
+              numberOfBoxes = d.numberOfBags?.toString() || '';
+            } else if (typeName === 'barrel' && pkg.barrelDimensions) {
+              const d = pkg.barrelDimensions;
+              dimensionUnit = d.dimensionUnit || '';
+              diameter = d.diameter?.toString() || '';
+              height = d.height?.toString() || '';
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerBarrel?.toString() || '';
+              numberOfBoxes = d.numberOfBarrels?.toString() || '';
+            } else if (typeName === 'box' && pkg.boxDimensions) {
+              const d = pkg.boxDimensions;
+              dimensionUnit = d.dimensionUnit || '';
+              length = d.length?.toString() || '';
+              width = d.width?.toString() || '';
+              height = d.height?.toString() || '';
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerBox?.toString() || '';
+              numberOfBoxes = d.numberOfBoxes?.toString() || '';
+            }
+
+            return {
+              id: index + 1,
+              packageTypeId: matchedType?.id || '',
+              packageTypeName: pkg.packageType || '',
+              dimensionUnit,
+              length,
+              width,
+              height,
+              diameter,
+              weightUnit,
+              weight,
+              numberOfBoxes,
+            };
+          });
           setPackages(formattedPackages);
         }
 
@@ -321,7 +384,7 @@ const RfqOpenSendQuote = (props: any) => {
             city: matchedItem.pickUpAddress.city || '',
             state: matchedItem.pickUpAddress.state || '',
             country: matchedItem.pickUpAddress.country || '',
-            zipCode: matchedItem.pickUpAddress.zipCode || '',
+            zipCode: matchedItem.pickUpAddress.zipCode || '', 
             contactName: matchedItem.pickUpAddress.contactPerson || matchedItem.pickUpAddress.contactName || matchedItem?.buyerData?.fullName || '',
             phone: matchedItem.pickUpAddress.phoneNumber || matchedItem.pickUpAddress.phone || matchedItem?.buyerData?.phone || '',
             email: matchedItem.pickUpAddress.email || matchedItem?.buyerData?.registeredEmail || '',
@@ -864,49 +927,64 @@ const RfqOpenSendQuote = (props: any) => {
       return pt?.fields.find((f) => f.key === fieldKey)?.options?.[0] ?? null;
     };
 
-    // Prepare quote data for stock verification
-    const bagDimensions = packages
-      .filter((pkg) => pkg.packageTypeName.toLowerCase() === 'bag')
-      .map((pkg) => ({
-        numberOfBags: parseFloat(pkg.numberOfBoxes) || null,
-        weightPerBag: parseFloat(pkg.weight) || null,
-        weightUnit: resolveUnit(pkg, 'weightUnit'),
-      }));
+    // Prepare packageData array — one entry per package with packageType and only the relevant dimension key
+    const packageData = packages.map((pkg) => {
+      const typeName = pkg.packageTypeName.toLowerCase();
+      const packageType = pkg.packageTypeName.charAt(0).toUpperCase() + pkg.packageTypeName.slice(1).toLowerCase();
 
-    const barrelDimensions = packages
-      .filter((pkg) => pkg.packageTypeName.toLowerCase() === 'barrel')
-      .map((pkg) => ({
-        diameter: parseFloat(pkg.diameter) || null,
-        dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
-        height: parseFloat(pkg.height) || null,
-        numberOfBarrels: parseFloat(pkg.numberOfBoxes) || null,
-        weightPerBarrel: parseFloat(pkg.weight) || null,
-        weightUnit: resolveUnit(pkg, 'weightUnit'),
-      }));
-
-    const boxDimensions = packages
-      .filter((pkg) => pkg.packageTypeName.toLowerCase() === 'box')
-      .map((pkg) => ({
-        dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
-        height: parseFloat(pkg.height) || null,
-        length: parseFloat(pkg.length) || null,
-        numberOfBoxes: parseFloat(pkg.numberOfBoxes) || null,
-        weightPerBox: parseFloat(pkg.weight) || null,
-        weightUnit: resolveUnit(pkg, 'weightUnit'),
-        width: parseFloat(pkg.width) || null,
-      }));
-
-    const containerDimensions = packages
-      .filter((pkg) => pkg.packageTypeName.toLowerCase() === 'container')
-      .map((pkg) => ({
-        dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
-        height: parseFloat(pkg.height) || null,
-        length: parseFloat(pkg.length) || null,
-        numberOfContainers: parseFloat(pkg.numberOfBoxes) || null,
-        weightPerContainer: parseFloat(pkg.weight) || null,
-        weightUnit: resolveUnit(pkg, 'weightUnit'),
-        width: parseFloat(pkg.width) || null,
-      }));
+      if (typeName === 'bag') {
+        return {
+          packageType,
+          bagDimensions: {
+            numberOfBags: parseFloat(pkg.numberOfBoxes) || null,
+            weightPerBag: parseFloat(pkg.weight) || null,
+            weightUnit: resolveUnit(pkg, 'weightUnit'),
+          },
+        };
+      }
+      if (typeName === 'barrel') {
+        return {
+          packageType,
+          barrelDimensions: {
+            diameter: parseFloat(pkg.diameter) || null,
+            dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+            height: parseFloat(pkg.height) || null,
+            numberOfBarrels: parseFloat(pkg.numberOfBoxes) || null,
+            weightPerBarrel: parseFloat(pkg.weight) || null,
+            weightUnit: resolveUnit(pkg, 'weightUnit'),
+          },
+        };
+      }
+      if (typeName === 'box') {
+        return {
+          packageType,
+          boxDimensions: {
+            dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+            height: parseFloat(pkg.height) || null,
+            length: parseFloat(pkg.length) || null,
+            numberOfBoxes: parseFloat(pkg.numberOfBoxes) || null,
+            weightPerBox: parseFloat(pkg.weight) || null,
+            weightUnit: resolveUnit(pkg, 'weightUnit'),
+            width: parseFloat(pkg.width) || null,
+          },
+        };
+      }
+      if (typeName === 'container') {
+        return {
+          packageType,
+          containerDimensions: {
+            dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+            height: parseFloat(pkg.height) || null,
+            length: parseFloat(pkg.length) || null,
+            numberOfContainers: parseFloat(pkg.numberOfBoxes) || null,
+            weightPerContainer: parseFloat(pkg.weight) || null,
+            weightUnit: resolveUnit(pkg, 'weightUnit'),
+            width: parseFloat(pkg.width) || null,
+          },
+        };
+      }
+      return { packageType };
+    });
 
     const input: any = {
       productId: productId,
@@ -927,10 +1005,7 @@ const RfqOpenSendQuote = (props: any) => {
       additionalNotes: values.additionalNotes,
       furtherNegotiationPossible:
         values.furtherNegotiationPossible === 'Yes' ? true : false,
-      ...(bagDimensions.length > 0 && { bagDimensions }),
-      ...(barrelDimensions.length > 0 && { barrelDimensions }),
-      ...(boxDimensions.length > 0 && { boxDimensions }),
-      ...(containerDimensions.length > 0 && { containerDimensions }),
+      packageData,
     };
 
     // check if integrityTracker is true or any tracker data is provided
@@ -988,8 +1063,7 @@ const RfqOpenSendQuote = (props: any) => {
       }
 
       // If stock check passes, proceed with quote submission
-      // await submitQuote(quoteData);
-      console.log("🚀 ~ onSubmit ~ quoteData:", quoteData)
+      await submitQuote(quoteData);
     } catch (error: any) {
       toast.dismiss(stockCheckToastId);
       setLoading(false);

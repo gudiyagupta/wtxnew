@@ -218,8 +218,9 @@ export default function GoxOrder({
     return [];
   };
 
-  // Get package data from API
+  // Get package data from API (for shipping label modal)
   const packageData = parsePackageDetails(orderData?.packageDetails);
+  const deliveryPackageData = orderData?.packageData || [];
 
   const buyerName =
     orderData?.buyer?.fullName ||
@@ -666,12 +667,12 @@ export default function GoxOrder({
         <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType as 'Transx' | 'Ppd' | 'Seller'} />
       )}
       {/* <OrderOverview orderData={orderData} /> */}
-      {(quoteData.packageDimensions?.length > 0 ||
+      {(deliveryPackageData.length > 0 ||
         quoteData.pickUpAddress ||
         quoteData.trackerData ||
         quoteData.isLivestockProduct) && (
           <TransportDetailsCard
-            packages={quoteData.packageDimensions || []}
+            packages={deliveryPackageData}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
             deliveryAddress={orderData?.deliveryAddress?.[0]}

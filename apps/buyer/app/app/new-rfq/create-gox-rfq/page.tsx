@@ -1120,7 +1120,7 @@ const CreateGoxPage = () => {
     if (selectedType) {
       selectedType.fields.forEach((field) => {
         if (field.fieldType === 'dropdown' && field.options?.length) {
-          const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof Package;
+          const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as Exclude<keyof Package, 'id'>;
           resetFields[mappedKey] = field.options[0];
         }
       });
@@ -1404,7 +1404,11 @@ const CreateGoxPage = () => {
               length: pkgItem.length ? String(pkgItem.length) : '',
               width: pkgItem.width ? String(pkgItem.width) : '',
               height: pkgItem.height ? String(pkgItem.height) : '',
-              diameter: '',
+              diameter: pkgItem.barrelDimensions?.diameter
+                ? String(pkgItem.barrelDimensions.diameter)
+                : pkgItem.diameter
+                ? String(pkgItem.diameter)
+                : '',
               weightUnit: pkgItem.unit || 'kg',
               weight: pkgItem.weight ? String(pkgItem.weight) : '',
               numberOfBoxes: pkgItem.boxCount ? String(pkgItem.boxCount) : '',
@@ -1496,10 +1500,12 @@ const CreateGoxPage = () => {
 
   // Handle package selection from Required Packages modal
   const handleRequiredPackageSelect = (packagesData: {
+    packageTypeName: string;
     dimensionUnit: string;
     length: string;
     width: string;
     height: string;
+    diameter: string;
     weightUnit: string;
     weight: string;
     numberOfBoxes: string;
@@ -1507,26 +1513,31 @@ const CreateGoxPage = () => {
     // Check if the first package is the empty initial one (all fields empty)
     const firstPackageIsEmpty =
       packages.length === 1 &&
+      !packages[0].packageTypeId &&
       !packages[0].length &&
-      !packages[0].width &&
-      !packages[0].height &&
+      !packages[0].diameter &&
       !packages[0].weight &&
       !packages[0].numberOfBoxes;
 
     // Create new packages from the array
-    const newPackages: Package[] = packagesData.map((pkgData, index) => ({
-      id: packages.length + index + 1,
-      packageTypeId: '',
-      packageTypeName: '',
-      dimensionUnit: pkgData.dimensionUnit,
-      length: pkgData.length,
-      width: pkgData.width,
-      height: pkgData.height,
-      diameter: '',
-      weightUnit: pkgData.weightUnit,
-      weight: pkgData.weight,
-      numberOfBoxes: pkgData.numberOfBoxes,
-    }));
+    const newPackages: Package[] = packagesData.map((pkgData, index) => {
+      const matchedType = packageTypes.find(
+        (t) => t.name.toLowerCase() === pkgData.packageTypeName.toLowerCase()
+      );
+      return {
+        id: packages.length + index + 1,
+        packageTypeId: matchedType?.id ?? '',
+        packageTypeName: matchedType?.name ?? pkgData.packageTypeName,
+        dimensionUnit: pkgData.dimensionUnit,
+        length: pkgData.length,
+        width: pkgData.width,
+        height: pkgData.height,
+        diameter: pkgData.diameter,
+        weightUnit: pkgData.weightUnit,
+        weight: pkgData.weight,
+        numberOfBoxes: pkgData.numberOfBoxes,
+      };
+    });
 
     if (firstPackageIsEmpty) {
       // Replace the empty initial package with the new packages
@@ -1755,39 +1766,47 @@ const CreateGoxPage = () => {
             const packageTypeEnum = type
               ? type.charAt(0) + type.slice(1).toLowerCase()
               : null;
+            const isBox = type === 'BOX';
+            const isBag = type === 'BAG';
+            const isBarrel = type === 'BARREL';
+            const isContainer = type === 'CONTAINER';
             return {
-              packageType: packageTypeEnum,
-              boxDimensions: type === 'BOX' ? {
-                dimensionUnit: pkg.dimensionUnit || null,
-                length: toNum(pkg.length),
-                width: toNum(pkg.width),
-                height: toNum(pkg.height),
-                weightUnit: pkg.weightUnit || null,
-                weightPerBox: toNum(pkg.weight),
-                numberOfBoxes: toNum(pkg.numberOfBoxes),
-              } : null,
-              bagDimensions: type === 'BAG' ? {
-                weightUnit: pkg.weightUnit || null,
-                weightPerBag: toNum(pkg.weight),
-                numberOfBags: toNum(pkg.numberOfBoxes),
-              } : null,
-              barrelDimensions: type === 'BARREL' ? {
-                dimensionUnit: pkg.dimensionUnit || null,
-                diameter: toNum(pkg.diameter),
-                height: toNum(pkg.height),
-                weightUnit: pkg.weightUnit || null,
-                weightPerBarrel: toNum(pkg.weight),
-                numberOfBarrels: toNum(pkg.numberOfBoxes),
-              } : null,
-              containerDimensions: type === 'CONTAINER' ? {
-                dimensionUnit: pkg.dimensionUnit || null,
-                length: toNum(pkg.length),
-                width: toNum(pkg.width),
-                height: toNum(pkg.height),
-                weightUnit: pkg.weightUnit || null,
-                weightPerContainer: toNum(pkg.weight),
-                numberOfContainers: toNum(pkg.numberOfBoxes),
-              } : null,
+              packageData: [
+                {
+                  packageType: packageTypeEnum,
+                  boxDimensions: isBox ? {
+                    dimensionUnit: pkg.dimensionUnit || null,
+                    length: toNum(pkg.length),
+                    width: toNum(pkg.width),
+                    height: toNum(pkg.height),
+                    weightUnit: pkg.weightUnit || null,
+                    weightPerBox: toNum(pkg.weight),
+                    numberOfBoxes: toNum(pkg.numberOfBoxes),
+                  } : null,
+                  bagDimensions: isBag ? {
+                    weightUnit: pkg.weightUnit || null,
+                    weightPerBag: toNum(pkg.weight),
+                    numberOfBags: toNum(pkg.numberOfBoxes),
+                  } : null,
+                  barrelDimensions: isBarrel ? {
+                    dimensionUnit: pkg.dimensionUnit || null,
+                    diameter: toNum(pkg.diameter),
+                    height: toNum(pkg.height),
+                    weightUnit: pkg.weightUnit || null,
+                    weightPerBarrel: toNum(pkg.weight),
+                    numberOfBarrels: toNum(pkg.numberOfBoxes),
+                  } : null,
+                  containerDimensions: isContainer ? {
+                    dimensionUnit: pkg.dimensionUnit || null,
+                    length: toNum(pkg.length),
+                    width: toNum(pkg.width),
+                    height: toNum(pkg.height),
+                    weightUnit: pkg.weightUnit || null,
+                    weightPerContainer: toNum(pkg.weight),
+                    numberOfContainers: toNum(pkg.numberOfBoxes),
+                  } : null,
+                },
+              ],
             };
           });
 
