@@ -137,56 +137,72 @@ export const clearRecentSearches = () => {
 };
  
  
-// Product search with fuzzy matching and spell correction
-export const searchProducts = async (searchQuery: string, filters: any = {}) => {
+// Build product search DSL. AI search has stricter eligibility than the legacy search:
+// a curated keyword can boost a named product, but cannot admit a differently named one.
+export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) => {
   const searchTerms: any[] = [];
   const filterTerms: any[] = [];
  
   // Add enhanced search with wildcard and keywords matching
   if (searchQuery && searchQuery.trim()) {
-    searchTerms.push({
-      bool: {
-        should: [
-          {
+    const strictAiSearch = filters.searchMode === 'ai-strict';
+    searchTerms.push(
+      strictAiSearch
+        ? {
             bool: {
-              must: [
+              should: [
                 {
                   wildcard: {
-                    name: `*${searchQuery.toLowerCase()}*`
-                  }
-                }
+                    name: {
+                      value: `*${searchQuery.toLowerCase()}*`,
+                      case_insensitive: true,
+                      boost: 100,
+                    },
+                  },
+                },
+                { match_phrase: { name: { query: searchQuery, boost: 40 } } },
+                { match_phrase: { searchableName: { query: searchQuery, boost: 30 } } },
+                {
+                  multi_match: {
+                    query: searchQuery,
+                    fields: ['name^8', 'searchableName^6'],
+                    operator: 'and',
+                    fuzziness: 1,
+                    prefix_length: 2,
+                    boost: 10,
+                  },
+                },
               ],
-              must_not: [
-                { term: { "isSellerSuspended": true } }
-              ],
-              boost: 100
-            }
-          },
-          {
-            match: {
-              keywords: {
-                query: searchQuery,
-                operator: "or",
-                boost: 1
-              }
-            }
-          },
-          // Keep the original fuzzy search as a fallback option (stricter to avoid false positives like "finger" matching "ginger")
-          {
-            match: {
-              searchableName: {
-                query: searchQuery,
-                fuzziness: 1,
-                prefix_length: 2,
-                operator: "and",
-                boost: 0.5
-              }
-            }
+              minimum_should_match: 1,
+            },
           }
-        ],
-        minimum_should_match: 1
-      }
-    });
+        : {
+            bool: {
+              should: [
+                {
+                  bool: {
+                    must: [{ wildcard: { name: `*${searchQuery.toLowerCase()}*` } }],
+                    must_not: [{ term: { isSellerSuspended: true } }],
+                    boost: 100,
+                  },
+                },
+                { match: { keywords: { query: searchQuery, operator: 'or', boost: 1 } } },
+                {
+                  match: {
+                    searchableName: {
+                      query: searchQuery,
+                      fuzziness: 1,
+                      prefix_length: 2,
+                      operator: 'and',
+                      boost: 0.5,
+                    },
+                  },
+                },
+              ],
+              minimum_should_match: 1,
+            },
+          }
+    );
   }
  
   // Add filters
@@ -358,6 +374,14 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
     bool: {
       must: [{ term: { active: true } }, ...searchTerms],
       ...(filterTerms.length > 0 && { filter: filterTerms }),
+      ...(filters.searchMode === 'ai-strict' && {
+        must_not: [{ term: { isSellerSuspended: true } }],
+      }),
+      ...(filters.searchMode === 'ai-strict' && searchQuery.trim() && {
+        should: [
+          { match: { keywords: { query: searchQuery, operator: 'or', boost: 1 } } },
+        ],
+      }),
     },
   };
  
@@ -374,6 +398,13 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
     };
   }
  
+  return query;
+};
+
+// Product search with fuzzy matching and spell correction
+export const searchProducts = async (searchQuery: string, filters: any = {}) => {
+  const query = buildProductSearchQuery(searchQuery, filters);
+
   try {
     const response = await elasticSearchRequest(query);   
     // Process results

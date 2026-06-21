@@ -20,6 +20,7 @@ import { MdHistory } from "react-icons/md";
 import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
 import { PPD_SEARCH_SUGGESTION } from 'apps/buyer/graphql/queries/ppd-search';
 import '../search-producet/search-dropdown.css';
+import { isUsableAiIntent } from './aiSearchState';
 
 export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' }: any) => {
   const dispatch = useDispatch();
@@ -57,6 +58,9 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
         try {
           const result = await fetchParseSearchIntent({ variables: { query: searchQuery } });
           const intentData = JSON.parse(result.data?.parseSearchIntent || '{}');
+          if (!isUsableAiIntent(intentData)) {
+            throw new Error(`AI intent parsing did not succeed: ${intentData?.parse_status || 'unknown'}`);
+          }
           const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(intentData))));
           addToRecentSearches(searchQuery);
           window.location.href = `/search-page/${encodeURIComponent(searchQuery)}?ai=1&intent=${encoded}`;
@@ -551,7 +555,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
                 {/* No Suggestions Found */}
                 {!suggestionsLoading && suggestions.length === 0 && searchQuery.length >= 3 && (
                   <div className="suggestion-item-elastic no-results">
-                    <span>No suggestions found for "{searchQuery}"</span>
+                    <span>No suggestions found for &quot;{searchQuery}&quot;</span>
                   </div>
                 )}
                 
@@ -601,8 +605,6 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
   );
 };
 export default AiSearchBar;
-
-
 
 
 
