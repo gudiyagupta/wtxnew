@@ -64,7 +64,10 @@ type GraphQLRfqItem = {
 };
 
 // Mapping function to transform GraphQL response to RfqItem
-export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
+export const mapGraphQLRfqToRfqItem = (
+  item: any,
+  isAiRecommended = false
+): RfqItem => {
   // Normalize status to match RfqStatus type based on typename
   const normalizeStatus = (
     status: string | undefined,
@@ -129,6 +132,15 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
       typeof item?.recommendationScore === 'number'
         ? Math.round(item.recommendationScore * 100)
         : undefined,
+    isAiRecommended,
+    oversellRisk: isAiRecommended
+      ? typeof item?.oversellRisk === 'boolean'
+        ? item.oversellRisk
+        : null
+      : undefined,
+    recommendationBadge: isAiRecommended
+      ? item?.recommendationBadge ?? null
+      : undefined,
   };
 
   return mappedItem;
@@ -136,9 +148,10 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
 
 // Helper function to map array of GraphQL items
 export const mapGraphQLRfqsToRfqItems = (
-  items: GraphQLRfqItem[]
+  items: GraphQLRfqItem[],
+  isAiRecommended = false
 ): RfqItem[] => {
-  return items.map(mapGraphQLRfqToRfqItem);
+  return items.map((item) => mapGraphQLRfqToRfqItem(item, isAiRecommended));
 };
 
 interface ActiveRfqProps {
@@ -563,7 +576,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     if (!aiRecommended) return [];
     const items = data?.getCombinedRFQs?.recommended_rfqs;
     if (!Array.isArray(items)) return [];
-    return mapGraphQLRfqsToRfqItems(items);
+    return mapGraphQLRfqsToRfqItems(items, true);
   }, [data, aiRecommended]);
 
   const otherRfqs = useMemo(() => {
