@@ -580,6 +580,7 @@ export default function ShipmentTrackingCard({
               p?.orderStatus === 'DELIVERED' ||
               p?.connectedOrder?.orderStatus === 'DELIVERED'
             ).length;
+            if (deliveredCount === totalCount) return null;
             return (
               <div className={styles.paymentVerifiedSection}>
                 <p className={styles.paymentVerifiedMessage}>
@@ -614,7 +615,7 @@ export default function ShipmentTrackingCard({
         <div className={styles.paymentVerifiedSection}>
           <>
             <p className={styles.paymentVerifiedMessage}>
-              Order Delivered to PPD. You can now start processing this order.
+              Click Start Processing to begin processing this order.
             </p>
 
             <button
