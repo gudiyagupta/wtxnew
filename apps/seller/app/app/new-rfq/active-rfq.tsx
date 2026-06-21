@@ -1118,6 +1118,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           currentLocation={locationModalCurrent}
           onApply={handleApplyLocation}
           onClose={() => setShowLocationModal(false)}
+          onReset={() => {
+            setSelectedCountries([]);
+            applyLocationFilter(null, '', null);
+            setShowLocationModal(false);
+          }}
           apiRecentLocations={apiRecentLocations}
         />
       </div>

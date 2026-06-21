@@ -20,6 +20,7 @@ interface LocationSelectModalProps {
   currentLocation: LocationState | null;
   onApply: (location: LocationState) => void;
   onClose: () => void;
+  onReset?: () => void;
   apiRecentLocations?: LocationState[];
 }
 
@@ -96,6 +97,7 @@ const LocationSelectModal = ({
   currentLocation,
   onApply,
   onClose,
+  onReset,
   apiRecentLocations = [],
 }: LocationSelectModalProps) => {
   const [history, setHistory] = useState<LocationState[]>([]);
@@ -195,6 +197,13 @@ const LocationSelectModal = ({
       },
       { enableHighAccuracy: false, timeout: 10000 }
     );
+  };
+
+  const handleReset = () => {
+    setSelectedLocation(null);
+    setPlaceQuery('');
+    setError('');
+    onReset?.();
   };
 
   const handleApply = () => {
@@ -362,6 +371,15 @@ const LocationSelectModal = ({
           </div>
 
           <div className="modal-footer border-0 px-4 pb-4 pt-0">
+            {onReset && (
+              <button
+                type="button"
+                className="btn btn-link text-danger fw-semibold text-decoration-none px-2 me-auto"
+                onClick={handleReset}
+              >
+                Reset
+              </button>
+            )}
             <button type="button" className="btn btn-light px-4" onClick={onClose}>Cancel</button>
             <button type="button" className="btn text-white px-4" style={{ background: '#20A464' }} onClick={handleApply}>
               Apply Location
