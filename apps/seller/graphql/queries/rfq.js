@@ -985,6 +985,8 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       normalized_product
       ai_tags
       recommendationScore
+      oversellRisk
+      recommendationBadge
       totalView
       totalNewQuote
       quoteSenderIds

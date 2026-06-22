@@ -18,6 +18,7 @@ export interface ParsedSearchIntent {
   quantity: { value: number | null; unit: string | null };
   price: { min: number | null; max: number | null };
   raw_query: string;
+  parse_status: 'parsed' | 'no_intent' | 'failed';
 }
 
 interface AIFilterChipsProps {

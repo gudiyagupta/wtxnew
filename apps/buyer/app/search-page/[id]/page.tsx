@@ -4,6 +4,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import { useRouter } from 'next/navigation';
@@ -11,6 +12,7 @@ import { useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
 import AIFilterChips, { ParsedSearchIntent } from 'apps/buyer/components/ai-searchbar/AIFilterChips';
 import DeepSearchPanel from 'apps/buyer/components/ai-searchbar/DeepSearchPanel';
+import { getSearchOutcome, isUsableAiIntent } from 'apps/buyer/components/ai-searchbar/aiSearchState';
 
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
@@ -51,6 +53,7 @@ type SearchFilters = {
   wtxApprovedSeller?: boolean;
   wtxApprovedFarm?: boolean;
   relevanceSort?: boolean;
+  searchMode?: 'standard' | 'ai-strict';
 };
 
 type Country = {
@@ -141,28 +144,16 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const [aiSearchKeyword, setAiSearchKeyword] = useState<string | null>(null);
   const [isAiEnabled, setIsAiEnabled] = useState(false);
   const [isAiThinking, setIsAiThinking] = useState(false);
-  const [aiThinkingSteps, setAiThinkingSteps] = useState<string[]>([]);
+  const [intentInitialized, setIntentInitialized] = useState(
+    () => searchParams.get('ai') !== '1'
+  );
   const [aiThinkingPhase, setAiThinkingPhase] = useState(0);
 
   const [countryArray, setCountryArray] = useState<Country[]>([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const [zeroResultMode, setZeroResultMode] = useState<boolean>(false);
-
-  const hasActiveFilters =
-    appliedFilters.minRating !== '' ||
-    appliedFilters.minPrice !== '' ||
-    appliedFilters.maxPrice !== '' ||
-    appliedFilters.minOrder !== '' ||
-    appliedFilters.unitType !== '' ||
-    appliedFilters.selectedCountries.length > 0 ||
-    appliedFilters.selectedStates.length > 0 ||
-    appliedFilters.selectedCities.length > 0 ||
-    appliedFilters.listingType !== 'all' ||
-    appliedFilters.productType !== 'all' ||
-    appliedFilters.productCategory !== 'all' ||
-    appliedFilters.wtxApprovedSeller ||
-    appliedFilters.wtxApprovedFarm;
+  const latestSearchRequestRef = useRef(0);
 
   const formatProducts = (products: SearchProduct[] = []): ProductCardItem[] =>
     products.map((item) => ({
@@ -185,6 +176,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
     }));
 
   const fetchProducts = useCallback(async (customSearchValue?: string) => {
+    const requestId = ++latestSearchRequestRef.current;
     setLoading(true);
     // AI search keys ES off the parsed product (aiSearchKeyword); normal search uses searchValue.
     const searchTarget = customSearchValue ?? aiSearchKeyword ?? searchValue;
@@ -208,6 +200,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
         wtxApprovedSeller: appliedFilters.wtxApprovedSeller || undefined,
         wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
         relevanceSort: aiSearchKeyword != null,
+        searchMode: aiSearchKeyword != null ? 'ai-strict' : 'standard',
         from: currentPage * pageSize,
         size: pageSize,
       };
@@ -216,20 +209,11 @@ const SearchPage = ({ params }: SearchPageProps) => {
         searchTarget,
         filters
       );
-      const hadSearchTerm = (searchTarget ?? '').trim().length > 0;
-      const zeroResults =
-        (result.products?.length ?? 0) === 0 && (result.totalHits ?? 0) === 0;
-
-      if (hadSearchTerm && zeroResults) {
-        const fallbackResult: SearchResult = await searchProducts('', filters);
-        setProductListData(formatProducts(fallbackResult.products || []));
-        setTotalResults(fallbackResult.totalHits || 0);
-        setZeroResultMode(true);
-      } else {
-        setProductListData(formatProducts(result.products || []));
-        setTotalResults(result.totalHits || 0);
-        setZeroResultMode(false);
-      }
+      if (requestId !== latestSearchRequestRef.current) return;
+      const outcome = getSearchOutcome(result);
+      setProductListData(formatProducts(outcome.products));
+      setTotalResults(outcome.totalHits);
+      setZeroResultMode(outcome.hasNoResults);
 
       if (result.spellCorrection && result.spellCorrection.toLowerCase() !== searchTarget.toLowerCase()) {
         setSpellCorrection(result.spellCorrection);
@@ -238,26 +222,33 @@ const SearchPage = ({ params }: SearchPageProps) => {
         setShowSpellCorrection(false);
       }
     } catch (error) {
+      if (requestId !== latestSearchRequestRef.current) return;
       console.error('Search Error:', error);
       setProductListData([]);
+      setTotalResults(0);
+      setZeroResultMode(true);
     } finally {
-      setLoading(false);
-      setInitialLoad(false);
+      if (requestId === latestSearchRequestRef.current) {
+        setLoading(false);
+        setInitialLoad(false);
+      }
     }
   }, [searchValue, aiSearchKeyword, appliedFilters, currentPage, pageSize]);
 
   useEffect(() => {
+    if (isAiThinking || !intentInitialized) return;
     const delayDebounce = setTimeout(() => {
       fetchProducts();
     }, 300);
     return () => clearTimeout(delayDebounce);
-  }, [fetchProducts]);
+  }, [fetchProducts, intentInitialized, isAiThinking]);
 
   const handleAiSearch = (query: string) => {
     if (!query.trim()) return;
     setIsAiThinking(true);
-    setAiThinkingSteps([]);
     setAiIntent(null);
+    setAiSearchKeyword(null);
+    setAppliedFilters(getInitialFilterValues());
     setAiThinkingPhase(1);
 
     // No immediate raw-phrase search here: searching the full phrase pulls in unrelated
@@ -265,24 +256,41 @@ const SearchPage = ({ params }: SearchPageProps) => {
     // The Deep Search thinking panel covers the short streaming wait.
 
     let completed = false;
-    const rfqAiUrl = process.env.NEXT_PUBLIC_RFQ_AI_BE_URL || 'http://localhost:8000';
+    const configuredRfqAiUrl = process.env.NEXT_PUBLIC_RFQ_AI_BE_URL;
+    if (!configuredRfqAiUrl && process.env.NODE_ENV !== 'development') {
+      console.error('NEXT_PUBLIC_RFQ_AI_BE_URL is required for AI search');
+      setIsAiThinking(false);
+      setAiThinkingPhase(0);
+      return;
+    }
+    const rfqAiUrl = configuredRfqAiUrl || 'http://localhost:8000';
     const es = new EventSource(`${rfqAiUrl}/parse-search-intent/stream?query=${encodeURIComponent(query)}`);
 
     es.addEventListener('thinking', (e) => {
       try {
         const data = JSON.parse(e.data);
-        setAiThinkingSteps((prev) => [...prev, data.message]);
         const step = data.step as string;
         if (step === 'analyzing') setAiThinkingPhase(1);
         else if (step === 'processing') setAiThinkingPhase(2);
         else if (['product', 'location', 'feature', 'moq'].includes(step)) setAiThinkingPhase(3);
-      } catch {}
+      } catch {
+        // Ignore an individual malformed progress event; the final intent is validated separately.
+      }
     });
 
     es.addEventListener('complete', (e) => {
       try {
         const data = JSON.parse(e.data);
         const intent = data.intent as ParsedSearchIntent;
+        if (!isUsableAiIntent(intent)) {
+          completed = true;
+          setAiIntent(null);
+          setAiSearchKeyword(null);
+          setAiThinkingPhase(0);
+          setIsAiThinking(false);
+          es.close();
+          return;
+        }
         setAiIntent(intent);
         // Key the ES search off the parsed product (fall back to the raw query when no
         // product was detected). Setting this before the filters lets the resulting
@@ -306,7 +314,13 @@ const SearchPage = ({ params }: SearchPageProps) => {
         }
         setAiThinkingPhase(4);
         completed = true;
-      } catch {}
+      } catch (error) {
+        completed = true;
+        console.error('Invalid AI intent response:', error);
+        setAiIntent(null);
+        setAiSearchKeyword(null);
+        setAiThinkingPhase(0);
+      }
       setIsAiThinking(false);
       es.close();
     });
@@ -316,7 +330,6 @@ const SearchPage = ({ params }: SearchPageProps) => {
       // plain keyword search if intent never resolved.
       if (!completed) {
         setAiSearchKeyword(null);
-        fetchProducts(query);
       }
       setIsAiThinking(false);
       setAiThinkingPhase(0);
@@ -370,6 +383,12 @@ const SearchPage = ({ params }: SearchPageProps) => {
     if (isAi && intentParam) {
       try {
         const decoded = JSON.parse(decodeURIComponent(escape(atob(intentParam))));
+        if (!isUsableAiIntent(decoded)) {
+          setAiIntent(null);
+          setAiSearchKeyword(null);
+          setIsAiEnabled(false);
+          return;
+        }
         setAiIntent(decoded);
         setIsAiEnabled(true);
         // Search ES by the parsed product (fall back to the raw phrase if none detected).
@@ -393,9 +412,13 @@ const SearchPage = ({ params }: SearchPageProps) => {
         }
       } catch {
         // ignore malformed intent
+      } finally {
+        setIntentInitialized(true);
       }
+    } else {
+      setIntentInitialized(true);
     }
-  }, [searchParams]);
+  }, [decodedId, searchParams]);
 
   const handleSpellCorrectionSearch = async (correction: string) => {
     setLoading(true);
@@ -416,6 +439,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
         wtxApprovedSeller: appliedFilters.wtxApprovedSeller || undefined,
         wtxApprovedFarm: appliedFilters.wtxApprovedFarm || undefined,
         relevanceSort: aiSearchKeyword != null,
+        searchMode: aiSearchKeyword != null ? 'ai-strict' : 'standard',
         from: 0,
         size: pageSize,
       };
@@ -640,14 +664,14 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
             <AIFilterChips filters={aiIntent} onRemoveFilter={handleRemoveAiFilter} />
 
-            {zeroResultMode && !loading && !hasActiveFilters && (
+            {zeroResultMode && !loading && (
               <div
                 className="alert alert-light border my-4 py-3 px-4"
                 style={{ color: navyBlue }}
               >
-                We don&apos;t have &quot;{searchValue}&quot; right now. But here
-                are {totalResults.toLocaleString()} products available on
-                WorldTradeX you may be interested in.
+                No products currently match all requirements for
+                &quot;{searchValue}&quot;. Remove an applied filter or change
+                the search to broaden the results.
               </div>
             )}
           </div>
