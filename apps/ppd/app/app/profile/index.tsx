@@ -131,6 +131,17 @@ const ProfileControl = () => {
   }, [data?.getUser?.data]);
 
 
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (onboardedStatus) {
+      setOnboardingPending(false);
+    } else if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
+
+
   // api - get onboarding progress
   const {
     data: onboardingProgressData,

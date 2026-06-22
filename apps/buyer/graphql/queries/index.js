@@ -4902,7 +4902,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
   query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
     getPPDRFQDetails(input: $input) {
       data {
-       companyLogo
+        companyLogo
         isBankAdded
         productName
         ppdBankAccountAdded

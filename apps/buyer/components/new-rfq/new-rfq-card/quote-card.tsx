@@ -8,6 +8,7 @@ import VERIFY_BADGE from '../../../assets/verify-badge.png';
 import VERIFIED_CHECK from '../../../assets/rightVerified.png';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import Tooltip from '../../tooltip/DynamicTooltip';
+import { useState } from 'react';
 
 export interface ServiceSnapshot {
   serviceId?: string;

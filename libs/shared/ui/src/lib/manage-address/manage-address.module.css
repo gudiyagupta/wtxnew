@@ -173,6 +173,12 @@
   color: #d92d20;
 }
 
+.fieldError {
+  margin: 4px 0 0;
+  color: #d92d20;
+  font-size: 12px;
+  line-height: 16px;
+}
 .editorActions {
   display: flex;
   justify-content: flex-end;
