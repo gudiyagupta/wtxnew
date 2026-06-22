@@ -270,26 +270,26 @@ export default function SellerOrderSummary({
     reviewFlowSignal.includes('BSGP') ||
     reviewFlowSignal.includes('FINAL PICKUP FROM PPD') ||
     reviewFlowSignal.includes('BUYER > GOX');
-  const resolveRatingOrderFlowFromPoType = (
-    poType?: string | null
-  ): 'BSG' | 'BSPG' | 'B2B' | null => {
-    const normalized = String(poType || '').trim().toLowerCase();
-    if (normalized === 'seller') return 'BSG';
-    if (normalized === 'ppd') return 'BSPG';
-    if (normalized === 'transx' || normalized === 'gox') return 'B2B';
-    return null;
-  };
-  const primaryPoType =
-    connectedOrdersData?.order?.poType ||
-    connectedOrdersData?.order?.PoType ||
-    mainOrderData?.poType ||
-    mainOrderData?.PoType ||
-    orderData?.poType ||
-    orderData?.PoType;
+    const resolveRatingOrderFlowFromPoType = (
+      poType?: string | null
+    ): 'BSG' | 'BSPG' | 'B2B' | null => {
+      const normalized = String(poType || '').trim().toLowerCase();
+      if (normalized === 'seller') return 'BSG';
+      if (normalized === 'ppd') return 'BSPG';
+      if (normalized === 'transx' || normalized === 'gox') return 'B2B';
+      return null;
+    };
+    const primaryPoType =
+      connectedOrdersData?.order?.poType ||
+      connectedOrdersData?.order?.PoType ||
+      mainOrderData?.poType ||
+      mainOrderData?.PoType ||
+      orderData?.poType ||
+      orderData?.PoType;
   const reviewProgressStorageKey = !showReviewSection
     ? ''
     : `buyer:seller-review:pending:${orderData?.id || poId || ''}:${isBspgReviewFlow ? 'bspg' : 'default'}`;
-  const reviewOrderFlow =
+    const reviewOrderFlow =
     resolveRatingOrderFlowFromPoType(primaryPoType) ??
     (isBspgReviewFlow ? 'BSPG' : 'BSG');
   const persistReviewProgress = (

@@ -837,7 +837,7 @@ const Message = () => {
   };
 
   // Handle chat selection from RFQ/Order
-  const handleChatSelect = async (userData: any) => {
+    const handleChatSelect = async (userData: any) => {
     try {
       // Extract user data from the new generic format
       const {

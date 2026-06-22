@@ -34,7 +34,7 @@ const STATUS_OPTIONS = [
 ];
 
 const SORT_OPTIONS: FilterOption[] = [
-{ label: 'Latest To Oldest', value: 'desc' },
+  { label: 'Latest To Oldest', value: 'desc' },
   { label: 'Oldest To Latest', value: 'asc' },
 ];
 
@@ -137,7 +137,7 @@ const ActiveOrderPage = () => {
   
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-   const [sortBy, setSortBy] = useState<SortKey>('desc');
+  const [sortBy, setSortBy] = useState<SortKey>('desc');
   const [amountSort, setAmountSort] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
   
@@ -231,7 +231,7 @@ const ActiveOrderPage = () => {
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
-        processedOrders.sort((a: OrderItem, b: OrderItem) => {
+        processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;
@@ -370,21 +370,23 @@ const ActiveOrderPage = () => {
   }, [orders]);
 
   useEffect(() => {
-    if (isSearchTransitioning) return;
+    if (isSearchTransitioning || orders.length === 0) return;
+    const toExpand: ExpandedOrders = {};
+    const toAddSubs: Record<string, OrderItem[]> = {};
     orders.forEach((order) => {
-      if (!order?.id) return;
-      const hasPrefetchedSubs = subOrdersData[order.id]?.length;
-      const hasSubs = getSubOrdersFromOrder(order).length > 0;
-      if (
-        order.poType === 'Transx' &&
-        (hasSubs || hasPrefetchedSubs) &&
-        !expandedOrders[order.id]
-      ) {
-        toggleSubOrders(order, true);
+      if (!order?.id || order.poType !== 'Transx') return;
+      const subs = getSubOrdersFromOrder(order);
+      if (subs.length > 0) {
+        toExpand[order.id] = true;
+        toAddSubs[order.id] = subs;
       }
     });
+    if (Object.keys(toExpand).length) {
+      setExpandedOrders((prev) => ({ ...prev, ...toExpand }));
+      setSubOrdersData((prev) => ({ ...prev, ...toAddSubs }));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orders, expandedOrders, subOrdersData, isSearchTransitioning]);
+  }, [orders, isSearchTransitioning]);
 
   if (loading && orders.length === 0) {
     return (

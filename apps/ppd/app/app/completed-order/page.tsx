@@ -283,7 +283,7 @@ const ActiveOrderPage = () => {
   
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [sortBy, setSortBy] = useState<SortKey>('desc');
+   const [sortBy, setSortBy] = useState<SortKey>('desc');
   const [amountSort, setAmountSort] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
   
@@ -391,7 +391,7 @@ const ActiveOrderPage = () => {
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
-        processedOrders.sort((a: any, b: any) => {
+        processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;

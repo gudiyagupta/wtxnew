@@ -38,6 +38,7 @@ import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-ico
 import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.png';
 import NftCardPreview from 'apps/ppd/components/nft-card-preview';
 import OrderDetailModal from '../../order-history/OrderDetailModal';
+import PpdDsrCustodyModal from './ppd-dsr-custody-modal';
 import { useOrderDocumentsSections } from 'apps/ppd/components/order-documents/useOrderDocumentsSections';
 import {
   fetchOrderActionLog,
@@ -324,6 +325,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [showNft, setShowNft] = useState<boolean>(false);
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [hasSeenOrderUpdates, setHasSeenOrderUpdates] = useState(false);
   const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
   const [actionLogEntries, setActionLogEntries] = useState<OrderActionLogEntry[] | null>(
@@ -487,17 +489,18 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       console.error('Error marking order action log as read:', error);
     }
   };
+  const isAwaitingPickup =
+    orderData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+    orderData?.orderStatus === 'READY_FOR_PICKUP';
+
   const { data: checkOrderData } = useQuery(CHECK_ORDER_STATUS, {
-    pollInterval:
-      qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_PPD'
-        ? 5000
-        : 0,
+    pollInterval: isAwaitingPickup ? 5000 : 0,
     variables: {
       orderId: orderId,
       orderStatus: orderData?.orderStatus,
     },
     fetchPolicy: 'network-only',
-    skip: !orderId || !qrData,
+    skip: !orderId || !isAwaitingPickup,
   });
 
   const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
@@ -1108,6 +1111,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               variant="headerAndStepperOnly"
               poId={orderData.id}
               orderDetailsData={orderData}
+              connectedOrdersData={connectedOrdersData}
               nftHolder={orderData.nftDetails?.nftHolder}
               orderStatus={transxOrderDetails[0]?.orderStatus || orderData.orderStatus}
               orderId={orderData.id}
@@ -1128,6 +1132,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               onAddItems={() => handleAddItems(transxOrderDetails[0]?.transxPo?.rfqId)}
               onGenerateQR={() => handleGenerateQR(transxOrderDetails[0])}
               onComm={() => { }}
+              onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
               transxPo={transxOrderDetails[0]?.transxPo}
             />
             {transxOrderDetails.map((transxDetail: any, index: number) => {
@@ -1146,7 +1151,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   connectedOrdersData={connectedOrdersData}
                   refetchConnectedOrders={refetchConnectedOrders}
                   nftHolder={orderData.nftDetails?.nftHolder}
-                  orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                  orderStatus={orderData.orderStatus || transxDetail?.orderStatus}
                   orderId={orderData.id}
                   rfqType={rfqType}
                   isAllItemsAdded={transxDetail?.isAllItemsAdded}
@@ -1169,6 +1174,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
                   onGenerateQR={() => handleGenerateQR(transxDetail)}
                   onComm={() => { }}
+                  onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
                   transxPo={transxDetail?.transxPo}
                 />
               );
@@ -1192,6 +1198,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 poId={orderData.id}
                 transxOrderDetailsPoId={detailPoId}
                 orderDetailsData={orderData}
+                connectedOrdersData={connectedOrdersData}
                 nftHolder={orderData.nftDetails?.nftHolder}
                 orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                 orderId={orderData.id}
@@ -1217,6 +1224,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
                 onGenerateQR={() => handleGenerateQR(transxDetail)}
                 onComm={() => { }}
+                onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
                 transxPo={transxDetail?.transxPo}
               />
             );
@@ -1227,6 +1235,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             poId={poId || orderData.id}
             orderStatus={orderData.orderStatus}
             orderDetailsData={orderData}
+            connectedOrdersData={connectedOrdersData}
             orderId={orderData.id}
             nftHolder={orderData.nftDetails?.nftHolder}
             rfqType={rfqType}
@@ -1257,6 +1266,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             onComm={() => {
               // Handle communication
             }}
+            onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
             transxPo={orderData?.transxPo}
           />
         )}
@@ -1478,6 +1488,19 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
+      <PpdDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        ownerName={
+          orderData?.buyer?.fullName ||
+          orderData?.buyer?.name ||
+          orderData?.buyer?.businessName ||
+          null
+        }
+        orderData={orderData}
+        connectedOrdersData={connectedOrdersData}
+      />
 
       {/* Buyer Profile Modal */}
       {(orderData?.buyer?.id || orderData?.buyerId) && (

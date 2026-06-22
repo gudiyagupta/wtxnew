@@ -16,8 +16,8 @@ export interface QuoteDetailsCardProps {
   productMeta?: string;
   ratingValue?: number | string;
   children?: React.ReactNode;
-  // For custom label text (e.g., "Service Quote Price" for PPD)
-  productQuotePriceLabel?: string;
+  hideIntegrityTrackerRow?: boolean;
+  productQuotePriceLabel?:string;
 }
 
 export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
@@ -34,6 +34,7 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
   ratingValue,
   children,
   productQuotePriceLabel = 'Product Quote Price ($)',
+  hideIntegrityTrackerRow = false,
 }) => {
   const ratingText =
     ratingValue !== undefined && ratingValue !== null
@@ -79,10 +80,12 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
             <span className={styles.detailLabel}>Qty for quote</span>
             <span className={styles.detailValue}>{quantityText}</span>
           </div>
-          <div className={styles.detailItem}>
-            <span className={styles.detailLabel}>Integrity Tracker Required</span>
-            <span className={styles.detailValue}>{integrityTrackerText}</span>
-          </div>
+          {!hideIntegrityTrackerRow && (
+            <div className={styles.detailItem}>
+              <span className={styles.detailLabel}>Integrity Tracker Required</span>
+              <span className={styles.detailValue}>{integrityTrackerText}</span>
+            </div>
+          )}
           <div className={styles.detailItem}>
             <span className={styles.detailLabel}>Expiring in </span>
             <span className={styles.detailValue}>{expiringInText}</span>

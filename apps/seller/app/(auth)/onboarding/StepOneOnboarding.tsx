@@ -62,7 +62,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     country: addressFromStepData?.country || '',
     provinceState: addressFromStepData?.state || addressFromStepData?.provinceState || '',
     city: addressFromStepData?.city || '',
-    zipPostalCode: addressFromStepData?.zipCode || addressFromStepData?.zipPostalCode || '',
+    zipPostalCode: addressFromStepData?.zipPostalCode || addressFromStepData?.zipCode || '',
   };
 
   const addressRef = useRef<HTMLInputElement>(null);
@@ -154,7 +154,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
   // handle country change
   const handleCountryChange = async (selectedValue: string) => {
-     setStateOptions([]);
+    setStateOptions([]);
     setCityOptions([]);
     const tempList = fetchStates(selectedValue, countryOptions);
     setStateOptions(tempList);
@@ -176,7 +176,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     fetchData();
   }, []);
 
-  // fetch address dropdown values
+  // fetch address dropdown values when stepData and countryOptions are available
   useEffect(() => {
     const fetchList = async () => {
       const country = addressFromStepData?.country;

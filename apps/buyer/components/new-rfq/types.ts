@@ -24,6 +24,12 @@ export interface RfqItem {
   highlight?: boolean;
   createdFor?: string; // 'Seller', 'PPD', 'Transx', etc.
   typename?: string; // 'SellerRFQ', 'PpdrRFQ', 'TransxRFQ'
+  detailItems?: Array<{ label: string; value: string }>;
+  customBadges?: Array<{
+    label: string;
+    tone?: 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
+  }>;
+  expiryTextOverride?: string;
   poId?: string;
 }
 

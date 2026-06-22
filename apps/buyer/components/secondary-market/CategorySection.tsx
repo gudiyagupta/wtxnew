@@ -5,6 +5,10 @@ import { useQuery } from '@apollo/client';
 import { ChevronDown, Plus, Minus } from 'lucide-react';
 import { LIST_PRODUCT_CATEGORIES } from '../../graphql/queries';
 import styles from './CategorySection.module.css';
+import {
+  SecondaryMarketMode,
+  isLivestockTerm,
+} from './market-data';
 
 interface Subcategory {
   name: string;
@@ -17,16 +21,33 @@ interface Category {
   subcategories: Subcategory[];
 }
 
+interface ProductSubCategoryApiItem {
+  id?: string;
+  name?: string;
+  active?: boolean;
+}
+
+interface ProductCategoryApiItem {
+  id?: string;
+  name?: string;
+  active?: boolean;
+  productSubCategories?: ProductSubCategoryApiItem[];
+}
+
 interface CategorySectionProps {
   onCategoryClick?: (categoryName: string, categoryId: string, subcategoryName?: string, subcategoryId?: string) => void;
   selectedCategoryId?: string;
   selectedSubcategoryId?: string;
+  marketMode?: SecondaryMarketMode;
+  productTypeFilter?: string;
 }
 
 export const CategorySection: React.FC<CategorySectionProps> = ({
   onCategoryClick,
   selectedCategoryId,
   selectedSubcategoryId,
+  marketMode = 'all',
+  productTypeFilter,
 }) => {
   const [isCategoriesExpanded, setIsCategoriesExpanded] = useState(true);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
@@ -39,6 +60,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
         input: {
           filter: {
             active: true,
+            ...(productTypeFilter ? { productType: productTypeFilter } : {}),
           },
         },
       },
@@ -47,22 +69,40 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
 
   // Map API response to Category interface
   const categories: Category[] = useMemo(() => {
-    if (!productCategoriesData?.listProductCategories?.items) return [];
-    
-    return productCategoriesData.listProductCategories.items
-      .filter((item: any) => item.active)
-      .map((item: any) => ({
+    if (!productCategoriesData?.listProductCategories?.items) {
+      return [];
+    }
+
+    const sourceCategories = productCategoriesData.listProductCategories
+      .items as ProductCategoryApiItem[];
+
+    const mappedCategories: Category[] = sourceCategories
+      .filter((item) => item.active)
+      .map((item) => ({
         id: item.id || '',
         name: item.name || '',
         subcategories: (item.productSubCategories || [])
-          .filter((sub: any) => sub.active !== false)
-          .map((sub: any) => ({
+          .filter((sub) => sub.active !== false)
+          .map((sub) => ({
             id: sub.id || '',
             name: sub.name || '',
           })),
       }))
       .filter((cat: Category) => cat.name && cat.id); // Filter out categories without names or IDs
-  }, [productCategoriesData]);
+
+    if (marketMode === 'resale') {
+      return mappedCategories
+        .map((category) => ({
+          ...category,
+          subcategories: category.subcategories.filter(
+            (subcategory) => !isLivestockTerm(subcategory.name)
+          ),
+        }))
+        .filter((category) => !isLivestockTerm(category.name));
+    }
+
+    return mappedCategories;
+  }, [marketMode, productCategoriesData]);
 
   // Set first category as expanded by default when categories are loaded
   useEffect(() => {

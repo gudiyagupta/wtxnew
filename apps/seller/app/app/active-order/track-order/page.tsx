@@ -57,7 +57,7 @@ interface BatteryRecord {
 
 export default function TrackOrderPage() {
   const searchParams = useSearchParams()
-  const router = useRouter()
+   const router = useRouter()
   const id = searchParams?.get('id') || ''
   const token = Cookies.get('accessToken')
   

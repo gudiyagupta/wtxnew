@@ -181,7 +181,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
               key: 'Created On: ',
               value: formatDate(order.createdAt, 'D-MMM-YY, HH:mm'),
               index: 1,
-            }
+            },
           ],
           actions: [
             {
@@ -639,7 +639,7 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
             },
           }
         );
-        
+                
         // Transform the data to user list format
         if (response.data && response.data.success) {
           const { items, participants } = response.data;
@@ -735,7 +735,7 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
                       transx: { name: 'GoX', bgColor: '#e2e3f0', textColor: '#383d41' },
                     };
                     const typeInfo = typeDisplayMap[userType] || { name: 'User', bgColor: '#f8f9fa', textColor: '#6c757d' };
-
+                    
                     // Generate initials for avatar
                     const initials = fullName
                       .split(' ')

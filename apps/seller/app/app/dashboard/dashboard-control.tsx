@@ -457,29 +457,29 @@ const DashboardControl = () => {
             )}
           </div>
         </div>
-
-        {stockAlerts.length > 0 && (
-          <div className="stock-overview">
-            <div className="stock-overview__header">
-              <h3>Stock Overview</h3>
-              <span className="stock-overview__count">{stockAlerts.length} Products</span>
-            </div>
-            <div className="stock-overview__table card card-lg">
-              <div className="table-responsive">
-                <table className="table table-centered  table-borderless text-nowrap table-hover">
-                  <thead>
-                    <tr style={{ color: "black", fontWeight: "600" }}>
-                      <th scope="col">Product</th>
-                      <th scope="col">Category</th>
-                      <th scope="col">Current Stock</th>
-                      <th scope="col">MOQ</th>
-                      <th scope="col">Price per Unit</th>
-                      <th scope="col">Status</th>
-                      <th scope="col">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {currentStockAlerts?.map((alert: any, index: any) => {
+  {stockAlerts.length > 0 && (
+        <div className="stock-overview">
+          <div className="stock-overview__header">
+            <h3>Stock Overview</h3>
+            <span className="stock-overview__count">{stockAlerts.length} Products</span>
+          </div>
+          <div className="stock-overview__table card card-lg">
+            <div className="table-responsive">
+              <table className="table table-centered  table-borderless text-nowrap table-hover">
+                <thead>
+                  <tr style={{ color: "black", fontWeight: "600" }}>
+                    <th scope="col">Product</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Current Stock</th>
+                    <th scope="col">MOQ</th>
+                    <th scope="col">Price per Unit</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {currentStockAlerts?.length > 0 ? (
+                    currentStockAlerts?.map((alert: any, index: any) => {
                       const stockStatusColor = getStockStatusColor(alert.alertType);
                       return (
                         <tr key={index} style={{ backgroundColor: "white" }}>
@@ -504,7 +504,7 @@ const DashboardControl = () => {
                           </td>
                         </tr>
                       );
-                    })}
+                    })) : null}
                   </tbody>
                 </table>
               </div>
@@ -516,9 +516,7 @@ const DashboardControl = () => {
             </div>
           </div>
         )}
-          </>
-        )}
-
+</>)}
         {showOnboardingAlert && (
           <AlertWarningModal
             variant="kyc"

@@ -67,7 +67,7 @@ export interface ReviewsDashboardProps {
   searchPlaceholder?: string;
   emptyStateText?: string;
   className?: string;
-   isLoading?: boolean;
+  isLoading?: boolean;
 }
 
 const formatRatingText = (rating?: number | null) => {
@@ -363,7 +363,7 @@ export function ReviewsDashboard({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder={searchPlaceholder}
             aria-label="Search reviews"
-             disabled={isLoading}
+            disabled={isLoading}
           />
         </label>
 
@@ -372,7 +372,7 @@ export function ReviewsDashboard({
             value={filterValue}
             onChange={(event) => onFilterChange(event.target.value)}
             aria-label="Filter reviews"
-             disabled={isLoading}
+            disabled={isLoading}
           >
             {filterOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -385,7 +385,7 @@ export function ReviewsDashboard({
       </div>
 
       <div className={styles.reviewList}>
-             {isLoading ? (
+        {isLoading ? (
           <div className={styles.loadingCard}>
             <div className={styles.spinner} />
             <span>Searching...</span>

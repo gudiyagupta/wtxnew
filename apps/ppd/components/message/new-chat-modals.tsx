@@ -741,7 +741,6 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
                       transx: { name: 'GoX', bgColor: '#e2e3f0', textColor: '#383d41' },
                     };
                     const typeInfo = typeDisplayMap[userType] || { name: 'User', bgColor: '#f8f9fa', textColor: '#6c757d' };
-
                     // Generate initials for avatar
                     const initials = fullName
                       .split(' ')

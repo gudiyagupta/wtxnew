@@ -237,7 +237,6 @@ export function MarketAccessEngine() {
                       {m.label}
                     </span>
                     <div className="mt-1 text-xs text-white/55">{m.reach}</div>
-
                   </div>
                 </div>
               </motion.div>

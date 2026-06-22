@@ -36,6 +36,7 @@ const FeaturesShowcase: React.FC = () => {
     }
   ];
 
+
   return (
     <section className="container my-12">
       <div className="position-relative rounded-4 overflow-hidden feature-wrap" style={{ minHeight: '670px' }}>

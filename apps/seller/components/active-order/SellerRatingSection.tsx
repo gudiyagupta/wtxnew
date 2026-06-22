@@ -88,7 +88,6 @@ const STEP_CATEGORY_ORDER: Array<keyof Omit<RatingData, 'comments'>> = [
   'packagingProper',
 ];
 
-
 const formatDateValue = (value?: string | null) => {
   if (!value) return 'N/A';
   const d = new Date(value);
@@ -540,6 +539,8 @@ export default function SellerRatingSection({
         return;
       }
       const toRole = target === 'Transx' ? 'GoX' : target;
+      isLoadingQuestionsRef.current = true;
+      if (!cancelled) setIsLoadingQuestions(true);
 
       isLoadingQuestionsRef.current = true;
       if (!cancelled) setIsLoadingQuestions(true);
@@ -556,6 +557,7 @@ export default function SellerRatingSection({
               },
               fetchPolicy: 'network-only',
             });
+            if (cancelled) return;
 
             if (cancelled) return;
             if (data?.listRatingQuestionsByRole?.success) {
@@ -1069,7 +1071,9 @@ export default function SellerRatingSection({
             )}
           </div>
           <div className={styles.companyText}>
-            <div className={styles.companyName}>{currentCompany.name}</div>
+            <div className={styles.companyName}>
+              {currentCompany.name}
+            </div>
             <div className={styles.targetRoleBadge}>Feedback for {targetRoleLabel}</div>
             <div className={styles.companyAddress}>{currentCompany.address}</div>
           </div>

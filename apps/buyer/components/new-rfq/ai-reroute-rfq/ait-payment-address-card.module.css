@@ -1,0 +1,449 @@
+.wrapper {
+  border: 1px solid #e6e6e8;
+  border-radius: 14px;
+  background: #f8fafc;
+  padding: 18px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 480px minmax(0, 1fr);
+  gap: 18px;
+}
+
+.summaryCard {
+  border: 1px solid #d9e0ea;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.summaryTop {
+  padding: 14px;
+  border-bottom: 1px solid #e6e6e8;
+}
+
+.inTransitTag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  background: #0abf7b;
+  color: #ffffff;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.summaryInfo {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.summaryThumb {
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #d1d5db;
+}
+
+.summaryThumbFallback {
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: linear-gradient(135deg, #0f172a 0%, #1f2937 100%);
+  color: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.summaryText {
+  font-size: 16px;
+  color: #64748b;
+  font-weight: 600;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.seeMore {
+  margin-top: 6px;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.summaryStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e6e6e8;
+}
+
+.statLabel {
+  color: #94a3b8;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.statValue {
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.fees {
+  padding: 12px 14px 14px;
+}
+
+.feesTitle {
+  font-size: 20px;
+  color: #1e293b;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.feeRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: #64748b;
+  font-size: 16px;
+}
+
+.feeRowCredit {
+  color: #059669;
+  font-weight: 700;
+}
+
+.feeDivider {
+  border: none;
+  border-top: 1px solid #e6e6e8;
+  margin: 10px 0;
+}
+
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.paymentWindowSection {
+  padding: 12px 14px;
+  border-top: 1px solid #e6e6e8;
+  background: #fef3c7;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.paymentWindowUrgent {
+  background: #fee2e2;
+}
+
+.paymentWindowLabel {
+  color: #92400e;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.paymentWindowUrgent .paymentWindowLabel {
+  color: #991b1b;
+}
+
+.paymentWindowValue {
+  color: #92400e;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.paymentWindowUrgent .paymentWindowValue {
+  color: #991b1b;
+}
+
+.expiredText {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.addressPanel {
+  border: 1px solid #d9e0ea;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.addressHeader {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid #e6e6e8;
+}
+
+.addressTitle {
+  font-size: 22px;
+  color: #1e293b;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.addressSubtitle {
+  font-size: 16px;
+  color: #64748b;
+}
+
+.addressList {
+  display: flex;
+  flex-direction: column;
+}
+
+.emptyAddress {
+  padding: 16px;
+  color: #64748b;
+  font-size: 16px;
+}
+
+.addressItem {
+  border-bottom: 1px solid #e6e6e8;
+  padding: 14px 16px;
+}
+
+.addressOption {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.addressRadio {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+
+.addressName {
+  color: #334155;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.addressLine {
+  color: #64748b;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.addressContact {
+  color: #64748b;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.distanceNoticeError,
+.distanceNoticeSuccess {
+  margin-top: 12px;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.distanceNoticeError {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.distanceNoticeSuccess {
+  border: 1px solid #bbf7d0;
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.addAddress {
+  padding: 14px 16px;
+  color: #2563eb;
+  font-size: 16px;
+  font-weight: 700;
+  border-bottom: 1px solid #e6e6e8;
+  background: #fff;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.continueWrap {
+  padding: 16px;
+}
+
+.continueButton {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: #162542;
+  color: #ffffff;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.continueButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wrapper :global(.address-modal-overlay) {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 24px;
+}
+
+.wrapper :global(.address-modal-content) {
+  width: min(960px, 100%);
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #dbe1ea;
+  overflow: hidden;
+}
+
+.wrapper :global(.address-modal-header) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e6e6e8;
+}
+
+.wrapper :global(.address-modal-title) {
+  margin: 0;
+  font-size: 24px;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.wrapper :global(.address-modal-close) {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.wrapper :global(.address-modal-body) {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wrapper :global(.address-form-row) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wrapper :global(.address-form-field) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wrapper :global(.address-form-label) {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.wrapper :global(.required) {
+  color: #dc2626;
+}
+
+.wrapper :global(.address-form-input) {
+  height: 42px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #1f2937;
+}
+
+.wrapper :global(.address-form-input:focus) {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.wrapper :global(.address-form-error) {
+  margin: 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.wrapper :global(.address-modal-footer) {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid #e6e6e8;
+}
+
+.wrapper :global(.address-modal-cancel),
+.wrapper :global(.address-modal-save) {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wrapper :global(.address-modal-cancel) {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.wrapper :global(.address-modal-save) {
+  background: #162542;
+  color: #ffffff;
+}
+
+.wrapper :global(.address-modal-cancel:disabled),
+.wrapper :global(.address-modal-save:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .wrapper :global(.address-form-row) {
+    grid-template-columns: 1fr;
+  }
+}

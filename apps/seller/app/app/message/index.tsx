@@ -403,7 +403,8 @@ const Message = () => {
     if (!Messagesocket) return;
 
     // Handle message delivered status
-    const handleMessageDelivered = (payload: any) => {      
+    const handleMessageDelivered = (payload: any) => {
+      
       // Handle array format: ["User_Online_Message_Delivered", {...}]
       const data = Array.isArray(payload) ? payload[1] : payload;
       
@@ -426,7 +427,8 @@ const Message = () => {
     };
 
     // Handle message read status
-    const handleMessageRead = (payload: any) => {      
+    const handleMessageRead = (payload: any) => {
+      
       // Handle array format: ["User_Online_Message_Read", {...}]
       const data = Array.isArray(payload) ? payload[1] : payload;
       
@@ -450,6 +452,7 @@ const Message = () => {
 
     // Handle user online/offline status
     const handleUserStatus = (payload: any) => {
+      
       // Handle array format or direct payload
       const data = Array.isArray(payload) ? payload[1] : payload;
       
@@ -706,7 +709,11 @@ const Message = () => {
       const groupChatId = user.groupChatId || user.id;
       try {
         const messages = await getGroupMessages(groupChatId);
-        setMessageList(messages.map((msg: any) => transformMessageData(msg)));
+        const sortedMessages = [...messages].sort(
+          (a: any, b: any) =>
+            new Date(a?.updatedAt || a?.createdAt).getTime() - new Date(b?.updatedAt || b?.createdAt).getTime()
+        );
+        setMessageList(sortedMessages.map((msg: any) => transformMessageData(msg)));
       } catch {
         setMessageList([]);
       }
@@ -729,7 +736,13 @@ const Message = () => {
       setmesssageLoading(true);
       const groupChatId = user.groupChatId || user.id;
       getGroupMessages(groupChatId)
-        .then((messages) => setMessageList(messages.map((msg: any) => transformMessageData(msg))))
+        .then((messages: any[]) => {
+          const sortedMessages = [...messages].sort(
+            (a: any, b: any) =>
+              new Date(a?.updatedAt || a?.createdAt).getTime() - new Date(b?.updatedAt || b?.createdAt).getTime()
+          );
+          setMessageList(sortedMessages.map((msg: any) => transformMessageData(msg)));
+        })
         .catch(() => setMessageList([]))
         .finally(() => setmesssageLoading(false));
     } else {
@@ -1006,7 +1019,6 @@ const Message = () => {
           sellerId: currentSellerId,
           [userTypeField]: userId,
         };
-
         const successHandler = (data: any) => {
           if (data?.success && data?.data) {
             resolve(data.data);
@@ -1028,7 +1040,6 @@ const Message = () => {
         Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
         Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
       });
-
 
       // Ensure receiverUser has the fullName from our selection
       const chatWithName = {

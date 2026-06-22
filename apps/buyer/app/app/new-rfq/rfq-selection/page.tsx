@@ -16,6 +16,10 @@ import { getKycStatus } from 'apps/buyer/utils/functions';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 import { useRouter } from 'next/navigation';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
+import {
+  ShipmentTypeSelectModal,
+  type ShipmentTypeOption,
+} from 'apps/buyer/components/new-rfq/common/shipment-type-select-modal';
 
 const rfqSections = [
   {
@@ -60,7 +64,7 @@ const rfqSections = [
 ];
 
 const RfqSelectionPage = () => {
-  const router = useRouter();
+    const router = useRouter();
   const [buyerId, setBuyerId] = useState<string>('');
   const [showOnboardingAlert, setShowOnboardingAlert] = useState<boolean>(false);
   const [showKycModal, setShowKycModal] = useState<boolean>(false);
@@ -86,7 +90,7 @@ const RfqSelectionPage = () => {
     setBuyerId(id);
   }, []);
 
-  const handleSelectClick = (href: string) => {
+  const handleSelectClick = (optionId: string, href: string) => {
     // Check onboarding status first
     const isOnboardingComplete = buyerData && buyerData?.onboardedStatus;
 
@@ -109,7 +113,11 @@ const RfqSelectionPage = () => {
       setShowKycModal(true);
       return;
     }
-
+  if (optionId === 'logistics') {
+      setGoxRedirectBase(href);
+      setIsShipmentTypeModalOpen(true);
+      return;
+    }
     // Both checks passed, navigate to the href
     window.location.href = href;
   };
@@ -150,6 +158,33 @@ const RfqSelectionPage = () => {
     }
   };
 
+  const [isShipmentTypeModalOpen, setIsShipmentTypeModalOpen] = useState(false);
+  const [goxRedirectBase, setGoxRedirectBase] = useState('/app/new-rfq/create-gox-rfq');
+
+  const buildShipmentTypeRedirectUrl = (baseHref: string, shipmentTypeId: string) => {
+    const [pathname, queryString = ''] = baseHref.split('?');
+    const searchParams = new URLSearchParams(queryString);
+    searchParams.set('shipmentType', shipmentTypeId);
+    return `${pathname}?${searchParams.toString()}`;
+  };
+
+  // const handleRfqSelect = (optionId: string, href: string) => {
+  //   if (optionId === 'logistics') {
+  //     setGoxRedirectBase(href);
+  //     setIsShipmentTypeModalOpen(true);
+  //     return;
+  //   }
+  //   window.location.href = href;
+  // };
+
+  const handleShipmentTypeSelect = (shipmentType: ShipmentTypeOption) => {
+    setIsShipmentTypeModalOpen(false);
+    window.location.href = buildShipmentTypeRedirectUrl(
+      goxRedirectBase,
+      shipmentType.id
+    );
+  };
+
   return (
     <div className={styles.pageBackground}>
       <div className={styles.pageWrapper}>
@@ -162,7 +197,7 @@ const RfqSelectionPage = () => {
             <div key={section.id} className={styles.section}>
               <h2 className={styles.sectionHeader}>{section.title}</h2>
               <div className={styles.groupedCardContainer}>
-                {section.options.map((option, index) => (
+                {section.options.map((option) => (
                   <div key={option.id} className={styles.rfqCard}>
                     <div className={styles.rfqIcon}>
                       <Image
@@ -182,7 +217,7 @@ const RfqSelectionPage = () => {
                     <div className={styles.rfqAction}>
                       <button
                         className={styles.actionButton}
-                        onClick={() => handleSelectClick(option.href)}
+                        onClick={() => handleSelectClick (option.id, option.href)}
                       >
                         Select
                       </button>
@@ -193,9 +228,13 @@ const RfqSelectionPage = () => {
             </div>
           ))}
         </div>
-      </div>
 
-      {/* Onboarding Alert Modal */}
+        <ShipmentTypeSelectModal
+          isOpen={isShipmentTypeModalOpen}
+          onClose={() => setIsShipmentTypeModalOpen(false)}
+          onSelect={handleShipmentTypeSelect}
+        />
+      </div>
       {showOnboardingAlert && (
         <WarningModal
           handleAlert={handleOnboardingRedirect}

@@ -23,7 +23,7 @@ interface RequiredPackagesModalProps {
   onClose: () => void;
   poId: string | null;
   currentPackages: Package[];
-  onSelectPackages: (packagesData: {
+  onSelectPackages: (packageData: {
     dimensionUnit: string;
     length: string;
     width: string;
@@ -159,7 +159,7 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
     });
   };
 
-  // Submit all checked packages when button is clicked
+// Submit all checked packages when button is clicked
   const handleAddSelected = () => {
     // Only add packages that are checked but NOT already pre-matched (already added to form)
     const newCheckedIds = [...checkedPackageIds].filter(id => !preMatchedPackageIds.has(id));

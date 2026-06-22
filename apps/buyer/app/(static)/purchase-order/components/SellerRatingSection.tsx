@@ -220,7 +220,7 @@ const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSecti
       try {
         const toRole =
           target === 'Transx' ? 'GoX' : target === 'Ppd' ? 'PPD' : target;
-        const resolvedOrderFlow = orderFlow;
+          const resolvedOrderFlow = orderFlow;
 
         if (isNewReviewApiSupported) {
           try {

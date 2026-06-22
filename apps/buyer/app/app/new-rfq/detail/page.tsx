@@ -70,7 +70,8 @@ function mapSellerRFQToDetails(
   const preferredLocations = normalizePreferredLocations(preferredLoc);
 
   const deliveryAddr =
-    rfq.address; // Use rfq.address (ref details address) for SellerRFQ instead of deliveryaddress
+      rfq.address || rfq.deliveryAddress ||
+    rfq.deliveryaddress ;
   const businessAddress: BusinessAddress | undefined = deliveryAddr
     ? {
         addressLine1: deliveryAddr.addressLine1 || deliveryAddr.address_line1,
@@ -203,10 +204,18 @@ function mapTransxRFQToDetails(
     expiryDate: rfq.expiryDate,
     expectedDeliveryDate: rfq.expectedDeliveryDate || rfq?.quote?.expectedDeliveryDate,
     quoteStatus: rfq?.quoteStatus || rfq?.quote?.quoteStatus || rfq?.status,
-    quantity: rfq.packageCount?.toString() || rfq.quantity?.toString(),
-    unit: rfq.unit,
+    quantity:
+      rfq.packageCount?.toString() ||
+      rfq.quantity?.toString() ||
+      rfq.headcount?.toString(),
+    unit: rfq.unit || (rfq.headcount ? 'Head' : undefined),
     detailRequirements: rfq.additionalNotes || rfq.detailRequirements,
     integrityTracker: Boolean(rfq.integrityTracker),
+    shipmentType: rfq.shipmentType,
+    headcount: rfq.headcount,
+    avgWeightPerAnimal: rfq.avgWeightPerAnimal,
+    species: rfq.species,
+    breed: rfq.breed,
     transportedBy:
       rfq.transportedBy ||
       rfq?.quote?.transportType ||
@@ -214,10 +223,10 @@ function mapTransxRFQToDetails(
     expectedPrice: rfq.expectedPrice ?? rfq.exceptedAmount ?? rfq?.quote?.overallPrice,
     productUnitPrice: rfq.expectedPrice ?? rfq.exceptedAmount,
     phoneNumber: rfq.phoneNumber || rfq.pickupAddress?.phone || rfq.pickUpAddress?.phone,
-    pickupAddress: rfq.pickupAddress || rfq.pickUpAddress,
+    pickupAddress: rfq.pickupAddress,
     pickUpAddress: rfq.pickUpAddress || rfq.pickupAddress,
-    deliveryAddress: businessAddress,
-    deliveryaddress: businessAddress,
+    deliveryAddress: rfq.deliveryAddress,
+    deliveryaddress: rfq.deliveryAddress,
   };
 
   const attachments: AttachmentItem[] = (rfq.attachments || []).map((att: any) => ({
@@ -439,7 +448,6 @@ export default function RFQDetailPage() {
             totalNewQuote: rfq?.totalNewQuote != null ? Number(rfq.totalNewQuote) : undefined,
             quantity: rfqDetails?.quantity != null ? Number(rfqDetails.quantity) : undefined,
             address: businessAddress,
-            deliveryaddress: businessAddress,
             preferredLocation: preferredVendorLocation,
             attachments,
             expectedDeliveryDate: rfqDetails?.expectedDeliveryDate || rfqDetails?.expiryDate,

@@ -44,7 +44,7 @@ export async function AddPpdQuoteRecommendation(
       },
     });
       setTimeout(() => {
-           window.location.href = '/app/ongoing-rfq';
+             window.location.href = '/app/ongoing-rfq';
         }, 1000);
   } catch (error: any) {
     const errorMessage = typeof error?.message === 'string'

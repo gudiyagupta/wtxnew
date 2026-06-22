@@ -2,7 +2,7 @@
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
-import { useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation'
 import styles from '../new-rfq/active-rfq.module.css';
 import {
   FilterOption,
@@ -451,7 +451,7 @@ const OngoingRfqPage = () => {
     setCurrentPage(selectedPage);
   };
 
-  function handleMessageClick(rfq: RfqItem) {
+    function handleMessageClick(rfq: RfqItem) {
     const { userId, userName, userType } = { userId: rfq.buyerId, userName: rfq.buyer, userType: 'buyer' };
     if (!userId) {
       toast.error('Missing user information');

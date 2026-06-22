@@ -2,7 +2,7 @@
 
 import React from 'react';
 import styles from './rfq-card.module.css';
-import { RfqCardProps, RfqStatus } from './types';
+import { RfqCardProps, RfqStatus, RfqRecommendationBadge } from './types';
 import Image from 'next/image';
 import maskGroupIcon from '../../assets/Mask group.svg';
 import { getCalendarDayDifference } from '@wtx/helper';
@@ -22,6 +22,15 @@ const statusMeta: Record<
   pending: { label: 'Pending', tone: 'Warning' },
   awarded: { label: 'Awarded', tone: 'Info' },
   expired: { label: 'Expired', tone: 'Danger' },
+};
+
+const recommendationBadgeLabels: Record<RfqRecommendationBadge, string> = {
+  OVERSELL_RISK: 'Oversell Risk',
+  BEST_MATCH: 'Best Match',
+  STOCK_FIT: 'Stock Fit',
+  MOQ_MATCH: 'MOQ Match',
+  PRICE_FIT: 'Price Fit',
+  HIGH_DEMAND: 'High Demand',
 };
 
 const formatExpiryLabel = (expiresOn?: string) => {
@@ -64,7 +73,9 @@ const isExpired = (expiresOn?: string): boolean => {
   return diffInDays !== null && diffInDays < 0;
 };
 
-const getExpiryTone = (expiresOn?: string): 'expired' | 'expiring' | 'neutral' => {
+const getExpiryTone = (
+  expiresOn?: string
+): 'expired' | 'expiring' | 'neutral' => {
   if (!expiresOn) {
     return 'neutral';
   }
@@ -121,7 +132,11 @@ const formatRelativeTime = (createdAt: string): string => {
     return `${diffInDays} Days Ago`;
   }
 
-  return created.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return created.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 };
 
 const isNewRfq = (createdAt: string): boolean => {
@@ -195,17 +210,18 @@ export const RfqCard: React.FC<RfqCardProps> = ({
 
   return (
     <article
-      className={`${styles.rfqCard} ${isNew ? styles.rfqCardNew : ''} ${expired ? styles.rfqCardExpired : ''} ${className}`}
+      className={`${styles.rfqCard} ${isNew ? styles.rfqCardNew : ''} ${
+        expired ? styles.rfqCardExpired : ''
+      } ${className}`}
     >
       {isNew && <span className={styles.newBadge}>New</span>}
 
       <header className={styles.rfqCardHeader}>
         <div className={styles.rfqCardHeaderLeft}>
-          {relativeTime && (
-            <p className={styles.rfqTimeAgo}>{relativeTime}</p>
-          )}
+          {relativeTime && <p className={styles.rfqTimeAgo}>{relativeTime}</p>}
           <h2 className={styles.rfqTitle}>
-            {rfq?.id ? `RFQ ${rfq?.id} - ` : ''}{rfq.title}
+            {rfq?.id ? `RFQ ${rfq?.id} - ` : ''}
+            {rfq.title}
           </h2>
           <p className={styles.rfqSubtitle}>
             Posted by {rfq.buyer}
@@ -239,28 +255,67 @@ export const RfqCard: React.FC<RfqCardProps> = ({
 
       <div className={styles.rfqCardFooter}>
         <div className={styles.rfqMeta}>
-          <span
-            className={`${styles.badge} ${rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
-              }`}
-          >
-            {label}
-          </span>
-          <span className={`${styles.badge} ${styles.badgeViewed}`}>
-            {rfq.metrics.views} Viewed
-          </span>
-          {/* {rfq?.preferredLocation && (
-            <span className={styles.badge}>{rfq.preferredLocation}</span>
-          )} */}
-          {rfq?.isSampleOrder && (
-            <span
-              className={styles.badge}
-            >
-              Sample Product
-            </span>
+          {rfq.isAiRecommended ? (
+            // BRD §10: at most two badges — slot 1 % Match, slot 2 one BRD
+            // badge (Risk wins when risky). Status/views become plain text.
+            <>
+              {typeof rfq.matchScorePercent === 'number' && (
+                <span className={`${styles.badge} ${styles.badgeMatch}`}>
+                  {rfq.matchScorePercent}% Match
+                </span>
+              )}
+              {rfq.recommendationBadge && (
+                <span
+                  className={`${styles.badge} ${
+                    rfq.recommendationBadge === 'OVERSELL_RISK'
+                      ? styles.badgeRisk
+                      : styles.badgePositive
+                  }`}
+                >
+                  {recommendationBadgeLabels[rfq.recommendationBadge]}
+                </span>
+              )}
+              <span className={styles.metaText}>{label}</span>
+              <span className={styles.metaText}>
+                {rfq.metrics.views} Viewed
+              </span>
+              {rfq?.isSampleOrder && (
+                <span className={styles.metaText}>Sample Product</span>
+              )}
+            </>
+          ) : (
+            <>
+              {typeof rfq.matchScorePercent === 'number' && (
+                <span className={`${styles.badge} ${styles.badgeMatch}`}>
+                  {rfq.matchScorePercent}% Match
+                </span>
+              )}
+              <span
+                className={`${styles.badge} ${
+                  rfq.status === 'Open'
+                    ? styles.badgeOpen
+                    : styles[`tone${tone}`]
+                }`}
+              >
+                {label}
+              </span>
+              <span className={`${styles.badge} ${styles.badgeViewed}`}>
+                {rfq.metrics.views} Viewed
+              </span>
+              {rfq?.isSampleOrder && (
+                <span className={styles.badge}>Sample Product</span>
+              )}
+            </>
           )}
         </div>
         <div
-          className={`${styles.expiryBadge} ${styles[`expiry${expiryTone.charAt(0).toUpperCase() + expiryTone.slice(1)}`]}`}
+          className={`${styles.expiryBadge} ${
+            styles[
+              `expiry${
+                expiryTone.charAt(0).toUpperCase() + expiryTone.slice(1)
+              }`
+            ]
+          }`}
         >
           {formatExpiryLabel(rfq.expiresOn)}
         </div>
@@ -268,4 +323,3 @@ export const RfqCard: React.FC<RfqCardProps> = ({
     </article>
   );
 };
-

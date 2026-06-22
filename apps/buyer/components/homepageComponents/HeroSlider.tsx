@@ -73,7 +73,7 @@ const messages = useMemo(
         />
       ))}
 
-      <div
+        <div
         className="position-absolute top-0 start-0 w-100 h-100"
         style={{
             background: 'linear-gradient(rgb(0 0 0 / 49%) 20%, rgb(0 0 0) 100%)'

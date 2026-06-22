@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useRef } from 'react';
-import { Printer, ChevronDown } from 'lucide-react';
+import { ExternalLink, Printer, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
@@ -14,9 +14,10 @@ import {
   Badge,
   DownloadDocumentsPopover,
   OrderUpdatesCard,
+  getDsrCustodyStatus,
+  canOpenDsrCustodyModal,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
-import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery } from '@apollo/client';
@@ -26,6 +27,7 @@ import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
 
 interface PaymentInfo {
   method: string;
@@ -44,6 +46,9 @@ interface QuoteData {
   pickUpAddress?: any;
   packageDimensions?: any;
   trackerData?: any;
+  livestockData?: any;
+  livestockDetails?: any;
+  isLivestockProduct?: boolean;
 }
 
 interface RFQData {
@@ -156,10 +161,36 @@ export default function SellerOrder({
   const platformFeeItem = feedetail?.find(
     (fee: any) => fee.feeType === 'Platform Fee'
   );
+  const isFedexThirdPartyTransport =
+    (Array.isArray(orderData?.fedexTranxOrder) &&
+      orderData.fedexTranxOrder.length > 0) ||
+    [
+      orderData?.thirdPartyServiceType,
+      orderData?.serviceType,
+      orderData?.transportedBy,
+      ...(Array.isArray(orderData?.fedexChildOrderMeta)
+        ? orderData.fedexChildOrderMeta.flatMap((item: any) => [
+            item?.serviceType,
+            item?.thirdPartyServiceType,
+            item?.transportedBy,
+          ])
+        : []),
+      ...(Array.isArray(orderData?.deliveryData)
+        ? orderData.deliveryData.flatMap((delivery: any) => [
+            delivery?.serviceType,
+            delivery?.thirdPartyServiceType,
+            delivery?.transportedBy,
+            delivery?.fedexData?.serviceType,
+          ])
+        : []),
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toUpperCase().includes('FEDEX'));
 
   // State for action buttons
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const downloadSections = useOrderDocumentsSections(orderData?.id);
@@ -167,9 +198,25 @@ export default function SellerOrder({
   if (!orderData) return null;
 
   const seller = orderData.seller || vendor;
-  const currentOwnerLabel = resolveCurrentOwnerLabel(
-    orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
-  );
+  const buyerName =
+    orderData?.buyer?.fullName ||
+    orderData?.buyer?.businessName ||
+    orderData?.buyer?.name ||
+    orderData?.user?.businessName ||
+    orderData?.user?.name ||
+    null;
+  const dsrMacroStatus = getDsrCustodyStatus({
+    context: 'seller',
+    orderStatus: orderData?.orderStatus,
+    orderData,
+    connectedOrdersData,
+    rfqType,
+    sourcing: orderData?.sourcing,
+    serviceType: orderData?.serviceType,
+    title: orderData?.title || orderData?.productName,
+    description: orderData?.description,
+  });
+  const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
 
   // Handlers
   const handlePrint = () => {
@@ -178,6 +225,10 @@ export default function SellerOrder({
 
   const handleViewDSR = () => {
     setShowNft(true);
+  };
+
+  const handleOpenDsrCustodyModal = () => {
+    setShowDsrCustodyModal(true);
   };
 
   const handleChat = () => {
@@ -318,8 +369,21 @@ export default function SellerOrder({
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
-          <div className={styles.currentOwner}>
-            <span>Current Owner - {currentOwnerLabel}</span>
+          <div className={styles.dsrCustodySummary}>
+            <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+            <span className={styles.dsrCustodyValue}>
+              {dsrMacroStatus}
+            </span>
+            {canOpenDsrCustodyDetails ? (
+              <button
+                type="button"
+                className={styles.dsrCustodyTrigger}
+                onClick={handleOpenDsrCustodyModal}
+                aria-label="Open DSR custody details"
+              >
+                <ExternalLink size={18} />
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -349,6 +413,7 @@ export default function SellerOrder({
           connectedOrdersData={connectedOrdersData}
           refetchOrderDetails={refetchOrderDetails}
           refetchConnectedOrders={refetchConnectedOrders}
+          isLivestockProduct={quoteData.isLivestockProduct}
           onPostSecondaryMarket={() => {
             window.location.href = `/app/list-secondary/${orderData.id}`;
           }}
@@ -361,11 +426,14 @@ export default function SellerOrder({
 
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType} />
+      {!isFedexThirdPartyTransport && (
+        <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType} />
+      )}
       {/* <OrderOverview orderData={orderData} /> */}
       {(quoteData.packageDimensions?.length > 0 ||
         quoteData.pickUpAddress ||
-        quoteData.trackerData) && (
+        quoteData.trackerData ||
+        quoteData.isLivestockProduct) && (
           <TransportDetailsCard
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
@@ -376,6 +444,11 @@ export default function SellerOrder({
             buyer={orderData?.buyer}
             farmName={orderData?.farmData?.farmName} 
             poType={poType}
+            isLivestockProduct={quoteData.isLivestockProduct}
+            livestockDetails={
+              poType === 'Transx' ? quoteData.livestockDetails : undefined
+            }
+            livestockData={quoteData.livestockData}
             integrityTracker={orderData?.integrityTracker || false}
           />
         )}
@@ -388,11 +461,10 @@ export default function SellerOrder({
             ? 'Yes'
             : orderData.furtherNegotiationPossible === false
               ? 'No'
-              : 'No'
+            : 'No'
         }
       />
 
-      {/* NFT Card Preview */}
       {showNft && (
         <NftCardPreview
           order={orderData}
@@ -405,13 +477,21 @@ export default function SellerOrder({
         />
       )}
 
-      {/* Order Detail Modal - shows on click QR of card preview */}
       {showOrderDetailsModal && (
         <OrderDetailModal
           orderDetails={orderData}
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
+
+      <BuyerDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        ownerName={buyerName}
+        orderData={orderData}
+        connectedOrdersData={connectedOrdersData}
+        orderStatus={orderData?.orderStatus}
+      />
 
     </>
   );

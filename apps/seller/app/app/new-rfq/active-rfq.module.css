@@ -279,6 +279,38 @@
   color: #667085;
 }
 
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #667085;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 0 2px 10px;
+}
+
+.sectionCount {
+  background: #f2f4f7;
+  border-radius: 999px;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+}
+
+.noRecommendedBanner {
+  background: #f9fafb;
+  border: 1px dashed #d0d5dd;
+  border-radius: 12px;
+  color: #667085;
+  font-size: 14px;
+  margin-bottom: 4px;
+  padding: 16px 20px;
+  text-align: center;
+}
+
 .rfqGrid {
   display: flex;
   flex-direction: column;
