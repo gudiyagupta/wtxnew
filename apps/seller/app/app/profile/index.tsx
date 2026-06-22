@@ -190,7 +190,6 @@ const UserProfile = () => {
       }
     }
   }, []);
-
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (

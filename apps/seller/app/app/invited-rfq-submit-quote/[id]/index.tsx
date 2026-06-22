@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Formik } from 'formik';
 import { useMutation, useQuery, useLazyQuery } from '@apollo/client';
 import Select from 'react-select';
@@ -50,6 +50,18 @@ import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants'
 import trash from '../../../../assets/trash.png';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import { getCalendarDayDifference } from '@wtx/helper';
+import {
+  buildSmartFillNotes,
+  buildSmartFillPackage,
+  fieldValue,
+  parseSmartFillDays,
+  parseSmartFillNumber,
+  shouldFill,
+  SmartFillCard,
+} from 'apps/seller/components/SmartFill';
+import type { SmartFillDataPayload } from 'apps/seller/components/SmartFill/types';
+
+const SMART_FILL_ENABLED = process.env.NEXT_PUBLIC_SMART_FILL_ENABLED === 'true';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
@@ -94,6 +106,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [showStockWarning, setShowStockWarning] = useState(false);
   const [stockWarningMessage, setStockWarningMessage] = useState('');
   const [pendingQuoteData, setPendingQuoteData] = useState<any>(null);
+  const [showSmartFill, setShowSmartFill] = useState(SMART_FILL_ENABLED);
 
   // send invite RFQ quote
   const { data: openRfqData, loading: invitedListLoading } = useQuery(
@@ -140,6 +153,28 @@ const InvitedRfqSumbitQuote = (props: any) => {
   });
   const trackerCurrentStock =
     trackerInventoryData?.getTrackerInventory?.data?.currentStock;
+
+  const { data: productDetailData } = useQuery(
+    GET_PRODUCT_DETAILS,
+    {
+      variables: {
+        sellerId: currentSeller,
+        productId: productId,
+      },
+      skip: !currentSeller || !productId,
+    }
+  );
+
+  const productDetails = productDetailData?.getProductDetailsById?.data;
+  const isLivestockProduct = useMemo(() => {
+    const unitType = String(productDetails?.unitType || rfqDetails?.unit || '')
+      .trim()
+      .toLowerCase();
+    const productType = String(productDetails?.productType || '')
+      .trim()
+      .toLowerCase();
+    return unitType === 'head' || productType === 'livestock';
+  }, [productDetails?.productType, productDetails?.unitType, rfqDetails?.unit]);
 
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
@@ -266,7 +301,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   };
 
   useEffect(() => {
-    if (!rfqDetails?.integrityTracker) {
+    if (isLivestockProduct || !rfqDetails?.integrityTracker) {
       return;
     }
 
@@ -291,7 +326,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         trackerCost: nextTrackerCost,
       };
     });
-  }, [packages, rfqDetails?.integrityTracker]);
+  }, [packages, rfqDetails?.integrityTracker, isLivestockProduct]);
 
   const handleFurtherNegotiationChange = (e: any) => {
     setFormData({
@@ -325,6 +360,57 @@ const InvitedRfqSumbitQuote = (props: any) => {
     setSupportingDocs((prev: any[]) => prev.filter((doc) => doc.id !== id));
   };
 
+  const handleSmartFillApply = (extracted: SmartFillDataPayload | null) => {
+    if (!extracted) {
+      setFormData((prev: any) => ({
+        ...prev,
+        productQuotePrice: '',
+        estimatedPreparationTime: '',
+        estimatedInvoiceAmount: '',
+        additionalNotes: '',
+      }));
+
+      if (!isLivestockProduct) {
+        setPackages([
+          {
+            id: 1,
+            dimension: { length: '', width: '', height: '', unit: '' },
+            weight: { noOfboxes: '', unit: '' },
+            numberOfBoxes: '',
+          },
+        ]);
+      }
+      return;
+    }
+
+    const quotePrice = shouldFill(extracted.productQuotePrice)
+      ? parseSmartFillNumber(fieldValue(extracted.productQuotePrice))
+      : '';
+    const preparationDays = shouldFill(extracted.estimatedPreparationTime)
+      ? parseSmartFillDays(fieldValue(extracted.estimatedPreparationTime))
+      : '';
+    const totalAmount =
+      !isLivestockProduct && shouldFill(extracted.totalAmount)
+        ? parseSmartFillNumber(fieldValue(extracted.totalAmount))
+        : '';
+    const smartFillNotes = buildSmartFillNotes(extracted);
+
+    setFormData((prev: any) => ({
+      ...prev,
+      ...(quotePrice ? { productQuotePrice: quotePrice } : {}),
+      ...(preparationDays ? { estimatedPreparationTime: preparationDays } : {}),
+      ...(totalAmount ? { estimatedInvoiceAmount: totalAmount } : {}),
+      ...(smartFillNotes ? { additionalNotes: smartFillNotes } : {}),
+    }));
+
+    if (!isLivestockProduct) {
+      const builtPackage = buildSmartFillPackage(extracted);
+      if (builtPackage) {
+        setPackages([builtPackage]);
+      }
+    }
+  };
+
   // function to validate tracker requirements data (same as open-rfq-quote-form)
   const validateTrackerData = (values: any) => {
     const trackerRequiredValue =
@@ -353,26 +439,43 @@ const InvitedRfqSumbitQuote = (props: any) => {
     setTrackerDetailsError('');
     setError('');
 
-    // check for package data
-    for (const pkg of packages) {
-      if (
-        !pkg.dimension.length ||
-        !pkg.dimension.height ||
-        !pkg.dimension.width ||
-        !pkg.dimension.unit ||
-        !pkg.weight.noOfboxes ||
-        !pkg.weight.unit ||
-        !pkg.numberOfBoxes
-      ) {
-        setError('Package Dimensions/Weight is required');
+    if (isLivestockProduct) {
+      const priceValue = String(formData.productQuotePrice || '').trim();
+      const priceNumber = Number(priceValue);
+      if (!priceValue || !Number.isFinite(priceNumber) || priceNumber < 1) {
+        toast.error('Price Per Head must be at least 1');
+        return;
+      }
+      if (!/^\d+(\.\d{1,2})?$/.test(priceValue)) {
+        toast.error('Price Per Head can have up to 2 decimal places');
         return;
       }
     }
 
-    // check for tracker data validation
-    const validateTracker = validateTrackerData(values);
-    if (validateTracker === false) {
-      return;
+    if (!isLivestockProduct) {
+      // check for package data
+      for (const pkg of packages) {
+        if (
+          !pkg.dimension.length ||
+          !pkg.dimension.height ||
+          !pkg.dimension.width ||
+          !pkg.dimension.unit ||
+          !pkg.weight.noOfboxes ||
+          !pkg.weight.unit ||
+          !pkg.numberOfBoxes
+        ) {
+          setError('Package Dimensions/Weight is required');
+          return;
+        }
+      }
+    }
+
+    if (!isLivestockProduct) {
+      // check for tracker data validation
+      const validateTracker = validateTrackerData(values);
+      if (validateTracker === false) {
+        return;
+      }
     }
 
     // check if bank details available - required to send quote
@@ -385,15 +488,17 @@ const InvitedRfqSumbitQuote = (props: any) => {
     // }
 
     // Prepare quote data for stock verification
-    const newPackageDimensions = packages.map((obj) => ({
-      length: parseFloat(obj.dimension.length),
-      height: parseFloat(obj.dimension.height),
-      width: parseFloat(obj.dimension.width),
-      measurementUnit: obj.dimension.unit,
-      weight: parseFloat(obj.weight.noOfboxes),
-      unit: obj.weight.unit,
-      boxCount: parseFloat(obj.numberOfBoxes),
-    }));
+    const newPackageDimensions = !isLivestockProduct
+      ? packages.map((obj) => ({
+          length: parseFloat(obj.dimension.length),
+          height: parseFloat(obj.dimension.height),
+          width: parseFloat(obj.dimension.width),
+          measurementUnit: obj.dimension.unit,
+          weight: parseFloat(obj.weight.noOfboxes),
+          unit: obj.weight.unit,
+          boxCount: parseFloat(obj.numberOfBoxes),
+        }))
+      : [];
 
     const input: any = {
       HSNCode: formData?.hsnCode,
@@ -403,7 +508,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
       furtherNegotiationPossible:
         formData.furtherNegotiationPossible === 'Yes' ? true : false,
       overallPrice: parseFloat(formData.estimatedInvoiceAmount),
-      packageDimensions: newPackageDimensions,
       pickUpAddress: {
         zipCode: formData?.zipCode,
         state: formData?.state,
@@ -417,11 +521,18 @@ const InvitedRfqSumbitQuote = (props: any) => {
       productQuotePrice: parseFloat(formData.productQuotePrice),
     };
 
+    if (!isLivestockProduct) {
+      input.packageDimensions = newPackageDimensions;
+    }
+
     // check if integrityTracker is true or any tracker data is provided (same as open-rfq-quote-form)
     const filledAnyTrackerData =
       formData?.TrackersRequired || formData?.trackerCost;
 
-    if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+    if (
+      !isLivestockProduct &&
+      (rfqDetails?.integrityTracker === true || filledAnyTrackerData)
+    ) {
       const trackerOnLabel =
         requiredTrackersOn === 'per_box' ? 'Per Box' : 'Per Pallet';
       input.trackerData = {
@@ -566,8 +677,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   }, [matchedItem]);
 
-  // Re-populate addresses when seller profile data arrives (step1Data.addresses)
-  useEffect(() => {
+   // Re-populate addresses when seller profile data arrives (step1Data.addresses)
+   useEffect(() => {
     if (!matchedItem || !sellerDetailsData) return;
     const farm = matchedItem?.farmLocation;
     const step1Addresses: any[] = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.addresses || [];
@@ -666,6 +777,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
         email: '',
       }));
 
+
+
+      // Populate addresses for PickupAddressCard (same as open form)
       if (farm && (farm.addressLine1 || farm.country || farm.city)) {
         const defaultAddress = {
           id: 'default-' + (matchedItem?.id || Date.now()),
@@ -709,17 +823,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
     fetchData();
   }, []);
 
-  const { data: productDetailData, loading: productInfoLoading } = useQuery(
-    GET_PRODUCT_DETAILS,
-    {
-      variables: {
-        sellerId: currentSeller,
-        productId: productId,
-      },
-      skip: !currentSeller || !productId,
-    }
-  );
-
   useEffect(() => {
     if (productDetailData) {
       fetchProductInfo();
@@ -744,6 +847,35 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setShowSpinner(false);
     }
   };
+
+  useEffect(() => {
+    if (!isLivestockProduct) {
+      return;
+    }
+
+    const requestedQuantity = Number(rfqDetails?.quantity || 0);
+    const perHeadPrice = Number(formData.productQuotePrice || 0);
+    const hasValidInputs =
+      Number.isFinite(requestedQuantity) &&
+      Number.isFinite(perHeadPrice) &&
+      requestedQuantity > 0 &&
+      perHeadPrice > 0;
+
+    const nextTotal = hasValidInputs
+      ? (requestedQuantity * perHeadPrice).toFixed(2)
+      : '';
+
+    setFormData((prev: any) => {
+      if (prev.estimatedInvoiceAmount === nextTotal) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        estimatedInvoiceAmount: nextTotal,
+      };
+    });
+  }, [isLivestockProduct, formData.productQuotePrice, rfqDetails?.quantity]);
 
   const handleCountryChange = (e: string) => {
     const selectedCountry = e;
@@ -1072,9 +1204,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             : (rfqDetails as any)?.attachments || []
                         }
                         businessDetails={businessDetails}
-                        businessAddress={businessDetails?.address?.[0]}
                         formatDate={formatDate}
+                        businessAddress={businessDetails?.address?.[0]}
                         showpreferredVendorLocation={false}
+                        hideIntegrityTrackerRow={isLivestockProduct}
                         onViewProfile={() => {
                           const buyerId =
                             matchedItem?.buyerId ||
@@ -1102,9 +1235,21 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         handleSubmit,
                       }) => (
                         <form onSubmit={handleSubmit}>
+                          {showSmartFill && (
+                            <div className="mt-4 mb-3">
+                              <SmartFillCard
+                                onApply={handleSmartFillApply}
+                                onDismiss={() => setShowSmartFill(false)}
+                              />
+                            </div>
+                          )}
+
                           <QuotationFormCard
                             productQuotePrice={formData?.productQuotePrice}
                             onProductQuotePriceChange={(value) => {
+                              if (value !== '' && !/^\d*\.?\d{0,2}$/.test(value)) {
+                                return;
+                              }
                               setFormData((prev: any) => ({
                                 ...prev,
                                 productQuotePrice: value,
@@ -1125,6 +1270,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               formData?.estimatedInvoiceAmount
                             }
                             onTotalEstimatedValueChange={(value) => {
+                              if (isLivestockProduct) {
+                                return;
+                              }
                               setFormData((prev: any) => ({
                                 ...prev,
                                 estimatedInvoiceAmount: value,
@@ -1193,60 +1341,96 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             }
                             category={rfqDetails?.categoryName}
                             subCategory={rfqDetails?.subCategoryName}
+                            showConnectedProductSummary={isLivestockProduct}
+                            connectedProductSummary={
+                              isLivestockProduct
+                                ? {
+                                    productName:
+                                      productDetails?.productName ||
+                                      rfqDetails?.productName,
+                                    farmName: productDetails?.farmName,
+                                    requestedQuantity: Number(
+                                      rfqDetails?.quantity || 0
+                                    ),
+                                    availableQuantity: Number(
+                                      productDetails?.stock || 0
+                                    ),
+                                    unitLabel: 'Head',
+                                    image:
+                                      productDetails?.image ||
+                                      (rfqDetails as any)?.productImage,
+                                    rating: Number(
+                                      productDetails?.rating ||
+                                        productDetails?.ratingValue ||
+                                        0
+                                    ),
+                                  }
+                                : undefined
+                            }
+                            productQuotePricePlaceholder={
+                              isLivestockProduct
+                                ? 'Price Per Head ($)*'
+                                : 'Product Quote Price ($)*'
+                            }
+                            restrictPriceToTwoDecimals={isLivestockProduct}
+                            totalEstimatedValueReadOnly={isLivestockProduct}
                             productSelectComponent={
-                              <div
-                                className="row mb-3"
-                                key={productId || 'empty'}
-                              >
-                                <div className="col-md-12">
-                                  <Select
-                                    name="product"
-                                    placeholder="Select Product"
-                                    options={
-                                      productId && rfqDetails?.productName
-                                        ? [
-                                            {
+                              isLivestockProduct ? undefined : (
+                                <div
+                                  className="row mb-3"
+                                  key={productId || 'empty'}
+                                >
+                                  <div className="col-md-12">
+                                    <Select
+                                      name="product"
+                                      placeholder="Select Product"
+                                      options={
+                                        productId && rfqDetails?.productName
+                                          ? [
+                                              {
+                                                id: productId,
+                                                label: rfqDetails.productName,
+                                                value: productId,
+                                              },
+                                            ]
+                                          : []
+                                      }
+                                      isDisabled
+                                      value={
+                                        productId && rfqDetails?.productName
+                                          ? {
                                               id: productId,
                                               label: rfqDetails.productName,
                                               value: productId,
-                                            },
-                                          ]
-                                        : []
-                                    }
-                                    value={
-                                      productId && rfqDetails?.productName
-                                        ? {
-                                            id: productId,
-                                            label: rfqDetails.productName,
-                                            value: productId,
-                                          }
-                                        : null
-                                    }
-                                    onChange={(e: any) => {
-                                      if (e) {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          product: e?.id,
-                                        }));
-                                        setProductId(e?.id);
-                                      } else {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          product: '',
-                                        }));
-                                        setProductId('');
+                                            }
+                                          : null
                                       }
-                                    }}
-                                    isClearable
+                                      onChange={(e: any) => {
+                                        if (e) {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            product: e?.id,
+                                          }));
+                                          setProductId(e?.id);
+                                        } else {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            product: '',
+                                          }));
+                                          setProductId('');
+                                        }
+                                      }}
+                                      isClearable
                                     styles={{
                                       clearIndicator: (provided) => ({
                                         ...provided,
                                         cursor: 'pointer',
                                       }),
                                     }}
-                                  />
+                                    />
+                                  </div>
                                 </div>
-                              </div>
+                              )
                             }
                           />
 
@@ -1415,48 +1599,50 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             }
                           />
 
-                          <PackageDimensionsCard
-                            packages={packages.map((pkg) => ({
-                              dimension: {
-                                ...pkg.dimension,
-                                unit: (pkg.dimension.unit === 'cm' ||
-                                pkg.dimension.unit === 'in'
-                                  ? pkg.dimension.unit
-                                  : '') as 'cm' | 'in' | '',
-                              },
-                              weight: {
-                                ...pkg.weight,
-                                unit: (pkg.weight.unit === 'kg' ||
-                                pkg.weight.unit === 'lbs'
-                                  ? pkg.weight.unit
-                                  : '') as 'kg' | 'lbs' | '',
-                              },
-                              numberOfBoxes: pkg.numberOfBoxes,
-                            }))}
-                            onDimensionChange={handleDimensionChange}
-                            onWeightChange={handleWeightChange}
-                            onNumberOfBoxesChange={handleNumberOfBoxesChange}
-                            onAddPackage={addPackage}
-                            onRemovePackage={removePackage}
-                            packageError={
-                              error ? PACKAGE_DETAILS_REQUIRED : undefined
-                            }
-                            tooltipContent={
-                              <Tooltip>
-                                <RecommendedDimensions />
-                              </Tooltip>
-                            }
-                            removeIcon={
-                              <img
-                                src={trash.src}
-                                alt="delete"
-                                style={{ width: '20px', height: '20px' }}
-                              />
-                            }
-                          />
+                          {!isLivestockProduct && (
+                            <PackageDimensionsCard
+                              packages={packages.map((pkg) => ({
+                                dimension: {
+                                  ...pkg.dimension,
+                                  unit: (pkg.dimension.unit === 'cm' ||
+                                  pkg.dimension.unit === 'in'
+                                    ? pkg.dimension.unit
+                                    : '') as 'cm' | 'in' | '',
+                                },
+                                weight: {
+                                  ...pkg.weight,
+                                  unit: (pkg.weight.unit === 'kg' ||
+                                  pkg.weight.unit === 'lbs'
+                                    ? pkg.weight.unit
+                                    : '') as 'kg' | 'lbs' | '',
+                                },
+                                numberOfBoxes: pkg.numberOfBoxes,
+                              }))}
+                              onDimensionChange={handleDimensionChange}
+                              onWeightChange={handleWeightChange}
+                              onNumberOfBoxesChange={handleNumberOfBoxesChange}
+                              onAddPackage={addPackage}
+                              onRemovePackage={removePackage}
+                              packageError={
+                                error ? PACKAGE_DETAILS_REQUIRED : undefined
+                              }
+                              tooltipContent={
+                                <Tooltip>
+                                  <RecommendedDimensions />
+                                </Tooltip>
+                              }
+                              removeIcon={
+                                <img
+                                  src={trash.src}
+                                  alt="delete"
+                                  style={{ width: '20px', height: '20px' }}
+                                />
+                              }
+                            />
+                          )}
 
                           {/* Tracker Requirements - same as open-rfq-quote-form */}
-                          {rfqDetails?.integrityTracker && (
+                          {!isLivestockProduct && rfqDetails?.integrityTracker && (
                             <TrackerRequirementCard
                               requiredTrackersOn={requiredTrackersOn}
                               onRequiredTrackersOnChange={(value) =>

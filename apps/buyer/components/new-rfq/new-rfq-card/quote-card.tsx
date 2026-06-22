@@ -2,7 +2,7 @@ import { useState } from 'react';
 import moment from 'moment';
 import Image from 'next/image';
 import styles from './quote-card.module.css';
-import { WTX_LOGO_2 }  from 'apps/buyer/assets';
+import { WTX_LOGO_2 } from 'apps/buyer/assets';
 import PERCENT_ARC from '../../../assets/rfq/percentArc.svg';
 import VERIFY_BADGE from '../../../assets/verify-badge.png';
 import VERIFIED_CHECK from '../../../assets/rightVerified.png';
@@ -63,6 +63,8 @@ export interface QuoteCardData {
   unit?: string;
   businessInfo?: any;
   integrityTracker?: boolean;
+  shipmentType?: string;
+  isLivestock?: boolean;
   transportQuotePrice?: number;
   // PPD Services
   connectedPpdServices?: ConnectedPpdService[];
@@ -142,6 +144,16 @@ export const QuoteCard = ({
   // Sourcing flag
   const isTransxRFQ = sourcing === 'TransxRFQ';
   const isPpdrRFQ = sourcing === 'PpdrRFQ';
+  const isLivestockRFQ = (() => {
+    if (quote.isLivestock === true) return true;
+    const shipmentType = String(quote.shipmentType || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[_\s-]+/g, '');
+    if (shipmentType.includes('livestock')) return true;
+    const unit = String(quote.unit || '').trim().toLowerCase();
+    return unit === 'head';
+  })();
   // Calculate star fill
   const fullStars = Math.floor(quote.averageRating);
   const hasHalfStar = quote.averageRating % 1 >= 0.5;
@@ -278,7 +290,7 @@ export const QuoteCard = ({
         {/* Right: Action Buttons */}
         {showTopRight && (
           <div className={styles.topRight}>
-        {showAiMatch && quote.aiMatch !== undefined && quote.aiMatch !== null && !(sourcing === 'SellerRFQ' && type === 'invited') && (
+            {showAiMatch && quote.aiMatch !== undefined && quote.aiMatch !== null && !(sourcing === 'SellerRFQ' && type === 'invited') && (
               <Tooltip customTrigger={
                 <div className={styles.aiMatchContainer}>
                   <div className={styles.aiSquare}>AI</div>
@@ -552,7 +564,7 @@ export const QuoteCard = ({
                 </span>
               </div>
             )}
-            {isTransxRFQ && quote.integrityTracker !== undefined && (
+            {isTransxRFQ && !isLivestockRFQ && quote.integrityTracker !== undefined && (
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Integrity tracker</span>
                 <span className={styles.detailValue}>

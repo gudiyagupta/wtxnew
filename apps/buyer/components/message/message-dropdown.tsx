@@ -70,40 +70,43 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
         );
 
         if (response.data && response.data.success) {
-          const transformedUsers = (response.data.items || []).map((user: any) => {
-            const receiverUser = user.receiverUser || user;
-            const sellerId = user.sellerId || user.SellerId;
-            const ppdId = user.ppdId || user.PPDId;
-            const transxId = user.transxId || user.TransxId;
-            const fullName = receiverUser.fullName || receiverUser.name || 'Unknown User';
-            const image = receiverUser.image || null;
-            const isOnline = receiverUser.isOnline || false;
+          const transformedUsers = (response.data.items || []).map(
+            (user: any) => {
+              const receiverUser = user.receiverUser || user;
+              const sellerId = user.sellerId || user.SellerId;
+              const ppdId = user.ppdId || user.PPDId;
+              const transxId = user.transxId || user.TransxId;
+              const fullName =
+                receiverUser.fullName || receiverUser.name || 'Unknown User';
+              const image = receiverUser.image || null;
+              const isOnline = receiverUser.isOnline || false;
 
-            let detectedUserType = 'User';
-            let userId = null;
+              let detectedUserType = 'User';
+              let userId = null;
 
-            if (sellerId) {
-              detectedUserType = 'Seller';
-              userId = sellerId;
-            } else if (ppdId) {
-              detectedUserType = 'PPD';
-              userId = ppdId;
-            } else if (transxId) {
-              detectedUserType = 'GoX';
-              userId = transxId;
+              if (sellerId) {
+                detectedUserType = 'Seller';
+                userId = sellerId;
+              } else if (ppdId) {
+                detectedUserType = 'PPD';
+                userId = ppdId;
+              } else if (transxId) {
+                detectedUserType = 'GoX';
+                userId = transxId;
+              }
+
+              return {
+                id: userId || 'unknown',
+                name: fullName,
+                image,
+                isOnline,
+                userType: detectedUserType,
+                sellerId: sellerId || null,
+                ppdId: ppdId || null,
+                transxId: transxId || null,
+              };
             }
-
-            return {
-              id: userId || 'unknown',
-              name: fullName,
-              image,
-              isOnline,
-              userType: detectedUserType,
-              sellerId: sellerId || null,
-              ppdId: ppdId || null,
-              transxId: transxId || null,
-            };
-          });
+          );
 
           setUsers(transformedUsers);
 
@@ -114,7 +117,9 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
           setError(response.data.message || 'Failed to fetch users');
         }
       } catch (err: any) {
-        setError(err.response?.data?.message || err.message || 'Failed to fetch users');
+        setError(
+          err.response?.data?.message || err.message || 'Failed to fetch users'
+        );
       } finally {
         setLoading(false);
       }
@@ -127,7 +132,10 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
     if (!isOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -154,7 +162,12 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
   };
 
   const getInitials = (name: string) =>
-    name.split(' ').map((n) => n.charAt(0)).join('').toUpperCase().slice(0, 2);
+    name
+      .split(' ')
+      .map((n) => n.charAt(0))
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
 
   const getTagColor = (userType: string) => {
     switch (userType) {
@@ -179,7 +192,11 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
             onClick={() => setIsOpen(!isOpen)}
           >
             <span>Message</span>
-            <i className={`bi bi-chevron-down ms-2 ${isOpen ? 'rotate-180' : ''}`}></i>
+            <i
+              className={`bi bi-chevron-down ms-2 ${
+                isOpen ? 'rotate-180' : ''
+              }`}
+            ></i>
           </button>
         </div>
       )}
@@ -202,13 +219,25 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
           <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
             {loading ? (
               <div className="text-center py-4">
-                <div className="spinner-border spinner-border-sm text-primary" role="status">
+                <div
+                  className="spinner-border spinner-border-sm text-primary"
+                  role="status"
+                >
                   <span className="visually-hidden">Loading...</span>
                 </div>
-                <p className="text-muted mt-2 mb-0" style={{ fontSize: '14px' }}>Loading users...</p>
+                <p
+                  className="text-muted mt-2 mb-0"
+                  style={{ fontSize: '14px' }}
+                >
+                  Loading users...
+                </p>
               </div>
             ) : error ? (
-              <div className="alert alert-danger m-3" role="alert" style={{ fontSize: '14px' }}>
+              <div
+                className="alert alert-danger m-3"
+                role="alert"
+                style={{ fontSize: '14px' }}
+              >
                 <i className="bi bi-exclamation-triangle me-2"></i>
                 {error}
               </div>
@@ -221,10 +250,17 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
                   <div
                     key={index}
                     className="d-flex align-items-center p-3 border-bottom"
-                    style={{ cursor: 'pointer', transition: 'background-color 0.2s' }}
+                    style={{
+                      cursor: 'pointer',
+                      transition: 'background-color 0.2s',
+                    }}
                     onClick={() => handleUserSelect(user)}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f8f9fa')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.backgroundColor = '#f8f9fa')
+                    }
+                    onMouseLeave={(e) =>
+                      (e.currentTarget.style.backgroundColor = 'transparent')
+                    }
                   >
                     <div
                       className="d-flex align-items-center justify-content-center me-3"
@@ -240,10 +276,20 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
                         <img
                           src={user.image}
                           alt={user.name}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                          }}
                         />
                       ) : (
-                        <span style={{ fontSize: '14px', fontWeight: '600', color: '#6c757d' }}>
+                        <span
+                          style={{
+                            fontSize: '14px',
+                            fontWeight: '600',
+                            color: '#6c757d',
+                          }}
+                        >
                           {initials}
                         </span>
                       )}
@@ -251,7 +297,10 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
 
                     <div className="flex-grow-1">
                       <div className="d-flex align-items-center mb-1">
-                        <h6 className="mb-0 me-2" style={{ fontSize: '14px', fontWeight: '500' }}>
+                        <h6
+                          className="mb-0 me-2"
+                          style={{ fontSize: '14px', fontWeight: '500' }}
+                        >
                           {user.name}
                         </h6>
                         <span
@@ -275,7 +324,9 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
                           width: '6px',
                           height: '6px',
                           borderRadius: '50%',
-                          backgroundColor: user.isOnline ? '#28a745' : '#6c757d',
+                          backgroundColor: user.isOnline
+                            ? '#28a745'
+                            : '#6c757d',
                           marginRight: '6px',
                         }}
                       ></span>
@@ -295,7 +346,10 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
             ) : (
               <div className="text-center py-4">
                 <i className="bi bi-person-x display-6 text-muted"></i>
-                <p className="text-muted mt-2 mb-0" style={{ fontSize: '14px' }}>
+                <p
+                  className="text-muted mt-2 mb-0"
+                  style={{ fontSize: '14px' }}
+                >
                   No users found for this order
                 </p>
               </div>

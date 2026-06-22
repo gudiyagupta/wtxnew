@@ -25,7 +25,6 @@ export default function ProductChooseModeModal({
       document.body.style.overflow = '';
     };
   }, [show]);
-
   const handleSelect = (mode: 'ai' | 'manual') => {
     // if (onSelectMode) {
     //   onSelectMode(mode);
@@ -38,7 +37,6 @@ export default function ProductChooseModeModal({
   };
 
   if (!show) return null;
-
   return (
     <>
       {/* Custom backdrop - not affected by Bootstrap native JS */}

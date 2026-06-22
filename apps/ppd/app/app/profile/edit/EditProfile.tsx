@@ -518,7 +518,6 @@ const EditProfile = () => {
     try {
       setIsSubmitting(true);
       const profileId = userDetail?.id || userId;
-
       const fullNameChanged = userDetail && profileId && values.fullName !== userDetail.fullName;
       const step1Fields: (keyof FormValues)[] = [
         'registeredBusinessName',
@@ -585,18 +584,18 @@ const EditProfile = () => {
                   },
                 ],
               },
-            },
           },
-        });
+        },
+      });
 
-        if (!stepOneResponse?.data?.stepWiseOnboarding?.success) {
-          toast.error(
-            stepOneResponse?.data?.stepWiseOnboarding?.message ||
-              'Failed to update address information.'
-          );
-          setIsSubmitting(false);
-          return;
-        }
+      if (!stepOneResponse?.data?.stepWiseOnboarding?.success) {
+        toast.error(
+          stepOneResponse?.data?.stepWiseOnboarding?.message ||
+            'Failed to update address information.'
+        );
+        setIsSubmitting(false);
+        return;
+      }
       }
 
       if (step2Changed) {
@@ -613,19 +612,19 @@ const EditProfile = () => {
                 businessPhoneNumber: values.businessPhoneNumber || '',
                 companyWebsite: values.companyWebsite,
                 aboutCompany: values.aboutCompany,
-              },
             },
           },
-        });
+        },
+      });
 
-        if (!stepTwoResponse?.data?.stepWiseOnboarding?.success) {
-          toast.error(
-            stepTwoResponse?.data?.stepWiseOnboarding?.message ||
-              'Failed to update company profile.'
-          );
-          setIsSubmitting(false);
-          return;
-        }
+      if (!stepTwoResponse?.data?.stepWiseOnboarding?.success) {
+        toast.error(
+          stepTwoResponse?.data?.stepWiseOnboarding?.message ||
+            'Failed to update company profile.'
+        );
+        setIsSubmitting(false);
+        return;
+      }
       }
 
       await refetch?.();

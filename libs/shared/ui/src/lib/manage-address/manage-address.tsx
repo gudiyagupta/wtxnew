@@ -49,6 +49,8 @@ interface ManageAddressProps {
   title?: string;
   addButtonLabel?: string;
   isLoading?: boolean;
+  enableAddressAutocomplete?:boolean;
+  allowContactNameEdit?:boolean;
   onSaveAddress?: (
     item: ManageAddressItem,
     mode: 'add' | 'edit'

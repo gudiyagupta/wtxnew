@@ -732,8 +732,7 @@ const BuyerProfile = () => {
             </div>
           </div>
         </ProfileCard>
-
-        {!buyerData?.onboardedStatus && (
+  {!buyerData?.onboardedStatus && (
           <div className={profileStyles.onboardingNotice}>
             <div>
               <h5 className={profileStyles.noticeTitle}>Onboarding Incomplete</h5>
@@ -752,7 +751,6 @@ const BuyerProfile = () => {
             </button>
           </div>
         )}
-
         <div className={profileStyles.sectionGrid}>
           <ProfileCard
             className={profileStyles.pairedCard}
@@ -817,7 +815,6 @@ const BuyerProfile = () => {
             </div>
           </ProfileCard>
         </div>
-
       </div>
       {open && (
         <UpdateEmailModal

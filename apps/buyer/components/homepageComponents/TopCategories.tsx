@@ -54,10 +54,10 @@ const TopCategories: React.FC<TopCategoriesProps> = ({
 
       <div className="container-fluid">
         <div className="text-center mb-5">
-          <h2 className="fw-bold display-6 mb-3 text-dark">
+            <h2 className="fw-bold display-6 mb-3 text-dark">
             What's moving on the platform
           </h2>
-          <p
+             <p
             className="fs-5 text-muted mx-auto text-start"
             style={{ maxWidth: '600px' }}
           >

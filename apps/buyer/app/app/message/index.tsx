@@ -929,7 +929,9 @@ const Message = () => {
       const groupChatId = user.groupChatId || user.id;
       try {
         const messages = await getGroupMessages(groupChatId);
-        const transformedMessages = messages.map((msg: any) => transformMessageData(msg));
+        const transformedMessages = messages
+          .map((msg: any) => transformMessageData(msg))
+          .sort((a: any, b: any) => new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime());
         setMessageList(transformedMessages);
         setmesssageLoading(false);
       } catch (error) {

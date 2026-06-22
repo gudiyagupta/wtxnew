@@ -565,7 +565,6 @@ export default function RegisterControl() {
                       </button>
                     </div>
                   )}
-
                   {/* Section 1: Basic Details */}
                   <div className="mb-4">
                     <h6 className="fw-bold mb-2">Basic Details</h6>

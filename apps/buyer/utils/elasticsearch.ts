@@ -137,73 +137,94 @@ export const clearRecentSearches = () => {
 };
  
  
-// Product search with fuzzy matching and spell correction
-export const searchProducts = async (searchQuery: string, filters: any = {}) => {
+// Build product search DSL. AI search has stricter eligibility than the legacy search:
+// a curated keyword can boost a named product, but cannot admit a differently named one.
+export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) => {
   const searchTerms: any[] = [];
   const filterTerms: any[] = [];
  
   // Add enhanced search with wildcard and keywords matching
   if (searchQuery && searchQuery.trim()) {
-    searchTerms.push({
-      bool: {
-        should: [
-          {
+    const strictAiSearch = filters.searchMode === 'ai-strict';
+    searchTerms.push(
+      strictAiSearch
+        ? {
             bool: {
-              must: [
+              should: [
                 {
                   wildcard: {
-                    name: `*${searchQuery.toLowerCase()}*`
-                  }
-                }
+                    name: {
+                      value: `*${searchQuery.toLowerCase()}*`,
+                      case_insensitive: true,
+                      boost: 100,
+                    },
+                  },
+                },
+                { match_phrase: { name: { query: searchQuery, boost: 40 } } },
+                { match_phrase: { searchableName: { query: searchQuery, boost: 30 } } },
+                {
+                  multi_match: {
+                    query: searchQuery,
+                    fields: ['name^8', 'searchableName^6'],
+                    operator: 'and',
+                    fuzziness: 1,
+                    prefix_length: 2,
+                    boost: 10,
+                  },
+                },
               ],
-              boost: 100
-            }
-          },
-          {
-            match: {
-              keywords: {
-                query: searchQuery,
-                operator: "or",
-                boost: 1
-              }
-            }
-          },
-          // Keep the original fuzzy search as a fallback option (stricter to avoid false positives like "finger" matching "ginger")
-          {
-            match: {
-              searchableName: {
-                query: searchQuery,
-                fuzziness: 1,
-                prefix_length: 2,
-                operator: "and",
-                boost: 0.5
-              }
-            }
+              minimum_should_match: 1,
+            },
           }
-        ],
-        minimum_should_match: 1
-      }
-    });
+        : {
+            bool: {
+              should: [
+                {
+                  bool: {
+                    must: [{ wildcard: { name: `*${searchQuery.toLowerCase()}*` } }],
+                    must_not: [{ term: { isSellerSuspended: true } }],
+                    boost: 100,
+                  },
+                },
+                { match: { keywords: { query: searchQuery, operator: 'or', boost: 1 } } },
+                {
+                  match: {
+                    searchableName: {
+                      query: searchQuery,
+                      fuzziness: 1,
+                      prefix_length: 2,
+                      operator: 'and',
+                      boost: 0.5,
+                    },
+                  },
+                },
+              ],
+              minimum_should_match: 1,
+            },
+          }
+    );
   }
  
   // Add filters
-  if (filters.minPrice || filters.maxPrice) {
+  const minPrice = filters.minPrice !== undefined && filters.minPrice !== '' ? parseFloat(String(filters.minPrice)) : undefined;
+  const maxPrice = filters.maxPrice !== undefined && filters.maxPrice !== '' ? parseFloat(String(filters.maxPrice)) : undefined;
+  if ((minPrice !== undefined && !isNaN(minPrice)) || (maxPrice !== undefined && !isNaN(maxPrice))) {
     filterTerms.push({
       bool: {
         should: [
           {
             range: {
               discountedPrice: {
-                ...(filters.minPrice && { gte: filters.minPrice }),
-                ...(filters.maxPrice && { lte: filters.maxPrice }),
+                ...(minPrice !== undefined && !isNaN(minPrice) && { gte: minPrice }),
+                ...(maxPrice !== undefined && !isNaN(maxPrice) && { lte: maxPrice }),
               },
             },
           },
           {
             range: {
               price: {
-                ...(filters.minPrice && { gte: filters.minPrice }),
-                ...(filters.maxPrice && { lte: filters.maxPrice }),
+                ...(minPrice !== undefined && !isNaN(minPrice) && { gte: minPrice }),
+                ...(maxPrice !== undefined && !isNaN(maxPrice) && { lte: maxPrice }),
               },
             },
           },
@@ -224,13 +245,24 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   }
  
   if (filters.unitType) {
+    const normalizedUnitType = filters.unitType.toLowerCase();
     filterTerms.push(
-      filters.unitType.toLowerCase() === "liters" || filters.unitType.toLowerCase() === "litres"
+      normalizedUnitType === "liters" || normalizedUnitType === "litres"
         ? {
             bool: {
               should: [
                 { term: { "unitType": "liters" } },
                 { term: { "unitType": "litres" } },
+              ],
+              minimum_should_match: 1,
+            },
+          }
+        : normalizedUnitType === "head" || normalizedUnitType === "heads"
+        ? {
+            bool: {
+              should: [
+                { term: { "unitType": "head" } },
+                { term: { "unitType": "heads" } },
               ],
               minimum_should_match: 1,
             },
@@ -254,6 +286,14 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     });
   }
+
+  if (filters.states && filters.states.length > 0) {
+    filterTerms.push({ terms: { state: filters.states } });
+  }
+
+  if (filters.cities && filters.cities.length > 0) {
+    filterTerms.push({ terms: { city: filters.cities } });
+  }
  
   // Add future harvest filter
   if (filters.listingType && filters.listingType !== 'all') {
@@ -271,6 +311,24 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
         "futureHarvestStatus.status":
           filters.productType === 'harvested' ? 'harvested' : 'pending'
       }
+    });
+  }
+
+  // Add product category filter
+  if (filters.productCategory && filters.productCategory !== 'all') {
+    const selectedProductType =
+      filters.productCategory === 'agricultural' ? 'Agricultural' : 'Livestock';
+
+    filterTerms.push({
+      bool: {
+        should: [
+          { term: { "productType.keyword": selectedProductType } },
+          { term: { "productType": selectedProductType } },
+          { term: { "productType": selectedProductType.toLowerCase() } },
+          { match_phrase: { productType: selectedProductType } }
+        ],
+        minimum_should_match: 1,
+      },
     });
   }
 
@@ -293,24 +351,37 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
 
   // Build the main query
   // track_total_hits: true so total count is accurate beyond ES default cap of 10,000
+  // relevanceSort (AI search only): rank by _score so exact product matches surface first,
+  // then fall back to the default createdAt/isRealProduct order. Normal search keeps the
+  // legacy date-first ordering untouched.
+  const sort = filters.relevanceSort
+    ? [
+        { _score: { order: "desc" } },
+        { createdAt: { order: "desc" } },
+        { isRealProduct: { order: "desc", missing: "_last" } },
+      ]
+    : [
+        { createdAt: { order: "desc" } },
+        { isRealProduct: { order: "desc", missing: "_last" } },
+      ];
   const query: any = {
     from: filters.from || 0,
     size: filters.size || 10,
     track_total_hits: true,
-    sort: [
-      {
-        createdAt: { order: "desc" }
-      }
-    ,
-        { isRealProduct: { order: "desc", missing: "_last" } }
-    
-    ]
+    sort,
   };
- 
-  query.query = {
+ query.query = {
     bool: {
       must: [{ term: { active: true } }, ...searchTerms],
       ...(filterTerms.length > 0 && { filter: filterTerms }),
+      ...(filters.searchMode === 'ai-strict' && {
+        must_not: [{ term: { isSellerSuspended: true } }],
+      }),
+      ...(filters.searchMode === 'ai-strict' && searchQuery.trim() && {
+        should: [
+          { match: { keywords: { query: searchQuery, operator: 'or', boost: 1 } } },
+        ],
+      }),
     },
   };
  
@@ -327,6 +398,13 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
     };
   }
  
+  return query;
+};
+
+// Product search with fuzzy matching and spell correction
+export const searchProducts = async (searchQuery: string, filters: any = {}) => {
+  const query = buildProductSearchQuery(searchQuery, filters);
+
   try {
     const response = await elasticSearchRequest(query);   
     // Process results

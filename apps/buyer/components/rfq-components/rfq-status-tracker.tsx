@@ -100,6 +100,7 @@ interface RFQStatusTrackerProps {
   getBoxCount?: any;
   rfqloading?: any;
   handleToggleSelect?: any;
+  isLivestockProduct?: boolean;
 }
 
 // Map API status values to display steps
@@ -169,7 +170,30 @@ export default function RFQStatusTracker({
   getVendorName,
   getBoxCount,
   rfqloading,
+  isLivestockProduct = false,
 }: RFQStatusTrackerProps) {
+  const isLivestockOrder = useMemo(() => {
+    // Use the prop if provided, otherwise detect from orderData
+    if (isLivestockProduct !== undefined) {
+      return isLivestockProduct;
+    }
+
+    const productType = String(
+      orderData?.productType ||
+        orderData?.productData?.attributes?.productType ||
+        orderData?.livestockData?.productSummary?.productType ||
+        orderData?.livestockData?.attributes?.productType ||
+        orderData?.livestockData?.shipmentDetails?.shipmentType ||
+        ''
+    )
+      .toLowerCase()
+      .trim();
+
+    return (
+      productType === 'livestock' ||
+      String(orderData?.item?.unit || '').toLowerCase().trim() === 'head'
+    );
+  }, [orderData]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedOrders, setSelectedOrders] = useState<Record<number, any[]>>({}); // Track multiple selected orders for each material
   const [orderInChangeMode, setOrderInChangeMode] = useState<string | null>(null); // Track which transxOrder is in change mode
@@ -242,8 +266,12 @@ export default function RFQStatusTracker({
   const shouldHideExtraSummaryCards =
     reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
     !allConnectedReviewsSubmitted;
+  const hasFedexChildShipments =
+    Array.isArray(orderData?.fedexTranxOrder) &&
+    orderData.fedexTranxOrder.length > 0;
   const hasActiveThirdPartyShipment =
-    Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0;
+    (Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0) ||
+    hasFedexChildShipments;
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
@@ -276,6 +304,9 @@ export default function RFQStatusTracker({
       orderData.orderStatus === 'READY_FOR_PICKUP_BUYER'
     );
   }, [orderData]);
+  const shouldShowTransportArrangement =
+    isProcessingStatus &&
+    (Number(orderData?.remainingBoxes ?? 0) > 0 || isLivestockOrder);
 
   // Use the appropriate data based on which query was called
   const orderStatusData = orderId ? orderStatusDataByOrderId : orderStatusDataByRfqId;
@@ -372,34 +403,37 @@ export default function RFQStatusTracker({
             </button>
           </div>
         )}
-      {
-        orderData?.logisticsBy === 'ThirdParty' && hasActiveThirdPartyShipment && (
-          <ThirdPartyLogisticsAccordion orderData={orderData}
-            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
 
-            }
+      {/* Transport selection UI - show for remaining boxes or livestock orders */}
+      {shouldShowTransportArrangement && (
+        <>
+          {/* Box selection UI - show when remainingBoxes !== 0 OR is livestock order */}
+          {isProcessingStatus && (orderData?.remainingBoxes > 0 || isLivestockOrder) && (
+            <ThirdPartySection
+              readyItems={readyItems}
+              rfqs={rfqs}
+              getVendorName={getVendorName}
+              getBoxCount={getBoxCount}
+              pickupDate={orderData?.pickupDate}
+              rfqloading={rfqloading}
+              handleToggleSelect={handleToggleSelect}
+              handleAssign={handleassign || handleAssign}
+              selectedRFQ={selectedRFQ}
+              isassigning={isassigning}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              orderData={orderData}
+            />
+          )}
 
-          />
-        )
-      }
-
-      {/* Box selection UI - show when remainingBoxes !== 0 (user can assign boxes to transport) */}
-      {isProcessingStatus && orderData?.remainingBoxes != null && orderData.remainingBoxes > 0 && (
-        <ThirdPartySection
-          readyItems={readyItems}
-          rfqs={rfqs}
-          getVendorName={getVendorName}
-          getBoxCount={getBoxCount}
-          pickupDate={orderData?.pickupDate}
-          rfqloading={rfqloading}
-          handleToggleSelect={handleToggleSelect}
-          handleAssign={handleassign || handleAssign}
-          selectedRFQ={selectedRFQ}
-          isassigning={isassigning}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          orderData={orderData}
-        />
+          {
+            (orderData?.logisticsBy === 'ThirdParty' || hasFedexChildShipments) && hasActiveThirdPartyShipment && (
+              <ThirdPartyLogisticsAccordion orderData={orderData}
+                currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus}
+              />
+            )
+          }
+        </>
       )}
 
       {/* Payment verification / verified section:
@@ -418,7 +452,7 @@ export default function RFQStatusTracker({
               'Pending'
             ) : (
               <>
-                {!orderData?.isConnectedToPPDOrder && (
+                {!isLivestockOrder  && !orderData?.isConnectedToPPDOrder && (
                   <button
                     className={styles.postSecondaryButton}
                     onClick={onPostSecondaryMarket}

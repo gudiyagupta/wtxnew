@@ -1,4 +1,4 @@
-﻿'use client';
+﻿﻿'use client';
 import React, { useEffect, useRef, useState } from "react";
 import { ProgressBar } from "react-bootstrap";
 import { Camera, Loader2, Upload, X, FileText } from "lucide-react";
@@ -43,6 +43,8 @@ export default function ProductAIUploadModal({
   setaitype,
   disableSlideOver = false,
 }: Props) {
+  if (!show) return null;
+
   const [step, setStep] = useState<Step>("ai-upload");
   const [file, setFile] = useState<File | null>(null);
   const [objectUrl, setObjectUrl] = useState<string | null>(null);

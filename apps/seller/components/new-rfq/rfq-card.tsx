@@ -180,13 +180,9 @@ export const RfqCard = ({
       const type = rfq.status === 'Invited' ? 'invited' : 'open';
       if (onSubmitQuotation) {
         onSubmitQuotation(rfq.id, type);
-      } else {
-        // Fallback to direct navigation if prop not provided
-        window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
       }
     }
-  };
-
+  }
   const handleMenuClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     // TODO: Implement menu dropdown functionality
@@ -246,5 +242,5 @@ export const RfqCard = ({
         </div>
       </div>
     </article>
-  );
-};
+  )
+}

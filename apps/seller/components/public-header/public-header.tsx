@@ -211,7 +211,7 @@ export function PublicHeader() {
                             </Link>
                           </li>
                         )
-                      )}
+                    )}
                     {loggedIn && (
                       <li className="nav-item dropdown w-100 w-lg-auto">
                         <Link

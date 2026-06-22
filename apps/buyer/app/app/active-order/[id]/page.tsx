@@ -298,6 +298,37 @@ const ensureArray = (value: any) => {
   return [];
 };
 
+const parseLivestockTransportDetails = (value: any) => {
+  if (!value) {
+    return null;
+  }
+
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  return typeof value === 'object' ? value : null;
+};
+
+const hasLivestockTransportData = (details: any) => {
+  if (!details || typeof details !== 'object') {
+    return false;
+  }
+
+  return Boolean(
+    details?.animalType ||
+      details?.breed ||
+      details?.transportType ||
+      (details?.headcount !== undefined && details?.headcount !== null) ||
+      (details?.avgWeightPerAnimal !== undefined &&
+        details?.avgWeightPerAnimal !== null)
+  );
+}
 const resolvePackageDimensions = (order: any) => {
   const packageDimensions = Array.isArray(order?.packageDimensions)
     ? order.packageDimensions.filter(Boolean)
@@ -426,7 +457,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       },
       skip:
         !orderData?.id ||
-        !['Seller', 'Ppd'].includes(resolvedPoType || ''),
+        !['Seller', 'Ppd', 'Transx', 'GOX'].includes(resolvedPoType || ''),
       fetchPolicy: 'network-only',
       context: {
         headers: {
@@ -553,10 +584,35 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       orderData.orderStatus === 'READY_FOR_PICKUP_BUYER'
     );
   }, [orderData]);
+  const resolvedProductType = String(
+    orderData?.productType ||
+    orderData?.productData?.attributes?.productType ||
+    orderData?.livestockData?.productSummary?.productType ||
+    orderData?.livestockData?.attributes?.productType ||
+    orderData?.livestockData?.shipmentDetails?.shipmentType ||
+    ''
+  )
+    .toLowerCase()
+    .trim();
+  const isLivestockOrder =
+    resolvedProductType === 'livestock' ||
+    String(orderData?.item?.unit || '').toLowerCase().trim() === 'head' ||
+    hasLivestockTransportData(
+      parseLivestockTransportDetails(orderData?.livestockTransportDetails)
+    );
+  const shouldUseLivestockFilter =
+    resolvedPoType === 'Seller' ||
+    resolvedPoType === 'Transx' ||
+    resolvedPoType === 'GOX';
+  const isLivestockRFQForQuery = shouldUseLivestockFilter
+    ? isLivestockOrder
+    : false;
 
   // Fetch RFQs for Transx with Raised and Ongoing status
   useEffect(() => {
-    if (!buyerId) return;
+    const shouldWaitForSellerOrderData =
+      resolvedPoType === 'Seller' && !orderData?.id;
+    if (!buyerId || shouldWaitForSellerOrderData) return;
 
     const loadRFQs = async () => {
       setRfqsLoading(true);
@@ -569,6 +625,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           size: 100, // Show more items for table view
           from: 0,
           isConnected: false,
+          isLivestockRFQ: isLivestockRFQForQuery,
         };
 
         // Add search parameter only if user has entered a search term
@@ -602,7 +659,14 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     };
 
     loadRFQs();
-  }, [buyerId, fetchRFQs, debouncedSearchTerm]);
+  }, [
+    buyerId,
+    fetchRFQs,
+    debouncedSearchTerm,
+    isLivestockRFQForQuery,
+    orderData?.id,
+    resolvedPoType,
+  ]);
 
   // Handle single selection toggle
   const handleToggleSelect = (rfqId: string) => {
@@ -679,6 +743,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             sort: 'NEW_TO_OLD' as const,
             size: 100,
             from: 0,
+            isLivestockRFQ: isLivestockRFQForQuery,
           };
           // Add search parameter only if user has entered a search term
           const trimmedSearch = debouncedSearchTerm.trim();
@@ -874,6 +939,74 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     pickUpAddress: orderData.pickupAddress,
     packageDimensions: resolvePackageDimensions(orderData),
     trackerData: orderData.trackerData,
+    livestockData: orderData.livestockData,
+    livestockDetails: (() => {
+      const shouldUseTransportDetailsSource =
+        resolvedPoType === 'Transx' || resolvedPoType === 'GOX';
+      if (!shouldUseTransportDetailsSource) {
+        return undefined;
+      }
+
+      const details = parseLivestockTransportDetails(
+        orderData?.livestockTransportDetails
+      );
+
+      // Get data from livestockData.productSummary
+      const productSummary = orderData?.livestockData?.productSummary;
+      const attributes = orderData?.livestockData?.attributes;
+      const customAttrs = attributes?.customAttributes;
+      const customLivestock = typeof customAttrs === 'string' ? JSON.parse(customAttrs || '{}')?.livestock : customAttrs?.livestock;
+
+      // Get data from productData.attributes.customAttributes.livestock
+      const productDataAttrs = orderData?.productData?.attributes;
+      const productCustomAttrs = productDataAttrs?.customAttributes;
+      const productCustomLivestock = isLivestockOrder
+        ? (typeof productCustomAttrs === 'string' ? JSON.parse(productCustomAttrs || '{}')?.livestock : productCustomAttrs?.livestock)
+        : undefined;
+
+      // Merge all data sources, productCustomLivestock takes precedence
+      const mergedLivestockData = {
+        ...productSummary,
+        ...attributes,
+        ...(typeof customAttrs === 'object' ? customAttrs : {}),
+        ...customLivestock,
+        ...productCustomLivestock,
+      };
+
+      if (!details && !productSummary && !customLivestock && !productCustomLivestock) {
+        return undefined;
+      }
+
+      const hasDetails = details && hasLivestockTransportData(details);
+      const hasProductSummary = Boolean(productSummary);
+      const hasCustomLivestock = Boolean(customLivestock || productCustomLivestock);
+
+      if (!hasDetails && !hasProductSummary && !hasCustomLivestock) {
+        return undefined;
+      }
+
+      // Determine animalType from categoryName first, then productSummary.productType
+      const resolvedAnimalType = orderData?.categoryName || details?.animalType || productSummary?.productType || undefined;
+      // Determine breed from subcategoryName first, then productSummary.livestockWeight as weight
+      const resolvedBreed = orderData?.subcategoryName || details?.breed || undefined;
+
+      return {
+        animalType: resolvedAnimalType,
+        breed: resolvedBreed,
+        totalHeadcountAvailable: orderData?.livestockData?.shipmentDetails?.headcount ?? details?.headcount ?? undefined,
+        averageWeightKg: mergedLivestockData?.averageWeightKg ?? mergedLivestockData?.livestockWeight ?? details?.avgWeightPerAnimal ?? undefined,
+        transportType: details?.transportType || mergedLivestockData?.transportType || undefined,
+        age: mergedLivestockData?.age || mergedLivestockData?.livestockAge || undefined,
+        ageUnit: mergedLivestockData?.ageUnit || undefined,
+        gender: mergedLivestockData?.gender || mergedLivestockData?.livestockGender || undefined,
+        intendedUse: mergedLivestockData?.intendedUse || mergedLivestockData?.livestockIntendedUse || undefined,
+        vaccinationStatus: mergedLivestockData?.vaccinationStatus || undefined,
+        lastVetCheckDate: mergedLivestockData?.lastVetCheckDate || mergedLivestockData?.vetCheckDate || undefined,
+        healthConditionDescription: mergedLivestockData?.healthConditionDescription || mergedLivestockData?.healthCondition || undefined,
+        healthCertificates: mergedLivestockData?.healthCertificates || productSummary?.healthCertificates || undefined,
+      };
+    })(),
+    isLivestockProduct: isLivestockOrder,
     buyerData: orderData.buyer,
     sellerData: orderData.seller,
     goxData: orderData.transx,
@@ -904,6 +1037,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {poType === 'Seller' && (
           <SellerOrder
             orderData={orderData}
+            connectedOrdersData={connectedOrdersData}
             poId={poId}
             rfqType={rfqType}
             vendor={orderData.seller}
@@ -931,6 +1065,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             getBoxCount={getBoxCount}
             getVendorName={getVendorName}
             refetchOrderDetails={refetchOrderDetails}
+            refetchConnectedOrders={refetchConnectedOrders}
             poType={poType}
             orderUpdates={previewOrderUpdates}
             orderUpdatesCountLabel={orderUpdatesCountLabel}
@@ -945,6 +1080,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {poType === 'Ppd' && (
           <PPDOrder
             orderData={orderData}
+            connectedOrdersData={connectedOrdersData}
             poId={poId}
             rfqType={rfqType}
             vendor={orderData.seller}
@@ -987,6 +1123,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {(poType === 'Transx' || poType === 'GOX') && (
           <GoxOrder
             orderData={orderData}
+            connectedOrdersData={connectedOrdersData}
             poId={poId}
             rfqType={rfqType}
             vendor={orderData.transx}

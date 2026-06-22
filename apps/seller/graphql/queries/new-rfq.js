@@ -268,6 +268,9 @@ export const GET_ORDER_LIST = gql`
       }
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        holderId
       }
       childOrder {
         currency
@@ -321,6 +324,7 @@ export const GET_ORDER_LIST = gql`
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
@@ -447,14 +451,16 @@ export const GET_ORDER_LIST = gql`
       productQuotePrice
       expectedPrice
       unreadNotificationCount
+      hasUnreadOrderNotifications
     }
-    hasUnreadOrderNotifications
     lastKey
     success
     message
   }
 }
 `;
+
+
 export const CONFIRM_PICKUP_DATE=gql`
 mutation UpdatePickupDate($poId: String!, $pickupDate: String!) {
   updatePickupDate(poId: $poId, pickupDate: $pickupDate) {
@@ -773,6 +779,10 @@ query GetOrderDetailsById($orderId: String!) {
       }
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        mintedAt
+        holderId
       }
       childOrder {
         currency
@@ -826,6 +836,7 @@ query GetOrderDetailsById($orderId: String!) {
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
@@ -862,6 +873,8 @@ query GetOrderDetailsById($orderId: String!) {
         endDate
       }
       quoteData
+      fedexChildOrderMeta
+      fedexTranxOrder
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign

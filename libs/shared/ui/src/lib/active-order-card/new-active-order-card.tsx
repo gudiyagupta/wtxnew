@@ -421,11 +421,11 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
             </div>
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>
-                {vendorInfo.type === 'Transx'
+               {vendorInfo.type === 'Transx'
                   ? 'Transport Quote Price ($):'
                   : vendorInfo.type === 'PPD'
                   ? 'Service Quote Price ($):'
-                  : 'Product Quote Price ($):'}
+                    : 'Product Quote Price ($):'}
               </span>
               <span className={styles.detailValue}>{formatCurrency(productQuotePrice, currency)}</span>
             </div>

@@ -135,7 +135,6 @@ const journey = [
 export function WorldTradeXPage() {
   return (
     <div className="wtx-page min-h-screen bg-background text-foreground antialiased">
-
       {/* HERO */}
       <section className="relative overflow-hidden bg-[#04122B]">
         <SupplyChainHeroVisual />

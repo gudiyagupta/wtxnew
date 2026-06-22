@@ -1,7 +1,13 @@
 'use client';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useLazyQuery } from '@apollo/client';
+import { gql, useLazyQuery } from '@apollo/client';
+
+const PARSE_SEARCH_INTENT = gql`
+  query ParseSearchIntent($query: String!) {
+    parseSearchIntent(query: $query)
+  }
+`;
 import { useDispatch } from 'react-redux';
 import { ButtonSpinner } from 'apps/buyer/components';
 import { Search } from 'lucide-react';
@@ -14,6 +20,7 @@ import { MdHistory } from "react-icons/md";
 import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
 import { PPD_SEARCH_SUGGESTION } from 'apps/buyer/graphql/queries/ppd-search';
 import '../search-producet/search-dropdown.css';
+import { isUsableAiIntent } from './aiSearchState';
 
 export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' }: any) => {
   const dispatch = useDispatch();
@@ -31,6 +38,9 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     context: { clientName: 'public' },
     fetchPolicy: 'network-only',
   });
+  const [fetchParseSearchIntent] = useLazyQuery(PARSE_SEARCH_INTENT, {
+    fetchPolicy: 'no-cache',
+  });
   
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +52,25 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     }
     
     if (searchQuery.trim()) {
-      if (isAiEnabled || pathname !== '/') {
+      if (isAiEnabled && activeTab === 'product') {
+        // AI Search with parse-search-intent via buyer backend
+        setLoading(true);
+        try {
+          const result = await fetchParseSearchIntent({ variables: { query: searchQuery } });
+          const intentData = JSON.parse(result.data?.parseSearchIntent || '{}');
+          if (!isUsableAiIntent(intentData)) {
+            throw new Error(`AI intent parsing did not succeed: ${intentData?.parse_status || 'unknown'}`);
+          }
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(intentData))));
+          addToRecentSearches(searchQuery);
+          window.location.href = `/search-page/${encodeURIComponent(searchQuery)}?ai=1&intent=${encoded}`;
+        } catch (error) {
+          console.error('Error parsing search intent:', error);
+          window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+        } finally {
+          setLoading(false);
+        }
+      } else if (isAiEnabled || pathname !== '/') {
         // AI Search functionality
         setLoading(true);
         try {
@@ -53,7 +81,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
             response?.source === 'elasticsearch'
               ? '/ai-product/'
               : '/ai-business-research';
-          
+
           // If user is not logged in, store redirect path for after login
           const token = Cookies.get('accessToken');
           if (!token && pathname === '/') {
@@ -65,11 +93,11 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
               // Set cookie with same ID
               document.cookie = `visitorTempId=${visitorTempId}; path=/; max-age=3600`; // 1 hour expiry
             }
-            
+
             // Store redirect path
             sessionStorage.setItem('redirectPath', path);
           }
-          
+
           window.location.href = path;
         } catch (error) {
           console.error('Error fetching data', error);
@@ -527,7 +555,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
                 {/* No Suggestions Found */}
                 {!suggestionsLoading && suggestions.length === 0 && searchQuery.length >= 3 && (
                   <div className="suggestion-item-elastic no-results">
-                    <span>No suggestions found for "{searchQuery}"</span>
+                    <span>No suggestions found for &quot;{searchQuery}&quot;</span>
                   </div>
                 )}
                 
@@ -577,8 +605,6 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
   );
 };
 export default AiSearchBar;
-
-
 
 
 

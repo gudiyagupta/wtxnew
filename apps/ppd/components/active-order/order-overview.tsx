@@ -240,7 +240,7 @@ export default function OrderOverview({ orderData }: OrderOverviewProps) {
           <div className={styles.pricingSection}>
             <div className={styles.pricingRow}>
               <span className={styles.pricingLabel}>
-                Service Quote Price ({currency}):
+                  Service Quote Price ({currency}):
               </span>
               <span className={styles.pricingValue}>
                 {currency === 'USD' ? '$' : currency}{' '}

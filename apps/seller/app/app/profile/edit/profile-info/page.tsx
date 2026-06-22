@@ -60,11 +60,6 @@ const validationSchema = stepOneValidationSchema
   .concat(stepTwoValidationSchema)
   .shape({
     fullName: yup.string().trim().required('Full name is required'),
-    email: yup
-      .string()
-      .trim()
-      .email('Enter a valid email')
-      .required('Email is required'),
   });
 
 const defaultValues: FormValues = {

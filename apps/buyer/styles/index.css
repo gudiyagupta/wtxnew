@@ -2,6 +2,11 @@
 @import 'swiper/css/navigation';
 @import 'swiper/css/pagination';
 
+/* Google Places autocomplete must always sit above modals */
+.pac-container {
+  z-index: 9999 !important;
+}
+
 .PhoneInputInput {
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -3110,6 +3115,23 @@ z-index: 1000;
   min-height: 600px;
   overflow: hidden;
 }
+.source-hero-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(rgb(0 0 0 / 49%) 20%, rgb(0 0 0) 100%);
+}
+
+.source-hero-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(rgb(0 0 0 / 49%) 20%, rgb(0 0 0) 100%);
+}
 
 .source-hero-section::after {
   content: '';
@@ -3127,8 +3149,7 @@ z-index: 1000;
   right: 0;
   bottom: 0;
   z-index: 1;
-  background: rgb(0 0 0);
-  /* background: rgba(0, 0, 0, 0.4); */
+   background: rgb(0 0 0);
 }
 
 .source-hero-image {
@@ -3140,7 +3161,7 @@ z-index: 1000;
 
 .source-hero-overlay {
   position: relative;
-  z-index: 3;
+   z-index: 3;
   padding: 100px 0 40px;
 }
 
@@ -3184,6 +3205,7 @@ z-index: 1000;
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
+  background: rgb(0 0 0);
 }
 
 .source-step {
@@ -3294,13 +3316,13 @@ z-index: 1000;
 .home-card {
   border-radius: 20px !important;
   cursor: pointer;
-  height: 320px;
+   height: 320px;
   min-height: 320px;
 }
 .home-card-img {
   object-fit: cover;
   height: 100%;
-  width: 100%;
+    width: 100%;
 }
 .home-card-title {
   background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.6) 90%);
@@ -3317,7 +3339,7 @@ z-index: 1000;
 
 @media (max-width: 768px) {
   .home-card {
-    height: 250px;
+      height: 250px;
     min-height: 250px;
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import toast from 'react-hot-toast';
@@ -30,13 +30,20 @@ import {
   CREATE_GOX_RFQ,
   GET_TRANSX_RFQ_DETAIL,
   GET_ALL_SELLER_PPD_ORDER_LIST,
+  GET_BUYER_LIVESTOCK_ORDERS,
+  CONNECT_GOX_RFQ_ORDER,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import './styles.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { IoWarning, IoCalendarOutline } from 'react-icons/io5';
+import { IoWarning, IoCalendarOutline, IoArrowForward } from 'react-icons/io5';
 import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import styles from '../create-rfq/raise-open-rfq.module.css';
+import {
+  ShipmentTypeSelectModal,
+  DEFAULT_SHIPMENT_TYPE_OPTIONS,
+  type ShipmentTypeOption,
+} from 'apps/buyer/components/new-rfq/common/shipment-type-select-modal';
 import { formatCalendarDateTimeUtcForApi } from '@wtx/helper';
 
 interface Document {
@@ -58,10 +65,28 @@ interface FormValues {
   pickupAddressId: string;
   deliveryAddressId: string;
   rfqExpiryDate: Date | null;
+  livestockHeadcount: string;
+  livestockAverageWeight: string;
+  livestockSpecies: string;
+  livestockBreed: string;
+  livestockSellerPO: string; // Dummy field for Formik validation
+}
+
+interface LivestockOrderOption {
+  id: string;
+  title: string;
+  sellerPoId: string;
+  item: {
+    quantity: number | null;
+    weight: number | null;
+    categoryName: string;
+    subcategoryName: string;
+  };
 }
 
 const CreateGoxPage = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const [buyerId, setBuyerId] = useState('');
   const [token, setToken] = useState('');
   const [packages, setPackages] = useState<Package[]>([
@@ -89,6 +114,9 @@ const CreateGoxPage = () => {
   const searchParams = useSearchParams();
   const ppdPoId = searchParams.get('ppdPoId');
   const ppdPOIDForRawMaterial = searchParams.get('ppdPOIDForRawMaterial');
+  const ppdId = searchParams.get('ppdId');
+  const productTypeParam = searchParams.get('productType');
+  const isProductTypeLivestock = productTypeParam?.toLowerCase() === 'livestock';
   const productIdIndexParam = searchParams.get('productIdIndex');
   const productIdIndex =
     productIdIndexParam !== null && !Number.isNaN(parseInt(productIdIndexParam, 10))
@@ -97,6 +125,54 @@ const CreateGoxPage = () => {
   const rfqId = searchParams.get('rfqId');
   const mode = searchParams.get('mode');
   const isDetailMode = Boolean(mode === 'detail' && rfqId);
+  const [isShipmentTypeModalOpen, setIsShipmentTypeModalOpen] = useState(false);
+  const [shipmentTypeKey, setShipmentTypeKey] = useState(0);
+  const shipmentTypeParam = searchParams.get('shipmentType');
+
+  const defaultShipmentType =
+    isProductTypeLivestock
+      ? DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'livestock') ||
+        DEFAULT_SHIPMENT_TYPE_OPTIONS[0]
+      : DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'general-cargo') ||
+        DEFAULT_SHIPMENT_TYPE_OPTIONS[0];
+  const [selectedShipmentType, setSelectedShipmentType] = useState<ShipmentTypeOption>(
+    DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === shipmentTypeParam) ||
+      defaultShipmentType
+  );
+  const isLivestockShipmentType = selectedShipmentType.id === 'livestock'
+  // Show livestock order selector when it's livestock shipment type and not in detail mode
+  // OR when we have ppdPoId with productType=livestock
+  const shouldShowLivestockOrderSelector =
+    isLivestockShipmentType &&
+    !isDetailMode &&
+    !(ppdPOIDForRawMaterial || ppdId);
+  const shipmentTypeEnumMap: Record<
+    string,
+    'Agricultural' | 'Livestock' | 'GeneralCargo'
+  > = {
+    'agricultural-goods': 'Agricultural',
+    livestock: 'Livestock',
+    'general-cargo': 'GeneralCargo',
+  };
+
+  const updateShipmentTypeInUrl = (shipmentTypeId: string) => {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set('shipmentType', shipmentTypeId);
+    router.replace(`${pathname}?${nextParams.toString()}`);
+  };
+
+  // Sync local state with URL when page loads (handles browser back/forward)
+  useEffect(() => {
+    const param = searchParams.get('shipmentType');
+    if (param && param !== selectedShipmentType.id) {
+      const option = DEFAULT_SHIPMENT_TYPE_OPTIONS.find(o => o.id === param);
+      if (option) {
+        setSelectedShipmentType(option);
+        setShipmentTypeKey(prev => prev + 1);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   // Order dropdown state
   const [orders, setOrders] = useState<Order[]>([]);
@@ -106,6 +182,11 @@ const CreateGoxPage = () => {
   const [hasMoreOrders, setHasMoreOrders] = useState(true);
   const [isOrderDropdownOpen, setIsOrderDropdownOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [livestockOrders, setLivestockOrders] = useState<LivestockOrderOption[]>(
+    []
+  );
+  const [selectedLivestockOrderId, setSelectedLivestockOrderId] = useState('');
+  const [livestockOrderTouched, setLivestockOrderTouched] = useState(false);
   const [isRequiredPackagesModalOpen, setIsRequiredPackagesModalOpen] = useState(false);
   const [boxCountError, setBoxCountError] = useState<{
     available: number;
@@ -114,6 +195,12 @@ const CreateGoxPage = () => {
   const [pendingPickupAddressId, setPendingPickupAddressId] = useState<
     string | null
   >(null);
+  const selectedLivestockOrder = livestockOrders.find(
+    (order) => order.sellerPoId === selectedLivestockOrderId
+  );
+  const shouldLockLivestockPrefilledFields = Boolean(
+    isLivestockShipmentType && selectedLivestockOrder
+  );
   // Helper function to reset address form
   const resetAddressForm = (): Omit<Address, 'id'> => ({
     addressLine1: '',
@@ -238,9 +325,28 @@ const CreateGoxPage = () => {
     skip: !buyerId,
   });
 
+  // Auto-select livestock order when ppdPoId is provided in URL
+  useEffect(() => {
+    if (!ppdPoId || !isLivestockShipmentType || isDetailMode) return;
+
+    // Wait for livestock orders to be fetched
+    if (livestockOrders.length === 0) return;
+
+    // Check if the ppdPoId matches any livestock order's sellerPoId
+    const matchingOrder = livestockOrders.find(
+      (order) => order.sellerPoId === ppdPoId
+    );
+
+    if (matchingOrder) {
+      setSelectedLivestockOrderId(matchingOrder.sellerPoId);
+    }
+  }, [ppdPoId, livestockOrders, isLivestockShipmentType, isDetailMode]);
+
   const [saveAddressMutation] = useMutation(SAVE_ADDRESS);
   const [createGoxRfqMutation, { loading: creatingRfq }] =
     useMutation(CREATE_GOX_RFQ);
+  const [connectOrderToRFQMutation, { loading: connectingOrderToRfq }] =
+    useMutation(CONNECT_GOX_RFQ_ORDER);
 
   // Order dropdown query
   const [fetchOrders, { loading: ordersLoading }] = useLazyQuery(
@@ -266,6 +372,38 @@ const CreateGoxPage = () => {
       },
     }
   );
+  const [fetchBuyerLivestockOrders, { loading: buyerLivestockOrdersLoading }] =
+    useLazyQuery(GET_BUYER_LIVESTOCK_ORDERS, {
+      fetchPolicy: 'network-only',
+      onCompleted: (data) => {
+        if (data?.getBuyerLivestockOrders?.success) {
+          const mappedOrders: LivestockOrderOption[] = (
+            data?.getBuyerLivestockOrders?.items || []
+          ).map((item: any) => ({
+            id: item?.id || '',
+            title: item?.title || 'Untitled',
+            sellerPoId: item?.sellerPo?.poId || item?.id || '',
+            item: {
+              quantity:
+                typeof item?.item?.quantity === 'number'
+                  ? item.item.quantity
+                  : null,
+              weight:
+                typeof item?.item?.weight === 'number' ? item.item.weight : null,
+              categoryName: item?.item?.categoryName || '',
+              subcategoryName: item?.item?.subcategoryName || '',
+            },
+          }));
+          setLivestockOrders(mappedOrders.filter((item) => item.sellerPoId));
+          return;
+        }
+        setLivestockOrders([]);
+      },
+      onError: (error) => {
+        console.error('Error fetching buyer livestock orders:', error);
+        toast.error('Failed to load livestock orders');
+      },
+    });
 
   // Fetch RFQ details when in detail mode
   const {
@@ -290,6 +428,16 @@ const CreateGoxPage = () => {
     setToken(authToken);
   }, []);
 
+  useEffect(() => {
+    if (!buyerId || !shouldShowLivestockOrderSelector) {
+      setLivestockOrders([]);
+      setSelectedLivestockOrderId('');
+      return;
+    }
+
+    fetchBuyerLivestockOrders();
+  }, [buyerId, shouldShowLivestockOrderSelector, fetchBuyerLivestockOrders]);
+
   // Map Transx RFQ data to form values
   const mapTransxRFQDataToForm = (data: any): Partial<FormValues> => {
     if (!data?.getTransxRFQDetails?.data) return {};
@@ -302,7 +450,7 @@ const CreateGoxPage = () => {
         rfqData.exceptedAmount !== undefined && rfqData.exceptedAmount !== null
           ? String(rfqData.exceptedAmount)
           : '',
-      transportType: rfqData.transportedBy || '',
+      transportType: isLivestockShipmentType ? 'Road' : rfqData.transportedBy || '',
       preferredVendorLocations: rfqData.preferredLocation
         ? typeof rfqData.preferredLocation === 'string'
           ? [rfqData.preferredLocation.trim()].filter(Boolean)
@@ -693,7 +841,36 @@ const CreateGoxPage = () => {
       .nullable()
       .required('RFQ expiry date is required')
       .typeError('Please select a valid expiry date')
-      .min(new Date(new Date().setHours(0, 0, 0, 0)), 'RFQ expiry date must be today or in the future'),
+       .min(new Date(new Date().setHours(0, 0, 0, 0)), 'RFQ expiry date must be today or in the future'),
+    livestockHeadcount: isLivestockShipmentType
+      ? Yup.number()
+          .typeError('Number of animals must be a number')
+          .integer('Number of animals must be a whole number')
+          .positive('Number of animals must be greater than 0')
+          .required('Number of animals is required')
+      : Yup.mixed().notRequired(),
+    livestockAverageWeight: isLivestockShipmentType
+      ? Yup.number()
+          .transform((value, originalValue) =>
+            originalValue === '' ? null : value
+          )
+          .nullable()
+          .typeError('Average weight must be a number')
+          .positive('Average weight must be greater than 0')
+      : Yup.mixed().notRequired(),
+    livestockSpecies: isLivestockShipmentType
+      ? Yup.string().trim().notRequired()
+      : Yup.mixed().notRequired(),
+    livestockBreed: isLivestockShipmentType
+      ? Yup.string().trim().notRequired()
+      : Yup.mixed().notRequired(),
+    livestockSellerPO: isLivestockShipmentType && shouldShowLivestockOrderSelector
+      ? Yup.string()
+          .required('Please select a seller PO id')
+          .test('livestock-seller-po', 'Please select a seller PO id', (value) => {
+            return Boolean(value && value.trim() !== '');
+          })
+      : Yup.mixed().notRequired(),
   });
 
   const initialValues: FormValues = {
@@ -702,11 +879,16 @@ const CreateGoxPage = () => {
     expectedPickupDate: null,
     expectedDeliveryDate: null,
     expectedPrice: '',
-    transportType: '',
+    transportType: isLivestockShipmentType ? 'Road' : '',
     preferredVendorLocations: [],
     pickupAddressId: '',
     deliveryAddressId: '',
     rfqExpiryDate: null,
+    livestockHeadcount: '',
+    livestockAverageWeight: '',
+    livestockSpecies: '',
+    livestockBreed: '',
+    livestockSellerPO: '',
   };
 
   // Update form values, packages, addresses, and documents when detail data loads
@@ -1389,17 +1571,32 @@ const CreateGoxPage = () => {
   };
 
   const handleSubmit = async (values: FormValues) => {
+    // Mark livestock order as touched if it's required
+    if (isLivestockShipmentType && shouldShowLivestockOrderSelector) {
+      setLivestockOrderTouched(true);
+      if (!selectedLivestockOrderId) {
+        // Set Formik error so it displays properly
+        if (formRef.current) {
+          formRef.current.setFieldError('livestockSellerPO', 'Please select a seller PO id');
+          formRef.current.setSubmitting(false);
+        }
+        return;
+      }
+    }
+
     // Validate packages
-    if (!validatePackages()) {
+    if (!isLivestockShipmentType && !validatePackages()) {
       toast.error('Please fill all required package dimension fields');
       return;
     }
 
-    const availableBoxes = getAvailableBoxesFromOrder(selectedOrder);
-    const selectedBoxes = getSelectedBoxesTotal(packages);
-    if (availableBoxes !== null && selectedBoxes > availableBoxes) {
-      setBoxCountError({ available: availableBoxes, selected: selectedBoxes });
-      return;
+    if (!isLivestockShipmentType) {
+      const availableBoxes = getAvailableBoxesFromOrder(selectedOrder);
+      const selectedBoxes = getSelectedBoxesTotal(packages);
+      if (availableBoxes !== null && selectedBoxes > availableBoxes) {
+        setBoxCountError({ available: availableBoxes, selected: selectedBoxes });
+        return;
+      }
     }
 
     try {
@@ -1444,52 +1641,91 @@ const CreateGoxPage = () => {
           ? values.preferredVendorLocations.join(', ')
           : null;
 
+      const parseIntOrNull = (value?: string): number | null => {
+        const trimmedValue = value?.trim();
+        if (!trimmedValue) return null;
+        const parsed = Number(trimmedValue);
+        if (!Number.isFinite(parsed) || !Number.isInteger(parsed)) {
+          return null;
+        }
+        return parsed;
+      };
+
+      const parseFloatOrNull = (value?: string): number | null => {
+        const trimmedValue = value?.trim();
+        if (!trimmedValue) return null;
+        const parsed = Number.parseFloat(trimmedValue);
+        return Number.isNaN(parsed) ? null : parsed;
+      };
+
+      const additionalNotes = values.requirementDetails?.trim() || null;
+
+      const selectedShipmentTypeEnum =
+        shipmentTypeEnumMap[selectedShipmentType.id] || 'GeneralCargo';
+      const linkedPpdPoId =
+        ppdPOIDForRawMaterial ||
+        ppdPoId ||
+        selectedLivestockOrderId ||
+        null;
+      const livestockInput = isLivestockShipmentType
+        ? {
+            headcount: parseIntOrNull(values.livestockHeadcount),
+            avgWeightPerAnimal: parseFloatOrNull(values.livestockAverageWeight),
+            species: values.livestockSpecies?.trim() || null,
+            breed: values.livestockBreed?.trim() || null,
+          }
+        : {};
+
       // Prepare deliveryData with package dimensions
-      const deliveryData = packages.map((pkg) => ({
-        PackageDimesions: {
-          boxCount:
-            pkg.numberOfBoxes && pkg.numberOfBoxes.trim()
-              ? isNaN(Number(pkg.numberOfBoxes))
-                ? null
-                : Number(pkg.numberOfBoxes)
-              : null,
-          height:
-            pkg.height && pkg.height.trim()
-              ? isNaN(Number(pkg.height))
-                ? null
-                : Number(pkg.height)
-              : null,
-          length:
-            pkg.length && pkg.length.trim()
-              ? isNaN(Number(pkg.length))
-                ? null
-                : Number(pkg.length)
-              : null,
-          measurementUnit: pkg.dimensionUnit || null,
-          unit: pkg.weightUnit || null,
-          weight:
-            pkg.weight && pkg.weight.trim()
-              ? isNaN(Number(pkg.weight))
-                ? null
-                : Number(pkg.weight)
-              : null,
-          width:
-            pkg.width && pkg.width.trim()
-              ? isNaN(Number(pkg.width))
-                ? null
-                : Number(pkg.width)
-              : null,
-        },
-      }));
+      const deliveryData = isLivestockShipmentType
+        ? null
+        : packages.map((pkg) => ({
+            PackageDimesions: {
+              boxCount:
+                pkg.numberOfBoxes && pkg.numberOfBoxes.trim()
+                  ? isNaN(Number(pkg.numberOfBoxes))
+                    ? null
+                    : Number(pkg.numberOfBoxes)
+                  : null,
+              height:
+                pkg.height && pkg.height.trim()
+                  ? isNaN(Number(pkg.height))
+                    ? null
+                    : Number(pkg.height)
+                  : null,
+              length:
+                pkg.length && pkg.length.trim()
+                  ? isNaN(Number(pkg.length))
+                    ? null
+                    : Number(pkg.length)
+                  : null,
+              measurementUnit: pkg.dimensionUnit || null,
+              unit: pkg.weightUnit || null,
+              weight:
+                pkg.weight && pkg.weight.trim()
+                  ? isNaN(Number(pkg.weight))
+                    ? null
+                    : Number(pkg.weight)
+                  : null,
+              width:
+                pkg.width && pkg.width.trim()
+                  ? isNaN(Number(pkg.width))
+                    ? null
+                    : Number(pkg.width)
+                  : null,
+            },
+          }));
 
       // Prepare API input
       const input = {
-        ...(ppdPoId && { ppdPoId }),
-        ...(ppdPOIDForRawMaterial && { ppdPOIDForRawMaterial }),
+        ...(linkedPpdPoId && { ppdPOIDForRawMaterial: linkedPpdPoId }),
+        ...(isLivestockShipmentType && { ppdPoId: linkedPpdPoId }),
         ...(productIdIndex !== null && { productIdIndex }),
-        additionalNotes: values.requirementDetails || null,
+        additionalNotes: additionalNotes,
         attachments: formattedAttachments,
-        transportedBy: values.transportType || null,
+        transportedBy: isLivestockShipmentType
+          ? 'Road'
+          : values.transportType || null,
         title: values.requirementTitle || null,
         preferredLocation: preferredLocation,
         expectedPickupDate: formatCalendarDateTimeUtcForApi(values.expectedPickupDate),
@@ -1499,6 +1735,9 @@ const CreateGoxPage = () => {
           : null,
         expiryDate: formatCalendarDateTimeUtcForApi(values.rfqExpiryDate),
         integrityTracker: false,
+        shipmentType: selectedShipmentTypeEnum,
+        inTransitTradePermission: false,
+        ...livestockInput,
         deliveryData: deliveryData,
         pickupAddress: {
           addressLine1: selectedPickupAddress.addressLine1 || null,
@@ -1529,6 +1768,40 @@ const CreateGoxPage = () => {
         },
       });
       if (data?.createTransxRFQ?.success) {
+        // if (isLivestockShipmentType) {
+        //   const createdRfqIdFromResponse = data?.createTransxRFQ?.rfqId;
+        //   const createdRfqData = data?.createTransxRFQ?.data;
+        //   const createdRfqId =
+        //     createdRfqIdFromResponse ||
+        //     (typeof createdRfqData === 'string'
+        //       ? createdRfqData
+        //       : createdRfqData?.id || createdRfqData?.rfqId || null);
+
+        //   if (!createdRfqId) {
+        //     toast.error(
+        //       'RFQ created, but failed to get RFQ id for order connection'
+        //     );
+        //     return;
+        //   }
+
+        //   const { data: connectData } = await connectOrderToRFQMutation({
+        //     variables: {
+        //       input: {
+        //         rfqId: createdRfqId,
+        //         ppdPoId: linkedPpdPoId,
+        //       },
+        //     },
+        //   });
+
+        //   if (!connectData?.connectOrderToRFQ?.success) {
+        //     toast.error(
+        //       connectData?.connectOrderToRFQ?.message ||
+        //         'Failed to connect livestock order to RFQ'
+        //     );
+        //     return;
+        //   }
+        // }
+
         // toast.success(
         //   data.createTransxRFQ.message || 'RFQ created successfully!'
         // );
@@ -1538,6 +1811,8 @@ const CreateGoxPage = () => {
         // if (rfqId) {
         //   await matchTopRfq(values, rfqId)
         // }
+
+        window.location.href = '/app/new-rfq';
       } else {
         const errorMessage = data?.createTransxRFQ?.message;
         if (isBoxCountExceededMessage(errorMessage)) {
@@ -1572,6 +1847,56 @@ const CreateGoxPage = () => {
 
   // Form ref to update values when API data loads
   const formRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!isLivestockShipmentType || !formRef.current) return;
+
+    if (selectedLivestockOrder) {
+      formRef.current.setFieldValue(
+        'livestockHeadcount',
+        selectedLivestockOrder.item.quantity !== null
+          ? String(selectedLivestockOrder.item.quantity)
+          : ''
+      );
+      formRef.current.setFieldValue(
+        'livestockAverageWeight',
+        selectedLivestockOrder.item.weight !== null
+          ? String(selectedLivestockOrder.item.weight)
+          : ''
+      );
+      formRef.current.setFieldValue(
+        'livestockSpecies',
+        selectedLivestockOrder.item.categoryName || ''
+      );
+      formRef.current.setFieldValue(
+        'livestockBreed',
+        selectedLivestockOrder.item.subcategoryName || ''
+      );
+      return;
+    }
+
+    if (shouldShowLivestockOrderSelector && !selectedLivestockOrderId) {
+      formRef.current.setFieldValue('livestockHeadcount', '');
+      formRef.current.setFieldValue('livestockAverageWeight', '');
+      formRef.current.setFieldValue('livestockSpecies', '');
+      formRef.current.setFieldValue('livestockBreed', '');
+    }
+  }, [
+    isLivestockShipmentType,
+    selectedLivestockOrder,
+    selectedLivestockOrderId,
+    shouldShowLivestockOrderSelector,
+  ]);
+
+  // Enforce Road Transport for livestock shipment type.
+  useEffect(() => {
+    if (!isLivestockShipmentType || !formRef.current) return;
+
+    if (formRef.current.values?.transportType !== 'Road') {
+      formRef.current.setFieldValue('transportType', 'Road');
+      formRef.current.setFieldTouched('transportType', false);
+    }
+  }, [isLivestockShipmentType]);
 
   // Update form values when API data loads
   useEffect(() => {
@@ -1700,15 +2025,27 @@ const CreateGoxPage = () => {
     return () => clearTimeout(redirectTimer);
   }, [open, router]);
 
+  const handleShipmentTypeSelect = (shipmentType: ShipmentTypeOption) => {
+    setIsShipmentTypeModalOpen(false);
+    setSelectedShipmentType(shipmentType);
+    // Force Formik to reinitialize by changing the key
+    setShipmentTypeKey((prev) => prev + 1);
+    // Update URL after state update
+    setTimeout(() => {
+      updateShipmentTypeInUrl(shipmentType.id);
+    }, 0);
+  };
+
   return (
     <div className="create-gox-page">
       <div className="create-gox-container">
         <Formik
+          key={shipmentTypeKey}
           innerRef={formRef}
           initialValues={getInitialValues()}
           validationSchema={validationSchema}
           onSubmit={(values) => handleSubmit(values)}
-          enableReinitialize={isDetailMode}
+          enableReinitialize={true}
         >
           {({
             values,
@@ -1722,8 +2059,79 @@ const CreateGoxPage = () => {
           }) => (
             <Form>
               <TopHeader title="GOX Solutions" backoption={true} />
+              <div className="create-gox-card mb-4 mt-4">
+                <h5 className="create-gox-card-heading">Select Shipment Type</h5>
+                <div className="create-gox-card-content">
+                  <div className="gox-shipment-row">
+                    <div className="gox-shipment-left">
+                      <div className="gox-shipment-icon">
+                        <IoArrowForward size={20} />
+                      </div>
+                      <div className="gox-shipment-texts">
+                        <h6 className="gox-shipment-title">
+                          {selectedShipmentType.title}
+                        </h6>
+                        <p className="gox-shipment-description">
+                          {selectedShipmentType.description}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="gox-shipment-change-btn"
+                      onClick={() => setIsShipmentTypeModalOpen(true)}
+                    >
+                      Change
+                    </button>
+                  </div>
+                </div>
+              </div>
+              {shouldShowLivestockOrderSelector && (
+                <div className="create-gox-card mb-4">
+                  <h5 className="create-gox-card-heading mb-4">
+                    Select Livestock Seller PO
+                  </h5>
+                  <div className="create-gox-card-content">
+                    {errors.livestockSellerPO && touched.livestockSellerPO && (
+                      <div className={styles.errorMessage} style={{ marginBottom: '10px' }}>
+                        <IoWarning className={styles.errorIcon} size={15} />
+                        <span>{errors.livestockSellerPO}</span>
+                      </div>
+                    )}
+                    <select
+                      className={`address-form-input ${
+                        touched.livestockSellerPO && errors.livestockSellerPO
+                          ? styles.inputError
+                          : ''
+                      }`}
+                      value={selectedLivestockOrderId}
+                      onChange={(event) => {
+                        setSelectedLivestockOrderId(event.target.value);
+                        setFieldValue('livestockSellerPO', event.target.value);
+                        setFieldTouched('livestockSellerPO', true);
+                      }}
+                      onBlur={() => {
+                        setLivestockOrderTouched(true);
+                        setFieldTouched('livestockSellerPO', true);
+                      }}
+                      disabled={buyerLivestockOrdersLoading || isDetailMode}
+                    >
+                      <option value="">
+                        {buyerLivestockOrdersLoading
+                          ? 'Loading livestock orders...'
+                          : 'Select seller PO id'}
+                      </option>
+                      {livestockOrders.map((order) => (
+                        <option key={order.sellerPoId} value={order.sellerPoId}>
+                          {`${order.sellerPoId} : ${order.title || 'Untitled'}`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
               {/* Requirement Title */}
-              <div className="create-gox-card mb-4 mt-5">
+              <div className="create-gox-card mb-4">
                 <FormInput
                   name="requirementTitle"
                   placeholder="Enter a title for your requirement"
@@ -1969,14 +2377,15 @@ const CreateGoxPage = () => {
                         <select
                           className={styles.specifySelectInline}
                           name="transportType"
-                          value={values.transportType || ''}
+                          value={isLivestockShipmentType ? 'Road' : values.transportType || ''}
                           onChange={(event) => {
+                            if (isLivestockShipmentType) return;
                             setFieldValue('transportType', event.target.value);
                           }}
                           onBlur={() => {
                             setFieldTouched('transportType', true);
                           }}
-                          disabled={isDetailMode}
+                          disabled={isDetailMode || isLivestockShipmentType}
                         >
                           <option value="" disabled>
                             Select*
@@ -1992,9 +2401,127 @@ const CreateGoxPage = () => {
                 </div>
               </section>
 
-              {/* Package Dimensions & Weight */}
-              <div className="create-gox-card my-4">
-                <div className="create-gox-card-content">
+              {isLivestockShipmentType && (
+                <div className="create-gox-card my-4">
+                  <h5 className="create-gox-card-heading">Livestock Transport Details</h5>
+                  <div className="create-gox-card-content">
+                    <div className="livestock-grid">
+                      <div className="livestock-field">
+                        <label className="livestock-label" htmlFor="livestockHeadcount">
+                          Number of Animals (Headcount)*
+                        </label>
+                        <input
+                          type="number"
+                          id="livestockHeadcount"
+                          name="livestockHeadcount"
+                          className={`livestock-input ${
+                            errors.livestockHeadcount && touched.livestockHeadcount
+                              ? 'livestock-input-error'
+                              : ''
+                          }`}
+                          placeholder="e.g. 50"
+                          value={values.livestockHeadcount || ''}
+                          onChange={(event) =>
+                            setFieldValue('livestockHeadcount', event.target.value)
+                          }
+                          onBlur={() => setFieldTouched('livestockHeadcount', true)}
+                          disabled={
+                            isDetailMode || shouldLockLivestockPrefilledFields
+                          }
+                        />
+                        <p className="livestock-error">
+                          {errors.livestockHeadcount && touched.livestockHeadcount
+                            ? String(errors.livestockHeadcount)
+                            : ''}
+                        </p>
+                      </div>
+
+                      <div className="livestock-field">
+                        <label
+                          className="livestock-label"
+                          htmlFor="livestockAverageWeight"
+                        >
+                          Average Weight per Animal (kg)
+                        </label>
+                        <input
+                          type="number"
+                          id="livestockAverageWeight"
+                          name="livestockAverageWeight"
+                          className={`livestock-input ${
+                            errors.livestockAverageWeight &&
+                            touched.livestockAverageWeight
+                              ? 'livestock-input-error'
+                              : ''
+                          }`}
+                          placeholder="e.g. 450"
+                          value={values.livestockAverageWeight || ''}
+                          onChange={(event) =>
+                            setFieldValue('livestockAverageWeight', event.target.value)
+                          }
+                          onBlur={() => setFieldTouched('livestockAverageWeight', true)}
+                          disabled={
+                            isDetailMode || shouldLockLivestockPrefilledFields
+                          }
+                        />
+                        <p className="livestock-error">
+                          {errors.livestockAverageWeight &&
+                          touched.livestockAverageWeight
+                            ? String(errors.livestockAverageWeight)
+                            : ''}
+                        </p>
+                      </div>
+
+                      <div className="livestock-field">
+                        <label className="livestock-label" htmlFor="livestockSpecies">
+                          Species
+                        </label>
+                        <input
+                          type="text"
+                          id="livestockSpecies"
+                          name="livestockSpecies"
+                          className="livestock-input"
+                          placeholder="e.g. Cattle"
+                          value={values.livestockSpecies || ''}
+                          onChange={(event) =>
+                            setFieldValue('livestockSpecies', event.target.value)
+                          }
+                          onBlur={() => setFieldTouched('livestockSpecies', true)}
+                          disabled={
+                            isDetailMode || shouldLockLivestockPrefilledFields
+                          }
+                        />
+                        <p className="livestock-error"></p>
+                      </div>
+
+                      <div className="livestock-field">
+                        <label className="livestock-label" htmlFor="livestockBreed">
+                          Breed
+                        </label>
+                        <input
+                          type="text"
+                          id="livestockBreed"
+                          name="livestockBreed"
+                          className="livestock-input"
+                          placeholder="e.g. Angus"
+                          value={values.livestockBreed || ''}
+                          onChange={(event) =>
+                            setFieldValue('livestockBreed', event.target.value)
+                          }
+                          onBlur={() => setFieldTouched('livestockBreed', true)}
+                          disabled={
+                            isDetailMode || shouldLockLivestockPrefilledFields
+                          }
+                        />
+                        <p className="livestock-error"></p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {!isLivestockShipmentType && (
+                <div className="create-gox-card my-4">
+                 <div className="create-gox-card-content">
                   <PackageDimensionsForm
                     packages={packages}
                     onChange={isDetailMode ? () => {} : handlePackageChange}
@@ -2035,7 +2562,8 @@ const CreateGoxPage = () => {
                     }
                   />
                 </div>
-              </div>
+                </div>
+              )}
 
               {/* Preferred Vendor Location */}
               <div className="create-gox-card mb-4">
@@ -2047,26 +2575,28 @@ const CreateGoxPage = () => {
                     // label='Preferred Vendor Location'
                     locations={values.preferredVendorLocations || []}
                     onAdd={
-                      isDetailMode
-                        ? () => {}
-                        : (location: string) =>
-                            handleAddLocation(
-                              location,
-                              setFieldValue,
-                              setFieldTouched,
-                              values.preferredVendorLocations
-                            )
+                      (location: string) => {
+                        if (!isDetailMode) {
+                          handleAddLocation(
+                            location,
+                            setFieldValue,
+                            setFieldTouched,
+                            values.preferredVendorLocations
+                          );
+                        }
+                      }
                     }
                     onRemove={
-                      isDetailMode
-                        ? () => {}
-                        : (index: number) =>
-                            handleRemoveLocation(
-                              index,
-                              setFieldValue,
-                              setFieldTouched,
-                              values.preferredVendorLocations
-                            )
+                      (index: number) => {
+                        if (!isDetailMode) {
+                          handleRemoveLocation(
+                            index,
+                            setFieldValue,
+                            setFieldTouched,
+                            values.preferredVendorLocations
+                          );
+                        }
+                      }
                     }
                     placeholder="Type a city, state, or country"
                     disabled={isDetailMode}
@@ -2611,14 +3141,22 @@ const CreateGoxPage = () => {
                       <button
                         type="submit"
                         className="create-gox-submit-button"
-                        disabled={creatingRfq}
+                        disabled={creatingRfq || connectingOrderToRfq}
                       >
-                        {creatingRfq ? 'Submitting...' : 'Submit'}
+                        {creatingRfq || connectingOrderToRfq
+                          ? 'Submitting...'
+                          : 'Submit'}
                       </button>
                     )}
                   </div>
                 </div>
               </div>
+
+              <ShipmentTypeSelectModal
+                isOpen={isShipmentTypeModalOpen}
+                onClose={() => setIsShipmentTypeModalOpen(false)}
+                onSelect={handleShipmentTypeSelect}
+              />
             </Form>
           )}
         </Formik>

@@ -55,6 +55,22 @@ import { Edit3, MessageCircle } from 'lucide-react';
 import { PackageDimensionsCard } from '../package-dimensions-card';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import { getCalendarDayDifference } from '@wtx/helper';
+import {
+  buildSmartFillNotes,
+  buildSmartFillPackage,
+  fieldValue,
+  flattenSmartFillAttributes,
+  matchSmartFillProduct,
+  parseSmartFillDays,
+  parseSmartFillNumber,
+  shouldFill,
+  SmartFillCard,
+} from 'apps/seller/components/SmartFill';
+import type {
+  SmartFillDataPayload,
+} from 'apps/seller/components/SmartFill/types';
+
+const SMART_FILL_ENABLED = process.env.NEXT_PUBLIC_SMART_FILL_ENABLED === 'true';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -120,6 +136,8 @@ const RfqOpenSendQuote = (props: any) => {
   const [supportingDocs, setSupportingDocs] = useState<any[]>([]);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [showSmartFill, setShowSmartFill] = useState(SMART_FILL_ENABLED);
+  const [smartFillNoProductMatch, setSmartFillNoProductMatch] = useState(false);
   const [newAddressData, setNewAddressData] = useState({
     addressLine1: '',
     addressLine2: '',
@@ -132,7 +150,8 @@ const RfqOpenSendQuote = (props: any) => {
     phone: '',
     email: '',
   });
-    // fetch seller profile to get step1Data addresses
+
+  // fetch seller profile to get step1Data addresses
   const { data: sellerDetailsData, refetch: refetchSellerDetails } = useQuery(GET_USER_DETAILS, {
     variables: { sellerId: currentSeller },
     skip: !currentSeller,
@@ -142,6 +161,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [addStep1Address] = useMutation(ADD_STEP1_ADDRESS);
 
   // Tracker inventory (for banner visibility)
+
   const { data: trackerInventoryData } = useQuery(GET_TRACKER_INVENTORY, {
     fetchPolicy: 'network-only',
     skip: !currentSeller,
@@ -181,7 +201,8 @@ const RfqOpenSendQuote = (props: any) => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
-    useEffect(() => {
+  // Populate all farm addresses on initial load (before any product is selected)
+  useEffect(() => {
     const allFarms: any[] = _farmData?.getFarmDetails?.data || [];
     if (!allFarms.length) return;
     // Only set if no product selected yet — product selection will re-set with correct ordering
@@ -205,7 +226,6 @@ const RfqOpenSendQuote = (props: any) => {
       setAddresses(farmAddresses);
     }
   }, [_farmData]);
-
 
   useEffect(() => {
     if (matchedItem) {
@@ -1065,8 +1085,6 @@ const RfqOpenSendQuote = (props: any) => {
           email: (businessDetails as any)?.email || '',
         }));
 
-
-        // Initialize default address from farm
         if (matchedFarm?.location) {
           const defaultAddress = {
             id: 'default-' + matchedFarm.id,
@@ -1150,6 +1168,97 @@ const RfqOpenSendQuote = (props: any) => {
   // api call - get total cost based on tracker inputs
   // Removed duplicate useEffect - API call is now handled in TrackerRequirementCard with debouncing
 
+  // Smart Fill: pre-fill form from extracted document data; pass null to undo.
+  // Accepts the structured per-field-confidence payload defined in
+  // apps/seller/components/SmartFill/types.ts.
+  const handleSmartFillApply = (extracted: SmartFillDataPayload | null) => {
+    if (!extracted) {
+      // Undo — reset pre-filled fields to empty
+      setFormData((prev: any) => ({
+        ...prev,
+        product: '',
+        productQuotePrice: '',
+        estimatedPreparationTime: '',
+        estimatedInvoiceAmount: '',
+        additionalNotes: '',
+      }));
+      setProductId('');
+      setSelectedProduct('');
+      setSmartFillNoProductMatch(false);
+      setPackages([
+        {
+          id: 1,
+          dimension: { length: '', width: '', height: '', unit: '' },
+          weight: { noOfboxes: '', unit: '' },
+          numberOfBoxes: '',
+        },
+      ]);
+      return;
+    }
+
+    const d = extracted;
+    const priceField = d.productQuotePrice;
+    const prepField = d.estimatedPreparationTime;
+    const totalField = d.totalAmount;
+    const productNameField = d.productName;
+    const descriptionField = d.productDescription;
+
+    const quotePrice = shouldFill(priceField)
+      ? parseSmartFillNumber(fieldValue(priceField))
+      : '';
+    const preparationDays = shouldFill(prepField)
+      ? parseSmartFillDays(fieldValue(prepField))
+      : '';
+    const totalAmount = shouldFill(totalField)
+      ? parseSmartFillNumber(fieldValue(totalField))
+      : '';
+
+    const keywords = Array.isArray(d.keywords) ? d.keywords : [];
+
+    // Product matching always searches over EVERYTHING the LLM saw, even
+    // manual_required values, because we just want to suggest a product
+    // — not auto-fill a field.
+    const productNameAny = String(fieldValue(productNameField) ?? '');
+    const descriptionAny = String(fieldValue(descriptionField) ?? '');
+    const tradeAttributesAny = flattenSmartFillAttributes(d.tradeAttributes);
+    const blobText = [
+      descriptionAny,
+      keywords.join(' '),
+      Object.values(tradeAttributesAny).join(' '),
+    ].join(' ');
+
+    const matchedProduct = matchSmartFillProduct(
+      { productName: productNameAny, blobText },
+      productList
+    );
+    const selectedSmartFillProduct = matchedProduct?.product ?? null;
+    const smartFillProductMatchFailed =
+      Boolean(productNameAny.trim()) &&
+      (productList?.length ?? 0) > 0 &&
+      !selectedSmartFillProduct;
+    setSmartFillNoProductMatch(smartFillProductMatchFailed);
+
+    const smartFillNotes = buildSmartFillNotes(d);
+
+    setFormData((prev: any) => ({
+      ...prev,
+      ...(quotePrice ? { productQuotePrice: quotePrice } : {}),
+      ...(preparationDays ? { estimatedPreparationTime: preparationDays } : {}),
+      ...(totalAmount ? { estimatedInvoiceAmount: totalAmount } : {}),
+      ...(selectedSmartFillProduct?.id ? { product: selectedSmartFillProduct.id } : {}),
+      ...(smartFillNotes ? { additionalNotes: smartFillNotes } : {}),
+    }));
+
+    if (selectedSmartFillProduct?.id) {
+      setProductId(selectedSmartFillProduct.id);
+      setSelectedProduct(selectedSmartFillProduct.id);
+    }
+
+    const builtPackage = buildSmartFillPackage(d);
+    if (builtPackage) {
+      setPackages([builtPackage]);
+    }
+  };
 
   return (
     <section className="mt-12">
@@ -1250,12 +1359,22 @@ const RfqOpenSendQuote = (props: any) => {
                         setFieldTouched
                       }) => (
                         <>
-                          <form 
+                          <form
                             onSubmit={(e) => {
                                 setHasAttemptedSubmit(true);
                                 handleSubmit(e);
                             }}
                           >
+                            {/* Smart Fill — AI document extraction (feature-flagged) */}
+                            {showSmartFill && (
+                              <div className="mt-4 mb-3">
+                                <SmartFillCard
+                                  onApply={handleSmartFillApply}
+                                  onDismiss={() => setShowSmartFill(false)}
+                                />
+                              </div>
+                            )}
+
                             {/* Quotation Form Card */}
                             <QuotationFormCard
                               productQuotePrice={formData?.productQuotePrice}
@@ -1334,7 +1453,7 @@ const RfqOpenSendQuote = (props: any) => {
                               productSelectComponent={
                                 <div className="row mb-3" key={productId || 'empty'}>
                                   <div className="col-md-12">
-                                      {(!productList || productList.length === 0) ? (
+                                    {(!productList || productList.length === 0) ? (
                                       <div className="text-center py-4" style={{
                                         display: 'flex',
                                         flexDirection: 'column',
@@ -1373,6 +1492,7 @@ const RfqOpenSendQuote = (props: any) => {
                                           (item: any) => item?.id === productId
                                         ) : null}
                                         onChange={(e: any) => {
+                                          setSmartFillNoProductMatch(false);
                                           if (e) {
                                             setFormData((prev: any) => ({
                                               ...prev,
@@ -1395,7 +1515,8 @@ const RfqOpenSendQuote = (props: any) => {
                                               errors.product &&
                                               (touched.product || hasAttemptedSubmit)
                                                 ? '#dc3545'
-                                                : provided.borderColor, backgroundColor:
+                                                : provided.borderColor,
+                                            backgroundColor:
                                               errors.product &&
                                               (touched.product || hasAttemptedSubmit)
                                                 ? '#fff5f5'
@@ -1419,129 +1540,162 @@ const RfqOpenSendQuote = (props: any) => {
                                         isClearable
                                       />
                                     )}
-
+                                    {smartFillNoProductMatch && (
+                                      <p
+                                        className="mt-2 mb-0"
+                                        style={{ color: '#b45309', fontSize: '13px' }}
+                                      >
+                                        No matching product found in your catalog — please
+                                        select manually.
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                               }
                             />
 
-                            {/* Pickup Address - only show when product is selected */}
+                            {/* Pickup Address */}
                             {productId && (
-                            <PickupAddressCard
-                              addresses={addresses}
-                              selectedAddressId={selectedAddressId ?? undefined}
-                              onAddressSelect={(address) => {
-                                setSelectedAddressId(address.id || null);
-                                // Update formData with selected address
-                                setFormData((prev: any) => ({
-                                  ...prev,
-                                  addressLine1: address.addressLine1,
-                                  addressLine2: address.addressLine2 || '',
-                                  country: address.country,
-                                  city: address.city,
-                                  state: address.state,
-                                  zipCode: address.zipCode,
-                                }));
-                              }}
-                              onAddNewAddress={() => setShowAddAddressForm(true)}
-                              showAddAddressForm={showAddAddressForm}
-                              addAddressFormContent={
-                                showAddAddressForm ? (
-                                  <div style={{ marginBottom: '20px' }}>
-                                    <div className="row">
-                                      <div className="col-12 col-md-6 col-lg-5">
-                                        <AddressComponent
-                                          values={{
-                                            addressLine1: newAddressData.addressLine1,
-                                            addressLine2: newAddressData.addressLine2,
-                                            country: newAddressData.country,
-                                            city: newAddressData.city,
-                                            state: newAddressData.state,
-                                            zipCode: newAddressData.zipCode,
-                                          }}
-                                          errors={{}}
-                                          touched={{}}
-                                          handleChange={(e: any) => {
-                                            setNewAddressData((prev: any) => ({
-                                              ...prev,
-                                              [e.target.name]: e.target.value,
-                                            }));
-                                          }}
-                                          handleCountryChange={handleCountryChange}
-                                          countriesAndStates={countriesAndStates}
-                                          getCities={getCities}
-                                          setFormData={(updater: any) => {
-                                            if (typeof updater === 'function') {
-                                              setNewAddressData((prev: any) => updater(prev));
-                                            } else {
-                                              setNewAddressData((prev: any) => ({ ...prev, ...updater }));
-                                            }
-                                          }}
-                                          states={states}
-                                          cities={cities}
-                                        />
-                                        <div className="d-flex gap-2 mt-5">
-                                          <button
-                                            type="button"
-                                            className="btn btn-primary"
-                                            onClick={async () => {
-                                              // Validate required fields
-                                              if (
-                                                newAddressData.addressLine1 &&
-                                                newAddressData.country &&
-                                                newAddressData.city &&
-                                                newAddressData.state &&
-                                                newAddressData.zipCode
-                                              ) {
-                                                const newAddress = {
-                                                  id: 'address-' + Date.now(),
-                                                  companyName: newAddressData.companyName || '',
-                                                  addressLine1: newAddressData.addressLine1,
-                                                  addressLine2: newAddressData.addressLine2 || '',
-                                                  city: newAddressData.city,
-                                                  state: newAddressData.state,
-                                                  country: newAddressData.country,
-                                                  zipCode: newAddressData.zipCode,
-                                                  contactName: newAddressData.contactName || '',
-                                                  phone: newAddressData.phone || '',
-                                                  email: newAddressData.email || '',
-                                                };
-                                                // Save address to step1Data via API
-                                                try {
-                                                  const { data: addAddrData } = await addStep1Address({
-                                                    variables: {
-                                                      input: {
-                                                        addressLine1: newAddressData.addressLine1,
-                                                        addressLine2: newAddressData.addressLine2 || null,
-                                                        city: newAddressData.city,
-                                                        country: newAddressData.country,
-                                                        provinceState: newAddressData.state,
-                                                        zipPostalCode: newAddressData.zipCode,
+                              <PickupAddressCard
+                                addresses={addresses}
+                                selectedAddressId={selectedAddressId ?? undefined}
+                                onAddressSelect={(address) => {
+                                  setSelectedAddressId(address.id || null);
+                                  // Update formData with selected address
+                                  setFormData((prev: any) => ({
+                                    ...prev,
+                                    addressLine1: address.addressLine1,
+                                    addressLine2: address.addressLine2 || '',
+                                    country: address.country,
+                                    city: address.city,
+                                    state: address.state,
+                                    zipCode: address.zipCode,
+                                  }));
+                                }}
+                                onAddNewAddress={() => setShowAddAddressForm(true)}
+                                showAddAddressForm={showAddAddressForm}
+                                addAddressFormContent={
+                                  showAddAddressForm ? (
+                                    <div style={{ marginBottom: '20px' }}>
+                                      <div className="row">
+                                        <div className="col-12 col-md-6 col-lg-5">
+                                          <AddressComponent
+                                            values={{
+                                              addressLine1: newAddressData.addressLine1,
+                                              addressLine2: newAddressData.addressLine2,
+                                              country: newAddressData.country,
+                                              city: newAddressData.city,
+                                              state: newAddressData.state,
+                                              zipCode: newAddressData.zipCode,
+                                            }}
+                                            errors={{}}
+                                            touched={{}}
+                                            handleChange={(e: any) => {
+                                              setNewAddressData((prev: any) => ({
+                                                ...prev,
+                                                [e.target.name]: e.target.value,
+                                              }));
+                                            }}
+                                            handleCountryChange={handleCountryChange}
+                                            countriesAndStates={countriesAndStates}
+                                            getCities={getCities}
+                                            setFormData={(updater: any) => {
+                                              if (typeof updater === 'function') {
+                                                setNewAddressData((prev: any) => updater(prev));
+                                              } else {
+                                                setNewAddressData((prev: any) => ({ ...prev, ...updater }));
+                                              }
+                                            }}
+                                            states={states}
+                                            cities={cities}
+                                          />
+                                          <div className="d-flex gap-2 mt-5">
+                                            <button
+                                              type="button"
+                                              className="btn btn-primary"
+                                              onClick={async () => {
+                                                // Validate required fields
+                                                if (
+                                                  newAddressData.addressLine1 &&
+                                                  newAddressData.country &&
+                                                  newAddressData.city &&
+                                                  newAddressData.state &&
+                                                  newAddressData.zipCode
+                                                ) {
+                                                  const newAddress = {
+                                                    id: 'address-' + Date.now(),
+                                                    companyName: newAddressData.companyName || '',
+                                                    addressLine1: newAddressData.addressLine1,
+                                                    addressLine2: newAddressData.addressLine2 || '',
+                                                    city: newAddressData.city,
+                                                    state: newAddressData.state,
+                                                    country: newAddressData.country,
+                                                    zipCode: newAddressData.zipCode,
+                                                    contactName: newAddressData.contactName || '',
+                                                    phone: newAddressData.phone || '',
+                                                    email: newAddressData.email || '',
+                                                  };
+                                                  // Save address to step1Data via API
+                                                  try {
+                                                    const { data: addAddrData } = await addStep1Address({
+                                                      variables: {
+                                                        input: {
+                                                          addressLine1: newAddressData.addressLine1,
+                                                          addressLine2: newAddressData.addressLine2 || null,
+                                                          city: newAddressData.city,
+                                                          country: newAddressData.country,
+                                                          provinceState: newAddressData.state,
+                                                          zipPostalCode: newAddressData.zipCode,
+                                                        },
                                                       },
-                                                    },
-                                                  });
-                                                  if (!addAddrData?.addStep1Address?.success) {
-                                                    toast.error(addAddrData?.addStep1Address?.message || 'Failed to save address');
+                                                    });
+                                                    if (!addAddrData?.addStep1Address?.success) {
+                                                      toast.error(addAddrData?.addStep1Address?.message || 'Failed to save address');
+                                                      return;
+                                                    }
+                                                    refetchSellerDetails();
+                                                  } catch (err: any) {
+                                                    toast.error(err?.message || 'Failed to save address');
                                                     return;
                                                   }
-                                                  refetchSellerDetails();
-                                                } catch (err: any) {
-                                                  toast.error(err?.message || 'Failed to save address');
-                                                  return;
+                                                  setAddresses((prev) => [...prev, newAddress]);
+                                                  setSelectedAddressId(newAddress.id);
+                                                  // Update formData with new address
+                                                  setFormData((prev: any) => ({
+                                                    ...prev,
+                                                    addressLine1: newAddress.addressLine1,
+                                                    addressLine2: newAddress.addressLine2,
+                                                    country: newAddress.country,
+                                                    city: newAddress.city,
+                                                    state: newAddress.state,
+                                                    zipCode: newAddress.zipCode,
+                                                  }));
+                                                  // Reset form
+                                                  setNewAddressData({
+                                                    addressLine1: '',
+                                                    addressLine2: '',
+                                                    country: '',
+                                                    city: '',
+                                                    state: '',
+                                                    zipCode: '',
+                                                    companyName: '',
+                                                    contactName: '',
+                                                    phone: '',
+                                                    email: '',
+                                                  });
+                                                  setShowAddAddressForm(false);
+                                                } else {
+                                                  toast.error('Please fill all required address fields');
                                                 }
-                                                setAddresses((prev) => [...prev, newAddress]);
-                                                setSelectedAddressId(newAddress.id);
-                                                // Update formData with new address
-                                                setFormData((prev: any) => ({
-                                                  ...prev,
-                                                  addressLine1: newAddress.addressLine1,
-                                                  addressLine2: newAddress.addressLine2,
-                                                  country: newAddress.country,
-                                                  city: newAddress.city,
-                                                  state: newAddress.state,
-                                                  zipCode: newAddress.zipCode,
-                                                }));
-                                                // Reset form
+                                              }}
+                                            >
+                                              Save Address
+                                            </button>
+                                            <button
+                                              type="button"
+                                              className="btn btn-secondary"
+                                              onClick={() => {
+                                                setShowAddAddressForm(false);
                                                 setNewAddressData({
                                                   addressLine1: '',
                                                   addressLine2: '',
@@ -1554,42 +1708,17 @@ const RfqOpenSendQuote = (props: any) => {
                                                   phone: '',
                                                   email: '',
                                                 });
-                                                setShowAddAddressForm(false);
-                                              } else {
-                                                toast.error('Please fill all required address fields');
-                                              }
-                                            }}
-                                          >
-                                            Save Address
-                                          </button>
-                                          <button
-                                            type="button"
-                                            className="btn btn-secondary"
-                                            onClick={() => {
-                                              setShowAddAddressForm(false);
-                                              setNewAddressData({
-                                                addressLine1: '',
-                                                addressLine2: '',
-                                                country: '',
-                                                city: '',
-                                                state: '',
-                                                zipCode: '',
-                                                companyName: '',
-                                                contactName: '',
-                                                phone: '',
-                                                email: '',
-                                              });
-                                            }}
-                                          >
-                                            Cancel
-                                          </button>
+                                              }}
+                                            >
+                                              Cancel
+                                            </button>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
-                                  </div>
-                                ) : null
-                              }
-                            />
+                                  ) : null
+                                }
+                              />
                             )}
 
                             {/* Package dimension/weight */}

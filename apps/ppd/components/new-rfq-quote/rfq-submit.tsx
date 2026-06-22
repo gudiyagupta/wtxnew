@@ -179,6 +179,7 @@ const RfqSubmit = () => {
   });
 
   const rfqData = data?.getRfqViewDetail?.data;
+  // console.log("🚀 ~ RfqSubmit ~ rfqData:", rfqData)
   const userId = Cookies.get('userId');
 
   const { data: servicesData } = useQuery(GET_PPD_SERVICES, {
@@ -290,14 +291,14 @@ const RfqSubmit = () => {
       provider: 'Select'
     }],
     pickupDeliveryAddress: '',
-    packageDimensions: [{
-      length: '',
-      width: '',
-      height: '',
-      unit: 'cm',
-      weight: '',
+    packageDimensions: [{ 
+      length: '', 
+      width: '', 
+      height: '', 
+      unit: 'cm', 
+      weight: '', 
       weightUnit: 'kg',
-      noOfBoxes: ''
+      noOfBoxes: '' 
     }],
     trackerRequirement: {
       requiredTrackers: 0,
@@ -455,7 +456,7 @@ const RfqSubmit = () => {
               length: pkg.length ? parseFloat(pkg.length) : null,
               width: pkg.width ? parseFloat(pkg.width) : null,
               height: pkg.height ? parseFloat(pkg.height) : null,
-              unit: pkg.weightUnit || 'kg',
+              unit: pkg.unit || 'kg',
               measurementUnit: pkg.unit || null,
               weight: pkg.weight ? parseFloat(pkg.weight) : null,
               boxCount: pkg.noOfBoxes ? parseInt(pkg.noOfBoxes) : null,
@@ -505,7 +506,7 @@ const RfqSubmit = () => {
 
         if (result?.sendQuotation?.success) {
           toast.success(result.sendQuotation.message || 'Quote submitted successfully!');
-            AddPpdQuoteRecommendation({
+             AddPpdQuoteRecommendation({
                       rfqId: data?.getRfqViewDetail?.data?.id,
                       quoteId: result?.sendQuotation?.quoteId,
                       rfqType: 'Ppd',

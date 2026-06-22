@@ -69,6 +69,7 @@ export const GET_MY_REVIEWS = gql`
         reviewerBusinessName
         reviewerAddress
         revieweeImage
+        reviewerImage
         media {
           url
           desc
@@ -401,6 +402,22 @@ export const VIEW_RFQ_ORDER_HISTORY = gql`
   query ViewOrderHistory($viewOrderHistoryId: String!) {
     viewOrderHistory(id: $viewOrderHistoryId) {
       data {
+        connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            shortDescription
+            detailedDescription
+            slug
+            useCases
+            serviceMedia
+            complianceDocuments
+            snapshotCreatedAt
+          }
+        }
         additionalRequiredProduct {
           productId
           name
@@ -510,6 +527,7 @@ export const VIEW_RFQ_ORDER_HISTORY = gql`
           email
           phone
           registeredBusinessName
+          businessName
         }
         paymentId
         pickupAddress {
@@ -844,6 +862,10 @@ export const VIEW_ORDER_HISTORY = gql`
         updatedAt
         nftDetails {
           nftHolder
+          tokenId
+          nftHash
+          mintedAt
+          holderId
         }
         shipmentDetails {
           carrierCode
@@ -1201,6 +1223,20 @@ query GetUser($getUserId: String!) {
       createdAt
       image
       isStoreFrontEnabled
+      serviceLocation {
+        city
+        state
+        country
+        source
+        updatedAt
+      }
+      recentLocations {
+        city
+        state
+        country
+        source
+        updatedAt
+      }
     }
   }
 }
@@ -1719,10 +1755,17 @@ export const GET_TRANSACTION_DETAIL = gql`
         updatedAt
         account_id
         isPayOut
+        changeLog {
+          createdAt
+          status
+        }
         orderId
         type
         referenceId
         image
+        receiptUrl
+        paymentConfirmedAt
+        escrowAutoReleaseDate
         payoutStatus
         payOutData {
           payoutDate
@@ -1733,6 +1776,7 @@ export const GET_TRANSACTION_DETAIL = gql`
         }
         paymentBy
         paymentFlow
+        fees
       }
     }
   }
@@ -1821,6 +1865,32 @@ export const CHECK_OEDER_STATUS = gql`
 //   }
 // }
 // `
+export const GET_ORDER_DOCUMENTS_LIST = gql`
+  query GetOrderDocumentsList($mainOrderId: String!) {
+    getOrderDocumentsList(mainOrderId: $mainOrderId) {
+      success
+      message
+      purchaseOrders {
+        poId
+        displayId
+        poType
+        label
+        createdAt
+        sellerName
+      }
+      paymentReceipts {
+        paymentId
+        displayId
+        orderId
+        poType
+        label
+        createdAt
+        amount
+        currency
+      }
+    }
+  }
+`;
 // query - switch to seller profile
 export const SWITCH_TO_SELLER_ACTION = gql`
   mutation SwitchToSellerProfile {
@@ -2297,6 +2367,26 @@ export const GET_PUBLIC_PPD_SERVICE = gql`
         unavailableReason
         viewMode
       }
+    }
+  }
+`;
+
+export const GET_DOWNLOAD_PO = gql`
+  query DownloadPo($poId: String!) {
+    downloadPo(poId: $poId) {
+      success
+      message
+      pdfUrl
+    }
+  }
+`;
+
+export const GENERATE_INVOICE_PDF = gql`
+  mutation GenerateInvoicePDF($orderId: String!) {
+    generateInvoicePDF(orderId: $orderId) {
+      success
+      message
+      invoiceUrl
     }
   }
 `;

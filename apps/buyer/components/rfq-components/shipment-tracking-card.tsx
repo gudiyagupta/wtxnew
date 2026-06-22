@@ -10,7 +10,6 @@ import styles from './shipment-tracking-card.module.css';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import { WTX_LOGO_2 } from 'apps/buyer/assets';
 
-
 interface ShipmentTrackingCardProps {
   orderData?: any;
   trackerList?: any[];
@@ -90,10 +89,9 @@ export default function ShipmentTrackingCard({
   // Check status conditions
   const isReadyForPickup =
     orderStatus === 'READY_FOR_PICKUP' ||
-    orderStatus === 'READY_FOR_PICKUP_BUYER';
-  const isInTransit =
-    ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) &&
-    orderData?.isBuyerToBuyerDelivery;
+    orderStatus === 'READY_FOR_PICKUP_BUYER' ||
+    orderStatus === 'DRIVER_CONFIRMED';
+  const isInTransit = ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) && orderData?.isBuyerToBuyerDelivery;
   const hasPackageDetails =
     orderData?.packageDetails && orderData.packageDetails.length > 0;
 

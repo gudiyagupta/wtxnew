@@ -25,8 +25,8 @@ export function middleware(request: NextRequest) {
   if (hybridRoutes.includes(path)) {
     return enhanceRequest(request);
   }
-  // Check seller password for ALL routes except '/' (password check happens on '/' page itself)
-   if (path !== '/' && !bypassPasswordRoutes.some(route => path.startsWith(route))) {
+  // Check seller password for ALL routes except '/' and static pages
+  if (path !== '/' && !bypassPasswordRoutes.some(route => path.startsWith(route))) {
     const wtxRedirectToDashboard =
       request.cookies.get('wtxRedirectToDashboard')?.value === 'true';
 

@@ -49,6 +49,7 @@ interface RFQStatusTrackerProps {
   qrLoading?: boolean;
   refetchOrderDetails?: () => void;
   onPickupVerified?: (status: string) => void;
+  onLiveStatusChange?: (status?: string | null) => void;
   // Props for SellerOrderSummary
   orderData?: any;
   vendor?: any;
@@ -103,6 +104,7 @@ export default function RFQStatusTrackerGox({
   onShippingLabel,
   refetchOrderDetails,
   onPickupVerified,
+  onLiveStatusChange,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const lastPickupVerifiedStatusRef = useRef<string | null>(null);
@@ -170,6 +172,10 @@ export default function RFQStatusTrackerGox({
     lastPickupVerifiedStatusRef.current = statusToUse;
     onPickupVerified?.(statusToUse);
   }, [onPickupVerified, statusToUse]);
+
+  useEffect(() => {
+    onLiveStatusChange?.(statusToUse);
+  }, [onLiveStatusChange, statusToUse]);
 
   // Map API status to display step (only if we have a valid status)
   const mappedStatus = hasValidStatus ? mapApiStatusToStep(statusToUse) : null;

@@ -36,7 +36,6 @@ function Footer() {
               <span className="footer-para"><strong>Verified. Visible. Valued.</strong></span>
             </p>
           </div>
-
           {/* Middle Section - Link Columns */}
           <div className="col-lg-5">
             <div className="row justify-content-start justify-content-lg-end">
