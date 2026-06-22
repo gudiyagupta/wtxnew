@@ -638,7 +638,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   <div className="d-flex align-items-center">
                     <i className="fa fa-lightbulb-o me-2"></i>
                     <span>
-                      Showing products for &apos;<strong>{searchValue}</strong>
+                      Showing products for &apos;<strong>{aiSearchKeyword ?? searchValue}</strong>
                       &apos;. Search instead for &apos;
                       <button
                         className="btn btn-link p-0 text-decoration-none fw-bold"
