@@ -44,7 +44,7 @@ const stagger = { show: { transition: { staggerChildren: 0.08 } } };
 const promiseItems = [
   {
     icon: MapPin,
-    text: 'Works from a U.S. office, on U.S. business hours, with after-hours coverage for live trade emergencies',
+    text: 'Works from a U.S. office, on U.S. business hours, with after-hours coverage for live order emergencies',
   },
   { icon: MessageSquare, text: 'Is a fluent, native English speaker' },
   {
@@ -319,10 +319,10 @@ function ContactPage() {
               Why we built it this way
             </span>
             <h2 className="mt-3 text-4xl md:text-5xl font-bold">
-              High-stakes trade needs humans, not queues.
+              High-stakes sourcing needs humans, not queues.
             </h2>
             <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-              Global food trade is a high-stakes, real-time business. A buyer
+              Global food sourcing is a high-stakes, real-time business. A buyer
               who can't get a clear answer on a shipment stuck at customs
               doesn't want to be in a queue until midnight. A seller waiting on
               a payout doesn't want a chatbot. A logistics dispatcher with a
@@ -486,7 +486,7 @@ function ContactPage() {
                   <div className="text-xs text-muted-foreground">Hours</div>
                   <div className="font-bold">
                     U.S. business hours, plus after-hours coverage for live
-                    trade emergencies
+                    order emergencies
                   </div>
                 </div>
               </div>
@@ -533,11 +533,10 @@ function ContactPage() {
                 value={formik.values.subject}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className={`w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition ${
-                  formik.touched.subject && formik.errors.subject
+                className={`w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition ${formik.touched.subject && formik.errors.subject
                     ? 'border-destructive'
                     : 'border-border'
-                }`}
+                  }`}
               />
               {formik.touched.subject && formik.errors.subject && (
                 <p className="mt-1 text-xs text-destructive">
@@ -557,11 +556,10 @@ function ContactPage() {
                 value={formik.values.description}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className={`w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition ${
-                  formik.touched.description && formik.errors.description
+                className={`w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition ${formik.touched.description && formik.errors.description
                     ? 'border-destructive'
                     : 'border-border'
-                }`}
+                  }`}
               />
               {formik.touched.description && formik.errors.description && (
                 <p className="mt-1 text-xs text-destructive">
@@ -579,7 +577,7 @@ function ContactPage() {
               {createTicketLoading ? 'Submitting…' : 'Open my ticket'}
             </button>
             <p className="mt-3 text-xs text-center text-muted-foreground flex items-center justify-center gap-1">
-              <AlertTriangle className="w-3 h-3" /> Live trade emergency? Call
+              <AlertTriangle className="w-3 h-3" /> Live order emergency? Call
               (866) 327-6989 for fastest response.
             </p>
           </motion.form>
@@ -618,9 +616,8 @@ function Field({
         value={value}
         onChange={onChange}
         onBlur={onBlur}
-        className={`w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition ${
-          error ? 'border-destructive' : 'border-border'
-        }`}
+        className={`w-full rounded-xl border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary transition ${error ? 'border-destructive' : 'border-border'
+          }`}
       />
       {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
     </div>

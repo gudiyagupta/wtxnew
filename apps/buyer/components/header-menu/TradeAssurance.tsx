@@ -19,7 +19,7 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}
       >
-        Trade Assurance
+        Buyer Protection
       </button>
 
       <div
@@ -36,7 +36,7 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
                   alt="Trade Assurance"
                   className="me-2"
                 />
-                <h5 className="mb-0">Trade Assurance</h5>
+                <h5 className="mb-0">Buyer Protection</h5>
               </div>
               <p className="mb-3">Enjoy protection from payment to delivery.</p>
               <a

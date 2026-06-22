@@ -134,7 +134,7 @@ export function FlowSection() {
             number={7}
             accent="violet"
             icon={<Radar className="h-5 w-5" />}
-            title="Track the trade end-to-end"
+            title="Track the order end-to-end"
             videos={['Reading the Integrity Tracker', 'How Connect Order Links Sub-Orders']}
           >
             <p>You'll see, in real time:</p>
@@ -154,7 +154,7 @@ export function FlowSection() {
             icon={<ClipboardCheck className="h-5 w-5" />}
             title="Inspect, clear, receive"
             videos={[
-              'Confirming Delivery and Closing the Trade',
+              'Confirming Delivery and Closing the Order',
               'Understanding Your Digital Sellable Receipt',
             ]}
           >
@@ -169,8 +169,7 @@ export function FlowSection() {
             </ul>
             <p>
               You now hold the{' '}
-              <strong className="text-navy">Digital Sellable Receipt</strong> — tamper-evident
-              proof of trade.
+              <strong className="text-navy">Digital Sellable Receipt</strong> — tamper-evident proof of transaction.
             </p>
           </StepCard>
         </div>
