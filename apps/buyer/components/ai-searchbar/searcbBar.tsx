@@ -52,10 +52,12 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     }
     
     if (searchQuery.trim()) {
-      if (isAiEnabled && activeTab === 'product') {
-        // AI Search with parse-search-intent via buyer backend
+      if (activeTab === 'product' && !isAiEnabled && pathname === '/') {
+        // DEFAULT (Ask AI OFF, homepage hero): AI smart search via parse-search-intent
+        // (buyer backend -> rfq-ai-be). Auto-applies intent filters on the results page.
         setLoading(true);
         try {
+          trackMixpanelEvent(BUYER_PRODUCT_SEARCH, { searchKeyword: searchQuery });
           const result = await fetchParseSearchIntent({ variables: { query: searchQuery } });
           const intentData = JSON.parse(result.data?.parseSearchIntent || '{}');
           if (!isUsableAiIntent(intentData)) {
@@ -71,7 +73,8 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           setLoading(false);
         }
       } else if (isAiEnabled || pathname !== '/') {
-        // AI Search functionality
+        // ORIGINAL "Ask AI" feature (toggle ON, or any non-home AI searchbar e.g. /ai-source):
+        // conversational AI pages (/ai-product | /ai-business-research) via fetchAiQuery.
         setLoading(true);
         try {
           const response = await fetchAiQuery(searchQuery, dispatch);
@@ -105,7 +108,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           setLoading(false);
         }
       } else {
-        // Product or Seller Search functionality
+        // Seller / PPD plain search (Ask AI OFF on non-product tabs)
         if (activeTab === 'seller') {
           // Redirect to seller search page with product name
           window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
