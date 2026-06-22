@@ -494,6 +494,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
     if (location.searchText?.trim()) {
       setSelectedCountries([]);
+      setActiveQuickFilter(null);
       applyLocationFilter(
         {
           type: 'MANUAL',
@@ -513,6 +514,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         : 'SAME_COUNTRY';
 
     setSelectedCountries([]);
+    setActiveQuickFilter(null);
     applyLocationFilter(
       {
         type: filterType,
@@ -526,7 +528,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         radiusKm: hasCoordinates ? 100 : undefined,
       },
       location.label,
-      filterType
+      null
     );
     setShowLocationModal(false);
   };
