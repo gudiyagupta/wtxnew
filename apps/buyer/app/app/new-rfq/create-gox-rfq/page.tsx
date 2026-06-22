@@ -1719,7 +1719,7 @@ const CreateGoxPage = () => {
       // Prepare API input
       const input = {
         ...(linkedPpdPoId && { ppdPOIDForRawMaterial: linkedPpdPoId }),
-        ...(isLivestockShipmentType && { ppdPoId: linkedPpdPoId }),
+         ppdPoId: linkedPpdPoId,
         ...(productIdIndex !== null && { productIdIndex }),
         additionalNotes: additionalNotes,
         attachments: formattedAttachments,
