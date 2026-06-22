@@ -179,20 +179,37 @@ export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) 
         : {
             bool: {
               should: [
+                // Exact phrase match ranks highest (e.g. "mango" in "Tasty Mango").
+                { match_phrase: { name: { query: searchQuery, boost: 20 } } },
+                // Stemmed/fuzzy match so plural<->singular and minor typos still hit
+                // (e.g. "mangoes" -> "Mango"). fuzziness AUTO gives edit distance 2 for
+                // terms of 6+ chars, which a fixed fuzziness of 1 missed.
+                {
+                  multi_match: {
+                    query: searchQuery,
+                    fields: ['name^3', 'searchableName^2'],
+                    operator: 'and',
+                    fuzziness: 'AUTO',
+                    prefix_length: 1,
+                    boost: 5,
+                  },
+                },
+                // Substring wildcard kept, but de-boosted so it no longer dominates _score.
                 {
                   bool: {
                     must: [{ wildcard: { name: `*${searchQuery.toLowerCase()}*` } }],
                     must_not: [{ term: { isSellerSuspended: true } }],
-                    boost: 100,
+                    boost: 10,
                   },
                 },
                 { match: { keywords: { query: searchQuery, operator: 'or', boost: 1 } } },
+                { match: { description: { query: searchQuery, operator: 'or', boost: 0.5 } } },
                 {
                   match: {
                     searchableName: {
                       query: searchQuery,
-                      fuzziness: 1,
-                      prefix_length: 2,
+                      fuzziness: 'AUTO',
+                      prefix_length: 1,
                       operator: 'and',
                       boost: 0.5,
                     },
