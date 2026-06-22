@@ -484,6 +484,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({
                   </span>
                 </div>
               )}
+              
               <div className={`${styles.paymentSummaryItem} ${styles.paymentSummarySubtotal}`}>
                 <span className={styles.paymentSummaryLabel}>SubTotal:</span>
                 <span className={styles.paymentSummaryAmount}>
