@@ -382,7 +382,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
     const intentParam = searchParams.get('intent');
     if (isAi && intentParam) {
       try {
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(intentParam))));
+        const decoded = JSON.parse(
+          decodeURIComponent(escape(atob(intentParam)))
+        ) as ParsedSearchIntent;
         if (!isUsableAiIntent(decoded)) {
           setAiIntent(null);
           setAiSearchKeyword(null);
