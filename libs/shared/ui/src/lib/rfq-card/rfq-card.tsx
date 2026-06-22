@@ -292,7 +292,9 @@ export const RfqCard: React.FC<RfqCardProps> = ({
               )}
               <span
                 className={`${styles.badge} ${
-                  rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
+                  rfq.status === 'Open'
+                    ? styles.badgeOpen
+                    : styles[`tone${tone}`]
                 }`}
               >
                 {label}
