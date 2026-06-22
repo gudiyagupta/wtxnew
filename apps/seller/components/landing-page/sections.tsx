@@ -359,7 +359,7 @@ const differentFeatures = [
   {
     icon: FileCheck2,
     title: "A verifiable record + market window",
-    body: "Every paid order generates a Digital Sellable Receipt, blockchain-anchored proof of trade transferred at each handoff by QR scan or tap. Watch the Secondary Marketplace to see live demand for crops like yours before you plant or list the next one.",
+    body: "Every paid order generates a Digital Sellable Receipt, proof of sale transferred at each handoff by QR scan or tap. Watch the Secondary Marketplace to see live demand for crops like yours before you plant or list the next one.",
   },
   {
     icon: TrendingUp,
@@ -604,7 +604,7 @@ export function Timeline() {
             What you should see, and when
           </span>
           <h2 className="mt-5 text-3xl font-extrabold leading-tight md:text-5xl text-white">
-            We don’t trade in promises. Here’s the growth journey.
+          We don't deal in promises. Here’s the growth journey.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-white/70">
             Every seller follows the same path through the WTX ecosystem, from a
@@ -622,7 +622,7 @@ export function Timeline() {
                 </span>
                 <div>
                   <h3 className="font-display text-lg font-bold text-white">
-                    Trade volume & revenue progression
+                  Sales volume & revenue progression
                   </h3>
                   <p className="text-sm text-white/55">
                     The compounding curve of a verified seller over time

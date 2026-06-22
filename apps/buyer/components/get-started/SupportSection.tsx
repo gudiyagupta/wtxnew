@@ -22,7 +22,7 @@ const supportPaths = [
     icon: Headphones,
     title: 'In-app support',
     eyebrow: "Once you're transacting",
-    body: 'Every active order has a Get Help button. Human response. U.S. team. 24/7 coverage for live trades.',
+    body: 'Every active order has a Get Help button. Human response. U.S. team. 24/7 coverage for live orders.',
     cta: 'See live coverage',
   },
 ];
@@ -98,11 +98,11 @@ export function SupportSection() {
         <div className="mt-16 grid gap-8 rounded-3xl border border-white/10 bg-white/5 p-8 md:grid-cols-[1.4fr_1fr] md:p-12">
           <div>
             <h3 className="text-2xl font-bold md:text-3xl">
-              Your first trade is also your hardest.{' '}
+              Your first order is also your hardest.{' '}
               <span className="text-accent-green">After that, it's just how you source.</span>
             </h3>
             <p className="mt-4 text-white/75">
-              Most buyers post a second RFQ within hours of closing their first trade — and rarely
+              Most buyers post a second RFQ of closing their first order — and rarely
               call support again until they want to scale. Once you've watched the rails do the
               job, going back to brokers and wire chases feels like working with one hand tied.
             </p>

@@ -39,7 +39,7 @@ export function HeroSection() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="mt-5 text-3xl font-bold leading-[1.1] sm:text-5xl lg:text-6xl lg:leading-[1.05]"
           >
-            Payments that move at the speed of the trade.
+            Payments that move at the speed of the deal.
           </motion.h1>
 
           <motion.p
@@ -48,7 +48,7 @@ export function HeroSection() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="mt-6 max-w-xl text-lg text-white/75"
           >
-            Payments infrastructure for global food trade. Funds in. Funds out.
+            Payments infrastructure for the global food supply chain. Funds in. Funds out.
             Across borders. Across currencies. On rails built for the job, not
             bolted onto consumer-grade payment apps and hoped to scale.
           </motion.p>
@@ -63,7 +63,7 @@ export function HeroSection() {
               href="#get-started"
               className="rounded-full bg-accent-green px-6 py-3 font-medium text-navy transition hover:brightness-110"
             >
-              Fund your first trade
+              Fund your first order
             </a>
             <a
               href="#safe"

@@ -35,7 +35,7 @@ export default function HeroSection() {
           className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-white/80"
         >
           <ShieldCheck className="h-3.5 w-3.5 text-emerald" />
-          WTX Trade Assurance
+          WTX Buyer Protection
         </motion.div>
 
         {/* Main headline */}

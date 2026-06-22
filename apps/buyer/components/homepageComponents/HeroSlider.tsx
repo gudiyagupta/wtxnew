@@ -33,14 +33,14 @@ const HeroSlider = () => {
 const messages = useMemo(
   () => [
     {
-      title: 'The Operating System for Global Food Trade',
+      title: 'The Operating System for the Global Food Supply Chain',
       subTitle:"Source to settlement. Six integrated apps. One verified network.",
       desc1: 'Verified growers, processors, packers, and logistics across 40+ countries.',
-      desc2: 'Every trade traceable from the field to your dock.',
+      desc2: 'Every order traceable from the field to your dock.',
       desc3: 'Built where fragmented supply chains used to be.',
     },
     {
-      title: '97% U.S. farms. Already on the map. Trade is moving',
+      title: '97% U.S. farms. Already on the map. The chain is moving.',
       subTitle:'We pre-loaded the entire national catalog, and let the farmers come claim what was already theirs.',
       desc1: 'Farmers: find your farm in 10 seconds. Claim it in 90.',
       desc2: '6.1M+ products pre-cataloged with active quotes across 29+ verified categories.',

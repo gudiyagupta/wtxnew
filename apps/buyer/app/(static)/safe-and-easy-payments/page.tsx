@@ -11,7 +11,7 @@ import { TrustWhySection } from 'apps/buyer/components/safe-payments/TrustWhySec
 export const metadata: Metadata = {
   title: `Safe and Easy Payments - ${PAGE_TITLE}`,
   description:
-    'Payments infrastructure for global food trade — escrow on U.S.-regulated rails, milestone-gated release, KYC/KYB, locked FX, and local-currency payouts.',
+    'Payments infrastructure for the global food supply chain — escrow on U.S.-regulated rails, milestone-gated release, KYC/KYB, locked FX, and local-currency payouts.',
 };
 
 function SafeAndEasyPayments() {

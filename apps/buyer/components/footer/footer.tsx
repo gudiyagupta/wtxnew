@@ -31,7 +31,7 @@ function Footer() {
               <span className="footer-para">The global food system is broken.</span>
               <span className="footer-para">Farmers produce the world&apos;s food and capture the smallest slice of its value. Layers of intermediaries extract margin, obscure accountability, and slow the chain to a crawl. Food is lost. Traceability is weak. And global hunger persists alongside global overproduction.</span>
               <span className="footer-para">We&apos;re rebuilding it.</span>
-              <span className="footer-para">Not as a marketplace. As the operating system for global food trade, six integrated apps, one verified network, source to settlement.</span>
+              <span className="footer-para">Not as a marketplace. As the Operating System for the Global Food Supply Chain, six integrated apps, one verified network, source to settlement.</span>
               <span className="footer-para"><strong>Buyer · Seller · PPD · GoX · WTX Payments · LaborX.</strong>{' '}One ecosystem.</span>
               <span className="footer-para"><strong>Verified. Visible. Valued.</strong></span>
             </p>
