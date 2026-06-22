@@ -12,7 +12,7 @@ export default function HeroSection() {
         <div className={styles.heroContent}>
           <h1 id="hero-heading" className={styles.heroTitle}>
             <span className={styles.titleLine}>Sell Direct.</span>
-            <span className={styles.titleLine}>Trade Globally.</span>
+            <span className={styles.titleLine}>Sell Globally.</span>
             <span className={styles.titleLineGreen}>Get Paid Fairly.</span>
           </h1>
           <blockquote className={styles.heroQuote}>

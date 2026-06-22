@@ -33,7 +33,7 @@ export function WhyWho() {
             </h2>
             <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-ink/70 md:text-base">
               <p>
-                Conventional global trade asks the parties to trust each other. WTX asks the system to enforce the trade.
+                Conventional global trade asks the parties to trust each other. WTX asks the system to enforce the deal.
               </p>
               <p className="font-medium text-ink">
                 That's the difference between a marketplace and an operating system.
@@ -60,17 +60,17 @@ export function WhyWho() {
           >
             <div className="inline-flex items-center gap-2 rounded-full bg-emerald/10 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-emerald">
               <Users2 className="h-3.5 w-3.5" />
-              Who transacts with Trade Assurance
+              Who transacts with Buyer Protection
             </div>
             <h2 className="mt-5 text-balance font-display text-3xl font-semibold text-ink md:text-4xl">
               Every transaction on WTX, between verified participants.
             </h2>
             <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-ink/70 md:text-base">
               <p>
-                Trade Assurance covers every transaction on WTX between verified participants. That's not most platforms, it's all of them on ours.
+                Buyer Protection covers every transaction on WTX between verified participants. That's not most platforms, it's all of them on ours.
               </p>
               <p>
-                If you operate at the level WTX was built for, traceable sourcing, real capacity, regulated payments, verifiable identity, Trade Assurance is the default state of every trade you make here.
+                If you operate at the level WTX was built for, traceable sourcing, real capacity, regulated payments, verifiable identity, Buyer Protection is every transaction you make here.
               </p>
             </div>
 

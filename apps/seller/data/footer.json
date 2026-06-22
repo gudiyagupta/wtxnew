@@ -6,7 +6,7 @@
     ]
   },
   {
-    "title": "Trade Assurance",
+    "title": "Buyer Protection",
     "links": [
       { "text": "Safe and Easy Payments", "base": "buyer", "path": "/safe-and-easy-payments" },
       { "text": "On-Time Shipping", "base": "gox", "path": "" }
