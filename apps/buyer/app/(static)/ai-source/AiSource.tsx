@@ -31,13 +31,13 @@ const AiSource = () => {
             World TradeX AI Assistant
           </h1>
           <p className="lead text-white mb-5">
-            Your intelligent guide to global trade, procurement, manufacturing,
+            Your intelligent guide to global sourcing, procurement, manufacturing,
             and logistics
           </p>
 
           <div className="search-container-wrapper">
             <div className="search-container-main bg-white position-relative mx-auto">
-              <AiSearchBar/>
+              <AiSearchBar />
             </div>
           </div>
           <div className="search-examples mt-4 text-white">

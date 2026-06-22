@@ -11,7 +11,7 @@ const VIDEOS = [
   'Funding Escrow and Why It Protects You',
   'Reading the Integrity Tracker',
   'How Connect Order Links Sub-Orders',
-  'Confirming Delivery and Closing the Trade',
+  'Confirming Delivery and Closing the Order',
   'Understanding Your Digital Sellable Receipt',
 ];
 

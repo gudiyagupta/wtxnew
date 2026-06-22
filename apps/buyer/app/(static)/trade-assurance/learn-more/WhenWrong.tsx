@@ -23,7 +23,7 @@ export default function WhenWrong() {
           <div>
             <div className="text-xs uppercase tracking-[0.2em] text-primary">If something goes wrong</div>
             <h2 className="mt-3 text-balance text-4xl font-semibold text-ink md:text-5xl">
-              Every trade has a documented resolution path.
+            Every transaction has a documented resolution path.
             </h2>
           </div>
           <div className="inline-flex items-center gap-3 self-start rounded-full bg-surface px-5 py-3 text-sm text-ink/70 md:self-end">

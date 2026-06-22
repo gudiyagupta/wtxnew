@@ -1,49 +1,4 @@
 'use client';
-
-/**
- * HeroSection — Trade Assurance / Learn More page (Buyer side)
- *
- * Full-viewport hero displayed at the top of /trade-assurance/learn-more.
- *
- * Layout layers (back → front):
- *   1. Background image (opacity-25) — dimmed shipping-port photo from Unsplash
- *   2. Solid black overlay (bg-black/60) — ensures text contrast regardless of image content
- *   3. Ink gradient (from-ink/80 → ink) — fades the bottom into the page background color
- *   4. Grid texture (bg-grid, opacity-30) — subtle dot/line pattern for visual depth
- *   5. Content — badge, headline, subtext, CTA buttons, stat cards
- *
- * Animations: framer-motion (motion/react) — each content block fades + slides up with
- * staggered delays so the hero feels alive on first load.
- *
- * Stat cards at the bottom (6 layers / 100% KYC / 0 PII / 24-7) are rendered from a
- * plain array so adding or removing a stat only requires editing that array.
- *
- * Color tokens used (defined in Tailwind config):
- *   - `ink`    — near-black brand background
- *   - `emerald`— brand accent green
- */
-
-// NOTE: The original Bootstrap-based HeroSection (props: imageUrl, headingText, subText)
-// has been replaced by this self-contained component. The old code is kept below for reference.
-//
-// import Image, { StaticImageData } from 'next/image';
-// import React from 'react';
-// interface HeroSectionProps {
-//   imageUrl: string | StaticImageData;
-//   headingText: string;
-//   subText?: string;
-// }
-// const HeroSection: React.FC<HeroSectionProps> = ({ imageUrl, headingText = '', subText = '' }) => {
-//   return (
-//     <header className="d-flex flex-column position-relative min-vh-50 w-100 overflow-hidden text-white fw-bold justify-content-center px-5 py-5">
-//       <Image src={imageUrl} alt="Hero background" className="position-absolute h-100 w-100 object-cover top-0 start-0" />
-//       <h1 className="text-white position-relative w-75 max-w-100 px-3 fs-1">{headingText}</h1>
-//       {subText && <p className="text-secondary position-relative w-75 max-w-100 px-3 fs-6">{subText}</p>}
-//     </header>
-//   );
-// };
-// export default HeroSection;
-
 import { motion } from "motion/react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 
@@ -80,7 +35,7 @@ export default function HeroSection() {
           className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-white/80"
         >
           <ShieldCheck className="h-3.5 w-3.5 text-emerald" />
-          WTX Trade Assurance
+          WTX Buyer Protection
         </motion.div>
 
         {/* Main headline */}
