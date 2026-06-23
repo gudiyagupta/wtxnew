@@ -254,7 +254,7 @@ export function WTXAboutSections() {
                 tag: 'Investors, partners, governments',
                 title: 'Contact us',
                 tint: 'var(--accent-coral)',
-                link: '#',
+                link: '/contact-us',
               },
             ].map((c) => (
               <motion.a
