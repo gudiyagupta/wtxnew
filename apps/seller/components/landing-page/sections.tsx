@@ -135,8 +135,7 @@ export function PatternSection() {
         <Reveal delay={0.15}>
           <div className="mt-10 rounded-3xl border border-white/10 bg-gradient-to-r from-brand/30 to-emerald/20 p-8 md:p-10">
             <p className="text-xl font-semibold leading-relaxed md:text-2xl">
-              <span className="text-emerald">World TradeX</span> is the marketplace doing this for
-              global food trade, and right now, buyers are arriving faster than verified sellers.
+              <span className="text-emerald">World TradeX</span> is for the global food supply chain, and right now, buyers are arriving faster than verified sellers.
             </p>
           </div>
         </Reveal>
