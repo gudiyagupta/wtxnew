@@ -255,3 +255,94 @@ export const buildSmartFillPackage = (
 
   return hasAny ? builtPackage : null;
 };
+
+// Color/quality adjectives that are NOT distinguishing on their own.
+// A shared generic modifier (e.g. "red") must never produce a match.
+const SMART_FILL_GENERIC_TOKENS = new Set([
+  'red', 'green', 'yellow', 'white', 'black', 'brown',
+  'organic', 'fresh', 'dried', 'raw', 'whole', 'natural',
+  'premium', 'grade', 'quality', 'frozen', 'pure',
+]);
+
+// Light singularization so "onions" matches "onion". Local to the matcher —
+// we do NOT touch normalizeSmartFillText (its output feeds notes/package parsing).
+const stemSmartFillToken = (token: string): string => {
+  if (token.length >= 5 && token.endsWith('es')) return token.slice(0, -2);
+  if (token.length >= 4 && token.endsWith('s')) return token.slice(0, -1);
+  return token;
+};
+
+const stemmedTokenSet = (value?: unknown): Set<string> =>
+  new Set(smartFillTokens(value).map(stemSmartFillToken));
+
+export interface SmartFillProductMatch<TProduct = unknown> {
+  product: TProduct;
+  /** Jaccard over stemmed name token sets, 0..1. */
+  nameScore: number;
+  /** Count of shared NON-generic name tokens. */
+  distinguishingMatches: number;
+  /** Count of shared blob tokens — weak tiebreaker only. */
+  blobScore: number;
+}
+
+const getProductLabel = (product: any): string =>
+  product?.productName || product?.label || product?.value || '';
+
+/**
+ * Pure, testable product matcher for Smart Fill.
+ *
+ * Matching is driven by the extracted PRODUCT NAME vs each catalog label.
+ * A product is only eligible if:
+ *   1. Jaccard(name tokens) >= threshold, AND
+ *   2. at least one shared token is a distinguishing (non-generic) token.
+ * The broad text blob is used ONLY to break ties between already-eligible
+ * candidates — never as the sole basis for a selection.
+ *
+ * Returns null when no product clears the threshold (caller must leave the
+ * dropdown unselected rather than force a weak match).
+ */
+export const matchSmartFillProduct = <TProduct = any>(
+  extracted: { productName?: unknown; blobText?: unknown },
+  productList: TProduct[] | null | undefined,
+  threshold = 0.5
+): SmartFillProductMatch<TProduct> | null => {
+  const nameTokens = stemmedTokenSet(extracted?.productName);
+  if (nameTokens.size === 0) return null; // empty extracted name → no match
+
+  const blobTokens = stemmedTokenSet(extracted?.blobText);
+
+  const scored = (productList || [])
+    .map((product) => {
+      const productNameTokens = stemmedTokenSet(getProductLabel(product));
+      if (productNameTokens.size === 0) {
+        return { product, nameScore: 0, distinguishingMatches: 0, blobScore: 0 };
+      }
+
+      let intersection = 0;
+      let distinguishingMatches = 0;
+      productNameTokens.forEach((t) => {
+        if (nameTokens.has(t)) {
+          intersection += 1;
+          if (!SMART_FILL_GENERIC_TOKENS.has(t)) distinguishingMatches += 1;
+        }
+      });
+      const union = new Set([...nameTokens, ...productNameTokens]).size;
+      const nameScore = union === 0 ? 0 : intersection / union;
+
+      let blobScore = 0;
+      productNameTokens.forEach((t) => {
+        if (blobTokens.has(t)) blobScore += 1;
+      });
+
+      return { product, nameScore, distinguishingMatches, blobScore };
+    })
+    .filter((c) => c.nameScore >= threshold && c.distinguishingMatches >= 1)
+    .sort(
+      (a, b) =>
+        b.nameScore - a.nameScore ||
+        b.distinguishingMatches - a.distinguishingMatches ||
+        b.blobScore - a.blobScore // weak tiebreaker only
+    );
+
+  return scored[0] ?? null;
+};

@@ -123,12 +123,12 @@ export default function ProtectionOverview() {
               certificate forged, the seller's WhatsApp number disconnected.
             </p>
             <p>
-              This is what global food trade looks like every day. Money moves before goods clear. Quality gets verified
+              What global food sourcing looks like every day. Money moves before goods clear. Quality gets verified
               by the seller who's selling it. Disputes get settled by lawyers in jurisdictions where the buyer has no
               leverage. The chain assumes trust it has no way to enforce.
             </p>
             <p className="font-medium text-primary">
-              WTX Trade Assurance was built so that trade never happens that way on our platform.
+              WTX Buyer Protection was built so that this never happens that way on our platform.
             </p>
           </div>
         </motion.div>

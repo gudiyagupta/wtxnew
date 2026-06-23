@@ -29,6 +29,7 @@ interface ChatBoxProps {
   isGroupChat?: boolean;
   orderStatus?: string;
   groupParticipants?: Array<{ businessName: string; role: string }>;
+  isBlockedByMe?: boolean;
 }
 
 const ChatBox: React.FC<ChatBoxProps> = ({
@@ -48,6 +49,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   isGroupChat = false,
   orderStatus,
   groupParticipants = [],
+  isBlockedByMe = false,
 }) => {
   const typingTimeoutRef = useRef<any>(null);
   const isTypingRef = useRef(false);
@@ -57,7 +59,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [mentionPosition, setMentionPosition] = useState({ top: 0, left: 0 });
 
   const isTerminalState = orderStatus === 'Delivered' || orderStatus === 'Cancelled';
-  const isDisabled = isGroupChat && isTerminalState;
+  const isDisabled = isBlockedByMe || (isGroupChat && isTerminalState);
 
   useEffect(() => {
     if (!isGroupChat || !value) { setShowMentionDropdown(false); return; }

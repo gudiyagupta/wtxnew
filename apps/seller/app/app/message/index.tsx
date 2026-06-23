@@ -5,7 +5,7 @@ import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 // static imports
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, BlockedUserBanner } from '@wtx/shared/ui';
 import {
   ChatBox,
   ChatComponent,
@@ -851,13 +851,20 @@ const Message = () => {
         )
         .map((message: any) => ({
           ...message,
-          // Map messageDeliveryStatus to status for UI
           status: message.messageDeliveryStatus?.toLowerCase() || 'sent',
-          // Map replyMessageId to replyMessage for UI
           replyMessage: message.replyMessageId || null,
         }));
       setMessageList(updatedList || []);
       setmesssageLoading(false);
+
+      const derivedIsBlockedByMe = data?.blocked
+        ? !!(data.blocked.buyer || data.blocked.ppd || data.blocked.transx)
+        : data?.isBlockedByMe;
+      if (derivedIsBlockedByMe !== undefined) {
+        setSelectedUser((prev: any) =>
+          prev ? { ...prev, isBlockedByMe: !!derivedIsBlockedByMe } : prev
+        );
+      }
     };
 
     // Add listener once
@@ -1065,6 +1072,20 @@ const Message = () => {
       console.error('Error handling chat selection:', error);
       toast.error('Failed to open chat');
     }
+  };
+
+  // Block/Unblock chat socket emit
+  const blockUnblockChatHandler = (block: boolean) => {
+    Messagesocket.emit(SOCKET_MESSAGE_EVENTS.BLOCK_CHAT, {
+      chatId: selectedUser?.id,
+      blockBuyer: selectedUser?.buyerId ? block : false,
+      blockPpd: selectedUser?.ppdId ? block : false,
+      blockTransx: selectedUser?.transxId ? block : false,
+      blockSeller: false,
+    });
+    setSelectedUser((prev: any) =>
+      prev ? { ...prev, isBlockedByMe: block } : prev
+    );
   };
 
   // Mute Unmute chat socket emit
@@ -1359,6 +1380,7 @@ const Message = () => {
                             setCustomSelected={setCustomSelected}
                             clearChatHandler={clearChatHandler}
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
+                            blockUnblockChatHandler={!isGroupChat ? blockUnblockChatHandler : undefined}
                             setIsChatOpen={handleBackToList}
                             onGroupDetailsOpen={isGroupChat ? () => setIsGroupDetailsOpen(true) : undefined}
                             groupChatOnlineCount={isGroupChat ? groupChatOnlineCount : undefined}
@@ -1393,24 +1415,29 @@ const Message = () => {
                             isGroupChat={isGroupChat}
                           />
                           <div>
-                            <ChatBox
-                              media={media}
-                              mentionedPoList={mentionedPoList}
-                              mentionedRfqList={mentionedRfqList}
-                              value={value}
-                              setValue={setValue}
-                              sendMessageHandler={sendMessageHandler}
-                              setOpenMessageOrder={setOpenMessageOrder}
-                              setOpenRFD={setOpenRFD}
-                              setMedia={setMedia}
-                              replyToMessage={replyToMessage}
-                              setReplyToMessage={setReplyToMessage}
-                              selectedUser={selectedUser}
-                              emitTyping={emitTyping}
-                              isGroupChat={isGroupChat}
-                              orderStatus={groupOrderStatus?.orderStatus || selectedUser?.orderStatus}
-                              groupParticipants={getGroupParticipants().map((p) => ({ businessName: p.businessName, role: p.role }))}
-                            />
+                            {selectedUser?.isBlockedByMe ? (
+                              <BlockedUserBanner onUnblock={() => blockUnblockChatHandler(false)} />
+                            ) : (
+                              <ChatBox
+                                media={media}
+                                mentionedPoList={mentionedPoList}
+                                mentionedRfqList={mentionedRfqList}
+                                value={value}
+                                setValue={setValue}
+                                sendMessageHandler={sendMessageHandler}
+                                setOpenMessageOrder={setOpenMessageOrder}
+                                setOpenRFD={setOpenRFD}
+                                setMedia={setMedia}
+                                replyToMessage={replyToMessage}
+                                setReplyToMessage={setReplyToMessage}
+                                selectedUser={selectedUser}
+                                emitTyping={emitTyping}
+                                isGroupChat={isGroupChat}
+                                isBlockedByMe={!!selectedUser?.isBlockedByMe}
+                                orderStatus={groupOrderStatus?.orderStatus || selectedUser?.orderStatus}
+                                groupParticipants={getGroupParticipants().map((p) => ({ businessName: p.businessName, role: p.role }))}
+                              />
+                            )}
                           </div>
                         </div>
                       )}

@@ -155,6 +155,27 @@ export const clearGroupChat = async (groupChatId: string) => {
 };
 
 /** Transform API group data for seller (unreadCount.seller) */
+export interface ReportUserPayload {
+  reportedUserId: string;
+  reportedUserType: string;
+  reason: string;
+  concern: string;
+  groupChatId: string;
+}
+
+export const reportUser = async (payload: ReportUserPayload) => {
+  const response = await fetch(`${GROUP_CHAT_BASE_URL}/reports`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData?.message || 'Failed to submit report');
+  }
+  return await response.json();
+};
+
 export const transformGroupData = (apiGroup: any) => {
   const isMuted = apiGroup.muted ?? apiGroup.mute ?? false;
   const normalizedOnlineCount = Number(apiGroup.onlineCount ?? apiGroup.onlineParticipantCount ?? 0);

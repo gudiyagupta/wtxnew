@@ -848,6 +848,38 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
     total
     totalRfqCount
     unreadChangeRequestCountTotal
+    appliedLocation {
+      city
+      state
+      country
+    }
+    emptyStateContext {
+      selectedCountry
+      hasResultsInSelectedCountry
+      locationMissing
+    }
+    groupedRFQs {
+      preferredMatches { id matchScore matchTier expiryDate }
+      nearYou          { id matchScore matchTier expiryDate }
+      withinCountry    { id matchScore matchTier expiryDate }
+      global           { id matchScore matchTier expiryDate }
+    }
+    otherAvailableTotal
+    otherAvailableRFQs {
+      id
+      productName
+      status
+      totalView
+      expiryDate
+      createdAt
+      matchTier
+      matchScore
+      address { city state country }
+      preferredLocation
+      preferredVendorLocations { city state country }
+      additionalNotes
+      attachments
+    }
     items {
       id
       typename
@@ -941,6 +973,13 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       trackerData
       selectedQuoteId
       sellerPoId
+      matchScore
+      matchTier
+      preferredVendorLocations {
+        city
+        state
+        country
+      }
       changeRequest {
         message
         read
@@ -952,6 +991,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       buyerName
       unit
       detailRequirements
+      additionalNotes
       status
       productQuotePrice
       createdAt
@@ -969,6 +1009,12 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       categoryId
       normalized_product
       ai_tags
+      recommendationScore
+      oversellRisk
+      recommendationBadge
+      totalView
+      totalNewQuote
+      quoteSenderIds
       changeRequest {
         message
         read
@@ -980,6 +1026,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       buyerName
       unit
       detailRequirements
+      additionalNotes
       status
       productQuotePrice
       createdAt
@@ -997,6 +1044,10 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       categoryId
       normalized_product
       ai_tags
+      recommendationScore
+      totalView
+      totalNewQuote
+      quoteSenderIds
       changeRequest {
         message
         read

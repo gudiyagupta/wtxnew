@@ -907,12 +907,17 @@ export default function ShipmentTrackingCard({
                   {isReadyForPickup &&
                     isAllItemsAdded &&
                     onGenerateQR && (
-                      <button
-                        className={styles.generateQRButton}
-                        onClick={onGenerateQR}
-                      >
-                        Generate QR
-                      </button>
+                      <div className={styles.qrWrapper}>
+                        <p className={styles.qrHintTag}>
+                          Please generate the QR to show for pickup or swipe card
+                        </p>
+                        <button
+                          className={styles.generateQRButton}
+                          onClick={onGenerateQR}
+                        >
+                          Generate QR
+                        </button>
+                      </div>
                     )}
                   {/* Show Track Order button when order is IN_TRANSIT */}
                   {(statusToUse === 'IN_TRANSIT' || statusToUse === 'IN_TRANSIT_PPD') && (
