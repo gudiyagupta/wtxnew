@@ -6,7 +6,7 @@ export const footer = [
     "links": [{ "text": "Help Center", "url": "/contact-us" }]
   },
   {
-    "title": "Trade Assurance",
+    "title": "Buyer Protection",
     "links": [
       { "text": "Safe and easy payments", "url": "/safe-and-easy-payments" },
       { "text": "On time shipping", "url": TRANSX_URL }

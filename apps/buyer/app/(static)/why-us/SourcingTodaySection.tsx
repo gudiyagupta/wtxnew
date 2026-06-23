@@ -53,7 +53,7 @@ export default function SourcingTodaySection() {
           What sourcing looks like today, and why it still works that way.
         </h2>
         <p className="mt-5 max-w-3xl text-lg text-muted-foreground">
-          Walk into the average global food trade today and you'll find a
+          The average global food supply chain today and you'll find a
           five-layer chain between the farm and your loading dock. Each layer
           marks the goods up. Each layer obscures the layer behind it. The system
           isn't broken because anyone wants it to be. It's broken because no one

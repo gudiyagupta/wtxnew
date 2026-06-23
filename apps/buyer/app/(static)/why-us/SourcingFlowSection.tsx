@@ -46,7 +46,7 @@ const steps = [
     icon: ReceiptText,
     color: "#034189",
     title: "Digital Settlement Receipt",
-    body: "The audit trail is permanent. The farmer was paid fairly. The trade closed cleanly.",
+    body: "The audit trail is permanent. The farmer was paid fairly. The order closed cleanly.",
   },
 ];
 
@@ -61,7 +61,7 @@ export default function SourcingFlowSection() {
         className="max-w-3xl"
       >
         <span className="inline-flex items-center gap-2 rounded-full bg-mist px-4 py-1.5 text-sm font-semibold text-primary">
-          A real trade
+          A real order
         </span>
         <h2 className="mt-5 text-3xl font-bold text-ink sm:text-4xl text-balance">
           What a real sourcing flow looks like.
@@ -183,7 +183,7 @@ export default function SourcingFlowSection() {
           />
           <div className="rounded-3xl bg-gradient-navy p-8 text-white shadow-glow">
             <p className="text-lg font-semibold text-balance">
-              This isn't the future. This is the average trade on WTX.
+              This isn't the future. This is the average order on WTX.
             </p>
             <p className="mt-4 text-sm text-white/70">
               → See the full step-by-step walkthrough in the Training Center.

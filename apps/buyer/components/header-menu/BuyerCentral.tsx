@@ -52,7 +52,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
 
             <div className="col-6 col-md-5">
               <h6 className="text-primary fw-bold mb-3 small">
-                Trade Services
+              Sourcing Services
               </h6>
               <div className="d-flex flex-column gap-2">
                 <a

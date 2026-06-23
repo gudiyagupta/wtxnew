@@ -15,7 +15,7 @@ const trustItems = [
 const getStartedCards = [
   {
     label: 'Buyers',
-    action: 'Fund your first trade',
+    action: 'Fund your first order',
     href: '/',
   },
   {
@@ -85,7 +85,7 @@ export function TrustWhySection() {
             <p className="mt-6 text-xl font-semibold">
               That&apos;s not a payment processor with food clients.{' '}
               <span className="text-gradient-brand">
-                That&apos;s payments infrastructure for global food trade.
+                That&apos;s payments infrastructure for the global food supply chain.
               </span>
             </p>
           </Reveal>

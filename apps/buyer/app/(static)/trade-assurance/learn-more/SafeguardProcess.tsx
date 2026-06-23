@@ -1,125 +1,4 @@
 'use client';
-// import Image, { StaticImageData } from 'next/image';
-// // custom
-// import { STEP1_ICON, STEP2_ICON, STEP3_ICON } from 'apps/buyer/assets';
-// interface ProcessStepProps {
-//   iconSrc: string | StaticImageData;
-//   title: string;
-//   description: string;
-// }
-
-// const ProcessStep: React.FC<ProcessStepProps> = ({
-//   iconSrc,
-//   title,
-//   description,
-// }) => {
-//   return (
-//     <div className="flex min-w-60 gap-[18px] flex-wrap grow shrink w-[438px] my-auto rounded-[0px_0px_0px_0px] max-md:max-w-full">
-//       <Image
-//         src={iconSrc}
-//         alt={`${title} icon`}
-//         className="aspect-[1] object-contain w-[54px] shrink-0 rounded-[27px]"
-//       />
-//       <div className="grow shrink-0 basis-0 w-fit mt-3 max-md:max-w-full">
-//         <h3 className="text-[rgba(1,30,43,1)] text-2xl font-bold leading-none max-md:max-w-full">
-//           {title}
-//         </h3>
-//         <p className="text-[rgba(130,130,130,1)] text-base font-semibold leading-6 mt-2 max-md:max-w-full">
-//           {description}
-//         </p>
-//       </div>
-//     </div>
-//   );
-// };
-
-// const SafeguardProcess: React.FC = () => {
-//   return (
-//     <section className="bg-white d-flex flex-column align-items-center justify-content-center py-5 px-4 my-10">
-//       <div className="w-100 max-w-75 text-center">
-//         <h2 className="text-dark fs-2 fw-bold">
-//           How We Safeguard Your Agricultural Purchases
-//         </h2>
-//         <p className="text-secondary fs-5 fw-semibold mt-3">
-//           World TradeX Protection simplifies and secures global agricultural
-//           trade. Here’s how it works:
-//         </p>
-//       </div>
-
-//       <div className="d-flex flex-wrap justify-content-center mt-5">
-//         <div className="d-flex flex-wrap gap-3 align-items-start w-50">
-//           <Image
-//             src={STEP1_ICON}
-//             alt="Place a Secure Order icon"
-//             className="rounded-circle"
-//             width={54}
-//             height={54}
-//           />
-//           <div>
-//             <h3 className="text-dark fs-4 fw-bold">Place a Secure Order</h3>
-//             <p className="text-secondary fs-6 fw-semibold mt-2">
-//               Discuss and finalize an order with a verified supplier on our
-//               platform.
-//             </p>
-//           </div>
-//         </div>
-
-//         <div className="d-flex gap-3 align-items-start w-50">
-//           <Image
-//             src={STEP2_ICON}
-//             alt="Pay Safely Through Our Platform icon"
-//             className="rounded-circle"
-//             width={54}
-//             height={54}
-//           />
-//           <div>
-//             <h3 className="text-dark fs-4 fw-bold">
-//               Pay Safely Through Our Platform
-//             </h3>
-//             <p className="text-secondary fs-6 fw-semibold mt-2">
-//               Choose from multiple online payment methods or make a bank
-//               transfer securely.
-//             </p>
-//           </div>
-//         </div>
-//       </div>
-
-//       <div className="d-flex gap-3 align-items-start mt-4 ">
-//         <Image
-//           src={STEP3_ICON}
-//           alt="Funds Held in Escrow icon"
-//           className="rounded-circle"
-//           width={54}
-//           height={54}
-//         />
-//         <div>
-//           <h3 className="text-dark fs-4 fw-bold">Funds Held in Escrow</h3>
-//           <p className="text-secondary fs-6 fw-semibold mt-2">
-//             Your payment is held securely and released only when you confirm
-//             product quality upon delivery.
-//           </p>
-//         </div>
-//       </div>
-
-//       <figure className="mt-5 text-center px-18">
-//         <img
-//           src="https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/053f800cab89e72a47d0f188a4d29953290e4cb2?placeholderIfAbsent=true"
-//           alt="Trade assurance process diagram"
-//           className="img-fluid"
-//         />
-//         <figcaption className="d-flex justify-content-between mt-3 fs-5 fw-bold mx-8">
-//           <span>The Buyer</span>
-//           <span className="text-primary ms-4">Trade Assurance</span>
-//           <span>The Supplier</span>
-//         </figcaption>
-//       </figure>
-//     </section>
-//   );
-// };
-
-// export default SafeguardProcess;
-
-
-// new ui code 
 
 import { motion } from "motion/react";
 import { UserCheck, Landmark, GitBranch, FileLock2, Radar, ShieldCheck } from "lucide-react";
@@ -139,7 +18,7 @@ const layers = [
     accent: "var(--navy)",
     title: "Escrow on Regulated Rails",
     lede: "Funds move into escrow held at a U.S.-regulated banking partner, not WTX, not the seller, not a processor's overnight pool.",
-    body: "They sit in a regulated escrow account against your specific order, with a virtual account reference tying every dollar to the trade it belongs to. Funds don't release because the seller asks. They release because the Conditional Release Engine says every milestone cleared.",
+    body: "They sit in a regulated escrow account against your specific order, with a virtual account reference to the order it belongs to. Funds don't release because the seller asks. They release because the Conditional Release Engine says every milestone cleared.",
   },
   {
     n: "03",
@@ -154,8 +33,8 @@ const layers = [
     icon: FileLock2,
     accent: "var(--coral)",
     title: "Digital Sellable Receipt",
-    lede: "Every paid order generates a tamper-evident blockchain proof of trade, transferable only by deliberate QR or NFC Swipe-In.",
-    body: "The DSR is custody made visible. You always know who holds the goods, who paid for them, and what state of the chain they're in. DSRs can also be traded on the Secondary Marketplace, liquidate a commitment mid-pipeline, or acquire goods already moving. No other platform offers a liquid market for in-transit food trade.",
+    lede: "Every paid order generates a tamper-evident blockchain proof of transaction, transferable only by deliberate QR or NFC Swipe-In.",
+    body: "The DSR is custody made visible. You always know who holds the goods, who paid for them, and what state of the chain they're in. DSRs can also be transferred on the Secondary Marketplace, liquidate a commitment mid-pipeline, or acquire goods already moving. No other platform offers a liquid market for in-transit food.",
   },
   {
     n: "05",
@@ -170,7 +49,7 @@ const layers = [
     icon: ShieldCheck,
     accent: "var(--violet)",
     title: "Blockchain-Anchored Audit Trails",
-    lede: "Every trade event hash-anchored to a tamper-evident audit log. No PII. No financial data. Just cryptographic proof.",
+    lede: "Every transaction event hash-anchored to a tamper-evident audit log. No PII. No financial data. Just cryptographic proof.",
     body: "Order placed, quote accepted, milestone cleared, payment released, custody transferred, every event is anchored in the order it happened, exactly when it happened. If a dispute escalates, the record is mathematically defensible.",
   },
 ];
@@ -192,7 +71,7 @@ export default function SafeguardProcess() {
             <span className="text-primary">activated automatically.</span>
           </h2>
           <p className="mt-5 text-lg text-ink/70">
-            Trade Assurance isn't a buyer-protection policy bolted onto a marketplace. It's the operating
+            Buyer Protection isn't a buyer-protection policy bolted onto a marketplace. It's the operating
             infrastructure underneath every transaction.
           </p>
         </motion.div>
