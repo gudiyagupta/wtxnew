@@ -142,6 +142,7 @@ export const clearRecentSearches = () => {
 export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) => {
   const searchTerms: any[] = [];
   const filterTerms: any[] = [];
+  const geoBoostTerms: any[] = [];
  
   // Add enhanced search with wildcard and keywords matching
   if (searchQuery && searchQuery.trim()) {
@@ -304,12 +305,17 @@ export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) 
     });
   }
 
+  // Geo: state/city are applied as ranking BOOSTS (soft), not hard filters. The product
+  // index does not currently carry state/city values, so a hard filter would exclude every
+  // result. This is forward-compatible: the day state/city are backfilled (or new products
+  // are indexed with them), matching products automatically start ranking higher with no
+  // further code change. Country stays a hard filter (below) since it IS populated.
   if (filters.states && filters.states.length > 0) {
-    filterTerms.push({ terms: { state: filters.states } });
+    geoBoostTerms.push({ terms: { state: filters.states, boost: 8 } });
   }
 
   if (filters.cities && filters.cities.length > 0) {
-    filterTerms.push({ terms: { city: filters.cities } });
+    geoBoostTerms.push({ terms: { city: filters.cities, boost: 6 } });
   }
  
   // Add future harvest filter
@@ -387,6 +393,13 @@ export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) 
     track_total_hits: true,
     sort,
   };
+  // Combine geo ranking boosts (state/city) with the ai-strict keyword boost into one
+  // should clause. No minimum_should_match is set, so these only influence ranking — they
+  // never exclude results.
+  const shouldClauses: any[] = [...geoBoostTerms];
+  if (filters.searchMode === 'ai-strict' && searchQuery.trim()) {
+    shouldClauses.push({ match: { keywords: { query: searchQuery, operator: 'or', boost: 1 } } });
+  }
  query.query = {
     bool: {
       must: [{ term: { active: true } }, ...searchTerms],
@@ -394,11 +407,7 @@ export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) 
       ...(filters.searchMode === 'ai-strict' && {
         must_not: [{ term: { isSellerSuspended: true } }],
       }),
-      ...(filters.searchMode === 'ai-strict' && searchQuery.trim() && {
-        should: [
-          { match: { keywords: { query: searchQuery, operator: 'or', boost: 1 } } },
-        ],
-      }),
+      ...(shouldClauses.length > 0 && { should: shouldClauses }),
     },
   };
  
