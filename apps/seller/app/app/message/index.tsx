@@ -5,6 +5,7 @@ import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { pageEnterVariants, pageChildVariants } from 'apps/seller/utils/motionVariants';
 import {
   ChatBox,
   ChatComponent,
@@ -1325,9 +1326,9 @@ const Message = () => {
                   {loading && (
                     <motion.div
                       style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden' }}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.18 }}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
                         <div style={{ padding: '16px', borderBottom: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -1343,7 +1344,7 @@ const Message = () => {
                             style={{ display: 'flex', alignItems: 'flex-start', padding: '16px', borderBottom: '1px solid #f0f0f0', gap: 12 }}
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.18, delay: i * 0.055, ease: [0.0, 0.0, 0.2, 1] }}
+                            transition={{ duration: 0.3, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
                           >
                             <div style={{ width: 48, height: 48, borderRadius: '50%', flexShrink: 0, background: 'linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%)', backgroundSize: '800px 100%', animation: 'shimmer 1.6s ease-in-out infinite' }} />
                             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4 }}>
@@ -1366,9 +1367,9 @@ const Message = () => {
                   <motion.div
                     className="row h-100"
                     style={{ position: 'relative', overflow: 'hidden' }}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.22, ease: [0.0, 0.0, 0.2, 1] }}
+                    initial={{ opacity: 0, y: 8, scale: 0.998 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                   >
                     {(chatList?.length > 0 || activeTab === 'groups') ? (
                     <>
@@ -1381,7 +1382,7 @@ const Message = () => {
                           initial={{ opacity: 0, x: -18 }}
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: -18 }}
-                          transition={{ duration: 0.22, ease: [0.0, 0.0, 0.2, 1] }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                         >
                           <ChatSidebarSearch
                             chatList={chatList}
@@ -1437,7 +1438,7 @@ const Message = () => {
                           initial={{ opacity: 0, x: 18 }}
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: 18 }}
-                          transition={{ duration: 0.22, ease: [0.0, 0.0, 0.2, 1] }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                         >
                           <ChatHeader
                             selectedUser={selectedUser}

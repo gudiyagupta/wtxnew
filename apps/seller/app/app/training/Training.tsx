@@ -7,7 +7,7 @@ import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_TRAINING_FILTER, TRACK_TRAINING_SEARCH } from 'apps/seller/constants';
 import { WTX_LOGO } from 'apps/seller/assets';
 import { GET_TRAINING_LIST } from 'apps/seller/graphql/queries/training';
-import { cardVariants, gridContainerVariants, zeroResultsVariants } from 'apps/seller/utils/motionVariants';
+import { cardVariants, gridContainerVariants, zeroResultsVariants, pageEnterVariants, pageChildVariants, contentRevealVariants } from 'apps/seller/utils/motionVariants';
 import './training.css';
 
 const Training = () => {
@@ -33,14 +33,21 @@ const Training = () => {
 
   return (
     <>
-      <div className="training-wrapper">
-        <div className="training-header">
+      <motion.div
+        className="training-wrapper"
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        {/* 1. Page Title — first in reveal hierarchy */}
+        <motion.div className="training-header" variants={pageChildVariants}>
           <h1 className="training-title">Training Resources</h1>
-        </div>
+        </motion.div>
 
         <div className="training-header-separator" />
 
-        <div className="training-search">
+        {/* 2. Search/filter toolbar — second in reveal hierarchy */}
+        <motion.div className="training-search" variants={pageChildVariants}>
           <TableHeader
             dropdown={true}
             statusOptions={['Latest to Oldest', 'Oldest to Latest']}
@@ -59,25 +66,28 @@ const Training = () => {
             isCalendar={false}
             selctedTabIndex={0}
           />
-        </div>
+        </motion.div>
 
+        {/* 3. Primary data — content list with skeleton hydration */}
+        <motion.div variants={pageChildVariants}>
         <AnimatePresence mode="wait">
           {loading || !hasFetched ? (
+            /* Skeleton hydration: rows emerge with blur-to-clear */
             <motion.div
               key="training-loading"
               className="training-table"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
+              variants={contentRevealVariants}
+              initial="hidden"
+              animate="visible"
+              exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
             >
               {[0, 1, 2, 3].map((i) => (
                 <motion.div
                   key={i}
                   className="training-row"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.18, delay: i * 0.06, ease: [0.0, 0.0, 0.2, 1] }}
+                  initial={{ opacity: 0, y: 12, scale: 0.995 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.32, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div className="training-row-info">
                     <div className="training-row-thumb" style={{ background: 'linear-gradient(90deg,#f0f2f5 25%,#e4e8ee 50%,#f0f2f5 75%)', backgroundSize: '1200px 100%', animation: 'shimmer 1.4s ease-in-out infinite', border: 'none' }} />
@@ -92,6 +102,7 @@ const Training = () => {
               ))}
             </motion.div>
           ) : tutorials?.length > 0 ? (
+            /* Content reveal: rows hydrate from skeleton positions with premium settling */
             <motion.div
               key="training-list"
               className="training-table"
@@ -172,7 +183,8 @@ const Training = () => {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+        </motion.div>
+      </motion.div>
     </>
   );
 };

@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { pageEnterVariants, pageChildVariants, paginationVariants } from '../../../../seller/utils/motionVariants';
 import { useQuery } from '@apollo/client';
 
 //static imports
@@ -146,10 +147,15 @@ const PaymentList = () => {
       ?.search_value;
 
   return (
-    <div className="row payment-list-page">
+    <motion.div
+      className="row payment-list-page"
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className="col-xl-12 col-12 mb-5">
         <div className="payment-card">
-          <div className="payment-header">
+          <motion.div className="payment-header" variants={pageChildVariants}>
             <p className="payment-records">
               {isInitialLoading ? ' ' : totalPayments ? `${totalPayments} Records Found` : 'No Records Found'}
             </p>
@@ -166,9 +172,9 @@ const PaymentList = () => {
                 ))}
               </select>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="payment-table-wrapper">
+          <motion.div className="payment-table-wrapper" variants={pageChildVariants}>
             <div className="table-responsive">
                 <table className="payment-table" style={{ opacity: spinner ? 0.55 : 1, transition: 'opacity 0.16s ease' }}>
                   <thead>
@@ -209,14 +215,20 @@ const PaymentList = () => {
                   <tbody>
                     {isInitialLoading ? (
                       Array.from({ length: 6 }).map((_, i) => (
-                        <tr key={i} className="payment-skeleton-row">
+                        <motion.tr
+                          key={i}
+                          className="payment-skeleton-row"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.3, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                        >
                           <td><span className="payment-skeleton-bone" style={{ width: '80px', height: '14px' }} /></td>
                           <td><span className="payment-skeleton-bone" style={{ width: '60px', height: '14px' }} /></td>
                           <td><span className="payment-skeleton-bone" style={{ width: '40px', height: '14px' }} /></td>
                           <td><span className="payment-skeleton-bone" style={{ width: '70px', height: '14px' }} /></td>
                           <td><span className="payment-skeleton-bone" style={{ width: '90px', height: '14px' }} /></td>
                           <td className="payment-action"><span className="payment-skeleton-bone" style={{ width: '56px', height: '32px', borderRadius: '10px' }} /></td>
-                        </tr>
+                        </motion.tr>
                       ))
                     ) : currentItems?.length !== 0 ? (
                       currentItems?.map((paymnet: any, rowIndex: number) => {
@@ -225,7 +237,7 @@ const PaymentList = () => {
                             key={paymnet?.id}
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.18, delay: Math.min(rowIndex * 0.04, 0.24), ease: [0.0, 0.0, 0.2, 1] }}
+                            transition={{ duration: 0.3, delay: Math.min(rowIndex * 0.04, 0.28), ease: [0.22, 1, 0.36, 1] }}
                           >
                             <td>{paymnet?.orderNumber || 'N/A'}</td>
                             <td>$ {paymnet?.amount ?? '--'}</td>
@@ -257,7 +269,7 @@ const PaymentList = () => {
                             className="payment-empty-state"
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.28, ease: [0.0, 0.0, 0.2, 1] }}
+                            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                           >
                             <span className="payment-empty-state__icon">📋</span>
                             <p className="payment-empty-state__title">No Payments Available</p>
@@ -269,18 +281,27 @@ const PaymentList = () => {
                   </tbody>
                 </table>
             </div>
-          </div>
+          </motion.div>
 
-          {currentItems && currentItems?.length > 0 && (
-            <div className="payment-pagination">
-              <PaginatedItems
-                itemsPerPage={itemsPerPage}
-                items={listPayments}
-                setItemOffset={setItemOffset}
-                currentPage={itemOffset}
-              />
-            </div>
-          )}
+          <AnimatePresence>
+            {currentItems && currentItems?.length > 0 && (
+              <motion.div
+                key="payment-pagination"
+                className="payment-pagination"
+                variants={paginationVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                <PaginatedItems
+                  itemsPerPage={itemsPerPage}
+                  items={listPayments}
+                  setItemOffset={setItemOffset}
+                  currentPage={itemOffset}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {showPaymentHistory && (
@@ -291,7 +312,7 @@ const PaymentList = () => {
           />
         )}
       </div>
-    </div>
+    </motion.div>
   );
 };
 

@@ -5,6 +5,8 @@ import {
   ProfileInfoGrid,
 } from '@wtx/shared/ui';
 import React, { useEffect, useRef, useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { pageEnterVariants } from '../../../utils/motionVariants';
 import type { ChangeEvent } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
@@ -1144,7 +1146,13 @@ const UserProfile = () => {
     return (
       <>
         <style>{`@keyframes profileShimmer{0%{background-position:-1200px 0}100%{background-position:1200px 0}}`}</style>
-        <div className={clsx('container', profileStyles.page)} style={{ paddingTop: '10px' }}>
+        <motion.div
+          className={clsx('container', profileStyles.page)}
+          style={{ paddingTop: '10px' }}
+          variants={pageEnterVariants}
+          initial="hidden"
+          animate="visible"
+        >
           {/* ProfileCard skeleton */}
           <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: '20px 24px', marginBottom: 20 }}>
             {/* Card header row */}
@@ -1199,14 +1207,20 @@ const UserProfile = () => {
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       </>
     );
   }
 
   return (
     <>
-      <div className={clsx('container', profileStyles.page)} style={{paddingTop:"10px"}}>
+      <motion.div
+        className={clsx('container', profileStyles.page)}
+        style={{ paddingTop: '10px' }}
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
         <ProfileCard
           title="Seller Profile"
           actions={
@@ -1612,7 +1626,7 @@ const UserProfile = () => {
             )}
           </ProfileCard>
         </div>
-      </div>
+      </motion.div>
       {showFarmModal && (
         <AddSellerFarm
           onClose={handleCloseModal}

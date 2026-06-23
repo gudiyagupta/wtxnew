@@ -4,6 +4,7 @@ import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './active-rfq.module.css';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import {
   FilterOption,
   RfqToolbar,
@@ -24,7 +25,7 @@ import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import { getKycStatus } from 'apps/seller/utils';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
-import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants } from 'apps/seller/utils/motionVariants';
+import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants, pageEnterVariants, pageChildVariants, contentRevealVariants } from 'apps/seller/utils/motionVariants';
 
 type SortKey = 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
@@ -140,6 +141,8 @@ const formatCountLabel = (totalItems: number) => {
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
+  const [hasFetched, setHasFetched] = useState(false);
+  const [displayedRfqs, setDisplayedRfqs] = useState<RfqItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
@@ -167,6 +170,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     line2: '',
     ctaLabel: 'Start',
   })
+
+  const debouncedSearch = useDebounce(searchTerm, 800);
 
   // Get seller ID from cookies
   useEffect(() => {
@@ -198,8 +203,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     }
 
     // Add search key if search term exists
-    if (searchTerm && searchTerm.trim() !== '') {
-      input.search = searchTerm.trim();
+    if (debouncedSearch && debouncedSearch.trim() !== '') {
+      input.search = debouncedSearch.trim();
     }
 
     if (
@@ -230,7 +235,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   }, [
     currentSeller,
     sortBy,
-    searchTerm,
+    debouncedSearch,
     pageSize,
     from,
     statusFilter,
@@ -247,6 +252,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     },
     skip: !queryInput,
     fetchPolicy: 'network-only',
+    onCompleted: () => setHasFetched(true),
+    onError: () => setHasFetched(true),
   });
 
   // Poll every 30 seconds; stop on unmount to avoid memory leaks
@@ -313,11 +320,20 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     return mapGraphQLRfqsToRfqItems(items);
   }, [data, error]);
 
+  // Commit new results to display state only when data arrives — never clear during a refetch.
+  // This mirrors Active Order's onCompleted pattern and keeps stale cards visible while
+  // isSoftening dims them, preventing skeleton flash on search/filter/refresh.
+  useEffect(() => {
+    if (!loading && hasFetched) {
+      setDisplayedRfqs(error ? [] : graphqlRfqs);
+    }
+  }, [graphqlRfqs, loading, hasFetched, error]);
+
   // Get total count from API
   const totalItems = data?.getCombinedRFQs?.total || 0;
 
-  // Use prop rfqs if explicitly provided, otherwise use GraphQL data
-  const rfqs = propRfqs !== undefined ? propRfqs : graphqlRfqs;
+  // Use prop rfqs if explicitly provided, otherwise use stable displayed data
+  const rfqs = propRfqs !== undefined ? propRfqs : displayedRfqs;
 
   // Reset to first page when filters change
   useEffect(() => {
@@ -335,8 +351,10 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const hasRfqData = rfqs.length > 0;
   // queryInput is null until currentSeller resolves — treat that as still loading
   const isInitialising = !currentSeller || !queryInput;
-  // Show no results only after the query has actually run and returned nothing
-  const noResults = !isInitialising && !loading && (rfqs.length === 0 || error);
+  // Show no results only after a real fetch has completed
+  const noResults = !!currentSeller && !loading && hasFetched && (rfqs.length === 0 || !!error);
+  // Soften (dim) existing cards during refetch instead of replacing with skeleton
+  const isSoftening = loading && hasRfqData;
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -380,19 +398,23 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     }
   };
 
-  // isSoftening: loading while cards are already mounted — dims without unmounting (no flash)
-  const isSoftening = loading && hasRfqData;
-
   return (
-    <section className={styles.container}>
+    <motion.section
+      className={styles.container}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className={styles.inner}>
-        {/* <h1 className={styles.sectionHeading}>{totalItems} Request for Quotation</h1> */}
-        <header className={styles.header}>
+        {/* 1. Page Title — first in reveal hierarchy */}
+        <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
             <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
           </div>
-        </header>
+        </motion.header>
 
+        {/* 2. Filter toolbar — second in reveal hierarchy */}
+        <motion.div variants={pageChildVariants}>
         <RfqToolbar
           styles={styles}
           placeholder='Search by RFQ ID or Name'
@@ -423,40 +445,33 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           }
         />
 
-        {/*
-          4-step fluid recomposition — mirrors buyer new-rfq behaviour:
-          Step 1: Container dims to 0.55 opacity the moment a fetch starts —
-                  old cards stay mounted, no white flash.
-          Step 2: Cards no longer in the result set fade-drift upward (160ms)
-                  via AnimatePresence popLayout, concurrently with the soften.
-          Step 3: Surviving cards reposition smoothly via layout + layoutId
-                  (spring physics, 280ms).
-          Step 4: Incoming cards emerge progressively (220ms staggered) once
-                  isSoftening resolves to false.
-        */}
+        </motion.div>
+
+        {/* 3. Primary data — card grid with filter recomposition */}
+        <motion.div variants={pageChildVariants}>
         <motion.div
           variants={listSoftenVariants}
           animate={isSoftening ? 'transitioning' : 'idle'}
           style={{ willChange: 'opacity' }}
         >
           <AnimatePresence mode="popLayout" initial={false}>
-            {(isInitialising || loading) && !hasRfqData ? (
-              /* ── Initial skeleton — same card shape as RfqCard ── */
+            {(isInitialising || loading) && !hasFetched ? (
+              /* Skeleton hydration: staggered blur-to-clear reveal — only on true first load */
               <motion.div
                 key="seller-rfq-skeleton"
                 className={styles.rfqGrid}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.18 }}
+                variants={contentRevealVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
               >
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <motion.div
                     key={i}
                     className={styles.rfqCard}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.18, delay: i * 0.06, ease: [0.0, 0.0, 0.2, 1] }}
+                    initial={{ opacity: 0, y: 12, scale: 0.99 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.32, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
                     style={{ minHeight: 120 }}
                   >
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -473,20 +488,20 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 ))}
               </motion.div>
             ) : noResults ? (
-              /* ── No results / empty state ── */
+              /* No results / empty state */
               <motion.div
                 key="seller-rfq-empty"
                 variants={zeroResultsVariants}
                 initial="hidden"
                 animate="visible"
-                exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                exit="exit"
               >
                 <div className={styles.emptyResult}>
                   <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
                 </div>
               </motion.div>
             ) : (
-              /* ── Card list with per-card animations ── */
+              /* Filter recomposition: removed cards exit, survivors reposition, new ones enter */
               <motion.div key="seller-rfq-list">
                 <div className={`${styles.rfqGrid} cursor-pointer`}>
                   {rfqs.map((rfq, index) => (
@@ -514,6 +529,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           </AnimatePresence>
         </motion.div>
 
+        {/* 4. Supporting content — pagination settles last */}
         {!isSoftening && hasRfqData && !propRfqs && (
           <AnimatePresence>
             {totalItems > pageSize && (
@@ -534,6 +550,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             )}
           </AnimatePresence>
         )}
+        </motion.div>
         {showOnboardingAlert && (
           <AlertWarningModal
             title={alertText.title}
@@ -550,7 +567,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           />
         )}
       </div>
-    </section>
+    </motion.section>
   );
 };
 

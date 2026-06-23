@@ -2,6 +2,9 @@
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import { pageEnterVariants, pageChildVariants, listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants, contentRevealVariants } from 'apps/seller/utils/motionVariants';
 import styles from '../new-rfq/active-rfq.module.css';
 import {
   FilterOption,
@@ -195,6 +198,8 @@ const formatCountLabel = (count: number) => {
 const OngoingRfqPage = () => {
   const router = useRouter();
   const Messagesocket = useMessageSocketHook();
+  const [hasFetched, setHasFetched] = useState(false);
+  const [displayedRfqs, setDisplayedRfqs] = useState<RfqItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
@@ -209,6 +214,8 @@ const OngoingRfqPage = () => {
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
+
+  const debouncedSearch = useDebounce(searchTerm, 800);
 
   // Get seller ID from cookies
   useEffect(() => {
@@ -240,8 +247,8 @@ const OngoingRfqPage = () => {
     }
 
     // Attach search term if present
-    if (searchTerm && searchTerm.trim() !== '') {
-      input.search = searchTerm.trim();
+    if (debouncedSearch && debouncedSearch.trim() !== '') {
+      input.search = debouncedSearch.trim();
     }
 
     if (
@@ -275,7 +282,7 @@ const OngoingRfqPage = () => {
   }, [
     currentSeller,
     sortBy,
-    searchTerm,
+    debouncedSearch,
     pageSize,
     from,
     statusFilter,
@@ -291,6 +298,8 @@ const OngoingRfqPage = () => {
       input: queryInput,
     },
     skip: !queryInput,
+    onCompleted: () => setHasFetched(true),
+    onError: () => setHasFetched(true),
   });
 
   // Map GraphQL data to RfqItem format (ongoing specific mapper)
@@ -307,11 +316,20 @@ const OngoingRfqPage = () => {
     );
   }, [data]);
 
+  // Commit new results to display state only when data arrives — never clear during a refetch.
+  // This mirrors Active Order's onCompleted pattern and keeps stale cards visible while
+  // isSoftening dims them, preventing skeleton flash on search/filter/refresh.
+  useEffect(() => {
+    if (!loading && hasFetched) {
+      setDisplayedRfqs(error ? [] : graphqlRfqs);
+    }
+  }, [graphqlRfqs, loading, hasFetched, error]);
+
   // Get total count from API
   const totalItems = data?.getCombinedRFQs?.total || 0;
 
-  // Use GraphQL data
-  const rfqs = graphqlRfqs;
+  // Use stable displayed data so stale cards remain visible during refetch
+  const rfqs = displayedRfqs;
 
   // Reset to first page when filters change
   useEffect(() => {
@@ -329,10 +347,10 @@ const OngoingRfqPage = () => {
   const hasRfqData = rfqs.length > 0;
   const hasError = Boolean(error);
   const isInitializing = !currentSeller;
-  const showLoader = isInitializing || loading;
-  const noResults = Boolean(
-    !showLoader && queryInput && (hasError || rfqs.length === 0)
-  );
+  // Show no results only after a real fetch has completed
+  const noResults = !!currentSeller && !loading && hasFetched && (hasError || rfqs.length === 0);
+  // Soften existing cards during refetch — no skeleton flash on search
+  const isSoftening = loading && hasRfqData;
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -421,93 +439,153 @@ const OngoingRfqPage = () => {
   }
 
   return (
-    <section className={styles.container}>
+    <motion.section
+      className={styles.container}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className={styles.inner}>
-        <header className={styles.header}>
+        {/* 1. Page Title — first in reveal hierarchy */}
+        <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
             <h3
               className={`${styles.pageTitle} ${
-                showLoader ? styles.pageTitleHidden : styles.pageTitleVisible
+                (isInitializing || loading) && !hasFetched ? styles.pageTitleHidden : styles.pageTitleVisible
               }`}
             >
               {formatCountLabel(totalItems || rfqs.length)}
             </h3>
           </div>
-        </header>
+        </motion.header>
 
-        <RfqToolbar
-          styles={styles}
-          placeholder="Search by RFQ ID or Name"
-          searchValue={searchTerm}
-          onSearchChange={handleSearchChange}
-          statusValue={statusFilter}
-          onStatusChange={handleStatusChange}
-          statusOptions={statusOptions}
-          sortValue={sortBy}
-          onSortChange={handleSortChange}
-          sortOptions={sortOptions}
-          extraFilter={
-            <>
-              <PostedTimeFilter
-                label="Posted Time"
-                value={postedTimePreset}
-                customRange={postedTimeRange}
-                onChange={handlePostedTimeChange}
-              />
-              <AmountRangeFilter
-                label="Overall Estimated Amount"
-                minValue={minAmount}
-                maxValue={maxAmount}
-                onMinChange={setMinAmount}
-                onMaxChange={setMaxAmount}
-              />
-            </>
-          }
-        />
-
-        {showLoader ? (
-          <div className={styles.rfqGrid}>
-            {Array.from({ length: 3 }).map((_, i) => (
-              <OngoingRfqSkeletonCard key={i} />
-            ))}
-          </div>
-        ) : (
-          <>
-            {rfqs?.length > 0 ? (
+        {/* 2. Filter toolbar — second in reveal hierarchy */}
+        <motion.div variants={pageChildVariants}>
+          <RfqToolbar
+            styles={styles}
+            placeholder="Search by RFQ ID or Name"
+            searchValue={searchTerm}
+            onSearchChange={handleSearchChange}
+            statusValue={statusFilter}
+            onStatusChange={handleStatusChange}
+            statusOptions={statusOptions}
+            sortValue={sortBy}
+            onSortChange={handleSortChange}
+            sortOptions={sortOptions}
+            extraFilter={
               <>
-                <div className={styles.rfqGrid}>
-                  {rfqs.map((rfq) => (
-                    <div key={rfq.id} className={styles.contentFadeIn}>
-                      <OngoingRfqCard
-                        rfq={rfq}
-                        showMoreOptions={false}
-                        showTitleMessageButton={false}
-                        notificationCount={rfq.unreadChangeRequestCount || 0}
-                        onMessageClick={handleMessageClick}
-                      />
-                    </div>
-                  ))}
-                </div>
-                {totalItems > pageSize && (
-                  <CustomPaginationSeller
-                    totalItems={totalItems}
-                    currentPage={currentPage}
-                    pageSize={pageSize}
-                    onPageChange={handlePageChange}
-                  />
-                )}
+                <PostedTimeFilter
+                  label="Posted Time"
+                  value={postedTimePreset}
+                  customRange={postedTimeRange}
+                  onChange={handlePostedTimeChange}
+                />
+                <AmountRangeFilter
+                  label="Overall Estimated Amount"
+                  minValue={minAmount}
+                  maxValue={maxAmount}
+                  onMinChange={setMinAmount}
+                  onMaxChange={setMaxAmount}
+                />
               </>
-            ) : (
-              <div className={styles.emptyResult}>
-                <h2 className={styles.emptyResultTitle}>
-                  No Ongoing RFQs Found
-                </h2>
-              </div>
-            )}
-          </>
-        )}
+            }
+          />
+        </motion.div>
+
+        {/* 3. Primary data — card grid with skeleton hydration and filter recomposition */}
+        <motion.div variants={pageChildVariants}>
+          <motion.div
+            variants={listSoftenVariants}
+            animate={isSoftening ? 'transitioning' : 'idle'}
+            style={{ willChange: 'opacity' }}
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {(isInitializing || loading) && !hasFetched ? (
+                /* Skeleton hydration: staggered blur-to-clear reveal — only on true first load */
+                <motion.div
+                  key="ongoing-rfq-skeleton"
+                  className={styles.rfqGrid}
+                  variants={contentRevealVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
+                >
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, y: 12, scale: 0.99 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.32, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <OngoingRfqSkeletonCard />
+                    </motion.div>
+                  ))}
+                </motion.div>
+              ) : noResults ? (
+                <motion.div
+                  key="ongoing-rfq-empty"
+                  variants={zeroResultsVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                >
+                  <div className={styles.emptyResult}>
+                    <h2 className={styles.emptyResultTitle}>No Ongoing RFQs Found</h2>
+                  </div>
+                </motion.div>
+              ) : (
+                /* Filter recomposition: removed cards exit, survivors reposition, new ones enter */
+                <motion.div key="ongoing-rfq-list">
+                  <div className={styles.rfqGrid}>
+                    {rfqs.map((rfq, index) => (
+                      <motion.div
+                        key={rfq.id}
+                        custom={index}
+                        variants={cardExitVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        layout
+                        layoutId={rfq.id}
+                        style={{ willChange: 'transform, opacity' }}
+                      >
+                        <OngoingRfqCard
+                          rfq={rfq}
+                          showMoreOptions={false}
+                          showTitleMessageButton={false}
+                          notificationCount={rfq.unreadChangeRequestCount || 0}
+                          onMessageClick={handleMessageClick}
+                        />
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  {/* 4. Supporting content — pagination settles last */}
+                  <AnimatePresence>
+                    {totalItems > pageSize && (
+                      <motion.div
+                        key="ongoing-rfq-pagination"
+                        variants={paginationVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                      >
+                        <CustomPaginationSeller
+                          totalItems={totalItems}
+                          currentPage={currentPage}
+                          pageSize={pageSize}
+                          onPageChange={handlePageChange}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 };
 

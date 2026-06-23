@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { pageEnterVariants, pageChildVariants, tableRowVariants, paginationVariants, zeroResultsVariants } from 'apps/seller/utils/motionVariants';
 import { useQuery, useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
@@ -568,7 +570,12 @@ const TrackerManagerPage = () => {
       ...shimmer, width: w, height: h, ...extra,
     });
     return (
-      <section style={{ width: '100%', minHeight: 'calc(100vh - 140px)', padding: '5px', background: '#ffffff' }}>
+      <motion.section
+        style={{ width: '100%', minHeight: 'calc(100vh - 140px)', padding: '5px', background: '#ffffff' }}
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
         <style>{`
           @keyframes trackerManagerShimmer {
             0%   { background-position: 200% 0; }
@@ -638,12 +645,17 @@ const TrackerManagerPage = () => {
             ))}
           </div>
         </div>
-      </section>
+      </motion.section>
     );
   }
 
   return (
-    <section className={styles.container}>
+    <motion.section
+      className={styles.container}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className={styles.inner}>
         {/* Tracker Orders Banners */}
         {trackerOrdersLoading ? (
@@ -715,7 +727,8 @@ const TrackerManagerPage = () => {
           </div>
         ) : null}
 
-        {/* Summary Cards and Buy Section */}
+        {/* 1. Summary Cards — first in reveal hierarchy (primary data) */}
+        <motion.div variants={pageChildVariants}>
         <div className={styles.summarySection}>
           <div className={styles.summaryCards}>
             <div className={styles.summaryCard}>
@@ -774,8 +787,10 @@ const TrackerManagerPage = () => {
             </div>
           </div>
         </div>
+        </motion.div>
 
-        {/* Filter Toolbar */}
+        {/* 2. Filter Toolbar — second in reveal hierarchy */}
+        <motion.div variants={pageChildVariants}>
         <FilterToolbar
           searchConfig={{
             placeholder: 'Search by Order Name or ID',
@@ -799,8 +814,10 @@ const TrackerManagerPage = () => {
             },
           ]}
         />
+        </motion.div>
 
-        {/* Tracker Table */}
+        {/* 3. Tracker Table — third in reveal hierarchy with skeleton hydration */}
+        <motion.div variants={pageChildVariants}>
         <div className={`${styles.tableWrapper} ${loading ? styles.tableLoading : styles.tableLoaded}`}>
           {loading ? (
             <table className={styles.table}>
@@ -814,43 +831,59 @@ const TrackerManagerPage = () => {
               </thead>
               <tbody>
                 {Array.from({ length: pageSize }).map((_, i) => (
-                  <tr key={i} className={styles.skeletonRow} style={{ animationDelay: `${i * 40}ms` }}>
+                  <motion.tr
+                    key={i}
+                    className={styles.skeletonRow}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                  >
                     <td><div className={styles.skeletonCell} style={{ width: '140px' }} /></td>
                     <td><div className={styles.skeletonCell} style={{ width: '100px' }} /></td>
                     <td><div className={styles.skeletonCell} style={{ width: '90px', height: '26px', borderRadius: '6px' }} /></td>
                     <td><div className={styles.skeletonCell} style={{ width: '80px' }} /></td>
-                  </tr>
+                  </motion.tr>
                 ))}
               </tbody>
             </table>
           ) : (
-            <>
-              <DynamicTable
-                columns={columns}
-                data={trackers}
-                wrapperClassName={styles.tableInner}
-                tableClassName={styles.table}
-                emptyState={
-                  <tr className={styles.emptyRow}>
-                    <td colSpan={columns.length} className={styles.emptyCell}>
-                      No trackers found
-                    </td>
-                  </tr>
-                }
-              />
-            </>
+            <DynamicTable
+              columns={columns}
+              data={trackers}
+              wrapperClassName={styles.tableInner}
+              tableClassName={styles.table}
+              emptyState={
+                <tr className={styles.emptyRow}>
+                  <td colSpan={columns.length} className={styles.emptyCell}>
+                    No trackers found
+                  </td>
+                </tr>
+              }
+            />
           )}
         </div>
-        {!loading && totalItems > pageSize && (
-          <div className={styles.paginationWrapper}>
-            <CustomPaginationSeller
-              totalItems={totalItems}
-              currentPage={currentPage}
-              pageSize={pageSize}
-              onPageChange={handlePageChange}
-            />
-          </div>
-        )}
+
+        {/* 4. Pagination — settles last */}
+        <AnimatePresence>
+          {!loading && totalItems > pageSize && (
+            <motion.div
+              key="tracker-pagination"
+              className={styles.paginationWrapper}
+              variants={paginationVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+            >
+              <CustomPaginationSeller
+                totalItems={totalItems}
+                currentPage={currentPage}
+                pageSize={pageSize}
+                onPageChange={handlePageChange}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        </motion.div>
       </div>
 
       {/* Confirm Tracker Bulk Modal */}
@@ -893,7 +926,7 @@ const TrackerManagerPage = () => {
           totalAmount={payxTotalAmount}
         />
       )}
-    </section>
+    </motion.section>
   );
 };
 

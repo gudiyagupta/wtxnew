@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
 // custom
-import { tableRowVariants, filterOverlayVariants, filterDrawerVariants, zeroResultsVariants } from 'apps/seller/utils/motionVariants';
+import { tableRowVariants, filterOverlayVariants, filterDrawerVariants, zeroResultsVariants, pageEnterVariants, pageChildVariants, statCardVariants } from 'apps/seller/utils/motionVariants';
 import CreateRequestModal from './CreateRequestModal';
 import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
 import PaginatedItems from 'apps/seller/components/pagination/pagination';
@@ -355,16 +355,30 @@ const DisputeList = () => {
           100% { background-position:  800px 0; }
         }
       `}</style>
-      <div className={styles.page}>
-        <div className={styles.pageHeader}>
+      <motion.div
+        className={styles.page}
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        {/* 1. Page Title — first in reveal hierarchy */}
+        <motion.div className={styles.pageHeader} variants={pageChildVariants}>
           <h2 className={styles.pageTitle}>Disputes</h2>
-        </div>
+        </motion.div>
 
-        <div className={styles.summaryRow}>
+        {/* 2. Primary Data — summary stat cards hydrate from skeleton */}
+        <motion.div className={styles.summaryRow} variants={pageChildVariants}>
           <div className={styles.summaryGrid}>
-            {summaryCards.map((item) => {
+            {summaryCards.map((item, cardIdx) => {
               return (
-                <div key={item.label} className={styles.summaryCard}>
+                <motion.div
+                  key={item.label}
+                  className={styles.summaryCard}
+                  custom={cardIdx}
+                  variants={statCardVariants}
+                  initial="hidden"
+                  animate="visible"
+                >
                   <div>
                     <p className={styles.summaryLabel}>{item.label}</p>
                     {hasFetched
@@ -373,13 +387,14 @@ const DisputeList = () => {
                     }
                   </div>
                   {item?.icon}
-                </div>
+                </motion.div>
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
-        <div className={styles.recordsRow}>
+        {/* 3. Secondary Data — records row with actions */}
+        <motion.div className={styles.recordsRow} variants={pageChildVariants}>
           <div className={styles.recordsText}>
             {hasFetched
               ? `${recordCount} ${recordCount === 1 ? 'Record Found' : 'Records Found'}`
@@ -413,7 +428,7 @@ const DisputeList = () => {
             <span>Filters</span>
           </button>
         </div>
-        </div>
+        </motion.div>
 
         <AnimatePresence>
         {showFilterModal && (
@@ -546,6 +561,8 @@ const DisputeList = () => {
         )}
         </AnimatePresence>
 
+        {/* 4. Supporting Content — table with skeleton hydration and row recomposition */}
+        <motion.div variants={pageChildVariants}>
         <div className={`card h-100 card-lg  disputes-card ${styles.card}`}>
             <div className={`card-body ${styles.cardBody}`}>
               <div className={styles.tableContainer}>
@@ -587,15 +604,20 @@ const DisputeList = () => {
                   </thead>
                   <tbody>
                     {!hasFetched ? (
-                      /* Skeleton rows — shown until LIST_TICKET_API responds */
+                      /* Skeleton hydration: rows stagger in with premium settling */
                       Array.from({ length: 6 }).map((_, i) => (
-                        <tr key={i} style={{ opacity: 1 - i * 0.12 }}>
+                        <motion.tr
+                          key={i}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1 - i * 0.1, y: 0 }}
+                          transition={{ duration: 0.3, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                        >
                           <td className={styles.ticketId}><span style={skeletonBone('90px', '13px')} /></td>
                           <td><span style={skeletonBone('55%', '13px')} /></td>
                           <td><span style={skeletonBone('64px', '22px', { borderRadius: 999 })} /></td>
                           <td><span style={skeletonBone('80px', '13px')} /></td>
                           <td className={styles.actionCell}><span style={skeletonBone('64px', '32px', { borderRadius: 10 })} /></td>
-                        </tr>
+                        </motion.tr>
                       ))
                     ) : currentItems?.length !== 0 ? (
                       currentItems?.map((ticket: any, rowIndex: number) => {
@@ -677,7 +699,8 @@ const DisputeList = () => {
               )}
             </div>
         </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* request modal */}
       {openCreateRequestModal && (

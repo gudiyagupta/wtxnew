@@ -13,7 +13,7 @@ import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../co
 import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
-import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants } from 'apps/seller/utils/motionVariants';
+import { listSoftenVariants, cardExitVariants, zeroResultsVariants, paginationVariants, pageEnterVariants, pageChildVariants, contentRevealVariants } from 'apps/seller/utils/motionVariants';
 import styles from './active-order.module.css';
 
 type StatusFilter = 'all' | string;
@@ -412,9 +412,15 @@ const ActiveOrderPage = () => {
   const isSoftening = loading && (filteredOrders?.length ?? 0) > 0;
 
   return (
-    <section className={styles.container}>
+    <motion.section
+      className={styles.container}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <div className={styles.inner}>
-        <header className={styles.header}>
+        {/* 1. Page Title — first in reveal hierarchy */}
+        <motion.header className={styles.header} variants={pageChildVariants}>
           <div>
             {hasFetched ? (
               <h3 className={styles.pageTitle}>
@@ -433,7 +439,7 @@ const ActiveOrderPage = () => {
               />
             )}
           </div>
-        </header>
+        </motion.header>
         <style>{`
           @keyframes completedOrderTitleShimmer {
             0%   { background-position: 200% 0; }
@@ -441,6 +447,8 @@ const ActiveOrderPage = () => {
           }
         `}</style>
 
+        {/* 2. Filter toolbar — second in reveal hierarchy */}
+        <motion.div variants={pageChildVariants}>
         <FilterToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
@@ -465,7 +473,10 @@ const ActiveOrderPage = () => {
           customPostedOnRange={customDateRange}
           customUpdateTimeRange={customUpdateDateRange}
         />
+        </motion.div>
 
+        {/* 3. Primary data list — filter recomposition + skeleton hydration */}
+        <motion.div variants={pageChildVariants}>
         <motion.div
           variants={listSoftenVariants}
           animate={isSoftening ? 'transitioning' : 'idle'}
@@ -473,15 +484,23 @@ const ActiveOrderPage = () => {
         >
           <AnimatePresence mode="popLayout" initial={false}>
             {(isInitialising || loading) && !hasFetched ? (
+              /* Skeleton hydration: blur-to-clear staggered reveal */
               <motion.div
                 key="completed-order-loading"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.18 }}
+                variants={contentRevealVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, y: -4, filter: 'blur(1px)', transition: { duration: 0.2 } }}
               >
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <OngoingRfqSkeletonCard key={i} />
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 12, scale: 0.995 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.32, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <OngoingRfqSkeletonCard />
+                  </motion.div>
                 ))}
               </motion.div>
             ) : noResults ? (
@@ -490,13 +509,14 @@ const ActiveOrderPage = () => {
                 variants={zeroResultsVariants}
                 initial="hidden"
                 animate="visible"
-                exit={{ opacity: 0 }}
+                exit="exit"
               >
                 <div className={styles.emptyResult}>
                   <h2 className={styles.emptyResultTitle}>No Completed Orders Found</h2>
                 </div>
               </motion.div>
             ) : (
+              /* Filter recomposition: cards reposition naturally, removed exit, new enter gracefully */
               <motion.div key="completed-order-list">
                 <div className={styles.orderList + ' cursor-pointer'}>
                   {filteredOrders?.map((order, index) => {
@@ -528,6 +548,7 @@ const ActiveOrderPage = () => {
                   })}
                 </div>
 
+                {/* 4. Supporting content — pagination settles last */}
                 <AnimatePresence>
                   {totalCount > pageSize && (
                     <motion.div
@@ -551,8 +572,9 @@ const ActiveOrderPage = () => {
             )}
           </AnimatePresence>
         </motion.div>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 };
 

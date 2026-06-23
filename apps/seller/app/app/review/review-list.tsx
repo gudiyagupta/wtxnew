@@ -8,6 +8,8 @@ import {
   type ReviewSideRow,
 } from '@wtx/shared/ui';
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { pageEnterVariants } from '../../../utils/motionVariants';
 import { useRouter } from 'next/navigation';
 
 import Star from '../../../components/star/star';
@@ -465,7 +467,12 @@ const ReviewList = () => {
   });
 
   return (
-    <section className={styles.page}>
+    <motion.section
+      className={styles.page}
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <style>{`
         @keyframes reviewShimmer {
           0%   { background-position: -1200px 0; }
@@ -512,7 +519,13 @@ const ReviewList = () => {
 
             {/* Review card skeletons */}
             {[0, 1, 2].map((i) => (
-              <div key={i} style={{ background: '#fff', border: '1px solid #e8e8e8', borderRadius: 12, overflow: 'hidden', marginBottom: 16, opacity: 1 - i * 0.15 }}>
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1 - i * 0.15, y: 0 }}
+                transition={{ duration: 0.32, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                style={{ background: '#fff', border: '1px solid #e8e8e8', borderRadius: 12, overflow: 'hidden', marginBottom: 16 }}
+              >
                 {/* Card header */}
                 <div style={{ padding: '14px 16px', borderBottom: '1px solid #f1f1f1', display: 'flex', alignItems: 'center', gap: 12 }}>
                   <div style={bone('36px', '36px', { borderRadius: 8, flexShrink: 0 })} />
@@ -542,7 +555,7 @@ const ReviewList = () => {
                     ))}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         ) : (
@@ -583,7 +596,7 @@ const ReviewList = () => {
           </>
         )}
       </div>
-    </section>
+    </motion.section>
   );
 };
 
