@@ -303,22 +303,16 @@ const DashboardControl = () => {
     }
   };
 
-  const isSellerEmpty =
-    !loading &&
-    totalOrdersCount === 0 &&
-    totalCustomersCount === 0 &&
-    totalEarningsValue === 0 &&
-    recentOrders.length === 0 &&
-    stockAlerts.length === 0;
+  const isNewUser = !sellerloading && getKycStatus(SellerDetail?.kyc ?? null);
 
   return (
     <Spinner show={loading}>
       <section className="seller-dashboard">
         <h1 className="seller-dashboard__title">Welcome, {heroName}</h1>
 
-        {isSellerEmpty && <GrowSection />}
+        {isNewUser && <GrowSection />}
 
-        {!isSellerEmpty && (
+        {!isNewUser && (
           <>
         <div className="seller-dashboard__chart-grid">
           <div className="chart-card">

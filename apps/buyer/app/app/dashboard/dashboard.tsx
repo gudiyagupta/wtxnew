@@ -305,16 +305,7 @@ const Dashboard = () => {
     buyerData?.fullName?.split(' ')?.[0] || buyerData?.fullName || 'Buyer';
 const { convertPrice } = useConvertedPrice();
 
-  const isDashboardEmpty =
-    !dashboardLoader &&
-    !activeRfqLoading &&
-    (!getData ||
-      (getData.invitedRFQs === 0 &&
-        getData.ongoingRFQs === 0 &&
-        getData.acceptedRFQs === 0 &&
-        getData.poRecived === 0)) &&
-    activeRfqList.length === 0 &&
-    recentlyViewed.length === 0;
+  const isDashboardEmpty = !profileLoader && getKycStatus(buyerData?.kyc ?? null);
 
   return (
     <Spinner show={profileLoader || dashboardLoader}>
