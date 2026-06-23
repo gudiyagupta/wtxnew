@@ -1,219 +1,182 @@
-import React from 'react';
-import GLOBAL_1 from '../../assets/ppd_global-1.jpeg';
-import GLOBAL_2 from '../../assets/ppd_global-2.jpeg';
-import GLOBAL_3 from '../../assets/ppd_global-3.jpeg';
+'use client';
+import { Sprout, Factory, Truck, Zap } from 'lucide-react';
+import { Reveal, Eyebrow } from './ppd-helpers';
 
-const WorldTradeXIntro = () => {
+export default function WorldTradeXIntro() {
   return (
-    <div className="py-8 py-md-14 bg-white">
-      <div className="container">
-        <div className="row align-items-center">
-          <div className="col-lg-6 mb-4 mb-lg-0">
-            <div className="text-start mb-4">
-              <span className="badge bg-primary-subtle text-primary mb-2">
-                Global B2B Ecosystem
-              </span>
-              <h2 className="display-6 fw-bold">
-                World TradeX & PPD: Streamlining Global Trade
-              </h2>
-              <div
-                className="border-bottom border-primary my-3"
-                style={{ width: '80px', borderWidth: '3px' }}
-              ></div>
-              <p className="lead">
-                World TradeX is revolutionizing B2B commerce by connecting
-                buyers, sellers, processors, and logistics providers in one
-                seamless platform.
+    <>
+      {/* ======== PROBLEM SECTION ======== */}
+      <section
+        id="problem"
+        className="ppd-section ppd-section-bone ppd-section-border-top"
+      >
+        <div className="ppd-container" style={{ maxWidth: 896 }}>
+          <Reveal>
+            <Eyebrow tone="coral">02 · The Problem</Eyebrow>
+          </Reveal>
+          <Reveal delay={80}>
+            <h2 className="ppd-h2">
+              You don't have a sales problem. You have a{' '}
+              <span className="ppd-coral" style={{ fontStyle: 'italic' }}>
+                fragmentation
+              </span>{' '}
+              problem.
+            </h2>
+          </Reveal>
+          <Reveal delay={160}>
+            <div className="ppd-problem-text" style={{ marginTop: 40 }}>
+              <p>
+                The work is out there. Growers need processing. Buyers need
+                finished goods. But the chain between them is held together by
+                phone calls, spreadsheets, and trust you can't verify.
+              </p>
+              <p>
+                So you chase loads that fall through. You take orders without
+                knowing if the inbound supply will actually show. You hand off
+                finished product and lose sight of it. And you wait, sometimes
+                weeks, to get paid.
+              </p>
+              <p className="ppd-problem-quote">
+                That's not how infrastructure works. That's how the absence of
+                it feels.
               </p>
             </div>
+          </Reveal>
+        </div>
+      </section>
 
-            <div className="relationship-diagram mb-4 p-4 bg-light rounded">
-              <h4 className="h5 fw-bold mb-3">
-                How PPD Fits in the World TradeX Ecosystem:
-              </h4>
-              <div className="d-flex align-items-center mb-3">
-                <div
-                  className="relationship-icon bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3"
-                  style={{ width: '48px', height: '48px' }}
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h5 className="h6 fw-bold mb-1">Platform Integration</h5>
-                  <p className="mb-0 small">
-                    PPDs are registered partners on World TradeX, selected by
-                    buyers to process raw materials.
+      {/* ======== POSITIONING SECTION ======== */}
+      <section className="ppd-section ppd-section-white ppd-section-border-top">
+        <div className="ppd-container">
+          <Reveal>
+            <Eyebrow tone="violet">03 · Positioning Shift</Eyebrow>
+          </Reveal>
+          <Reveal delay={80}>
+            <h2 className="ppd-h2" style={{ maxWidth: '100%' }}>
+              World TradeX isn't a marketplace you list on. It's the{' '}
+              <span className="ppd-text-gradient" style={{ fontStyle: 'italic' }}>
+                system the chain runs on
+              </span>
+              .
+            </h2>
+          </Reveal>
+
+          <div className="row g-4 align-items-stretch" style={{ marginTop: 56 }}>
+            {/* Left card */}
+            <div className="col-12 col-lg-7 d-flex">
+              <Reveal delay={100} className="w-100">
+                <div className="ppd-pos-card h-100">
+                  <p className="ppd-body">
+                    Most platforms hand you a directory and wish you luck.{' '}
+                    <span style={{ color: '#0a0d12', fontWeight: 500 }}>
+                      World TradeX is an operating system for the global food
+                      supply chain, source to settlement.
+                    </span>{' '}
+                    PPD is where processing, packing, and distribution plug into
+                    that system. Not a side tool. A surface of the same connected
+                    chain that moves the grower's harvest and the buyer's order.
                   </p>
-                </div>
-              </div>
 
-              <div className="d-flex align-items-center mb-3">
-                <div
-                  className="relationship-icon bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3"
-                  style={{ width: '48px', height: '48px' }}
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h5 className="h6 fw-bold mb-1">Buyer-Picked Role</h5>
-                  <p className="mb-0 small">
-                    Buyers can raise RFQs directly to PPDs for custom processing
-                    of sourced materials.
-                  </p>
-                </div>
-              </div>
-
-              <div className="d-flex align-items-center mb-3">
-                <div
-                  className="relationship-icon bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3"
-                  style={{ width: '48px', height: '48px' }}
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h5 className="h6 fw-bold mb-1">Supply Chain Coordination</h5>
-                  <p className="mb-0 small">
-                    World TradeX coordinates the entire chain between seller,
-                    PPD, and logistics providers.
-                  </p>
-                </div>
-              </div>
-
-              <div className="d-flex align-items-center">
-                <div
-                  className="relationship-icon bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center me-3"
-                  style={{ width: '48px', height: '48px' }}
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h5 className="h6 fw-bold mb-1">Visibility & Management</h5>
-                  <p className="mb-0 small">
-                    PPDs manage orders and update processing status through
-                    dedicated World TradeX dashboards.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-lg-6">
-            <div className="position-relative">
-              <img
-                src={GLOBAL_1.src}
-                alt="World TradeX Global Network"
-                className="img-fluid rounded-4 shadow"
-              />
-              <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
-                <div
-                  className="ecosystem-overlay p-4 bg-white bg-opacity-90 rounded shadow-sm"
-                  style={{ maxWidth: '300px' }}
-                >
-                  <div className="d-flex justify-content-center mb-3">
-                    <div
-                      className="ecosystem-node bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: '50px', height: '50px' }}
-                    >
-                      <span className="fw-bold">WTX</span>
-                    </div>
-                    <div
-                      className="ecosystem-connector bg-primary"
-                      style={{
-                        width: '40px',
-                        height: '2px',
-                        margin: '25px 10px',
-                      }}
-                    ></div>
-                    <div
-                      className="ecosystem-node bg-success text-white rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: '50px', height: '50px' }}
-                    >
-                      <span className="fw-bold">PPD</span>
-                    </div>
+                  <div className="row g-3" style={{ marginTop: 32 }}>
+                    {(
+                      [
+                        {
+                          icon: Sprout,
+                          label: 'Source',
+                          color: '#00c461',
+                          bg: 'rgba(0,196,97,0.1)',
+                        },
+                        {
+                          icon: Factory,
+                          label: 'Process',
+                          color: '#034189',
+                          bg: 'rgba(3,65,137,0.1)',
+                        },
+                        {
+                          icon: Truck,
+                          label: 'Settle',
+                          color: '#ff6e4d',
+                          bg: 'rgba(255,110,77,0.1)',
+                        },
+                      ] as const
+                    ).map(({ icon: Icon, label, color, bg }) => (
+                      <div key={label} className="col-6 col-sm-4">
+                        <div className="ppd-stage-row">
+                          <div
+                            className="ppd-stage-icon"
+                            style={{ background: bg }}
+                          >
+                            <Icon size={16} style={{ color }} />
+                          </div>
+                          <div>
+                            <div className="ppd-stage-sub">Stage</div>
+                            <div className="ppd-stage-name">{label}</div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <p className="text-center mb-0 small">
-                    <strong>PPD</strong> acts as the manufacturing arm within
-                    the <strong>World TradeX</strong> ecosystem, turning raw
-                    materials into finished products ready for market.
-                  </p>
                 </div>
-              </div>
+              </Reveal>
             </div>
 
-        <div className="row mt-4 g-3">
-  <div className="col-12 col-md-6">
-    <img
-      src={GLOBAL_2.src}
-      alt="Supply Chain Connectivity"
-      className="img-fluid rounded-3 shadow-sm  object-fit-cover res-hright"
-    />
-  </div>
-  <div className="col-12 col-md-6">
-    <img
-      src={GLOBAL_3.src}
-      alt="Digital Trade Platform"
-      className="img-fluid rounded-3 shadow-sm  object-fit-cover res-hright"
-    />
-  </div>
-</div>
-
+            {/* Right dark card */}
+            <div className="col-12 col-lg-5 d-flex">
+              <Reveal delay={180} className="w-100">
+                <div className="ppd-pos-dark-card h-100">
+                  <div
+                    className="ppd-mono"
+                    style={{ color: 'rgba(255,255,255,0.7)' }}
+                  >
+                    The shift
+                  </div>
+                  <p
+                    style={{
+                      fontFamily: 'Inter, sans-serif',
+                      fontSize: '1.75rem',
+                      lineHeight: 1.25,
+                      marginTop: 16,
+                      marginBottom: 0,
+                      color: '#fff',
+                    }}
+                  >
+                    When you're on it, you're not fishing for work in a feed.
+                    You're{' '}
+                    <span
+                      style={{
+                        fontStyle: 'italic',
+                        textDecoration: 'underline',
+                        textDecorationColor: '#00c461',
+                        textDecorationThickness: '3px',
+                        textUnderlineOffset: '4px',
+                      }}
+                    >
+                      matched
+                    </span>{' '}
+                    to it.
+                  </p>
+                  <div
+                    style={{
+                      marginTop: 32,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: 12,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.16em',
+                      color: 'rgba(255,255,255,0.8)',
+                    }}
+                  >
+                    <Zap size={16} />
+                    AI-matched RFQs
+                  </div>
+                </div>
+              </Reveal>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
-};
-
-export default WorldTradeXIntro;
+}

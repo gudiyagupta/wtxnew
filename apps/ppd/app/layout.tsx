@@ -29,6 +29,7 @@ import '../styles/index.css';
 import '../styles/index1.css';
 import "../styles/responsive.css"
 import '../assets/custom.css';
+import '../styles/ppd-landing.css';
 import { clearAllCookies } from '../utils/functions';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 import AppTopBanner from '../components/app-promo/AppTopBanner';
