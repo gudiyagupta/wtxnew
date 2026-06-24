@@ -15,7 +15,8 @@ import { BUYER_PRODUCT_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_cons
 import { ShowHeaderMenu } from 'apps/buyer/utils/constants';
 import { usePathname } from 'next/navigation';
 import Cookies from 'js-cookie';
-import PayX from './PayX';
+import PayX from './Payx';
+
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
