@@ -178,6 +178,20 @@ export const GET_USER_DETAILS = gql`
       verificationStatus
         furtherNegotiationPossible
       averageRating
+      serviceLocation {
+        city
+        state
+        country
+        source
+        updatedAt
+      }
+      recentLocations {
+        city
+        state
+        country
+        source
+        updatedAt
+      }
     }
     success
     message

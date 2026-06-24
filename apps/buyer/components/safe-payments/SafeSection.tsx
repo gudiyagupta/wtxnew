@@ -6,7 +6,7 @@ const cards = [
   {
     icon: ShieldCheck,
     title: 'Escrow on U.S.-regulated rails',
-    body: 'Funds move into escrow held at a U.S.-regulated banking partner. They sit against your specific order, with a virtual account reference tying every dollar to the trade it belongs to.',
+    body: 'Funds move into escrow held at a U.S.-regulated banking partner. They sit against your specific order, with a virtual account reference to the order it belongs to.',
     note: "WTX doesn't hold your money. A regulated bank does.",
   },
   {
@@ -42,7 +42,7 @@ export function SafeSection() {
               Safe
             </span>
             <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-              Every dollar tied to a trade, held by a regulated bank.
+              Every dollar tied to an order, held by a regulated bank.
             </h2>
             <p className="mt-5 text-lg text-muted-foreground">
               The World TradeX Payment App is the payments layer underneath

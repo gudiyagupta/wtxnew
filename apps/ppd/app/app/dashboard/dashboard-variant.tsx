@@ -67,7 +67,7 @@ const Dashboard = () => {
         endDate: orderReceivedRange.endDate,
       },
     });
-  const { data: userData } = useQuery(GET_USER_DATA, {
+  const { data: userData, loading: userLoader } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
     },
@@ -260,14 +260,7 @@ const Dashboard = () => {
     return [];
   }, [dashboardData?.recentOrders, orderData]);
 
-  const isPpdEmpty =
-    !dashboardLoader &&
-    !loading &&
-    rfqRequestCount === 0 &&
-    poReceivedCount === 0 &&
-    totalEarningsValue === 0 &&
-    totalOrdersCount === 0 &&
-    normalizedRecentOrders.length === 0;
+  const isPpdEmpty = !userLoader && getKycStatus(PpdUserDetail?.kyc ?? null);
 
   return (
     <>

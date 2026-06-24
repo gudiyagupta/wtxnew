@@ -87,7 +87,7 @@ export const PickupAddressCard: React.FC<PickupAddressCardProps> = ({
           onClick={onAddNewAddress}
         >
           <span style={{ fontSize: '16px', lineHeight: '1' }}>+</span>
-          Add New Addres
+          Add New Address
         </button>
       ) : null}
     </ContentCard>

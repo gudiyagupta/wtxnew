@@ -32,7 +32,7 @@ export function HeroSection() {
             className="glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium uppercase tracking-widest"
           >
             <Sparkles className="h-3.5 w-3.5 text-accent-green" />
-            Get Started · Buyers &amp; Traders
+            Get Started · Buyers &amp; Sellers
           </motion.span>
 
           <motion.h1
@@ -41,7 +41,7 @@ export function HeroSection() {
             transition={{ duration: 0.6, delay: 0.05 }}
             className="mt-6 text-4xl font-bold leading-[1.05] md:text-6xl"
           >
-            Your first verified trade is closer than your{' '}
+            Your first verified order is closer than your{' '}
             <span className="text-accent-green">last broker call.</span>
           </motion.h1>
 
@@ -63,8 +63,7 @@ export function HeroSection() {
             className="mt-4 max-w-xl text-sm text-white/70"
           >
             WTX wasn't built to incrementally improve any of that. It was built to remove the
-            conditions that make all of it possible. Here's what your first end-to-end trade
-            looks like.
+            conditions that make all of it possible. Here's your first end-to-end order.
           </motion.p>
 
           <motion.div
@@ -104,7 +103,7 @@ export function HeroSection() {
               [
                 ['2 min', 'Account'],
                 ['24–48h', 'Verified'],
-                ['8 steps', 'To first trade'],
+                ['8 steps', 'To first order'],
               ] as [string, string][]
             ).map(([n, l]) => (
               <div key={l} className="glass rounded-2xl px-4 py-3">

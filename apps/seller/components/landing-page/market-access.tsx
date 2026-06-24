@@ -46,7 +46,7 @@ const stages = [
   },
   {
     icon: Handshake,
-    label: "Trade Execution",
+    label: "Order Execution",
     sub: "Quote to contract",
     color: "var(--ember)",
   },
