@@ -25,6 +25,8 @@ import ProductCard3 from '../../../components/cards/product-card-3';
 import { Spinner } from '@wtx/shared/ui';
 import { CustomPagination } from 'apps/buyer/components';
 import { searchProducts } from 'apps/buyer/utils/elasticsearch';
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { useDispatch } from 'react-redux';
 import FiltersSection, { FilterValues } from './FiltersSection';
 
 type SearchPageProps = {
@@ -121,6 +123,7 @@ const getInitialFilterValues = (): FilterValues => ({
 
 const SearchPage = ({ params }: SearchPageProps) => {
   const router = useRouter();
+  const dispatch = useDispatch();
   const searchParams = useSearchParams();
   const decodedId = params.id ? decodeURIComponent(params.id) : '';
   const navyBlue = '#183B59';
@@ -337,6 +340,29 @@ const SearchPage = ({ params }: SearchPageProps) => {
     });
   };
 
+  // Results-page search dispatch (mirrors the homepage hero):
+  // default (Ask AI OFF) runs the Python smart search; toggle ON restores the
+  // original conversational AI pages (/ai-product | /ai-business-research).
+  const runOriginalAiSearch = async (query: string) => {
+    if (!query.trim()) return;
+    try {
+      const response = await fetchAiQuery(query, dispatch);
+      window.location.href =
+        response?.source === 'elasticsearch' ? '/ai-product/' : '/ai-business-research';
+    } catch (error) {
+      console.error('Error fetching data', error);
+    }
+  };
+
+  const handleResultsSearch = () => {
+    if (!searchValue.trim()) return;
+    if (isAiEnabled) {
+      runOriginalAiSearch(searchValue);
+    } else {
+      handleAiSearch(searchValue);
+    }
+  };
+
   const handleFilterApply = (values: FilterValues) => {
     setAppliedFilters(values);
     setCurrentPage(0);
@@ -377,50 +403,16 @@ const SearchPage = ({ params }: SearchPageProps) => {
     };
   }, [showMobileFilters]);
 
+  // Arriving from the home-page hero search (?ai=1): run the SAME streaming smart search as the
+  // in-page search box so the Deep Search animation (phases 1→4) plays here, then results load.
+  // handleAiSearch manages thinking state, filter mapping, and graceful fallback on failure.
   useEffect(() => {
-    const isAi = searchParams.get('ai') === '1';
-    const intentParam = searchParams.get('intent');
-    if (isAi && intentParam) {
-      try {
-         const decoded = JSON.parse(
-          decodeURIComponent(escape(atob(intentParam)))
-        ) as ParsedSearchIntent;
-        if (!isUsableAiIntent(decoded)) {
-          setAiIntent(null);
-          setAiSearchKeyword(null);
-          setIsAiEnabled(false);
-          return;
-        }
-        setAiIntent(decoded);
-        setIsAiEnabled(true);
-        // Search ES by the parsed product (fall back to the raw phrase if none detected).
-        setAiSearchKeyword(decoded.product || decodedId);
-        // Pre-populate filters from intent
-        const updates: Partial<FilterValues> = {};
-        if (decoded.location?.state) updates.selectedStates = [decoded.location.state];
-        if (decoded.location?.city) updates.selectedCities = [decoded.location.city];
-        if (decoded.location?.country) updates.selectedCountries = [decoded.location.country];
-        if (decoded.supplier_features?.verified_farm) updates.wtxApprovedFarm = true;
-        if (decoded.supplier_features?.verified_seller) updates.wtxApprovedSeller = true;
-        if (decoded.product_type === 'future_harvest') updates.listingType = 'future';
-        else if (decoded.product_type === 'ready_stock') updates.listingType = 'current';
-        if (decoded.harvest_status === 'harvested') updates.productType = 'harvested';
-        else if (decoded.harvest_status === 'not_harvested') updates.productType = 'not-harvested';
-        if (decoded.moq?.value) updates.minOrder = String(decoded.moq.value);
-        if (decoded.price?.min !== null && decoded.price?.min !== undefined) updates.minPrice = String(decoded.price.min);
-        if (decoded.price?.max !== null && decoded.price?.max !== undefined) updates.maxPrice = String(decoded.price.max);
-        if (Object.keys(updates).length > 0) {
-          setAppliedFilters((prev) => ({ ...prev, ...updates }));
-        }
-      } catch {
-        // ignore malformed intent
-      } finally {
-        setIntentInitialized(true);
-      }
-    } else {
-      setIntentInitialized(true);
+    if (searchParams.get('ai') === '1') {
+      handleAiSearch(decodedId);
     }
-  }, [decodedId, searchParams]);
+    setIntentInitialized(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSpellCorrectionSearch = async (correction: string) => {
     setLoading(true);
@@ -563,9 +555,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   setAiIntent(null);
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && isAiEnabled && searchValue.trim()) {
+                  if (e.key === 'Enter' && searchValue.trim()) {
                     e.preventDefault();
-                    handleAiSearch(searchValue);
+                    handleResultsSearch();
                   }
                 }}
               />
@@ -579,6 +571,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
               </button>
             </div>
             <div className="d-flex align-items-center gap-2 mt-2">
+              {/* Ask AI toggle commented out — smart search runs by default on this page.
               <button
                 type="button"
                 className="btn btn-sm d-flex align-items-center gap-2"
@@ -619,12 +612,13 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   />
                 </span>
               </button>
-              {isAiEnabled && !isAiThinking && (
+              */}
+              {!isAiThinking && (
                 <button
                   type="button"
                   className="btn btn-sm"
                   style={{ backgroundColor: navyBlue, color: '#fff', borderRadius: '20px', fontSize: '13px', padding: '4px 14px', border: 'none' }}
-                  onClick={() => handleAiSearch(searchValue)}
+                  onClick={handleResultsSearch}
                   disabled={!searchValue.trim()}
                 >
                   Search
