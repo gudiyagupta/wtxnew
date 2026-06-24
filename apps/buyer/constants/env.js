@@ -30,6 +30,9 @@ export const FEDEX_TRACKING_URL = process.env.NEXT_PUBLIC_FEDEX_TRACKING_URL;
 export const ELASTIC_SEARCH_URL = `${process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL}`;
 export const ELASTIC_SEARCH_PRODUCT_URL =
   process.env.NEXT_PUBLIC_PRODUCT_ELASTIC_SEARCH_BASE_URL;
+// Farm index search URL (same ES cluster) — used for the product↔farm geo join.
+export const ELASTIC_SEARCH_FARM_URL =
+  process.env.NEXT_PUBLIC_FARM_ELASTIC_SEARCH_BASE_URL;
 export const ELASTIC_USER_NAME = process.env.NEXT_PUBLIC_USER_NAME;
 export const ELASTIC_USER_PASSWORD = process.env.NEXT_PUBLIC_USER_PASSWORD;
 
