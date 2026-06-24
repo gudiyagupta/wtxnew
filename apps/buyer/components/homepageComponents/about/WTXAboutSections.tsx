@@ -80,8 +80,7 @@ export function WTXAboutSections() {
               An operating system.
             </h2>
             <p className="mt-6 text-lg text-muted-foreground">
-              Most platforms in food trade serve one slice, sourcing, or
-              payments, or logistics, or compliance. They sit on top of the
+              Most platforms in food sourcing, or payments, or logistics, or compliance. They sit on top of the
               chaos and charge for the view. WTX rebuilt the chain from the
               ground up.{' '}
               <strong className="text-ink">
