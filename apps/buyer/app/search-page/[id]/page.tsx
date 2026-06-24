@@ -403,51 +403,16 @@ const SearchPage = ({ params }: SearchPageProps) => {
     };
   }, [showMobileFilters]);
 
+  // Arriving from the home-page hero search (?ai=1): run the SAME streaming smart search as the
+  // in-page search box so the Deep Search animation (phases 1→4) plays here, then results load.
+  // handleAiSearch manages thinking state, filter mapping, and graceful fallback on failure.
   useEffect(() => {
-    const isAi = searchParams.get('ai') === '1';
-    const intentParam = searchParams.get('intent');
-    if (isAi && intentParam) {
-      try {
-        const decoded = JSON.parse(
-          decodeURIComponent(escape(atob(intentParam)))
-        ) as ParsedSearchIntent;
-        if (!isUsableAiIntent(decoded)) {
-          setAiIntent(null);
-          setAiSearchKeyword(null);
-          setIsAiEnabled(false);
-          return;
-        }
-        setAiIntent(decoded);
-        // Smart search is the DEFAULT (Ask AI toggle OFF); arriving with a parsed intent
-        // must NOT flip the toggle on (toggle ON is reserved for the original AI pages).
-        // Search ES by the parsed product (fall back to the raw phrase if none detected).
-        setAiSearchKeyword(decoded.product || decodedId);
-        // Pre-populate filters from intent
-        const updates: Partial<FilterValues> = {};
-        if (decoded.location?.state) updates.selectedStates = [decoded.location.state];
-        if (decoded.location?.city) updates.selectedCities = [decoded.location.city];
-        if (decoded.location?.country) updates.selectedCountries = [decoded.location.country];
-        if (decoded.supplier_features?.verified_farm) updates.wtxApprovedFarm = true;
-        if (decoded.supplier_features?.verified_seller) updates.wtxApprovedSeller = true;
-        if (decoded.product_type === 'future_harvest') updates.listingType = 'future';
-        else if (decoded.product_type === 'ready_stock') updates.listingType = 'current';
-        if (decoded.harvest_status === 'harvested') updates.productType = 'harvested';
-        else if (decoded.harvest_status === 'not_harvested') updates.productType = 'not-harvested';
-        if (decoded.moq?.value) updates.minOrder = String(decoded.moq.value);
-        if (decoded.price?.min !== null && decoded.price?.min !== undefined) updates.minPrice = String(decoded.price.min);
-        if (decoded.price?.max !== null && decoded.price?.max !== undefined) updates.maxPrice = String(decoded.price.max);
-        if (Object.keys(updates).length > 0) {
-          setAppliedFilters((prev) => ({ ...prev, ...updates }));
-        }
-      } catch {
-        // ignore malformed intent
-      } finally {
-        setIntentInitialized(true);
-      }
-    } else {
-      setIntentInitialized(true);
+    if (searchParams.get('ai') === '1') {
+      handleAiSearch(decodedId);
     }
-  }, [decodedId, searchParams]);
+    setIntentInitialized(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSpellCorrectionSearch = async (correction: string) => {
     setLoading(true);
@@ -606,6 +571,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
               </button>
             </div>
             <div className="d-flex align-items-center gap-2 mt-2">
+              {/* Ask AI toggle commented out — smart search runs by default on this page.
               <button
                 type="button"
                 className="btn btn-sm d-flex align-items-center gap-2"
@@ -646,6 +612,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   />
                 </span>
               </button>
+              */}
               {!isAiThinking && (
                 <button
                   type="button"

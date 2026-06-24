@@ -1,13 +1,7 @@
 'use client';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { gql, useLazyQuery } from '@apollo/client';
-
-const PARSE_SEARCH_INTENT = gql`
-  query ParseSearchIntent($query: String!) {
-    parseSearchIntent(query: $query)
-  }
-`;
+import { useLazyQuery } from '@apollo/client';
 import { useDispatch } from 'react-redux';
 import { ButtonSpinner } from 'apps/buyer/components';
 import { Search } from 'lucide-react';
@@ -20,7 +14,6 @@ import { MdHistory } from "react-icons/md";
 import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
 import { PPD_SEARCH_SUGGESTION } from 'apps/buyer/graphql/queries/ppd-search';
 import '../search-producet/search-dropdown.css';
-import { isUsableAiIntent } from './aiSearchState';
 
 export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' }: any) => {
   const dispatch = useDispatch();
@@ -38,10 +31,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     context: { clientName: 'public' },
     fetchPolicy: 'network-only',
   });
-  const [fetchParseSearchIntent] = useLazyQuery(PARSE_SEARCH_INTENT, {
-    fetchPolicy: 'no-cache',
-  });
-  
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -53,25 +43,12 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     
     if (searchQuery.trim()) {
       if (activeTab === 'product' && !isAiEnabled && pathname === '/') {
-        // DEFAULT (Ask AI OFF, homepage hero): AI smart search via parse-search-intent
-        // (buyer backend -> rfq-ai-be). Auto-applies intent filters on the results page.
-        setLoading(true);
-        try {
-          trackMixpanelEvent(BUYER_PRODUCT_SEARCH, { searchKeyword: searchQuery });
-          const result = await fetchParseSearchIntent({ variables: { query: searchQuery } });
-          const intentData = JSON.parse(result.data?.parseSearchIntent || '{}');
-          if (!isUsableAiIntent(intentData)) {
-            throw new Error(`AI intent parsing did not succeed: ${intentData?.parse_status || 'unknown'}`);
-          }
-          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(intentData))));
-          addToRecentSearches(searchQuery);
-          window.location.href = `/search-page/${encodeURIComponent(searchQuery)}?ai=1&intent=${encoded}`;
-        } catch (error) {
-          console.error('Error parsing search intent:', error);
-          window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
-        } finally {
-          setLoading(false);
-        }
+        // DEFAULT (Ask AI OFF, homepage hero): navigate straight to the results page with ai=1.
+        // No parsing/animation happens on the home page — the search page runs the streaming
+        // smart search (handleAiSearch) and plays the Deep Search animation there.
+        trackMixpanelEvent(BUYER_PRODUCT_SEARCH, { searchKeyword: searchQuery });
+        addToRecentSearches(searchQuery);
+        window.location.href = `/search-page/${encodeURIComponent(searchQuery)}?ai=1`;
       } else if (isAiEnabled || pathname !== '/') {
         // ORIGINAL "Ask AI" feature (toggle ON, or any non-home AI searchbar e.g. /ai-source):
         // conversational AI pages (/ai-product | /ai-business-research) via fetchAiQuery.
@@ -188,6 +165,14 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     [searchDrop, isAiEnabled]
   );
 
+  // Single exit for product searches. On the homepage hero (Ask AI OFF) append ?ai=1 so the
+  // results page runs the streaming smart search and plays the Deep Search animation. Every
+  // home entry point (Enter, suggestion click, recent-search click, search button) goes here.
+  const goToProductResults = (term: string) => {
+    const useAi = pathname === '/' && activeTab === 'product' && !isAiEnabled;
+    window.location.href = `/search-page/${encodeURIComponent(term)}${useAi ? '?ai=1' : ''}`;
+  };
+
   const handleSuggestionClick = (suggestion: any) => {
     setSearchQuery(suggestion.text);
     setSearchDrop(false);
@@ -200,7 +185,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     } else if (activeTab === 'ppd') {
       window.location.href = `/ppd-search-page?q=${encodeURIComponent(suggestion.text)}`;
     } else {
-      window.location.href = `/search-page/${encodeURIComponent(suggestion.text)}`;
+      goToProductResults(suggestion.text);
     }
   };
 
@@ -216,7 +201,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     } else if (activeTab === 'ppd') {
       window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchTerm)}`;
     } else {
-      window.location.href = `/search-page/${encodeURIComponent(searchTerm)}`;
+      goToProductResults(searchTerm);
     }
   };
 
@@ -244,7 +229,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           } else if (activeTab === 'ppd') {
             window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
           } else {
-            window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+            goToProductResults(searchQuery);
           }
         }
       }
@@ -270,7 +255,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           } else if (activeTab === 'ppd') {
             window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
           } else {
-            window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+            goToProductResults(searchQuery);
           }
         }
       }
@@ -305,7 +290,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
             } else if (activeTab === 'ppd') {
               window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
             } else {
-              window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+              goToProductResults(searchQuery);
             }
           }
         }
