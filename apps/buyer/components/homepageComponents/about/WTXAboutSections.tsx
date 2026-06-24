@@ -1475,7 +1475,7 @@ function WTXFlywheel() {
               The principle
             </div>
             <p className="mt-2 text-xl md:text-3xl font-bold tracking-tight leading-tight">
-              The chain rebuilds itself, one verified trade at a time.
+              The chain rebuilds itself, one verified transaction at a time.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 text-center w-full">
