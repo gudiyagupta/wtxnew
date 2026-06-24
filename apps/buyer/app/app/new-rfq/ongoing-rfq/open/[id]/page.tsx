@@ -30,9 +30,7 @@ import {
   ACCEPT_PPD_RFQ,
   MARK_UNREAD,
   MARK_READ,
-  MAKE_TRANSFER,
 } from 'apps/buyer/graphql/mutation';
-import CrbBankModal from 'apps/buyer/components/modal/CrbBankModal';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
 
 // Import modals
@@ -215,8 +213,6 @@ export default function QuoteDetailPage({
   // State variables from source file
   const [open, setOpen] = useState(false);
   const [DirectOpen, setDirectOpen] = useState(false);
-  const [bankListOpen, setBankListOpen] = useState(false); // CRB "Pay with Bank"
-  const [selectedBank, setSelectedBank] = useState<any>(null);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [PayxOpen, setPAyxOpen] = useState(false);
@@ -235,7 +231,7 @@ export default function QuoteDetailPage({
   const [sendamount, setsendamount] = useState('');
   const [platformfeeamount, setplatformamount] = useState('');
   const [payxResponse, setPayxResponse] = useState<any>([]);
-  const [selectedPaymentMode, setSelectedPaymentMode] = useState<'bank' | 'payx' | 'crbbank'>('bank');
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState<'bank' | 'payx'>('bank');
   const [showPaymentSection, setShowPaymentSection] = useState(false);
   const [showPayButton, setShowPayButton] = useState(true);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -264,9 +260,6 @@ export default function QuoteDetailPage({
   const [unselectPayment] = useMutation(UNSELECT_PAYMENT_CLICK);
 
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
-  const [makeTransfer] = useMutation(MAKE_TRANSFER, {
-    context: { clientName: 'plaid' }, // CRB engine
-  });
 
   let toastId: any;
 
@@ -553,70 +546,6 @@ export default function QuoteDetailPage({
         }, 6000);
       } else {
         toast.error(data?.createPayment?.message);
-        toast.dismiss(toastId);
-        setTranferLoader(false);
-        setIsComponentVisible(false);
-      }
-    } catch (err: any) {
-      console.log(err.message);
-      toast.dismiss(toastId);
-      setTranferLoader(false);
-      setIsComponentVisible(false);
-    }
-  };
-
-  // CRB "Pay with Bank" — Leg-1 Pull from the buyer's VERIFIED CRB bank, then accept.
-  const makeCrbTransferApiCall = async (bank: any = selectedBank) => {
-    if (!bank?.accountId) {
-      toast.error('Select a verified bank account');
-      return;
-    }
-    toastId = toast.loading('Payment Initiated');
-    if (!(['TransxRFQ', 'PpdrRFQ'].includes(sourcing || ''))) {
-      setIsComponentVisible(true);
-    }
-    setTranferLoader(true);
-
-    const receipientId = sourcing === 'TransxRFQ'
-      ? QuoteDetail?.transxId
-      : QuoteDetail?.sellerId
-        ? QuoteDetail?.sellerId
-        : QuoteDetail?.ppdId;
-    const receipientName = sourcing === 'TransxRFQ'
-      ? QuoteDetail?.transxName
-      : QuoteDetail?.sellerId
-        ? QuoteDetail?.sellerName
-        : QuoteDetail?.ppdName;
-    const receipientType = sourcing === 'TransxRFQ'
-      ? 'TRANSX'
-      : QuoteDetail?.sellerId
-        ? 'SELLER'
-        : 'PPD';
-
-    try {
-      const { data } = await makeTransfer({
-        variables: {
-          input: {
-            accountId: bank.accountId,
-            amount: QuoteDetail?.trackerData?.trackerCost
-              ? (
-                parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                parseFloat(QuoteDetail?.overallPrice || '0')
-              ).toFixed(2)
-              : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2),
-            receipientEmail: 'vani@yopmail.com',
-            receipientId: receipientId,
-            receipientName: receipientName,
-            receipientType: receipientType,
-          },
-          userType: 'BUYER',
-        },
-      });
-      if (data?.makeTransfer?.success) {
-        setBankListOpen(false);
-        acceptRFQHandler(data?.makeTransfer?.paymentId);
-      } else {
-        toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
         setTranferLoader(false);
         setIsComponentVisible(false);
@@ -1302,10 +1231,8 @@ export default function QuoteDetailPage({
                   }
                   setDirectOpen(open);
                 }}
-                onPayClick={(paymentMode: 'bank' | 'payx' | 'crbbank') => {
-                  if (paymentMode === 'crbbank') {
-                    setBankListOpen(true);
-                  } else if (paymentMode === 'bank') {
+                onPayClick={(paymentMode: 'bank' | 'payx') => {
+                  if (paymentMode === 'bank') {
                     if (!Rfq_Quote_Detail?.isBankAdded) {
                       handleMissingBankAccount();
                       return;
@@ -1612,21 +1539,6 @@ export default function QuoteDetailPage({
           />
         )
       }
-
-      {bankListOpen && (
-        <CrbBankModal
-          userType="BUYER"
-          selectable
-          title="Pay with Bank"
-          onSelect={(bank: any) => {
-            setSelectedBank(bank);
-            makeCrbTransferApiCall(bank);
-          }}
-          onClose={() => setBankListOpen(false)}
-        />
-      )}
-
-
 
       {/* Buyer Profile Modal */}
       {

@@ -18,12 +18,10 @@ import CancelOpenRfq from '../../../../../../../../components/modal/cancel-rfq-m
 import Request from '../../../../../../../../components/modal/change-request-modal';
 import {
   ACCEPT_PPD_RFQ,
-  MAKE_TRANSFER,
   MARK_UNREAD,
   MARK_READ,
   ACCEPT_TRANSX_RFQ,
 } from '../../../../../../../.././graphql/mutation';
-import CrbBankModal from '../../../../../../../../components/modal/CrbBankModal';
 import 'react-datepicker/dist/react-datepicker.css';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
 import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
@@ -68,11 +66,9 @@ export default function Id({ params }: Props) {
   const [requestOpen, setRequestOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [showBankConfirmation, setShoBankConfimation] = useState(false);
-  const [bankListOpen, setBankListOpen] = useState(false);
   const [amount, setamount] = useState('');
   const [PayxOpen, setPAyxOpen] = useState(false);
   const [optionMethod, setOptionMethod] = useState(false);
-  const [selectedBank, setSelectedBank] = useState<any>(null);
   const [transferLoader, setTranferLoader] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
@@ -125,9 +121,6 @@ export default function Id({ params }: Props) {
   const QuoteDetail = data?.getTransxRFQDetails?.data?.quote;
   const TransXQuoteDetailData = transxQuoteDetail?.QuotationDetails?.data;
 
-  const [makeTransfer] = useMutation(MAKE_TRANSFER, {
-    context: { clientName: 'plaid' }, // Set the endpoint context
-  });
   useEffect(() => {
     // Fetch countries and their states from an API
     const fetchCountries = async () => {
@@ -220,47 +213,6 @@ export default function Id({ params }: Props) {
       return cleanup;
     }
   }, [socket, PayxOpen, QuoteDetail, Rfq_Ppd_Quote_Detail]);
-  const makeTransferApiCall = async (bank: any = selectedBank) => {
-    if (!bank?.accountId) {
-      toast.error('Select a verified bank account');
-      return;
-    }
-    toastId = toast.loading('Payment Initiated');
-    setTranferLoader(true);
-    try {
-      const { data } = await makeTransfer({
-        variables: {
-          input: {
-            accountId: bank?.accountId,
-            amount: parseFloat(QuoteDetail?.overallPrice)
-              .toFixed(2)
-              ?.toString(),
-            // Todo : Harcoded for now - Remove after confirmation with Vipin
-            receipientEmail: 'vani@yopmail.com',
-            receipientId: TransXQuoteDetailData?.TransxInfo?.id,
-            receipientName: TransXQuoteDetailData?.TransxInfo?.fullName,
-            receipientType: 'TRANSX',
-          },
-          userType: 'BUYER',
-        },
-      });
-      if (data?.makeTransfer?.success) {
-        // setIsComponentVisible(true);
-        // setTimeout(() => {
-        acceptRFQHandler(data?.makeTransfer?.paymentId);
-        //   setIsComponentVisible(false);
-        // }, 12000);
-      } else {
-        toast.error(data?.makeTransfer?.message);
-        toast.dismiss(toastId);
-        setTranferLoader(false);
-      }
-    } catch (err: any) {
-      console.log(err.message);
-      toast.dismiss(toastId);
-      setTranferLoader(false);
-    }
-  };
   const makeDirectTransferApiCall = async ({
     transactionId,
     receiptUrl,
@@ -306,11 +258,6 @@ export default function Id({ params }: Props) {
       toast.dismiss(toastId);
       setTranferLoader(false);
     }
-  };
-
-  const addBankHandler = () => {
-    setAcceptOpen(false);
-    setBankListOpen(true);
   };
 
   const acceptRFQHandler = async (paymentId: any) => {
@@ -1422,9 +1369,6 @@ export default function Id({ params }: Props) {
                 setAcceptOpen(false);
               }}
               loading={loading}
-              successHandler={() => {
-                addBankHandler();
-              }}
               PayxSuccessHandler={() => {
                 setPAyxOpen(true);
                 setAcceptOpen(false);
@@ -1463,21 +1407,6 @@ export default function Id({ params }: Props) {
           {showBankConfirmation && (
             <BankConfirmationModal
               onClose={() => setShoBankConfimation(false)}
-            />
-          )}
-          {bankListOpen && (
-            <CrbBankModal
-              userType="BUYER"
-              selectable
-              title="Pay with Bank"
-              onSelect={(bank: any) => {
-                setSelectedBank(bank);
-                setPAyxOpen(false);
-                setOptionMethod(false);
-                setDirectOpen(false);
-                makeTransferApiCall(bank);
-              }}
-              onClose={() => setBankListOpen(false)}
             />
           )}
         </div>
