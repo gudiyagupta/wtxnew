@@ -9,7 +9,7 @@ import { HelpCenter } from './HelpCenter';
 import { GetApp } from './GetApp';
 import Gox from './Gox';
 import Ppd from './Ppd';
-import PayX from './PayX';
+import PayX from './Payx';
 import AskAi from './AskAi';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_constant';
