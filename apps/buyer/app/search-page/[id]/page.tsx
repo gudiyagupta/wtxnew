@@ -25,6 +25,8 @@ import ProductCard3 from '../../../components/cards/product-card-3';
 import { Spinner } from '@wtx/shared/ui';
 import { CustomPagination } from 'apps/buyer/components';
 import { searchProducts } from 'apps/buyer/utils/elasticsearch';
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { useDispatch } from 'react-redux';
 import FiltersSection, { FilterValues } from './FiltersSection';
 
 type SearchPageProps = {
@@ -121,6 +123,7 @@ const getInitialFilterValues = (): FilterValues => ({
 
 const SearchPage = ({ params }: SearchPageProps) => {
   const router = useRouter();
+  const dispatch = useDispatch();
   const searchParams = useSearchParams();
   const decodedId = params.id ? decodeURIComponent(params.id) : '';
   const navyBlue = '#183B59';
@@ -337,6 +340,29 @@ const SearchPage = ({ params }: SearchPageProps) => {
     });
   };
 
+  // Results-page search dispatch (mirrors the homepage hero):
+  // default (Ask AI OFF) runs the Python smart search; toggle ON restores the
+  // original conversational AI pages (/ai-product | /ai-business-research).
+  const runOriginalAiSearch = async (query: string) => {
+    if (!query.trim()) return;
+    try {
+      const response = await fetchAiQuery(query, dispatch);
+      window.location.href =
+        response?.source === 'elasticsearch' ? '/ai-product/' : '/ai-business-research';
+    } catch (error) {
+      console.error('Error fetching data', error);
+    }
+  };
+
+  const handleResultsSearch = () => {
+    if (!searchValue.trim()) return;
+    if (isAiEnabled) {
+      runOriginalAiSearch(searchValue);
+    } else {
+      handleAiSearch(searchValue);
+    }
+  };
+
   const handleFilterApply = (values: FilterValues) => {
     setAppliedFilters(values);
     setCurrentPage(0);
@@ -392,7 +418,8 @@ const SearchPage = ({ params }: SearchPageProps) => {
           return;
         }
         setAiIntent(decoded);
-        setIsAiEnabled(true);
+        // Smart search is the DEFAULT (Ask AI toggle OFF); arriving with a parsed intent
+        // must NOT flip the toggle on (toggle ON is reserved for the original AI pages).
         // Search ES by the parsed product (fall back to the raw phrase if none detected).
         setAiSearchKeyword(decoded.product || decodedId);
         // Pre-populate filters from intent
@@ -563,9 +590,9 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   setAiIntent(null);
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && isAiEnabled && searchValue.trim()) {
+                  if (e.key === 'Enter' && searchValue.trim()) {
                     e.preventDefault();
-                    handleAiSearch(searchValue);
+                    handleResultsSearch();
                   }
                 }}
               />
@@ -619,12 +646,12 @@ const SearchPage = ({ params }: SearchPageProps) => {
                   />
                 </span>
               </button>
-              {isAiEnabled && !isAiThinking && (
+              {!isAiThinking && (
                 <button
                   type="button"
                   className="btn btn-sm"
                   style={{ backgroundColor: navyBlue, color: '#fff', borderRadius: '20px', fontSize: '13px', padding: '4px 14px', border: 'none' }}
-                  onClick={() => handleAiSearch(searchValue)}
+                  onClick={handleResultsSearch}
                   disabled={!searchValue.trim()}
                 >
                   Search
