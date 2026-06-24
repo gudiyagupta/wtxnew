@@ -35,6 +35,8 @@ export interface TransportPickupAddress {
   phoneNumber?: string;
   phone?: string;
   farmName?: string;
+  addressLableName?: string;
+  email?: string;
 }
 
 export interface LivestockDetailsData {
@@ -283,6 +285,8 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     const contactPhone = cleanValue(
       fallbackPhone || sourceAddress?.phoneNumber || sourceAddress?.phone
     );
+    const addressLableName = cleanValue(sourceAddress?.addressLableName);
+    const email = cleanValue(sourceAddress?.email);
 
     return {
       firmName,
@@ -290,6 +294,8 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       addressLine2,
       contactName,
       contactPhone,
+      addressLableName,
+      email,
       hasData: Boolean(
         firmName || addressLine1 || addressLine2 || contactName || contactPhone
       ),
@@ -972,6 +978,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                   <div className={styles.addressSectionTitle}>
                     Delivery Address
                   </div>
+                  {preparationAddressDetails.addressLableName && (
+                    <div className={styles.addressMeta}>
+                      {preparationAddressDetails.addressLableName}
+                    </div>
+                  )}
                   {preparationAddressDetails.firmName && (
                     <div className={styles.addressMeta}>
                       {preparationAddressDetails.firmName}
@@ -987,14 +998,14 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                       {preparationAddressDetails.addressLine2}
                     </div>
                   )}
-                  {preparationAddressDetails.contactName && (
+                  {(preparationAddressDetails.contactName || preparationAddressDetails.contactPhone) && (
                     <div className={styles.contactName}>
-                      {preparationAddressDetails.contactName}
+                      {[preparationAddressDetails.contactName, preparationAddressDetails.contactPhone].filter(Boolean).join(' | ')}
                     </div>
                   )}
-                  {preparationAddressDetails.contactPhone && (
+                  {preparationAddressDetails.email && (
                     <div className={styles.contactPhone}>
-                      {preparationAddressDetails.contactPhone}
+                      {preparationAddressDetails.email}
                     </div>
                   )}
                 </div>
@@ -1002,6 +1013,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               {finalDeliveryAddressDetails.hasData && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
+                  {finalDeliveryAddressDetails.addressLableName && (
+                    <div className={styles.addressMeta}>
+                      {finalDeliveryAddressDetails.addressLableName}
+                    </div>
+                  )}
                   {finalDeliveryAddressDetails.firmName && (
                     <div className={styles.addressMeta}>
                       {finalDeliveryAddressDetails.firmName}
@@ -1017,14 +1033,14 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                       {finalDeliveryAddressDetails.addressLine2}
                     </div>
                   )}
-                  {finalDeliveryAddressDetails.contactName && (
+                  {(finalDeliveryAddressDetails.contactName || finalDeliveryAddressDetails.contactPhone) && (
                     <div className={styles.contactName}>
-                      {finalDeliveryAddressDetails.contactName}
+                      {[finalDeliveryAddressDetails.contactName, finalDeliveryAddressDetails.contactPhone].filter(Boolean).join(' | ')}
                     </div>
                   )}
-                  {finalDeliveryAddressDetails.contactPhone && (
+                  {finalDeliveryAddressDetails.email && (
                     <div className={styles.contactPhone}>
-                      {finalDeliveryAddressDetails.contactPhone}
+                      {finalDeliveryAddressDetails.email}
                     </div>
                   )}
                 </div>

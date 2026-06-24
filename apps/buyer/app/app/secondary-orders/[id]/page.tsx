@@ -356,7 +356,10 @@ export default function SecondaryOrderDetailsPage() {
               country: orderData.poDetails.pickupAddress.country,
               zipCode: orderData.poDetails.pickupAddress.postalCode || orderData.poDetails.pickupAddress.zipCode || orderData.poDetails.pickupAddress.pincode,
               contactPerson: orderData.poDetails.pickupAddress.assignedDriverName || orderData?.sellerDetails?.businessName || '',
-              phoneNumber: orderData.poDetails.pickupAddress.phone,
+              phoneNumber: orderData.poDetails.pickupAddress.phoneNumber || orderData.poDetails.pickupAddress.phone,
+              addressLableName: orderData.poDetails.pickupAddress.addressLableName,
+              contactName: orderData.poDetails.pickupAddress.contactName,
+              email: orderData.poDetails.pickupAddress.email,
             } : null}
             deliveryAddress={shouldHideDeliveryAddress ? null : orderData?.poDetails?.deliveryAddress ? {
               firmName: orderData.poDetails.buyer?.fullName,
@@ -368,6 +371,9 @@ export default function SecondaryOrderDetailsPage() {
               zipCode: orderData.poDetails.deliveryAddress.postalCode || orderData.poDetails.deliveryAddress.zipCode || orderData.poDetails.deliveryAddress.pincode,
               contactPerson: orderData.poDetails.buyer?.fullName,
               phoneNumber: orderData.poDetails.buyer?.phone,
+              addressLableName: orderData.poDetails.deliveryAddress.addressLableName,
+              contactName: orderData.poDetails.deliveryAddress.contactName,
+              email: orderData.poDetails.deliveryAddress.email,
             } : null}
             hidePreparationAddress={shouldHideDeliveryAddress}
             integrityTracker={orderData?.poDetails?.integrityTracker}
