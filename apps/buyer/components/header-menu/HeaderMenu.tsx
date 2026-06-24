@@ -9,13 +9,13 @@ import { HelpCenter } from './HelpCenter';
 import { GetApp } from './GetApp';
 import Gox from './Gox';
 import Ppd from './Ppd';
-import PayX from './PayX';
 import AskAi from './AskAi';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_constant';
 import { ShowHeaderMenu } from 'apps/buyer/utils/constants';
 import { usePathname } from 'next/navigation';
 import Cookies from 'js-cookie';
+import PayX from './PayX';
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
