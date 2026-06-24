@@ -238,7 +238,7 @@ export function WTXAboutSections() {
             </p>
             <div className="mt-12 inline-flex flex-col items-center gap-3">
               <p className="text-2xl md:text-3xl font-bold text-ink">
-                Not a marketplace. An operating system for global food trade.
+                Not a marketplace. The Operating System for the Global Food Supply Chain.
               </p>
               <p className="text-xl text-primary font-semibold tracking-wide">
                 Source to settlement.
@@ -1012,7 +1012,7 @@ function TrustArchitectureStack() {
       {/* Footer */}
       <div className="px-8 md:px-10 py-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/55">
         <span className="uppercase tracking-[0.22em]">
-          WTX · global trade infrastructure
+          WTX · Global food infrastructure
         </span>
         <span className="font-mono">L01 Foundation → L05 Application · v1.0</span>
       </div>
