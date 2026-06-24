@@ -247,7 +247,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   showMoreOptions = true,
   showHeaderMessageButton = false,
 }) => {
-  const orderPrefix = order.poType === 'Transx' ? 'POI' : 'PO';
+  const orderPrefix = order.poType === 'Transx' ? 'PO' : '';
   const productName = getProductName(order);
   const vendorInfo = getVendorInfo(order);
   const subOrdersCount = subOrders?.length || 0;
@@ -490,7 +490,9 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
                         const hasVendor = subOrderVendor !== '--';
                         const showPendingAction = hasVendor && !isDelivered;
                         const subOrderPoType = subOrder.poType || subOrder.transXOrderType || 'PO';
-                        const subOrderPrefix = subOrderPoType === 'Transx' || subOrderPoType === 'Transx_Delivery' ? 'RFQ' : 'PO';
+                        const isTransxType = subOrderPoType === 'Transx' || subOrderPoType === 'Transx_Delivery';
+                        const hasConvertedToPO = !!(subOrder.transxPo?.poId || subOrder.transxPo?.bstPOId || subOrder.transxPo?.ppdPOId || subOrder.bstPOId || subOrder.ppdPOId);
+                        const subOrderPrefix = isTransxType && !hasConvertedToPO ? 'RFQ' : 'PO';
 
                         return (
                           <tr key={`${subOrderId}-${index}`}>
