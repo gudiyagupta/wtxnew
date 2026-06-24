@@ -1,19 +1,16 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-
 interface Props {
   isOpen: boolean;
 }
 
-const Payx = ({ isOpen }: Props) => {
-  const router = useRouter();
+const PAYX_NAVIGATE_URL = 'https://laborx.worldtradex.com/';
+
+const PayX = ({ isOpen }: Props) => {
   return (
     <div>
       <button
-        onClick={() => {
-          window.location.href = '/payx';
-        }}
+        onClick={() => window.open(PAYX_NAVIGATE_URL, '_blank', 'noopener')}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'
         } dropdown-toggle px-2 py-1 fw-bold fs-6`}
@@ -25,4 +22,4 @@ const Payx = ({ isOpen }: Props) => {
   );
 };
 
-export default Payx;
+export default PayX;
