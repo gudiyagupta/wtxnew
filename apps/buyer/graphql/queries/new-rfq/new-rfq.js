@@ -2206,48 +2206,6 @@ export const GET_PPDRFQ_DETAILS = gql`
           city
           phone
         }
-        packageDimensions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
-          unit
-          dimensionUnit
-          bagDimensions {
-            weightUnit
-            weightPerBag
-            numberOfBags
-          }
-          barrelDimensions {
-            dimensionUnit
-            diameter
-            height
-            weightUnit
-            weightPerBarrel
-            numberOfBarrels
-          }
-          boxDimensions {
-            dimensionUnit
-            length
-            width
-            height
-            weightUnit
-            weightPerBox
-            numberOfBoxes
-          }
-          containerDimensions {
-            dimensionUnit
-            length
-            width
-            height
-            weightUnit
-            weightPerContainer
-            numberOfContainers
-          }
-          packageType
-        }
         sellerPoId
         quantity
         unit
@@ -2373,6 +2331,40 @@ export const GET_PPDRFQ_DETAILS = gql`
           orderId
           paymentFlow
           createdAt
+        }
+        packageData {
+          packageType
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            dimensionUnit
+            diameter
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
+          }
         }
       }
       success

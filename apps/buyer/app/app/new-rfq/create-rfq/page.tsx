@@ -31,6 +31,7 @@ import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import {
   formatCalendarDateTimeUtcForApi,
   parseDatePreservingLocalDate,
+  UNIT_OPTIONS,
 } from '@wtx/helper';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
@@ -75,27 +76,6 @@ interface RaiseOpenRfqFormValues {
 
 type NewDeliveryAddress = Omit<DeliveryAddress, 'id'>;
 
-const UNIT_OPTIONS = [
-  { value: 'Metric_Tons', label: 'Metric Tons' },
-  { value: 'Short_Tons_US', label: 'Short Tons (US)' },
-  { value: 'Long_Tons_UK_Commonwealth', label: 'Long Tons (UK/Commonwealth)' },
-  { value: 'tons', label: 'Tons' },
-  { value: 'Hundredweight', label: 'Hundredweight' },
-  { value: 'Pounds', label: 'Pounds' },
-  { value: 'Kilograms', label: 'Kilograms' },
-  { value: 'Bushels', label: 'Bushels' },
-  { value: 'Litres', label: 'Litres' },
-  { value: 'Gallons', label: 'Gallons' },
-  { value: 'Kilolitres', label: 'Kilolitres' },
-  { value: 'Barrels', label: 'Barrels' },
-  { value: 'meters', label: 'Meters' },
-  { value: 'Generic_Units', label: 'Generic Units' },
-  { value: 'units', label: 'Units' },
-  { value: 'count', label: 'Count' },
-  { value: 'Pieces', label: 'Pieces' },
-  { value: 'Packages', label: 'Packages' },
-  { value: 'head', label: 'Head' },
-] as const;
 
 const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
   addressLine1: '',

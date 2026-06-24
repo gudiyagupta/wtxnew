@@ -420,7 +420,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       isReviewAdded
       assignedDriverId
       assignedVehicleId
-       deliveryData {
+      deliveryData {
         PackageDimesions {
           unit
           boxCount
@@ -512,7 +512,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         orderStatus
       }
       createdAt
-       connectedPpdServices {
+      connectedPpdServices {
         id
         serviceId
         attachedAt
@@ -1016,7 +1016,40 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       date
       totalAmount
       code
-      
+      packageData {
+        packageType
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
+      }
     }
     success
     message
@@ -1134,16 +1167,49 @@ export const GET_MATCHING_BOXES_FOR_TRANSX_RFQ = gql`
       boxes {
         packageName
         boxCount
-        length
-        width
-        height
-        weight
-        measurementUnit
         transxId
       }
       totalMatchingBoxes
       remainingBoxesToAssign
       boxesToAssign
+      requiredPackages {
+        packageName
+        packageType
+        boxCount
+        transxId
+        isAssignBox
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
+      }
     }
   }
 `;

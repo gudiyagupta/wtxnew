@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { useQuery } from '@apollo/client';
+import { formatUnit } from '@wtx/helper';
 import { TopRankings } from 'apps/buyer/graphql/queries';
 
 const TrendingProducts: React.FC = () => {
@@ -45,7 +46,7 @@ const TrendingProducts: React.FC = () => {
                       Price: ${product.unitPrice}
                     </p>
                     <p className="text-muted p-0 m-0">
-                      Unit: {product.unitType}
+                      Unit: {formatUnit(product.unitType)}
                     </p>
                   </div>
                 </div>
