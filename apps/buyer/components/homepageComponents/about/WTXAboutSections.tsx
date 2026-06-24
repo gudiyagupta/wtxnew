@@ -67,6 +67,31 @@ export function WTXAboutSections() {
       {/* OPERATING SYSTEM */}
       <section id="system" className="py-24">
         <div className="mx-auto max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mb-0"
+          >
+            <span className="text-xs uppercase tracking-[0.2em] text-primary font-semibold">
+              Not a marketplace
+            </span>
+            <h2 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight text-ink">
+              An operating system.
+            </h2>
+            <p className="mt-6 text-lg text-muted-foreground">
+              Most platforms in food sourcing, or payments, or logistics, or compliance. They sit on top of the
+              chaos and charge for the view. WTX rebuilt the chain from the
+              ground up.{' '}
+              <strong className="text-ink">
+                Six integrated apps. One shared infrastructure layer.
+              </strong>{' '}
+              Verified identity, escrow-protected payments, multi-modal
+              logistics, digital custody, blockchain-anchored audit trails, and
+              AI-powered matching, running underneath every transaction.
+            </p>
+          </motion.div>
+
           <EcosystemMap />
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -749,7 +774,7 @@ function TrustArchitectureStack() {
       id: 'application',
       name: 'Application Layer',
       tag: 'L05',
-      caption: 'Where every order enters the system',
+      // caption: 'Where every order enters the system',
       accent: '#3FB6FF',
       chips: [
         { icon: ShoppingCart, label: 'Buyer App' },
@@ -764,7 +789,7 @@ function TrustArchitectureStack() {
       id: 'logistics',
       name: 'Logistics Layer',
       tag: 'L04',
-      caption: 'Custody, milestones, multi-modal movement',
+      // caption: 'Custody, milestones, multi-modal movement',
       accent: '#FF6E4D',
       chips: [
         { icon: Package, label: 'Custody chain' },
@@ -776,7 +801,7 @@ function TrustArchitectureStack() {
       id: 'settlement',
       name: 'Settlement Layer',
       tag: 'L03',
-      caption: 'Money moves only when milestones clear',
+      // caption: 'Money moves only when milestones clear',
       accent: '#00C461',
       cards: [trustMap['U.S.-Regulated Banking Rails']!],
       rails: rails,
@@ -785,7 +810,7 @@ function TrustArchitectureStack() {
       id: 'trust',
       name: 'Trust Layer',
       tag: 'L02',
-      caption: 'Identity, regulation, and continuous monitoring',
+      // caption: 'Identity, regulation, and continuous monitoring',
       accent: '#643AFF',
       cards: [
         trustMap['Verified Participants']!,
@@ -796,7 +821,7 @@ function TrustArchitectureStack() {
       id: 'foundation',
       name: 'Foundation Layer',
       tag: 'L01',
-      caption: 'Cryptographic truth, tamper-evident by default',
+      // caption: 'Cryptographic truth, tamper-evident by default',
       accent: '#8B7BFF',
       cards: [trustMap['Blockchain-Anchored Audit Trails']!],
     },
