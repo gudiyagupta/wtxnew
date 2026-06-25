@@ -2,12 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Printer, ChevronDown, ExternalLink } from 'lucide-react';
+import { ShipmentBadge } from 'apps/buyer/components/common/shipment-badge';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import RFQStatusTrackerGox from 'apps/buyer/components/rfq-components/rfq-status-tracker-gox';
 import SellerOrderSummary from 'apps/buyer/components/rfq-components/seller-order-summary';
 import { TradeDocumentsSection } from '@wtx/shared/ui';
 import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
+import { FedexChildTradeDocSection } from 'apps/buyer/components/order-documents/FedexChildTradeDocSection';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
 import styles from './page.module.css';
@@ -162,19 +164,23 @@ function SubOrderTradeDocuments({
   isInternational,
   isFedex,
   orderType,
+  pickupAddress,
+  deliveryAddress,
 }: {
   orderId: string;
   orderStatus: string;
   isInternational: boolean;
   isFedex: boolean;
   orderType: string;
+  pickupAddress?: any;
+  deliveryAddress?: any;
 }) {
   const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
   const [attachPostMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
 
   const { data, refetch } = useQuery(GET_TRADE_DOCUMENTS_LIST, {
     variables: { input: { orderId } },
-    skip: !orderId || !isInternational,
+    skip: !orderId,
     fetchPolicy: 'cache-and-network',
   });
 
@@ -230,17 +236,21 @@ function SubOrderTradeDocuments({
     }
   };
 
-  if (!isInternational) return null;
+  if (!isInternational && !isFedex) return null;
 
   return (
-    <TradeDocumentsSection
-      orderStatus={orderStatus}
-      documents={documents}
-      canUpload={true}
-      onUpload={handleUpload}
-      AttachmentViewer={AttachmentViewer}
-      orderType={orderType}
-    />
+    <>
+      <ShipmentBadge pickupAddress={pickupAddress} deliveryAddress={deliveryAddress} />
+      <TradeDocumentsSection
+        orderStatus={orderStatus}
+        documents={documents}
+        canUpload={true}
+        onUpload={handleUpload}
+        AttachmentViewer={AttachmentViewer}
+        orderType={orderType}
+        embedded={true}
+      />
+    </>
   );
 }
 
@@ -269,13 +279,22 @@ export default function GoxOrder({
   const [GenerateQRDataB2B] = useMutation(GENERATE_QR_DATA_B2B_BUYER);
   const [GenerateLabel] = useLazyQuery(GENERATE_LABEL);
   const [uploadTradeDocMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
-  const [attachFedexPostDocMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
+
+  const hasFedexChildOrdersMain = Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0;
+  const isFedexInternational = hasFedexChildOrdersMain && !!orderData?.isInternational;
+
+  const trackingNumberMain =
+    orderData?.trackingNumber ??
+    orderData?.masterTrackingNumber ??
+    orderData?.fedexTranxOrder?.[0]?.masterTrackingNumber ??
+    orderData?.fedexTranxOrder?.[0]?.deliveryData?.[0]?.masterTrackingNumber ??
+    null;
 
   const { data: tradeDocsData, refetch: refetchTradeDocs } = useQuery(
     GET_TRADE_DOCUMENTS_LIST,
     {
       variables: { input: { orderId: poId ?? '' } },
-      skip: !poId,
+      skip: !poId || isFedexInternational,
       fetchPolicy: 'cache-and-network',
     }
   );
@@ -300,59 +319,20 @@ export default function GoxOrder({
       const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
       const signedUrl = await Storage.get(stored.key, { level: 'public' });
       const cleanUrl = (signedUrl as string).split('?')[0];
-
-      const docInput = {
-        id: stored.key,
-        url: cleanUrl,
-        name: payload.file.name,
-        type: payload.file.type,
-      };
-
-      const postShipmentStatuses = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'];
-      const trackingNumber =
-        orderData?.trackingNumber ??
-        orderData?.masterTrackingNumber ??
-        orderData?.deliveryData?.[0]?.trackingNumber ??
-        null;
-      const isPostShipment =
-        isFedexThirdPartyTransport &&
-        !!trackingNumber &&
-        postShipmentStatuses.includes(orderData?.orderStatus ?? '');
-
-      let success = false;
-      let errorMsg = 'Upload failed';
-
-      if (isPostShipment) {
-        const { data: uploadData } = await attachFedexPostDocMutation({
-          variables: {
-            input: {
-              orderId: poId,
-              trackingNumber,
-              documentType: payload.documentType.toUpperCase(),
-              document: docInput,
-              notes: payload.notes || null,
-              orderType: payload.orderType,
-            },
+      const docInput = { id: stored.key, url: cleanUrl, name: payload.file.name, type: payload.file.type };
+      const { data: uploadData } = await uploadTradeDocMutation({
+        variables: {
+          input: {
+            orderId: poId,
+            documentType: payload.documentType.toUpperCase(),
+            document: docInput,
+            notes: payload.notes || null,
+            orderType: payload.orderType,
           },
-        });
-        success = uploadData?.attachFedexPostDocument?.success;
-        errorMsg = uploadData?.attachFedexPostDocument?.message || 'Upload failed';
-      } else {
-        const { data: uploadData } = await uploadTradeDocMutation({
-          variables: {
-            input: {
-              orderId: poId,
-              documentType: payload.documentType.toUpperCase(),
-              document: docInput,
-              notes: payload.notes || null,
-              orderType: payload.orderType,
-            },
-          },
-        });
-        success = uploadData?.uploadTradeDocument?.success;
-        errorMsg = uploadData?.uploadTradeDocument?.message || 'Upload failed';
-      }
-
+        },
+      });
+      const success = uploadData?.uploadTradeDocument?.success;
+      const errorMsg = uploadData?.uploadTradeDocument?.message || 'Upload failed';
       if (success) {
         toast.success('Document uploaded successfully');
         refetchTradeDocs?.();
@@ -838,67 +818,84 @@ export default function GoxOrder({
           </div>
         )}
 
-        {/* RFQ Status Tracker */}
-        <RFQStatusTrackerGox
-          orderData={orderData}
-          orderId={orderData.id}
-          onGenerateQR={handleGenerateQR}
-          qrLoading={qrLoading}
-          onShippingLabel={handleShippingLabel}
-          refetchOrderDetails={refetchOrderDetails}
-          onLiveStatusChange={(status) => {
-            if (!isB2bFlow) {
-              return;
-            }
-
-            setLiveOrderStatus(status ? String(status) : null);
-          }}
-          onPickupVerified={() => {
-            triggerPickupTransferAnimation();
-          }}
-        />
-
-        {/* International Trade Documents — per-sub-order in multi-order mode, global otherwise */}
-        {/* FedEx: show only when international; normal orders: always show */}
-        {(isFedexThirdPartyTransport ? !!orderData?.isInternational : true) && (() => {
-          const txDetails = Array.isArray(orderData?.transxOrderDetails)
+        {/* RFQ Status Tracker — badge + trade docs passed as bottomContent for card embedding */}
+        {(() => {
+          const txDetails = !isFedexInternational && Array.isArray(orderData?.transxOrderDetails)
             ? orderData.transxOrderDetails
             : [];
-          if (txDetails.length > 1) {
-            return txDetails.map((transxDetail: any, idx: number) => {
-              const detailPoId =
-                transxDetail?.id ||
-                transxDetail?.transxPo?.transxOrderId ||
-                transxDetail?.transxPo?.ppdPOId ||
-                poId;
-              const detailIsFedex = String(
-                transxDetail?.thirdPartyServiceType ??
-                transxDetail?.serviceType ??
-                orderData?.thirdPartyServiceType ?? ''
-              ).toUpperCase().includes('FEDEX');
-              return (
-                <SubOrderTradeDocuments
-                  key={detailPoId || idx}
-                  orderId={detailPoId || orderData.id}
-                  orderStatus={transxDetail?.orderStatus || orderData?.orderStatus ?? ''}
-                  isInternational={detailIsFedex ? !!orderData?.isInternational : true}
-                  isFedex={detailIsFedex}
-                  orderType={detailIsFedex ? 'thirdParty' : 'gox'}
-                />
-              );
-            });
-          }
+          const cardBottomContent = isFedexInternational ? null : (
+            <>
+              {txDetails.length > 1
+                ? txDetails.map((transxDetail: any, idx: number) => {
+                    const detailPoId =
+                      transxDetail?.id ||
+                      transxDetail?.transxPo?.transxOrderId ||
+                      transxDetail?.transxPo?.ppdPOId ||
+                      poId;
+                    const detailIsFedex = String(
+                      transxDetail?.thirdPartyServiceType ??
+                      transxDetail?.serviceType ??
+                      orderData?.thirdPartyServiceType ?? ''
+                    ).toUpperCase().includes('FEDEX');
+                    return (
+                      <SubOrderTradeDocuments
+                        key={detailPoId || idx}
+                        orderId={detailPoId || orderData.id}
+                        orderStatus={transxDetail?.orderStatus || orderData?.orderStatus ?? ''}
+                        isInternational={detailIsFedex ? !!orderData?.isInternational : true}
+                        isFedex={detailIsFedex}
+                        orderType={detailIsFedex ? 'thirdParty' : 'gox'}
+                        pickupAddress={transxDetail?.pickupAddress ?? orderData?.pickupAddress}
+                        deliveryAddress={transxDetail?.deliveryAddress ?? orderData?.deliveryAddress}
+                      />
+                    );
+                  })
+                : (
+                  <>
+                    <ShipmentBadge pickupAddress={orderData?.pickupAddress} deliveryAddress={orderData?.deliveryAddress} />
+                    <TradeDocumentsSection
+                      orderStatus={orderData?.orderStatus ?? ''}
+                      documents={tradeDocuments}
+                      canUpload={true}
+                      onUpload={handleTradeDocUpload}
+                      AttachmentViewer={AttachmentViewer}
+                      orderType={resolvedOrderType}
+                      embedded={true}
+                    />
+                  </>
+                )
+              }
+            </>
+          );
           return (
-            <TradeDocumentsSection
-              orderStatus={orderData?.orderStatus ?? ''}
-              documents={tradeDocuments}
-              canUpload={true}
-              onUpload={handleTradeDocUpload}
-              AttachmentViewer={AttachmentViewer}
-              orderType={resolvedOrderType}
+            <RFQStatusTrackerGox
+              orderData={orderData}
+              orderId={orderData.id}
+              onGenerateQR={handleGenerateQR}
+              qrLoading={qrLoading}
+              onShippingLabel={handleShippingLabel}
+              refetchOrderDetails={refetchOrderDetails}
+              onLiveStatusChange={(status) => {
+                if (!isB2bFlow) return;
+                setLiveOrderStatus(status ? String(status) : null);
+              }}
+              onPickupVerified={() => {
+                triggerPickupTransferAnimation();
+              }}
+              bottomContent={cardBottomContent}
             />
           );
         })()}
+
+        {/* Fedex international trade docs — rendered separately */}
+        {isFedexInternational && (orderData?.fedexChildOrderMeta ?? []).map((child: any) => (
+          <FedexChildTradeDocSection
+            key={child.childOrderId}
+            childOrderId={child.childOrderId}
+            orderStatus={orderData?.orderStatus ?? ''}
+            trackingNumber={trackingNumberMain}
+          />
+        ))}
 
         {orderData?.orderStatus === 'DELIVERED' && (
           <SellerOrderSummary

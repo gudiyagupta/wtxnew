@@ -60,6 +60,7 @@ interface SellerOrderSummaryProps {
   displayReviewStep?: 'delivery' | 'ppd' | 'seller';
   summaryOnly?: boolean;
   showReviewSection?: boolean;
+  bottomContent?: React.ReactNode;
 }
 
 type ReviewStep = 'delivery' | 'ppd' | 'seller';
@@ -187,6 +188,7 @@ export default function SellerOrderSummary({
   displayReviewStep,
   summaryOnly = false,
   showReviewSection = true,
+  bottomContent,
 }: SellerOrderSummaryProps) {
   if (!orderData) return null;
 
@@ -1119,6 +1121,7 @@ export default function SellerOrderSummary({
               }}
               showShipmentDetails={false}
               submitFeedbackLabel={isLastPendingReview ? 'Submit' : 'Next'}
+              bottomContent={bottomContent}
             />
             <SellerRatingSection
               key={currentReviewQueueItem.key}
@@ -1166,6 +1169,7 @@ export default function SellerOrderSummary({
               }}
               useCompletionActionButtons={false}
               hideActions={shouldHideDeliveredReviewActions}
+              bottomContent={bottomContent}
             />
           )
         )}

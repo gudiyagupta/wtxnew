@@ -101,6 +101,7 @@ interface RFQStatusTrackerProps {
   rfqloading?: any;
   handleToggleSelect?: any;
   isLivestockProduct?: boolean;
+  renderTradeDocsForOrder?: (orderId: string, orderStatus: string, orderDetails?: any) => React.ReactNode;
 }
 
 // Map API status values to display steps
@@ -171,6 +172,7 @@ export default function RFQStatusTracker({
   getBoxCount,
   rfqloading,
   isLivestockProduct = false,
+  renderTradeDocsForOrder,
 }: RFQStatusTrackerProps) {
   const isLivestockOrder = useMemo(() => {
     // Use the prop if provided, otherwise detect from orderData
@@ -718,6 +720,7 @@ export default function RFQStatusTracker({
                     readyItems={isInChangeMode ? readyItems : undefined}
                     mainOrderData={orderData}
                     showReviewSection={index === 0}
+                    bottomContent={renderTradeDocsForOrder?.(transxOrder.id || transxOrder.transxId || '', transxOrder.orderStatus || '', transxOrder)}
                   />
                 </div>
               );

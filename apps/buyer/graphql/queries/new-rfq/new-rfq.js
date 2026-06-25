@@ -1864,6 +1864,7 @@ export const GET_ORDER_DETAIL = gql`
         isBuyerToBuyerDelivery
         serviceType
         masterTrackingNumber
+        trackingNumber
         thirdPartyServiceType
         thirdPartyOrderType
         logisticsBy
@@ -1888,6 +1889,8 @@ export const GET_ORDER_DETAIL = gql`
         easyPostClaimStatus
         remainingBoxes
         fedexTranxOrder
+        fedexChildOrderMeta
+        isInternational
         packageDetails
         transxOrders
         transxOrderDetails

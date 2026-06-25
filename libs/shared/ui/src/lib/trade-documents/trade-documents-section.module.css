@@ -7,6 +7,11 @@
   margin-top: 16px;
 }
 
+/* ── Embedded mode (no outer card) ─────────────────────── */
+.sectionEmbedded {
+  padding: 16px 19px;
+}
+
 /* ── Header row ─────────────────────────────────────────── */
 .header {
   display: flex;
@@ -31,6 +36,20 @@
   font-weight: 600;
   color: #101828;
   margin: 0;
+}
+
+.shipmentBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+  padding: 2px 10px;
+  white-space: nowrap;
 }
 
 .infoBtn {

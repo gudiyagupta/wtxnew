@@ -22,6 +22,7 @@ import {
   OrderOverview,
   OrderUpdatesCard,
   TradeDocumentsSection,
+  ShipmentBadge,
   type OrderUpdatesCardItem,
 } from '@wtx/shared/ui';
 import TrackerInformation from 'apps/ppd/components/active-order/tracker-information';
@@ -330,12 +331,16 @@ function SubOrderTradeDocuments({
   isInternational,
   isFedex,
   orderType,
+  pickupAddress,
+  deliveryAddress,
 }: {
   orderId: string;
   orderStatus: string;
   isInternational: boolean;
   isFedex: boolean;
   orderType: string;
+  pickupAddress?: any;
+  deliveryAddress?: any;
 }) {
   const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
   const [attachPostMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
@@ -401,14 +406,17 @@ function SubOrderTradeDocuments({
   if (!isInternational) return null;
 
   return (
-    <TradeDocumentsSection
-      orderStatus={orderStatus}
-      documents={documents}
-      canUpload={true}
-      onUpload={handleUpload}
-      AttachmentViewer={AttachmentViewer}
-      orderType={orderType}
-    />
+    <>
+      <ShipmentBadge pickupAddress={pickupAddress} deliveryAddress={deliveryAddress} />
+      <TradeDocumentsSection
+        orderStatus={orderStatus}
+        documents={documents}
+        canUpload={true}
+        onUpload={handleUpload}
+        AttachmentViewer={AttachmentViewer}
+        orderType={orderType}
+      />
+    </>
   );
 }
 
@@ -1414,6 +1422,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     isInternational={detailIsFedex ? !!orderData?.isInternational : true}
                     isFedex={detailIsFedex}
                     orderType={detailIsFedex ? ORDER_TYPE.THIRD_PARTY : ORDER_TYPE.GOX}
+                    pickupAddress={transxDetail?.pickupAddress ?? orderData?.pickupAddress}
+                    deliveryAddress={transxDetail?.deliveryAddress ?? orderData?.deliveryAddress}
                   />
                 </Fragment>
               );
@@ -1513,14 +1523,17 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
         {/* International Trade Documents — per-sub-order in multi-order mode, global otherwise */}
         {showTradeDocsSection && transxOrderDetails.length <= 1 && (
-          <TradeDocumentsSection
-            orderStatus={orderData?.orderStatus ?? ''}
-            documents={tradeDocuments}
-            canUpload={true}
-            onUpload={handleTradeDocUpload}
-            AttachmentViewer={AttachmentViewer}
-            orderType={resolvedOrderType}
-          />
+          <>
+            <ShipmentBadge pickupAddress={orderData?.pickupAddress} deliveryAddress={orderData?.deliveryAddress} />
+            <TradeDocumentsSection
+              orderStatus={orderData?.orderStatus ?? ''}
+              documents={tradeDocuments}
+              canUpload={true}
+              onUpload={handleTradeDocUpload}
+              AttachmentViewer={AttachmentViewer}
+              orderType={resolvedOrderType}
+            />
+          </>
         )}
 
         {/* Show Tracker Information when trackerList exists or selected packages exist */}

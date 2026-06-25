@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import Image from 'next/image';
 import { Globe, MoreVertical, Thermometer, Droplets } from 'lucide-react';
@@ -16,6 +16,7 @@ interface ShipmentTrackingCardProps {
   onGenerateQR?: () => void;
   qrLoading?: boolean;
   refetchOrderDetails?: () => void;
+  bottomContent?: React.ReactNode;
 }
 
 export default function ShipmentTrackingCard({
@@ -24,6 +25,7 @@ export default function ShipmentTrackingCard({
   onGenerateQR,
   qrLoading = false,
   refetchOrderDetails,
+  bottomContent,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [showAcceptModal, setShowAcceptModal] = useState(false);
@@ -449,6 +451,12 @@ export default function ShipmentTrackingCard({
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {bottomContent && (
+        <div style={{ borderTop: '1px solid #e5e7eb' }}>
+          {bottomContent}
         </div>
       )}
 

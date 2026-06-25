@@ -48,6 +48,10 @@ type Props = {
   }>;
   /** Order type — passed only from PPD (gox | thirdParty) */
   orderType?: string;
+  /** Optional shipment route badge, e.g. "Domestic Shipment — Florida → Gujarat" */
+  shipmentBadge?: string;
+  /** When true, renders without the outer card wrapper (for embedding inside another card) */
+  embedded?: boolean;
 };
 
 const BADGE_MAP: Record<string, string> = {
@@ -63,65 +67,18 @@ function getDocLabel(value: string) {
   return DOCUMENT_TYPES.find((t) => t.value === value)?.label ?? value;
 }
 
-/* ── Dummy static data (replace with real API data later) ─ */
-const DUMMY_DOCUMENTS: TradeDocument[] = [
-  {
-    id: '1',
-    name: 'Commercial_Invoice_PO533R.pdf',
-    documentType: 'commercial_invoice',
-    uploadedBy: 'Mical Jordan',
-    uploadedByRole: 'Buyer',
-    uploadedAt: '25 Jan 2025 8:00 PM',
-    url: '#',
-  },
-  {
-    id: '2',
-    name: 'Packing_List_Jan2025.pdf',
-    documentType: 'packing_list',
-    uploadedBy: 'Mical Jordan',
-    uploadedByRole: 'Buyer',
-    uploadedAt: '25 Jan 2025 9:30 PM',
-    url: '#',
-  },
-  {
-    id: '3',
-    name: 'Certificate_of_Origin_WTX.pdf',
-    documentType: 'certificate_of_origin',
-    uploadedBy: 'Raj Sharma',
-    uploadedByRole: 'Seller',
-    uploadedAt: '26 Jan 2025 10:15 AM',
-    url: '#',
-  },
-  {
-    id: '4',
-    name: 'Export_Declaration_Jan2025.docx',
-    documentType: 'export_declaration',
-    uploadedBy: 'Raj Sharma',
-    uploadedByRole: 'Seller',
-    uploadedAt: '26 Jan 2025 11:45 AM',
-    url: '#',
-  },
-  {
-    id: '5',
-    name: 'Pro_Forma_Invoice_PO533.pdf',
-    documentType: 'pro_forma_invoice',
-    uploadedBy: 'GoX Logistics',
-    uploadedByRole: 'GoX',
-    uploadedAt: '27 Jan 2025 2:00 PM',
-    url: '#',
-  },
-];
-
 const PREVIEW_COUNT = 2;
 
 export function TradeDocumentsSection({
   orderStatus,
-  documents = DUMMY_DOCUMENTS,
+  documents = [] as TradeDocument[],
   canUpload = true,
   onUpload,
   forceVisible = false,
   AttachmentViewer,
   orderType,
+  shipmentBadge,
+  embedded = false,
 }: Props) {
   const [showModal, setShowModal] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -164,122 +121,132 @@ export function TradeDocumentsSection({
     if (onUpload) await onUpload({ ...payload, orderType });
   };
 
-  return (
+  const inner = (
     <>
-      <div className={styles.section}>
-
-        {/* Header */}
-        <div className={styles.header}>
-          <div className={styles.titleGroup}>
-            <Globe size={16} className={styles.globeIcon} />
-            <h3 className={styles.title}>International Trade Documents</h3>
-            <button className={styles.infoBtn} type="button" aria-label="Document info">
-              <Info size={14} />
-              <div className={styles.tooltip}>
-                <p className={styles.tooltipTitle}>
-                  Commonly uploaded international trade documents include:
-                </p>
-                <ul className={styles.tooltipList}>
-                  <li>Commercial Invoice</li>
-                  <li>Certificate of Origin</li>
-                  <li>Packing List</li>
-                  <li>Pro Forma Invoice</li>
-                  <li>Export/Import permits</li>
-                </ul>
-                <p className={styles.tooltipFooter}>
-                  Additional documents may be required depending on shipment destination, product category, and customs regulations.
-                </p>
-              </div>
-            </button>
-          </div>
-
-          {canUpload && (
-            <button
-              className={styles.uploadBtn}
-              type="button"
-              onClick={() => setShowModal(true)}
-              disabled={documents.length >= 5}
-              title={documents.length >= 5 ? 'Maximum 5 documents allowed' : undefined}
-            >
-              <Upload size={14} />
-              Upload Document
-            </button>
+      {/* Header */}
+      <div className={styles.header}>
+        <div className={styles.titleGroup}>
+          <Globe size={16} className={styles.globeIcon} />
+          <h3 className={styles.title}>International Trade Documents</h3>
+          {shipmentBadge && (
+            <span className={styles.shipmentBadge}>{shipmentBadge}</span>
           )}
+          <button className={styles.infoBtn} type="button" aria-label="Document info">
+            <Info size={14} />
+            <div className={styles.tooltip}>
+              <p className={styles.tooltipTitle}>
+                Commonly uploaded international trade documents include:
+              </p>
+              <ul className={styles.tooltipList}>
+                <li>Commercial Invoice</li>
+                <li>Certificate of Origin</li>
+                <li>Packing List</li>
+                <li>Pro Forma Invoice</li>
+                <li>Export/Import permits</li>
+              </ul>
+              <p className={styles.tooltipFooter}>
+                Additional documents may be required depending on shipment destination, product category, and customs regulations.
+              </p>
+            </div>
+          </button>
         </div>
 
-        {/* Table */}
-        <div className={styles.tableWrap}>
-          {documents.length === 0 ? (
-            <p className={styles.empty}>No trade documents uploaded yet.</p>
-          ) : (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Document Name</th>
-                  <th>Type</th>
-                  <th>Uploaded By</th>
-                  <th>Upload Date</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleDocs.map((doc, idx) => (
-                  <tr key={doc.id}>
-                    <td>
-                      <div className={styles.docNameCell}>
-                        <FileText size={15} className={styles.docIcon} />
-                        <span className={styles.docName} title={doc.name}>{doc.name}</span>
-                      </div>
-                    </td>
-                    <td>
-                      <span className={`${styles.badge} ${BADGE_MAP[doc.documentType] ?? styles.badgeGray}`}>
-                        {getDocLabel(doc.documentType)}
-                      </span>
-                    </td>
-                    <td>{doc.uploadedByRole ? `${doc.uploadedBy} (${doc.uploadedByRole})` : doc.uploadedBy}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{doc.uploadedAt}</td>
-                    <td>
-                      <div className={styles.actions}>
-                        <button
-                          className={styles.viewBtn}
-                          type="button"
-                          onClick={() => openViewer(doc, idx)}
-                        >
-                          <Eye size={13} /> View
-                        </button>
-                        <button
-                          className={styles.downloadBtn}
-                          type="button"
-                          onClick={() => downloadFile(doc)}
-                        >
-                          <Download size={13} /> Download
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-
-        {/* View Items toggle */}
-        {hasMore && (
-          <div className={styles.viewItemsRow}>
-            <button
-              className={styles.viewItemsLink}
-              type="button"
-              onClick={() => setExpanded((prev) => !prev)}
-            >
-              {expanded ? (
-                <><ChevronUp size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />Show Less</>
-              ) : (
-                <><ChevronDown size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />View All Items ({documents.length})</>
-              )}
-            </button>
-          </div>
+        {canUpload && (
+          <button
+            className={styles.uploadBtn}
+            type="button"
+            onClick={() => setShowModal(true)}
+            disabled={documents.length >= 5}
+            title={documents.length >= 5 ? 'Maximum 5 documents allowed' : undefined}
+          >
+            <Upload size={14} />
+            Upload Document
+          </button>
         )}
       </div>
+
+      {/* Table */}
+      <div className={styles.tableWrap}>
+        {documents.length === 0 ? (
+          <p className={styles.empty}>No trade documents uploaded yet.</p>
+        ) : (
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Document Name</th>
+                <th>Type</th>
+                <th>Uploaded By</th>
+                <th>Upload Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleDocs.map((doc, idx) => (
+                <tr key={doc.id}>
+                  <td>
+                    <div className={styles.docNameCell}>
+                      <FileText size={15} className={styles.docIcon} />
+                      <span className={styles.docName} title={doc.name}>{doc.name}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span className={`${styles.badge} ${BADGE_MAP[doc.documentType] ?? styles.badgeGray}`}>
+                      {getDocLabel(doc.documentType)}
+                    </span>
+                  </td>
+                  <td>{doc.uploadedByRole ? `${doc.uploadedBy} (${doc.uploadedByRole})` : doc.uploadedBy}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{doc.uploadedAt}</td>
+                  <td>
+                    <div className={styles.actions}>
+                      <button
+                        className={styles.viewBtn}
+                        type="button"
+                        onClick={() => openViewer(doc, idx)}
+                      >
+                        <Eye size={13} /> View
+                      </button>
+                      <button
+                        className={styles.downloadBtn}
+                        type="button"
+                        onClick={() => downloadFile(doc)}
+                      >
+                        <Download size={13} /> Download
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {/* View Items toggle */}
+      {hasMore && (
+        <div className={styles.viewItemsRow}>
+          <button
+            className={styles.viewItemsLink}
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+          >
+            {expanded ? (
+              <><ChevronUp size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />Show Less</>
+            ) : (
+              <><ChevronDown size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />View All Items ({documents.length})</>
+            )}
+          </button>
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <>
+      {embedded ? (
+        <div className={styles.sectionEmbedded}>{inner}</div>
+      ) : (
+        <div className={styles.section}>{inner}</div>
+      )}
 
       {showModal && (
         <UploadTradeDocumentModal

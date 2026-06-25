@@ -35,6 +35,7 @@ query GetOrder($getOrderId: String!) {
       subTotal
       serviceType
       remainingBoxes
+      fedexChildOrderMeta
       fedexTranxOrder
       pickupDate
       pickupConfirmationCode
