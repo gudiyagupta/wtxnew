@@ -127,6 +127,11 @@ export const GET_ORDER_LIST = gql`
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       deliveryDate
       deliveryTotal
@@ -139,6 +144,7 @@ export const GET_ORDER_LIST = gql`
           desc
           name
           type
+          id
         }
         name
         price
@@ -147,7 +153,10 @@ export const GET_ORDER_LIST = gql`
         weight
         hsnCode
       }
+      isReviewAdded
       notes
+      additionalNotes
+      detailRequirements
       orderAcceptance
       orderStatus
       packageDimensions {
@@ -173,6 +182,11 @@ export const GET_ORDER_LIST = gql`
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       pickupDate
       poType
@@ -402,6 +416,11 @@ export const GET_ORDER_DETAIL = gql`
           longitude
           postalCode
           state
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         email
         fullName
@@ -437,6 +456,11 @@ export const GET_ORDER_DETAIL = gql`
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       deliveryDate
       deliveryTotal
@@ -449,6 +473,7 @@ export const GET_ORDER_DETAIL = gql`
           desc
           name
           type
+          id
         }
         name
         price
@@ -457,7 +482,10 @@ export const GET_ORDER_DETAIL = gql`
         weight
         hsnCode
       }
+      isReviewAdded
       notes
+      additionalNotes
+      detailRequirements
       orderAcceptance
       orderStatus
       packageDimensions {
@@ -484,6 +512,11 @@ export const GET_ORDER_DETAIL = gql`
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       pickupDate
       poType

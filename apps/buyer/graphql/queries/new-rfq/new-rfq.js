@@ -445,16 +445,21 @@ export const GER_ADDRESS = gql`
         id
         userId
         createdAt
+        updatedAt
         addressLine1
         addressLine2
         city
         state
         country
         zipCode
-        latitude
         longitude
+        latitude
+        addressLableName
         contactName
+        email
+        phoneNumber
         contactPhone
+        isDefault
       }
     }
   }
@@ -468,16 +473,21 @@ export const GET_MY_ADDRESSES = gql`
         id
         userId
         createdAt
+        updatedAt
         addressLine1
         addressLine2
         city
         state
         country
         zipCode
-        latitude
         longitude
+        latitude
+        addressLableName
         contactName
+        email
+        phoneNumber
         contactPhone
+        isDefault
       }
     }
   }

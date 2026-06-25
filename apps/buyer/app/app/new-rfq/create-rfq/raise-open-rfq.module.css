@@ -1227,6 +1227,7 @@ select.specifySelectInline {
 .addressRadio {
   display: flex;
   align-items: center;
+  gap: 10px;
   flex-shrink: 0;
 }
 
@@ -1260,7 +1261,7 @@ select.specifySelectInline {
   background: #404040;
 }
 
-.addressRadio span {
+.addressRadio span:not(.addressDefaultBadge) {
   display: none;
 }
 
@@ -1421,8 +1422,43 @@ select.specifySelectInline {
 
 .addressFormActions {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
+}
+
+.addressDefaultCheckboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #dc2626;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.addressDefaultCheckbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #dc2626;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.addressFormActionButtons {
+  display: flex;
+  gap: 12px;
+}
+
+.addressDefaultBadge {
+  border: 1px solid #dc2626;
+  color: #dc2626;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 10px;
+  white-space: nowrap;
 }
 
 .ghostButton {

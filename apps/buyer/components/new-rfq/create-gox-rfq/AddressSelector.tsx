@@ -15,6 +15,8 @@ export interface Address {
   email?: string
   contactName?: string
   contactPhone?: string
+  addressLableName?: string
+  isDefault?: boolean
 }
 
 interface AddressSelectorProps {
@@ -178,7 +180,7 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
               address.contactPhone
             ]
               .filter(Boolean)
-              .join(', ')
+              .join(' | ')
             const regionLine = [
               address.city,
               address.state,
@@ -205,9 +207,9 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
                 }}
               >
                 <label htmlFor={radioId} className='address-content' onClick={(e) => e.stopPropagation()}>
-                  <p className='address-title'>
-                    {address.contactName || address.title || 'Address'}
-                  </p>
+                  {address.addressLableName && (
+                    <p className='address-title'>{address.addressLableName}</p>
+                  )}
                   <p className='address-line'>
                     {address.addressLine1}
                     {address.addressLine2 ? `, ${address.addressLine2}` : ''}
@@ -217,6 +219,9 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
                     {address.zipCode ? `, ${address.zipCode}` : ''}
                   </p>
                   {contactLine && <p className='address-line'>{contactLine}</p>}
+                  {address.email && (
+                    <p className='address-line'>{address.email}</p>
+                  )}
                   {onRemoveAddress &&
                     !address.id.startsWith('buyer-address-') &&
                     !address.id.startsWith('temp-address-') && (
@@ -230,6 +235,9 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
                     )}
                 </label>
                 <div className='address-radio'>
+                  {address.isDefault && (
+                    <span className='address-default-badge'>Default Address</span>
+                  )}
                   <input
                     type='radio'
                     name={`address-${radioGroupName || label || 'default'}`}

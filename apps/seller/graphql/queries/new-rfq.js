@@ -586,6 +586,11 @@ query GetOrderDetailsById($orderId: String!) {
           longitude
           postalCode
           state
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         email
         fullName
@@ -620,6 +625,11 @@ query GetOrderDetailsById($orderId: String!) {
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       deliveryDate
       deliveryTotal
@@ -667,6 +677,11 @@ query GetOrderDetailsById($orderId: String!) {
         phone
         pincode
         state
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       pickupDate
       poType
