@@ -583,26 +583,34 @@ const RfqDetailsView: React.FC = () => {
               }
               pickupAddress={
                 rfqData.pickUpAddress || rfqData.pickupAddress
-                  ? {
-                      ...(rfqData.pickUpAddress || rfqData.pickupAddress),
-                      zipCode:
-                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.zipCode ||
-                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.pincode ||
-                        '',
-                      phoneNumber: (rfqData.pickUpAddress || rfqData.pickupAddress)?.phone || '',
-                    }
+                  ? (() => {
+                      const src = rfqData.pickUpAddress || rfqData.pickupAddress;
+                      return {
+                        ...src,
+                        zipCode: src?.zipCode || src?.pincode || '',
+                        phoneNumber: src?.phoneNumber || src?.phone || '',
+                        contactName: src?.contactName || src?.contactPerson || '',
+                        firmName: src?.firmName || '',
+                        addressLableName: src?.addressLableName || '',
+                        email: src?.email || '',
+                      };
+                    })()
                   : null
               }
               deliveryAddress={
                 rfqData.materialsDeliveryAddress || rfqData.deliveryAddress
-                  ? {
-                      ...(rfqData.materialsDeliveryAddress || rfqData.deliveryAddress),
-                      zipCode:
-                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.zipCode ||
-                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.pincode ||
-                        '',
-                      phoneNumber: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.phone || '',
-                    }
+                  ? (() => {
+                      const src = rfqData.materialsDeliveryAddress || rfqData.deliveryAddress;
+                      return {
+                        ...src,
+                        zipCode: src?.zipCode || src?.pincode || '',
+                        phoneNumber: src?.phoneNumber || src?.phone || '',
+                        contactName: src?.contactName || src?.contactPerson || '',
+                        firmName: src?.firmName || '',
+                        addressLableName: src?.addressLableName || '',
+                        email: src?.email || '',
+                      };
+                    })()
                   : null
               }
               integrityTracker={rfqData.integrityTracker}

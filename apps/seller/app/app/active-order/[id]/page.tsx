@@ -756,7 +756,20 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       ? moment(orderData.pickupDate).diff(moment(orderData.createdAt), 'days')
       : undefined,
     additionalNotes: orderData.notes,
-    pickUpAddress: orderData.pickupAddress,
+    pickUpAddress: orderData.pickupAddress
+      ? (() => {
+          const src = orderData.pickupAddress;
+          return {
+            ...src,
+            zipCode: src?.zipCode || src?.pincode || '',
+            phoneNumber: src?.phoneNumber || src?.phone || '',
+            contactName: src?.contactName || src?.contactPerson || '',
+            firmName: src?.firmName || '',
+            addressLableName: src?.addressLableName || '',
+            email: src?.email || '',
+          };
+        })()
+      : undefined,
     packageDimensions: orderData.packageDimensions
       ? orderData.packageDimensions
       : undefined,
