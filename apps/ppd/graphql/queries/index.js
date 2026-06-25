@@ -1223,6 +1223,20 @@ query GetUser($getUserId: String!) {
       createdAt
       image
       isStoreFrontEnabled
+      serviceLocation {
+        city
+        state
+        country
+        source
+        updatedAt
+      }
+      recentLocations {
+        city
+        state
+        country
+        source
+        updatedAt
+      }
     }
   }
 }

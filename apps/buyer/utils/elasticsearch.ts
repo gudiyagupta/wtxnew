@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ELASTIC_SEARCH_PRODUCT_URL } from 'apps/buyer/constants/env';
+import { ELASTIC_SEARCH_PRODUCT_URL, ELASTIC_SEARCH_FARM_URL } from 'apps/buyer/constants/env';
  
 // Create authorization token for Elasticsearch
 const getAuthToken = () => {
@@ -10,21 +10,24 @@ const getAuthToken = () => {
 };
  
 // Generic Elasticsearch request function
-export const elasticSearchRequest = async (query: any) => {
+export const elasticSearchRequest = async (
+  query: any,
+  url: string | undefined = ELASTIC_SEARCH_PRODUCT_URL
+) => {
   const token = getAuthToken();
- 
+
   const config = {
     headers: {
       Authorization: `Basic ${token}`,
       'Content-Type': 'application/json',
     },
   };
- 
+
   try {
-    if (!ELASTIC_SEARCH_PRODUCT_URL) {
-      throw new Error('ELASTIC_SEARCH_PRODUCT_URL is not defined');
+    if (!url) {
+      throw new Error('Elasticsearch URL is not defined');
     }
-    const response = await axios.post(ELASTIC_SEARCH_PRODUCT_URL, query, config);
+    const response = await axios.post(url, query, config);
     return response.data;
   } catch (error) {
     console.error('Elasticsearch request error:', error);
@@ -137,56 +140,131 @@ export const clearRecentSearches = () => {
 };
  
  
-// Product search with fuzzy matching and spell correction
-export const searchProducts = async (searchQuery: string, filters: any = {}) => {
+// Map a US state (full name OR 2-letter abbreviation, any case) to its uppercase 2-letter
+// code, because the farm index stores `location.state` as codes (e.g. "NY"). Returns
+// undefined for anything not recognised as a US state (non-US states are left to other paths).
+const US_STATE_TO_CODE: Record<string, string> = {
+  'alabama': 'AL', 'al': 'AL', 'alaska': 'AK', 'ak': 'AK', 'arizona': 'AZ', 'az': 'AZ',
+  'arkansas': 'AR', 'ar': 'AR', 'california': 'CA', 'ca': 'CA', 'colorado': 'CO', 'co': 'CO',
+  'connecticut': 'CT', 'ct': 'CT', 'delaware': 'DE', 'de': 'DE', 'florida': 'FL', 'fl': 'FL',
+  'georgia': 'GA', 'ga': 'GA', 'hawaii': 'HI', 'hi': 'HI', 'idaho': 'ID', 'id': 'ID',
+  'illinois': 'IL', 'il': 'IL', 'indiana': 'IN', 'in': 'IN', 'iowa': 'IA', 'ia': 'IA',
+  'kansas': 'KS', 'ks': 'KS', 'kentucky': 'KY', 'ky': 'KY', 'louisiana': 'LA', 'la': 'LA',
+  'maine': 'ME', 'me': 'ME', 'maryland': 'MD', 'md': 'MD', 'massachusetts': 'MA', 'ma': 'MA',
+  'michigan': 'MI', 'mi': 'MI', 'minnesota': 'MN', 'mn': 'MN', 'mississippi': 'MS', 'ms': 'MS',
+  'missouri': 'MO', 'mo': 'MO', 'montana': 'MT', 'mt': 'MT', 'nebraska': 'NE', 'ne': 'NE',
+  'nevada': 'NV', 'nv': 'NV', 'new hampshire': 'NH', 'nh': 'NH', 'new jersey': 'NJ', 'nj': 'NJ',
+  'new mexico': 'NM', 'nm': 'NM', 'new york': 'NY', 'ny': 'NY', 'north carolina': 'NC', 'nc': 'NC',
+  'north dakota': 'ND', 'nd': 'ND', 'ohio': 'OH', 'oh': 'OH', 'oklahoma': 'OK', 'ok': 'OK',
+  'oregon': 'OR', 'or': 'OR', 'pennsylvania': 'PA', 'pa': 'PA', 'rhode island': 'RI', 'ri': 'RI',
+  'south carolina': 'SC', 'sc': 'SC', 'south dakota': 'SD', 'sd': 'SD', 'tennessee': 'TN', 'tn': 'TN',
+  'texas': 'TX', 'tx': 'TX', 'utah': 'UT', 'ut': 'UT', 'vermont': 'VT', 'vt': 'VT',
+  'virginia': 'VA', 'va': 'VA', 'washington': 'WA', 'wa': 'WA', 'west virginia': 'WV', 'wv': 'WV',
+  'wisconsin': 'WI', 'wi': 'WI', 'wyoming': 'WY', 'wy': 'WY',
+  'district of columbia': 'DC', 'washington dc': 'DC', 'dc': 'DC',
+};
+
+export const mapStateToCode = (value: string): string | undefined => {
+  if (!value) return undefined;
+  return US_STATE_TO_CODE[String(value).trim().toLowerCase()];
+};
+
+// Build product search DSL. AI search has stricter eligibility than the legacy search:
+// a curated keyword can boost a named product, but cannot admit a differently named one.
+export const buildProductSearchQuery = (searchQuery: string, filters: any = {}) => {
   const searchTerms: any[] = [];
   const filterTerms: any[] = [];
+  const geoBoostTerms: any[] = [];
  
   // Add enhanced search with wildcard and keywords matching
   if (searchQuery && searchQuery.trim()) {
-    searchTerms.push({
-      bool: {
-        should: [
-          {
+    const strictAiSearch = filters.searchMode === 'ai-strict';
+    searchTerms.push(
+      strictAiSearch
+        ? {
             bool: {
+              // Admission requires a TOKEN match: "mango" matches "Mango" / "Tasty Mango" /
+              // "Dried Mango" but NOT "Mangosteen" (a substring wildcard would wrongly admit
+              // ~29k Mangosteen docs). The wildcard below is demoted to a ranking-only boost.
               must: [
                 {
+                  bool: {
+                    should: [
+                      { match_phrase: { name: { query: searchQuery, boost: 40 } } },
+                      { match_phrase: { searchableName: { query: searchQuery, boost: 30 } } },
+                      {
+                        multi_match: {
+                          query: searchQuery,
+                          fields: ['name^8', 'searchableName^6'],
+                          operator: 'and',
+                          fuzziness: 'AUTO',
+                          prefix_length: 1,
+                          boost: 10,
+                        },
+                      },
+                    ],
+                    minimum_should_match: 1,
+                  },
+                },
+              ],
+              // Ranking only (does not admit on its own): exact-substring names rank higher.
+              should: [
+                {
                   wildcard: {
-                    name: `*${searchQuery.toLowerCase()}*`
-                  }
-                }
+                    name: {
+                      value: `*${searchQuery.toLowerCase()}*`,
+                      case_insensitive: true,
+                      boost: 5,
+                    },
+                  },
+                },
               ],
-              must_not: [
-                { term: { "isSellerSuspended": true } }
-              ],
-              boost: 100
-            }
-          },
-          {
-            match: {
-              keywords: {
-                query: searchQuery,
-                operator: "or",
-                boost: 1
-              }
-            }
-          },
-          // Keep the original fuzzy search as a fallback option (stricter to avoid false positives like "finger" matching "ginger")
-          {
-            match: {
-              searchableName: {
-                query: searchQuery,
-                fuzziness: 1,
-                prefix_length: 2,
-                operator: "and",
-                boost: 0.5
-              }
-            }
+            },
           }
-        ],
-        minimum_should_match: 1
-      }
-    });
+        : {
+            bool: {
+              should: [
+                // Exact phrase match ranks highest (e.g. "mango" in "Tasty Mango").
+                { match_phrase: { name: { query: searchQuery, boost: 20 } } },
+                // Stemmed/fuzzy match so plural<->singular and minor typos still hit
+                // (e.g. "mangoes" -> "Mango"). fuzziness AUTO gives edit distance 2 for
+                // terms of 6+ chars, which a fixed fuzziness of 1 missed.
+                {
+                  multi_match: {
+                    query: searchQuery,
+                    fields: ['name^3', 'searchableName^2'],
+                    operator: 'and',
+                    fuzziness: 'AUTO',
+                    prefix_length: 1,
+                    boost: 5,
+                  },
+                },
+                // Substring wildcard kept, but de-boosted so it no longer dominates _score.
+                {
+                  bool: {
+                    must: [{ wildcard: { name: `*${searchQuery.toLowerCase()}*` } }],
+                    must_not: [{ term: { isSellerSuspended: true } }],
+                    boost: 10,
+                  },
+                },
+                { match: { keywords: { query: searchQuery, operator: 'or', boost: 1 } } },
+                { match: { description: { query: searchQuery, operator: 'or', boost: 0.5 } } },
+                {
+                  match: {
+                    searchableName: {
+                      query: searchQuery,
+                      fuzziness: 'AUTO',
+                      prefix_length: 1,
+                      operator: 'and',
+                      boost: 0.5,
+                    },
+                  },
+                },
+              ],
+              minimum_should_match: 1,
+            },
+          }
+    );
   }
  
   // Add filters
@@ -271,12 +349,24 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
     });
   }
 
+  // Hard geo filter from the product↔farm join: when the keyword-narrowed farm lookup has
+  // resolved the exact farms in the requested state/city, restrict products to them. (state/
+  // city live only on the farm index; see resolveGeoFarmIds + searchProducts.)
+  if (filters.farmIds && filters.farmIds.length > 0) {
+    filterTerms.push({ terms: { farmId: filters.farmIds } });
+  }
+
+  // Geo: state/city are applied as ranking BOOSTS (soft), not hard filters. The product
+  // index does not currently carry state/city values, so a hard filter would exclude every
+  // result. This is forward-compatible: the day state/city are backfilled (or new products
+  // are indexed with them), matching products automatically start ranking higher with no
+  // further code change. Country stays a hard filter (below) since it IS populated.
   if (filters.states && filters.states.length > 0) {
-    filterTerms.push({ terms: { state: filters.states } });
+    geoBoostTerms.push({ terms: { state: filters.states, boost: 8 } });
   }
 
   if (filters.cities && filters.cities.length > 0) {
-    filterTerms.push({ terms: { city: filters.cities } });
+    geoBoostTerms.push({ terms: { city: filters.cities, boost: 6 } });
   }
  
   // Add future harvest filter
@@ -335,23 +425,40 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
 
   // Build the main query
   // track_total_hits: true so total count is accurate beyond ES default cap of 10,000
+  // relevanceSort (AI search only): rank by _score so exact product matches surface first,
+  // then fall back to the default createdAt/isRealProduct order. Normal search keeps the
+  // legacy date-first ordering untouched.
+  const sort = filters.relevanceSort
+    ? [
+        { _score: { order: "desc" } },
+        { createdAt: { order: "desc" } },
+        { isRealProduct: { order: "desc", missing: "_last" } },
+      ]
+    : [
+        { createdAt: { order: "desc" } },
+        { isRealProduct: { order: "desc", missing: "_last" } },
+      ];
   const query: any = {
     from: filters.from || 0,
     size: filters.size || 10,
     track_total_hits: true,
-    sort: [
-      {
-        createdAt: { order: "desc" }
-      }
-    ,
-        { isRealProduct: { order: "desc", missing: "_last" } }
-    
-    ]
+    sort,
   };
+  // Combine geo ranking boosts (state/city) with the ai-strict keyword boost into one
+  // should clause. No minimum_should_match is set, so these only influence ranking — they
+  // never exclude results.
+  const shouldClauses: any[] = [...geoBoostTerms];
+  if (filters.searchMode === 'ai-strict' && searchQuery.trim()) {
+    shouldClauses.push({ match: { keywords: { query: searchQuery, operator: 'or', boost: 1 } } });
+  }
  query.query = {
     bool: {
       must: [{ term: { active: true } }, ...searchTerms],
       ...(filterTerms.length > 0 && { filter: filterTerms }),
+      ...(filters.searchMode === 'ai-strict' && {
+        must_not: [{ term: { isSellerSuspended: true } }],
+      }),
+      ...(shouldClauses.length > 0 && { should: shouldClauses }),
     },
   };
  
@@ -368,8 +475,116 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
     };
   }
  
+  return query;
+};
+
+// Resolve the farm ids that (a) have products matching the current keyword/country/product
+// filters and (b) sit in the requested state/city. Narrowing by the product keyword first
+// keeps the id set tiny (e.g. mango∩Texas ≈ 2.4k) so it stays well under ES's term limits.
+// Returns the id list (possibly empty = hard miss) or null when the geo could not be mapped
+// to the farm index (caller then falls back to the standard query).
+const FARM_GEO_MAX = 10000;
+const resolveGeoFarmIds = async (
+  searchQuery: string,
+  filters: any
+): Promise<string[] | null> => {
+  // Step 1: candidate farms = farms behind products matching keyword + country + product
+  // filters (state/city are excluded here; they are matched on the farm index in step 2).
+  const candidateQuery = buildProductSearchQuery(searchQuery, {
+    ...filters,
+    states: undefined,
+    cities: undefined,
+    farmIds: undefined,
+  });
+  candidateQuery.size = 0;
+  delete candidateQuery.suggest;
+  candidateQuery.aggs = { farms: { terms: { field: 'farmId', size: 65536 } } };
+
+  let candidateFarmIds: string[] = [];
   try {
-    const response = await elasticSearchRequest(query);   
+    const resp = await elasticSearchRequest(candidateQuery);
+    candidateFarmIds = (resp.aggregations?.farms?.buckets || [])
+      .map((b: any) => b.key)
+      // Drop empty/null farmIds — an empty value makes the farm `ids` query throw.
+      .filter((id: any) => id != null && String(id).trim() !== '');
+  } catch (error) {
+    console.error('Geo join: candidate farm lookup failed:', error);
+    return null;
+  }
+  if (candidateFarmIds.length === 0) return [];
+
+  // Step 2: intersect the candidate farms with the requested geo on the farm index.
+  const geoFilter: any[] = [];
+  // Farm `location.state` is inconsistent: mostly 2-letter codes ("NY") but some docs store
+  // the full name ("New York"). Match BOTH forms so neither is missed.
+  const stateValues: string[] = [];
+  for (const s of filters.states || []) {
+    if (!s) continue;
+    stateValues.push(String(s).trim());
+    const code = mapStateToCode(s);
+    if (code) stateValues.push(code);
+  }
+  const uniqueStates = Array.from(new Set(stateValues));
+  if (uniqueStates.length > 0) {
+    geoFilter.push({ terms: { 'location.state': uniqueStates } });
+  }
+  const cities: string[] = filters.cities || [];
+  if (cities.length === 1) {
+    geoFilter.push({ match_phrase: { 'location.city': cities[0] } });
+  } else if (cities.length > 1) {
+    geoFilter.push({
+      bool: { should: cities.map((c) => ({ match_phrase: { 'location.city': c } })), minimum_should_match: 1 },
+    });
+  }
+  // Geo present but nothing mappable to the farm index (e.g. a non-US state with no city) —
+  // signal the caller to fall back rather than return a bogus empty (hard-miss) set.
+  if (geoFilter.length === 0) return null;
+
+  const farmQuery = {
+    size: FARM_GEO_MAX,
+    _source: ['id'],
+    query: { bool: { filter: [{ ids: { values: candidateFarmIds } }, ...geoFilter] } },
+  };
+  try {
+    const resp = await elasticSearchRequest(farmQuery, ELASTIC_SEARCH_FARM_URL);
+    return (resp.hits?.hits || [])
+      .map((h: any) => h._source?.id || h._id)
+      .filter((id: any) => id != null && String(id).trim() !== '');
+  } catch (error) {
+    console.error('Geo join: farm intersect failed:', error);
+    return null;
+  }
+};
+
+// Product search with fuzzy matching and spell correction
+export const searchProducts = async (searchQuery: string, filters: any = {}) => {
+  let effectiveFilters = filters;
+  const hasKeyword = !!(searchQuery && searchQuery.trim());
+  const hasStateCity = !!(
+    (filters.states && filters.states.length) ||
+    (filters.cities && filters.cities.length)
+  );
+
+  // Keyword-narrowed product↔farm join: with both a keyword and a state/city, resolve the
+  // matching farms and hard-filter products by farmId (geo data lives only on the farm index).
+  if (hasKeyword && hasStateCity) {
+    const geoFarmIds = await resolveGeoFarmIds(searchQuery, filters);
+    if (geoFarmIds !== null) {
+      if (geoFarmIds.length === 0) {
+        // Hard geo filter, no matching farms -> no products.
+        return { products: [], totalHits: 0, spellCorrection: null, suggestions: [], rawResponse: null };
+      }
+      // Enforce geo via farmId; drop state/city so they are not also applied as soft boosts.
+      effectiveFilters = { ...filters, states: undefined, cities: undefined, farmIds: geoFarmIds };
+    }
+    // geoFarmIds === null => geo not resolvable to the farm index; fall through to the
+    // standard query (country hard filter + state/city soft boost).
+  }
+
+  const query = buildProductSearchQuery(searchQuery, effectiveFilters);
+
+  try {
+    const response = await elasticSearchRequest(query);
     // Process results
     const products = response.hits?.hits?.map((hit: any) => hit._source) || [];
     const totalHits = response.hits?.total?.value || 0;

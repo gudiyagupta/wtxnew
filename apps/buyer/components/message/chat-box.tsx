@@ -45,6 +45,7 @@ interface ChatBoxProps {
   orderStatus?: string;
   groupParticipants?: Array<{ businessName: string; role: string }>;
   onMentionSelect?: (businessName: string) => void;
+  isBlockedByMe?: boolean;
 }
 
 const ChatBox: React.FC<ChatBoxProps> = ({
@@ -66,6 +67,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   orderStatus,
   groupParticipants = [],
   onMentionSelect,
+  isBlockedByMe = false,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -81,7 +83,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
   // Check if order is in terminal state
   const isTerminalState = orderStatus === 'Delivered' || orderStatus === 'Cancelled';
-  const isDisabled = isGroupChat && isTerminalState;
+  const isDisabled = isBlockedByMe || (isGroupChat && isTerminalState);
 
   // Handle @ mention detection for group chats
   useEffect(() => {

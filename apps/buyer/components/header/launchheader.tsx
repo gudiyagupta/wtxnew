@@ -100,7 +100,7 @@ const GlobalLaunchBanner = () => {
               FULL WEBSITE & APP ACCESS 2026
             </div>
             <p className="small fs-6-md mb-0 text-blue-100">
-              Be part of the revolutionary transformation in global trade. Join
+              Be a part of something bigger. Join
               thousands of businesses connecting worldwide.
             </p>
           </div>

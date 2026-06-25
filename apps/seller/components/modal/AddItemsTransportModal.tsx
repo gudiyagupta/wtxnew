@@ -204,7 +204,7 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
                 <thead>
                   <tr>
                     <th>Box</th>
-                    <th>Transx ID</th>
+                    {/* <th>Transx ID</th> */}
                     <th>Dimensions</th>
                     <th>Weight</th>
                     <th>Status</th>
@@ -224,9 +224,9 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
                           <span>{pkg.packageName}</span>
                         </label>
                       </td>
-                      <td className={styles.trackerInfoCell}>
+                      {/* <td className={styles.trackerInfoCell}>
                         {pkg.transxId || '--'}
-                      </td>
+                      </td> */}
                       <td className={styles.temperatureCell}>
                         <div className={styles.temperatureData}>
                           <div className={styles.tempItem}>

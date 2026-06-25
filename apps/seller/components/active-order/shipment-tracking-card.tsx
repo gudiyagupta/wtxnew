@@ -901,16 +901,6 @@ export default function ShipmentTrackingCard({
                         Shipping Label
                       </button>
                     )}
-                  {isReadyForPickup &&
-                    isAllItemsAdded &&
-                    onGenerateQR && (
-                      <button
-                        className={styles.generateQRButton}
-                        onClick={onGenerateQR}
-                      >
-                        Generate QR
-                      </button>
-                    )}
                   {(statusToUse === 'IN_TRANSIT' || statusToUse === 'IN_TRANSIT_PPD') && (
                     <button
                       className={styles.actionButton}

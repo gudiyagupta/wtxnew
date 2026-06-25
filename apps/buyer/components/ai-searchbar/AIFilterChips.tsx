@@ -18,6 +18,7 @@ export interface ParsedSearchIntent {
   quantity: { value: number | null; unit: string | null };
   price: { min: number | null; max: number | null };
   raw_query: string;
+  parse_status: 'parsed' | 'no_intent' | 'failed';
 }
 
 interface AIFilterChipsProps {
@@ -31,20 +32,22 @@ const AIFilterChips: React.FC<AIFilterChipsProps> = ({ filters, onRemoveFilter }
   const chips: Array<{ key: string; label: string; value: string }> = [];
 
   if (filters.product) chips.push({ key: 'product', label: 'Product', value: filters.product });
-  if (filters.location.country) chips.push({ key: 'location.country', label: 'Country', value: filters.location.country });
-  if (filters.location.state) chips.push({ key: 'location.state', label: 'State', value: filters.location.state });
-  if (filters.location.city) chips.push({ key: 'location.city', label: 'City', value: filters.location.city });
-  if (filters.location.zipcode) chips.push({ key: 'location.zipcode', label: 'Zipcode', value: filters.location.zipcode });
-  if (filters.supplier_features.verified_farm) chips.push({ key: 'supplier_features.verified_farm', label: 'Verified Farm', value: 'Yes' });
-  if (filters.supplier_features.verified_seller) chips.push({ key: 'supplier_features.verified_seller', label: 'Verified Seller', value: 'Yes' });
+  if (filters.location?.country) chips.push({ key: 'location.country', label: 'Country', value: filters.location.country });
+  if (filters.location?.state) chips.push({ key: 'location.state', label: 'State', value: filters.location.state });
+  if (filters.location?.city) chips.push({ key: 'location.city', label: 'City', value: filters.location.city });
+  if (filters.location?.zipcode) chips.push({ key: 'location.zipcode', label: 'Zipcode', value: filters.location.zipcode });
+  if (filters.supplier_features?.verified_farm) chips.push({ key: 'supplier_features.verified_farm', label: 'Verified Farm', value: 'Yes' });
+  if (filters.supplier_features?.verified_seller) chips.push({ key: 'supplier_features.verified_seller', label: 'Verified Seller', value: 'Yes' });
   if (filters.product_type) chips.push({ key: 'product_type', label: 'Type', value: filters.product_type.replace('_', ' ') });
   if (filters.harvest_status) chips.push({ key: 'harvest_status', label: 'Harvest', value: filters.harvest_status.replace('_', ' ') });
   if (filters.moq?.value) chips.push({ key: 'moq', label: 'MOQ', value: `${filters.moq.value}${filters.moq.unit ? ' ' + filters.moq.unit : ''}` });
-  if (filters.quantity.value) chips.push({ key: 'quantity', label: 'Quantity', value: `${filters.quantity.value}${filters.quantity.unit ? ' ' + filters.quantity.unit : ''}` });
-  if (filters.price.min !== null || filters.price.max !== null) {
-    const priceStr = filters.price.min !== null && filters.price.max !== null
-      ? `$${filters.price.min} - $${filters.price.max}`
-      : filters.price.min !== null ? `From $${filters.price.min}` : `Up to $${filters.price.max}`;
+  if (filters.quantity?.value) chips.push({ key: 'quantity', label: 'Quantity', value: `${filters.quantity.value}${filters.quantity.unit ? ' ' + filters.quantity.unit : ''}` });
+  if ((filters.price?.min ?? null) !== null || (filters.price?.max ?? null) !== null) {
+    const min = filters.price?.min ?? null;
+    const max = filters.price?.max ?? null;
+    const priceStr = min !== null && max !== null
+      ? `$${min} - $${max}`
+      : min !== null ? `From $${min}` : `Up to $${max}`;
     chips.push({ key: 'price', label: 'Price', value: priceStr });
   }
 

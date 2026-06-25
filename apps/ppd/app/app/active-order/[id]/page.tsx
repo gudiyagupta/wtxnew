@@ -719,17 +719,18 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       console.error('Error marking order action log as read:', error);
     }
   };
+  const isAwaitingPickup =
+    orderData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+    orderData?.orderStatus === 'READY_FOR_PICKUP';
+
   const { data: checkOrderData } = useQuery(CHECK_ORDER_STATUS, {
-    pollInterval:
-      qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_PPD'
-        ? 5000
-        : 0,
+    pollInterval: isAwaitingPickup ? 5000 : 0,
     variables: {
       orderId: orderId,
       orderStatus: orderData?.orderStatus,
     },
     fetchPolicy: 'network-only',
-    skip: !orderId || !qrData,
+    skip: !orderId || !isAwaitingPickup,
   });
 
   const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
