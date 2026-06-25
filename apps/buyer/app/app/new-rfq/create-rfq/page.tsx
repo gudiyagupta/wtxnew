@@ -96,7 +96,7 @@ const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
 
 const sanitizeAddress = (
   address: DeliveryAddress
-): Record<string, string | undefined> => {
+): Record<string, string | boolean | undefined> => {
   const { id, ...rest } = address;
   return Object.fromEntries(
     Object.entries(rest).filter(
@@ -1226,7 +1226,8 @@ const ViewRaisedDetails = () => {
                 > = {};
 
                 requiredFields.forEach((field) => {
-                  if (!newAddress[field] || !newAddress[field]?.trim()) {
+                  const val = newAddress[field];
+                  if (!val || !(typeof val === 'string' ? val.trim() : String(val).trim())) {
                     validationErrors[field] = 'This field is required.';
                   }
                 });
