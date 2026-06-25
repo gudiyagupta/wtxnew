@@ -3808,6 +3808,11 @@ export const SECONDARY_ORDER_DETAIL = gql`
             state
             phone
             pincode
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
             assignedDriverId
             assignedDriverName
             assignedVehicleNumber
@@ -3817,10 +3822,6 @@ export const SECONDARY_ORDER_DETAIL = gql`
             assignedSubHubId
             assignedHubName
             assignedSubHubName
-            addressLableName
-            contactName
-            email
-            phoneNumber
           }
           deliveryAddress {
             pickupDate
@@ -3834,6 +3835,11 @@ export const SECONDARY_ORDER_DETAIL = gql`
             state
             phone
             pincode
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
             assignedDriverId
             assignedDriverName
             assignedVehicleNumber
@@ -3843,10 +3849,6 @@ export const SECONDARY_ORDER_DETAIL = gql`
             assignedSubHubId
             assignedHubName
             assignedSubHubName
-            addressLableName
-            contactName
-            email
-            phoneNumber
           }
           sellerPo {
             rfqId

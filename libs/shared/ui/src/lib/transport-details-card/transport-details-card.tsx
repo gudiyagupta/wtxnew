@@ -37,6 +37,7 @@ export interface TransportPickupAddress {
   farmName?: string;
   addressLableName?: string;
   email?: string;
+  isDefault?: boolean | null;
 }
 
 export interface LivestockDetailsData {

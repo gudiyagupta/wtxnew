@@ -347,7 +347,23 @@ export default function SecondaryOrderDetailsPage() {
               trackerRequired: orderData.poDetails.trackerFee > 0 ? '1' : '0',
               trackerCost: orderData.poDetails.trackerFee?.toString(),
             } : null}
-            pickupAddress={orderData?.poDetails?.pickupAddress ? {
+            pickupAddress={shouldHideDeliveryAddress ? null : (() => {
+              const rawDelivery = orderData?.poDetails?.deliveryAddress;
+              const deliveryAddr = Array.isArray(rawDelivery) ? rawDelivery[0] : rawDelivery;
+              return deliveryAddr ? {
+                addressLine1: deliveryAddr.addressLine1,
+                addressLine2: deliveryAddr.addressLine2,
+                city: deliveryAddr.city,
+                state: deliveryAddr.state,
+                country: deliveryAddr.country,
+                zipCode: deliveryAddr.postalCode || deliveryAddr.zipCode || deliveryAddr.pincode,
+                phoneNumber: deliveryAddr.phoneNumber || deliveryAddr.phone,
+                addressLableName: deliveryAddr.addressLableName,
+                contactName: deliveryAddr.contactName,
+                email: deliveryAddr.email,
+              } : null;
+            })()}
+            deliveryAddress={orderData?.poDetails?.pickupAddress ? {
               firmName: orderData?.sellerDetails?.businessName || '',
               addressLine1: orderData.poDetails.pickupAddress.addressLine1,
               addressLine2: orderData.poDetails.pickupAddress.addressLine2,
@@ -360,20 +376,6 @@ export default function SecondaryOrderDetailsPage() {
               addressLableName: orderData.poDetails.pickupAddress.addressLableName,
               contactName: orderData.poDetails.pickupAddress.contactName,
               email: orderData.poDetails.pickupAddress.email,
-            } : null}
-            deliveryAddress={shouldHideDeliveryAddress ? null : orderData?.poDetails?.deliveryAddress ? {
-              firmName: orderData.poDetails.buyer?.fullName,
-              addressLine1: orderData.poDetails.deliveryAddress.addressLine1,
-              addressLine2: orderData.poDetails.deliveryAddress.addressLine2,
-              city: orderData.poDetails.deliveryAddress.city,
-              state: orderData.poDetails.deliveryAddress.state,
-              country: orderData.poDetails.deliveryAddress.country,
-              zipCode: orderData.poDetails.deliveryAddress.postalCode || orderData.poDetails.deliveryAddress.zipCode || orderData.poDetails.deliveryAddress.pincode,
-              contactPerson: orderData.poDetails.buyer?.fullName,
-              phoneNumber: orderData.poDetails.buyer?.phone,
-              addressLableName: orderData.poDetails.deliveryAddress.addressLableName,
-              contactName: orderData.poDetails.deliveryAddress.contactName,
-              email: orderData.poDetails.deliveryAddress.email,
             } : null}
             hidePreparationAddress={shouldHideDeliveryAddress}
             integrityTracker={orderData?.poDetails?.integrityTracker}
