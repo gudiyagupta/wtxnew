@@ -16,7 +16,7 @@ const PayX = ({ isOpen }: Props) => {
         } dropdown-toggle px-2 py-1 fw-bold fs-6`}
         type="button"
       >
-        PayX
+        LaborX
       </button>
     </div>
   );
