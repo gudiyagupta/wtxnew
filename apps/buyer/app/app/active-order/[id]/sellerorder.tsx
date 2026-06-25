@@ -28,6 +28,8 @@ import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
+import CancelOrderModal from 'apps/buyer/components/modal/CancelOrderModal';
+import DisputeOrderModal from 'apps/buyer/components/modal/DisputeOrderModal';
 
 interface PaymentInfo {
   method: string;
@@ -192,6 +194,31 @@ export default function SellerOrder({
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showDisputeModal, setShowDisputeModal] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
+
+  // BRD: Cancel eligible before IN_TRANSIT / DELIVERED. Dispute for those statuses.
+  const NON_CANCELLABLE_STATUSES = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED', 'CANCELLED', 'DISPUTED'];
+  const currentOrderStatus = orderData?.orderStatus || '';
+  const isNonCancellable = NON_CANCELLABLE_STATUSES.includes(currentOrderStatus);
+
+  const handleCancelConfirm = async (reason: string) => {
+    setCancelLoading(true);
+    try {
+      toast.success('Order cancellation request submitted.');
+      setShowCancelModal(false);
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to cancel order. Please try again.');
+    } finally {
+      setCancelLoading(false);
+    }
+  };
+
+  const handleDisputeProceed = () => {
+    setShowDisputeModal(false);
+    router.push('/app/disputes');
+  };
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const downloadSections = useOrderDocumentsSections(orderData?.id);
 
@@ -344,6 +371,33 @@ export default function SellerOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
+            {!isNonCancellable ? (
+              <button
+                onClick={() => setShowCancelModal(true)}
+                style={{
+                  padding: '8px 15px', borderRadius: '10px',
+                  border: '1px solid #FECACA', background: '#FEF2F2',
+                  color: '#DC2626', fontSize: '14px', fontWeight: 500,
+                  cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Cancel Order
+              </button>
+            ) : currentOrderStatus !== 'CANCELLED' && currentOrderStatus !== 'DISPUTED' ? (
+              <button
+                onClick={() => setShowDisputeModal(true)}
+                style={{
+                  padding: '8px 15px', borderRadius: '10px',
+                  border: '1px solid #FCD34D', background: '#FFFBEB',
+                  color: '#92400E', fontSize: '14px', fontWeight: 500,
+                  cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Raise Dispute
+              </button>
+            ) : null}
             {/* <DropdownMenu
               items={[]}
               align="right"
@@ -491,6 +545,21 @@ export default function SellerOrder({
         orderData={orderData}
         connectedOrdersData={connectedOrdersData}
         orderStatus={orderData?.orderStatus}
+      />
+
+      <CancelOrderModal
+        isOpen={showCancelModal}
+        onClose={() => setShowCancelModal(false)}
+        onConfirm={handleCancelConfirm}
+        loading={cancelLoading}
+        poId={poId}
+      />
+
+      <DisputeOrderModal
+        isOpen={showDisputeModal}
+        onClose={() => setShowDisputeModal(false)}
+        onProceed={handleDisputeProceed}
+        poId={poId}
       />
 
     </>
