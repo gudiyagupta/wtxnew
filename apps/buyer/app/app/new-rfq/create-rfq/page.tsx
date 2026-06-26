@@ -96,10 +96,10 @@ const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
 
 const sanitizeAddress = (
   address: DeliveryAddress
-): Record<string, string | boolean | undefined> => {
-  const { id, ...rest } = address;
+): Record<string, string | undefined> => {
+  const { addressLine1, addressLine2, city, state, country, zipCode } = address;
   return Object.fromEntries(
-    Object.entries(rest).filter(
+    Object.entries({ addressLine1, addressLine2, city, state, country, zipCode }).filter(
       ([, value]) => value !== undefined && value !== null && value !== ''
     )
   );

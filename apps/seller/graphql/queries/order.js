@@ -127,11 +127,6 @@ export const GET_ORDER_LIST = gql`
         phone
         pincode
         state
-        addressLableName
-        contactName
-        email
-        phoneNumber
-        isDefault
       }
       deliveryDate
       deliveryTotal
@@ -182,11 +177,6 @@ export const GET_ORDER_LIST = gql`
         phone
         pincode
         state
-        addressLableName
-        contactName
-        email
-        phoneNumber
-        isDefault
       }
       pickupDate
       poType
@@ -416,11 +406,6 @@ export const GET_ORDER_DETAIL = gql`
           longitude
           postalCode
           state
-          addressLableName
-          contactName
-          email
-          phoneNumber
-          isDefault
         }
         email
         fullName
@@ -456,11 +441,6 @@ export const GET_ORDER_DETAIL = gql`
         phone
         pincode
         state
-        addressLableName
-        contactName
-        email
-        phoneNumber
-        isDefault
       }
       deliveryDate
       deliveryTotal
@@ -512,11 +492,6 @@ export const GET_ORDER_DETAIL = gql`
         phone
         pincode
         state
-        addressLableName
-        contactName
-        email
-        phoneNumber
-        isDefault
       }
       pickupDate
       poType
