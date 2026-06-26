@@ -1934,12 +1934,23 @@ export const GET_ORDER_DETAIL = gql`
         poType
          isCurrentlyListed
         isConnectedToPPDOrder
+        orderClassification
         cancelEligibility {
           cancellable
           disputable
           ineligibilityReason
           orderClassification
         }
+        cancelReason
+        cancelReasonOther
+        cancelledAt
+        cancelledBy
+        refundStatus
+        paymentFrozen
+        disputeId
+        disputeStatus
+        disputedAt
+        disputedBy
       }
     }
   }
