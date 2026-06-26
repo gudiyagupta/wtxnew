@@ -49,6 +49,7 @@ import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal'
 interface RfqProps {
   id: string;
   preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   isFutureHarvest: boolean;
   futureHarvestDateRange: {
     startDate: string;
@@ -995,6 +996,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       formatDate={formatDate}
                       preferredVendorLocation={rfqDetails?.preferredLocation}
                       preferredVendorLocationDisplay="inline"
+                      preferredLocationDetails={rfqDetails?.preferredLocationDetails}
                       hideIntegrityTrackerRow={isLivestockProduct}
                       onViewProfile={() => {
                         const buyerId = productInfo?.getProductByQuoteID?.data?.buyerId ||

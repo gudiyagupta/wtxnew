@@ -26,5 +26,6 @@ export interface RfqItem {
   hasChangeRequest?: boolean;
   unreadChangeRequestCount?: number;
   preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
 }
 

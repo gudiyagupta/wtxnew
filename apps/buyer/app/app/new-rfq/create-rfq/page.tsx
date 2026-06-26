@@ -251,6 +251,12 @@ const ViewRaisedDetails = () => {
     return null;
   };
 
+  const buildPreferredLocationDetails = (locations: string[]) =>
+    locations.map((loc) => {
+      const parts = loc.split(',').map((p) => p.trim());
+      return { city: parts[0] || '', state: parts[1] || '', country: parts[2] || '' };
+    });
+
   const normalizePreferredLocations = (value: any): string[] => {
     if (!value) return [];
     if (Array.isArray(value)) {
@@ -880,6 +886,7 @@ const ViewRaisedDetails = () => {
       if (values?.preferredLocations?.length) {
         // Convert array to comma-separated string
         inputPayload.preferredLocation = values.preferredLocations.join(', ');
+        inputPayload.preferredLocationDetails = buildPreferredLocationDetails(values.preferredLocations);
       }
 
       const { data } =

@@ -228,13 +228,17 @@ export const RfqCard = ({
           <span className={styles.badge}>
             {rfq.metrics.views} Viewed
           </span>
-          {
-            rfq?.preferredLocation && (
-              <span className={styles.badge}>
-                {rfq?.preferredLocation}
-              </span>
-            )
-          }
+          {rfq?.preferredLocationDetails?.length ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {rfq.preferredLocationDetails.map((loc, i) => (
+                <span key={i} className={styles.badge}>
+                  {[loc.city, loc.state, loc.country].filter(Boolean).join(', ')}
+                </span>
+              ))}
+            </div>
+          ) : rfq?.preferredLocation ? (
+            <span className={styles.badge}>{rfq.preferredLocation}</span>
+          ) : null}
          
         </div>
         <div className={`${styles.expiryBadge} ${styles[`expiry${expiryTone.charAt(0).toUpperCase() + expiryTone.slice(1)}`]}`}>
