@@ -81,6 +81,7 @@ interface RfqDetailsCardProps {
     transxName?: string;
     phoneNumber?: string;
     preferredLocation?: string;
+    preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
     productName?: string;
     detailRequirements?: string;
     productUnitPrice?: number;
@@ -617,14 +618,22 @@ const price =
         {/* Expanded Details (Hidden by default) */}
         <div className={styles.expandedDetails}>
           {/* Preferred Vendor Location */}
-          {rfqDetails?.preferredLocation && (
+          {(rfqDetails?.preferredLocationDetails?.length || rfqDetails?.preferredLocation) && (
             <div className={styles.preferredLocationSection}>
               <h3 className={styles.sectionTitle}>Preferred Vendor Location</h3>
-              <p
-                className={`${styles.preferredLocationText} ${styles.procurementDescription}`}
-              >
-                {rfqDetails.preferredLocation}
-              </p>
+              {rfqDetails?.preferredLocationDetails?.length ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {rfqDetails.preferredLocationDetails.map((loc, i) => (
+                    <p key={i} className={`${styles.preferredLocationText} ${styles.procurementDescription}`}>
+                      {[loc.city, loc.state, loc.country].filter(Boolean).join(', ')}
+                    </p>
+                  ))}
+                </div>
+              ) : (
+                <p className={`${styles.preferredLocationText} ${styles.procurementDescription}`}>
+                  {rfqDetails.preferredLocation}
+                </p>
+              )}
               <hr className={styles.horizontalRule} />
             </div>
           )}
