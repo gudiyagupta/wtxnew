@@ -30,6 +30,7 @@ import Cookies from 'js-cookie';
 import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
 import CancelOrderModal from 'apps/buyer/components/modal/CancelOrderModal';
 import DisputeOrderModal from 'apps/buyer/components/modal/DisputeOrderModal';
+import OrderCancelledBanner from 'apps/buyer/components/modal/OrderCancelledBanner';
 
 interface PaymentInfo {
   method: string;
@@ -202,7 +203,8 @@ export default function SellerOrder({
 
   const handleDisputeProceed = () => {
     setShowDisputeModal(false);
-    router.push('/app/disputes');
+    const orderId = orderData?.id;
+    router.push(orderId ? `/app/disputes?orderId=${orderId}` : '/app/disputes');
   };
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const downloadSections = useOrderDocumentsSections(orderData?.id);
@@ -403,6 +405,9 @@ export default function SellerOrder({
         showCountdownBorder
         countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
+
+      {/* Cancelled / Disputed banner */}
+      <OrderCancelledBanner order={orderData} />
 
       {/* Choose Next Step Section */}
       <div className={styles.workflowSection}>

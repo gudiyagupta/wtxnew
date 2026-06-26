@@ -1,18 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, AlertTriangle } from 'lucide-react';
+import { X, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
 import { CANCEL_PURCHASE_ORDER } from '../../graphql/mutation/order';
 
-const CANCEL_REASONS = [
-  'Ordered by mistake',
-  'No longer required',
-  'Price issue',
-  'Product issue',
-  'Logistics issue',
-  'Other',
+const CANCEL_REASONS: { value: string; label: string }[] = [
+  { value: 'ORDERED_BY_MISTAKE', label: 'Ordered by mistake' },
+  { value: 'NO_LONGER_REQUIRED', label: 'No longer required' },
+  { value: 'PRICE_ISSUE', label: 'Price issue' },
+  { value: 'PRODUCT_ISSUE', label: 'Product issue' },
+  { value: 'LOGISTICS_ISSUE', label: 'Logistics issue' },
+  { value: 'OTHER', label: 'Other' },
 ];
 
 interface CancelOrderModalProps {
@@ -31,36 +31,39 @@ export default function CancelOrderModal({
   poId,
 }: CancelOrderModalProps) {
   const [selectedReason, setSelectedReason] = useState('');
+  const [otherText, setOtherText] = useState('');
   const [showValidation, setShowValidation] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   const [cancelPurchaseOrder, { loading }] = useMutation(CANCEL_PURCHASE_ORDER);
 
   if (!isOpen) return null;
 
+  const isOther = selectedReason === 'OTHER';
+  const isSubmitDisabled = !selectedReason || (isOther && !otherText.trim());
+
   const handleConfirm = async () => {
-    if (!selectedReason) {
+    if (!selectedReason || (isOther && !otherText.trim())) {
       setShowValidation(true);
       return;
     }
 
     try {
-      const isOther = selectedReason === 'Other';
-      const { data } = await cancelPurchaseOrder({
-        variables: {
-          input: {
-            orderId: orderId ?? null,
-            reason: isOther ? null : selectedReason,
-            reasonOther: isOther ? selectedReason : null,
-          },
+      const variables: any = {
+        input: {
+          orderId: orderId ?? null,
+          reason: selectedReason,
         },
-      });
+      };
+      if (isOther) {
+        variables.input.reasonOther = otherText.trim();
+      }
 
+      const { data } = await cancelPurchaseOrder({ variables });
       const result = data?.cancelPurchaseOrder;
 
       if (result?.success) {
-        toast.success(result.message || 'Order cancelled successfully.');
-        handleClose();
-        onSuccess?.();
+        setShowSuccessDialog(true);
       } else {
         toast.error(result?.message || 'Failed to cancel order. Please try again.');
       }
@@ -69,11 +72,128 @@ export default function CancelOrderModal({
     }
   };
 
+  const handleSuccessClose = () => {
+    setShowSuccessDialog(false);
+    resetForm();
+    onClose();
+    try {
+      const result = onSuccess?.();
+      if (result instanceof Promise) {
+        result.catch((err: any) => {
+          console.error('Order refetch after cancellation failed:', err);
+        });
+      }
+    } catch (err: any) {
+      console.error('Order refetch after cancellation failed:', err);
+    }
+  };
+
   const handleClose = () => {
-    setSelectedReason('');
-    setShowValidation(false);
+    resetForm();
     onClose();
   };
+
+  const resetForm = () => {
+    setSelectedReason('');
+    setOtherText('');
+    setShowValidation(false);
+  };
+
+  if (showSuccessDialog) {
+    return (
+      <div
+        className="modal show d-block"
+        style={{ background: 'rgba(0,0,0,0.5)', zIndex: 1050 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cancelSuccessModalTitle"
+      >
+        <div
+          className="modal-dialog modal-dialog-centered"
+          style={{ maxWidth: '480px' }}
+          role="document"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="modal-content" style={{ borderRadius: '12px', border: 'none', boxShadow: '0 20px 60px rgba(0,0,0,0.18)' }}>
+            {/* Header */}
+            <div
+              className="modal-header"
+              style={{ borderBottom: '1px solid #E5E7EB', padding: '18px 24px 14px', alignItems: 'flex-start' }}
+            >
+              <div className="d-flex align-items-center gap-3">
+                <div
+                  style={{
+                    width: '36px', height: '36px', borderRadius: '8px',
+                    background: '#F0FDF4', display: 'flex', alignItems: 'center',
+                    justifyContent: 'center', flexShrink: 0,
+                  }}
+                >
+                  <CheckCircle size={18} color="#16A34A" />
+                </div>
+                <h5
+                  id="cancelSuccessModalTitle"
+                  className="mb-0"
+                  style={{ fontSize: '16px', fontWeight: 700, color: '#111827', fontFamily: 'DM Sans, sans-serif' }}
+                >
+                  Order Cancelled Successfully
+                </h5>
+              </div>
+            </div>
+
+            {/* Body */}
+            <div className="modal-body" style={{ padding: '20px 24px' }}>
+              <p style={{ fontSize: '14px', color: '#111827', marginBottom: '10px', lineHeight: 1.6 }}>
+                This order has been cancelled successfully.
+              </p>
+              <div
+                style={{
+                  background: '#F9FAFB', border: '1px solid #E5E7EB',
+                  borderRadius: '8px', padding: '12px 14px',
+                  fontSize: '13px', color: '#374151', lineHeight: 1.6,
+                }}
+              >
+                <p className="mb-1">
+                  All connected parties have been notified and associated assignments have been released.
+                </p>
+                <p className="mb-0">
+                  If payment was held in WTX Escrow, the refund process has been initiated.
+                </p>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div
+              className="modal-footer"
+              style={{ borderTop: '1px solid #E5E7EB', padding: '14px 24px 18px', gap: '10px' }}
+            >
+              <button
+                type="button"
+                onClick={handleSuccessClose}
+                style={{
+                  padding: '8px 18px', borderRadius: '8px', fontSize: '13px',
+                  fontWeight: 600, cursor: 'pointer', border: '1px solid #D1D5DB',
+                  background: '#FFFFFF', color: '#374151', fontFamily: 'DM Sans, sans-serif',
+                }}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={handleSuccessClose}
+                style={{
+                  padding: '8px 18px', borderRadius: '8px', fontSize: '13px',
+                  fontWeight: 600, cursor: 'pointer', border: 'none',
+                  background: '#16A34A', color: '#FFFFFF', fontFamily: 'DM Sans, sans-serif',
+                }}
+              >
+                View Order
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -193,12 +313,12 @@ export default function CancelOrderModal({
               >
                 {CANCEL_REASONS.map((reason) => (
                   <label
-                    key={reason}
+                    key={reason.value}
                     style={{
                       display: 'flex', alignItems: 'center', gap: '10px',
                       padding: '9px 12px', borderRadius: '7px', cursor: 'pointer',
-                      border: selectedReason === reason ? '1px solid #1D4ED8' : '1px solid #E5E7EB',
-                      background: selectedReason === reason ? '#EFF6FF' : '#FFFFFF',
+                      border: selectedReason === reason.value ? '1px solid #1D4ED8' : '1px solid #E5E7EB',
+                      background: selectedReason === reason.value ? '#EFF6FF' : '#FFFFFF',
                       transition: 'border-color 0.15s, background 0.15s',
                       fontSize: '13px', color: '#111827',
                     }}
@@ -206,16 +326,16 @@ export default function CancelOrderModal({
                     <input
                       type="radio"
                       name="cancelOrderReason"
-                      value={reason}
-                      checked={selectedReason === reason}
+                      value={reason.value}
+                      checked={selectedReason === reason.value}
                       onChange={() => {
-                        setSelectedReason(reason);
+                        setSelectedReason(reason.value);
                         setShowValidation(false);
                       }}
                       style={{ accentColor: '#1D4ED8', width: '14px', height: '14px', flexShrink: 0 }}
                     />
-                    <span style={{ fontWeight: selectedReason === reason ? 600 : 400 }}>
-                      {reason}
+                    <span style={{ fontWeight: selectedReason === reason.value ? 600 : 400 }}>
+                      {reason.label}
                     </span>
                   </label>
                 ))}
@@ -224,6 +344,37 @@ export default function CancelOrderModal({
                 <p style={{ fontSize: '12px', color: '#DC2626', marginTop: '6px', marginBottom: 0 }}>
                   Please select a reason to continue.
                 </p>
+              )}
+
+              {/* Other free-text field */}
+              {isOther && (
+                <div style={{ marginTop: '10px' }}>
+                  <label
+                    style={{
+                      display: 'block', fontSize: '12px', fontWeight: 600,
+                      color: '#374151', marginBottom: '6px', fontFamily: 'DM Sans, sans-serif',
+                    }}
+                  >
+                    Describe your reason <span style={{ color: '#DC2626' }}>*</span>
+                  </label>
+                  <textarea
+                    value={otherText}
+                    onChange={(e) => setOtherText(e.target.value)}
+                    placeholder="Please describe your reason for cancellation..."
+                    rows={3}
+                    style={{
+                      width: '100%', borderRadius: '7px', padding: '9px 12px',
+                      fontSize: '13px', color: '#111827', lineHeight: 1.5,
+                      border: showValidation && !otherText.trim() ? '1px solid #DC2626' : '1px solid #E5E7EB',
+                      outline: 'none', resize: 'vertical', fontFamily: 'DM Sans, sans-serif',
+                    }}
+                  />
+                  {showValidation && !otherText.trim() && (
+                    <p style={{ fontSize: '12px', color: '#DC2626', marginTop: '4px', marginBottom: 0 }}>
+                      Please describe your reason to continue.
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -248,14 +399,14 @@ export default function CancelOrderModal({
             <button
               type="button"
               onClick={handleConfirm}
-              disabled={loading}
+              disabled={loading || isSubmitDisabled}
               style={{
                 padding: '8px 18px', borderRadius: '8px', fontSize: '13px',
-                fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer',
-                border: 'none', background: loading ? '#FCA5A5' : '#DC2626',
+                fontWeight: 600, cursor: (loading || isSubmitDisabled) ? 'not-allowed' : 'pointer',
+                border: 'none', background: (loading || isSubmitDisabled) ? '#FCA5A5' : '#DC2626',
                 color: '#FFFFFF', fontFamily: 'DM Sans, sans-serif',
                 display: 'flex', alignItems: 'center', gap: '6px',
-                opacity: loading ? 0.8 : 1,
+                opacity: (loading || isSubmitDisabled) ? 0.7 : 1,
               }}
             >
               {loading && (

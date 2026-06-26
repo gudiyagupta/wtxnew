@@ -42,6 +42,7 @@ import Cookies from 'js-cookie';
 import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
 import CancelOrderModal from 'apps/buyer/components/modal/CancelOrderModal';
 import DisputeOrderModal from 'apps/buyer/components/modal/DisputeOrderModal';
+import OrderCancelledBanner from 'apps/buyer/components/modal/OrderCancelledBanner';
 
 interface PaymentInfo {
   method: string;
@@ -212,7 +213,8 @@ export default function GoxOrder({
 
   const handleDisputeProceed = () => {
     setShowDisputeModal(false);
-    router.push('/app/disputes');
+    const orderId = orderData?.id;
+    router.push(orderId ? `/app/disputes?orderId=${orderId}` : '/app/disputes');
   };
   const pickupTransferHandledRef = useRef(false);
   const pickupTransferTimeoutRef = useRef<number | null>(null);
@@ -632,6 +634,9 @@ export default function GoxOrder({
         showCountdownBorder
         countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
+
+      {/* Cancelled / Disputed banner */}
+      <OrderCancelledBanner order={orderData} />
 
       {/* Choose Next Step Section */}
       <div className={styles.workflowSection}>

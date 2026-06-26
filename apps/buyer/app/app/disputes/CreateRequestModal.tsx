@@ -19,6 +19,7 @@ import cloudUploadIcon from '../../../assets/cloudUploadIcon.png';
 
 interface requestProps {
   userEmail: string;
+  initialOrderId?: string;
   handleSuccess: (ticket: any) => void;
   handleClose: () => void;
 }
@@ -95,7 +96,7 @@ const selectStyles: StylesConfig<OptionType, false> = {
   }),
 };
 
-const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
+const CreateRequestModal: React.FC<requestProps> = ({ userEmail, initialOrderId, handleSuccess, handleClose }) => {
   const UserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : '';
 
   const [orders, setOrders] = useState([]);
@@ -108,8 +109,8 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
 
   const initialValues = {
     email: userEmail,
-    issueType: '',
-    referenceId: '',
+    issueType: initialOrderId ? 'Order related' : '',
+    referenceId: initialOrderId || '',
     description: '',
     attachments: [],
     uploads: [],
