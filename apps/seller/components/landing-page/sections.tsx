@@ -105,7 +105,7 @@ export function PatternSection() {
             },
             {
               year: "Now",
-              title: "World TradeX for global food trade",
+              title: "World TradeX for global food chain",
               body: "The marketplace doing this for producers, and right now, buyers are arriving faster than verified sellers.",
               highlight: true,
             },

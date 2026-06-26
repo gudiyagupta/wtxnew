@@ -49,7 +49,7 @@ const promiseItems = [
   { icon: MessageSquare, text: 'Is a fluent, native English speaker' },
   {
     icon: Workflow,
-    text: "Has hands-on trade-platform experience, they've worked inside the same workflows you're calling about",
+    text: "Has hands-on platform experience, they've worked inside the same workflows you're calling about",
   },
   {
     icon: ShieldCheck,
