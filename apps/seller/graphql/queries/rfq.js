@@ -522,6 +522,11 @@ export const GET_SELLER_RFQ_DETAIL = gql`
           estimateTime
           expectedPrice
           preferredLocation
+          preferredLocationDetails {
+            city
+            state
+            country
+          }
           expiryDate
           expectedDeliveryDate
           HSNCode

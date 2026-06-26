@@ -13,6 +13,7 @@ export interface RfqItem {
   buyerId: string;
   description: string;
   preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   status: RfqStatus;
   expiresOn?: string;
   createdAt: string;

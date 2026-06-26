@@ -55,6 +55,7 @@ type GraphQLRfqItem = {
   detailRequirements?: string | null;
   additionalNotes?: string | null;
   preferredLocation?: string[] | null;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[] | null;
   status: string;
   expiryDate?: string | null;
   createdAt: string;
@@ -115,6 +116,9 @@ export const mapGraphQLRfqToRfqItem = (
     buyer: String(item?.buyerName || ''),
     buyerId: item?.buyerId || '',
     preferredLocation: String(item?.preferredLocation || ''),
+    preferredLocationDetails: Array.isArray(item?.preferredLocationDetails) && item.preferredLocationDetails.length > 0
+      ? item.preferredLocationDetails.map((d: any) => ({ city: d?.city || '', state: d?.state || '', country: d?.country || '' }))
+      : undefined,
     description: String(
       item?.detailRequirements || item?.additionalNotes || ''
     ),

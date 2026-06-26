@@ -222,8 +222,15 @@ const RfqDetailsView: React.FC = () => {
   }, [rfqData]);
 
   const preferredVendorLocationForCard = useMemo(() => {
-    const preferredLocation = rfqData?.preferredLocation;
+    const details = rfqData?.preferredLocationDetails;
+    if (Array.isArray(details) && details.length > 0) {
+      return details
+        .map((d: any) => [d?.city, d?.state, d?.country].filter(Boolean).join(', '))
+        .filter(Boolean)
+        .join(' | ');
+    }
 
+    const preferredLocation = rfqData?.preferredLocation;
     if (!preferredLocation) return undefined;
 
     if (typeof preferredLocation === 'string') {
@@ -236,7 +243,6 @@ const RfqDetailsView: React.FC = () => {
           if (typeof location === 'string') {
             return location;
           }
-
           return [location?.city, location?.state, location?.country].filter(Boolean).join(', ');
         })
         .filter(Boolean)
@@ -244,11 +250,7 @@ const RfqDetailsView: React.FC = () => {
     }
 
     if (typeof preferredLocation === 'object') {
-      return [
-        preferredLocation.city,
-        preferredLocation.state,
-        preferredLocation.country,
-      ]
+      return [preferredLocation.city, preferredLocation.state, preferredLocation.country]
         .filter(Boolean)
         .join(', ');
     }
@@ -415,6 +417,7 @@ const RfqDetailsView: React.FC = () => {
             businessDetails={businessDetailsForCard}
             preferredVendorLocation={preferredVendorLocationForCard}
             preferredVendorLocationDisplay="inline"
+            preferredLocationDetails={rfqData?.preferredLocationDetails}
             onViewProfile={handleViewProfile}
             formatDate={formatDate}
           />

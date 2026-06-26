@@ -995,6 +995,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       formatDate={formatDate}
                       preferredVendorLocation={rfqDetails?.preferredLocation}
                       preferredVendorLocationDisplay="inline"
+                      preferredLocationDetails={rfqDetails?.preferredLocationDetails}
                       hideIntegrityTrackerRow={isLivestockProduct}
                       onViewProfile={() => {
                         const buyerId = productInfo?.getProductByQuoteID?.data?.buyerId ||
