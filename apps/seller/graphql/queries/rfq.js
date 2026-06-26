@@ -817,6 +817,11 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
       }
       averageRating
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       expectedDeliveryDate
       productImage
       businessName
