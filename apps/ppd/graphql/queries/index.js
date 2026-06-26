@@ -296,6 +296,11 @@ query GetRfqViewDetail($input: GetRfqDetail!) {
       trackerCost
       trackerOn
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       pickUpAddress
       deliveryAddress
       productId

@@ -49,6 +49,7 @@ import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal'
 interface RfqProps {
   id: string;
   preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   isFutureHarvest: boolean;
   futureHarvestDateRange: {
     startDate: string;
