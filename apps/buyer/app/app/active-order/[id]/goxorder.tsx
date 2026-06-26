@@ -110,6 +110,7 @@ interface GoxOrderProps {
   onViewFullActivityLog: () => void;
   orderUpdatesAnimationKey: string;
   orderUpdatesCountdownDurationMs: number;
+  hideWorkflowSection?: boolean;
 }
 
 const resolveCurrentOwnerLabel = (value?: string | null) => {
@@ -150,6 +151,7 @@ export default function GoxOrder({
   onViewFullActivityLog,
   orderUpdatesAnimationKey,
   orderUpdatesCountdownDurationMs,
+  hideWorkflowSection,
 }: GoxOrderProps) {
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
@@ -639,7 +641,7 @@ export default function GoxOrder({
       <OrderCancelledBanner order={orderData} />
 
       {/* Choose Next Step Section */}
-      <div className={styles.workflowSection}>
+      {!hideWorkflowSection && <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
@@ -705,7 +707,7 @@ export default function GoxOrder({
           />
         )}
 
-      </div>
+      </div>}
 
       {/* Order Overview Section */}
       {!isFedexThirdPartyTransport && (

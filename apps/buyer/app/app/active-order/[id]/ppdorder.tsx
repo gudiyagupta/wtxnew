@@ -101,6 +101,7 @@ interface SellerOrderProps {
   onViewFullActivityLog: () => void;
   orderUpdatesAnimationKey: string;
   orderUpdatesCountdownDurationMs: number;
+  hideWorkflowSection?: boolean;
 }
 
 export default function PpdOrder({
@@ -134,6 +135,7 @@ export default function PpdOrder({
   onViewFullActivityLog,
   orderUpdatesAnimationKey,
   orderUpdatesCountdownDurationMs,
+  hideWorkflowSection,
 }: SellerOrderProps) {
   const safeOrderData = orderData || {};
   const isFedexThirdPartyTransport =
@@ -427,7 +429,7 @@ export default function PpdOrder({
       <OrderCancelledBanner order={safeOrderData} />
 
       {/* Choose Next Step Section */}
-      <div className={styles.workflowSection}>
+      {!hideWorkflowSection && <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
@@ -480,7 +482,7 @@ export default function PpdOrder({
             // Refetch order details if needed
           }}
         />
-      </div>
+      </div>}
 
       {/* Order Overview Section */}
       {!isFedexThirdPartyTransport && (

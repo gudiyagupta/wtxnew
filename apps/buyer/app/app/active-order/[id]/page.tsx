@@ -29,6 +29,7 @@ import GoxOrder from './goxorder';
 
 interface OrderDetailsPageProps {
   params: { id: string };
+  hideWorkflowSection?: boolean;
 }
 
 const getTimestampValue = (timestamp?: string) => {
@@ -410,7 +411,7 @@ const mapToQuoteCardData = (order: any): QuoteCardData | null => {
   };
 };
 
-export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
+export default function OrderDetailsPage({ params, hideWorkflowSection }: OrderDetailsPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [orderData, setOrderData] = useState<any>(null);
@@ -1077,6 +1078,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             onViewFullActivityLog={handleViewFullActivityLog}
             orderUpdatesAnimationKey={orderUpdatesVisibilityKey}
             orderUpdatesCountdownDurationMs={ORDER_UPDATES_ANIMATION_DURATION_MS}
+            hideWorkflowSection={hideWorkflowSection}
           />
         )}
         {poType === 'Ppd' && (
@@ -1120,6 +1122,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             onViewFullActivityLog={handleViewFullActivityLog}
             orderUpdatesAnimationKey={orderUpdatesVisibilityKey}
             orderUpdatesCountdownDurationMs={ORDER_UPDATES_ANIMATION_DURATION_MS}
+            hideWorkflowSection={hideWorkflowSection}
           />
         )}
         {(poType === 'Transx' || poType === 'GOX') && (
@@ -1162,6 +1165,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             onViewFullActivityLog={handleViewFullActivityLog}
             orderUpdatesAnimationKey={orderUpdatesVisibilityKey}
             orderUpdatesCountdownDurationMs={ORDER_UPDATES_ANIMATION_DURATION_MS}
+            hideWorkflowSection={hideWorkflowSection}
           />
         )}
 

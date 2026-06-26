@@ -99,6 +99,7 @@ interface SellerOrderProps {
   onViewFullActivityLog: () => void;
   orderUpdatesAnimationKey: string;
   orderUpdatesCountdownDurationMs: number;
+  hideWorkflowSection?: boolean;
 }
 
 const resolveCurrentOwnerLabel = (value?: string | null) => {
@@ -157,6 +158,7 @@ export default function SellerOrder({
   onViewFullActivityLog,
   orderUpdatesAnimationKey,
   orderUpdatesCountdownDurationMs,
+  hideWorkflowSection,
 }: SellerOrderProps) {
   // Seller-specific data
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -410,7 +412,7 @@ export default function SellerOrder({
       <OrderCancelledBanner order={orderData} />
 
       {/* Choose Next Step Section */}
-      <div className={styles.workflowSection}>
+      {!hideWorkflowSection && <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
@@ -466,7 +468,7 @@ export default function SellerOrder({
             // Refetch order details if needed
           }}
         />
-      </div>
+      </div>}
 
 
 
