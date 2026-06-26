@@ -2,6 +2,9 @@
 
 import React, { useState } from 'react';
 import { X, AlertTriangle } from 'lucide-react';
+import { useMutation } from '@apollo/client';
+import toast from 'react-hot-toast';
+import { CANCEL_PURCHASE_ORDER } from '../../graphql/mutation/order';
 
 const CANCEL_REASONS = [
   'Ordered by mistake',
@@ -15,29 +18,55 @@ const CANCEL_REASONS = [
 interface CancelOrderModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: (reason: string) => void;
-  loading?: boolean;
+  onSuccess?: () => void;
+  orderId?: string;
   poId?: string;
 }
 
 export default function CancelOrderModal({
   isOpen,
   onClose,
-  onConfirm,
-  loading = false,
+  onSuccess,
+  orderId,
   poId,
 }: CancelOrderModalProps) {
   const [selectedReason, setSelectedReason] = useState('');
   const [showValidation, setShowValidation] = useState(false);
 
+  const [cancelPurchaseOrder, { loading }] = useMutation(CANCEL_PURCHASE_ORDER);
+
   if (!isOpen) return null;
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!selectedReason) {
       setShowValidation(true);
       return;
     }
-    onConfirm(selectedReason);
+
+    try {
+      const isOther = selectedReason === 'Other';
+      const { data } = await cancelPurchaseOrder({
+        variables: {
+          input: {
+            orderId: orderId ?? null,
+            reason: isOther ? null : selectedReason,
+            reasonOther: isOther ? selectedReason : null,
+          },
+        },
+      });
+
+      const result = data?.cancelPurchaseOrder;
+
+      if (result?.success) {
+        toast.success(result.message || 'Order cancelled successfully.');
+        handleClose();
+        onSuccess?.();
+      } else {
+        toast.error(result?.message || 'Failed to cancel order. Please try again.');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to cancel order. Please try again.');
+    }
   };
 
   const handleClose = () => {

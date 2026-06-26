@@ -626,6 +626,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           from: 0,
           isConnected: false,
           isLivestockRFQ: isLivestockRFQForQuery,
+          excludeCancelledDisputed: true,
         };
 
         // Add search parameter only if user has entered a search term
@@ -744,6 +745,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             size: 100,
             from: 0,
             isLivestockRFQ: isLivestockRFQForQuery,
+            excludeCancelledDisputed: true,
           };
           // Add search parameter only if user has entered a search term
           const trimmedSearch = debouncedSearchTerm.trim();

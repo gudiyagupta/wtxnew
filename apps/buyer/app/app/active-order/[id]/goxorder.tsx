@@ -204,25 +204,11 @@ export default function GoxOrder({
   const [liveOrderStatus, setLiveOrderStatus] = useState<string | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showDisputeModal, setShowDisputeModal] = useState(false);
-  const [cancelLoading, setCancelLoading] = useState(false);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
 
-  // BRD: Cancel eligible before IN_TRANSIT / DELIVERED. Dispute for those statuses.
-  const NON_CANCELLABLE_STATUSES = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED', 'CANCELLED', 'DISPUTED'];
-  const currentOrderStatus = orderData?.orderStatus || '';
-  const isNonCancellable = NON_CANCELLABLE_STATUSES.includes(currentOrderStatus);
-
-  const handleCancelConfirm = async (reason: string) => {
-    setCancelLoading(true);
-    try {
-      toast.success('Order cancellation request submitted.');
-      setShowCancelModal(false);
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to cancel order. Please try again.');
-    } finally {
-      setCancelLoading(false);
-    }
-  };
+  // Visibility driven entirely by API response — cancelEligibility from getOrder
+  const isCancellable = orderData?.cancelEligibility?.cancellable === true;
+  const isDisputable = orderData?.cancelEligibility?.disputable === true;
 
   const handleDisputeProceed = () => {
     setShowDisputeModal(false);
@@ -599,7 +585,7 @@ export default function GoxOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
-            {!isNonCancellable ? (
+            {isCancellable && (
               <button
                 onClick={() => setShowCancelModal(true)}
                 style={{
@@ -612,7 +598,8 @@ export default function GoxOrder({
               >
                 Cancel Order
               </button>
-            ) : currentOrderStatus !== 'CANCELLED' && currentOrderStatus !== 'DISPUTED' ? (
+            )}
+            {isDisputable && (
               <button
                 onClick={() => setShowDisputeModal(true)}
                 style={{
@@ -625,7 +612,7 @@ export default function GoxOrder({
               >
                 Raise Dispute
               </button>
-            ) : null}
+            )}
             {/* <DropdownMenu
               items={[]}
               align="right"
@@ -841,8 +828,8 @@ export default function GoxOrder({
       <CancelOrderModal
         isOpen={showCancelModal}
         onClose={() => setShowCancelModal(false)}
-        onConfirm={handleCancelConfirm}
-        loading={cancelLoading}
+        onSuccess={refetchOrderDetails}
+        orderId={orderData?.id}
         poId={poId}
       />
 
