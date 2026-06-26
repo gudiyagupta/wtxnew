@@ -1537,7 +1537,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
         {/* International Trade Documents — per-sub-order in multi-order mode, global otherwise */}
         {showTradeDocsSection && transxOrderDetails.length <= 1 && (
-          <>
+          <div>
             <ShipmentBadge pickupAddress={orderData?.pickupAddress} deliveryAddress={orderData?.deliveryAddress} />
             <TradeDocumentsSection
               orderStatus={orderData?.orderStatus ?? ''}
@@ -1547,7 +1547,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               AttachmentViewer={AttachmentViewer}
               orderType={resolvedOrderType}
             />
-          </>
+          </div>
         )}
 
         {/* Show Tracker Information when trackerList exists or selected packages exist */}

@@ -4,7 +4,7 @@
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   padding: 20px 24px;
-  margin-top: 16px;
+  margin-top: 8px;
 }
 
 /* ── Embedded mode (no outer card) ─────────────────────── */
@@ -273,7 +273,7 @@
 /* Empty state */
 .empty {
   text-align: center;
-  padding: 36px 0;
+  padding: 12px 0;
   color: #9ca3af;
   font-size: 13px;
 }

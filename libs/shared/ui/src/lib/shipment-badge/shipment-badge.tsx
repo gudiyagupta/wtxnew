@@ -25,7 +25,7 @@ export function ShipmentBadge({ pickupAddress, deliveryAddress }: ShipmentBadgeP
   const badge = buildShipmentBadge(pickupAddress, deliveryAddress);
   if (!badge) return null;
   return (
-    <div style={{ padding: '10px 19px 0' }}>
+    <div style={{ padding: '4px 19px 0' }}>
       <span style={{
         display: 'inline-flex', alignItems: 'center', gap: '4px',
         fontSize: '12px', fontWeight: 500, color: '#1d4ed8',
