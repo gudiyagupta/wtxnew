@@ -426,6 +426,11 @@ export const RFQ_BY_QUOTE_ID = gql`
           country
           state
           zipCode
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         packageDimensions {
           boxCount
@@ -721,6 +726,11 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
         farmAddress
         sellerName
         phone
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       productId
       productName

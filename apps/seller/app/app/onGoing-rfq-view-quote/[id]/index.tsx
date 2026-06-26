@@ -1089,7 +1089,22 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           packages={matchedItem?.packageDimensions || []}
                           trackerData={matchedItem?.trackerData}
                           pickupAddressTitle="Pick up address"
-                          pickupAddress={matchedItem?.pickUpAddress}
+                          pickupAddress={
+                            matchedItem?.pickUpAddress
+                              ? (() => {
+                                  const src = matchedItem.pickUpAddress;
+                                  return {
+                                    ...src,
+                                    zipCode: src?.zipCode || src?.pincode || '',
+                                    phoneNumber: src?.phoneNumber || src?.phone || '',
+                                    contactName: src?.contactName || src?.contactPerson || '',
+                                    firmName: src?.firmName || '',
+                                    addressLableName: src?.addressLableName || '',
+                                    email: src?.email || '',
+                                  };
+                                })()
+                              : undefined
+                          }
                           integrityTracker={matchedItem?.integrityTracker}
                           isLivestockProduct={isLivestockProduct}
                           livestockDetails={isLivestockProduct ? livestockDetails : undefined}

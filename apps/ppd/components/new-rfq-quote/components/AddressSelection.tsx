@@ -28,6 +28,11 @@ type Address = {
   state: string;
   country: string;
   zipCode: string;
+  addressLableName?: string;
+  contactName?: string;
+  email?: string;
+  phoneNumber?: string;
+  isDefault?: boolean;
 };
 
 const AddressSelection: React.FC<AddressSelectionProps> = ({
@@ -51,6 +56,10 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
     country: '',
     zipCode: '',
     contact: '',
+    addressLableName: '',
+    contactName: '',
+    email: '',
+    phoneNumber: '',
   });
 
   const addressLine1Ref = useRef<HTMLInputElement | null>(null);
@@ -109,6 +118,11 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
       state: addr.state || '',
       country: addr.country || '',
       zipCode: addr.zipCode || '',
+      addressLableName: addr.addressLableName || '',
+      contactName: addr.contactName || '',
+      email: addr.email || '',
+      phoneNumber: addr.phoneNumber || '',
+      isDefault: addr.isDefault || false,
     }));
 
     // Add pickUpAddress from RFQ if it exists and is not already in the list
@@ -234,7 +248,7 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
   }, [showAddForm]);
 
   const saveAddress = async () => {
-    const { addressLine1, city, state, country, zipCode, addressLine2 } = newAddress;
+    const { addressLine1, city, state, country, zipCode, addressLine2, addressLableName, contactName, email, phoneNumber } = newAddress;
     if (!addressLine1 || !city || !state || !country || !zipCode) {
       toast.error('Please fill all required fields');
       return;
@@ -253,6 +267,10 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
                 state: state.trim(),
                 country: country.trim(),
                 zipCode: zipCode.trim(),
+                addressLableName: addressLableName?.trim() || null,
+                contactName: contactName?.trim() || null,
+                email: email?.trim() || null,
+                phoneNumber: phoneNumber?.trim() || null,
               },
             ],
             address: {
@@ -262,6 +280,10 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
               state: state.trim(),
               country: country.trim(),
               zipCode: zipCode.trim(),
+              addressLableName: addressLableName?.trim() || null,
+              contactName: contactName?.trim() || null,
+              email: email?.trim() || null,
+              phoneNumber: phoneNumber?.trim() || null,
             },
           },
         },
@@ -279,6 +301,10 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
           country: '',
           zipCode: '',
           contact: '',
+          addressLableName: '',
+          contactName: '',
+          email: '',
+          phoneNumber: '',
         });
       } else {
         toast.error(data?.addStep1Address?.message || 'Failed to add address');
@@ -352,65 +378,90 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
       )}
 
       <div className={styles.addressContainer}>
-        {addresses.map((addr) => (
-          <div className={styles.addressOption} key={addr.id}>
-            <Field
-              type="radio"
-              name="pickupDeliveryAddress"
-              value={addr.id}
-              checked={values.pickupDeliveryAddress === addr.id}
-            />
-            <div className={styles.addressContent}>
-              <div className={styles.addressTitle}>{addr.title}</div>
-              <div className={styles.addressDetails}>
-                {addr.line1}
-                {addr.contact && (
-                  <>
-                    <br />
-                    {addr.contact}
-                  </>
+        {addresses.map((addr) => {
+          const regionLine = [addr.city, addr.state, addr.country].filter(Boolean).join(', ');
+          const contactLine = [addr.contactName, addr.phoneNumber].filter(Boolean).join(' | ');
+          return (
+            <div className={styles.addressOption} key={addr.id}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flexShrink: 0 }}>
+                {addr.isDefault && (
+                  <span style={{
+                    display: 'inline-block',
+                    padding: '2px 8px',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    borderRadius: '12px',
+                    background: '#e0f2fe',
+                    color: '#0369a1',
+                    border: '1px solid #bae6fd',
+                    lineHeight: '1.6',
+                    whiteSpace: 'nowrap',
+                  }}>
+                    Default Address
+                  </span>
+                )}
+                <Field
+                  type="radio"
+                  name="pickupDeliveryAddress"
+                  value={addr.id}
+                  checked={values.pickupDeliveryAddress === addr.id}
+                />
+              </div>
+              <div className={styles.addressContent}>
+                {(addr.addressLableName || addr.title) && (
+                  <div className={styles.addressTitle}>
+                    {addr.addressLableName || addr.title}
+                  </div>
+                )}
+                <div className={styles.addressDetails}>
+                  <div>{addr.addressLine1}{addr.addressLine2 ? `, ${addr.addressLine2}` : ''}</div>
+                  <div>{regionLine}{addr.zipCode ? `, ${addr.zipCode}` : ''}</div>
+                  {contactLine && <div>{contactLine}</div>}
+                  {addr.email && <div>{addr.email}</div>}
+                </div>
+                {addr.id.startsWith('user-addr-') && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteClick(addr)}
+                    disabled={loading}
+                    style={{
+                      marginTop: '6px',
+                      padding: '0',
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#ef4444',
+                      cursor: loading ? 'not-allowed' : 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontSize: '13px',
+                    }}
+                    title="Delete address"
+                    aria-label="Delete address"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      style={{ opacity: loading ? 0.5 : 1 }}
+                    >
+                      <path
+                        d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    Remove
+                  </button>
                 )}
               </div>
             </div>
-            {addr.id.startsWith('user-addr-') && (
-              <button
-                type="button"
-                onClick={() => handleDeleteClick(addr)}
-                disabled={loading}
-                style={{
-                  marginLeft: 'auto',
-                  padding: '8px',
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#ef4444',
-                  cursor: loading ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                title="Delete address"
-                aria-label="Delete address"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{ opacity: loading ? 0.5 : 1 }}
-                >
-                  <path
-                    d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            )}
-          </div>
-        ))}
+          );
+        })}
 
         {!showAddForm && (
           <button
@@ -425,102 +476,160 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
 
         {showAddForm && (
           <div style={{ padding: '16px', borderTop: '1px solid #e5e7eb' }}>
-            <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))' }}>
-              <input
-                className={styles.inputControl}
-                placeholder="Address Line 1*"
-                ref={addressLine1Ref}
-                value={newAddress.addressLine1}
-                onChange={(e) => setNewAddress((p) => ({ ...p, addressLine1: e.target.value }))}
-                onFocus={() => {
-                  if (!autocompleteRef.current && typeof window !== 'undefined' && (window as any)?.google?.maps?.places) {
-                    autocompleteRef.current = new (window as any).google.maps.places.Autocomplete(
-                      addressLine1Ref.current,
-                      {
-                        fields: ['formatted_address', 'address_components', 'name'],
-                        types: ['address'],
-                      }
-                    );
-                    autocompleteRef.current.addListener('place_changed', () => {
-                      const place = autocompleteRef.current.getPlace();
-                      if (place) {
-                        const addressComponents: any = {
-                          country: '',
-                          state: '',
-                          city: '',
-                          zipCode: '',
-                        };
-                        const lineParts: string[] = [];
-                        const extraParts: string[] = [];
-                        place.address_components?.forEach((component: any) => {
-                          const type = component.types[0];
-                          if (type === 'country') addressComponents.country = component.long_name;
-                          else if (type === 'administrative_area_level_1')
-                            addressComponents.state = component.long_name;
-                          else if (type === 'locality' || type === 'sublocality')
-                            addressComponents.city = component.long_name;
-                          else if (type === 'postal_code') addressComponents.zipCode = component.long_name;
-                          else if (['street_number', 'route', 'neighborhood', 'premise'].includes(type))
-                            lineParts.push(component.long_name);
-                          else if (
-                            ['subpremise', 'intersection', 'landmark', 'sublocality_level_1'].includes(type)
-                          )
-                            extraParts.push(component.long_name);
-                        });
-                        setNewAddress((prev) => ({
-                          ...prev,
-                          addressLine1: lineParts.length
-                            ? lineParts.join(' ')
-                            : place.formatted_address || prev.addressLine1,
-                          addressLine2: extraParts.join(' '),
-                          country: addressComponents.country || prev.country,
-                          state: addressComponents.state || prev.state,
-                          city: addressComponents.city || prev.city,
-                          zipCode: addressComponents.zipCode || prev.zipCode,
-                        }));
-                      }
-                    });
-                  }
-                }}
-              />
-              <input
-                className={styles.inputControl}
-                placeholder="Address Line 2"
-                value={newAddress.addressLine2}
-                onChange={(e) => setNewAddress((p) => ({ ...p, addressLine2: e.target.value }))}
-              />
-              <input
-                className={styles.inputControl}
-                placeholder="City*"
-                value={newAddress.city}
-                onChange={(e) => setNewAddress((p) => ({ ...p, city: e.target.value }))}
-              />
-              <input
-                className={styles.inputControl}
-                placeholder="State*"
-                value={newAddress.state}
-                onChange={(e) => setNewAddress((p) => ({ ...p, state: e.target.value }))}
-              />
-              <input
-                className={styles.inputControl}
-                placeholder="Country*"
-                value={newAddress.country}
-                onChange={(e) => setNewAddress((p) => ({ ...p, country: e.target.value }))}
-              />
-              <input
-                className={styles.inputControl}
-                placeholder="Zip / Postal Code*"
-                value={newAddress.zipCode}
-                onChange={(e) => setNewAddress((p) => ({ ...p, zipCode: e.target.value }))}
-              />
-              <input
-                className={styles.inputControl}
-                placeholder="Contact (optional)"
-                value={newAddress.contact}
-                onChange={(e) => setNewAddress((p) => ({ ...p, contact: e.target.value }))}
-              />
+            {/* Row 1: Address Line 1 & 2 */}
+            <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>
+                  Address Line 1 <span style={{ color: '#ef4444' }}>*</span>
+                </label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="Address Line 1"
+                  ref={addressLine1Ref}
+                  value={newAddress.addressLine1}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, addressLine1: e.target.value }))}
+                  onFocus={() => {
+                    if (!autocompleteRef.current && typeof window !== 'undefined' && (window as any)?.google?.maps?.places) {
+                      autocompleteRef.current = new (window as any).google.maps.places.Autocomplete(
+                        addressLine1Ref.current,
+                        {
+                          fields: ['formatted_address', 'address_components', 'name'],
+                          types: ['address'],
+                        }
+                      );
+                      autocompleteRef.current.addListener('place_changed', () => {
+                        const place = autocompleteRef.current.getPlace();
+                        if (place) {
+                          const addressComponents: any = { country: '', state: '', city: '', zipCode: '' };
+                          const lineParts: string[] = [];
+                          const extraParts: string[] = [];
+                          place.address_components?.forEach((component: any) => {
+                            const type = component.types[0];
+                            if (type === 'country') addressComponents.country = component.long_name;
+                            else if (type === 'administrative_area_level_1') addressComponents.state = component.long_name;
+                            else if (type === 'locality' || type === 'sublocality') addressComponents.city = component.long_name;
+                            else if (type === 'postal_code') addressComponents.zipCode = component.long_name;
+                            else if (['street_number', 'route', 'neighborhood', 'premise'].includes(type)) lineParts.push(component.long_name);
+                            else if (['subpremise', 'intersection', 'landmark', 'sublocality_level_1'].includes(type)) extraParts.push(component.long_name);
+                          });
+                          setNewAddress((prev) => ({
+                            ...prev,
+                            addressLine1: lineParts.length ? lineParts.join(' ') : place.formatted_address || prev.addressLine1,
+                            addressLine2: extraParts.join(' '),
+                            country: addressComponents.country || prev.country,
+                            state: addressComponents.state || prev.state,
+                            city: addressComponents.city || prev.city,
+                            zipCode: addressComponents.zipCode || prev.zipCode,
+                          }));
+                        }
+                      });
+                    }
+                  }}
+                />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>Address Line 2</label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="Address Line 2"
+                  value={newAddress.addressLine2}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, addressLine2: e.target.value }))}
+                />
+              </div>
             </div>
-            <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+            {/* Row 2: City, State, Country */}
+            <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr 1fr', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>
+                  City <span style={{ color: '#ef4444' }}>*</span>
+                </label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="City"
+                  value={newAddress.city}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, city: e.target.value }))}
+                />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>
+                  State <span style={{ color: '#ef4444' }}>*</span>
+                </label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="State"
+                  value={newAddress.state}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, state: e.target.value }))}
+                />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>
+                  Country <span style={{ color: '#ef4444' }}>*</span>
+                </label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="Country"
+                  value={newAddress.country}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, country: e.target.value }))}
+                />
+              </div>
+            </div>
+            {/* Row 3: Zip Code & Address Label Name */}
+            <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>
+                  Zip / Postal Code <span style={{ color: '#ef4444' }}>*</span>
+                </label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="Zip / Postal Code"
+                  value={newAddress.zipCode}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, zipCode: e.target.value }))}
+                />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>Address Label Name</label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="e.g. Home, Office"
+                  value={newAddress.addressLableName}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, addressLableName: e.target.value }))}
+                />
+              </div>
+            </div>
+            {/* Row 4: Contact Name & Phone Number */}
+            <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>Contact Name</label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="Contact Name"
+                  value={newAddress.contactName}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, contactName: e.target.value }))}
+                />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>Phone Number</label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="Phone Number"
+                  value={newAddress.phoneNumber}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, phoneNumber: e.target.value }))}
+                />
+              </div>
+            </div>
+            {/* Row 5: Email */}
+            <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: '#374151' }}>Email</label>
+                <input
+                  className={styles.inputControl}
+                  placeholder="Email"
+                  value={newAddress.email}
+                  onChange={(e) => setNewAddress((p) => ({ ...p, email: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '10px' }}>
               <button
                 type="button"
                 className={styles.submitButton}
@@ -543,6 +652,10 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
                     country: '',
                     zipCode: '',
                     contact: '',
+                    addressLableName: '',
+                    contactName: '',
+                    email: '',
+                    phoneNumber: '',
                   });
                 }}
                 disabled={loading}
