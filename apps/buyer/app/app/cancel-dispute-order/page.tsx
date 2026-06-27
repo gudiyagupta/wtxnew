@@ -7,7 +7,7 @@ import moment from 'moment';
 import { GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
-import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
+import { DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
 import styles from '../active-order/active-order.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
@@ -349,29 +349,20 @@ const CancelDisputeOrderPage = () => {
       <div className={styles.inner}>
         <TopHeader title="Cancel / Dispute Orders" count={totalCount} backoption={false} />
 
-        <FilterToolbar
-          searchValue={searchTerm}
-          onSearchChange={setSearchTerm}
-          sortValue={sortBy}
-          onSortChange={setSortBy}
-          sortOptions={SORT_OPTIONS}
-          statusValue={statusFilter}
-          onStatusChange={setStatusFilter}
-          statusOptions={STATUS_OPTIONS}
-          showStatusFilter={false}
-          amountValue={amountSort}
-          onAmountChange={setAmountSort}
-          amountOptions={AMOUNT_OPTIONS}
-          ratingValue={ratingFilter}
-          onRatingChange={setRatingFilter}
-          ratingOptions={RATING_OPTIONS}
-          postedOnValue={datePreset}
-          onPostedOnChange={handlePostedOnChange}
-          updateTimeValue={updateDatePreset}
-          onUpdateTimeChange={handleUpdateTimeChange}
-          customPostedOnRange={customDateRange}
-          customUpdateTimeRange={customUpdateDateRange}
-        />
+        <div style={{ marginBottom: '16px' }}>
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search orders..."
+            style={{
+              width: '100%', maxWidth: '400px', padding: '9px 14px',
+              border: '1px solid #D1D5DB', borderRadius: '8px',
+              fontSize: '14px', fontFamily: 'DM Sans, sans-serif',
+              outline: 'none', color: '#111827', background: '#fff',
+            }}
+          />
+        </div>
 
         {!loading && orders.length === 0 && (
           <div className={styles.emptyResult}>

@@ -126,7 +126,7 @@ export default function OrderCancelledBanner({ order }: OrderCancelledBannerProp
 
         {/* Message */}
         <p style={{ fontSize: '13px', color: colors.bodyText, marginBottom: '10px', lineHeight: 1.5 }}>
-          This order is currently under dispute. Escrow funds remain on hold until the dispute is resolved.
+          The current order is disputed. Please contact World TradeX Support.
         </p>
 
         {/* Divider */}
@@ -165,6 +165,23 @@ export default function OrderCancelledBanner({ order }: OrderCancelledBannerProp
             </div>
           )}
         </div>
+
+        {/* View Dispute button */}
+        {order.disputeId && (
+          <div style={{ marginTop: '12px' }}>
+            <button
+              type="button"
+              onClick={() => { window.location.href = `/app/disputes/${order.disputeId}`; }}
+              style={{
+                padding: '7px 16px', borderRadius: '8px', fontSize: '13px',
+                fontWeight: 600, cursor: 'pointer', border: `1px solid ${colors.border}`,
+                background: colors.bg, color: colors.titleText, fontFamily: 'DM Sans, sans-serif',
+              }}
+            >
+              View Dispute
+            </button>
+          </div>
+        )}
       </div>
     );
   }

@@ -86,59 +86,12 @@ export default function DisputeOrderModal({
 
           {/* Body */}
           <div className="modal-body" style={{ padding: '20px 24px' }}>
-
-            <p style={{ fontSize: '14px', color: '#111827', marginBottom: '12px', lineHeight: 1.6 }}>
-              This order can no longer be cancelled because{' '}
-              <strong>operational activities have already begun.</strong>
+            <p style={{ fontSize: '14px', color: '#111827', marginBottom: '8px', lineHeight: 1.6 }}>
+              Are you sure you want to dispute this order?
             </p>
-
-            <div
-              style={{
-                background: '#F9FAFB', border: '1px solid #E5E7EB',
-                borderRadius: '8px', padding: '12px 14px', marginBottom: '16px',
-                fontSize: '13px', color: '#374151', lineHeight: 1.6,
-              }}
-            >
-              <p className="mb-2" style={{ fontWeight: 600, fontSize: '12px', color: '#6B7280', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
-                Examples may include:
-              </p>
-              <ul className="mb-0 ps-3" style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                <li>Goods are already in transit</li>
-                <li>Materials have been delivered to the PPD</li>
-                <li>Product processing has started</li>
-                <li>Logistics resources have already been allocated</li>
-              </ul>
-            </div>
-
-            <p
-              style={{
-                fontSize: '12px', fontWeight: 700, letterSpacing: '0.3px',
-                textTransform: 'uppercase', color: '#6B7280', marginBottom: '8px',
-              }}
-            >
-              By proceeding:
+            <p style={{ fontSize: '13px', color: '#374151', marginBottom: '0', lineHeight: 1.6 }}>
+              Once disputed, all active order actions will be suspended and the dispute team will review your request.
             </p>
-
-            <ul
-              className="mb-0"
-              style={{ listStyle: 'none', padding: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}
-            >
-              {[
-                { icon: '🔒', text: <>The order will be marked as <strong>Disputed</strong></> },
-                { icon: '⏸', text: 'Escrow funds will remain on hold until the dispute is resolved' },
-                { icon: '🚫', text: 'Future payouts will be paused where possible' },
-                { icon: '↗', text: 'You will be redirected to the Dispute page to provide details and supporting evidence' },
-                { icon: '👁', text: 'The WTX team will review the dispute and determine the appropriate resolution' },
-              ].map(({ icon, text }, i) => (
-                <li
-                  key={i}
-                  style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '13px', color: '#374151' }}
-                >
-                  <span style={{ flexShrink: 0, fontSize: '13px', marginTop: '1px' }}>{icon}</span>
-                  <span>{text}</span>
-                </li>
-              ))}
-            </ul>
           </div>
 
           {/* Footer */}
@@ -156,7 +109,7 @@ export default function DisputeOrderModal({
                 background: '#FFFFFF', color: '#374151', fontFamily: 'DM Sans, sans-serif',
               }}
             >
-              Close
+              Cancel
             </button>
             <button
               type="button"
@@ -179,7 +132,7 @@ export default function DisputeOrderModal({
                   style={{ width: '13px', height: '13px', borderWidth: '2px' }}
                 />
               )}
-              {loading ? 'Processing...' : 'Proceed to Dispute'}
+              {loading ? 'Processing...' : 'Confirm'}
             </button>
           </div>
         </div>
