@@ -1,13 +1,7 @@
 'use client';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { gql, useLazyQuery } from '@apollo/client';
-
-const PARSE_SEARCH_INTENT = gql`
-  query ParseSearchIntent($query: String!) {
-    parseSearchIntent(query: $query)
-  }
-`;
+import { useLazyQuery } from '@apollo/client';
 import { useDispatch } from 'react-redux';
 import { ButtonSpinner } from 'apps/buyer/components';
 import { Search } from 'lucide-react';
@@ -37,10 +31,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     context: { clientName: 'public' },
     fetchPolicy: 'network-only',
   });
-  const [fetchParseSearchIntent] = useLazyQuery(PARSE_SEARCH_INTENT, {
-    fetchPolicy: 'no-cache',
-  });
-  
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -51,23 +42,16 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     }
     
     if (searchQuery.trim()) {
-      if (isAiEnabled && activeTab === 'product') {
-        // AI Search with parse-search-intent via buyer backend
-        setLoading(true);
-        try {
-          const result = await fetchParseSearchIntent({ variables: { query: searchQuery } });
-          const intentData = JSON.parse(result.data?.parseSearchIntent || '{}');
-          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(intentData))));
-          addToRecentSearches(searchQuery);
-          window.location.href = `/search-page/${encodeURIComponent(searchQuery)}?ai=1&intent=${encoded}`;
-        } catch (error) {
-          console.error('Error parsing search intent:', error);
-          window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
-        } finally {
-          setLoading(false);
-        }
+      if (activeTab === 'product' && !isAiEnabled && pathname === '/') {
+        // DEFAULT (Ask AI OFF, homepage hero): navigate straight to the results page with ai=1.
+        // No parsing/animation happens on the home page — the search page runs the streaming
+        // smart search (handleAiSearch) and plays the Deep Search animation there.
+        trackMixpanelEvent(BUYER_PRODUCT_SEARCH, { searchKeyword: searchQuery });
+        addToRecentSearches(searchQuery);
+        window.location.href = `/search-page/${encodeURIComponent(searchQuery)}?ai=1`;
       } else if (isAiEnabled || pathname !== '/') {
-        // AI Search functionality
+        // ORIGINAL "Ask AI" feature (toggle ON, or any non-home AI searchbar e.g. /ai-source):
+        // conversational AI pages (/ai-product | /ai-business-research) via fetchAiQuery.
         setLoading(true);
         try {
           const response = await fetchAiQuery(searchQuery, dispatch);
@@ -101,7 +85,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           setLoading(false);
         }
       } else {
-        // Product or Seller Search functionality
+        // Seller / PPD plain search (Ask AI OFF on non-product tabs)
         if (activeTab === 'seller') {
           // Redirect to seller search page with product name
           window.location.href = `/seller-search-page?q=${encodeURIComponent(searchQuery)}`;
@@ -181,6 +165,14 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     [searchDrop, isAiEnabled]
   );
 
+  // Single exit for product searches. On the homepage hero (Ask AI OFF) append ?ai=1 so the
+  // results page runs the streaming smart search and plays the Deep Search animation. Every
+  // home entry point (Enter, suggestion click, recent-search click, search button) goes here.
+  const goToProductResults = (term: string) => {
+    const useAi = pathname === '/' && activeTab === 'product' && !isAiEnabled;
+    window.location.href = `/search-page/${encodeURIComponent(term)}${useAi ? '?ai=1' : ''}`;
+  };
+
   const handleSuggestionClick = (suggestion: any) => {
     setSearchQuery(suggestion.text);
     setSearchDrop(false);
@@ -193,7 +185,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     } else if (activeTab === 'ppd') {
       window.location.href = `/ppd-search-page?q=${encodeURIComponent(suggestion.text)}`;
     } else {
-      window.location.href = `/search-page/${encodeURIComponent(suggestion.text)}`;
+      goToProductResults(suggestion.text);
     }
   };
 
@@ -209,7 +201,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
     } else if (activeTab === 'ppd') {
       window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchTerm)}`;
     } else {
-      window.location.href = `/search-page/${encodeURIComponent(searchTerm)}`;
+      goToProductResults(searchTerm);
     }
   };
 
@@ -237,7 +229,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           } else if (activeTab === 'ppd') {
             window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
           } else {
-            window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+            goToProductResults(searchQuery);
           }
         }
       }
@@ -263,7 +255,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
           } else if (activeTab === 'ppd') {
             window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
           } else {
-            window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+            goToProductResults(searchQuery);
           }
         }
       }
@@ -298,7 +290,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
             } else if (activeTab === 'ppd') {
               window.location.href = `/ppd-search-page?q=${encodeURIComponent(searchQuery)}`;
             } else {
-              window.location.href = `/search-page/${encodeURIComponent(searchQuery)}`;
+              goToProductResults(searchQuery);
             }
           }
         }
@@ -551,7 +543,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
                 {/* No Suggestions Found */}
                 {!suggestionsLoading && suggestions.length === 0 && searchQuery.length >= 3 && (
                   <div className="suggestion-item-elastic no-results">
-                    <span>No suggestions found for "{searchQuery}"</span>
+                    <span>No suggestions found for &quot;{searchQuery}&quot;</span>
                   </div>
                 )}
                 
@@ -601,8 +593,6 @@ export const AiSearchBar = ({ id, forceAiEnabled = false, activeTab = 'product' 
   );
 };
 export default AiSearchBar;
-
-
 
 
 

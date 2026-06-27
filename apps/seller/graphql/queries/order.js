@@ -139,6 +139,7 @@ export const GET_ORDER_LIST = gql`
           desc
           name
           type
+          id
         }
         name
         price
@@ -147,7 +148,10 @@ export const GET_ORDER_LIST = gql`
         weight
         hsnCode
       }
+      isReviewAdded
       notes
+      additionalNotes
+      detailRequirements
       orderAcceptance
       orderStatus
       packageDimensions {
@@ -449,6 +453,7 @@ export const GET_ORDER_DETAIL = gql`
           desc
           name
           type
+          id
         }
         name
         price
@@ -457,7 +462,10 @@ export const GET_ORDER_DETAIL = gql`
         weight
         hsnCode
       }
+      isReviewAdded
       notes
+      additionalNotes
+      detailRequirements
       orderAcceptance
       orderStatus
       packageDimensions {

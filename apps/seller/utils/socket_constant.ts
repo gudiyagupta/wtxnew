@@ -38,4 +38,5 @@ export const SOCKET_MESSAGE_EVENTS = {
   MUTE_CHAT: 'muteChat',
   DELETE_CHAT: 'deleteChat',
   EMIT_TYPING: 'typing',
+  BLOCK_CHAT: 'blockChat',
 };

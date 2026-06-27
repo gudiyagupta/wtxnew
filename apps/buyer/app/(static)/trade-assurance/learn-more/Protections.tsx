@@ -23,7 +23,7 @@ export default function Protections() {
         >
           <div className="text-xs uppercase tracking-[0.2em] text-primary">What's protected</div>
           <h2 className="mt-3 text-balance text-4xl font-semibold text-ink md:text-5xl">
-            For each side of the trade.
+            For each side of the deal.
           </h2>
         </motion.div>
 

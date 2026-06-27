@@ -60,12 +60,11 @@ import {
   buildSmartFillPackage,
   fieldValue,
   flattenSmartFillAttributes,
-  normalizeSmartFillText,
+  matchSmartFillProduct,
   parseSmartFillDays,
   parseSmartFillNumber,
   shouldFill,
   SmartFillCard,
-  smartFillTokens,
 } from 'apps/seller/components/SmartFill';
 import type {
   SmartFillDataPayload,
@@ -138,6 +137,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [showSmartFill, setShowSmartFill] = useState(SMART_FILL_ENABLED);
+  const [smartFillNoProductMatch, setSmartFillNoProductMatch] = useState(false);
   const [newAddressData, setNewAddressData] = useState({
     addressLine1: '',
     addressLine2: '',
@@ -1184,6 +1184,7 @@ const RfqOpenSendQuote = (props: any) => {
       }));
       setProductId('');
       setSelectedProduct('');
+      setSmartFillNoProductMatch(false);
       setPackages([
         {
           id: 1,
@@ -1220,32 +1221,22 @@ const RfqOpenSendQuote = (props: any) => {
     const productNameAny = String(fieldValue(productNameField) ?? '');
     const descriptionAny = String(fieldValue(descriptionField) ?? '');
     const tradeAttributesAny = flattenSmartFillAttributes(d.tradeAttributes);
-    const productSearchText = [
-      productNameAny,
+    const blobText = [
       descriptionAny,
       keywords.join(' '),
       Object.values(tradeAttributesAny).join(' '),
     ].join(' ');
-    const extractedTokens = new Set(smartFillTokens(productSearchText));
-    const matchedProduct = (productList || [])
-      .map((product: any) => {
-        const productLabel = product.productName || product.label || product.value || '';
-        const productTokens = smartFillTokens(productLabel);
-        const overlap = productTokens.filter((token) => extractedTokens.has(token)).length;
-        const normalizedProduct = normalizeSmartFillText(productLabel);
-        const normalizedExtracted = normalizeSmartFillText(productSearchText);
-        const substringScore =
-          normalizedProduct && normalizedExtracted.includes(normalizedProduct)
-            ? 3
-            : normalizedProduct
-                .split(' ')
-                .some((token) => token.length > 2 && normalizedExtracted.includes(token))
-              ? 1
-              : 0;
-        return { product, score: overlap + substringScore };
-      })
-      .sort((a, b) => b.score - a.score)[0];
-    const selectedSmartFillProduct = matchedProduct?.score > 0 ? matchedProduct.product : null;
+
+    const matchedProduct = matchSmartFillProduct(
+      { productName: productNameAny, blobText },
+      productList
+    );
+    const selectedSmartFillProduct = matchedProduct?.product ?? null;
+    const smartFillProductMatchFailed =
+      Boolean(productNameAny.trim()) &&
+      (productList?.length ?? 0) > 0 &&
+      !selectedSmartFillProduct;
+    setSmartFillNoProductMatch(smartFillProductMatchFailed);
 
     const smartFillNotes = buildSmartFillNotes(d);
 
@@ -1312,6 +1303,7 @@ const RfqOpenSendQuote = (props: any) => {
                         formatDate={formatDate}
                         preferredVendorLocation={rfqDetails?.preferredLocation}
                         preferredVendorLocationDisplay="inline"
+                        preferredLocationDetails={rfqDetails?.preferredLocationDetails}
                         onViewProfile={() => {
                           const buyerId = matchedItem?.buyerId || matchedItem?.buyerData?.id;
                           if (!buyerId) {
@@ -1501,6 +1493,7 @@ const RfqOpenSendQuote = (props: any) => {
                                           (item: any) => item?.id === productId
                                         ) : null}
                                         onChange={(e: any) => {
+                                          setSmartFillNoProductMatch(false);
                                           if (e) {
                                             setFormData((prev: any) => ({
                                               ...prev,
@@ -1547,6 +1540,15 @@ const RfqOpenSendQuote = (props: any) => {
                                         }}
                                         isClearable
                                       />
+                                    )}
+                                    {smartFillNoProductMatch && (
+                                      <p
+                                        className="mt-2 mb-0"
+                                        style={{ color: '#b45309', fontSize: '13px' }}
+                                      >
+                                        No matching product found in your catalog — please
+                                        select manually.
+                                      </p>
                                     )}
                                   </div>
                                 </div>

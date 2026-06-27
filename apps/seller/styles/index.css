@@ -1777,3 +1777,5 @@ span.footer-para {
     width: 120px;
   }
 }
+
+.cursor-pointer { cursor: pointer; }

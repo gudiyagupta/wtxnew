@@ -222,8 +222,15 @@ const RfqDetailsView: React.FC = () => {
   }, [rfqData]);
 
   const preferredVendorLocationForCard = useMemo(() => {
-    const preferredLocation = rfqData?.preferredLocation;
+    const details = rfqData?.preferredLocationDetails;
+    if (Array.isArray(details) && details.length > 0) {
+      return details
+        .map((d: any) => [d?.city, d?.state, d?.country].filter(Boolean).join(', '))
+        .filter(Boolean)
+        .join(' | ');
+    }
 
+    const preferredLocation = rfqData?.preferredLocation;
     if (!preferredLocation) return undefined;
 
     if (typeof preferredLocation === 'string') {
@@ -236,7 +243,6 @@ const RfqDetailsView: React.FC = () => {
           if (typeof location === 'string') {
             return location;
           }
-
           return [location?.city, location?.state, location?.country].filter(Boolean).join(', ');
         })
         .filter(Boolean)
@@ -244,11 +250,7 @@ const RfqDetailsView: React.FC = () => {
     }
 
     if (typeof preferredLocation === 'object') {
-      return [
-        preferredLocation.city,
-        preferredLocation.state,
-        preferredLocation.country,
-      ]
+      return [preferredLocation.city, preferredLocation.state, preferredLocation.country]
         .filter(Boolean)
         .join(', ');
     }
@@ -417,6 +419,7 @@ const RfqDetailsView: React.FC = () => {
             businessDetails={businessDetailsForCard}
             preferredVendorLocation={preferredVendorLocationForCard}
             preferredVendorLocationDisplay="inline"
+            preferredLocationDetails={rfqData?.preferredLocationDetails}
             onViewProfile={handleViewProfile}
             formatDate={formatDate}
           />
@@ -583,26 +586,34 @@ const RfqDetailsView: React.FC = () => {
               }
               pickupAddress={
                 rfqData.pickUpAddress || rfqData.pickupAddress
-                  ? {
-                      ...(rfqData.pickUpAddress || rfqData.pickupAddress),
-                      zipCode:
-                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.zipCode ||
-                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.pincode ||
-                        '',
-                      phoneNumber: (rfqData.pickUpAddress || rfqData.pickupAddress)?.phone || '',
-                    }
+                  ? (() => {
+                      const src = rfqData.pickUpAddress || rfqData.pickupAddress;
+                      return {
+                        ...src,
+                        zipCode: src?.zipCode || src?.pincode || '',
+                        phoneNumber: src?.phoneNumber || src?.phone || '',
+                        contactName: src?.contactName || src?.contactPerson || '',
+                        firmName: src?.firmName || '',
+                        addressLableName: src?.addressLableName || '',
+                        email: src?.email || '',
+                      };
+                    })()
                   : null
               }
               deliveryAddress={
                 rfqData.materialsDeliveryAddress || rfqData.deliveryAddress
-                  ? {
-                      ...(rfqData.materialsDeliveryAddress || rfqData.deliveryAddress),
-                      zipCode:
-                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.zipCode ||
-                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.pincode ||
-                        '',
-                      phoneNumber: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.phone || '',
-                    }
+                  ? (() => {
+                      const src = rfqData.materialsDeliveryAddress || rfqData.deliveryAddress;
+                      return {
+                        ...src,
+                        zipCode: src?.zipCode || src?.pincode || '',
+                        phoneNumber: src?.phoneNumber || src?.phone || '',
+                        contactName: src?.contactName || src?.contactPerson || '',
+                        firmName: src?.firmName || '',
+                        addressLableName: src?.addressLableName || '',
+                        email: src?.email || '',
+                      };
+                    })()
                   : null
               }
               integrityTracker={rfqData.integrityTracker}

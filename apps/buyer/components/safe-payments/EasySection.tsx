@@ -20,12 +20,12 @@ const features = [
   {
     icon: Lock,
     title: 'FX rates locked in. Up front.',
-    body: 'You see the rate before you confirm the trade. No correspondent banks dipping in. No spread surprises three days later.',
+    body: 'You see the rate before you confirm the order. No correspondent banks dipping in. No spread surprises three days later.',
   },
   {
     icon: Split,
     title: 'Split payouts in one transaction',
-    body: 'One escrow. Multiple recipients. Farmer, freight provider, and processor each paid out of a single trade with separate ledger entries.',
+    body: 'One escrow. Multiple recipients. Farmer, freight provider, and processor each out of a single order with separate ledger entries.',
   },
   {
     icon: Landmark,

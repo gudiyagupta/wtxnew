@@ -56,6 +56,10 @@ interface DeliveryAddress {
   zipCode: string;
   contactName?: string;
   contactPhone?: string;
+  email?: string;
+  phoneNumber?: string;
+  addressLableName?: string;
+  isDefault?: boolean;
 }
 
 interface RaiseOpenRfqFormValues {
@@ -84,14 +88,18 @@ const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
   zipCode: '',
   contactName: '',
   contactPhone: '',
+  email: '',
+  phoneNumber: '',
+  addressLableName: '',
+  isDefault: false,
 };
 
 const sanitizeAddress = (
   address: DeliveryAddress
 ): Record<string, string | undefined> => {
-  const { id, ...rest } = address;
+  const { addressLine1, addressLine2, city, state, country, zipCode } = address;
   return Object.fromEntries(
-    Object.entries(rest).filter(
+    Object.entries({ addressLine1, addressLine2, city, state, country, zipCode }).filter(
       ([, value]) => value !== undefined && value !== null && value !== ''
     )
   );
@@ -251,6 +259,12 @@ const ViewRaisedDetails = () => {
     return null;
   };
 
+  const buildPreferredLocationDetails = (locations: string[]) =>
+    locations.map((loc) => {
+      const parts = loc.split(',').map((p) => p.trim());
+      return { city: parts[0] || '', state: parts[1] || '', country: parts[2] || '' };
+    });
+
   const normalizePreferredLocations = (value: any): string[] => {
     if (!value) return [];
     if (Array.isArray(value)) {
@@ -387,8 +401,10 @@ const ViewRaisedDetails = () => {
       addressesData?.getMyAddresses?.items &&
       addressesData.getMyAddresses.items.length > 0
     ) {
-      const apiAddresses: DeliveryAddress[] =
-        addressesData.getMyAddresses.items.map((addr: any) => ({
+      const apiAddresses: DeliveryAddress[] = addressesData.getMyAddresses.items
+        .slice()
+        .sort((a: any, b: any) => ((b?.isDefault === true || b?.isDefault === 'true') ? 1 : 0) - ((a?.isDefault === true || a?.isDefault === 'true') ? 1 : 0))
+        .map((addr: any) => ({
           id: `buyer-address-${addr.id}`,
           addressLine1: addr.addressLine1 || '',
           addressLine2: addr.addressLine2 || '',
@@ -396,6 +412,12 @@ const ViewRaisedDetails = () => {
           state: addr.state || '',
           country: addr.country || '',
           zipCode: addr.zipCode || '',
+          contactName: addr.contactName || '',
+          email: addr.email || '',
+          phoneNumber: addr.phoneNumber || '',
+          contactPhone: addr.contactPhone || '',
+          addressLableName: addr.addressLableName || '',
+          isDefault: addr.isDefault === true || addr.isDefault === 'true',
         }));
 
       // Merge API addresses with manually added addresses (avoid duplicates)
@@ -880,6 +902,7 @@ const ViewRaisedDetails = () => {
       if (values?.preferredLocations?.length) {
         // Convert array to comma-separated string
         inputPayload.preferredLocation = values.preferredLocations.join(', ');
+        inputPayload.preferredLocationDetails = buildPreferredLocationDetails(values.preferredLocations);
       }
 
       const { data } =
@@ -1195,18 +1218,23 @@ const ViewRaisedDetails = () => {
 
               const handleSaveNewAddress = async () => {
                 const requiredFields: (keyof NewDeliveryAddress)[] = [
+                  'addressLableName',
                   'addressLine1',
                   'city',
                   'state',
                   'country',
                   'zipCode',
+                  'contactName',
+                  'phoneNumber',
+                  'email',
                 ];
                 const validationErrors: Partial<
                   Record<keyof NewDeliveryAddress, string>
                 > = {};
 
                 requiredFields.forEach((field) => {
-                  if (!newAddress[field] || !newAddress[field]?.trim()) {
+                  const val = newAddress[field];
+                  if (!val || !(typeof val === 'string' ? val.trim() : String(val).trim())) {
                     validationErrors[field] = 'This field is required.';
                   }
                 });
@@ -1229,6 +1257,11 @@ const ViewRaisedDetails = () => {
                         state: newAddress.state.trim(),
                         country: newAddress.country.trim(),
                         zipCode: newAddress.zipCode.trim(),
+                        addressLableName: newAddress.addressLableName?.trim() || null,
+                        contactName: newAddress.contactName?.trim() || null,
+                        email: newAddress.email?.trim() || null,
+                        phoneNumber: newAddress.phoneNumber?.trim() || null,
+                        isDefault: newAddress.isDefault ?? false,
                       },
                     },
                   });
@@ -1252,6 +1285,10 @@ const ViewRaisedDetails = () => {
                       zipCode: newAddress.zipCode.trim(),
                       contactName: newAddress.contactName?.trim(),
                       contactPhone: newAddress.contactPhone?.trim(),
+                      email: newAddress.email?.trim(),
+                      phoneNumber: newAddress.phoneNumber?.trim(),
+                      addressLableName: newAddress.addressLableName?.trim() || '',
+                      isDefault: newAddress.isDefault ?? false,
                     };
 
                     const updated = [addressToAdd, ...values.deliveryAddresses];
@@ -1760,9 +1797,9 @@ const ViewRaisedDetails = () => {
                                       style={isDetailMode ? { pointerEvents: 'none', opacity: 0.6 } : {}}
                                     >
                                       <div className={styles.addressContent}>
-                                        {address.contactName && (
+                                        {address.addressLableName && (
                                           <div className={styles.addressTitle}>
-                                            {address.contactName}
+                                            {address.addressLableName}
                                           </div>
                                         )}
                                         {address.addressLine1 && (
@@ -1781,14 +1818,25 @@ const ViewRaisedDetails = () => {
                                             .join(', ')}
                                           {address.zipCode ? ` - ${address.zipCode}` : ''}
                                         </div>
-                                        {address.contactPhone && (
+                                        {(address.contactName || address.phoneNumber) && (
                                           <div className={styles.addressContact}>
-                                            {address.contactName && `${address.contactName}, `}
-                                            {address.contactPhone}
+                                            {[address.contactName, address.phoneNumber]
+                                              .filter(Boolean)
+                                              .join(' | ')}
+                                          </div>
+                                        )}
+                                        {address.email && (
+                                          <div className={styles.addressContact}>
+                                            {address.email}
                                           </div>
                                         )}
                                       </div>
                                       <div className={styles.addressRadio}>
+                                        {address.isDefault && (
+                                          <span className={styles.addressDefaultBadge}>
+                                            Default Address
+                                          </span>
+                                        )}
                                         <input
                                           type="radio"
                                           name="selectedDeliveryAddress"
@@ -1834,6 +1882,33 @@ const ViewRaisedDetails = () => {
                                   <div className={styles.addressFormField}>
                                     <label
                                       className={styles.addressFormLabel}
+                                      htmlFor="newAddressLabelName"
+                                    >
+                                      Label Name <span className={styles.required}>*</span>
+                                    </label>
+                                    <input
+                                      id="newAddressLabelName"
+                                      type="text"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.addressLableName}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'addressLableName',
+                                          event.target.value
+                                        )
+                                      }
+                                      placeholder="e.g. Home, Office"
+                                      disabled={isDetailMode}
+                                    />
+                                    {addressErrors.addressLableName && (
+                                      <p className={styles.addressFormError}>
+                                        {addressErrors.addressLableName}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
                                       htmlFor="newAddressLine1"
                                     >
                                       Address Line 1 <span className={styles.required}>*</span>
@@ -1859,6 +1934,8 @@ const ViewRaisedDetails = () => {
                                       </p>
                                     )}
                                   </div>
+                                </div>
+                                <div className={styles.addressFormRow}>
                                   <div className={styles.addressFormField}>
                                     <label
                                       className={styles.addressFormLabel}
@@ -1992,21 +2069,125 @@ const ViewRaisedDetails = () => {
                                   </div>
                                 </div>
 
+                                <div className={styles.addressFormRow}>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
+                                      htmlFor="newAddressContactName"
+                                    >
+                                      Contact Person <span className={styles.required}>*</span>
+                                    </label>
+                                    <input
+                                      id="newAddressContactName"
+                                      type="text"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.contactName || ''}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'contactName',
+                                          event.target.value
+                                        )
+                                      }
+                                      placeholder="Contact person name"
+                                      disabled={isDetailMode}
+                                    />
+                                    {addressErrors.contactName && (
+                                      <p className={styles.addressFormError}>
+                                        {addressErrors.contactName}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
+                                      htmlFor="newAddressPhoneNumber"
+                                    >
+                                      Contact Number <span className={styles.required}>*</span>
+                                    </label>
+                                    <input
+                                      id="newAddressPhoneNumber"
+                                      type="tel"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.phoneNumber || ''}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'phoneNumber',
+                                          event.target.value
+                                        )
+                                      }
+                                      placeholder="Contact number"
+                                      disabled={isDetailMode}
+                                    />
+                                    {addressErrors.phoneNumber && (
+                                      <p className={styles.addressFormError}>
+                                        {addressErrors.phoneNumber}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className={styles.addressFormRow}>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
+                                      htmlFor="newAddressEmail"
+                                    >
+                                      Email <span className={styles.required}>*</span>
+                                    </label>
+                                    <input
+                                      id="newAddressEmail"
+                                      type="email"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.email || ''}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'email',
+                                          event.target.value
+                                        )
+                                      }
+                                      placeholder="Email address"
+                                      disabled={isDetailMode}
+                                    />
+                                    {addressErrors.email && (
+                                      <p className={styles.addressFormError}>
+                                        {addressErrors.email}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
                                 <div className={styles.addressFormActions}>
-                                  <button
-                                    type="button"
-                                    className={styles.addressFormCancel}
-                                    onClick={handleCancelNewAddress}
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className={styles.addressFormSave}
-                                    onClick={handleSaveNewAddress}
-                                  >
-                                    Save Address
-                                  </button>
+                                  <label className={styles.addressDefaultCheckboxLabel}>
+                                    <input
+                                      type="checkbox"
+                                      className={styles.addressDefaultCheckbox}
+                                      checked={newAddress.isDefault || false}
+                                      onChange={(event) =>
+                                        setNewAddress((prev) => ({
+                                          ...prev,
+                                          isDefault: event.target.checked,
+                                        }))
+                                      }
+                                      disabled={isDetailMode}
+                                    />
+                                    Set as default
+                                  </label>
+                                  <div className={styles.addressFormActionButtons}>
+                                    <button
+                                      type="button"
+                                      className={styles.addressFormCancel}
+                                      onClick={handleCancelNewAddress}
+                                    >
+                                      Cancel
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className={styles.addressFormSave}
+                                      onClick={handleSaveNewAddress}
+                                    >
+                                      Save Address
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
                             )}

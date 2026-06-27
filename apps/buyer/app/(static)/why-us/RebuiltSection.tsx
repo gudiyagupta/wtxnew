@@ -58,7 +58,7 @@ const items = [
     color: "#ff5561",
     title: "How disputes get resolved.",
     old: "A quality complaint to a seller who has already been paid, on a contract written in a jurisdiction where you have no enforcement leverage. The complaint goes nowhere. You eat the loss.",
-    now: "Every trade is hash-anchored to a tamper-evident audit trail. Order placed, quote accepted, milestone cleared, payment released, custody transferred, all logged in cryptographically defensible order.",
+    now: "Every transaction is hash-anchored. Order placed, quote accepted, milestone cleared, payment released, custody transferred, all logged in cryptographically defensible order.",
     punch: "Disputes don't get resolved by argument. They get resolved by record.",
   },
 ];

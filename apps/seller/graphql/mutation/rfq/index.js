@@ -1,5 +1,21 @@
 import { gql } from '@apollo/client';
 
+export const SET_SELLER_SERVICE_LOCATION = gql`
+  mutation setSellerServiceLocation($sellerId: ID!, $input: ServiceLocationInput!) {
+    setSellerServiceLocation(sellerId: $sellerId, input: $input) {
+      success
+      message
+      data {
+        city
+        state
+        country
+        source
+        updatedAt
+      }
+    }
+  }
+`;
+
 // send quote - open RFQ
 export const OPEN_RFQ_SEND_QUOTE_FORM = gql`
   mutation InsertOpenRFQQuote($rfqId: ID!, $sellerId: ID!, $input: RFQInput!) {
