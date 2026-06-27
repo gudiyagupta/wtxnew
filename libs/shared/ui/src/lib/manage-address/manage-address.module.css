@@ -121,6 +121,17 @@
   flex-direction: column;
   gap: 4px;
 }
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #344054;
+  margin: 0;
+}
+
+.required {
+  color: #d92d20;
+}
 .input,
 .select {
   width: 100%;
@@ -149,7 +160,32 @@
 }
 .editorActions {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.defaultCheckboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #d92d20;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.defaultCheckbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #d92d20;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.editorActionButtons {
+  display: flex;
   gap: 10px;
 }
 
@@ -177,6 +213,19 @@
 
 .menuWrapper {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.defaultBadge {
+  border: 1px solid #d92d20;
+  color: #d92d20;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 10px;
+  white-space: nowrap;
 }
 
 .menuTrigger {
@@ -280,7 +329,12 @@
   }
 
   .editorActions {
-    justify-content: stretch;
+    flex-wrap: wrap;
+  }
+
+  .editorActionButtons {
+    flex: 1;
+    justify-content: flex-end;
   }
 
   .cancelButton,

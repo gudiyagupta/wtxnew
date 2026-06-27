@@ -426,6 +426,11 @@ export const RFQ_BY_QUOTE_ID = gql`
           country
           state
           zipCode
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         packageDimensions {
           boxCount
@@ -522,6 +527,11 @@ export const GET_SELLER_RFQ_DETAIL = gql`
           estimateTime
           expectedPrice
           preferredLocation
+          preferredLocationDetails {
+            city
+            state
+            country
+          }
           expiryDate
           expectedDeliveryDate
           HSNCode
@@ -741,6 +751,11 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
         farmAddress
         sellerName
         phone
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       productId
       productName
@@ -827,6 +842,11 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
       }
       averageRating
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       expectedDeliveryDate
       productImage
       businessName

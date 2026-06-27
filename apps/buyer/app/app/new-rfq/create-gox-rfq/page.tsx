@@ -214,8 +214,11 @@ const CreateGoxPage = () => {
     state: '',
     country: '',
     zipCode: '',
+    addressLableName: '',
     contactName: '',
     contactPhone: '',
+    email: '',
+    isDefault: false,
   });
 
   const [newPickupAddress, setNewPickupAddress] = useState<Omit<Address, 'id'>>(
@@ -514,8 +517,10 @@ const CreateGoxPage = () => {
     }
 
     if (addressesData?.getMyAddresses?.items) {
-      const apiAddresses: Address[] = addressesData.getMyAddresses.items.map(
-        (addr: any) => ({
+      const apiAddresses: Address[] = addressesData.getMyAddresses.items
+        .slice()
+        .sort((a: any, b: any) => ((b?.isDefault === true || b?.isDefault === 'true') ? 1 : 0) - ((a?.isDefault === true || a?.isDefault === 'true') ? 1 : 0))
+        .map((addr: any) => ({
           id: `buyer-address-${addr.id}`,
           addressLine1: addr.addressLine1 || '',
           addressLine2: addr.addressLine2 || '',
@@ -523,15 +528,17 @@ const CreateGoxPage = () => {
           state: addr.state || '',
           country: addr.country || '',
           zipCode: addr.zipCode || '',
+          addressLableName: addr.addressLableName || '',
           contactName: addr.contactName || '',
-          contactPhone: addr.contactPhone || '',
+          contactPhone: addr.contactPhone || addr.phoneNumber || '',
+          email: addr.email || '',
+          isDefault: addr.isDefault === true || addr.isDefault === 'true',
           title:
             `${addr.city || ''}, ${addr.state || ''}`.replace(
               /^,\s*|,\s*$/g,
               ''
             ) || 'Address',
-        })
-      );
+        }));
 
       setPickupAddresses(apiAddresses);
       setDeliveryAddresses(apiAddresses);
@@ -647,17 +654,21 @@ const CreateGoxPage = () => {
     address: Omit<Address, 'id'>
   ): Partial<Record<keyof Omit<Address, 'id'>, string>> => {
     const requiredFields: (keyof Omit<Address, 'id'>)[] = [
+      'addressLableName',
       'addressLine1',
       'city',
       'state',
       'country',
       'zipCode',
+      'contactName',
+      'contactPhone',
+      'email',
     ];
     const validationErrors: Partial<Record<keyof Omit<Address, 'id'>, string>> =
       {};
 
     requiredFields.forEach((field) => {
-      if (!address[field] || !address[field]?.trim()) {
+      if (!address[field] || !(address[field] as string)?.trim()) {
         validationErrors[field] = 'This field is required.';
       }
     });
@@ -681,14 +692,18 @@ const CreateGoxPage = () => {
       const { data: saveAddressData } = await saveAddressMutation({
         variables: {
           input: {
+            addressLableName: address.addressLableName?.trim() || null,
             addressLine1: address.addressLine1.trim(),
             addressLine2: address.addressLine2?.trim() || null,
             city: address.city.trim(),
             state: address.state.trim(),
             country: address.country.trim(),
             zipCode: address.zipCode.trim(),
-            contactName: address.contactName?.trim() || '',
-            contactPhone: address.contactPhone?.trim() || '',
+            contactName: address.contactName?.trim() || null,
+            contactPhone: address.contactPhone?.trim() || null,
+            email: address.email?.trim() || null,
+            phoneNumber: address.contactPhone?.trim() || null,
+            isDefault: address.isDefault ?? false,
           },
         },
       });
@@ -1721,6 +1736,13 @@ const CreateGoxPage = () => {
         values.preferredVendorLocations.length > 0
           ? values.preferredVendorLocations.join(', ')
           : null;
+      const preferredLocationDetails =
+        values.preferredVendorLocations.length > 0
+          ? values.preferredVendorLocations.map((loc: string) => {
+              const parts = loc.split(',').map((p: string) => p.trim());
+              return { city: parts[0] || '', state: parts[1] || '', country: parts[2] || '' };
+            })
+          : null;
 
       const parseIntOrNull = (value?: string): number | null => {
         const trimmedValue = value?.trim();
@@ -1822,6 +1844,7 @@ const CreateGoxPage = () => {
           : values.transportType || null,
         title: values.requirementTitle || null,
         preferredLocation: preferredLocation,
+        preferredLocationDetails: preferredLocationDetails,
         expectedPickupDate: formatCalendarDateTimeUtcForApi(values.expectedPickupDate),
         expectedDeliveryDate: formatCalendarDateTimeUtcForApi(values.expectedDeliveryDate),
         exceptedAmount: values.expectedPrice
@@ -2740,6 +2763,32 @@ const CreateGoxPage = () => {
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
+                            htmlFor="pickupAddressLabelName"
+                          >
+                            Label Name <span className="required">*</span>
+                          </label>
+                          <input
+                            id="pickupAddressLabelName"
+                            type="text"
+                            className="address-form-input"
+                            value={newPickupAddress.addressLableName || ''}
+                            onChange={(e) =>
+                              handleNewPickupAddressFieldChange(
+                                'addressLableName',
+                                e.target.value
+                              )
+                            }
+                            placeholder="e.g. Home, Office"
+                          />
+                          {pickupAddressErrors.addressLableName && (
+                            <p className="address-form-error">
+                              {pickupAddressErrors.addressLableName}
+                            </p>
+                          )}
+                        </div>
+                        <div className="address-form-field">
+                          <label
+                            className="address-form-label"
                             htmlFor="pickupAddressLine1"
                           >
                             Address Line 1 <span className="required">*</span>
@@ -2764,6 +2813,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2784,8 +2835,6 @@ const CreateGoxPage = () => {
                             }
                           />
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2811,6 +2860,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2836,8 +2887,6 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2863,6 +2912,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2889,65 +2940,119 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
                             htmlFor="pickupContactName"
                           >
-                            Contact Name
+                            Contact Person <span className="required">*</span>
                           </label>
                           <input
                             id="pickupContactName"
                             type="text"
                             className="address-form-input"
-                            value={newPickupAddress.contactName}
+                            value={newPickupAddress.contactName || ''}
                             onChange={(e) =>
                               handleNewPickupAddressFieldChange(
                                 'contactName',
                                 e.target.value
                               )
                             }
+                            placeholder="Contact person name"
                           />
+                          {pickupAddressErrors.contactName && (
+                            <p className="address-form-error">
+                              {pickupAddressErrors.contactName}
+                            </p>
+                          )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
                             htmlFor="pickupContactPhone"
                           >
-                            Contact Phone
+                            Contact Number <span className="required">*</span>
                           </label>
                           <input
                             id="pickupContactPhone"
-                            type="text"
+                            type="tel"
                             className="address-form-input"
-                            value={newPickupAddress.contactPhone}
+                            value={newPickupAddress.contactPhone || ''}
                             onChange={(e) =>
                               handleNewPickupAddressFieldChange(
                                 'contactPhone',
                                 e.target.value
                               )
                             }
+                            placeholder="Contact number"
                           />
+                          {pickupAddressErrors.contactPhone && (
+                            <p className="address-form-error">
+                              {pickupAddressErrors.contactPhone}
+                            </p>
+                          )}
+                        </div>
+                        <div className="address-form-field">
+                          <label
+                            className="address-form-label"
+                            htmlFor="pickupEmail"
+                          >
+                            Email <span className="required">*</span>
+                          </label>
+                          <input
+                            id="pickupEmail"
+                            type="email"
+                            className="address-form-input"
+                            value={newPickupAddress.email || ''}
+                            onChange={(e) =>
+                              handleNewPickupAddressFieldChange(
+                                'email',
+                                e.target.value
+                              )
+                            }
+                            placeholder="Email address"
+                          />
+                          {pickupAddressErrors.email && (
+                            <p className="address-form-error">
+                              {pickupAddressErrors.email}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="address-form-actions">
-                        <button
-                          type="button"
-                          className="address-form-cancel"
-                          onClick={handleCancelPickupAddress}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          className="address-form-save"
-                          onClick={() => handleSavePickupAddress(setFieldValue)}
-                          disabled={savingAddress}
-                        >
-                          {savingAddress ? 'Saving...' : 'Save Address'}
-                        </button>
+                        <label className="address-default-checkbox-label">
+                          <input
+                            type="checkbox"
+                            className="address-default-checkbox"
+                            checked={newPickupAddress.isDefault || false}
+                            onChange={(e) =>
+                              setNewPickupAddress((prev) => ({
+                                ...prev,
+                                isDefault: e.target.checked,
+                              }))
+                            }
+                          />
+                          Set as default
+                        </label>
+                        <div className="address-form-action-buttons">
+                          <button
+                            type="button"
+                            className="address-form-cancel"
+                            onClick={handleCancelPickupAddress}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="address-form-save"
+                            onClick={() => handleSavePickupAddress(setFieldValue)}
+                            disabled={savingAddress}
+                          >
+                            {savingAddress ? 'Saving...' : 'Save Address'}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -2992,6 +3097,32 @@ const CreateGoxPage = () => {
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
+                            htmlFor="deliveryAddressLabelName"
+                          >
+                            Label Name <span className="required">*</span>
+                          </label>
+                          <input
+                            id="deliveryAddressLabelName"
+                            type="text"
+                            className="address-form-input"
+                            value={newDeliveryAddress.addressLableName || ''}
+                            onChange={(e) =>
+                              handleNewDeliveryAddressFieldChange(
+                                'addressLableName',
+                                e.target.value
+                              )
+                            }
+                            placeholder="e.g. Home, Office"
+                          />
+                          {deliveryAddressErrors.addressLableName && (
+                            <p className="address-form-error">
+                              {deliveryAddressErrors.addressLableName}
+                            </p>
+                          )}
+                        </div>
+                        <div className="address-form-field">
+                          <label
+                            className="address-form-label"
                             htmlFor="deliveryAddressLine1"
                           >
                             Address Line 1 <span className="required">*</span>
@@ -3016,6 +3147,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -3036,8 +3169,6 @@ const CreateGoxPage = () => {
                             }
                           />
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -3063,6 +3194,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -3088,8 +3221,6 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -3115,6 +3246,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -3141,67 +3274,121 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
                             htmlFor="deliveryContactName"
                           >
-                            Contact Name
+                            Contact Person <span className="required">*</span>
                           </label>
                           <input
                             id="deliveryContactName"
                             type="text"
                             className="address-form-input"
-                            value={newDeliveryAddress.contactName}
+                            value={newDeliveryAddress.contactName || ''}
                             onChange={(e) =>
                               handleNewDeliveryAddressFieldChange(
                                 'contactName',
                                 e.target.value
                               )
                             }
+                            placeholder="Contact person name"
                           />
+                          {deliveryAddressErrors.contactName && (
+                            <p className="address-form-error">
+                              {deliveryAddressErrors.contactName}
+                            </p>
+                          )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
                             htmlFor="deliveryContactPhone"
                           >
-                            Contact Phone
+                            Contact Number <span className="required">*</span>
                           </label>
                           <input
                             id="deliveryContactPhone"
-                            type="text"
+                            type="tel"
                             className="address-form-input"
-                            value={newDeliveryAddress.contactPhone}
+                            value={newDeliveryAddress.contactPhone || ''}
                             onChange={(e) =>
                               handleNewDeliveryAddressFieldChange(
                                 'contactPhone',
                                 e.target.value
                               )
                             }
+                            placeholder="Contact number"
                           />
+                          {deliveryAddressErrors.contactPhone && (
+                            <p className="address-form-error">
+                              {deliveryAddressErrors.contactPhone}
+                            </p>
+                          )}
+                        </div>
+                        <div className="address-form-field">
+                          <label
+                            className="address-form-label"
+                            htmlFor="deliveryEmail"
+                          >
+                            Email <span className="required">*</span>
+                          </label>
+                          <input
+                            id="deliveryEmail"
+                            type="email"
+                            className="address-form-input"
+                            value={newDeliveryAddress.email || ''}
+                            onChange={(e) =>
+                              handleNewDeliveryAddressFieldChange(
+                                'email',
+                                e.target.value
+                              )
+                            }
+                            placeholder="Email address"
+                          />
+                          {deliveryAddressErrors.email && (
+                            <p className="address-form-error">
+                              {deliveryAddressErrors.email}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="address-form-actions">
-                        <button
-                          type="button"
-                          className="address-form-cancel"
-                          onClick={handleCancelDeliveryAddress}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          className="address-form-save"
-                          onClick={() =>
-                            handleSaveDeliveryAddress(setFieldValue)
-                          }
-                          disabled={savingAddress}
-                        >
-                          {savingAddress ? 'Saving...' : 'Save Address'}
-                        </button>
+                        <label className="address-default-checkbox-label">
+                          <input
+                            type="checkbox"
+                            className="address-default-checkbox"
+                            checked={newDeliveryAddress.isDefault || false}
+                            onChange={(e) =>
+                              setNewDeliveryAddress((prev) => ({
+                                ...prev,
+                                isDefault: e.target.checked,
+                              }))
+                            }
+                          />
+                          Set as default
+                        </label>
+                        <div className="address-form-action-buttons">
+                          <button
+                            type="button"
+                            className="address-form-cancel"
+                            onClick={handleCancelDeliveryAddress}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="address-form-save"
+                            onClick={() =>
+                              handleSaveDeliveryAddress(setFieldValue)
+                            }
+                            disabled={savingAddress}
+                          >
+                            {savingAddress ? 'Saving...' : 'Save Address'}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
