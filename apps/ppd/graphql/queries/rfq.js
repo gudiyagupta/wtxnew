@@ -49,6 +49,11 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       totalView
       totalNewQuote
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       estimatedDeliveryTime
       productQuotePrice
       totalEstimatedValue
@@ -856,6 +861,11 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       matchTier
       matchScore
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       preferredVendorLocations {
         city
         state
@@ -896,6 +906,11 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       totalView
       totalNewQuote
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       estimatedDeliveryTime
       productQuotePrice
       totalEstimatedValue

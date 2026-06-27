@@ -1655,6 +1655,13 @@ const CreateGoxPage = () => {
         values.preferredVendorLocations.length > 0
           ? values.preferredVendorLocations.join(', ')
           : null;
+      const preferredLocationDetails =
+        values.preferredVendorLocations.length > 0
+          ? values.preferredVendorLocations.map((loc: string) => {
+              const parts = loc.split(',').map((p: string) => p.trim());
+              return { city: parts[0] || '', state: parts[1] || '', country: parts[2] || '' };
+            })
+          : null;
 
       const parseIntOrNull = (value?: string): number | null => {
         const trimmedValue = value?.trim();
@@ -1743,6 +1750,7 @@ const CreateGoxPage = () => {
           : values.transportType || null,
         title: values.requirementTitle || null,
         preferredLocation: preferredLocation,
+        preferredLocationDetails: preferredLocationDetails,
         expectedPickupDate: formatCalendarDateTimeUtcForApi(values.expectedPickupDate),
         expectedDeliveryDate: formatCalendarDateTimeUtcForApi(values.expectedDeliveryDate),
         exceptedAmount: values.expectedPrice

@@ -96,10 +96,10 @@ const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
 
 const sanitizeAddress = (
   address: DeliveryAddress
-): Record<string, string | boolean | undefined> => {
-  const { id, ...rest } = address;
+): Record<string, string | undefined> => {
+  const { addressLine1, addressLine2, city, state, country, zipCode } = address;
   return Object.fromEntries(
-    Object.entries(rest).filter(
+    Object.entries({ addressLine1, addressLine2, city, state, country, zipCode }).filter(
       ([, value]) => value !== undefined && value !== null && value !== ''
     )
   );
@@ -258,6 +258,12 @@ const ViewRaisedDetails = () => {
 
     return null;
   };
+
+  const buildPreferredLocationDetails = (locations: string[]) =>
+    locations.map((loc) => {
+      const parts = loc.split(',').map((p) => p.trim());
+      return { city: parts[0] || '', state: parts[1] || '', country: parts[2] || '' };
+    });
 
   const normalizePreferredLocations = (value: any): string[] => {
     if (!value) return [];
@@ -896,6 +902,7 @@ const ViewRaisedDetails = () => {
       if (values?.preferredLocations?.length) {
         // Convert array to comma-separated string
         inputPayload.preferredLocation = values.preferredLocations.join(', ');
+        inputPayload.preferredLocationDetails = buildPreferredLocationDetails(values.preferredLocations);
       }
 
       const { data } =
