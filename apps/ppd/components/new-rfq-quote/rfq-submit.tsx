@@ -637,6 +637,37 @@ const RfqSubmit = () => {
     }
   };
 
+  const validatePackagesDimensions = (pkgs: Package[]): boolean => {
+    const errors: Record<number, Partial<Record<keyof Package, string>>> = {};
+    let hasErrors = false;
+    pkgs.forEach((pkg, index) => {
+      const pkgErrors: Partial<Record<keyof Package, string>> = {};
+      if (!pkg.packageTypeId) {
+        pkgErrors.packageTypeId = 'Package type is required';
+        hasErrors = true;
+      } else {
+        const selectedType = packageTypes.find((t) => t.id === pkg.packageTypeId);
+        if (selectedType) {
+          selectedType.fields.forEach((field) => {
+            if (field.fieldType === 'number') {
+              const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof Package;
+              const val = pkg[mappedKey] as string;
+              if (!val || !String(val).trim()) {
+                pkgErrors[mappedKey] = `${field.label} is required`;
+                hasErrors = true;
+              }
+            }
+          });
+        }
+      }
+      if (Object.keys(pkgErrors).length > 0) {
+        errors[index] = pkgErrors;
+      }
+    });
+    setPackageErrors(errors);
+    return !hasErrors;
+  };
+
   const handleBack = () => {
     router.back();
   };
@@ -1474,11 +1505,14 @@ const RfqSubmit = () => {
                 >
                   Cancel
                 </button>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className={styles.submitButton}
                   disabled={isSubmitting || submitLoading || updateLoading}
-                  onClick={submitForm}
+                  onClick={() => {
+                    validatePackagesDimensions(values.packageDimensions);
+                    submitForm();
+                  }}
                 >
                   {isSubmitting || submitLoading || updateLoading 
                     ? (isUpdateMode ? 'Updating...' : 'Submitting...') 

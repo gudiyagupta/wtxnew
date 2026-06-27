@@ -192,6 +192,9 @@ const PackageDimensionsForm: React.FC<PackageDimensionsFormProps> = ({
                           return null
                         })}
                       </div>
+                      {hasDimErrors && (
+                        <span className={styles.pkgFieldErrorMsg}>Please fill all required dimension fields</span>
+                      )}
                     </div>
                   )}
 
@@ -236,25 +239,11 @@ const PackageDimensionsForm: React.FC<PackageDimensionsFormProps> = ({
                           return null
                         })}
                       </div>
+                      {hasWtErrors && (
+                        <span className={styles.pkgFieldErrorMsg}>Please fill all required weight fields</span>
+                      )}
                     </div>
                   )}
-                </div>
-              )}
-
-              {/* Field-level errors */}
-              {packageType && (
-                <div className={styles.pkgErrors}>
-                  {packageType.fields.map(field => {
-                    const pk = fk(field.key)
-                    const err = packageErrors[index]?.[pk]
-                    if (!err) return null
-                    return (
-                      <div key={field.key} className={styles.rfqErrorMessage}>
-                        <i className='bi bi-exclamation-triangle-fill'></i>
-                        <span>{err}</span>
-                      </div>
-                    )
-                  })}
                 </div>
               )}
             </div>

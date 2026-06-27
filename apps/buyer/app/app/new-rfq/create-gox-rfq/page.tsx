@@ -1166,7 +1166,7 @@ const CreateGoxPage = () => {
         const selectedType = packageTypes.find((t) => t.id === pkg.packageTypeId);
         if (selectedType) {
           selectedType.fields.forEach((field) => {
-            if (field.required && field.fieldType === 'number') {
+            if (field.fieldType === 'number') {
               const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof Package;
               const val = pkg[mappedKey] as string;
               if (!val || !String(val).trim()) {
@@ -3240,6 +3240,7 @@ const CreateGoxPage = () => {
                         type="submit"
                         className="create-gox-submit-button"
                         disabled={creatingRfq || connectingOrderToRfq}
+                        onClick={() => { if (!isLivestockShipmentType) validatePackages(); }}
                       >
                         {creatingRfq || connectingOrderToRfq
                           ? 'Submitting...'

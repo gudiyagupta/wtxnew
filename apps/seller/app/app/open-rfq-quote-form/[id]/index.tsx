@@ -16,6 +16,7 @@ import {
   AdditionalNotesCard,
   ContentCard,
   PackageDimensionsForm,
+  FIELD_KEY_MAP,
   type GoxPackage,
   type PackageType,
 } from '@wtx/shared/ui';
@@ -113,7 +114,7 @@ const RfqOpenSendQuote = (props: any) => {
 
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
-  const [packageError, setPackageError] = useState<boolean>(false);
+  const [packageErrors, setPackageErrors] = useState<Record<number, Partial<Record<keyof GoxPackage, string>>>>({});
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [hsnCode, setHsnCode] = useState('');
   const [hasShownPopup, setHasShownPopup] = useState(false);
@@ -889,18 +890,42 @@ const RfqOpenSendQuote = (props: any) => {
     }
     return true;
   };
+  const validatePackages = (): boolean => {
+    const errors: Record<number, Partial<Record<keyof GoxPackage, string>>> = {};
+    let hasErrors = false;
+    packages.forEach((pkg, index) => {
+      const pkgErrors: Partial<Record<keyof GoxPackage, string>> = {};
+      if (!pkg.packageTypeId) {
+        pkgErrors.packageTypeId = 'Package type is required';
+        hasErrors = true;
+      } else {
+        const selectedType = packageTypes.find((t) => t.id === pkg.packageTypeId);
+        if (selectedType) {
+          selectedType.fields.forEach((field) => {
+            if (field.fieldType === 'number') {
+              const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof GoxPackage;
+              const val = pkg[mappedKey] as string;
+              if (!val || !String(val).trim()) {
+                pkgErrors[mappedKey] = `${field.label} is required`;
+                hasErrors = true;
+              }
+            }
+          });
+        }
+      }
+      if (Object.keys(pkgErrors).length > 0) {
+        errors[index] = pkgErrors;
+      }
+    });
+    setPackageErrors(errors);
+    return !hasErrors;
+  };
+
   // function to handle submit open RFQ send quote form
   const onSubmit = async (values: any) => {
     setTrackerDetailsError('');
-    setPackageError(false);
 
-    // check for package data
-    for (const pkg of packages) {
-      if (!pkg.packageTypeId || !pkg.numberOfBoxes || !pkg.weight) {
-        setPackageError(true);
-        return;
-      }
-    }
+    if (!validatePackages()) return;
 
     // check for tracker data validation
     const validateTracker = validateTrackerData(values);
@@ -1886,13 +1911,7 @@ const RfqOpenSendQuote = (props: any) => {
                                   <RecommendedDimensions />
                                 </Tooltip>
                               }
-                              error={
-                                packageError ||
-                                (hasAttemptedSubmit &&
-                                  packages.some((pkg) => !pkg.packageTypeId || !pkg.numberOfBoxes || !pkg.weight))
-                                  ? PACKAGE_DETAILS_REQUIRED
-                                  : undefined
-                              }
+                              packageErrors={packageErrors}
                             />
 
 
@@ -2024,6 +2043,7 @@ const RfqOpenSendQuote = (props: any) => {
                                 <button
                                   type="submit"
                                   disabled={loading || sendFormLoading}
+                                  onClick={() => { validatePackages(); }}
                                   style={{
                                     background: loading || sendFormLoading ? '#183B59' : '#183B59',
                                     border: 'none',

@@ -15,6 +15,7 @@ import {
   ContentCard,
   PickupAddressCard,
   PackageDimensionsForm,
+  FIELD_KEY_MAP,
   type GoxPackage,
   type PackageType,
   AdditionalNotesCard,
@@ -134,6 +135,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   });
 
   const [error, setError] = useState('');
+  const [packageErrors, setPackageErrors] = useState<Record<number, Partial<Record<keyof GoxPackage, string>>>>({});
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
 
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -464,6 +466,37 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   };
 
+  const validatePackages = (): boolean => {
+    const errors: Record<number, Partial<Record<keyof GoxPackage, string>>> = {};
+    let hasErrors = false;
+    packages.forEach((pkg, index) => {
+      const pkgErrors: Partial<Record<keyof GoxPackage, string>> = {};
+      if (!pkg.packageTypeId) {
+        pkgErrors.packageTypeId = 'Package type is required';
+        hasErrors = true;
+      } else {
+        const selectedType = packageTypes.find((t) => t.id === pkg.packageTypeId);
+        if (selectedType) {
+          selectedType.fields.forEach((field) => {
+            if (field.fieldType === 'number') {
+              const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof GoxPackage;
+              const val = pkg[mappedKey] as string;
+              if (!val || !String(val).trim()) {
+                pkgErrors[mappedKey] = `${field.label} is required`;
+                hasErrors = true;
+              }
+            }
+          });
+        }
+      }
+      if (Object.keys(pkgErrors).length > 0) {
+        errors[index] = pkgErrors;
+      }
+    });
+    setPackageErrors(errors);
+    return !hasErrors;
+  };
+
   // function to validate tracker requirements data (same as open-rfq-quote-form)
   const validateTrackerData = (values: any) => {
     const trackerRequiredValue =
@@ -506,13 +539,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
 
     if (!isLivestockProduct) {
-      // check for package data
-      for (const pkg of packages) {
-        if (!pkg.packageTypeId || !pkg.numberOfBoxes || !pkg.weight) {
-          setError('Package Dimensions/Weight is required');
-          return;
-        }
-      }
+      if (!validatePackages()) return;
     }
 
     if (!isLivestockProduct) {
@@ -1717,9 +1744,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   <RecommendedDimensions />
                                 </Tooltip>
                               }
-                              error={
-                                error ? PACKAGE_DETAILS_REQUIRED : undefined
-                              }
+                              packageErrors={packageErrors}
                             />
                           )}
 
@@ -1879,6 +1904,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <button
                                 type="submit"
                                 disabled={loading}
+                                onClick={() => { if (!isLivestockProduct) validatePackages(); }}
                                 style={{
                                   background: loading ? '#9ca3af' : '#183B59',
                                   border: 'none',
