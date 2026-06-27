@@ -62,6 +62,44 @@ export default function TrackOrderPage() {
   // Socket hook initialization
   useSocketHook(pathName || '')
 
+  // Inject map marker animation styles into DOM (Leaflet renders outside React)
+  useEffect(() => {
+    const styleId = 'wtx-track-map-styles'
+    if (document.getElementById(styleId)) return
+    const style = document.createElement('style')
+    style.id = styleId
+    style.textContent = `
+      @keyframes wtxMarkerPulse {
+        0%   { box-shadow: 0 0 0 0 rgba(13,99,243,0.55); transform: scale(1); }
+        70%  { box-shadow: 0 0 0 11px rgba(13,99,243,0); transform: scale(1.12); }
+        100% { box-shadow: 0 0 0 0 rgba(13,99,243,0);  transform: scale(1); }
+      }
+      @keyframes wtxStartPulse {
+        0%   { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); }
+        70%  { box-shadow: 0 0 0 9px rgba(34,197,94,0); }
+        100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+      }
+      .track-current-marker {
+        width: 16px; height: 16px;
+        background: #0d63f3;
+        border: 2.5px solid #fff;
+        border-radius: 50%;
+        animation: wtxMarkerPulse 1.8s ease-out infinite;
+        box-shadow: 0 0 0 0 rgba(13,99,243,0.55);
+      }
+      .track-start-marker {
+        width: 12px; height: 12px;
+        background: #22c55e;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        animation: wtxStartPulse 2.2s ease-out infinite;
+        box-shadow: 0 0 0 0 rgba(34,197,94,0.55);
+      }
+    `
+    document.head.appendChild(style)
+    return () => { document.getElementById(styleId)?.remove() }
+  }, [])
+
   // State management
   const [trackerList, setTrackerList] = useState<any[]>([])
   const [loading, setLoading] = useState<boolean>(false)
@@ -71,6 +109,7 @@ export default function TrackOrderPage() {
   const [MaxTemp, setMaxTemp] = useState('')
   const [MinTemp, setMinTemp] = useState('')
   const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [mapLoaded, setMapLoaded] = useState<boolean>(false)
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT)
 
   // Map refs
@@ -504,45 +543,70 @@ export default function TrackOrderPage() {
     if (hasLiveLocation && mapLatLngs.length > 1) {
       // Add polyline for route
       routePolylineRef.current = L.polyline(mapLatLngs, {
-        color: '#111',
+        color: '#0d63f3',
         weight: 4,
-        opacity: 0.9
+        opacity: 0.85
       }).addTo(mapInstanceRef.current)
       mapInstanceRef.current.fitBounds(routePolylineRef.current.getBounds(), {
         padding: [30, 30]
       })
 
-      // Add start and end markers
-      const startMarker = L.circleMarker(mapLatLngs[0], {
-        radius: 5,
-        color: '#111',
-        fillColor: '#111',
-        fillOpacity: 1
+      // Animate route draw via SVG stroke-dashoffset
+      const pathEl = (routePolylineRef.current as any)?._path
+      if (pathEl && typeof pathEl.getTotalLength === 'function') {
+        const len = pathEl.getTotalLength()
+        pathEl.style.strokeDasharray = `${len}`
+        pathEl.style.strokeDashoffset = `${len}`
+        requestAnimationFrame(() => {
+          pathEl.style.transition = 'stroke-dashoffset 1.4s ease-in-out'
+          pathEl.style.strokeDashoffset = '0'
+        })
+      }
+
+      // Pulsing start marker
+      const startIcon = L.divIcon({
+        className: '',
+        html: '<div class="track-start-marker"></div>',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
       })
+      const startMarker = L.marker(mapLatLngs[0], { icon: startIcon })
         .addTo(mapInstanceRef.current)
         .bindPopup('Start Point')
       markersRef.current.push(startMarker)
 
-      const endMarker = L.circleMarker(mapLatLngs[mapLatLngs.length - 1], {
-        radius: 5,
-        color: '#111',
-        fillColor: '#111',
-        fillOpacity: 1
+      // Pulsing current location marker
+      const currentIcon = L.divIcon({
+        className: '',
+        html: '<div class="track-current-marker"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
       })
+      const endMarker = L.marker(mapLatLngs[mapLatLngs.length - 1], { icon: currentIcon })
         .addTo(mapInstanceRef.current)
         .bindPopup('Current Location')
       markersRef.current.push(endMarker)
 
-      // Add vehicle marker at last location
+      // Smooth vehicle marker movement
+      const destLatLng = mapLatLngs[mapLatLngs.length - 1]
       if (vehicleMarkerRef.current) {
-        vehicleMarkerRef.current.setLatLng(mapLatLngs[mapLatLngs.length - 1])
+        const from = vehicleMarkerRef.current.getLatLng()
+        const duration = 700
+        const startTime = performance.now()
+        const tick = (now: number) => {
+          const t = Math.min((now - startTime) / duration, 1)
+          const ease = 1 - Math.pow(1 - t, 3)
+          vehicleMarkerRef.current?.setLatLng([
+            from.lat + (destLatLng[0] - from.lat) * ease,
+            from.lng + (destLatLng[1] - from.lng) * ease,
+          ])
+          if (t < 1) requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
       } else {
-        vehicleMarkerRef.current = L.marker(
-          mapLatLngs[mapLatLngs.length - 1],
-          {
-            icon: vehicleIcon || undefined
-          }
-        ).addTo(mapInstanceRef.current)
+        vehicleMarkerRef.current = L.marker(destLatLng, {
+          icon: vehicleIcon || undefined
+        }).addTo(mapInstanceRef.current)
       }
     } else if (mapLatLngs.length > 0) {
       // Show farm location or single point
@@ -550,17 +614,18 @@ export default function TrackOrderPage() {
       mapInstanceRef.current.setView(center, 12)
 
       // Create marker for farm location or single live location point
-      const locationMarker = L.circleMarker(center, {
-        radius: 8,
-        color: '#111',
-        fillColor: '#111',
-        fillOpacity: 1
+      const singleIcon = L.divIcon({
+        className: '',
+        html: `<div class="${hasLiveLocation ? 'track-current-marker' : 'track-start-marker'}"></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
       })
+      const locationMarker = L.marker(center, { icon: singleIcon })
         .addTo(mapInstanceRef.current)
         .bindPopup(
-          hasLiveLocation 
-            ? 'Location' 
-            : farmLocation 
+          hasLiveLocation
+            ? 'Location'
+            : farmLocation
             ? `Farm Location (${farmLocation.lat}, ${farmLocation.lan})`
             : 'Location'
         )
@@ -595,12 +660,13 @@ export default function TrackOrderPage() {
       
       // Add a default marker if we have farm location
       if (farmLocation && farmLocation.lat && farmLocation.lan) {
-        const defaultMarker = L.circleMarker(defaultCenter, {
-          radius: 8,
-          color: '#111',
-          fillColor: '#111',
-          fillOpacity: 1
+        const farmIcon = L.divIcon({
+          className: '',
+          html: '<div class="track-start-marker"></div>',
+          iconSize: [14, 14],
+          iconAnchor: [7, 7],
         })
+        const defaultMarker = L.marker(defaultCenter, { icon: farmIcon })
           .addTo(mapInstanceRef.current)
           .bindPopup(`Farm Location (${farmLocation.lat}, ${farmLocation.lan})`)
         markersRef.current.push(defaultMarker)
@@ -635,6 +701,7 @@ export default function TrackOrderPage() {
         if (!isMounted || !mapInstanceRef.current) return
         mapInstanceRef.current.invalidateSize()
         updateMapWithLocations()
+        setMapLoaded(true)
       }, 300)
     }).catch(error => {
       console.error('Error loading Leaflet:', error)
@@ -765,7 +832,17 @@ export default function TrackOrderPage() {
       <div className={styles.topGrid}>
         <div className={`${styles.card} ${styles.mapCard}`}>
           <div className={styles.mapContainer}>
-            <div ref={mapContainerRef} className={styles.map} />
+            {!mapLoaded && <div className={styles.mapSkeleton} />}
+            <div
+              ref={mapContainerRef}
+              className={`${styles.map} ${mapLoaded ? styles.mapVisible : ''}`}
+            />
+            {mapLoaded && hasLiveLocation && (
+              <div className={styles.mapLiveBadge}>
+                <span className={styles.liveDot} />
+                Live
+              </div>
+            )}
           </div>
 
           <div className={styles.alertRow}>
