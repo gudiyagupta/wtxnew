@@ -590,7 +590,28 @@ export default function RFQStatusTracker({
 
               // Filter packageDetails by transxId if available
               const transxId = transxOrder.transxId || transxOrder.id;
-              const filteredPackageDetails = orderData?.packageDetails
+              // Use the transxOrder's own packageDetails if available (each order has its own packages)
+              const filteredPackageDetails = Array.isArray(transxOrder?.packageDetails) && transxOrder.packageDetails.length > 0
+                ? transxOrder.packageDetails
+                : Array.isArray(orderData?.packageDetails)
+                  ? (() => {
+                      const transxOrderIds = new Set(
+                        [
+                          transxOrder.id,
+                          transxOrder.transxOrderId,
+                          transxOrder.transxPo?.rfqId,
+                          transxOrder.transxPo?.transXOrderId,
+                          transxOrder.transxId,
+                        ].filter(Boolean)
+                      );
+                      const filtered = orderData.packageDetails.filter((pkg: any) => {
+                        const pkgLink = pkg.transxOrderId || pkg.transxId;
+                        if (!pkgLink) return false;
+                        return transxOrderIds.has(pkgLink);
+                      });
+                      return filtered.length > 0 ? filtered : orderData.packageDetails;
+                    })()
+                  : orderData?.packageDetails;
 
               const transxOrderId = transxOrder.id || transxOrder.transxId;
               const isInChangeMode = orderInChangeMode === transxOrderId;

@@ -995,6 +995,9 @@ export default function SellerOrderSummary({
       orderData?.transxOrderDetails?.some(
         (t: { pendingAction?: boolean }) => t?.pendingAction === true
       ));
+  const canChangeTransport = !['DRIVER_CONFIRMED', 'IN_TRANSIT', 'READY_FOR_PICKUP_BUYER', 'DELIVERED'].includes(
+    orderData?.orderStatus
+  );
   const pendingActionBusinessName =
     orderData?.transx?.businessName ||
     connectedTransxOrder?.transx?.businessName ||
@@ -1036,20 +1039,22 @@ export default function SellerOrderSummary({
               </div>
             </div>
             <div className={styles.pendingActionButtons}>
-              <button
-                className={styles.changeButton}
-                onClick={() => {
-                  const rfqId = orderData?.transxPo?.rfqId;
-                  if (rfqId && onDisconnect && onChangeRFQ) {
-                    setPendingOrderDataForChange(orderData);
-                    setShowDisconnectModal(true);
-                  } else if (onChangeRFQ) {
-                    onChangeRFQ(orderData);
-                  }
-                }}
-              >
-                Change
-              </button>
+              {canChangeTransport && (
+                <button
+                  className={styles.changeButton}
+                  onClick={() => {
+                    const rfqId = orderData?.transxPo?.rfqId;
+                    if (rfqId && onDisconnect && onChangeRFQ) {
+                      setPendingOrderDataForChange(orderData);
+                      setShowDisconnectModal(true);
+                    } else if (onChangeRFQ) {
+                      onChangeRFQ(orderData);
+                    }
+                  }}
+                >
+                  Change
+                </button>
+              )}
               <button
                 className={styles.pendingActionButton}
                 onClick={() => {
