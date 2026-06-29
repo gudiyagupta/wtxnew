@@ -189,7 +189,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                   let userId = null;
                   let userName = null;
                   let userImage = null;
-                  
+
                   if (order.sellerId && order.seller?.businessName) {
                     userType = 'seller';
                     userId = order.sellerId;
@@ -206,9 +206,9 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                     userName = order.transx.businessName;
                     userImage = order.transx.image || null;
                   }
-                  
-                  onSelect({ 
-                    type: 'order', 
+
+                  onSelect({
+                    type: 'order',
                     data: {
                       ...order,
                       userType,

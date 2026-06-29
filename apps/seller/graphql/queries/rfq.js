@@ -706,14 +706,39 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
       HSNCode
       minOrderQuantity
       overallPrice
-      packageDimensions {
-        boxCount
-        height
-        length
-        measurementUnit
-        unit
-        weight
-        width
+      packageData {
+        packageType
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
       }
       pickUpAddress {
         addressLine1

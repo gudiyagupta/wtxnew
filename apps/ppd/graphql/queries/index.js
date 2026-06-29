@@ -2481,3 +2481,27 @@ export const GENERATE_INVOICE_PDF = gql`
     }
   }
 `;
+
+export const GET_PACKAGE_TYPES = gql`
+  query GetPackageTypes {
+    getPackageTypes {
+      success
+      message
+      data {
+        id
+        name
+        label
+        fields {
+          key
+          label
+          fieldType
+          required
+          options
+        }
+        isActive
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;

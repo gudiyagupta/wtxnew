@@ -148,23 +148,72 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
   if (!mounted || !isOpen) return null;
 
   // Use API data if available - only use packages prop if API hasn't been called yet
-  const apiBoxes = boxesData?.getMatchingBoxesForTransxRFQ?.boxes || [];
-  const hasApiData = orderId && rfqId; // Only use API data if orderId and rfqId are provided
-  const displayPackages: PackageItem[] = hasApiData
-    ? apiBoxes.map((box: any) => ({
-        packageName: box.packageName,
-        transxId: box.transxId,
-        length: box.length,
-        width: box.width,
-        height: box.height,
-        weight: box.weight,
-        measurementUnit: box.measurementUnit,
-        boxCount: box.boxCount,
-      }))
-    : packages.length > 0 
-      ? packages 
+  const apiPackages = boxesData?.getMatchingBoxesForTransxRFQ?.requiredPackages || [];
+  const hasApiData = orderId && rfqId;
+
+  const getPackageDimensions = (pkg: any) => {
+    switch (pkg.packageType) {
+      case 'Box': {
+        const d = pkg.boxDimensions;
+        return d
+          ? { dimensions: `${d.length} × ${d.width} × ${d.height} ${d.dimensionUnit?.toLowerCase() || 'cm'}`, weight: `${d.weightPerBox} ${d.weightUnit?.toLowerCase() || 'kg'}` }
+          : { dimensions: '--', weight: '--' };
+      }
+      case 'Bag': {
+        const d = pkg.bagDimensions;
+        return d
+          ? { dimensions: '--', weight: `${d.weightPerBag} ${d.weightUnit?.toLowerCase() || 'kg'}` }
+          : { dimensions: '--', weight: '--' };
+      }
+      case 'Barrel': {
+        const d = pkg.barrelDimensions;
+        return d
+          ? { dimensions: `${d.diameter} × ${d.diameter} × ${d.height} ${d.dimensionUnit?.toLowerCase() || 'cm'}`, weight: `${d.weightPerBarrel} ${d.weightUnit?.toLowerCase() || 'kg'}` }
+          : { dimensions: '--', weight: '--' };
+      }
+      case 'Container': {
+        const d = pkg.containerDimensions;
+        return d
+          ? { dimensions: `${d.length} × ${d.width} × ${d.height} ${d.dimensionUnit?.toLowerCase() || 'cm'}`, weight: `${d.weightPerContainer} ${d.weightUnit?.toLowerCase() || 'kg'}` }
+          : { dimensions: '--', weight: '--' };
+      }
+      default:
+        return { dimensions: '--', weight: '--' };
+    }
+  };
+
+  interface DisplayPackage {
+    packageName: string;
+    transxId?: string | null;
+    dimensions: string;
+    weight: string;
+    statusLabel: string;
+    typeLabel: string;
+  }
+
+  const displayPackages: DisplayPackage[] = hasApiData
+    ? apiPackages.map((pkg: any) => {
+        const { dimensions, weight } = getPackageDimensions(pkg);
+        return {
+          packageName: pkg.packageName,
+          transxId: pkg.transxId,
+          dimensions,
+          weight,
+          statusLabel: pkg.isAssignBox ? 'Assigned' : 'Active',
+          typeLabel: pkg.packageType || '--',
+        };
+      })
+    : packages.length > 0
+      ? packages.map((pkg) => ({
+          packageName: pkg.packageName,
+          transxId: pkg.transxId,
+          dimensions: `${pkg.length} × ${pkg.width} × ${pkg.height} ${pkg.measurementUnit || 'cm'}`,
+          weight: `${pkg.weight} ${pkg.unit || 'kg'}`,
+          statusLabel: pkg.isDeliveredToBuyer ? 'Delivered' : 'Active',
+          typeLabel: pkg.isDeliveredToBuyer ? 'Delivered' : 'Active',
+        }))
       : [];
-  
+
   const selectedCount = selectedBoxes.size;
   const isLoading = boxesLoading || assigningBoxes;
   const apiMessage = boxesData?.getMatchingBoxesForTransxRFQ?.message;
@@ -212,7 +261,7 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {displayPackages.map((pkg, index) => (
+                  {displayPackages.map((pkg: DisplayPackage, index) => (
                     <tr key={index} className={styles.tableRow}>
                       <td className={styles.boxCell}>
                         <label className={styles.checkboxLabel}>
@@ -231,24 +280,20 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
                       <td className={styles.temperatureCell}>
                         <div className={styles.temperatureData}>
                           <div className={styles.tempItem}>
-                            <span>
-                              {pkg.length} × {pkg.width} × {pkg.height} {pkg.measurementUnit || 'cm'}
-                            </span>
+                            <span>{pkg.dimensions}</span>
                           </div>
                         </div>
                       </td>
-                      <td className={styles.lastUpdateCell}>
-                        {pkg.weight} {pkg.unit || 'kg'}
-                      </td>
+                      <td className={styles.lastUpdateCell}>{pkg.weight}</td>
                       <td className={styles.statusCell}>
                         <span
                           className={`${styles.statusBadge} ${
-                            !pkg.isDeliveredToBuyer
-                              ? styles.statusActive
-                              : styles.statusNotFound
+                            pkg.statusLabel === 'Delivered'
+                              ? styles.statusNotFound
+                              : styles.statusActive
                           }`}
                         >
-                          {pkg.isDeliveredToBuyer ? 'Delivered' : 'Active'}
+                          {pkg.statusLabel}
                         </span>
                       </td>
                     </tr>

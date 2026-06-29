@@ -50,6 +50,7 @@ interface RFQStatusTrackerProps {
   refetchOrderDetails?: () => void;
   onPickupVerified?: (status: string) => void;
   onLiveStatusChange?: (status?: string | null) => void;
+  bottomContent?: React.ReactNode;
   // Props for SellerOrderSummary
   orderData?: any;
   vendor?: any;
@@ -104,6 +105,7 @@ export default function RFQStatusTrackerGox({
   refetchOrderDetails,
   onPickupVerified,
   onLiveStatusChange,
+  bottomContent,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const lastPickupVerifiedStatusRef = useRef<string | null>(null);
@@ -365,6 +367,7 @@ export default function RFQStatusTrackerGox({
           onGenerateQR={onGenerateQR}
           qrLoading={qrLoading}
           refetchOrderDetails={refetchOrderDetails}
+          bottomContent={bottomContent}
         />
       )}
     </div>
