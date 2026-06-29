@@ -584,15 +584,12 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   if (filters.averageRating && Number(filters.averageRating) > 0) {
     input.averageRating = Number(filters.averageRating);
   }
-  if (filters.countries && filters.countries.length > 0) {
-    input.countries = filters.countries;
-  }
-  if (filters.states && filters.states.length > 0) {
-    input.states = filters.states;
-  }
-  if (filters.cities && filters.cities.length > 0) {
-    input.cities = filters.cities;
-  }
+  // Location values come from the parse-search-intent response. Always send all three as
+  // arrays, falling back to null for any field that is missing (per the searchProductsElastic
+  // contract, e.g. { countries: ["United States"], states: ["New York"], cities: null }).
+  input.countries = filters.countries && filters.countries.length > 0 ? filters.countries : null;
+  input.states = filters.states && filters.states.length > 0 ? filters.states : null;
+  input.cities = filters.cities && filters.cities.length > 0 ? filters.cities : null;
   if (filters.listingType && filters.listingType !== 'all') {
     input.listingType = filters.listingType;
   }
