@@ -658,13 +658,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // If exactly one box is available, assign it automatically without opening modal
   useEffect(() => {
-    const boxes = matchingBoxesData?.getMatchingBoxesForTransxRFQ?.boxes || [];
+    const packages = matchingBoxesData?.getMatchingBoxesForTransxRFQ?.requiredPackages || [];
     const firstDetail = transxOrderDetails[0];
     const rfqId = firstDetail?.transxPo?.rfqId;
-    if (boxes.length === 1 && rfqId) {
+    if (packages.length === 1 && rfqId) {
       autoAssignBoxes({
         variables: {
-          input: { orderId, rfqId, packageNames: [boxes[0].packageName] },
+          input: { orderId, rfqId, packageNames: [packages[0].packageName] },
         },
       }).then(({ data }: any) => {
         if (data?.assignBoxesToTransxRFQ?.success) {
@@ -744,12 +744,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           };
         })()
       : undefined,
-    packageDimensions: orderData.packageDimensions
-      ? orderData.packageDimensions
-      : undefined,
+    packageDimensions: undefined,
     trackerData: orderData.trackerData,
 
   };
+
+  const deliveryPackageData = orderData?.packageData || [];
 
   const getDeliveryAddressData = () => {
     if (Array.isArray(orderData?.deliveryAddress)) {
@@ -1185,7 +1185,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   connectedOrdersData={connectedOrdersData}
                   refetchConnectedOrders={refetchConnectedOrders}
                   nftHolder={orderData.nftDetails?.nftHolder}
-                  orderStatus={orderData.orderStatus || transxDetail?.orderStatus}
+                  orderStatus={transxDetail?.orderStatus}
                   orderId={orderData.id}
                   rfqType={rfqType}
                   isAllItemsAdded={transxDetail?.isAllItemsAdded}
@@ -1384,11 +1384,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         />
 
         {/* Transport Details Card */}
-        {(quoteData.packageDimensions?.length > 0 ||
+        {(deliveryPackageData.length > 0 ||
           quoteData.pickUpAddress ||
           quoteData.trackerData) && (
             <TransportDetailsCard
-              packages={quoteData.packageDimensions || []}
+              packages={deliveryPackageData}
               trackerData={quoteData.trackerData}
               pickupAddress={quoteData.pickUpAddress}
               farmName={orderData?.farmData?.farmName}

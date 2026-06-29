@@ -10,7 +10,8 @@ import { GENERATE_AUTHTOKEN_ACTION } from 'apps/ppd/graphql/mutation/auth';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 
 const SwitchToPPD = () => {
-  const { token } = useParams();
+  const params = useParams();
+  const token = params?.token as string | undefined;
   const [fcmCalled, setFCMCalled] = useState(false);
   const [generateAuthTokenAction] = useMutation(GENERATE_AUTHTOKEN_ACTION);
 

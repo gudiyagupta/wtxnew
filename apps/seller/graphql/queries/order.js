@@ -819,23 +819,55 @@ mutation GenerateLabel($poId: String!, $packageName: String) {
 `;
 
 export const GET_MATCHING_BOXES_FOR_TRANSX_RFQ = gql`
-  query GetMatchingBoxesForTransxRFQ($orderId: String!, $rfqId: String!) {
+    query GetMatchingBoxesForTransxRFQ($orderId: String!, $rfqId: String!) {
     getMatchingBoxesForTransxRFQ(orderId: $orderId, rfqId: $rfqId) {
       success
       message
       boxes {
         packageName
         boxCount
-        length
-        width
-        height
-        weight
-        measurementUnit
         transxId
       }
       totalMatchingBoxes
       remainingBoxesToAssign
       boxesToAssign
+      requiredPackages {
+        packageName
+        packageType
+        boxCount
+        transxId
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
+      }
     }
   }
 `;

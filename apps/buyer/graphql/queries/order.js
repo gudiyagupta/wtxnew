@@ -114,13 +114,42 @@ export const GET_ORDER_PACKAGE_ASSIGNMENTS = gql`
       title
       assignedPackages {
         packageName
-        length
-        width
-        height
-        weight
-        unit
-        measurementUnit
+        packageType
         isDeliveredToBuyer
+        packageData {
+          packageType
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            dimensionUnit
+            diameter
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
+          }
+        }
         transxId
         transxOrderId
         rfqId
@@ -131,35 +160,123 @@ export const GET_ORDER_PACKAGE_ASSIGNMENTS = gql`
       }
       unassignedPackages {
         packageName
-        length
-        width
-        height
-        weight
-        unit
-        measurementUnit
+        packageType
         isDeliveredToBuyer
+        packageData {
+          packageType
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            dimensionUnit
+            diameter
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
+          }
+        }
       }
       assignedByDimension {
-        length
-        width
-        height
-        weight
-        unit
-        measurementUnit
+        packageType
         count
+        packageData {
+          packageType
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            dimensionUnit
+            diameter
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
+          }
+        }
       }
       unassignedByDimension {
-        length
-        width
-        height
-        weight
-        unit
-        measurementUnit
+        packageType
         count
+        packageData {
+          packageType
+          boxDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerBox
+            numberOfBoxes
+          }
+          bagDimensions {
+            weightUnit
+            weightPerBag
+            numberOfBags
+          }
+          barrelDimensions {
+            dimensionUnit
+            diameter
+            height
+            weightUnit
+            weightPerBarrel
+            numberOfBarrels
+          }
+          containerDimensions {
+            dimensionUnit
+            length
+            width
+            height
+            weightUnit
+            weightPerContainer
+            numberOfContainers
+          }
+        }
       }
       totalPackages
       assignedCount
       unassignedCount
+      
     }
   }
 `;

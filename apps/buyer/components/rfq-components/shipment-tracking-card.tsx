@@ -192,7 +192,7 @@ export default function ShipmentTrackingCard({
           </div>
         </div>
         <div className={styles.carrierActions}>
-          {isReadyForPickup && (
+          {isReadyForPickup && orderData?.isBuyerToBuyerDelivery && (
             <button
               className={styles.generateQRButton}
               onClick={onGenerateQR}

@@ -146,23 +146,39 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
 
   if (!mounted || !isOpen) return null;
 
-  // Use API data if available - only use packages prop if API hasn't been called yet
-  const apiBoxes = boxesData?.getMatchingBoxesForTransxRFQ?.boxes || [];
-  const hasApiData = orderId && rfqId; // Only use API data if orderId and rfqId are provided
-  const displayPackages: PackageItem[] = hasApiData
-    ? apiBoxes.map((box: any) => ({
-        packageName: box.packageName,
-        transxId: box.transxId,
-        length: box.length,
-        width: box.width,
-        height: box.height,
-        weight: box.weight,
-        measurementUnit: box.measurementUnit,
-        boxCount: box.boxCount,
-      }))
-    : packages.length > 0 
-      ? packages 
-      : [];
+  const apiPackages = boxesData?.getMatchingBoxesForTransxRFQ?.requiredPackages || [];
+  const hasApiData = orderId && rfqId;
+
+  const getPackageDimensions = (pkg: any) => {
+    switch (pkg.packageType) {
+      case 'Box': {
+        const d = pkg.boxDimensions;
+        return d
+          ? { dimensions: `${d.length} × ${d.width} × ${d.height} ${d.dimensionUnit?.toLowerCase() || 'cm'}`, weight: `${d.weightPerBox} ${d.weightUnit?.toLowerCase() || 'kg'}` }
+          : { dimensions: '--', weight: '--' };
+      }
+      case 'Bag': {
+        const d = pkg.bagDimensions;
+        return d
+          ? { dimensions: '--', weight: `${d.weightPerBag} ${d.weightUnit?.toLowerCase() || 'kg'}` }
+          : { dimensions: '--', weight: '--' };
+      }
+      case 'Barrel': {
+        const d = pkg.barrelDimensions;
+        return d
+          ? { dimensions: `${d.diameter} × ${d.diameter} × ${d.height} ${d.dimensionUnit?.toLowerCase() || 'cm'}`, weight: `${d.weightPerBarrel} ${d.weightUnit?.toLowerCase() || 'kg'}` }
+          : { dimensions: '--', weight: '--' };
+      }
+      case 'Container': {
+        const d = pkg.containerDimensions;
+        return d
+          ? { dimensions: `${d.length} × ${d.width} × ${d.height} ${d.dimensionUnit?.toLowerCase() || 'cm'}`, weight: `${d.weightPerContainer} ${d.weightUnit?.toLowerCase() || 'kg'}` }
+          : { dimensions: '--', weight: '--' };
+      }
+      default:
+        return { dimensions: '--', weight: '--' };
+    }
+  };
   
   const selectedCount = selectedBoxes.size;
   const isLoading = boxesLoading || assigningBoxes;
@@ -188,13 +204,13 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
         <div className={styles.modalBody}>
           {isLoading ? (
             <div style={{ padding: '20px', textAlign: 'center', color: '#667085' }}>
-              Loading boxes...
+              Loading packages...
             </div>
-          ) : hasApiData && displayPackages.length === 0 ? (
+          ) : hasApiData && apiPackages.length === 0 ? (
             <div style={{ padding: '20px', textAlign: 'center', color: '#667085' }}>
               {apiMessage || 'No packages available'}
             </div>
-          ) : !hasApiData && displayPackages.length === 0 ? (
+          ) : !hasApiData && packages.length === 0 ? (
             <div style={{ padding: '20px', textAlign: 'center', color: '#667085' }}>
               No packages available
             </div>
@@ -203,55 +219,90 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>Box</th>
-                    {/* <th>Transx ID</th> */}
+                    <th>Package</th>
+                    <th>Transx ID</th>
                     <th>Dimensions</th>
                     <th>Weight</th>
-                    <th>Status</th>
+                    <th>Type</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {displayPackages.map((pkg, index) => (
-                    <tr key={index} className={styles.tableRow}>
-                      <td className={styles.boxCell}>
-                        <label className={styles.checkboxLabel}>
-                          <input
-                            type="checkbox"
-                            checked={selectedBoxes.has(pkg.packageName)}
-                            onChange={() => handleCheckboxChange(pkg.packageName)}
-                            className={styles.checkbox}
-                          />
-                          <span>{pkg.packageName}</span>
-                        </label>
-                      </td>
-                      {/* <td className={styles.trackerInfoCell}>
-                        {pkg.transxId || '--'}
-                      </td> */}
-                      <td className={styles.temperatureCell}>
-                        <div className={styles.temperatureData}>
-                          <div className={styles.tempItem}>
-                            <span>
-                              {pkg.length} × {pkg.width} × {pkg.height} {pkg.measurementUnit || 'cm'}
+                  {hasApiData
+                    ? apiPackages.map((pkg: any, index: number) => {
+                        const { dimensions, weight } = getPackageDimensions(pkg);
+                        return (
+                          <tr key={index} className={styles.tableRow}>
+                            <td className={styles.boxCell}>
+                              <label className={styles.checkboxLabel}>
+                                <input
+                                  type="checkbox"
+                                  checked={selectedBoxes.has(pkg.packageName)}
+                                  onChange={() => handleCheckboxChange(pkg.packageName)}
+                                  className={styles.checkbox}
+                                />
+                                <span>{pkg.packageName}</span>
+                              </label>
+                            </td>
+                            <td className={styles.trackerInfoCell}>
+                              {pkg.transxId || '--'}
+                            </td>
+                            <td className={styles.temperatureCell}>
+                              <div className={styles.temperatureData}>
+                                <div className={styles.tempItem}>
+                                  <span>{dimensions}</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td className={styles.lastUpdateCell}>{weight}</td>
+                            <td className={styles.statusCell}>
+                              <span className={`${styles.statusBadge} ${styles.statusActive}`}>
+                                {pkg.packageType || '--'}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    : packages.map((pkg, index) => (
+                        <tr key={index} className={styles.tableRow}>
+                          <td className={styles.boxCell}>
+                            <label className={styles.checkboxLabel}>
+                              <input
+                                type="checkbox"
+                                checked={selectedBoxes.has(pkg.packageName)}
+                                onChange={() => handleCheckboxChange(pkg.packageName)}
+                                className={styles.checkbox}
+                              />
+                              <span>{pkg.packageName}</span>
+                            </label>
+                          </td>
+                          <td className={styles.trackerInfoCell}>
+                            {pkg.transxId || '--'}
+                          </td>
+                          <td className={styles.temperatureCell}>
+                            <div className={styles.temperatureData}>
+                              <div className={styles.tempItem}>
+                                <span>
+                                  {pkg.length} × {pkg.width} × {pkg.height} {pkg.measurementUnit || 'cm'}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+                          <td className={styles.lastUpdateCell}>
+                            {pkg.weight} {pkg.unit || 'kg'}
+                          </td>
+                          <td className={styles.statusCell}>
+                            <span
+                              className={`${styles.statusBadge} ${
+                                !pkg.isDeliveredToBuyer
+                                  ? styles.statusActive
+                                  : styles.statusNotFound
+                              }`}
+                            >
+                              {pkg.isDeliveredToBuyer ? 'Delivered' : 'Active'}
                             </span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className={styles.lastUpdateCell}>
-                        {pkg.weight} {pkg.unit || 'kg'}
-                      </td>
-                      <td className={styles.statusCell}>
-                        <span
-                          className={`${styles.statusBadge} ${
-                            !pkg.isDeliveredToBuyer
-                              ? styles.statusActive
-                              : styles.statusNotFound
-                          }`}
-                        >
-                          {pkg.isDeliveredToBuyer ? 'Delivered' : 'Active'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                          </td>
+                        </tr>
+                      ))}
                 </tbody>
               </table>
             </div>

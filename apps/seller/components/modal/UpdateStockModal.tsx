@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { formatUnit } from '@wtx/helper';
 import CloseIcon from '../../assets/Close.png';
 import styles from './UpdateStockModal.module.css';
 
@@ -77,7 +78,7 @@ const UpdateStockModal = ({
                   Current Stock
                 </span>
                 <span className="fw-semibold" style={{ color: '#2f2f2f' }}>
-                  {product?.availableStock } {product?.unitType}
+                  {product?.availableStock } {formatUnit(product?.unitType)}
                 </span>
               </div>
 
@@ -102,7 +103,7 @@ const UpdateStockModal = ({
                   className="position-absolute top-50 translate-middle-y"
                   style={{ right: '16px', color: '#9a9a9a' }}
                 >
-                  {product?.unitType}
+                  {formatUnit(product?.unitType)}
                 </span>
               </div>
 

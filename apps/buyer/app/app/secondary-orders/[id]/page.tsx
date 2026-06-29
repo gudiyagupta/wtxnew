@@ -328,21 +328,32 @@ export default function SecondaryOrderDetailsPage() {
       </div>
 
       {/* Transport Details Card */}
-      {(orderData?.poDetails?.packageDimensions?.length > 0 ||
-        orderData?.poDetails?.pickupAddress ||
-        orderData?.poDetails?.deliveryAddress ||
-        isLivestockProduct) && (
+      {(() => {
+        const dimensionKeys: { key: string; type: string }[] = [
+          { key: 'boxDimensions', type: 'Box' },
+          { key: 'bagDimensions', type: 'Bag' },
+          { key: 'barrelDimensions', type: 'Barrel' },
+          { key: 'containerDimensions', type: 'Container' },
+        ];
+        const rawPackageData: Record<string, unknown>[] = orderData?.poDetails?.packageData || [];
+        const deliveryPackageData = rawPackageData.flatMap((pkg: Record<string, unknown>) => {
+          const expanded = dimensionKeys
+            .filter(({ key }) => pkg[key] && typeof pkg[key] === 'object' && Object.keys(pkg[key] as object).length > 0)
+            .map(({ key, type }) => ({ ...pkg, packageType: type, [key]: pkg[key] }));
+          return expanded.length > 0 ? expanded : [pkg];
+        });
+
+        if (
+          deliveryPackageData.length === 0 &&
+          !orderData?.poDetails?.pickupAddress &&
+          !orderData?.poDetails?.deliveryAddress &&
+          !isLivestockProduct
+        ) return null;
+
+        return (
         <div className={styles.transportSection}>
           <TransportDetailsCard
-            packages={orderData?.poDetails?.packageDimensions?.map((pkg: any) => ({
-              length: pkg.length,
-              width: pkg.width,
-              height: pkg.height,
-              measurementUnit: pkg.measurementUnit,
-              weight: pkg.weight,
-              unit: pkg.unit,
-              boxCount: pkg.boxCount,
-            })) || []}
+            packages={deliveryPackageData}
             trackerData={orderData?.poDetails?.integrityTracker && orderData?.poDetails?.trackerFee ? {
               trackerRequired: orderData.poDetails.trackerFee > 0 ? '1' : '0',
               trackerCost: orderData.poDetails.trackerFee?.toString(),
@@ -385,7 +396,8 @@ export default function SecondaryOrderDetailsPage() {
             livestockData={livestockData}
           />
         </div>
-      )}
+        );
+      })()}
 
       {/* Additional Notes by Seller */}
       {(orderData?.poDetails?.notes || orderData?.description) && (

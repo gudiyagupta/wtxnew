@@ -225,8 +225,25 @@ export default function GoxOrder({
     return [];
   };
 
-  // Get package data from API
+  // Get package data from API (for shipping label modal)
   const packageData = parsePackageDetails(orderData?.packageDetails);
+
+  // Expand each packageData entry into separate entries per dimension type that has data.
+  // The API returns one object with all dimension types populated; TransportDetailsCard renders
+  // one package per array element, so we must split them out.
+  const dimensionKeys: { key: string; type: string }[] = [
+    { key: 'boxDimensions', type: 'Box' },
+    { key: 'bagDimensions', type: 'Bag' },
+    { key: 'barrelDimensions', type: 'Barrel' },
+    { key: 'containerDimensions', type: 'Container' },
+  ];
+  const rawPackageData: Record<string, unknown>[] = orderData?.packageData || [];
+  const deliveryPackageData = rawPackageData.flatMap((pkg: Record<string, unknown>) => {
+    const expanded = dimensionKeys
+      .filter(({ key }) => pkg[key] && typeof pkg[key] === 'object' && Object.keys(pkg[key] as object).length > 0)
+      .map(({ key, type }) => ({ ...pkg, packageType: type, [key]: pkg[key] }));
+    return expanded.length > 0 ? expanded : [pkg];
+  });
 
   const buyerName =
     orderData?.buyer?.fullName ||
@@ -687,12 +704,12 @@ export default function GoxOrder({
         <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType as 'Transx' | 'Ppd' | 'Seller'} />
       )}
       {/* <OrderOverview orderData={orderData} /> */}
-      {(quoteData.packageDimensions?.length > 0 ||
+      {(deliveryPackageData.length > 0 ||
         quoteData.pickUpAddress ||
         quoteData.trackerData ||
         quoteData.isLivestockProduct) && (
           <TransportDetailsCard
-            packages={quoteData.packageDimensions || []}
+            packages={deliveryPackageData}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
             deliveryAddress={orderData?.deliveryAddress?.[0]}

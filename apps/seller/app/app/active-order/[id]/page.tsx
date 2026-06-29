@@ -778,8 +778,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           };
         })()
       : undefined,
-    packageDimensions: orderData.packageDimensions
-      ? orderData.packageDimensions
+    packageDimensions: orderData.packageData
+      ? orderData.packageData
       : undefined,
     trackerData: orderData.trackerData,
   };

@@ -13,10 +13,10 @@ import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 import { useRouter } from 'next/navigation';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
-import {
-  initiateSuspensionSocket,
-  initSuspensionListener,
-} from '../utils/suspensionSocket';
+// import {
+//   initiateSuspensionSocket,
+//   initSuspensionListener,
+// } from '../utils/suspensionSocket';
 
 // Static imports
 import Footer from '../components/footer/footer';
@@ -288,13 +288,13 @@ export default function RootLayout({
   });
 
   // Initialize suspension socket listener
-  useEffect(() => {
-    const socket = initiateSuspensionSocket();
-    if (socket) {
-      const cleanup = initSuspensionListener(socket);
-      return cleanup;
-    }
-  }, []);
+  // useEffect(() => {
+  //   const socket = initiateSuspensionSocket();
+  //   if (socket) {
+  //     const cleanup = initSuspensionListener(socket);
+  //     return cleanup;
+  //   }
+  // }, []);
 
   const client = new ApolloClient({
     link: ApolloLink.from([errorLink, authLink, link]),
