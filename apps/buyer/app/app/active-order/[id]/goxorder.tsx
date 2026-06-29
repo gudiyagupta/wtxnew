@@ -841,7 +841,7 @@ export default function GoxOrder({
                       <SubOrderTradeDocuments
                         key={detailPoId || idx}
                         orderId={detailPoId || orderData.id}
-                        orderStatus={transxDetail?.orderStatus || orderData?.orderStatus ?? ''}
+                       orderStatus={transxDetail?.orderStatus ?? orderData?.orderStatus ?? ''}
                         isInternational={detailIsFedex ? !!orderData?.isInternational : true}
                         isFedex={detailIsFedex}
                         orderType={detailIsFedex ? 'thirdParty' : 'gox'}

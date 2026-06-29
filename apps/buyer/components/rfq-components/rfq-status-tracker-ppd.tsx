@@ -353,6 +353,9 @@ export default function RFQStatusTrackerPpd({
     key: string;
     showReviewSection: boolean;
     content: React.ReactElement;
+    tradeDocsOrderId?: any;
+    tradeDocsOrderStatus?: any;
+    tradeDocsOrderDetails?: any;
   }> = [];
 
   if (shouldShowStandalonePpdSummaryCard) {
