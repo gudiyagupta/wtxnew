@@ -64,12 +64,12 @@ const AddressPage = () => {
     window.location.href = '/app/profile';
   };
 
-  const addresses =
+  const addresses = (
     userData?.step1Data?.addresses?.map(
       (address: any, index: number) => ({
         id: `ppd-address-${index}`,
         index,
-        label: `Address ${index + 1}`,
+        label: address?.addressLableName || `Address ${index + 1}`,
         userId: userId || undefined,
         createdAt: '',
         addressLine1: address?.addressLine1 || '',
@@ -78,11 +78,13 @@ const AddressPage = () => {
         state: address?.state || '',
         country: address?.country || '',
         zipCode: address?.zipCode || '',
-        contactName: userData?.fullName || '',
-        contactEmail: userData?.email || '',
-        contactPhone: userData?.phone || '',
+        contactName: address?.contactName || userData?.fullName || '',
+        contactEmail: address?.email || userData?.email || '',
+        contactPhone: address?.phoneNumber || userData?.phone || '',
+        isDefault: address?.isDefault || false,
       })
-    ) || [];
+    ) || []
+  ).sort((a: any, b: any) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0));
 
   const handleSaveAddress = async (item: any, mode: 'add' | 'edit') => {
     if (mode === 'add') {
@@ -96,7 +98,27 @@ const AddressPage = () => {
               state: item.state || '',
               city: item.city || '',
               zipCode: item.zipCode || '',
+              addressLableName: item.label || '',
+              contactName: item.contactName || '',
+              email: item.contactEmail || '',
+              phoneNumber: item.contactPhone || '',
+              isDefault: item.isDefault || false,
             },
+            addresses: [
+              {
+                addressLine1: item.addressLine1 || '',
+                addressLine2: item.addressLine2 || '',
+                country: item.country || '',
+                state: item.state || '',
+                city: item.city || '',
+                zipCode: item.zipCode || '',
+                addressLableName: item.label || '',
+                contactName: item.contactName || '',
+                email: item.contactEmail || '',
+                phoneNumber: item.contactPhone || '',
+                isDefault: item.isDefault || false,
+              },
+            ],
           },
         },
       });
@@ -127,6 +149,11 @@ const AddressPage = () => {
               state: item.state || '',
               city: item.city || '',
               zipCode: item.zipCode || '',
+              addressLableName: item.label || '',
+              contactName: item.contactName || '',
+              email: item.contactEmail || '',
+              phoneNumber: item.contactPhone || '',
+              isDefault: item.isDefault || false,
             },
           },
         },
@@ -143,6 +170,7 @@ const AddressPage = () => {
     }
     await refetchUserData();
   };
+
   const handleDeleteAddress = async (item: any) => {
     const { data: response } = await deleteStep1Address({
       variables: {

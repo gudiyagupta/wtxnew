@@ -55,6 +55,7 @@ type GraphQLRfqItem = {
   detailRequirements?: string | null;
   additionalNotes?: string | null;
   preferredLocation?: string[] | null;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[] | null;
   status: string;
   expiryDate?: string | null;
   createdAt: string;
@@ -115,6 +116,9 @@ export const mapGraphQLRfqToRfqItem = (
     buyer: String(item?.buyerName || ''),
     buyerId: item?.buyerId || '',
     preferredLocation: String(item?.preferredLocation || ''),
+    preferredLocationDetails: Array.isArray(item?.preferredLocationDetails) && item.preferredLocationDetails.length > 0
+      ? item.preferredLocationDetails.map((d: any) => ({ city: d?.city || '', state: d?.state || '', country: d?.country || '' }))
+      : undefined,
     description: String(
       item?.detailRequirements || item?.additionalNotes || ''
     ),
@@ -784,17 +788,18 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {sellerData && !sellerLocation && !locationLabel && (
-              <div style={{ alignItems: 'center', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
+              <div style={{ alignItems: 'center', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
                 <div style={{ alignItems: 'center', display: 'flex', gap: '10px', fontSize: '14px' }}>
-                  <i className="fa fa-exclamation-circle" style={{ color: '#f97316', fontSize: '18px' }} />
-                  <span style={{ color: '#9a3412', fontWeight: 500 }}>
-                    Your location is not set. Get your location to see RFQs near you and get better matches.
+                  <i className="fa fa-exclamation-circle" style={{ color: '#d97706', fontSize: '18px' }} />
+                  <span>
+                    <span style={{ color: '#92400e', fontWeight: 700 }}>Your location is not set.</span>
+                    <span style={{ color: '#92400e', fontWeight: 400 }}> Set your location to see RFQs near you and get better matches.</span>
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowLocationModal(true)}
-                  style={{ background: '#f97316', border: 0, borderRadius: '8px', color: '#ffffff', cursor: 'pointer', fontSize: '13px', fontWeight: 600, padding: '6px 14px', whiteSpace: 'nowrap' }}
+                  style={{ background: '#d97706', border: 0, borderRadius: '8px', color: '#ffffff', cursor: 'pointer', fontSize: '13px', fontWeight: 600, padding: '6px 14px', whiteSpace: 'nowrap' }}
                 >
                   Set Location
                 </button>
@@ -1214,11 +1219,6 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
           currentLocation={locationModalCurrent}
           onApply={handleApplyLocation}
           onClose={() => setShowLocationModal(false)}
-          onReset={() => {
-            setSelectedCountries([]);
-            applyLocationFilter(null, '', null);
-            setShowLocationModal(false);
-          }}
           apiRecentLocations={apiRecentLocations}
         />
       </div>

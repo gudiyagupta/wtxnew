@@ -474,6 +474,11 @@ export const ADD_STEP1_ADDRESS = gql`
           state
           city
           zipCode
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         businessAssociationNumber
         serviceProvidedIn

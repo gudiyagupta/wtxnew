@@ -287,6 +287,12 @@ export const GET_RFQ_VIEW_DETAIL = gql`
           phone
           pincode
           state
+          firmName
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
           assignedDriverId
           assignedDriverName
           assignedDriverPhone
@@ -307,6 +313,11 @@ export const GET_RFQ_VIEW_DETAIL = gql`
         trackerCost
         trackerOn
         preferredLocation
+        preferredLocationDetails {
+          city
+          state
+          country
+        }
         pickUpAddress
         deliveryAddress
         productId
@@ -391,8 +402,44 @@ export const GET_RFQ_VIEW_DETAIL = gql`
           logisticsBy
           labelData
         }
-        materialsDeliveryAddress
-        pickupAddress
+        materialsDeliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          state
+          pincode
+          zipCode
+          phone
+          firmName
+          contactPerson
+          latitude
+          longitude
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
+        }
+        pickupAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          state
+          pincode
+          zipCode
+          phone
+          firmName
+          contactPerson
+          latitude
+          longitude
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
+        }
         productScore
         deliveryScore
         priceScore
@@ -727,6 +774,12 @@ export const VIEW_ORDER_HISTORY = gql`
             phone
             pincode
             state
+            firmName
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
             assignedDriverId
             assignedDriverName
             assignedDriverPhone
@@ -761,6 +814,12 @@ export const VIEW_ORDER_HISTORY = gql`
           phone
           pincode
           state
+          firmName
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
           assignedDriverId
           assignedDriverName
           assignedDriverPhone
@@ -810,6 +869,35 @@ export const VIEW_ORDER_HISTORY = gql`
           phone
           pincode
           state
+          firmName
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
+          assignedDriverId
+          assignedDriverName
+          assignedDriverPhone
+          assignedVehicleId
+          assignedVehicleNumber
+          assignedVehicleType
+        }
+        materialsDeliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          phone
+          pincode
+          state
+          firmName
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
           assignedDriverId
           assignedDriverName
           assignedDriverPhone
@@ -1181,6 +1269,11 @@ export const GET_USER_DATA = gql`
             country
             state
             zipCode
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
           }
         }
         step2Data {
@@ -1232,6 +1325,20 @@ export const GET_USER_DATA = gql`
         createdAt
         image
         isStoreFrontEnabled
+        serviceLocation {
+          city
+          state
+          country
+          source
+          updatedAt
+        }
+        recentLocations {
+          city
+          state
+          country
+          source
+          updatedAt
+        }
       }
     }
   }
