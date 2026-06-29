@@ -145,6 +145,10 @@ const RfqSubmit = () => {
     country: '',
     zipCode: '',
     contactName: '',
+    addressLableName: '',
+    phoneNumber: '',
+    email: '',
+    isDefault: false,
   });
   const addressLine1Ref = useRef<HTMLInputElement | null>(null);
   const autocompleteRef = useRef<any>(null);
@@ -579,6 +583,9 @@ const RfqSubmit = () => {
       contactName: addr.contactName || undefined,
       phone: addr.phone || undefined,
       email: addr.email || undefined,
+      addressLableName: addr.addressLableName || undefined,
+      phoneNumber: addr.phoneNumber || undefined,
+      isDefault: addr.isDefault || false,
     }));
 
     // Add pickUpAddress from RFQ if it exists and is not already in the list
@@ -664,7 +671,7 @@ const RfqSubmit = () => {
 
   // Save new address
   const handleSaveAddress = async () => {
-    const { addressLine1, city, state, country, zipCode, addressLine2 } = newAddress;
+    const { addressLine1, city, state, country, zipCode, addressLine2, contactName, addressLableName, phoneNumber, email, isDefault } = newAddress;
     if (!addressLine1 || !city || !state || !country || !zipCode) {
       toast.error('Please fill all required fields');
       return;
@@ -682,6 +689,11 @@ const RfqSubmit = () => {
                 state: state.trim(),
                 country: country.trim(),
                 zipCode: zipCode.trim(),
+                contactName: contactName?.trim() || null,
+                addressLableName: addressLableName?.trim() || null,
+                phoneNumber: phoneNumber?.trim() || null,
+                email: email?.trim() || null,
+                isDefault: isDefault || false,
               },
             ],
             address: {
@@ -691,6 +703,11 @@ const RfqSubmit = () => {
               state: state.trim(),
               country: country.trim(),
               zipCode: zipCode.trim(),
+              contactName: contactName?.trim() || null,
+              addressLableName: addressLableName?.trim() || null,
+              phoneNumber: phoneNumber?.trim() || null,
+              email: email?.trim() || null,
+              isDefault: isDefault || false,
             },
           },
         },
@@ -708,6 +725,10 @@ const RfqSubmit = () => {
           country: '',
           zipCode: '',
           contactName: '',
+          addressLableName: '',
+          phoneNumber: '',
+          email: '',
+          isDefault: false,
         });
       } else {
         const errorMsg = data?.addStep1Address?.errors?.[0]
@@ -884,9 +905,16 @@ const RfqSubmit = () => {
     };
   }, [rfqData]);
 
-    const preferredVendorLocationForCard = useMemo(() => {
-    const preferredLocation = rfqData?.preferredLocation;
+  const preferredVendorLocationForCard = useMemo(() => {
+    const details = rfqData?.preferredLocationDetails;
+    if (Array.isArray(details) && details.length > 0) {
+      return details
+        .map((d: any) => [d?.city, d?.state, d?.country].filter(Boolean).join(', '))
+        .filter(Boolean)
+        .join(' | ');
+    }
 
+    const preferredLocation = rfqData?.preferredLocation;
     if (!preferredLocation) return undefined;
 
     if (typeof preferredLocation === 'string') {
@@ -899,7 +927,6 @@ const RfqSubmit = () => {
           if (typeof location === 'string') {
             return location;
           }
-
           return [location?.city, location?.state, location?.country].filter(Boolean).join(', ');
         })
         .filter(Boolean)
@@ -907,11 +934,7 @@ const RfqSubmit = () => {
     }
 
     if (typeof preferredLocation === 'object') {
-      return [
-        preferredLocation.city,
-        preferredLocation.state,
-        preferredLocation.country,
-      ]
+      return [preferredLocation.city, preferredLocation.state, preferredLocation.country]
         .filter(Boolean)
         .join(', ');
     }
@@ -977,6 +1000,7 @@ const RfqSubmit = () => {
             onViewProfile={handleViewProfile}
             preferredVendorLocation={preferredVendorLocationForCard}
             preferredVendorLocationDisplay="inline"
+            preferredLocationDetails={rfqData?.preferredLocationDetails}
             expectedDeliveryDate={rfqData?.expectedDeliveryDate}
           />
         )}
@@ -1066,14 +1090,26 @@ const RfqSubmit = () => {
                 addAddressFormContent={
                   showAddAddressForm ? (
                     <div style={{ padding: '16px', borderTop: '1px solid #e5e7eb', background: '#fff', borderRadius: '8px' }}>
-                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))' }}>
+                      {/* Row 1: Label Name & Address Line 1 */}
+                      <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
                         <input
                           className={styles.inputControl}
                           placeholder="Address Line 1*"
                           ref={addressLine1Ref}
                           value={newAddress.addressLine1}
                           onChange={(e) => setNewAddress((p) => ({ ...p, addressLine1: e.target.value }))}
+                          style={{ order: 2, flex: 1 }}
                         />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Label Name (e.g. Home, Office)"
+                          value={newAddress.addressLableName}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, addressLableName: e.target.value }))}
+                          style={{ order: 1, flex: 1 }}
+                        />
+                      </div>
+                      {/* Row 2: Address Line 2 & City */}
+                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '10px' }}>
                         <input
                           className={styles.inputControl}
                           placeholder="Address Line 2"
@@ -1086,6 +1122,9 @@ const RfqSubmit = () => {
                           value={newAddress.city}
                           onChange={(e) => setNewAddress((p) => ({ ...p, city: e.target.value }))}
                         />
+                      </div>
+                      {/* Row 3: State, Country*/}
+                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '10px' }}>
                         <input
                           className={styles.inputControl}
                           placeholder="State*"
@@ -1098,7 +1137,10 @@ const RfqSubmit = () => {
                           value={newAddress.country}
                           onChange={(e) => setNewAddress((p) => ({ ...p, country: e.target.value }))}
                         />
-                        <input
+                      </div>
+                      {/* Row 4: Contact Name & Zip code */}
+                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '10px' }}>
+                      <input
                           className={styles.inputControl}
                           placeholder="Zip / Postal Code*"
                           value={newAddress.zipCode}
@@ -1106,39 +1148,71 @@ const RfqSubmit = () => {
                         />
                         <input
                           className={styles.inputControl}
-                          placeholder="Contact Name (optional)"
+                          placeholder="Contact Name"
                           value={newAddress.contactName}
                           onChange={(e) => setNewAddress((p) => ({ ...p, contactName: e.target.value }))}
                         />
                       </div>
-                      <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
-                        <button
-                          type="button"
-                          className={styles.submitButton}
-                          onClick={handleSaveAddress}
-                          style={{ padding: '10px 16px' }}
-                        >
-                          Save Address
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.cancelButton}
-                          onClick={() => {
-                            setShowAddAddressForm(false);
-                            setNewAddress({
-                              addressLine1: '',
-                              addressLine2: '',
-                              city: '',
-                              state: '',
-                              country: '',
-                              zipCode: '',
-                              contactName: '',
-                            });
-                          }}
-                          style={{ padding: '10px 16px' }}
-                        >
-                          Cancel
-                        </button>
+                      {/* Row 5: Email & Contact number */}
+                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '12px', alignItems: 'center' }}>
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Email"
+                          value={newAddress.email}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, email: e.target.value }))}
+                        />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Phone Number"
+                          value={newAddress.phoneNumber}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, phoneNumber: e.target.value }))}
+                        />
+                        
+                      </div>
+                      {/* Buttons & Set as Default */}
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#374151', cursor: 'pointer', fontWeight: 500 }}>
+                          <input
+                            type="checkbox"
+                            checked={newAddress.isDefault}
+                            onChange={(e) => setNewAddress((p) => ({ ...p, isDefault: e.target.checked }))}
+                            style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#0369a1' }}
+                          />
+                          Set as Default
+                        </label>
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                          <button
+                            type="button"
+                            className={styles.submitButton}
+                            onClick={handleSaveAddress}
+                            style={{ padding: '10px 16px' }}
+                          >
+                            Save Address
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.cancelButton}
+                            onClick={() => {
+                              setShowAddAddressForm(false);
+                              setNewAddress({
+                                addressLine1: '',
+                                addressLine2: '',
+                                city: '',
+                                state: '',
+                                country: '',
+                                zipCode: '',
+                                contactName: '',
+                                addressLableName: '',
+                                phoneNumber: '',
+                                email: '',
+                                isDefault: false,
+                              });
+                            }}
+                            style={{ padding: '10px 16px' }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ) : null

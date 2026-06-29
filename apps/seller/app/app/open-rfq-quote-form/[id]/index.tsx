@@ -1303,6 +1303,7 @@ const RfqOpenSendQuote = (props: any) => {
                         formatDate={formatDate}
                         preferredVendorLocation={rfqDetails?.preferredLocation}
                         preferredVendorLocationDisplay="inline"
+                        preferredLocationDetails={rfqDetails?.preferredLocationDetails}
                         onViewProfile={() => {
                           const buyerId = matchedItem?.buyerId || matchedItem?.buyerData?.id;
                           if (!buyerId) {

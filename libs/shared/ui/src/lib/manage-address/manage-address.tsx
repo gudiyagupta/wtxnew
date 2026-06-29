@@ -40,6 +40,7 @@ export interface ManageAddressItem {
   contactName?: string;
   contactEmail?: string;
   contactPhone?: string;
+  isDefault?: boolean;
 }
 
 interface ManageAddressProps {
@@ -99,6 +100,7 @@ const blankDraft = (): ManageAddressItem => ({
   contactName: '',
   contactEmail: '',
   contactPhone: '',
+  isDefault: false,
 });
 
 export const ManageAddress: React.FC<ManageAddressProps> = ({
@@ -269,16 +271,6 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
   }, [editingId, isCreating]);
 
   const isEditingAny = isCreating || Boolean(editingId);
-  const defaultContact = React.useMemo(() => {
-    const firstWithContact = addressList.find(
-      (item) => item.contactName || item.contactEmail || item.contactPhone
-    );
-    return {
-      contactName: firstWithContact?.contactName || '',
-      contactEmail: firstWithContact?.contactEmail || '',
-      contactPhone: firstWithContact?.contactPhone || '',
-    };
-  }, [addressList]);
 
   const clearValidationError = (field: keyof ManageAddressItem) => {
     setValidationErrors((prev) => {
@@ -317,6 +309,18 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     }
     if (!item.zipCode?.trim()) {
       errors.zipCode = 'Zip code is required';
+    }
+    if (!item.label?.trim()) {
+      errors.label = 'This field is required.';
+    }
+    if (!item.contactName?.trim()) {
+      errors.contactName = 'This field is required.';
+    }
+    if (!item.contactPhone?.trim()) {
+      errors.contactPhone = 'This field is required.';
+    }
+    if (!item.contactEmail?.trim()) {
+      errors.contactEmail = 'This field is required.';
     }
 
     return errors;
@@ -446,13 +450,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     setEditingId(null);
     setActiveMenuId(null);
     setValidationErrors({});
-    setDraft({
-      ...blankDraft(),
-      label: `Address ${addressList.length + 1}`,
-      contactName: defaultContact.contactName,
-      contactEmail: defaultContact.contactEmail,
-      contactPhone: defaultContact.contactPhone,
-    });
+    setDraft(blankDraft());
   };
 
   const handleStartEdit = (item: ManageAddressItem) => {
@@ -474,8 +472,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     const nextItem: ManageAddressItem = {
       ...draft,
       id: draft.id || `address-${Date.now()}`,
-      label:
-        draft.label || `Address ${isCreating ? addressList.length + 1 : 1}`,
+      label: draft.label || '',
     };
 
     const errors = validateDraft(nextItem);
@@ -541,6 +538,21 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       <div className={styles.editorContent}>
         <div className={styles.fieldGrid}>
           <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Label Name <span className={styles.required}>*</span></label>
+            <input
+              className={`${styles.input} ${validationErrors.label ? styles.invalidField : ''}`}
+              value={draft.label || ''}
+              onChange={(event) =>
+                handleFieldChange('label', event.target.value)
+              }
+              placeholder="Label name"
+            />
+            {validationErrors.label && (
+              <p className={styles.fieldError}>{validationErrors.label}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Address Line 1 <span className={styles.required}>*</span></label>
             <input
               ref={addressLine1InputRef}
               className={`${styles.input} ${
@@ -557,6 +569,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
             )}
           </div>
           <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Address Line 2</label>
             <input
               className={styles.input}
               value={draft.addressLine2 || ''}
@@ -567,6 +580,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
             />
           </div>
           <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Country <span className={styles.required}>*</span></label>
             <select
               className={`${styles.select} ${
                 validationErrors.country ? styles.invalidField : ''
@@ -588,6 +602,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
             )}
           </div>
           <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>State <span className={styles.required}>*</span></label>
             <select
               className={`${styles.select} ${
                 validationErrors.state ? styles.invalidField : ''
@@ -608,6 +623,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
             )}
           </div>
           <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>City <span className={styles.required}>*</span></label>
             <select
               className={`${styles.select} ${
                 validationErrors.city ? styles.invalidField : ''
@@ -628,6 +644,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
             )}
           </div>
           <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Zip Code <span className={styles.required}>*</span></label>
             <input
               className={`${styles.input} ${
                 validationErrors.zipCode ? styles.invalidField : ''
@@ -642,54 +659,79 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
               <p className={styles.fieldError}>{validationErrors.zipCode}</p>
             )}
           </div>
-          <input
-            className={`${styles.input} ${styles.readonlyInput}`}
-            value={draft.contactName || ''}
-            onChange={(event) =>
-              handleFieldChange('contactName', event.target.value)
-            }
-            placeholder="Contact name"
-            disabled
-            readOnly
-          />
-          <input
-            className={`${styles.input} ${styles.readonlyInput}`}
-            value={draft.contactEmail || ''}
-            onChange={(event) =>
-              handleFieldChange('contactEmail', event.target.value)
-            }
-            placeholder="Email"
-            disabled
-            readOnly
-          />
-          <input
-            className={`${styles.input} ${styles.readonlyInput}`}
-            value={draft.contactPhone || ''}
-            onChange={(event) =>
-              handleFieldChange('contactPhone', event.target.value)
-            }
-            placeholder="Phone number"
-            disabled
-            readOnly
-          />
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Contact Person <span className={styles.required}>*</span></label>
+            <input
+              className={`${styles.input} ${validationErrors.contactName ? styles.invalidField : ''}`}
+              value={draft.contactName || ''}
+              onChange={(event) =>
+                handleFieldChange('contactName', event.target.value)
+              }
+              placeholder="Contact name"
+            />
+            {validationErrors.contactName && (
+              <p className={styles.fieldError}>{validationErrors.contactName}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Contact Number <span className={styles.required}>*</span></label>
+            <input
+              className={`${styles.input} ${validationErrors.contactPhone ? styles.invalidField : ''}`}
+              value={draft.contactPhone || ''}
+              onChange={(event) =>
+                handleFieldChange('contactPhone', event.target.value)
+              }
+              placeholder="Phone number"
+            />
+            {validationErrors.contactPhone && (
+              <p className={styles.fieldError}>{validationErrors.contactPhone}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Email <span className={styles.required}>*</span></label>
+            <input
+              className={`${styles.input} ${validationErrors.contactEmail ? styles.invalidField : ''}`}
+              value={draft.contactEmail || ''}
+              onChange={(event) =>
+                handleFieldChange('contactEmail', event.target.value)
+              }
+              placeholder="Email"
+            />
+            {validationErrors.contactEmail && (
+              <p className={styles.fieldError}>{validationErrors.contactEmail}</p>
+            )}
+          </div>
         </div>
         <div className={styles.editorActions}>
-          <button
-            type="button"
-            className={styles.cancelButton}
-            onClick={handleCancel}
-            disabled={isLoading}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={styles.saveButton}
-            onClick={handleSave}
-            disabled={isLoading}
-          >
-            {isLoading ? 'Saving...' : 'Save'}
-          </button>
+          <label className={styles.defaultCheckboxLabel}>
+            <input
+              type="checkbox"
+              className={styles.defaultCheckbox}
+              checked={draft.isDefault || false}
+              onChange={(event) =>
+                setDraft((prev) => ({ ...prev, isDefault: event.target.checked }))
+              }
+            />
+            Set as default
+          </label>
+          <div className={styles.editorActionButtons}>
+            <button
+              type="button"
+              className={styles.cancelButton}
+              onClick={handleCancel}
+              disabled={isLoading}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={styles.saveButton}
+              onClick={handleSave}
+              disabled={isLoading}
+            >
+              {isLoading ? 'Saving...' : 'Save'}
+            </button>
+          </div>
         </div>
       </div>
     </article>
@@ -741,21 +783,23 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
                     <p className={styles.addressLine}>
                       {toAddressString(item)}
                     </p>
-                    {(item.contactName ||
-                      item.contactEmail ||
-                      item.contactPhone) && (
+                    {(item.contactName || item.contactPhone) && (
                       <p className={styles.metaLine}>
-                        {[
-                          item.contactName,
-                          item.contactEmail,
-                          item.contactPhone,
-                        ]
+                        {[item.contactName, item.contactPhone]
                           .filter(Boolean)
                           .join('  |  ')}
                       </p>
                     )}
+                    {item.contactEmail && (
+                      <p className={styles.metaLine}>
+                        {item.contactEmail}
+                      </p>
+                    )}
                   </div>
                   <div className={styles.menuWrapper}>
+                    {item.isDefault && (
+                      <span className={styles.defaultBadge}>Default Address</span>
+                    )}
                     <button
                       type="button"
                       className={styles.menuTrigger}

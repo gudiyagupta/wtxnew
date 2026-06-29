@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useRef } from 'react';
+import { useLazyQuery } from '@apollo/client';
 import { ExternalLink, Printer, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
@@ -20,6 +21,7 @@ import {
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
+import { GET_BLOCKCHAIN_LOGS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { useQuery } from '@apollo/client';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
@@ -31,6 +33,7 @@ import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
 import CancelOrderModal from 'apps/buyer/components/modal/CancelOrderModal';
 import DisputeOrderModal from 'apps/buyer/components/modal/DisputeOrderModal';
 import OrderCancelledBanner from 'apps/buyer/components/modal/OrderCancelledBanner';
+import { BlockchainDetailsModal, type BlockchainApiLog } from '@wtx/shared/ui';
 
 interface PaymentInfo {
   method: string;
@@ -208,8 +211,14 @@ export default function SellerOrder({
     const orderId = orderData?.id;
     router.push(orderId ? `/app/disputes?orderId=${orderId}` : '/app/disputes');
   };
+  const [showBlockchainModal, setShowBlockchainModal] = useState(false);
+  const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const downloadSections = useOrderDocumentsSections(orderData?.id);
+  const [fetchBlockchainLogs, { loading: blockchainLogsLoading }] = useLazyQuery(
+    GET_BLOCKCHAIN_LOGS,
+    { fetchPolicy: 'network-only' }
+  );
 
   if (!orderData) return null;
 
@@ -388,6 +397,20 @@ export default function SellerOrder({
                 Raise Dispute
               </button>
             )}
+            <button
+              className={styles.viewDsrButton}
+              onClick={() => {
+                setShowBlockchainModal(true);
+                fetchBlockchainLogs({ variables: { orderId: orderData?.id } }).then(({ data }: any) => {
+                  if (data?.getBlockchainLogs?.success) {
+                    setBlockchainLogs(data.getBlockchainLogs.data || []);
+                  }
+                }).catch(() => {});
+              }}
+            >
+              <span>Chain Log</span>
+              <div className={styles.dsrBadge}>⛓</div>
+            </button>
             {/* <DropdownMenu
               items={[]}
               align="right"
@@ -554,6 +577,14 @@ export default function SellerOrder({
         onProceed={handleDisputeProceed}
         poId={poId}
       />
+      {/* Blockchain Details Modal */}
+      {showBlockchainModal && (
+        <BlockchainDetailsModal
+          onClose={() => setShowBlockchainModal(false)}
+          logs={blockchainLogs}
+          loading={blockchainLogsLoading}
+        />
+      )}
 
     </>
   );
