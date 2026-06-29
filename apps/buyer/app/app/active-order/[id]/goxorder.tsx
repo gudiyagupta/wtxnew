@@ -221,7 +221,6 @@ export default function GoxOrder({
   };
   const [showBlockchainModal, setShowBlockchainModal] = useState(false);
   const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);
-  const messageButtonRef = useRef<HTMLButtonElement>(null);
   const [fetchBlockchainLogs, { loading: blockchainLogsLoading }] = useLazyQuery(
     GET_BLOCKCHAIN_LOGS,
     { fetchPolicy: 'network-only' }
