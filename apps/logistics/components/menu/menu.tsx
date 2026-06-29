@@ -194,7 +194,7 @@ export function Menu() {
                         <Link className='dropdown-item' href='https://seller.worldtradex.com/' target='_blank'>Membership Program</Link>
                       </div>
                       <div className='col-lg-2 col-12 mb-4 mb-lg-0'>
-                        <h6 className='text-primary ps-3'>Trade Services</h6>
+                        <h6 className='text-primary ps-3'>Sourcing Services</h6>
                         <Link className='dropdown-item' href='/trade-assurance'>Trade Assurance</Link>
                         <Link className='dropdown-item' href='/logistics-service'>Logisitics Service</Link>
                         <Link className='dropdown-item' href='/letter-of-credit'>Letter of credit</Link>

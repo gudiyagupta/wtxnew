@@ -182,7 +182,7 @@ export function Menu() {
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
                   >
-                    Trade Assurance
+                    Buyer Protection
                   </Link>
                   <div className=" dropdown-menu pb-0">
                     <div className="row p-2 p-lg-4">
@@ -192,7 +192,7 @@ export function Menu() {
                             src="https://cdn.worldtradex.com/img/trade-assurance-fill.png"
                             width={50}
                           />
-                          <h2>Trade Assurance</h2>
+                          <h2>Buyer Protection</h2>
                         </div>
                         <h1>Enjoy protection from payment to delivery.</h1>
                         <Link
@@ -315,9 +315,9 @@ export function Menu() {
                         </Link>
                       </div>
                       <div className="col-lg-2 col-12 mb-4 mb-lg-0">
-                        <h6 className="text-primary ps-3">Trade Services</h6>
+                        <h6 className="text-primary ps-3">Sourcing Services</h6>
                         <Link className="dropdown-item" href="/trade-assurance">
-                          Trade Assurance
+                          Buyer Protection
                         </Link>
                         <Link
                           className="dropdown-item"

@@ -32,12 +32,13 @@ const MovingCard = (props: any) => {
     detailRfq?.quantity ??
     detail?.item?.quantity ??
     'N/A';
-  const unit =
+  const unit = (
     detail?.unit ??
     detailQuote?.unit ??
     detailRfq?.unit ??
     detail?.item?.unit ??
-    '';
+    ''
+  ).replace(/_/g, ' ');
   const soldBy =
     sourcing === 'TransxRFQ'
       ? detail?.transxName || detailQuote?.transxName || detailRfq?.transxName || 'N/A'

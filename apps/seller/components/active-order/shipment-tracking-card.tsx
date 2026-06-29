@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, forwardRef, useMemo } from 'react';
-import { ExternalLink, MoreVertical, Thermometer, Droplets, Info } from 'lucide-react';
+import { ExternalLink, Globe, MoreVertical, Thermometer, Droplets, Info } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import {
   GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
@@ -438,8 +438,10 @@ export default function ShipmentTrackingCard({
 
   // Check if ready for pickup (for both single and multiple orders)
   const isReadyForPickup = hasTransxOrderDetailsArray
-    ? (effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' || effectiveOrderStatus === 'PROCESSING')
-    : isReadyForPickupSeller;
+    ? (effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' ||
+       effectiveOrderStatus === 'PROCESSING' ||
+       effectiveOrderStatus === 'DRIVER_CONFIRMED')
+    : (isReadyForPickupSeller || orderStatus === 'DRIVER_CONFIRMED');
 
   // Determine PO ID to display - use transxOrderDetails id when available, otherwise use prop poId
   const displayPoId = hasTransxOrderDetailsArray && transxOrderDetails?.id
@@ -558,11 +560,26 @@ export default function ShipmentTrackingCard({
               currentStatus={statusToUse}
             />
           )}
+          {(statusToUse === 'READY_FOR_PICKUP_SELLER' || statusToUse === 'DRIVER_CONFIRMED') && (
+            <div className={styles.paymentVerifiedSection}>
+              <p className={styles.paymentVerifiedMessage}>
+                Please generate the QR to show for pickup or Swipe Card
+              </p>
+            </div>
+          )}
         </>
       )}
       {showContent && (
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
+          {/* Payment Initiated - Show verification message */}
+          {statusToUse === 'PAYMENT_INITIATED' && (
+            <div className={styles.paymentVerifiedSection}>
+              <p className={styles.paymentVerifiedMessage}>
+                Payment is in verification process, Please wait it might take 1-2 days
+              </p>
+            </div>
+          )}
           {/* Date Selection Section - Show when status is OPEN */}
           {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' && !isAllItemsAdded &&
             !hasFedexThirdPartyShipment && (
@@ -791,11 +808,6 @@ export default function ShipmentTrackingCard({
                   </div>
                 </div>
                 <div className={styles.carrierActions}>
-                  {/* Show Add Items when:
-                      1. Has transxOrderDetails (single or multiple): show if transxOrderDetail status is PROCESSING and items not added
-                      2. No transxOrderDetails: show if READY_FOR_PICKUP_SELLER and items not added (backward compatibility)
-                  */}
-                  {/* Show Add Items button */}
                   {onAddItems &&
                     !isAllItemsAdded &&
                     ((hasTransxOrderDetailsArray && isTransxOrderProcessing) ||
@@ -808,7 +820,6 @@ export default function ShipmentTrackingCard({
                       </button>
                     )}
 
-                  {/* Show Under Processing label for OPEN status when transxOrderDetails exist (single or multiple) */}
                   {hasTransxOrderDetailsArray &&
                     isTransxOrderOpen &&
                     !isAllItemsAdded && (
@@ -820,7 +831,6 @@ export default function ShipmentTrackingCard({
                           gap: '6px',
                           padding: '6px 12px',
                           backgroundColor: '#f3f4f6',
-                          // border: '1px solid #e5e7eb',
                           borderRadius: '6px',
                           fontSize: '14px',
                           color: '#6b7280',
@@ -861,7 +871,6 @@ export default function ShipmentTrackingCard({
                               fontSize: '12px',
                               zIndex: 999999,
                               boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                              // whiteSpace: 'nowrap',
                               width: '200px',
                               lineHeight: '1.4',
                               pointerEvents: 'none',
@@ -882,7 +891,6 @@ export default function ShipmentTrackingCard({
                         )}
                       </div>
                     )}
-                  {/* Show Shipping Label button - for both single and multiple orders */}
                   {isReadyForPickup &&
                     isAllItemsAdded &&
                     onShippingLabel && (
@@ -893,18 +901,6 @@ export default function ShipmentTrackingCard({
                         Shipping Label
                       </button>
                     )}
-                  {/* Show Generate QR button - for both single and multiple orders */}
-                  {isReadyForPickup &&
-                    isAllItemsAdded &&
-                    onGenerateQR && (
-                      <button
-                        className={styles.generateQRButton}
-                        onClick={onGenerateQR}
-                      >
-                        Generate QR
-                      </button>
-                    )}
-                  {/* Show Track Order button when order is IN_TRANSIT */}
                   {(statusToUse === 'IN_TRANSIT' || statusToUse === 'IN_TRANSIT_PPD') && (
                     <button
                       className={styles.actionButton}
@@ -924,7 +920,6 @@ export default function ShipmentTrackingCard({
                         Feedback Submitted
                       </button>
                     )}
-
                 </div>
               </div>
 
@@ -973,6 +968,13 @@ export default function ShipmentTrackingCard({
                   </div>
                 </div>
               </div>
+
+              {orderDetailsData?.isInternational && (
+                <div className={styles.internationalBadge}>
+                  <Globe size={13} />
+                  <span>International Shipment &mdash; {orderDetailsData?.pickupAddress?.country || 'N/A'} &rarr; {orderDetailsData?.deliveryAddress?.[0]?.country || 'N/A'}</span>
+                </div>
+              )}
             </>
           )}
           {statusToUse === 'DELIVERED' &&
@@ -1020,9 +1022,9 @@ export default function ShipmentTrackingCard({
                 />
               </>
             )}
-          {/* View Items Link */}
+          {/* View Items Link - only show from READY_FOR_PICKUP_SELLER onwards */}
           {packageDetails?.length > 0 &&
-            isAllItemsAdded &&
+            ['READY_FOR_PICKUP_SELLER', 'READY_FOR_PICKUP_BUYER', 'READY_FOR_PICKUP_PPD', 'IN_TRANSIT', 'IN_TRANSIT_PPD'].includes(statusToUse) &&
             (!hasMultipleTransxOrders ||
               statusToUse !== 'DELIVERED' ||
               isPrimaryTransxReviewCard) && (

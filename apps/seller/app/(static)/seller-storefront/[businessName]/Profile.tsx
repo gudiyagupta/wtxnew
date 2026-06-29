@@ -1,6 +1,7 @@
 'use client';
 // third-party imports
 import React from 'react';
+import { formatUnit } from '@wtx/helper';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { StaticImageData } from 'next/image';
@@ -1180,9 +1181,9 @@ export default function StorefrontCustomizer() {
                                 : undefined;
                             const minOrder =
                               product.minQuantity != null
-                                ? `Min. order - ${product.minQuantity}${product.unitType ? ' ' + product.unitType : ''}`
+                                ? `Min. order - ${product.minQuantity}${product.unitType ? ' ' + formatUnit(product.unitType) : ''}`
                                 : product.stock != null
-                                  ? `Min. order - ${product.stock}${product.unitType ? ' ' + product.unitType : ''}`
+                                  ? `Min. order - ${product.stock}${product.unitType ? ' ' + formatUnit(product.unitType) : ''}`
                                   : '';
                             const rating =
                               Number(

@@ -67,7 +67,7 @@ const trust = [
   {
     icon: Link2,
     title: 'Blockchain-Anchored Audit Trails',
-    desc: 'Tamper-evident. Trade records and worker credentials protected by cryptography, not promises.',
+    desc: 'Tamper-evident. Transaction records and worker credentials protected by cryptography, not promises.',
   },
 ];
 
@@ -209,7 +209,7 @@ export function WorldTradeXPage() {
               one adds cost, loses traceability, and strips value from the
               people who actually grow the food.
             </p>
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4 max-w-full lg:max-w-xs">
+            <div className="mt-8 flex flex-row gap-4">
               {[
                 { v: '11', l: 'Hands per pound' },
                 { v: '8', l: 'Intermediaries' },
@@ -248,7 +248,7 @@ export function WorldTradeXPage() {
               An operating system.
             </h2>
             <p className="mt-6 text-lg text-muted-foreground">
-              Most platforms in food trade serve one slice, sourcing, or
+              Platforms in food sourcing serve one slice, sourcing, or
               payments, or logistics, or compliance. They sit on top of the
               chaos and charge for the view. WTX rebuilt the chain from the
               ground up.{' '}
@@ -274,7 +274,7 @@ export function WorldTradeXPage() {
                 Source to settlement.
               </h3>
               <p className="mt-4 text-white/80">
-                A single trade, a coffee shipment, a citrus order, a sauce
+                A single transaction, a coffee shipment, a citrus order, a sauce
                 production run, moves through buyer, seller, processor, freight
                 provider, and settlement on the same platform. No re-keying. No
                 lost custody. No middlemen extracting value the chain never
@@ -408,7 +408,7 @@ export function WorldTradeXPage() {
             </p>
             <div className="mt-12 inline-flex flex-col items-center gap-3">
               <p className="text-2xl md:text-3xl font-bold text-ink">
-                Not a marketplace. An operating system for global food trade.
+                The Operating System for the Global Food Supply Chain
               </p>
               <p className="text-xl text-primary font-semibold tracking-wide">
                 Source to settlement.
@@ -828,15 +828,14 @@ function ValueLossJourney() {
                       background: isFirst
                         ? 'linear-gradient(180deg, #00C461, #00C46155)'
                         : isLast
-                        ? 'linear-gradient(180deg, #FF5561, #FF556155)'
-                        : `linear-gradient(180deg, color-mix(in oklab, #00C461 ${s.valueKept}%, #FF5561), color-mix(in oklab, #00C461 ${s.valueKept}%, #FF5561) 60%, transparent)`,
-                      boxShadow: `0 0 20px ${
-                        isFirst
-                          ? '#00C46155'
-                          : isLast
+                          ? 'linear-gradient(180deg, #FF5561, #FF556155)'
+                          : `linear-gradient(180deg, color-mix(in oklab, #00C461 ${s.valueKept}%, #FF5561), color-mix(in oklab, #00C461 ${s.valueKept}%, #FF5561) 60%, transparent)`,
+                      boxShadow: `0 0 20px ${isFirst
+                        ? '#00C46155'
+                        : isLast
                           ? '#FF556155'
                           : '#FF6E4D33'
-                      }`,
+                        }`,
                     }}
                   >
                     {/* Subtle scanning shimmer */}
@@ -910,7 +909,7 @@ function TrustArchitectureStack() {
       id: 'application',
       name: 'Application Layer',
       tag: 'L05',
-      caption: 'Where every trade enters the system',
+      caption: 'Where every order enters the system',
       accent: '#3FB6FF',
       chips: [
         { icon: ShoppingCart, label: 'Buyer App' },
@@ -979,16 +978,18 @@ function TrustArchitectureStack() {
       <div className="flex flex-wrap items-end justify-between gap-4 px-8 md:px-10 pt-8 md:pt-10 pb-6 border-b border-white/5">
         <div>
           <span className="text-[11px] uppercase tracking-[0.22em] text-accent-green/90 font-semibold">
-            Global trade infrastructure
+            Global food infrastructure
           </span>
           <h3 className="mt-2 text-2xl md:text-3xl font-bold tracking-tight">
-            Every trade passes through the stack.
+            Every transaction passes through the stack.
           </h3>
+
         </div>
         <div className="flex items-center gap-3 text-[11px] text-white/55">
           <span className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse" />
-            Live trade in flight
+            Live order in flight
+
           </span>
         </div>
       </div>
@@ -1064,9 +1065,8 @@ function TrustArchitectureStack() {
               {/* Layer body */}
               {layer.cards && (
                 <div
-                  className={`grid gap-4 ${
-                    layer.cards.length > 1 ? 'md:grid-cols-2' : ''
-                  }`}
+                  className={`grid gap-4 ${layer.cards.length > 1 ? 'md:grid-cols-2' : ''
+                    }`}
                 >
                   {layer.cards.map((c) => (
                     <div
@@ -1161,7 +1161,7 @@ function TrustArchitectureStack() {
       {/* Footer */}
       <div className="px-8 md:px-10 py-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/55">
         <span className="uppercase tracking-[0.22em]">
-          WTX · global trade infrastructure
+          WTX · global food infrastructure
         </span>
         <span className="font-mono">
           L01 Foundation → L05 Application · v1.0
@@ -1669,7 +1669,7 @@ const FLYWHEEL_STEPS: FlywheelStep[] = [
     verb: 'creates',
   },
   {
-    label: 'Trusted Trade',
+    label: 'Trusted Transactions',
     cause: 'Every promise enforceable. Every milestone provable.',
     Icon: Handshake,
     color: '#00C461',
@@ -2147,7 +2147,7 @@ function WTXFlywheel() {
               The principle
             </div>
             <p className="mt-2 text-xl md:text-3xl font-bold tracking-tight leading-tight">
-              The chain rebuilds itself, one verified trade at a time.
+              The chain rebuilds itself, one verified transaction at a time.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-center w-full">

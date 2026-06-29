@@ -420,7 +420,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       isReviewAdded
       assignedDriverId
       assignedVehicleId
-       deliveryData {
+      deliveryData {
         PackageDimesions {
           unit
           boxCount
@@ -512,7 +512,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         orderStatus
       }
       createdAt
-       connectedPpdServices {
+      connectedPpdServices {
         id
         serviceId
         attachedAt
@@ -1016,7 +1016,40 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       date
       totalAmount
       code
-      
+      packageData {
+        packageType
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
+      }
     }
     success
     message
@@ -1134,16 +1167,49 @@ export const GET_MATCHING_BOXES_FOR_TRANSX_RFQ = gql`
       boxes {
         packageName
         boxCount
-        length
-        width
-        height
-        weight
-        measurementUnit
         transxId
       }
       totalMatchingBoxes
       remainingBoxesToAssign
       boxesToAssign
+      requiredPackages {
+        packageName
+        packageType
+        boxCount
+        transxId
+        isAssignBox
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
+      }
     }
   }
 `;
@@ -1277,6 +1343,115 @@ export const GET_REVIEW = gql`
         createdAt
         updatedAt
       }
+    }
+  }
+`;
+
+export const GET_TRADE_DOCUMENTS_LIST = gql`
+  query GetTradeDocumentsList($input: GetTradeDocumentsListInput!) {
+    getTradeDocumentsList(input: $input) {
+      success
+      message
+      masterTrackingNumber
+      data {
+        id
+        orderId
+        orderType
+        documentType
+        uploadPhase
+        trackingNumber
+        document {
+          id
+          url
+          name
+          type
+        }
+        uploadedBy
+        uploadedByUserId
+        status
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
+export const GET_TRADE_DOCUMENTS = gql`
+  query GetTradeDocuments($input: GetTradeDocumentsInput!) {
+    getTradeDocuments(input: $input) {
+      success
+      message
+      total
+      summary {
+        total
+        fedexTotal
+        coreTotal
+        hasMissingTracking
+      }
+      items {
+        id
+        orderId
+        orderType
+        logisticsDirection
+        documentType
+        document {
+          id
+          url
+          name
+          type
+        }
+        notes
+        uploadedBy
+        uploadedByUserId
+        isVisibleToDriver
+        thirdPartyShipmentId
+        trackingNumber
+        fedexPreDocId
+        fedexPostDocId
+        status
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
+export const UPLOAD_TRADE_DOCUMENT = gql`
+  mutation UploadTradeDocument($input: UploadTradeDocumentInput!) {
+    uploadTradeDocument(input: $input) {
+      success
+      message
+    }
+  }
+`;
+
+export const ATTACH_FEDEX_POST_DOCUMENT = gql`
+  mutation AttachFedexPostDocument($input: AttachFedexPostDocumentInput!) {
+    attachFedexPostDocument(input: $input) {
+      success
+      message
+       }
+  }
+`;
+export const GET_BLOCKCHAIN_LOGS = gql`
+  query GetBlockchainLogs($orderId: String!) {
+    getBlockchainLogs(orderId: $orderId) {
+      success
+      message
+      data {
+        _id
+        orderId
+        orderStatus
+        previousStatus
+        changedBy
+        txHash
+        blockNumber
+        createdAt
+      }
+      totalCount
+      page
+      limit
+      hasMore
     }
   }
 `;

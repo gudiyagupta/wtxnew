@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@apollo/client';
+import { formatUnit } from '@wtx/helper';
 import { SEARCH_PRODUCTS } from '../../graphql/queries/index';
 import Loader from '../../components/Loader';
 import { useState } from 'react';
@@ -89,7 +90,7 @@ export default function TopRanking(props: any) {
                                   </p>
                                 )}
                                 <p className="" style={{ fontSize: '14px' }}>
-                                  Unit: {item?.unitType}
+                                  Unit: {formatUnit(item?.unitType)}
                                 </p>
                               </div>
                             </div>

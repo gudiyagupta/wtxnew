@@ -1,7 +1,9 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import styles from './shipment-details-card.module.css';
+import { WTX_LOGO_2 } from '../../assets';
 
 interface ShipmentDetailsCardProps {
   businessName: string;
@@ -31,6 +33,7 @@ interface ShipmentDetailsCardProps {
   useCompletionActionButtons?: boolean;
   hideActions?: boolean;
   submitFeedbackLabel?: string;
+  bottomContent?: React.ReactNode;
 }
 
 export default function ShipmentDetailsCard({
@@ -61,6 +64,7 @@ export default function ShipmentDetailsCard({
   useCompletionActionButtons = false,
   hideActions = false,
   submitFeedbackLabel = 'Submit',
+  bottomContent,
 }: ShipmentDetailsCardProps) {
   const displayBusinessName =
     typeof businessName === 'string' ? businessName.trim() : '';
@@ -130,24 +134,13 @@ export default function ShipmentDetailsCard({
         <div className={styles.carrierSection}>
           <div className={styles.carrierInfo}>
             <div className={styles.carrierLogo}>
-              <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
-                <path
-                  d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
-                  fill="url(#flameGradient)"
-                />
-                <defs>
-                  <linearGradient
-                    id="flameGradient"
-                    x1="0%"
-                    y1="0%"
-                    x2="0%"
-                    y2="100%"
-                  >
-                    <stop offset="0%" stopColor="#FF8C00" />
-                    <stop offset="100%" stopColor="#FFD700" />
-                  </linearGradient>
-                </defs>
-              </svg>
+              <Image
+                src={WTX_LOGO_2}
+                alt="WTX Logo"
+                width={32}
+                height={32}
+                className={styles.flameIcon}
+              />
             </div>
             <div className={styles.carrierDetails}>
               <div className={styles.carrierHeader}>
@@ -245,6 +238,12 @@ export default function ShipmentDetailsCard({
           </div>
         </div>
       </div>}
+
+      {bottomContent && (
+        <div className={styles.bottomContent}>
+          {bottomContent}
+        </div>
+      )}
     </>
   );
 }

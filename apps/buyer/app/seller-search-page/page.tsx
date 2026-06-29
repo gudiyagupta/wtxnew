@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatUnit } from '@wtx/helper';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Search, ArrowLeft } from 'lucide-react';
@@ -116,7 +117,7 @@ const mapApiResponseToVendor = (item: {
         : undefined;
 
     const minOrder = product.minQuantity
-      ? `Min. order- ${product.minQuantity} ${product.unitType || ''}`
+      ? `Min. order- ${product.minQuantity} ${formatUnit(product.unitType) || ''}`
       : 'N/A';
 
     return {
@@ -126,7 +127,7 @@ const mapApiResponseToVendor = (item: {
       category: product.keywords || 'Category',
       currentPrice: `$${price}`,
       originalPrice: originalPrice
-        ? `$${originalPrice} Per ${product.unitType || 'Unit'}`
+        ? `$${originalPrice} Per ${formatUnit(product.unitType) || 'Unit'}`
         : undefined,
       minOrder,
       rating: product.rating || 0,
@@ -179,6 +180,8 @@ const SellerSearchPage = () => {
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [countrySearch, setCountrySearch] = useState('');
   const [verifiedFilter, setVerifiedFilter] = useState('all'); // 'all', 'verified', 'non-verified'
+  const [selectedStates, setSelectedStates] = useState<string[]>([]);
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<{
     name: string;
     id: string;
@@ -191,6 +194,8 @@ const SellerSearchPage = () => {
   const [appliedFilters, setAppliedFilters] = useState({
     minRating: '',
     selectedCountries: [] as string[],
+    selectedStates: [] as string[],
+    selectedCities: [] as string[],
     verifiedFilter: 'all',
     category: null as { name: string; id: string } | null,
     subcategory: null as { name: string; id: string } | null,
@@ -205,6 +210,8 @@ const SellerSearchPage = () => {
       minRating: null,
       limit: null,
       countries: null,
+      sellerState: null,
+      sellerCity: null,
       productSubCategoryName: null,
       // productSubCategoryId: null,
       productCategoryName: null,
@@ -227,6 +234,14 @@ const SellerSearchPage = () => {
 
     if (appliedFilters.selectedCountries.length > 0) {
       input.countries = appliedFilters.selectedCountries;
+    }
+
+    if (appliedFilters.selectedStates && appliedFilters.selectedStates.length > 0) {
+      input.sellerState = appliedFilters.selectedStates;
+    }
+
+    if (appliedFilters.selectedCities && appliedFilters.selectedCities.length > 0) {
+      input.sellerCity = appliedFilters.selectedCities;
     }
 
     if (appliedFilters.verifiedFilter === 'verified') {
@@ -311,6 +326,17 @@ const SellerSearchPage = () => {
     }
   }, [debouncedSearchQuery, searchParams, router]);
 
+  // Cascade reset: when countries change, clear states and cities
+  useEffect(() => {
+    setSelectedStates([]);
+    setSelectedCities([]);
+  }, [selectedCountries]);
+
+  // Cascade reset: when states change, clear cities
+  useEffect(() => {
+    setSelectedCities([]);
+  }, [selectedStates]);
+
   const handleRatingChange = (rating: string) => {
     setMinRating(rating);
   };
@@ -331,10 +357,24 @@ const SellerSearchPage = () => {
     setVerifiedFilter(filter);
   };
 
+  const handleStateToggle = (state: string) => {
+    setSelectedStates((prev) =>
+      prev.includes(state) ? prev.filter((s) => s !== state) : [...prev, state]
+    );
+  };
+
+  const handleCityToggle = (city: string) => {
+    setSelectedCities((prev) =>
+      prev.includes(city) ? prev.filter((c) => c !== city) : [...prev, city]
+    );
+  };
+
   const handleApply = () => {
     setAppliedFilters({
       minRating,
       selectedCountries,
+      selectedStates,
+      selectedCities,
       verifiedFilter,
       category: selectedCategory,
       subcategory: selectedSubcategory,
@@ -349,9 +389,13 @@ const SellerSearchPage = () => {
     setVerifiedFilter('all');
     setSelectedCategory(null);
     setSelectedSubcategory(null);
+    setSelectedStates([]);
+    setSelectedCities([]);
     setAppliedFilters({
       minRating: '',
       selectedCountries: [],
+      selectedStates: [],
+      selectedCities: [],
       verifiedFilter: 'all',
       category: null,
       subcategory: null,
@@ -384,6 +428,8 @@ const SellerSearchPage = () => {
     setAppliedFilters({
       minRating,
       selectedCountries,
+      selectedStates,
+      selectedCities,
       verifiedFilter,
       category: newCategory,
       subcategory: newSubcategory,
@@ -450,6 +496,10 @@ const SellerSearchPage = () => {
             onReset={handleReset}
             showCategories={showCategories}
             onCategoryClick={handleCategoryClick}
+            selectedStates={selectedStates}
+            onStateToggle={handleStateToggle}
+            selectedCities={selectedCities}
+            onCityToggle={handleCityToggle}
           />
         </aside>
 

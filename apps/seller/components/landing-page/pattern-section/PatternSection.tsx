@@ -20,7 +20,7 @@ export default function PatternSection() {
               learn their names first.
             </p>
             <p className={styles.text}>
-              World TradeX is the marketplace doing this for global food trade,
+              World TradeX is for the global food supply chain,
               and right now, buyers are arriving faster than verified sellers.
             </p>
           </article>

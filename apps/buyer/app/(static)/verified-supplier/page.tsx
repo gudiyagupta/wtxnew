@@ -1,81 +1,44 @@
-'use client';
-import React, { useEffect, useState } from 'react';
-import FeatureCard from '../../../components/verified-supplier/ui/FeatureCard';
-import IndustryCategory from 'apps/buyer/components/verified-supplier/IndustryCategory';
-import ProductQuality from 'apps/buyer/components/verified-supplier/ProductQuality';
-import OrderProcessSection from 'apps/buyer/components/verified-supplier/OrderProcessSection';
-import { features } from 'apps/buyer/data/features';
-import Banner from 'apps/buyer/components/banner/Banner';
-import { BOTTOM_BANNER, VERIFIED_SUPPLIER_BANNER } from 'apps/buyer/assets';
-import BottomBanner from 'apps/buyer/components/banner/BottomBaner';
-import TrendingProducts from 'apps/buyer/components/verified-supplier/TrendingProducts';
-import Cookies from 'js-cookie';
+import './verified-supplier.min.css';
+import { PAGE_TITLE } from '@wtx/helper';
+import { Metadata } from 'next';
+import dynamic from 'next/dynamic';
+import { HeroSection } from 'apps/buyer/components/verified-suppliers-page/HeroSection';
+import { MeaningSection } from 'apps/buyer/components/verified-suppliers-page/MeaningSection';
+import { PillarsSection } from 'apps/buyer/components/verified-suppliers-page/PillarsSection';
+import { ContinuousSection } from 'apps/buyer/components/verified-suppliers-page/ContinuousSection';
+import { StorefrontSection } from 'apps/buyer/components/verified-suppliers-page/StorefrontSection';
+import { SlowerSection } from 'apps/buyer/components/verified-suppliers-page/SlowerSection';
+import { ProtectionSection } from 'apps/buyer/components/verified-suppliers-page/ProtectionSection';
+import { WatchSection } from 'apps/buyer/components/verified-suppliers-page/WatchSection';
+import { SuppliersSection } from 'apps/buyer/components/verified-suppliers-page/SuppliersSection';
+import { CTASection } from 'apps/buyer/components/verified-suppliers-page/CTASection';
 
-const VerifiedSupplier: React.FC = () => {
-  const [token, setToken] = useState('');
+// recharts uses ResizeObserver / window which are not available in Node — disable SSR
+const ChartsSection = dynamic(
+  () => import('apps/buyer/components/verified-suppliers-page/ChartsSection').then(m => ({ default: m.ChartsSection })),
+  { ssr: false }
+);
 
-  useEffect(() => {
-    const getLoggedUser = () => {
-      return Cookies.get('accessToken') || '';
-    };
-    setToken(getLoggedUser());
-  }, []);
-
-  return (
-    <>
-      <Banner
-        imageUrl={VERIFIED_SUPPLIER_BANNER}
-        text="The leading B2B e-commerce platform for global agricultural trade"
-      />
-      <section className="feature-bg py-14 ">
-        <div className="container py-4 px-10">
-          <div className="d-flex justify-content-between flex-wrap">
-            {features.map((feature, index) => (
-              <div key={index}>
-                <FeatureCard
-                  iconSrc={feature.iconSrc}
-                  title={feature.title}
-                  description={feature.description}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="my-14">
-        <div className="container">
-          <IndustryCategory />
-        </div>
-      </section>
-      <section>
-        <div className="mt-7" id="top-ranking">
-          <TrendingProducts />
-        </div>
-      </section>
-      <div className="container text-center mt-2 mb-14">
-        <h1>New Products Added Daily</h1>
-        <p>
-          Over 85,000+ new agricultural products are listed each week from
-          verified suppliers.
-        </p>
-      </div>
-      {/* <section className="mt-14">
-        <ProductQuality />
-      </section> */}
-      <section className="mt-2">
-        <OrderProcessSection />
-      </section>
-      {!token && (
-        <BottomBanner
-          imageUrl={BOTTOM_BANNER}
-          heading="Ready to grow your agricultural business?"
-          description="Sign up today and start sourcing high-quality farm products from verified suppliers worldwide!"
-          buttonText="Sign Up Now"
-          buttonLink="/register"
-        />
-      )}
-    </>
-  );
+export const metadata: Metadata = {
+  title: `Verified Suppliers - ${PAGE_TITLE}`,
+  description:
+    'A verified badge is only as good as what stands behind it. WTX verification uses the same KYC/KYB compliance stack regulated banks use.',
 };
 
-export default VerifiedSupplier;
+export default function VerifiedSupplierPage() {
+  return (
+    <div className="wtx-page">
+      <HeroSection />
+      <MeaningSection />
+      <PillarsSection />
+      <ChartsSection />
+      <ContinuousSection />
+      <StorefrontSection />
+      <SlowerSection />
+      <ProtectionSection />
+      <WatchSection />
+      <SuppliersSection />
+      <CTASection />
+    </div>
+  );
+}

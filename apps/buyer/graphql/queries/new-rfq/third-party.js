@@ -35,6 +35,7 @@ query GetOrder($getOrderId: String!) {
       subTotal
       serviceType
       remainingBoxes
+      fedexChildOrderMeta
       fedexTranxOrder
       pickupDate
       pickupConfirmationCode
@@ -141,6 +142,7 @@ query GetOrder($getOrderId: String!) {
       bstPOId
       orderStatus
       mainOrderId
+      isInternational
     }
   }
 }
@@ -817,7 +819,15 @@ mutation UpdateOrderAddresses($input: UpdateOrderAddressesInput!) {
       closed
     }
     totalCount
-    
+
   }
 }
+`
+export const ATTACH_FEDEX_PRE_DOCUMENT = gql`
+  mutation AttachFedexPreDocument($input: AttachFedexPreDocumentInput!) {
+    attachFedexPreDocument(input: $input) {
+      success
+      message
+    }
+  }
 `

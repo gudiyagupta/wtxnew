@@ -1,5 +1,6 @@
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { formatUnit } from '@wtx/helper';
 import React from 'react';
 import "./prod-card.css"
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
@@ -63,7 +64,7 @@ export const ProductCard1 = (props: any) => {
                     <span className="current-price">{convertPrice(item?.unitPrice)}</span>
                   )
                 )}
-                <span className="price-unit">Per {item?.unitType}</span>
+                <span className="price-unit">Per {formatUnit(item?.unitType)}</span>
               </div>
               <p className="mb-0 font-size-14">
                 Min. Order : {item?.minQuantity || '0'}{' '}

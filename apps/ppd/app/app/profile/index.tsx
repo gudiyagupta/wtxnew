@@ -122,7 +122,9 @@ const ProfileControl = () => {
   useEffect(() => {
     const onboardedStatus = data?.getUser?.data?.onboardedStatus;
     const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
-    if (!onboardedStatus || kycStatus) {
+    if (onboardedStatus) {
+      setOnboardingPending(false);
+    } else if (!onboardedStatus || kycStatus) {
       setOnboardingPending(true);
     }
   }, [data?.getUser?.data]);
@@ -932,7 +934,7 @@ const ProfileControl = () => {
             </div>
           </ProfileCard>
 
-          {!onboardingPending && <OnboardingWarning />}
+          {onboardingPending && <OnboardingWarning />}
           <div className={profileStyles.sectionGrid}>
             <ProfileCard
               className={profileStyles.pairedCard}

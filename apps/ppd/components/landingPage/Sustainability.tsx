@@ -1,125 +1,95 @@
-import React from 'react';
-import SUSTAINIBILITY from '../../assets/sustainibilty.jpg';
+'use client';
+import { ShieldCheck, Eye, Wallet } from 'lucide-react';
+import { Reveal, Eyebrow } from './ppd-helpers';
 
-const Sustainability = () => {
+const verifiedImg =
+  'https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=1600&q=80';
+const qrHandoff =
+  'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1600&q=80';
+const rawMaterials =
+  'https://images.pexels.com/photos/1267338/pexels-photo-1267338.jpeg?auto=compress&cs=tinysrgb&w=1600';
+
+const TRUST = [
+  {
+    word: 'Verified.',
+    icon: ShieldCheck,
+    iconColor: '#034189',
+    iconBg: 'rgba(3,65,137,0.1)',
+    img: verifiedImg,
+    body: 'Every participant on the network is verified before they transact — growers, buyers, logistics, and processors alike. Your storefront goes live only after document review. The people you do business with cleared the same bar you did.',
+  },
+  {
+    word: 'Visible.',
+    icon: Eye,
+    iconColor: '#643aff',
+    iconBg: 'rgba(100,58,255,0.1)',
+    img: qrHandoff,
+    body: 'Every order carries a Digital Sellable Receipt and a tamper-evident audit trail. Custody is tracked from handoff to handoff. Nothing about your trade is a black box — to you, the buyer, or an inspector.',
+  },
+  {
+    word: 'Valued.',
+    icon: Wallet,
+    iconColor: '#00c461',
+    iconBg: 'rgba(0,196,97,0.1)',
+    img: rawMaterials,
+    body: 'Payment is held in escrow and released when the job actually clears. No chasing invoices. The work you finished is the money you get.',
+  },
+] as const;
+
+export default function Sustainability() {
   return (
-    <div className="py-8 py-md-14 bg-white position-relative overflow-hidden">
-      <div className="container">
-        <div className="row g-5 align-items-center">
-          <div className="col-lg-6 order-lg-2">
-            <div className="position-relative">
-              <div className="blob-effect blob-effect-1"></div>
-              <div className="blob-effect blob-effect-2"></div>
+    <section
+      id="trust"
+      className="ppd-section ppd-section-bone ppd-section-border-top"
+    >
+      <div className="ppd-container">
+        <Reveal>
+          <Eyebrow tone="brand">06 · Trust layer</Eyebrow>
+        </Reveal>
+        <Reveal delay={80}>
+          <h2 className="ppd-h2">
+            Verified. Visible.{' '}
+            <span className="ppd-text-gradient" style={{ fontStyle: 'italic' }}>
+              Valued.
+            </span>
+          </h2>
+        </Reveal>
 
-              <div className="position-relative shadow rounded">
-                <img
-                  src={SUSTAINIBILITY.src}
-                  alt="Sustainable agriculture"
-                  className="img-fluid rounded"
-                />
-              </div>
+        <div className="row g-4" style={{ marginTop: 56 }}>
+          {TRUST.map(({ word, body, icon: Icon, iconColor, iconBg, img }, i) => (
+            <div key={word} className="col-12 col-sm-6 col-md-4 d-flex">
+              <Reveal delay={i * 80} className="w-100">
+                <article className="ppd-trust-card h-100">
+                  <img
+                    src={img}
+                    alt=""
+                    loading="lazy"
+                    width={1280}
+                    height={960}
+                  />
+                  <div className="ppd-trust-card-body">
+                    <div
+                      className="ppd-trust-icon"
+                      style={{ background: iconBg }}
+                    >
+                      <Icon size={20} style={{ color: iconColor }} />
+                    </div>
+                    <h3
+                      className="ppd-h3"
+                      style={{ marginTop: 20, color: '#0a0d12' }}
+                    >
+                      {word}
+                    </h3>
+                    <p className="ppd-body" style={{ marginTop: 12 }}>
+                      {body}
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
             </div>
-          </div>
-
-          <div className="col-lg-6 order-lg-1">
-            <h2 className="display-6 fw-bold mb-4">
-              Our Commitment to Sustainability
-            </h2>
-            <p className="lead mb-4">
-              At PPD, we believe sustainable agriculture and food production are
-              essential for our planet&apos;s future. We&apos;ve implemented
-              eco-friendly practices across our entire production chain.
-            </p>
-
-            <div className="mb-4">
-              <div className="d-flex align-items-start mb-4">
-                <div
-                  className="icon-bg-green rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                  style={{ width: '48px', height: '48px' }}
-                >
-                  <svg
-                    className="bi"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
-                  >
-                    <path
-                      className="text-dark"
-                      d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                    ></path>
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="h5 fw-semibold mb-2">Responsible Sourcing</h3>
-                  <p className="text-secondary">
-                    We work with farmers who practice sustainable agriculture,
-                    preserving biodiversity and protecting natural resources.
-                  </p>
-                </div>
-              </div>
-
-              <div className="d-flex align-items-start mb-4">
-                <div
-                  className="icon-bg-blue rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                  style={{ width: '48px', height: '48px' }}
-                >
-                  <svg
-                    className="bi"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
-                  >
-                    <path className="text-dark" d="M5 13l4 4L19 7"></path>
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="h5 fw-semibold mb-2">
-                    Reduced Carbon Footprint
-                  </h3>
-                  <p className="text-secondary">
-                    Our production facilities use renewable energy and implement
-                    energy-efficient technologies to minimize environmental
-                    impact.
-                  </p>
-                </div>
-              </div>
-
-              <div className="d-flex align-items-start">
-                <div
-                  className="icon-bg-amber rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0"
-                  style={{ width: '48px', height: '48px' }}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    fill="none"
-                    stroke="black"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <line x1="12" y1="6" x2="12" y2="18" />
-                    <line x1="6" y1="12" x2="18" y2="12" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="h5 fw-semibold mb-2">
-                    Eco-Friendly Packaging
-                  </h3>
-                  <p className="text-secondary">
-                    We use recyclable, biodegradable, and compostable packaging
-                    materials to reduce waste and environmental pollution.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
-    </div>
+    </section>
   );
-};
-
-export default Sustainability;
+}

@@ -1,166 +1,192 @@
-import React from 'react';
-import { CheckCircle } from 'lucide-react';
+'use client';
+import {
+  Boxes,
+  Sprout,
+  Factory,
+  QrCode,
+  Wallet,
+  Thermometer,
+} from 'lucide-react';
+import { Reveal, Eyebrow } from './ppd-helpers';
 
-const AboutPPD = () => {
+const CHAIN_ROWS = [
+  {
+    tag: 'Buyer',
+    title: 'Order placed',
+    sub: 'Finished-goods RFQ',
+    icon: Boxes,
+    color: '#643aff',
+    highlighted: false,
+  },
+  {
+    tag: 'Seller',
+    title: 'PO auto-linked',
+    sub: 'Raw-material supply',
+    icon: Sprout,
+    color: '#00c461',
+    highlighted: false,
+  },
+  {
+    tag: 'PPD',
+    title: 'Your facility',
+    sub: 'Process, pack, QA',
+    icon: Factory,
+    color: '#ffffff',
+    highlighted: true,
+  },
+  {
+    tag: 'Logistics',
+    title: 'Inbound and outbound',
+    sub: 'QR scan handoff',
+    icon: QrCode,
+    color: '#ff6e4d',
+    highlighted: false,
+  },
+  {
+    tag: 'Escrow',
+    title: 'Settlement',
+    sub: 'Released on clearance',
+    icon: Wallet,
+    color: '#ff5561',
+    highlighted: false,
+  },
+] as const;
+
+export default function AboutPPD() {
   return (
-    <div className="py-8 py-md-14 bg-light mt-14">
-      <div className="container">
-        <div className="text-center mb-5">
-          <h2 className="display-6 fw-bold mb-3">What is PPD?</h2>
-          <p
-            className="lead text-secondary mx-auto"
-            style={{ maxWidth: '800px' }}
-          >
-            Packers, Processors & Distributors (PPD) is the vital entity of
-            World TradeX that specializes in converting raw materials into
-            finished goods in the food and agriculture sectors.
-          </p>
-        </div>
+    <section
+      id="connect"
+      className="ppd-section ppd-dark-section ppd-section-border-top"
+    >
+      <div className="ppd-dark-bg" aria-hidden="true" />
 
-        <div className="row g-4">
-          <div className="col-md-6">
-            <div className="card h-100 p-4 border-light card-hover">
-              <div
-                className="icon-bg-green rounded-circle d-flex align-items-center justify-content-center mb-4"
-                style={{ width: '64px', height: '64px' }}
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M12 6V12L16 14"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  />
-                </svg>
+      <div className="ppd-container" style={{ position: 'relative' }}>
+        <div className="row g-4 align-items-start">
+          {/* Left — copy */}
+          <div className="col-12 col-lg-6">
+            <Reveal>
+              <Eyebrow tone="violet">05 · The Differentiator · Connect Order</Eyebrow>
+            </Reveal>
+            <Reveal delay={80}>
+              <h2 className="ppd-h2 ppd-h2-bone">
+                No one else coordinates raw materials{' '}
+                <span className="ppd-emerald" style={{ fontStyle: 'italic' }}>
+                  into
+                </span>{' '}
+                processing{' '}
+                <span className="ppd-coral" style={{ fontStyle: 'italic' }}>
+                  into
+                </span>{' '}
+                delivery on a single platform.
+              </h2>
+            </Reveal>
+            <Reveal delay={160}>
+              <div className="ppd-connect-body" style={{ marginTop: 40 }}>
+                <p>
+                  This is the part to slow down on. Standalone B2B marketplaces
+                  stop at the listing. They can't see whether the inbound
+                  materials for your job were even sourced, let alone coordinate
+                  them.
+                </p>
+                <p>
+                  Connect Order links the buyer's order, the seller's supply,
+                  and your processing into one chain — so the materials, the
+                  work, and the finished goods all move through the same
+                  auditable record.
+                </p>
+                <p className="ppd-connect-quote">
+                  For a processor, that's the difference between accepting a job
+                  and{' '}
+                  <span style={{ color: 'rgba(243,244,248,0.5)' }}>hoping</span>
+                  , and accepting a job and{' '}
+                  <span
+                    style={{
+                      color: '#00c461',
+                      fontStyle: 'normal',
+                      fontWeight: 600,
+                    }}
+                  >
+                    knowing
+                  </span>
+                  .
+                </p>
               </div>
-              <h3 className="h4 fw-semibold mb-3">Efficient Production</h3>
-              <p className="text-secondary">
-                We manage the entire production process, ensuring high-quality
-                food and agricultural products are manufactured according to
-                specifications and standards.
-              </p>
-            </div>
+            </Reveal>
           </div>
 
-          <div className="col-md-6">
-            <div className="card h-100 p-4 border-light card-hover">
-              <div
-                className="icon-bg-amber rounded-circle d-flex align-items-center justify-content-center mb-4"
-                style={{ width: '64px', height: '64px' }}
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M16 4H18C18.5304 4 19.0391 4.21071 19.4142 4.58579C19.7893 4.96086 20 5.46957 20 6V20C20 20.5304 19.7893 21.0391 19.4142 21.4142C19.0391 21.7893 18.5304 22 18 22H6C5.46957 22 4.96086 21.7893 4.58579 21.4142C4.21071 21.0391 4 20.5304 4 20V6C4 5.46957 4.21071 4.96086 4.58579 4.58579C4.96086 4.21071 5.46957 4 6 4H8"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M15 2H9C8.44772 2 8 2.44772 8 3V5C8 5.55228 8.44772 6 9 6H15C15.5523 6 16 5.55228 16 5V3C16 2.44772 15.5523 2 15 2Z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <h3 className="h4 fw-semibold mb-3">Seamless Logistics</h3>
-              <p className="text-secondary">
-                We handle the entire logistics chain from production to
-                delivery, ensuring your products reach their destination
-                efficiently and safely.
-              </p>
-            </div>
-          </div>
-        </div>
+          {/* Right — chain schematic */}
+          <div className="col-12 col-lg-6">
+            <Reveal delay={120}>
+              <div className="ppd-chain-card">
+                {/* Card header */}
+                <div className="ppd-chain-header">
+                  <div className="ppd-chain-header-badge">
+                    <span
+                      className="ppd-pulse-dot"
+                      style={{
+                        display: 'inline-block',
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        background: '#00c461',
+                      }}
+                    />
+                    Connect Order
+                  </div>
+                  <span className="ppd-chain-header-label">
+                    Source to Settlement
+                  </span>
+                </div>
 
-        <div className="mt-5 bg-white p-4 rounded">
-          <h3 className="h3 fw-bold mb-4">Why Choose PPD?</h3>
-          <div className="row g-3">
-            <div className="col-md-6">
-              <div className="d-flex align-items-start">
-                <CheckCircle
-                  className="text-success me-2 flex-shrink-0"
-                  size={22}
-                />
-                <p className="mb-2">
-                  Specialized in food and agriculture production
-                </p>
+                {/* Chain rows */}
+                <div className="ppd-chain-rows">
+                  {CHAIN_ROWS.map((row, i) => {
+                    const Icon = row.icon;
+                    const iconBg = row.highlighted
+                      ? '#034189'
+                      : `${row.color}22`;
+                    const iconColor = row.highlighted ? '#fff' : row.color;
+                    return (
+                      <div
+                        key={i}
+                        className={`ppd-chain-row${row.highlighted ? ' highlighted' : ''}`}
+                        style={{ animationDelay: `${i * 90}ms` }}
+                      >
+                        <div
+                          className="ppd-chain-icon"
+                          style={{ background: iconBg, color: iconColor }}
+                        >
+                          <Icon size={16} />
+                        </div>
+                        <div className="ppd-chain-meta">
+                          <span className="ppd-chain-tag">{row.tag}</span>
+                          <span className="ppd-chain-title">{row.title}</span>
+                          <span
+                            className={`ppd-chain-sub${row.highlighted ? ' on-white' : ''}`}
+                          >
+                            {row.sub}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Card footer */}
+                <div className="ppd-chain-footer">
+                  <div
+                    style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+                  >
+                    <Thermometer size={14} />
+                    Integrity Tracker
+                  </div>
+                  <div className="ppd-chain-footer-right">Chain intact</div>
+                </div>
               </div>
-            </div>
-            <div className="col-md-6">
-              <div className="d-flex align-items-start">
-                <CheckCircle
-                  className="text-success me-2 flex-shrink-0"
-                  size={22}
-                />
-                <p className="mb-2">End-to-end production management</p>
-              </div>
-            </div>
-            <div className="col-md-6">
-              <div className="d-flex align-items-start">
-                <CheckCircle
-                  className="text-success me-2 flex-shrink-0"
-                  size={22}
-                />
-                <p className="mb-2">Global logistics capabilities</p>
-              </div>
-            </div>
-            <div className="col-md-6">
-              <div className="d-flex align-items-start">
-                <CheckCircle
-                  className="text-success me-2 flex-shrink-0"
-                  size={22}
-                />
-                <p className="mb-2">
-                  Sustainability-focused production methods
-                </p>
-              </div>
-            </div>
-            <div className="col-md-6">
-              <div className="d-flex align-items-start">
-                <CheckCircle
-                  className="text-success me-2 flex-shrink-0"
-                  size={22}
-                />
-                <p className="mb-2">Integrated with World TradeX ecosystem</p>
-              </div>
-            </div>
-            <div className="col-md-6">
-              <div className="d-flex align-items-start">
-                <CheckCircle
-                  className="text-success me-2 flex-shrink-0"
-                  size={22}
-                />
-                <p className="mb-2">
-                  Extensive network of production facilities
-                </p>
-              </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
-};
-
-export default AboutPPD;
+}

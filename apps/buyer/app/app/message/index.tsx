@@ -8,7 +8,7 @@ import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
 
 import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries';
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, BlockedUserBanner } from '@wtx/shared/ui';
 import { formatDate } from 'apps/buyer/utils/functions';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { Messagesocket } from 'apps/buyer/utils/messageSocket';
@@ -49,6 +49,8 @@ const Message = () => {
   const [loading, setloading] = useState<boolean>(true);
   const [messsageLoading, setmesssageLoading] = useState<boolean>(false);
   const chatContainerRef = useRef<any>(null);
+  const isMountedRef = useRef(true);
+  useEffect(() => () => { isMountedRef.current = false; }, []);
   const [messageId, setMessageId] = useState('');
   const [activeChatIndex, setActiveChatIndex] = useState(0);
   const [selectedUser, setSelectedUser] = useState<any>(null);
@@ -1408,10 +1410,22 @@ const Message = () => {
       const messagesWithStatus = updatedList.map((message: any) => ({
         ...message,
         status: createMessageStatus(message),
-        replyMessageId: message.replyMessageId || null // Add reply message data
+        replyMessageId: message.replyMessageId || null,
       }));
 
       setMessageList(messagesWithStatus || []);
+
+      // Sync block state from the userMessages response.
+      // Prefer the `blocked` object (more reliable) over the `isBlockedByMe` flag.
+      const derivedIsBlockedByMe = data?.blocked
+        ? !!(data.blocked.seller || data.blocked.ppd || data.blocked.transx)
+        : data?.isBlockedByMe;
+      if (derivedIsBlockedByMe !== undefined) {
+        setSelectedUser((prev: Record<string, unknown> | null) =>
+          prev ? { ...prev, isBlockedByMe: !!derivedIsBlockedByMe } : prev
+        );
+      }
+
       setmesssageLoading(false);
       if (joinTimeoutRef.current) {
         clearTimeout(joinTimeoutRef.current);
@@ -1482,19 +1496,26 @@ const Message = () => {
       });
       setmesssageLoading(true);
       setReplyToMessage(null); // Clear reply when clearing chat
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
+      const clearChatMessageHandler = (data: any) => {
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, clearChatMessageHandler);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, clearChatErrorHandler);
+        if (!isMountedRef.current) return;
         const updatedList = [...(data?.items || [])]?.sort(
           (a: any, b: any) =>
             new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
         );
         setMessageList(updatedList || []);
         setmesssageLoading(false);
-        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);
-      });
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
-        handleMessageResponse
-      );
+      };
+      const clearChatErrorHandler = (response: any) => {
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, clearChatMessageHandler);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, clearChatErrorHandler);
+        if (!isMountedRef.current) return;
+        handleMessageResponse(response);
+        setmesssageLoading(false);
+      };
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, clearChatMessageHandler);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, clearChatErrorHandler);
     } catch (err: any) {
       console.log('Error:', err.message);
     }
@@ -1843,6 +1864,46 @@ const Message = () => {
     }
   };
 
+  // Block/Unblock chat socket emit
+  const blockUnblockChatHandler = async (block: boolean) => {
+    try {
+      const payload = {
+        chatId: selectedUser?.id,
+        blockSeller: selectedUser?.sellerId ? block : false,
+        blockBuyer: false,
+        blockPPD: selectedUser?.ppdId ? block : false,
+        blockTransx: selectedUser?.transxId ? block : false,
+      };
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.BLOCK_CHAT, payload);
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
+        (response: any) => {
+          handleMessageResponse(response);
+          setChatList((prev: any[]) =>
+            prev.map((chat) =>
+              chat.id === selectedUser?.id
+                ? { ...chat, isBlockedByMe: block }
+                : chat
+            )
+          );
+          setSelectedUser((prev: any) =>
+            prev ? { ...prev, isBlockedByMe: block } : prev
+          );
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
+        }
+      );
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
+        (response: any) => {
+          console.log('[blockChat] MESSAGE_ERROR response:', response);
+          handleMessageResponse(response);
+        }
+      );
+    } catch (err: any) {
+      console.error('[blockChat] catch error:', err.message);
+    }
+  };
+
   const createChatHandler = async () => {
     const myBuyerId = Cookies.get('userId');
 
@@ -2142,6 +2203,7 @@ const Message = () => {
                             setCustomSelected={setCustomSelected}
                             clearChatHandler={clearChatHandler}
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
+                            blockUnblockChatHandler={blockUnblockChatHandler}
                             setIsChatOpen={handleBackToList}
                             onGroupDetailsOpen={() => setIsGroupDetailsOpen(true)}
                             groupChatOnlineCount={groupChatOnlineCount}
@@ -2179,7 +2241,9 @@ const Message = () => {
                           />
 
                           <div>
-                            {/* Main Chat Box Bottom */}
+                            {selectedUser?.isBlockedByMe ? (
+                              <BlockedUserBanner onUnblock={() => blockUnblockChatHandler(false)} />
+                            ) : (
                             <ChatBox
                               media={media}
                               mentionedPoList={mentionedPoList}
@@ -2197,11 +2261,13 @@ const Message = () => {
                               onTyping={emitTyping}
                               isGroupChat={isGroupChat}
                               orderStatus={selectedUser?.orderStatus}
+                              isBlockedByMe={!!selectedUser?.isBlockedByMe}
                               groupParticipants={getGroupParticipants().map((p: GroupParticipant) => ({
                                 businessName: p.businessName,
                                 role: p.role,
                               }))}
                             />
+                            )}
                           </div>
                             </>
                           )}

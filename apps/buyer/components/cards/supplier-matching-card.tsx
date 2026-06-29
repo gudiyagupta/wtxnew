@@ -1,5 +1,6 @@
 import React from 'react';
 import { Eye, MessageCircle, Store } from 'lucide-react';
+import { formatUnit } from '@wtx/helper';
 import { slugify } from 'apps/buyer/utils/functions';
 import Star from 'apps/buyer/components/star/star';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
@@ -190,7 +191,7 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
             ) : (
               <span>${typeof supplier.unitPrice === 'number' ? supplier.unitPrice.toFixed(2) : supplier.unitPrice}</span>
             )}
-            {supplier.unitType && <span className="unit-type">/{supplier.unitType}</span>}
+            {supplier.unitType && <span className="unit-type">/{formatUnit(supplier.unitType)}</span>}
           </span>
         </div>
         <div className="spec-item">
@@ -200,7 +201,7 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
         <div className="spec-item">
           <span className="spec-label">MOQ:</span>
           <span className="spec-value">
-            {supplier.minQuantity ? `${formatStock(supplier.minQuantity)} ${supplier.unitType || 'units'}` : 'N/A'}
+            {supplier.minQuantity ? `${formatStock(supplier.minQuantity)} ${formatUnit(supplier.unitType) || 'units'}` : 'N/A'}
           </span>
         </div>
       </div>

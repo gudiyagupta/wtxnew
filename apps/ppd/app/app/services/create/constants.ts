@@ -1,6 +1,7 @@
 // Character limits for form fields
 export const SERVICE_TITLE_MAX = 30;
 export const SHORT_DESCRIPTION_MAX = 120;
+export const DETAIL_DESCRIPTION_MIN = 200;
 export const DETAIL_DESCRIPTION_MAX = 1000;
 export const USE_CASE_TITLE_MAX = 30;
 export const USE_CASE_DESCRIPTION_MAX = 120;

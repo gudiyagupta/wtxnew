@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, forwardRef, type ReactNode, useEffect } from 'react';
-import { Thermometer, Droplets, ExternalLink } from 'lucide-react';
+import { Globe, Thermometer, Droplets, ExternalLink } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
 import {
@@ -349,7 +349,7 @@ export default function ShipmentTrackingCard({
   const displayVehicleNumber = (assignedVehicleNumber ?? formatVehicle()) || 'N/A';
 
   // Check if order status is READY_FOR_PICKUP_SELLER
-  const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
+  const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD'|| orderStatus === 'READY_FOR_PICKUP';
   const isInTransit = orderStatus === 'IN_TRANSIT';
   const flowSignal = [
     rfqType,
@@ -520,10 +520,9 @@ export default function ShipmentTrackingCard({
     : Boolean(transxOrderDetails);
   const shouldShowBuyerTransportWaitingText =
     (showBuyerTransportWaitingMessage && !isAllItemsAdded) ||
-    (variant === 'full' &&
-      statusToUse === 'READY_FOR_PICKUP_PPD' &&
-      !hasTransportDetails &&
-      !isAllItemsAdded);
+    (!isHeaderOnly &&
+      (statusToUse === 'READY_FOR_PICKUP_PPD' || statusToUse === 'READY_FOR_PICKUP') &&
+      !hasTransportDetails);
   const cardClassName = isContentOnly
     ? styles.shipmentCardContentOnly
     : isHeaderOnly
@@ -581,6 +580,7 @@ export default function ShipmentTrackingCard({
               p?.orderStatus === 'DELIVERED' ||
               p?.connectedOrder?.orderStatus === 'DELIVERED'
             ).length;
+            if (deliveredCount === totalCount) return null;
             return (
               <div className={styles.paymentVerifiedSection}>
                 <p className={styles.paymentVerifiedMessage}>
@@ -615,7 +615,7 @@ export default function ShipmentTrackingCard({
         <div className={styles.paymentVerifiedSection}>
           <>
             <p className={styles.paymentVerifiedMessage}>
-              Order Delivered to PPD. You can now start processing this order.
+              Click Start Processing to begin processing this order.
             </p>
 
             <button
@@ -814,7 +814,7 @@ export default function ShipmentTrackingCard({
       )}
 
       {/* Carrier Information Section - Show when transxOrderDetails has data and status is Ready For Pickup or In Transit */}
-              {variant === 'full' && transxOrderDetails && (statusToUse === 'READY_FOR_PICKUP' ||
+            {!isHeaderOnly && hasTransportDetails && (statusToUse === 'READY_FOR_PICKUP' ||
           statusToUse === 'READY_FOR_PICKUP_PPD' ||
           statusToUse === 'IN_TRANSIT') && (
         <>
@@ -980,6 +980,13 @@ export default function ShipmentTrackingCard({
               </div>
             </div>
           </div>
+
+          {orderDetailsData?.isInternational && (
+            <div className={styles.internationalBadge}>
+              <Globe size={13} />
+              <span>International Shipment &mdash; {orderDetailsData?.pickupAddress?.country || 'N/A'} &rarr; {orderDetailsData?.deliveryAddress?.[0]?.country || 'N/A'}</span>
+            </div>
+          )}
         </>
       )}
       {statusToUse === 'DELIVERED' && showReviewSection && (
@@ -1029,7 +1036,7 @@ export default function ShipmentTrackingCard({
           />
         </>
       )}
-      {variant === 'full' && packageDetails?.length > 0 && (
+      {!isHeaderOnly && hasTransportDetails && packageDetails?.length > 0 && (
         <div className={styles.viewItemsSection}>
           {/* Items Table */}
           {showItems && (

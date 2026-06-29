@@ -51,6 +51,7 @@ type GraphQLOngoingRfqItem = {
   buyerId: string;
   detailRequirements?: string | null;
   preferredLocation?: string[] | null;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[] | null;
   additionalNotes?: string | null;
   status?: string | null;
   expiryDate?: string | null;
@@ -163,6 +164,9 @@ const mapOngoingGraphQLRfqToRfqItem = (
     ),
     status,
     preferredLocation: String(item?.preferredLocation || ''),
+    preferredLocationDetails: Array.isArray(item?.preferredLocationDetails) && item.preferredLocationDetails.length > 0
+      ? item.preferredLocationDetails.map((d: any) => ({ city: d?.city || '', state: d?.state || '', country: d?.country || '' }))
+      : undefined,
     expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
     createdAt: String(item?.createdAt || ''),
     metrics: {

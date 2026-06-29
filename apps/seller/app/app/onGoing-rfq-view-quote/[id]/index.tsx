@@ -7,19 +7,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Spinner, RFQDetailsCard, ChangeRequestCard, PageHeader, Badge, QuoteDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
 import { Formik } from 'formik';
-import parse from 'html-react-parser';
-// import article from '../../../../assets/article.png';
-// import galleryBlack from '../../../../assets/galleryBlack.png';
-// import pdfPic from '../../../../assets/picture_as_pdf.png';
-// import download from '../../../../assets/Download.png';
-
 // static imports
-import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import {
   GET_ONGOING_ACCEPRED_QUOTE_DETAIL,
-  GET_ONGOING_RFQ_LIST,
-  RFQ_BY_QUOTE_ID,
 } from '../../../../graphql/queries/rfq';
 import { GET_PRODUCTS, GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
 import {
@@ -28,9 +19,8 @@ import {
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
-import { formatDate, getFileType } from 'apps/seller/utils/functions';
+import { formatDate } from 'apps/seller/utils/functions';
 import moment from 'moment';
-import { Edit3 } from 'lucide-react';
 import Image from 'next/image';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
@@ -44,11 +34,11 @@ import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
-// import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
   id: string;
   preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   isFutureHarvest: boolean;
   futureHarvestDateRange: {
     startDate: string;
@@ -580,15 +570,21 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
     try {
       setLoading(true);
-      const newPackageDimensions = !isLivestockProduct
+      const packageData = !isLivestockProduct
         ? packages.map((obj) => ({
-            length: parseFloat(obj.dimension.length),
-            height: parseFloat(obj.dimension.height),
-            width: parseFloat(obj.dimension.width),
-            measurementUnit: obj.dimension.unit,
-            weight: parseFloat(obj.weight.noOfboxes),
-            unit: obj.weight.unit,
-            boxCount: parseFloat(obj.numberOfBoxes),
+            packageType: 'Box',
+            boxDimensions: {
+              dimensionUnit: obj.dimension.unit || null,
+              length: parseFloat(obj.dimension.length) || null,
+              width: parseFloat(obj.dimension.width) || null,
+              height: parseFloat(obj.dimension.height) || null,
+              weightUnit: obj.weight.unit || null,
+              weightPerBox: parseFloat(obj.weight.noOfboxes) || null,
+              numberOfBoxes: parseFloat(obj.numberOfBoxes) || null,
+            },
+            bagDimensions: null,
+            barrelDimensions: null,
+            containerDimensions: null,
           }))
         : [];
       const input: any = {
@@ -612,7 +608,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         HSNCode: formData?.hsnCode,
       };
       if (!isLivestockProduct) {
-        input.packageDimensions = newPackageDimensions;
+        input.packageData = packageData;
       }
 
       // check if integrityTracker is true or any tracker data is provided
@@ -752,23 +748,45 @@ const OngoingRfqSumbitQuote = (props: any) => {
           TrackersRequired: res?.trackerData?.trackerRequired,
           trackerCost: res?.trackerData?.trackerCost,
         });
-        const formattedData = res?.packageDimensions?.map(
-          (item: any, index: any) => ({
-            id: index + 1,
-            dimension: {
-              length: item.length.toString(),
-              width: item.width.toString(),
-              height: item.height.toString(),
-              unit: item.measurementUnit,
-            },
-            weight: {
-              noOfboxes: item.weight.toString(),
-              unit: item.unit,
-            },
-            numberOfBoxes: item.boxCount.toString(),
-          })
-        );
-        setPackages(formattedData);
+        const formattedData = res?.packageData?.length > 0
+          ? res.packageData.map((item: any, index: number) => {
+              const type = item.packageType?.toLowerCase();
+              const dims = (
+                type === 'bag' ? item.bagDimensions :
+                type === 'barrel' ? item.barrelDimensions :
+                type === 'container' ? item.containerDimensions :
+                item.boxDimensions
+              ) || {};
+              return {
+                id: index + 1,
+                dimension: {
+                  length: dims.length?.toString() || '',
+                  width: dims.width?.toString() || '',
+                  height: dims.height?.toString() || '',
+                  unit: dims.dimensionUnit || '',
+                },
+                weight: {
+                  noOfboxes: (dims.weightPerBox ?? dims.weightPerBag ?? dims.weightPerBarrel ?? dims.weightPerContainer)?.toString() || '',
+                  unit: dims.weightUnit || '',
+                },
+                numberOfBoxes: (dims.numberOfBoxes ?? dims.numberOfBags ?? dims.numberOfBarrels ?? dims.numberOfContainers)?.toString() || '',
+              };
+            })
+          : res?.packageDimensions?.map((item: any, index: number) => ({
+              id: index + 1,
+              dimension: {
+                length: item.length?.toString() || '',
+                width: item.width?.toString() || '',
+                height: item.height?.toString() || '',
+                unit: item.measurementUnit || '',
+              },
+              weight: {
+                noOfboxes: item.weight?.toString() || '',
+                unit: item.unit || '',
+              },
+              numberOfBoxes: item.boxCount?.toString() || '',
+            }));
+        if (formattedData?.length > 0) setPackages(formattedData);
       }
       setShowSpinner(false);
     } catch (error) {
@@ -811,7 +829,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
   }, [selectedProductId]);
 
   const showQuoteForm = false;
-
   return (
     <section className="">
       <div className="container">
@@ -995,6 +1012,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       formatDate={formatDate}
                       preferredVendorLocation={rfqDetails?.preferredLocation}
                       preferredVendorLocationDisplay="inline"
+                      preferredLocationDetails={rfqDetails?.preferredLocationDetails}
                       hideIntegrityTrackerRow={isLivestockProduct}
                       onViewProfile={() => {
                         const buyerId = productInfo?.getProductByQuoteID?.data?.buyerId ||
@@ -1081,14 +1099,29 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
                     {/* Transport Details Card – shared UI */}
                     {(isLivestockProduct ||
-                      matchedItem?.packageDimensions?.length > 0 ||
+                      matchedItem?.packageData?.length > 0 ||
                       matchedItem?.pickUpAddress ||
                       matchedItem?.trackerData) && (
                         <TransportDetailsCard
-                          packages={matchedItem?.packageDimensions || []}
+                          packages={matchedItem?.packageData || []}
                           trackerData={matchedItem?.trackerData}
                           pickupAddressTitle="Pick up address"
-                          pickupAddress={matchedItem?.pickUpAddress}
+                          pickupAddress={
+                            matchedItem?.pickUpAddress
+                              ? (() => {
+                                  const src = matchedItem.pickUpAddress;
+                                  return {
+                                    ...src,
+                                    zipCode: src?.zipCode || src?.pincode || '',
+                                    phoneNumber: src?.phoneNumber || src?.phone || '',
+                                    contactName: src?.contactName || src?.contactPerson || '',
+                                    firmName: src?.firmName || '',
+                                    addressLableName: src?.addressLableName || '',
+                                    email: src?.email || '',
+                                  };
+                                })()
+                              : undefined
+                          }
                           integrityTracker={matchedItem?.integrityTracker}
                           isLivestockProduct={isLivestockProduct}
                           livestockDetails={isLivestockProduct ? livestockDetails : undefined}
