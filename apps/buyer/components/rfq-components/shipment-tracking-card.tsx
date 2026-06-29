@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import Image from 'next/image';
-import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
+import { Globe, MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
 import QRCodeModal from '../modal/qr-code-modal';
 import styles from './shipment-tracking-card.module.css';
@@ -16,6 +16,7 @@ interface ShipmentTrackingCardProps {
   onGenerateQR?: () => void;
   qrLoading?: boolean;
   refetchOrderDetails?: () => void;
+  bottomContent?: React.ReactNode;
 }
 
 export default function ShipmentTrackingCard({
@@ -24,6 +25,7 @@ export default function ShipmentTrackingCard({
   onGenerateQR,
   qrLoading = false,
   refetchOrderDetails,
+  bottomContent,
 }: ShipmentTrackingCardProps) {
   console.log("🚀 ~ ShipmentTrackingCard ~ orderData:", orderData)
   const [showItems, setShowItems] = useState(false);
@@ -315,6 +317,13 @@ export default function ShipmentTrackingCard({
         </div>
       </div>
 
+      {orderData?.isInternational && (
+        <div className={styles.internationalBadge}>
+          <Globe size={13} />
+          <span>International Shipment &mdash; {pickupAddress?.country || 'N/A'} &rarr; {deliveryAddress?.country || 'N/A'}</span>
+        </div>
+      )}
+
       {/* View Items Link */}
       {hasPackageDetails && (
         <div className={styles.viewItemsSection}>
@@ -426,6 +435,12 @@ export default function ShipmentTrackingCard({
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {bottomContent && (
+        <div style={{ borderTop: '1px solid #e5e7eb' }}>
+          {bottomContent}
         </div>
       )}
 

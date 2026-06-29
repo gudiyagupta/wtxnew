@@ -197,6 +197,10 @@
   background: #111827;
 }
 
+.bottomContent {
+  border-top: 1px solid #e5e7eb;
+}
+
 @media (max-width: 768px) {
   .carrierSection {
     padding: 14px 12px;

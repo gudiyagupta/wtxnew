@@ -378,6 +378,7 @@ const mapDhlRate = (rate: any, index: number): ShippingService => {
   };
 };
 
+
 const ArrangeTransport: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -665,6 +666,7 @@ const ArrangeTransport: React.FC = () => {
       toast.error('Failed to save shipment details');
     },
   });
+
 
   // Format address for display
   const formatAddressDisplay = useCallback((address: {
@@ -1383,6 +1385,7 @@ const ArrangeTransport: React.FC = () => {
   const hasRates = fedExServices.length > 0 || upsServices.length > 0 || dhlServices.length > 0;
   const isRatesLoading = loadingRates || loadingGetRates;
   const isGetQuotesDisabled = isRatesLoading;
+ 
 
   return (
     <div className={styles.container}>
@@ -1629,7 +1632,7 @@ const ArrangeTransport: React.FC = () => {
           </button>
         </section>
 
-        {/* Choose Providers and Package Section - Only show when rates are available */}
+{/* Choose Providers and Package Section - Only show when rates are available */}
         {hasRates && (
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Choose Providers and Package</h2>
