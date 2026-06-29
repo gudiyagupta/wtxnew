@@ -33,6 +33,7 @@ interface ShipmentDetailsCardProps {
   useCompletionActionButtons?: boolean;
   hideActions?: boolean;
   submitFeedbackLabel?: string;
+  bottomContent?: React.ReactNode;
 }
 
 export default function ShipmentDetailsCard({
@@ -63,6 +64,7 @@ export default function ShipmentDetailsCard({
   useCompletionActionButtons = false,
   hideActions = false,
   submitFeedbackLabel = 'Submit',
+  bottomContent,
 }: ShipmentDetailsCardProps) {
   const displayBusinessName =
     typeof businessName === 'string' ? businessName.trim() : '';
@@ -236,6 +238,12 @@ export default function ShipmentDetailsCard({
           </div>
         </div>
       </div>}
+
+      {bottomContent && (
+        <div className={styles.bottomContent}>
+          {bottomContent}
+        </div>
+      )}
     </>
   );
 }

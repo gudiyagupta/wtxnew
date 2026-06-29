@@ -1,3 +1,4 @@
+export * from './lib/trade-documents';
 export * from './lib/admin-menu/admin-menu';
 export { AdminPageHeader } from './lib/admin-page-header/admin-page-header';
 export { ClientHeader } from './lib/client-header/client-header';
@@ -52,6 +53,7 @@ export * from './lib/confirmation-dialog';
 export * from './components/module-password';
 export * from './components/transaction-detail';
 export * from './lib/third-party-logistics/Dynamic-third-party-accordian';
+export * from './lib/shipment-badge';
 export * from './lib/blockchain-details-modal';
 export * from './lib/report-message-modal';
 export * from './lib/blocked-user-banner';

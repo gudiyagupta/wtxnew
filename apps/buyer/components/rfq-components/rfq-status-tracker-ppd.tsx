@@ -81,6 +81,7 @@ interface RFQStatusTrackerProps {
   rfqloading?: any;
   handleToggleSelect?: any;
   isLivestockProduct?: boolean;
+  renderTradeDocsForOrder?: (orderId: string, orderStatus: string, orderDetails?: any) => React.ReactNode;
 }
 
 // Map API status values to display steps
@@ -141,6 +142,7 @@ export default function RFQStatusTrackerPpd({
   getBoxCount,
   rfqloading,
   isLivestockProduct = false,
+  renderTradeDocsForOrder,
 }: RFQStatusTrackerProps) {
   const isLivestockOrder = useMemo(() => {
     // Use the prop if provided, otherwise detect from orderData
@@ -351,6 +353,9 @@ export default function RFQStatusTrackerPpd({
     key: string;
     showReviewSection: boolean;
     content: React.ReactElement;
+    tradeDocsOrderId?: any;
+    tradeDocsOrderStatus?: any;
+    tradeDocsOrderDetails?: any;
   }> = [];
 
   if (shouldShowStandalonePpdSummaryCard) {
@@ -413,10 +418,15 @@ export default function RFQStatusTrackerPpd({
     const orderIsInTransit = transxOrder.orderStatus === 'IN_TRANSIT';
     const filteredPackageDetails = orderData?.packageDetails;
     const showReviewSection = index === 0;
+    const transxCardOrderId = transxOrder.id || transxOrder.transxId || '';
+    const transxCardOrderStatus = transxOrder.orderStatus || '';
 
     summaryCardsToRender.push({
-      key: transxOrder.id || transxOrder.transxId || `transx-${index}`,
+      key: transxCardOrderId || `transx-${index}`,
       showReviewSection,
+      tradeDocsOrderId: transxCardOrderId,
+      tradeDocsOrderStatus: transxCardOrderStatus,
+      tradeDocsOrderDetails: transxOrder,
       content: (
         <SellerOrderSummary
           orderData={transxOrder}
@@ -471,6 +481,7 @@ export default function RFQStatusTrackerPpd({
           }}
           isBspgFlow={isBspgFlow}
           showReviewSection={showReviewSection}
+          bottomContent={renderTradeDocsForOrder?.(transxCardOrderId, transxCardOrderStatus, transxOrder)}
         />
       ),
     });
@@ -659,8 +670,10 @@ export default function RFQStatusTrackerPpd({
               marginTop: '24px',
             }}
           >
-            {visibleSummaryCards.map(({ key, content }) => (
-              <React.Fragment key={key}>{content}</React.Fragment>
+            {visibleSummaryCards.map(({ key, content }: any) => (
+              <React.Fragment key={key}>
+                {content}
+              </React.Fragment>
             ))}
           </div>
         )}
