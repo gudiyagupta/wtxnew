@@ -51,7 +51,7 @@ const trust = [
   {
     icon: Link2,
     title: 'Blockchain-Anchored Audit Trails',
-    desc: 'Tamper-evident. Trade records and worker credentials protected by cryptography, not promises.',
+    desc: 'Tamper-evident. Transaction records and worker credentials protected by cryptography, not promises.',
   },
 ];
 
@@ -79,7 +79,7 @@ export function WTXAboutSections() {
                 Source to settlement.
               </h3>
               <p className="mt-4 text-white/80">
-                A single trade, a coffee shipment, a citrus order, a sauce
+                A single transaction, a coffee shipment, a citrus order, a sauce
                 production run, moves through buyer, seller, processor, freight
                 provider, and settlement on the same platform. No re-keying. No
                 lost custody. No middlemen extracting value the chain never
@@ -749,7 +749,7 @@ function TrustArchitectureStack() {
       id: 'application',
       name: 'Application Layer',
       tag: 'L05',
-      caption: 'Where every trade enters the system',
+      caption: 'Where every order enters the system',
       accent: '#3FB6FF',
       chips: [
         { icon: ShoppingCart, label: 'Buyer App' },
@@ -818,16 +818,16 @@ function TrustArchitectureStack() {
       <div className="flex flex-wrap items-end justify-between gap-4 px-8 md:px-10 pt-8 md:pt-10 pb-6 border-b border-white/5">
         <div>
           <span className="text-[11px] uppercase tracking-[0.22em] text-accent-green/90 font-semibold">
-            Global trade infrastructure
+            Global food infrastructure
           </span>
           <h3 className="mt-2 text-2xl md:text-3xl font-bold tracking-tight">
-            Every trade passes through the stack.
+            Every transaction passes through the stack.
           </h3>
         </div>
         <div className="flex items-center gap-3 text-[11px] text-white/55">
           <span className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse" />
-            Live trade in flight
+            Live order in flight
           </span>
         </div>
       </div>
@@ -903,9 +903,8 @@ function TrustArchitectureStack() {
               {/* Layer body — cards */}
               {layer.cards && (
                 <div
-                  className={`grid gap-4 ${
-                    layer.cards.length > 1 ? 'md:grid-cols-2' : ''
-                  }`}
+                  className={`grid gap-4 ${layer.cards.length > 1 ? 'md:grid-cols-2' : ''
+                    }`}
                 >
                   {layer.cards.map((c) => (
                     <div
@@ -1017,7 +1016,7 @@ const FLYWHEEL_STEPS: FlywheelStep[] = [
     verb: 'creates',
   },
   {
-    label: 'Trusted Trade',
+    label: 'Trusted Transactions',
     cause: 'Every promise enforceable. Every milestone provable.',
     Icon: Handshake,
     color: '#00C461',

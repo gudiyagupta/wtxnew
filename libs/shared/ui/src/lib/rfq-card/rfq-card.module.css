@@ -207,6 +207,31 @@
   font-weight: 500;
 }
 
+/* Oversell Risk — danger treatment (never a success badge). */
+.badgeRisk {
+  background: #fef3f2;
+  border-color: #fecdca;
+  color: #b42318;
+  font-weight: 500;
+}
+
+/* Positive BRD secondary badge (Best Match / Stock Fit / MOQ / Price / High Demand). */
+.badgePositive {
+  background: #ecfdf3;
+  border-color: #a6f4c5;
+  color: #067647;
+  font-weight: 500;
+}
+
+/* Plain metadata (status, views) shown alongside recommendation badges
+   without occupying a badge slot. */
+.metaText {
+  color: #667085;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
 .toneSuccess {
   background: #ffffff;
   border-color: #a6f4c5;

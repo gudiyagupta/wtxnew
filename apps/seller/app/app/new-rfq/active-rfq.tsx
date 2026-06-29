@@ -55,6 +55,7 @@ type GraphQLRfqItem = {
   detailRequirements?: string | null;
   additionalNotes?: string | null;
   preferredLocation?: string[] | null;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[] | null;
   status: string;
   expiryDate?: string | null;
   createdAt: string;
@@ -64,7 +65,10 @@ type GraphQLRfqItem = {
 };
 
 // Mapping function to transform GraphQL response to RfqItem
-export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
+export const mapGraphQLRfqToRfqItem = (
+  item: any,
+  isAiRecommended = false
+): RfqItem => {
   // Normalize status to match RfqStatus type based on typename
   const normalizeStatus = (
     status: string | undefined,
@@ -112,6 +116,9 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
     buyer: String(item?.buyerName || ''),
     buyerId: item?.buyerId || '',
     preferredLocation: String(item?.preferredLocation || ''),
+    preferredLocationDetails: Array.isArray(item?.preferredLocationDetails) && item.preferredLocationDetails.length > 0
+      ? item.preferredLocationDetails.map((d: any) => ({ city: d?.city || '', state: d?.state || '', country: d?.country || '' }))
+      : undefined,
     description: String(
       item?.detailRequirements || item?.additionalNotes || ''
     ),
@@ -129,6 +136,15 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
       typeof item?.recommendationScore === 'number'
         ? Math.round(item.recommendationScore * 100)
         : undefined,
+    isAiRecommended,
+    oversellRisk: isAiRecommended
+      ? typeof item?.oversellRisk === 'boolean'
+        ? item.oversellRisk
+        : null
+      : undefined,
+    recommendationBadge: isAiRecommended
+      ? item?.recommendationBadge ?? null
+      : undefined,
   };
 
   return mappedItem;
@@ -136,9 +152,10 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
 
 // Helper function to map array of GraphQL items
 export const mapGraphQLRfqsToRfqItems = (
-  items: GraphQLRfqItem[]
+  items: GraphQLRfqItem[],
+  isAiRecommended = false
 ): RfqItem[] => {
-  return items.map(mapGraphQLRfqToRfqItem);
+  return items.map((item) => mapGraphQLRfqToRfqItem(item, isAiRecommended));
 };
 
 interface ActiveRfqProps {
@@ -185,6 +202,8 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
+  const [countrySearch, setCountrySearch] = useState('');
+  const [pendingCountries, setPendingCountries] = useState<string[]>([]);
   const [aiRecommended, setAiRecommended] = useState(false);
   const [recommendedRfqPage, setRecommendedRfqPage] = useState(0);
   const [otherRfqPage, setOtherRfqPage] = useState(0);
@@ -346,7 +365,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     };
   }, [queryInput, startPolling, stopPolling]);
   // api - get user details
-  const { data: sellerData } = useQuery(GET_USER_DETAILS, {
+  const { data: sellerData, refetch: refetchSellerData } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSeller
     },
@@ -422,22 +441,37 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       applyLocationFilter(null, '', null);
       return;
     }
+
+    const effectiveLabel = locationLabel || sellerLocation?.label || '';
+    const effectiveCountry = locationFilter?.countryName || sellerLocation?.countryName || sellerLocation?.countryCode || '';
+    const effectiveState = locationFilter?.state || sellerLocation?.state || '';
+    const effectiveCity = locationFilter?.city || sellerLocation?.city || '';
+
     setSelectedCountries([]);
-    applyLocationFilter({ type: filterType }, '', filterType);
+
+    if (filterType === 'INTERNATIONAL') {
+      applyLocationFilter({ type: 'INTERNATIONAL' }, '', 'INTERNATIONAL');
+      return;
+    }
+    if (filterType === 'SAME_COUNTRY') {
+      if (!effectiveCountry) { setShowLocationModal(true); return; }
+      applyLocationFilter({ type: 'SAME_COUNTRY', countryName: effectiveCountry }, effectiveLabel, 'SAME_COUNTRY');
+      return;
+    }
+    if (filterType === 'SAME_STATE') {
+      if (!effectiveState) { setShowLocationModal(true); return; }
+      applyLocationFilter({ type: 'SAME_STATE', countryName: effectiveCountry, state: effectiveState }, effectiveLabel, 'SAME_STATE');
+      return;
+    }
+    // NEAR_ME
+    if (!effectiveLabel) { setShowLocationModal(true); return; }
+    applyLocationFilter({ type: 'NEAR_ME', countryName: effectiveCountry, state: effectiveState, city: effectiveCity, radiusKm: 100 }, effectiveLabel, 'NEAR_ME');
   };
 
   const handleCountryToggle = (code: string) => {
-    const next = selectedCountries.includes(code)
-      ? selectedCountries.filter((c) => c !== code)
-      : [...selectedCountries, code];
-    setSelectedCountries(next);
-    if (next.length > 0) {
-      setActiveQuickFilter(null);
-      setLocationFilter({ type: 'COUNTRY' });
-      setCurrentPage(0);
-    } else {
-      applyLocationFilter(null, '', null);
-    }
+    setPendingCountries((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
+    );
   };
 
   const handleApplyLocation = (location: LocationState) => {
@@ -457,11 +491,14 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             source: hasCoordinates ? 'AUTO_DETECT' : 'MANUAL',
           },
         },
+      }).then(() => {
+        refetchSellerData();
       }).catch(() => {});
     }
 
     if (location.searchText?.trim()) {
       setSelectedCountries([]);
+      setActiveQuickFilter(null);
       applyLocationFilter(
         {
           type: 'MANUAL',
@@ -481,6 +518,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         : 'SAME_COUNTRY';
 
     setSelectedCountries([]);
+    setActiveQuickFilter(null);
     applyLocationFilter(
       {
         type: filterType,
@@ -494,7 +532,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         radiusKm: hasCoordinates ? 100 : undefined,
       },
       location.label,
-      filterType
+      null
     );
     setShowLocationModal(false);
   };
@@ -538,7 +576,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     if (!aiRecommended) return [];
     const items = data?.getCombinedRFQs?.recommended_rfqs;
     if (!Array.isArray(items)) return [];
-    return mapGraphQLRfqsToRfqItems(items);
+    return mapGraphQLRfqsToRfqItems(items, true);
   }, [data, aiRecommended]);
 
   const otherRfqs = useMemo(() => {
@@ -575,6 +613,16 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       setRecommendedRfqPage(maxPageIndex);
     }
   }, [recommendedRfqs.length, recommendedRfqPage, pageSize]);
+
+  const emptyStateContext = data?.getCombinedRFQs?.emptyStateContext;
+
+  const otherAvailableRFQs = useMemo(() => {
+    const items = data?.getCombinedRFQs?.otherAvailableRFQs;
+    if (!Array.isArray(items)) return [];
+    return mapGraphQLRfqsToRfqItems(items);
+  }, [data]);
+
+  const otherAvailableTotal: number = data?.getCombinedRFQs?.otherAvailableTotal || 0;
 
   // Get total count from API
   const totalItems = data?.getCombinedRFQs?.total || 0;
@@ -739,6 +787,25 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
         </header>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {sellerData && !sellerLocation && !locationLabel && (
+              <div style={{ alignItems: 'center', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
+                <div style={{ alignItems: 'center', display: 'flex', gap: '10px', fontSize: '14px' }}>
+                  <i className="fa fa-exclamation-circle" style={{ color: '#d97706', fontSize: '18px' }} />
+                  <span>
+                    <span style={{ color: '#92400e', fontWeight: 700 }}>Your location is not set.</span>
+                    <span style={{ color: '#92400e', fontWeight: 400 }}> Set your location to see RFQs near you and get better matches.</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowLocationModal(true)}
+                  style={{ background: '#d97706', border: 0, borderRadius: '8px', color: '#ffffff', cursor: 'pointer', fontSize: '13px', fontWeight: 600, padding: '6px 14px', whiteSpace: 'nowrap' }}
+                >
+                  Set Location
+                </button>
+              </div>
+            )}
+
             <div style={{ alignItems: 'center', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', padding: '10px 16px' }}>
               <div style={{ alignItems: 'center', display: 'flex', gap: '8px', fontSize: '14px' }}>
                 <i className="fa fa-map-marker" style={{ color: '#1fc16b', fontSize: '16px' }} />
@@ -817,50 +884,91 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
               <div style={{ position: 'relative' }}>
                 <button
                   type="button"
-                  onClick={() => setShowCountryDropdown((prev) => !prev)}
-                  style={{ alignItems: 'center', background: '#ffffff', border: `1px solid ${selectedCountries.length > 0 ? '#1fc16b' : '#d7d7d7'}`, borderRadius: '10px', color: selectedCountries.length > 0 ? '#101828' : '#667085', cursor: 'pointer', display: 'flex', fontSize: '14px', gap: '6px', minWidth: '220px', padding: '8px 12px' }}
+                  onClick={() => {
+                    if (!showCountryDropdown) {
+                      setPendingCountries(selectedCountries);
+                      setCountrySearch('');
+                    }
+                    setShowCountryDropdown((prev) => !prev);
+                  }}
+                  style={{ alignItems: 'center', background: '#ffffff', border: `1px solid ${selectedCountries.length > 0 ? '#1fc16b' : '#d7d7d7'}`, borderRadius: '10px', color: selectedCountries.length > 0 ? '#101828' : '#667085', cursor: 'pointer', display: 'flex', fontSize: '14px', gap: '6px', padding: '8px 14px' }}
                 >
+                  {/* <i className="fa fa-flag" style={{ color: selectedCountries.length > 0 ? '#1fc16b' : '#667085', fontSize: '13px' }} /> */}
                   <span style={{ flex: 1, textAlign: 'left' }}>
                     {selectedCountries.length === 0
-                      ? 'Country filter'
+                      ? 'Country'
                       : selectedCountries.length === 1
                         ? countryOptions.find((c) => c.code === selectedCountries[0])?.name || selectedCountries[0]
-                        : `${selectedCountries.length} countries selected`}
+                        : `${selectedCountries.length} Countries`}
                   </span>
                   <i className={`fa fa-chevron-${showCountryDropdown ? 'up' : 'down'}`} style={{ color: '#667085', fontSize: '12px' }} />
                 </button>
                 {showCountryDropdown && (
                   <>
                     <div onClick={() => setShowCountryDropdown(false)} style={{ bottom: 0, left: 0, position: 'fixed', right: 0, top: 0, zIndex: 99 }} />
-                    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.12)', maxHeight: '240px', minWidth: '240px', overflowY: 'auto', position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 100 }}>
-                      {selectedCountries.length > 0 && (
-                        <div style={{ borderBottom: '1px solid #f1f5f9', padding: '6px 12px' }}>
-                          <button
-                            type="button"
-                            onClick={() => { setSelectedCountries([]); applyLocationFilter(null, '', null); }}
-                            style={{ background: 'transparent', border: 0, color: '#ef4444', cursor: 'pointer', fontSize: '12px', fontWeight: 600, padding: 0 }}
-                          >
-                            Clear all
-                          </button>
+                    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.12)', display: 'flex', flexDirection: 'column', minWidth: '260px', position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 100 }}>
+                      <div style={{ borderBottom: '1px solid #f1f5f9', padding: '8px 12px' }}>
+                        <div style={{ alignItems: 'center', background: '#f9fafb', border: '1px solid #e2e8f0', borderRadius: '8px', display: 'flex', gap: '6px', padding: '6px 10px' }}>
+                          <i className="fa fa-search" style={{ color: '#9ca3af', fontSize: '12px' }} />
+                          <input
+                            type="text"
+                            placeholder="Search country..."
+                            value={countrySearch}
+                            onChange={(e) => setCountrySearch(e.target.value)}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{ background: 'transparent', border: 0, color: '#101828', flex: 1, fontSize: '13px', outline: 'none', padding: 0 }}
+                          />
                         </div>
-                      )}
-                      {countryOptions.map((country) => {
-                        const isChecked = selectedCountries.includes(country.code);
-                        return (
-                          <label
-                            key={country.code}
-                            style={{ alignItems: 'center', background: isChecked ? '#f0fdf4' : 'transparent', cursor: 'pointer', display: 'flex', gap: '8px', padding: '8px 12px' }}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={() => handleCountryToggle(country.code)}
-                              style={{ accentColor: '#1fc16b', cursor: 'pointer', height: '16px', width: '16px' }}
-                            />
-                            <span style={{ color: '#101828', fontSize: '13px' }}>{country.name}</span>
-                          </label>
-                        );
-                      })}
+                      </div>
+                      <div style={{ maxHeight: '220px', overflowY: 'auto' }}>
+                        {countryOptions
+                          .filter((c) => c.name.toLowerCase().includes(countrySearch.toLowerCase()))
+                          .map((country) => {
+                            const isChecked = pendingCountries.includes(country.code);
+                            const flagEmoji = country.code.toUpperCase().replace(/./g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+                            return (
+                              <label
+                                key={country.code}
+                                style={{ alignItems: 'center', background: isChecked ? '#f0fdf4' : 'transparent', cursor: 'pointer', display: 'flex', gap: '8px', padding: '8px 12px' }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => handleCountryToggle(country.code)}
+                                  style={{ accentColor: '#1fc16b', cursor: 'pointer', flexShrink: 0, height: '16px', width: '16px' }}
+                                />
+                                <span style={{ flexShrink: 0, fontSize: '16px', lineHeight: '1' }}>{flagEmoji}</span>
+                                <span style={{ color: '#101828', flex: 1, fontSize: '13px' }}>{country.name}</span>
+                              </label>
+                            );
+                          })}
+                      </div>
+                      <div style={{ borderTop: '1px solid #f1f5f9', display: 'flex', gap: '8px', padding: '10px 12px' }}>
+                        <button
+                          type="button"
+                          onClick={() => setPendingCountries([])}
+                          style={{ background: '#ffffff', border: '1px solid #d7d7d7', borderRadius: '8px', color: '#374151', cursor: 'pointer', flex: 1, fontSize: '13px', fontWeight: 500, padding: '7px 0' }}
+                        >
+                          Clear
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedCountries(pendingCountries);
+                            if (pendingCountries.length > 0) {
+                              setActiveQuickFilter(null);
+                              setLocationFilter({ type: 'COUNTRY' });
+                              setCurrentPage(0);
+                            } else {
+                              applyLocationFilter(null, '', null);
+                            }
+                            setShowCountryDropdown(false);
+                          }}
+                          style={{ background: '#1fc16b', border: '1px solid #1fc16b', borderRadius: '8px', color: '#ffffff', cursor: 'pointer', flex: 1, fontSize: '13px', fontWeight: 600, padding: '7px 0' }}
+                        >
+                          Apply
+                        </button>
+                      </div>
                     </div>
                   </>
                 )}
@@ -969,9 +1077,22 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
             )}
 
             {recommendedRfqs.length === 0 && otherRfqs.length === 0 && (
-              <div className={styles.emptyResult}>
-                <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
-              </div>
+              selectedCountries.length > 0 ? (
+                <div style={{ textAlign: 'center', padding: '32px 16px 16px' }}>
+                  <i className="fa fa-globe" style={{ color: '#d1d5db', display: 'block', fontSize: '36px', marginBottom: '12px' }} />
+                  <h3 style={{ color: '#101828', fontWeight: 700, marginBottom: '8px' }}>
+                    No RFQs for the selected {selectedCountries.length === 1 ? 'country' : 'countries'}
+                  </h3>
+                  <p style={{ color: '#667085', fontSize: '14px', margin: 0 }}>
+                    No RFQs match your selected {selectedCountries.length === 1 ? 'country' : 'countries'}, but we have{' '}
+                    <span style={{ color: '#1570EF', fontWeight: 600 }}>{otherAvailableTotal} other RFQs</span> present.
+                  </p>
+                </div>
+              ) : (
+                <div className={styles.emptyResult}>
+                  <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
+                </div>
+              )
             )}
           </>
         ) : (
@@ -998,11 +1119,76 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 )}
               </>
             ) : (
-              <div className={styles.emptyResult}>
-                <h2 className={styles.emptyResultTitle}>
-                  No active RFQ
-                </h2>
-              </div>
+              <>
+                {selectedCountries.length > 0 ? (
+                  <>
+                    <div style={{ textAlign: 'center', padding: '32px 16px 16px' }}>
+                      <i className="fa fa-globe" style={{ color: '#d1d5db', display: 'block', fontSize: '36px', marginBottom: '12px' }} />
+                      <h3 style={{ color: '#101828', fontWeight: 700, marginBottom: '8px' }}>
+                        No RFQs for the selected {selectedCountries.length === 1 ? 'country' : 'countries'}
+                      </h3>
+                      <p style={{ color: '#667085', fontSize: '14px', margin: 0 }}>
+                        No RFQs match your selected {selectedCountries.length === 1 ? 'country' : 'countries'}, but we have{' '}
+                        <span style={{ color: '#1570EF', fontWeight: 600 }}>{otherAvailableTotal} other RFQs</span> present.
+                      </p>
+                    </div>
+                    {otherAvailableRFQs.length > 0 && (
+                      <div style={{ marginTop: '24px' }}>
+                        <p style={{ color: '#667085', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '12px', textTransform: 'uppercase' }}>
+                          Other Available RFQs
+                        </p>
+                        <div className={`${styles.rfqGrid} cursor-pointer`}>
+                          {otherAvailableRFQs.map((rfq) => (
+                            <RfqCard
+                              key={rfq.id}
+                              rfq={rfq}
+                              onSubmitQuotation={handleSubmitQuotation}
+                              showMoreOptions={false}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {emptyStateContext?.hasResultsInSelectedCountry === false && emptyStateContext?.selectedCountry ? (
+                      <div className={styles.emptyResult}>
+                        <div style={{ fontSize: 40, marginBottom: 8 }}>🔍</div>
+                        <h2 className={styles.emptyResultTitle}>
+                          No RFQs from {emptyStateContext.selectedCountry}
+                        </h2>
+                        <p className={styles.emptyResultDescription}>
+                          Right now, we don&apos;t have any RFQs from {emptyStateContext.selectedCountry},{' '}
+                          but we have {otherAvailableTotal > 0 ? otherAvailableTotal : 'other'} RFQ{otherAvailableTotal !== 1 ? 's' : ''} for you!
+                        </p>
+                      </div>
+                    ) : (
+                      <div className={styles.emptyResult}>
+                        <h2 className={styles.emptyResultTitle}>No active RFQ</h2>
+                      </div>
+                    )}
+                    {otherAvailableRFQs.length > 0 && (
+                      <div>
+                        <div className={styles.sectionLabel}>
+                          <span>OTHER AVAILABLE RFQS</span>
+                          <span className={styles.sectionCount}>{otherAvailableTotal || otherAvailableRFQs.length}</span>
+                        </div>
+                        <div className={`${styles.rfqGrid} cursor-pointer`}>
+                          {otherAvailableRFQs.map((rfq) => (
+                            <RfqCard
+                              key={rfq.id}
+                              rfq={rfq}
+                              onSubmitQuotation={handleSubmitQuotation}
+                              showMoreOptions={false}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </>
             )}
           </>
         )}

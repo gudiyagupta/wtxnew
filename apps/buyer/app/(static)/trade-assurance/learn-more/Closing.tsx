@@ -281,8 +281,7 @@ export function Closing() {
           transition={{ duration: 1, delay: 1.3 }}
           className="mt-16 text-[11px] uppercase tracking-[0.32em] text-white/35"
         >
-          Trade Assurance · The default state of every trade
-        </motion.div>
+          Buyer Protection · The default state of every  transaction        </motion.div>
       </div>
     </section>
   );

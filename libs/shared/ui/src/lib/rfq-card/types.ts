@@ -12,6 +12,15 @@ export interface RfqMetrics {
   quotations: number;
 }
 
+// BRD Section 10 visual badges, mirrored from seller-be RFQRecommendationBadge.
+export type RfqRecommendationBadge =
+  | 'OVERSELL_RISK'
+  | 'BEST_MATCH'
+  | 'STOCK_FIT'
+  | 'MOQ_MATCH'
+  | 'PRICE_FIT'
+  | 'HIGH_DEMAND';
+
 export interface RfqItem {
   id: string;
   title: string;
@@ -19,6 +28,7 @@ export interface RfqItem {
   buyerId: string;
   description: string;
   preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   status: RfqStatus;
   expiresOn?: string;
   createdAt: string;
@@ -41,6 +51,12 @@ export interface RfqItem {
   quoteId?: string;
   // AI recommendation match percentage (0..100). Set only for recommended RFQs.
   matchScorePercent?: number;
+  // Set true only for cards rendered in the AI Recommended section.
+  isAiRecommended?: boolean;
+  // Oversell warning (BRD §10.6). true=risky, false=safe, null=unknown. Recommended only.
+  oversellRisk?: boolean | null;
+  // At most one BRD §10 secondary badge. Recommended only.
+  recommendationBadge?: RfqRecommendationBadge | null;
 }
 
 export interface RfqCardProps {

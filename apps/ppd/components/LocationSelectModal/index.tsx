@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import PlacesAutocomplete, {
+  geocodeByPlaceId,
+} from 'react-places-autocomplete';
 
 export interface LocationState {
   label: string;
@@ -19,6 +22,7 @@ interface LocationSelectModalProps {
   currentLocation: LocationState | null;
   onApply: (location: LocationState) => void;
   onClose: () => void;
+  onReset?: () => void;
   apiRecentLocations?: LocationState[];
 }
 
@@ -27,7 +31,6 @@ const MAX_RECENT_LOCATIONS = 5;
 
 const readLocationHistory = (): LocationState[] => {
   if (typeof window === 'undefined') return [];
-
   try {
     const stored = window.localStorage.getItem(LOCATION_HISTORY_KEY);
     const parsed = stored ? JSON.parse(stored) : [];
@@ -43,21 +46,25 @@ const writeLocationHistory = (location: LocationState): LocationState[] => {
     location,
     ...current.filter((item) => item.label !== location.label),
   ].slice(0, MAX_RECENT_LOCATIONS);
-
   window.localStorage.setItem(LOCATION_HISTORY_KEY, JSON.stringify(next));
   return next;
 };
 
-const formatCoordinateLabel = (lat: number, lon: number, fallback?: LocationState | null) => {
+const formatCoordinateLabel = (
+  lat: number,
+  lon: number,
+  fallback?: LocationState | null
+) => {
   if (fallback?.countryName || fallback?.countryCode || fallback?.state) {
-    return [fallback.state, fallback.countryName || fallback.countryCode].filter(Boolean).join(', ');
+    return [fallback.state, fallback.countryName || fallback.countryCode]
+      .filter(Boolean)
+      .join(', ');
   }
-
   return `Detected location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
 };
 
-const findPlaceComponent = (components: any[] = [], type: string) =>
-  components.find((component) => component?.types?.includes(type));
+const findComponent = (components: any[] = [], type: string) =>
+  components.find((c) => c?.types?.includes(type));
 
 const parseGooglePlaceLocation = (place: any): LocationState | null => {
   const components = Array.isArray(place?.address_components)
@@ -65,15 +72,15 @@ const parseGooglePlaceLocation = (place: any): LocationState | null => {
     : [];
   if (!components.length) return null;
 
-  const country = findPlaceComponent(components, 'country');
-  const state = findPlaceComponent(components, 'administrative_area_level_1');
+  const country = findComponent(components, 'country');
+  const state = findComponent(components, 'administrative_area_level_1');
   const city =
-    findPlaceComponent(components, 'locality') ||
-    findPlaceComponent(components, 'postal_town') ||
-    findPlaceComponent(components, 'administrative_area_level_2') ||
-    findPlaceComponent(components, 'sublocality') ||
-    findPlaceComponent(components, 'sublocality_level_1');
-  const postalCode = findPlaceComponent(components, 'postal_code');
+    findComponent(components, 'locality') ||
+    findComponent(components, 'postal_town') ||
+    findComponent(components, 'administrative_area_level_2') ||
+    findComponent(components, 'sublocality') ||
+    findComponent(components, 'sublocality_level_1');
+  const postalCode = findComponent(components, 'postal_code');
   const location = place?.geometry?.location;
   const lat = typeof location?.lat === 'function' ? location.lat() : undefined;
   const lon = typeof location?.lng === 'function' ? location.lng() : undefined;
@@ -102,18 +109,19 @@ const LocationSelectModal = ({
   currentLocation,
   onApply,
   onClose,
+  onReset,
   apiRecentLocations = [],
 }: LocationSelectModalProps) => {
   const [history, setHistory] = useState<LocationState[]>([]);
-  const [selectedLocation, setSelectedLocation] = useState<LocationState | null>(currentLocation);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedLocation, setSelectedLocation] =
+    useState<LocationState | null>(currentLocation);
+  const [placeQuery, setPlaceQuery] = useState('');
   const [isDetecting, setIsDetecting] = useState(false);
   const [error, setError] = useState('');
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [isMapsReady, setIsMapsReady] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-
     const localHistory = readLocationHistory();
     const localLabels = new Set(localHistory.map((l) => l.label));
     const merged = [
@@ -122,78 +130,38 @@ const LocationSelectModal = ({
     ].slice(0, MAX_RECENT_LOCATIONS);
     setHistory(merged);
     setSelectedLocation(currentLocation);
-    setSearchTerm('');
+    setPlaceQuery('');
     setError('');
   }, [currentLocation, open, apiRecentLocations]);
 
+  // Poll for the already-loaded Google Maps instead of using LoadScript
+  // (LoadScript conflicts when Maps is already on the page via <Script> in layout)
   useEffect(() => {
     if (!open) return;
-
-    let cleanupAutocomplete: (() => void) | null = null;
-    let initialized = false;
-
-    const initializeAutocomplete = () => {
-      if (initialized || typeof window === 'undefined') return false;
-
-      const googleMaps = (window as any).google?.maps;
-      const input = searchInputRef.current;
-      if (!googleMaps?.places || !input) return false;
-
-      const autocomplete = new googleMaps.places.Autocomplete(input, {
-        fields: ['address_components', 'formatted_address', 'geometry', 'name'],
-      });
-
-      const listener = autocomplete.addListener('place_changed', () => {
-        const parsedLocation = parseGooglePlaceLocation(autocomplete.getPlace());
-        if (!parsedLocation) {
-          setError('Select a suggested location or continue with manual text search.');
-          return;
-        }
-
-        setError('');
-        setSelectedLocation(parsedLocation);
-        setSearchTerm(parsedLocation.label);
-      });
-
-      cleanupAutocomplete = () => listener?.remove?.();
-      initialized = true;
-      return true;
-    };
-
-    if (initializeAutocomplete()) {
-      return () => cleanupAutocomplete?.();
+    if ((window as any).google?.maps?.places) {
+      setIsMapsReady(true);
+      return;
     }
-
     const interval = window.setInterval(() => {
-      if (initializeAutocomplete()) {
+      if ((window as any).google?.maps?.places) {
+        setIsMapsReady(true);
         window.clearInterval(interval);
       }
     }, 100);
-    const timeout = window.setTimeout(() => {
-      window.clearInterval(interval);
-    }, 5000);
-
-    return () => {
-      cleanupAutocomplete?.();
-      window.clearInterval(interval);
-      window.clearTimeout(timeout);
-    };
+    return () => window.clearInterval(interval);
   }, [open]);
 
   const matchingHistory = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
+    const query = placeQuery.trim().toLowerCase();
     if (!query) return history;
-
-    return history.filter((item) => (
-      (item.label || '').toLowerCase().includes(query)
-      || (item.countryCode || '').toLowerCase().includes(query)
-      || (item.countryName || '').toLowerCase().includes(query)
-      || (item.state || '').toLowerCase().includes(query)
-      || (item.city || '').toLowerCase().includes(query)
-      || (item.postalCode || '').toLowerCase().includes(query)
-      || (item.searchText || '').toLowerCase().includes(query)
-    ));
-  }, [history, searchTerm]);
+    return history.filter(
+      (item) =>
+        (item.label || '').toLowerCase().includes(query) ||
+        (item.countryName || '').toLowerCase().includes(query) ||
+        (item.state || '').toLowerCase().includes(query) ||
+        (item.city || '').toLowerCase().includes(query)
+    );
+  }, [history, placeQuery]);
 
   if (!open) return null;
 
@@ -203,15 +171,27 @@ const LocationSelectModal = ({
     onApply(location);
   };
 
+  const handlePlaceSelect = async (address: string, placeId: string) => {
+    try {
+      const results = await geocodeByPlaceId(placeId);
+      if (!results.length) return;
+      const parsedLocation = parseGooglePlaceLocation(results[0]);
+      if (!parsedLocation) return;
+      setError('');
+      setSelectedLocation(parsedLocation);
+      setPlaceQuery(parsedLocation.label);
+    } catch {
+      setError('Could not get location details. Please try again.');
+    }
+  };
+
   const handleDetectLocation = () => {
     if (!navigator?.geolocation) {
       setError('Location detection is not supported by this browser.');
       return;
     }
-
     setIsDetecting(true);
     setError('');
-
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const detectedLocation: LocationState = {
@@ -226,21 +206,29 @@ const LocationSelectModal = ({
           lat: position.coords.latitude,
           lon: position.coords.longitude,
         };
-
         setIsDetecting(false);
         applyLocation(detectedLocation);
       },
       () => {
         setIsDetecting(false);
-        setError('Unable to detect your location. Please select a recent location or country filter.');
+        setError(
+          'Unable to detect your location. Please select a recent location or country filter.'
+        );
       },
       { enableHighAccuracy: false, timeout: 10000 }
     );
   };
 
+  const handleReset = () => {
+    setSelectedLocation(null);
+    setPlaceQuery('');
+    setError('');
+    onReset?.();
+  };
+
   const handleApply = () => {
     if (!selectedLocation) {
-      const manualSearch = searchTerm.trim();
+      const manualSearch = placeQuery.trim();
       if (manualSearch) {
         applyLocation({
           label: manualSearch,
@@ -250,11 +238,9 @@ const LocationSelectModal = ({
         });
         return;
       }
-
       setError('Select a location before applying.');
       return;
     }
-
     applyLocation(selectedLocation);
   };
 
@@ -269,12 +255,19 @@ const LocationSelectModal = ({
       <div className="modal-dialog modal-dialog-centered" role="document">
         <div
           className="modal-content border-0"
-          style={{ borderRadius: '18px', boxShadow: '0 24px 60px rgba(15, 23, 42, 0.22)' }}
+          style={{
+            borderRadius: '18px',
+            boxShadow: '0 24px 60px rgba(15, 23, 42, 0.22)',
+          }}
         >
           <div className="modal-body p-4">
             <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
               <div>
-                <h5 id="locationSelectTitle" className="mb-1 fw-bold" style={{ color: '#183B59' }}>
+                <h5
+                  id="locationSelectTitle"
+                  className="mb-1 fw-bold"
+                  style={{ color: '#183B59' }}
+                >
                   Select Your Location
                 </h5>
                 <p className="mb-0 small text-muted">
@@ -305,27 +298,127 @@ const LocationSelectModal = ({
               <span className="flex-grow-1 border-top" />
             </div>
 
-            <div className="input-group mb-2">
-              <span className="input-group-text bg-white border-end-0">
-                <i className="fa fa-search text-muted" />
-              </span>
-              <input
-                ref={searchInputRef}
-                type="text"
-                className="form-control border-start-0"
-                placeholder="Enter city or pincode"
-                value={searchTerm}
-                onChange={(event) => {
-                  setSearchTerm(event.target.value);
+            {isMapsReady ? (
+              <PlacesAutocomplete
+                value={placeQuery}
+                onChange={(val) => {
+                  setPlaceQuery(val);
                   setSelectedLocation(null);
                 }}
-              />
-            </div>
-            {searchTerm && matchingHistory.length === 0 && (
-              <p className="small text-muted mb-3">
-                Press Apply Location to filter RFQs by this city, state, country, address, or pincode.
-              </p>
+                onSelect={handlePlaceSelect}
+              >
+                {({
+                  getInputProps,
+                  suggestions,
+                  getSuggestionItemProps,
+                  loading,
+                }) => (
+                  <div style={{ position: 'relative' }}>
+                    <div className="input-group mb-2">
+                      <span className="input-group-text bg-white border-end-0">
+                        <i
+                          className={`fa ${
+                            loading ? 'fa-spinner fa-spin' : 'fa-search'
+                          } text-muted`}
+                        />
+                      </span>
+                      <input
+                        {...getInputProps({
+                          className: 'form-control border-start-0',
+                          placeholder: 'Enter city or pincode',
+                        })}
+                      />
+                    </div>
+
+                    {suggestions.length > 0 && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: 0,
+                          right: 0,
+                          zIndex: 10,
+                          background: '#fff',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '10px',
+                          boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+                          maxHeight: '220px',
+                          overflowY: 'auto',
+                        }}
+                      >
+                        {suggestions.map((suggestion, index) => {
+                          const { key, ...suggestionProps } =
+                            getSuggestionItemProps(suggestion);
+                          return (
+                            <div
+                              key={key ?? index}
+                              {...suggestionProps}
+                              style={{
+                                padding: '10px 14px',
+                                cursor: 'pointer',
+                                borderBottom: '1px solid #f1f5f9',
+                                background: suggestion.active
+                                  ? '#f0fdf4'
+                                  : '#ffffff',
+                              }}
+                            >
+                              <i
+                                className="fa fa-map-marker"
+                                style={{
+                                  color: '#1fc16b',
+                                  marginRight: '8px',
+                                  fontSize: '12px',
+                                }}
+                              />
+                              <span
+                                style={{
+                                  color: '#101828',
+                                  fontSize: '13px',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {suggestion.formattedSuggestion?.mainText}
+                              </span>
+                              {suggestion.formattedSuggestion
+                                ?.secondaryText && (
+                                <span
+                                  style={{
+                                    color: '#667085',
+                                    fontSize: '12px',
+                                    marginLeft: '4px',
+                                  }}
+                                >
+                                  {suggestion.formattedSuggestion.secondaryText}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </PlacesAutocomplete>
+            ) : (
+              <div className="input-group mb-2">
+                <span className="input-group-text bg-white border-end-0">
+                  <i className="fa fa-spinner fa-spin text-muted" />
+                </span>
+                <input
+                  className="form-control border-start-0"
+                  placeholder="Loading..."
+                  disabled
+                />
+              </div>
             )}
+
+            {placeQuery &&
+              !selectedLocation &&
+              matchingHistory.length === 0 && (
+                <p className="small text-muted mb-3">
+                  Press Apply Location to filter RFQs by this city, state,
+                  country, address, or pincode.
+                </p>
+              )}
 
             <div className="mt-3">
               <p className="small fw-bold text-muted mb-2">RECENTLY USED</p>
@@ -333,36 +426,45 @@ const LocationSelectModal = ({
                 <div className="d-flex flex-column gap-2">
                   {matchingHistory.map((location) => {
                     const isActive = selectedLocation?.label === location.label;
-
                     return (
                       <button
                         type="button"
                         key={`${location.label}-${location.countryCode}`}
                         className="btn text-start d-flex align-items-center justify-content-between"
                         style={{
-                          border: isActive ? '1px solid #20A464' : '1px solid #e2e8f0',
+                          border: isActive
+                            ? '1px solid #20A464'
+                            : '1px solid #e2e8f0',
                           borderRadius: '12px',
                           background: isActive ? '#f0fdf4' : '#ffffff',
                         }}
                         onClick={() => setSelectedLocation(location)}
                       >
                         <span>
-                          <span className="d-block fw-semibold" style={{ color: '#183B59' }}>
+                          <span
+                            className="d-block fw-semibold"
+                            style={{ color: '#183B59' }}
+                          >
                             {location.label}
                           </span>
                           <span className="small text-muted">
-                            {[location.state, location.countryName || location.countryCode].filter(Boolean).join(', ')}
+                            {[
+                              location.state,
+                              location.countryName || location.countryCode,
+                            ]
+                              .filter(Boolean)
+                              .join(', ')}
                           </span>
                         </span>
                         {isActive && (
                           <span
-                            aria-label="Selected location"
                             style={{
                               width: '10px',
                               height: '10px',
                               borderRadius: '999px',
                               background: '#20A464',
                             }}
+                            aria-label="Selected location"
                           />
                         )}
                       </button>
@@ -379,11 +481,26 @@ const LocationSelectModal = ({
               )}
             </div>
 
-            {error && <div className="alert alert-warning small mt-3 mb-0">{error}</div>}
+            {error && (
+              <div className="alert alert-warning small mt-3 mb-0">{error}</div>
+            )}
           </div>
 
           <div className="modal-footer border-0 px-4 pb-4 pt-0">
-            <button type="button" className="btn btn-light px-4" onClick={onClose}>
+            {onReset && (
+              <button
+                type="button"
+                className="btn btn-link text-danger fw-semibold text-decoration-none px-2 me-auto"
+                onClick={handleReset}
+              >
+                Reset
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-light px-4"
+              onClick={onClose}
+            >
               Cancel
             </button>
             <button

@@ -49,6 +49,7 @@ import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal'
 interface RfqProps {
   id: string;
   preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   isFutureHarvest: boolean;
   futureHarvestDateRange: {
     startDate: string;
@@ -995,6 +996,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       formatDate={formatDate}
                       preferredVendorLocation={rfqDetails?.preferredLocation}
                       preferredVendorLocationDisplay="inline"
+                      preferredLocationDetails={rfqDetails?.preferredLocationDetails}
                       hideIntegrityTrackerRow={isLivestockProduct}
                       onViewProfile={() => {
                         const buyerId = productInfo?.getProductByQuoteID?.data?.buyerId ||
@@ -1088,7 +1090,22 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           packages={matchedItem?.packageDimensions || []}
                           trackerData={matchedItem?.trackerData}
                           pickupAddressTitle="Pick up address"
-                          pickupAddress={matchedItem?.pickUpAddress}
+                          pickupAddress={
+                            matchedItem?.pickUpAddress
+                              ? (() => {
+                                  const src = matchedItem.pickUpAddress;
+                                  return {
+                                    ...src,
+                                    zipCode: src?.zipCode || src?.pincode || '',
+                                    phoneNumber: src?.phoneNumber || src?.phone || '',
+                                    contactName: src?.contactName || src?.contactPerson || '',
+                                    firmName: src?.firmName || '',
+                                    addressLableName: src?.addressLableName || '',
+                                    email: src?.email || '',
+                                  };
+                                })()
+                              : undefined
+                          }
                           integrityTracker={matchedItem?.integrityTracker}
                           isLivestockProduct={isLivestockProduct}
                           livestockDetails={isLivestockProduct ? livestockDetails : undefined}

@@ -49,6 +49,11 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       totalView
       totalNewQuote
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       estimatedDeliveryTime
       productQuotePrice
       totalEstimatedValue
@@ -845,6 +850,35 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       withinCountry    { id matchScore matchTier expiryDate }
       global           { id matchScore matchTier expiryDate }
     }
+    otherAvailableTotal
+    otherAvailableRFQs {
+      id
+      productName
+      status
+      totalView
+      expiryDate
+      createdAt
+      matchTier
+      matchScore
+      preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
+      preferredVendorLocations {
+        city
+        state
+        country
+      }
+      additionalNotes
+      expectedPrice
+      attachments {
+        url
+        type
+        desc
+      }
+    }
     items {
       id
       typename
@@ -872,6 +906,11 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       totalView
       totalNewQuote
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       estimatedDeliveryTime
       productQuotePrice
       totalEstimatedValue

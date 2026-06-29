@@ -57,6 +57,7 @@ type DetailPageMappedData = {
   attachments: AttachmentItem[];
   businessAddress?: BusinessAddress;
   preferredVendorLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
 };
 
 function mapSellerRFQToDetails(
@@ -68,6 +69,9 @@ function mapSellerRFQToDetails(
 
   const preferredLoc = rfq.preferredLocation || rfq?.quote?.preferredLocation;
   const preferredLocations = normalizePreferredLocations(preferredLoc);
+  const preferredLocationDetails = Array.isArray(rfq.preferredLocationDetails) && rfq.preferredLocationDetails.length > 0
+    ? rfq.preferredLocationDetails
+    : undefined;
 
   const deliveryAddr =
       rfq.address || rfq.deliveryAddress ||
@@ -117,6 +121,7 @@ function mapSellerRFQToDetails(
     attachments,
     businessAddress,
     preferredVendorLocation: preferredLocations.join(', '),
+    preferredLocationDetails,
   };
 }
 
@@ -129,6 +134,9 @@ function mapPPDRFQToDetails(
 
   const preferredLoc = rfq.preferredLocation || rfq?.quote?.preferredLocation;
   const preferredLocations = normalizePreferredLocations(preferredLoc);
+  const preferredLocationDetails = Array.isArray(rfq.preferredLocationDetails) && rfq.preferredLocationDetails.length > 0
+    ? rfq.preferredLocationDetails
+    : undefined;
 
   const deliveryAddr = rfq.deliveryAddress || rfq.quote?.deliveryAddress || rfq.quote?.materialsDeliveryAddress;
   const addr = Array.isArray(deliveryAddr) ? deliveryAddr[0] : deliveryAddr;
@@ -171,6 +179,7 @@ function mapPPDRFQToDetails(
     attachments,
     businessAddress,
     preferredVendorLocation: preferredLocations.join(', '),
+    preferredLocationDetails,
   };
 }
 
@@ -183,6 +192,9 @@ function mapTransxRFQToDetails(
 
   const preferredLoc = rfq.preferredLocation || rfq?.quote?.preferredLocation;
   const preferredLocations = normalizePreferredLocations(preferredLoc);
+  const preferredLocationDetails = Array.isArray(rfq.preferredLocationDetails) && rfq.preferredLocationDetails.length > 0
+    ? rfq.preferredLocationDetails
+    : undefined;
 
   const deliveryAddr = rfq.deliveryAddress || rfq.quote?.deliveryAddress;
   const addr = Array.isArray(deliveryAddr) ? deliveryAddr[0] : deliveryAddr;
@@ -241,6 +253,7 @@ function mapTransxRFQToDetails(
     attachments,
     businessAddress,
     preferredVendorLocation: preferredLocations.join(', '),
+    preferredLocationDetails,
   };
 }
 
@@ -306,7 +319,7 @@ export default function RFQDetailPage() {
 
   const loading = sellerLoading || sellerQuotesLoading || ppdLoading || transxLoading;
 
-  const { rfqDetails, attachments, businessAddress, preferredVendorLocation } = useMemo<DetailPageMappedData>(() => {
+  const { rfqDetails, attachments, businessAddress, preferredVendorLocation, preferredLocationDetails } = useMemo<DetailPageMappedData>(() => {
     if (isSeller && (sellerQuotesData || sellerData)) {
       return mapSellerRFQToDetails(sellerQuotesData || sellerData, rfqId);
     }
@@ -449,6 +462,7 @@ export default function RFQDetailPage() {
             quantity: rfqDetails?.quantity != null ? Number(rfqDetails.quantity) : undefined,
             address: businessAddress,
             preferredLocation: preferredVendorLocation,
+            preferredLocationDetails,
             attachments,
             expectedDeliveryDate: rfqDetails?.expectedDeliveryDate || rfqDetails?.expiryDate,
             productUnitPrice: rfqDetails?.expectedPrice != null ? Number(rfqDetails.expectedPrice) : undefined,

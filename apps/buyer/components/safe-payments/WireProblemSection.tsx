@@ -41,7 +41,7 @@ export function WireProblemSection() {
             Colombia. The wire takes four days. The cooperative received 71% of
             what was sent — the rest disappeared into intermediary banks, FX
             spreads, and &ldquo;correspondent fees&rdquo; no one warned about.
-            By the time the funds clear, the trade is two weeks behind schedule.
+            By the time the funds clear, the order is two weeks behind schedule.
             <span className="mt-3 block font-semibold text-primary">
               WTX rebuilt it.
             </span>
@@ -54,7 +54,7 @@ export function WireProblemSection() {
               Where a $100 wire actually goes
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Illustrative breakdown of a cross-border food-trade wire.
+              Illustrative breakdown of a cross-border food payment.
             </p>
             <div className="mt-6 h-72">
               <ResponsiveContainer width="100%" height="100%">
@@ -120,7 +120,7 @@ export function WireProblemSection() {
               </ResponsiveContainer>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
-              Every dollar that enters WTX is tied to a specific trade. Every
+              Every dollar that enters WTX is tied to a specific order. Every
               payout is anchored to a verified milestone. Every transaction
               carries an audit trail.
             </p>
