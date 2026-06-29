@@ -1,6 +1,7 @@
 'use client';
 
 import { Formik } from 'formik';
+import { formatUnit } from '@wtx/helper';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -123,10 +124,10 @@ const RequestForQuotation = (props: any) => {
   const selectedQuantity = Number(count) || 0;
   const minOrderLabel = isSampleProduct
     ? product?.sampleQuantityMax && product?.sampleUnit
-      ? `${product.sampleQuantityMax} ${product.sampleUnit}`
+      ? `${product.sampleQuantityMax} ${formatUnit(product.sampleUnit)}`
       : 'N/A'
     : product?.minQuantity && product?.unitType
-      ? `${product.minQuantity} ${product.unitType}`
+      ? `${product.minQuantity} ${formatUnit(product.unitType)}`
       : 'N/A';
   const unitPriceNumber = Number(pricePerUnit || 0) || 0;
   const formattedUnitPrice = unitPriceNumber.toLocaleString('en-US', {

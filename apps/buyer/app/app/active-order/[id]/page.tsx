@@ -331,23 +331,27 @@ const hasLivestockTransportData = (details: any) => {
   );
 }
 const resolvePackageDimensions = (order: any) => {
-  const packageDimensions = Array.isArray(order?.packageDimensions)
-    ? order.packageDimensions.filter(Boolean)
-    : [];
-
-  if (packageDimensions.length > 0) {
-    return packageDimensions;
+  if (Array.isArray(order?.packageDimensions)) {
+    const dims = order.packageDimensions.filter(Boolean);
+    if (dims.length > 0) return dims;
   }
 
-  const deliveryPackageDimensions = Array.isArray(order?.deliveryData)
-    ? order.deliveryData
-        .map((delivery: any) => delivery?.PackageDimesions)
-        .filter(Boolean)
-    : [];
+  if (Array.isArray(order?.deliveryData)) {
+    const dims = (order.deliveryData as { packageType?: string; PackageDimensions?: Record<string, unknown>; PackageDimesions?: Record<string, unknown> }[])
+      .map((delivery) => {
+        // API has a known typo variant "PackageDimesions" alongside the correct spelling
+        const pkg = delivery?.PackageDimensions ?? delivery?.PackageDimesions;
+        if (!pkg) return null;
+        return {
+          ...pkg,
+          packageType: (pkg['packageType'] as string | undefined) || delivery?.packageType,
+        };
+      })
+      .filter(Boolean);
+    if (dims.length > 0) return dims;
+  }
 
-  return deliveryPackageDimensions.length > 0
-    ? deliveryPackageDimensions
-    : undefined;
+  return [];
 };
 
 // Map order data to QuoteCardData format - moved outside component

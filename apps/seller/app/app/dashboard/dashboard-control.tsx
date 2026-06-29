@@ -2,6 +2,7 @@
 'use client';
 import { useQuery, useMutation } from '@apollo/client';
 import { MouseEvent, useEffect, useState } from 'react';
+import { formatUnit } from '@wtx/helper';
 import { PackagePlus, Store, FileBarChart, ArrowRight, Sparkles } from 'lucide-react';
 import {
   DashboardDateFilter,
@@ -480,13 +481,13 @@ const DashboardControl = () => {
                           <td className="fw-semibold">{alert.productName}</td>
                           <td>{alert.categoryName}</td>
                           <td>
-                            {alert.availableStock} {alert.unitType}
+                            {alert.availableStock} {formatUnit(alert.unitType)}
                           </td>
                           <td>
-                            {alert.minOrderQuantity} {alert.unitType}
+                            {alert.minOrderQuantity} {formatUnit(alert.unitType)}
                           </td>
                           <td>
-                            ${alert.price}/{alert.unitType}
+                            ${alert.price}/{formatUnit(alert.unitType)}
                           </td>
                           <td>
                             <span className={`badge ${stockStatusColor} text-dark-primary`}>{alert.alertType}</span>

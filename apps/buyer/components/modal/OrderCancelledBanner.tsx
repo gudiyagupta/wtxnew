@@ -35,9 +35,14 @@ export default function OrderCancelledBanner({ order }: OrderCancelledBannerProp
   const refundStatus = order.refundStatus;
   const orderStatus = order.orderStatus;
 
-  const showCancelledBanner =
+  const isDisputed = orderStatus === 'DISPUTED';
+  const isRefundFlow =
     refundStatus === 'REFUND_INITIATED' || refundStatus === 'REFUNDED';
-  const showDisputedBanner = orderStatus === 'DISPUTED';
+
+  // Full dispute card shows only while the dispute is open (not yet refunded).
+  const showDisputedBanner = isDisputed && !isRefundFlow;
+  // Refund/cancel card; title switches to "Order Disputed" when the order was disputed.
+  const showCancelledBanner = isRefundFlow;
 
   if (!showCancelledBanner && !showDisputedBanner) return null;
 
@@ -68,37 +73,14 @@ export default function OrderCancelledBanner({ order }: OrderCancelledBannerProp
         <div className="d-flex align-items-center gap-2" style={{ marginBottom: '8px' }}>
           <Icon size={18} color={colors.text} style={{ flexShrink: 0 }} />
           <span style={{ fontSize: '14px', fontWeight: 700, color: colors.text, fontFamily: 'DM Sans, sans-serif' }}>
-            Order Cancelled
+            {isDisputed ? 'Order Disputed' : 'Order Cancelled'}
           </span>
         </div>
 
         {/* Message */}
-        <p style={{ fontSize: '13px', color: colors.text, marginBottom: '10px', lineHeight: 1.5 }}>
+        <p style={{ fontSize: '13px', color: colors.text, marginBottom: 0, lineHeight: 1.5 }}>
           {message}
         </p>
-
-        {/* Divider */}
-        <div style={{ borderTop: `1px solid ${colors.border}`, marginBottom: '10px' }} />
-
-        {/* Details */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div className="d-flex gap-3">
-            <span style={{ fontSize: '12px', color: colors.text, fontWeight: 600, minWidth: '110px' }}>
-              Reason
-            </span>
-            <span style={{ fontSize: '12px', color: colors.text }}>
-              {formatCancelReason(order.cancelReason, order.cancelReasonOther)}
-            </span>
-          </div>
-          <div className="d-flex gap-3">
-            <span style={{ fontSize: '12px', color: colors.text, fontWeight: 600, minWidth: '110px' }}>
-              Cancelled On
-            </span>
-            <span style={{ fontSize: '12px', color: colors.text }}>
-              {formatDatetime(order.cancelledAt)}
-            </span>
-          </div>
-        </div>
       </div>
     );
   }
@@ -120,7 +102,7 @@ export default function OrderCancelledBanner({ order }: OrderCancelledBannerProp
         <div className="d-flex align-items-center gap-2" style={{ marginBottom: '8px' }}>
           <Scale size={18} color={colors.titleText} style={{ flexShrink: 0 }} />
           <span style={{ fontSize: '14px', fontWeight: 700, color: colors.titleText, fontFamily: 'DM Sans, sans-serif' }}>
-            Order Under Dispute
+            Order Disputed
           </span>
         </div>
 

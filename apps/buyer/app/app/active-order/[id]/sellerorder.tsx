@@ -222,6 +222,7 @@ export default function SellerOrder({
 
   if (!orderData) return null;
 
+  const deliveryPackageData = orderData?.packageData || [];
   const seller = orderData.seller || vendor;
   const buyerName =
     orderData?.buyer?.fullName ||
@@ -500,12 +501,12 @@ export default function SellerOrder({
         <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType} />
       )}
       {/* <OrderOverview orderData={orderData} /> */}
-      {(quoteData.packageDimensions?.length > 0 ||
+      {(deliveryPackageData.length > 0 ||
         quoteData.pickUpAddress ||
         quoteData.trackerData ||
         quoteData.isLivestockProduct) && (
           <TransportDetailsCard
-            packages={quoteData.packageDimensions || []}
+            packages={deliveryPackageData}
             trackerData={quoteData.trackerData}
             deliveryAddress={orderData.deliveryAddress[0] || null}
             pickupAddress={quoteData.pickUpAddress}

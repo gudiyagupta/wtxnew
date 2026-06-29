@@ -124,7 +124,7 @@ export default function RfqDetailsCard({
 
   const formatQuoteQuantity = () => {
     const quantityValue = rfqDetails?.quantity ?? 0;
-    const unit = rfqDetails?.unit?.trim() || '';
+    const unit = (rfqDetails?.unit?.trim() || '').replace(/_/g, ' ');
 
     return unit ? `${quantityValue} ${unit}` : `${quantityValue}`;
   };
