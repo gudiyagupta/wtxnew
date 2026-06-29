@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useRef } from 'react';
+import { useLazyQuery } from '@apollo/client';
 import { ExternalLink, Printer, ChevronDown } from 'lucide-react';
 import { ShipmentBadge } from 'apps/buyer/components/common/shipment-badge';
 import Image from 'next/image';
@@ -23,7 +24,7 @@ import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { useQuery, useMutation } from '@apollo/client';
 import { Storage } from 'aws-amplify';
-import { GET_TRADE_DOCUMENTS_LIST, UPLOAD_TRADE_DOCUMENT } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GET_TRADE_DOCUMENTS_LIST, UPLOAD_TRADE_DOCUMENT,GET_BLOCKCHAIN_LOGS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { TradeDocumentsSection } from '@wtx/shared/ui';
 import type { TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
@@ -35,6 +36,7 @@ import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
+import { BlockchainDetailsModal, type BlockchainApiLog } from '@wtx/shared/ui';
 
 interface PaymentInfo {
   method: string;
@@ -308,11 +310,18 @@ export default function SellerOrder({
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [showBlockchainModal, setShowBlockchainModal] = useState(false);
+  const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const downloadSections = useOrderDocumentsSections(orderData?.id);
+  const [fetchBlockchainLogs, { loading: blockchainLogsLoading }] = useLazyQuery(
+    GET_BLOCKCHAIN_LOGS,
+    { fetchPolicy: 'network-only' }
+  );
 
   if (!orderData) return null;
 
+  const deliveryPackageData = orderData?.packageData || [];
   const seller = orderData.seller || vendor;
   const buyerName =
     orderData?.buyer?.fullName ||
@@ -460,6 +469,20 @@ export default function SellerOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
+            <button
+              className={styles.viewDsrButton}
+              onClick={() => {
+                setShowBlockchainModal(true);
+                fetchBlockchainLogs({ variables: { orderId: orderData?.id } }).then(({ data }: any) => {
+                  if (data?.getBlockchainLogs?.success) {
+                    setBlockchainLogs(data.getBlockchainLogs.data || []);
+                  }
+                }).catch(() => {});
+              }}
+            >
+              <span>Chain Log</span>
+              <div className={styles.dsrBadge}>⛓</div>
+            </button>
             {/* <DropdownMenu
               items={[]}
               align="right"
@@ -563,12 +586,12 @@ export default function SellerOrder({
         <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType} />
       )}
       {/* <OrderOverview orderData={orderData} /> */}
-      {(quoteData.packageDimensions?.length > 0 ||
+      {(deliveryPackageData.length > 0 ||
         quoteData.pickUpAddress ||
         quoteData.trackerData ||
         quoteData.isLivestockProduct) && (
           <TransportDetailsCard
-            packages={quoteData.packageDimensions || []}
+            packages={deliveryPackageData}
             trackerData={quoteData.trackerData}
             deliveryAddress={orderData.deliveryAddress[0] || null}
             pickupAddress={quoteData.pickUpAddress}
@@ -625,6 +648,15 @@ export default function SellerOrder({
         connectedOrdersData={connectedOrdersData}
         orderStatus={orderData?.orderStatus}
       />
+
+      {/* Blockchain Details Modal */}
+      {showBlockchainModal && (
+        <BlockchainDetailsModal
+          onClose={() => setShowBlockchainModal(false)}
+          logs={blockchainLogs}
+          loading={blockchainLogsLoading}
+        />
+      )}
 
     </>
   );

@@ -21,7 +21,7 @@ import {
 } from 'apps/buyer/graphql/queries/order';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
-import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID, GET_TRADE_DOCUMENTS_LIST, UPLOAD_TRADE_DOCUMENT, ATTACH_FEDEX_POST_DOCUMENT } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID, GET_TRADE_DOCUMENTS_LIST, UPLOAD_TRADE_DOCUMENT, ATTACH_FEDEX_POST_DOCUMENT,GET_BLOCKCHAIN_LOGS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { Storage } from 'aws-amplify';
 import type { TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import {
@@ -46,6 +46,7 @@ import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import Cookies from 'js-cookie';
 import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
+import { BlockchainDetailsModal, type BlockchainApiLog } from '@wtx/shared/ui';
 
 interface PaymentInfo {
   method: string;
@@ -392,7 +393,13 @@ export default function GoxOrder({
   const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [liveOrderStatus, setLiveOrderStatus] = useState<string | null>(null);
+  const [showBlockchainModal, setShowBlockchainModal] = useState(false);
+  const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
+  const [fetchBlockchainLogs, { loading: blockchainLogsLoading }] = useLazyQuery(
+    GET_BLOCKCHAIN_LOGS,
+    { fetchPolicy: 'network-only' }
+  );
   const pickupTransferHandledRef = useRef(false);
   const pickupTransferTimeoutRef = useRef<number | null>(null);
 
@@ -410,8 +417,25 @@ export default function GoxOrder({
     return [];
   };
 
-  // Get package data from API
+  // Get package data from API (for shipping label modal)
   const packageData = parsePackageDetails(orderData?.packageDetails);
+
+  // Expand each packageData entry into separate entries per dimension type that has data.
+  // The API returns one object with all dimension types populated; TransportDetailsCard renders
+  // one package per array element, so we must split them out.
+  const dimensionKeys: { key: string; type: string }[] = [
+    { key: 'boxDimensions', type: 'Box' },
+    { key: 'bagDimensions', type: 'Bag' },
+    { key: 'barrelDimensions', type: 'Barrel' },
+    { key: 'containerDimensions', type: 'Container' },
+  ];
+  const rawPackageData: Record<string, unknown>[] = orderData?.packageData || [];
+  const deliveryPackageData = rawPackageData.flatMap((pkg: Record<string, unknown>) => {
+    const expanded = dimensionKeys
+      .filter(({ key }) => pkg[key] && typeof pkg[key] === 'object' && Object.keys(pkg[key] as object).length > 0)
+      .map(({ key, type }) => ({ ...pkg, packageType: type, [key]: pkg[key] }));
+    return expanded.length > 0 ? expanded : [pkg];
+  });
 
   const buyerName =
     orderData?.buyer?.fullName ||
@@ -764,6 +788,20 @@ export default function GoxOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
+            <button
+              className={styles.viewDsrButton}
+              onClick={() => {
+                setShowBlockchainModal(true);
+                fetchBlockchainLogs({ variables: { orderId: orderData?.id } }).then(({ data }: any) => {
+                  if (data?.getBlockchainLogs?.success) {
+                    setBlockchainLogs(data.getBlockchainLogs.data || []);
+                  }
+                }).catch(() => {});
+              }}
+            >
+              <span>Chain Log</span>
+              <div className={styles.dsrBadge}>⛓</div>
+            </button>
             {/* <DropdownMenu
               items={[]}
               align="right"
@@ -917,12 +955,12 @@ export default function GoxOrder({
         <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType as 'Transx' | 'Ppd' | 'Seller'} />
       )}
       {/* <OrderOverview orderData={orderData} /> */}
-      {(quoteData.packageDimensions?.length > 0 ||
+      {(deliveryPackageData.length > 0 ||
         quoteData.pickUpAddress ||
         quoteData.trackerData ||
         quoteData.isLivestockProduct) && (
           <TransportDetailsCard
-            packages={quoteData.packageDimensions || []}
+            packages={deliveryPackageData}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
             deliveryAddress={orderData?.deliveryAddress?.[0]}
@@ -1034,6 +1072,15 @@ export default function GoxOrder({
         connectedOrdersData={connectedOrdersData}
         orderStatus={effectiveDsrOrderStatus}
       />
+
+      {/* Blockchain Details Modal */}
+      {showBlockchainModal && (
+        <BlockchainDetailsModal
+          onClose={() => setShowBlockchainModal(false)}
+          logs={blockchainLogs}
+          loading={blockchainLogsLoading}
+        />
+      )}
 
     </>
   );

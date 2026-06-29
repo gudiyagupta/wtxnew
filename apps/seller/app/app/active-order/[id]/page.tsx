@@ -16,6 +16,7 @@ import {
   CheckOrderStatus,
   GET_MATCHING_BOXES_FOR_TRANSX_RFQ,
   ASSIGN_BOXES_TO_TRANSX_RFQ,
+  GET_BLOCKCHAIN_LOGS,
 } from 'apps/seller/graphql/queries/order';
 import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
@@ -49,6 +50,7 @@ import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../order/OrderDetailModal';
 import SellerDsrCustodyModal from './seller-dsr-custody-modal';
+import BlockchainDetailsModal from './blockchain-details-modal';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import MessageDropdown from '../../../../components/message/message-dropdown';
 import { ChevronDown } from 'lucide-react';
@@ -461,6 +463,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
+  const [showBlockchainModal, setShowBlockchainModal] = useState(false);
+  const [blockchainLogs, setBlockchainLogs] = useState<any[]>([]);
   const [isMessageDropdownOpen, setIsMessageDropdownOpen] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [hasSeenOrderUpdates, setHasSeenOrderUpdates] = useState(false);
@@ -586,6 +590,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     { fetchPolicy: 'network-only' }
   );
   const [autoAssignBoxes] = useMutation(ASSIGN_BOXES_TO_TRANSX_RFQ);
+  const [fetchBlockchainLogs, { loading: blockchainLogsLoading }] = useLazyQuery(
+    GET_BLOCKCHAIN_LOGS,
+    { fetchPolicy: 'network-only' }
+  );
   const {
     data,
     loading,
@@ -1009,8 +1017,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           };
         })()
       : undefined,
-    packageDimensions: orderData.packageDimensions
-      ? orderData.packageDimensions
+    packageDimensions: orderData.packageData
+      ? orderData.packageData
       : undefined,
     trackerData: orderData.trackerData,
   };
@@ -1415,6 +1423,44 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     }}
                   >
                     DSR
+                  </span>
+                </Badge>
+              </button>
+              <button
+                onClick={() => {
+                  setShowBlockchainModal(true);
+                  fetchBlockchainLogs({ variables: { orderId } }).then(({ data }: any) => {
+                    if (data?.getBlockchainLogs?.success) {
+                      setBlockchainLogs(data.getBlockchainLogs.data || []);
+                    }
+                  }).catch(() => {});
+                }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
+              >
+                <Badge>
+                  Chain Log
+                  <span
+                    style={{
+                      width: '18px',
+                      height: '18px',
+                      borderRadius: '4px',
+                      background: 'transparent',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      border: '2px solid black',
+                      justifyContent: 'center',
+                      fontSize: '6px',
+                      fontWeight: 600,
+                      color: 'black',
+                      marginLeft: '6px',
+                    }}
+                  >
+                    ⛓
                   </span>
                 </Badge>
               </button>
@@ -1935,6 +1981,15 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         orderData={orderData}
         connectedOrdersData={connectedOrdersData}
       />
+
+      {/* Blockchain Details Modal */}
+      {showBlockchainModal && (
+        <BlockchainDetailsModal
+          onClose={() => setShowBlockchainModal(false)}
+          logs={blockchainLogs}
+          loading={blockchainLogsLoading}
+        />
+      )}
     </div>
   );
 }

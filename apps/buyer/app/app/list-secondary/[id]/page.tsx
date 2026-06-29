@@ -201,16 +201,20 @@ export default function ListSecondaryPage() {
   const locationParts = [locationSource?.country, locationSource?.state].filter(Boolean);
   const locationText = locationParts.length > 0 ? locationParts.join(' ') : null;
 
-  // Package dimensions for TransportDetailsCard
-  const packages = orderData?.packageDimensions?.map((pkg: any) => ({
-    length: pkg.length,
-    width: pkg.width,
-    height: pkg.height,
-    measurementUnit: pkg.measurementUnit,
-    weight: pkg.weight,
-    unit: pkg.unit,
-    boxCount: pkg.boxCount,
-  })) || [];
+  // Package dimensions for TransportDetailsCard (mirrors active-order/[id] pattern)
+  const dimensionKeys: { key: string; type: string }[] = [
+    { key: 'boxDimensions', type: 'Box' },
+    { key: 'bagDimensions', type: 'Bag' },
+    { key: 'barrelDimensions', type: 'Barrel' },
+    { key: 'containerDimensions', type: 'Container' },
+  ];
+  const rawPackageData: Record<string, unknown>[] = orderData?.packageData || [];
+  const deliveryPackageData = rawPackageData.flatMap((pkg: Record<string, unknown>) => {
+    const expanded = dimensionKeys
+      .filter(({ key }) => pkg[key] && typeof pkg[key] === 'object' && Object.keys(pkg[key] as object).length > 0)
+      .map(({ key, type }) => ({ ...pkg, packageType: type, [key]: pkg[key] }));
+    return expanded.length > 0 ? expanded : [pkg];
+  });
 
   // Tracker data
   const trackerData = orderData?.integrityTracker && orderData?.trackerData ? {
@@ -684,11 +688,11 @@ export default function ListSecondaryPage() {
       )}
 
       {/* Transport Details Card */}
-      {(packages.length > 0 || pickupAddress || trackerData) &&
+      {(deliveryPackageData.length > 0 || pickupAddress || trackerData) &&
         !(isLivestockProduct && isInTransitOrder) && (
         <div className="mt-4">
           <TransportDetailsCard
-            packages={packages}
+            packages={deliveryPackageData}
             trackerData={trackerData}
             pickupAddress={pickupAddress}
             deliveryAddress={deliveryAddress}

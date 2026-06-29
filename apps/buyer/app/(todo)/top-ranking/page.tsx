@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, ChangeEvent } from 'react';
 import { useQuery } from '@apollo/client';
+import { formatUnit } from '@wtx/helper';
 import { TopRankings } from '../../../graphql/queries';
 import Tabs from '../../../components/custom-tab/index';
 import { useRouter } from 'next/navigation';
@@ -149,7 +150,7 @@ export default function TopRanking(props: any) {
                         .filter(Boolean)
                         .join(', ');
                       const minOrder = prod?.minQuantity
-                        ? `${prod.minQuantity} ${prod?.unitType || ''}`.trim()
+                        ? `${prod.minQuantity} ${formatUnit(prod?.unitType) || ''}`.trim()
                         : 'N/A';
 
                       return (
@@ -190,7 +191,7 @@ export default function TopRanking(props: any) {
                                 <span className="top-ranking-card__price-old">${originalPrice}</span>
                               )}
                               {prod?.unitType && (
-                                <span className="top-ranking-card__price-unit">Per {prod.unitType}</span>
+                                <span className="top-ranking-card__price-unit">Per {formatUnit(prod.unitType)}</span>
                               )}
                               <span className="top-ranking-card__meta">Min order– {minOrder}</span>
                             </div>

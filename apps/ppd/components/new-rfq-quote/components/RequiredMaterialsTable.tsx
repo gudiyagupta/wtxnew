@@ -2,6 +2,7 @@ import React from 'react';
 import { Field, FieldArray, ErrorMessage } from 'formik';
 import { Trash2 } from 'lucide-react';
 import styles from '../rfq-quote.module.css';
+import { UNIT_OPTIONS } from '@wtx/helper';
 
 interface Material {
   materialName: string;
@@ -51,9 +52,9 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                           name={`requiredMaterials.${index}.materialName`}
                           placeholder="Material Name"
                         />
-                        <ErrorMessage 
-                          name={`requiredMaterials.${index}.materialName`} 
-                          component="div" 
+                        <ErrorMessage
+                          name={`requiredMaterials.${index}.materialName`}
+                          component="div"
                           className={styles.errorMessage}
                         />
                       </td>
@@ -63,17 +64,13 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                           name={`requiredMaterials.${index}.unitType`}
                         >
                           <option value="Select">Select</option>
-                          <option value="tons">Tons</option>
-                          <option value="kilograms">Kilograms</option>
-                          <option value="meters">Meters</option>
-                          <option value="units">Units</option>
-                          <option value="liters">Liters</option>
-                         
-                          <option value="count">Count</option>
+                          {UNIT_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                          ))}
                         </Field>
-                        <ErrorMessage 
-                          name={`requiredMaterials.${index}.unitType`} 
-                          component="div" 
+                        <ErrorMessage
+                          name={`requiredMaterials.${index}.unitType`}
+                          component="div"
                           className={styles.errorMessage}
                         />
                       </td>
@@ -83,9 +80,9 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                           type="number"
                           placeholder="Quantity"
                         />
-                        <ErrorMessage 
-                          name={`requiredMaterials.${index}.quantity`} 
-                          component="div" 
+                        <ErrorMessage
+                          name={`requiredMaterials.${index}.quantity`}
+                          component="div"
                           className={styles.errorMessage}
                         />
                       </td>
@@ -98,9 +95,9 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                           <option value="Buyer">Buyer</option>
                           <option value="PPD">PPD</option>
                         </Field>
-                        <ErrorMessage 
-                          name={`requiredMaterials.${index}.provider`} 
-                          component="div" 
+                        <ErrorMessage
+                          name={`requiredMaterials.${index}.provider`}
+                          component="div"
                           className={styles.errorMessage}
                         />
                       </td>
@@ -138,10 +135,10 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
             <button
               type="button"
               className={styles.addMoreButton}
-              onClick={() => push({ 
-                materialName: '', 
-                unitType: 'Select', 
-                quantity: '', 
+              onClick={() => push({
+                materialName: '',
+                unitType: 'Select',
+                quantity: '',
                 provider: 'Select'
               })}
             >

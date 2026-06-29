@@ -2,6 +2,7 @@
 
 import { useQuery } from '@apollo/client';
 import Loader from '../../components/Loader';
+import { formatUnit } from '@wtx/helper';
 import { SEARCH_PRODUCTS } from '../../graphql/queries/index';
 import { useState } from 'react';
 
@@ -89,7 +90,7 @@ export default function SavingspotLightProducts(props: any) {
                                   </p>
                                 )}
                                 <p className="" style={{ fontSize: '14px' }}>
-                                  Unit: {item?.unitType}
+                                  Unit: {formatUnit(item?.unitType)}
                                 </p>
                               </div>
                             </div>

@@ -318,7 +318,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
 
   const quantity = isRawDataMode
     ? (rfqDetails?.quantity
-      ? `${rfqDetails.quantity} ${rfqDetails.unit || ''}`.trim()
+      ? `${rfqDetails.quantity} ${(rfqDetails.unit || '').replace(/_/g, ' ')}`.trim()
       : 'N/A')
     : (directQuantity || 'N/A');
 

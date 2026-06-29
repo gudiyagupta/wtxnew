@@ -168,7 +168,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
 
   const quantityLabel =
     typeof rfq.quantity === 'number'
-      ? `${rfq.quantity}${rfq.unit ? ` ${rfq.unit}` : ''}`
+      ? `${rfq.quantity}${rfq.unit ? ` ${rfq.unit.replace(/_/g, ' ')}` : ''}`
       : 'N/A';
 
   const integrityLabel =

@@ -10,7 +10,7 @@ import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
 import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL, GET_TRADE_DOCUMENTS, UPLOAD_TRADE_DOCUMENT, ATTACH_FEDEX_POST_DOCUMENT } from 'apps/ppd/graphql/queries/new-rfq';
 import { ORDER_TYPE } from 'apps/ppd/utils/constants';
-import { GENERATE_LABEL, GENERATE_QR_PPD, CHECK_ORDER_STATUS, GET_MATCHING_BOXES_FOR_TRANSX_RFQ, ASSIGN_BOXES_TO_TRANSX_RFQ } from 'apps/ppd/graphql/queries/new-rfq';
+import { GENERATE_LABEL, GENERATE_QR_PPD, CHECK_ORDER_STATUS, GET_MATCHING_BOXES_FOR_TRANSX_RFQ, ASSIGN_BOXES_TO_TRANSX_RFQ,GET_BLOCKCHAIN_LOGS } from 'apps/ppd/graphql/queries/new-rfq';
 import { Storage } from 'aws-amplify';
 import AttachmentViewer from 'apps/ppd/components/message/attachment-viewer';
 import type { TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
@@ -45,6 +45,7 @@ import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.pn
 import NftCardPreview from 'apps/ppd/components/nft-card-preview';
 import OrderDetailModal from '../../order-history/OrderDetailModal';
 import PpdDsrCustodyModal from './ppd-dsr-custody-modal';
+import { BlockchainDetailsModal, type BlockchainApiLog } from '@wtx/shared/ui';
 import { useOrderDocumentsSections } from 'apps/ppd/components/order-documents/useOrderDocumentsSections';
 import {
   fetchOrderActionLog,
@@ -449,6 +450,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
+  const [showBlockchainModal, setShowBlockchainModal] = useState(false);
+  const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);
   const [hasSeenOrderUpdates, setHasSeenOrderUpdates] = useState(false);
   const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
   const [actionLogEntries, setActionLogEntries] = useState<OrderActionLogEntry[] | null>(
@@ -573,6 +576,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     { fetchPolicy: 'network-only' }
   );
   const [autoAssignBoxes] = useMutation(ASSIGN_BOXES_TO_TRANSX_RFQ);
+  const [fetchBlockchainLogs, { loading: blockchainLogsLoading }] = useLazyQuery(
+    GET_BLOCKCHAIN_LOGS,
+    { fetchPolicy: 'network-only' }
+  );
 
   const { data, loading, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
     variables: {
@@ -890,13 +897,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // If exactly one box is available, assign it automatically without opening modal
   useEffect(() => {
-    const boxes = matchingBoxesData?.getMatchingBoxesForTransxRFQ?.boxes || [];
+    const packages = matchingBoxesData?.getMatchingBoxesForTransxRFQ?.requiredPackages || [];
     const firstDetail = transxOrderDetails[0];
     const rfqId = firstDetail?.transxPo?.rfqId;
-    if (boxes.length === 1 && rfqId) {
+    if (packages.length === 1 && rfqId) {
       autoAssignBoxes({
         variables: {
-          input: { orderId, rfqId, packageNames: [boxes[0].packageName] },
+          input: { orderId, rfqId, packageNames: [packages[0].packageName] },
         },
       }).then(({ data }: any) => {
         if (data?.assignBoxesToTransxRFQ?.success) {
@@ -976,12 +983,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           };
         })()
       : undefined,
-    packageDimensions: orderData.packageDimensions
-      ? orderData.packageDimensions
-      : undefined,
+    packageDimensions: undefined,
     trackerData: orderData.trackerData,
 
   };
+
+  const deliveryPackageData = orderData?.packageData || [];
 
   const getDeliveryAddressData = () => {
     if (Array.isArray(orderData?.deliveryAddress)) {
@@ -1325,6 +1332,20 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <span>View DSR</span>
                 <div className={styles.dsrBadge}>DSR</div>
               </button>
+              <button
+                className={styles.viewDsrButton}
+                onClick={() => {
+                  setShowBlockchainModal(true);
+                  fetchBlockchainLogs({ variables: { orderId } }).then(({ data }: any) => {
+                    if (data?.getBlockchainLogs?.success) {
+                      setBlockchainLogs(data.getBlockchainLogs.data || []);
+                    }
+                  }).catch(() => {});
+                }}
+              >
+                <span>Chain Log</span>
+                <div className={styles.dsrBadge}>⛓</div>
+              </button>
               {/* <DropdownMenu
                 items={[]}
                 align="right"
@@ -1628,11 +1649,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         />
 
         {/* Transport Details Card */}
-        {(quoteData.packageDimensions?.length > 0 ||
+        {(deliveryPackageData.length > 0 ||
           quoteData.pickUpAddress ||
           quoteData.trackerData) && (
             <TransportDetailsCard
-              packages={quoteData.packageDimensions || []}
+              packages={deliveryPackageData}
               trackerData={quoteData.trackerData}
               pickupAddress={quoteData.pickUpAddress}
               farmName={orderData?.farmData?.farmName}
@@ -1779,6 +1800,15 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         orderData={orderData}
         connectedOrdersData={connectedOrdersData}
       />
+
+      {/* Blockchain Details Modal */}
+      {showBlockchainModal && (
+        <BlockchainDetailsModal
+          onClose={() => setShowBlockchainModal(false)}
+          logs={blockchainLogs}
+          loading={blockchainLogsLoading}
+        />
+      )}
 
       {/* Buyer Profile Modal */}
       {(orderData?.buyer?.id || orderData?.buyerId) && (

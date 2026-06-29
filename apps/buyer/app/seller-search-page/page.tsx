@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatUnit } from '@wtx/helper';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Search, ArrowLeft } from 'lucide-react';
@@ -116,7 +117,7 @@ const mapApiResponseToVendor = (item: {
         : undefined;
 
     const minOrder = product.minQuantity
-      ? `Min. order- ${product.minQuantity} ${product.unitType || ''}`
+      ? `Min. order- ${product.minQuantity} ${formatUnit(product.unitType) || ''}`
       : 'N/A';
 
     return {
@@ -126,7 +127,7 @@ const mapApiResponseToVendor = (item: {
       category: product.keywords || 'Category',
       currentPrice: `$${price}`,
       originalPrice: originalPrice
-        ? `$${originalPrice} Per ${product.unitType || 'Unit'}`
+        ? `$${originalPrice} Per ${formatUnit(product.unitType) || 'Unit'}`
         : undefined,
       minOrder,
       rating: product.rating || 0,
