@@ -29,8 +29,6 @@ import { TradeDocumentsSection } from '@wtx/shared/ui';
 import type { TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
 import { FedexChildTradeDocSection } from 'apps/buyer/components/order-documents/FedexChildTradeDocSection';
-import { useQuery } from '@apollo/client';
-import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
 import RFQStatusTrackerPpd from 'apps/buyer/components/rfq-components/rfq-status-tracker-ppd';
 import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';

@@ -2825,6 +2825,7 @@ export const GET_TRADE_DOCUMENTS_LIST = gql`
         status
           }
   }
+}
 `;
 export const GET_PACKAGE_TYPES = gql`
   query GetPackageTypes {
