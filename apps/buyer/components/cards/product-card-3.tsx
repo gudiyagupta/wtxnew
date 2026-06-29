@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import ReactCountryFlag from 'react-country-flag';
@@ -18,6 +18,9 @@ const ProductCard3 = (props: any) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { convertPrice } = useConvertedPrice();
   const router = useRouter();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const imageWrapperRef = useRef<HTMLDivElement>(null);
+  const isPriority = props?.isPriority ?? false;
 
   // --- Logic for Images ---
   const rawImages = props?.items?.itemImageSrc?.map((item: any) => item?.url) || [];
@@ -31,12 +34,39 @@ const ProductCard3 = (props: any) => {
     (item: any) => item?.name === props?.items?.country
   );
 
+  // --- Parallax mouse handlers ---
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 4;
+    cardRef.current.style.setProperty('--px', `${x}px`);
+    cardRef.current.style.setProperty('--py', `${y}px`);
+  };
+
+  const handleMouseLeave = () => {
+    cardRef.current?.style.setProperty('--px', '0px');
+    cardRef.current?.style.setProperty('--py', '0px');
+  };
+
   // --- Navigation Handler ---
   const handleNavigate = () => {
     trackMixpanelEvent(BUYER_PRODUCT_VIEWED, {
       product_id: props?.items?.Id,
     });
-    router.push(`/product/${props?.items?.Id}`);
+
+    if (
+      typeof document !== 'undefined' &&
+      'startViewTransition' in document &&
+      imageWrapperRef.current
+    ) {
+      (imageWrapperRef.current.style as any).viewTransitionName = 'product-hero';
+      (document as any).startViewTransition(() => {
+        router.push(`/product/${props?.items?.Id}`);
+      });
+    } else {
+      router.push(`/product/${props?.items?.Id}`);
+    }
   };
 
   const onItemChange = (event: any) => {
@@ -60,8 +90,9 @@ const ProductCard3 = (props: any) => {
   // --- Item Template for Galleria ---
   const itemTemplate = useCallback((item: any) => {
     return (
-      <div 
-        className="product-card3__image-wrapper" 
+      <div
+        ref={imageWrapperRef}
+        className="product-card3__image-wrapper"
         onClick={handleNavigate}
         style={{ cursor: 'pointer' }}
       >
@@ -72,7 +103,8 @@ const ProductCard3 = (props: any) => {
           alt={props?.items?.title ? `${props?.items?.title} image` : 'Product image'}
           className="product-card3__image"
           style={{ objectFit: 'cover', width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
-          loading="lazy"
+          loading={isPriority ? 'eager' : 'lazy'}
+          fetchPriority={isPriority ? 'high' : 'auto'}
         />
         ):(
           <Image src={WTXLogo.src} alt="Logo" fill sizes="80px" style={{ objectFit: 'contain' }} />
@@ -113,9 +145,12 @@ const ProductCard3 = (props: any) => {
 
   return (
     <div
+      ref={cardRef}
       key={props?.unique}
       className="product-card3 card h-100"
       style={{ border: "1px solid #DFDFDF", padding: "0px", borderRadius: "20px", overflow: "hidden" }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
     >
       {/* Galleria Section (Image is now clickable via itemTemplate) */}
       <Galleria
@@ -136,7 +171,7 @@ const ProductCard3 = (props: any) => {
         <h5 className="product-card3__title">
           {props?.items?.title ? props?.items?.title : ''}
         </h5>
-        
+
         {([props?.items?.type, props?.items?.status].filter(Boolean).length > 0) && (
           <p className="product-card3__subtitle">
             {[props?.items?.type, props?.items?.status].filter(Boolean).join(', ')}

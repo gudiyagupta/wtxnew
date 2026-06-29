@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Search, ArrowLeft } from 'lucide-react';
@@ -449,16 +450,23 @@ const SellerSearchPage = () => {
     console.log('View storefront for vendor:', vendorId);
   };
 
+  const contentRef = useRef<HTMLElement>(null);
+
   const handlePageChange = (selectedPage: number) => {
     setCurrentPage(selectedPage);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div className={styles.pageContainer}>
       <div className={styles.content}>
         {/* Filters Sidebar */}
-        <aside className={styles.filtersSidebar}>
+        <motion.aside
+          className={styles.filtersSidebar}
+          initial={{ x: -20, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        >
           <button
             className={styles.backButton}
             onClick={() => router.back()}
@@ -485,10 +493,15 @@ const SellerSearchPage = () => {
             selectedCities={selectedCities}
             onCityToggle={handleCityToggle}
           />
-        </aside>
+        </motion.aside>
 
         {/* Results Section */}
-        <main className={styles.resultsSection}>
+        <main className={styles.resultsSection} ref={contentRef}>
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
+          >
           {/* Search Bar */}
           <h3 className="p-5">Find Growers and Suppliers</h3>
           <div className={styles.searchBarContainer}>
@@ -509,39 +522,56 @@ const SellerSearchPage = () => {
           <div className={styles.resultsHeader}>
             <h2 className={styles.resultsCount}>{resultsCountText}</h2>
           </div>
+          </motion.div>
 
+          <AnimatePresence mode="wait">
           {/* Loading state — skeleton cards */}
-          {loading && (
-            <div className={styles.vendorsList}>
+          {loading ? (
+            <motion.div
+              key="seller-skeleton"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className={styles.vendorsList}
+            >
               <VendorCardSkeletonList count={4} />
-            </div>
-          )}
-
-          {/* Error state */}
-          {!loading && error && (
-            <div className={styles.noResults}>
+            </motion.div>
+          ) : error ? (
+            <motion.div
+              key="seller-error"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className={styles.noResults}
+            >
               <p>Error loading vendors. Please try again.</p>
-              <button
-                className={styles.clearFiltersBtn}
-                onClick={() => refetch()}
-              >
-                Retry
-              </button>
-            </div>
-          )}
-
-          {/* Results */}
-          {!loading && !error && vendors.length > 0 && (
-            <>
+              <button className={styles.clearFiltersBtn} onClick={() => refetch()}>Retry</button>
+            </motion.div>
+          ) : vendors.length > 0 ? (
+            <motion.div
+              key="seller-results"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+            >
               <div className={styles.vendorsList}>
-                {vendors.map((vendor: Vendor) => (
-                  <VendorCard
+                {vendors.map((vendor: Vendor, index: number) => (
+                  <motion.div
                     key={vendor.id}
-                    vendor={vendor}
-                    onPostRequirement={handlePostRequirement}
-                    onChatNow={handleChatNow}
-                    onViewStorefront={handleViewStorefront}
-                  />
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.28, delay: index * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
+                  >
+                    <VendorCard
+                      vendor={vendor}
+                      onPostRequirement={handlePostRequirement}
+                      onChatNow={handleChatNow}
+                      onViewStorefront={handleViewStorefront}
+                    />
+                  </motion.div>
                 ))}
               </div>
               {totalItems > pageSize && (
@@ -554,18 +584,23 @@ const SellerSearchPage = () => {
                   />
                 </div>
               )}
-            </>
-          )}
-
-          {/* Empty state */}
-          {!loading && !error && vendors.length === 0 && (
-            <div className={styles.noResults}>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="seller-empty"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className={styles.noResults}
+            >
               <p>No vendors found matching your criteria.</p>
               <button className={styles.clearFiltersBtn} onClick={handleReset}>
                 Clear all filters
               </button>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </main>
       </div>
     </div>

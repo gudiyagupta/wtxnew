@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import ReactCountryFlag from 'react-country-flag';
 import { ArrowLeft } from 'lucide-react';
-import { List, type RowComponentProps } from 'react-window';
 
 import arrowDown from '../../../assets/arrow-down.png';
 import arrowUp from '../../../assets/arrow-up.png';
@@ -363,20 +362,19 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
                 onChange={(e) => setCountrySearch(e.target.value)}
               />
               {countryData.length > 0 ? (
-                <List
-                  rowCount={countryData.length}
-                  rowHeight={30}
-                  overscanCount={5}
-                  rowComponent={CountryRow}
-                  rowProps={{
-                    countries: countryData,
-                    selectedCountries: formik.values.selectedCountries,
-                    onCountryChange: handleCountryChange,
-                    isMobile,
-                    navyBlue,
-                  }}
-                  style={{ height: 200 }}
-                />
+                <div className="pe-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                  {countryData.map((_, idx) => (
+                    <CountryRow
+                      key={idx}
+                      index={idx}
+                      countries={countryData}
+                      selectedCountries={formik.values.selectedCountries}
+                      onCountryChange={handleCountryChange}
+                      isMobile={isMobile}
+                      navyBlue={navyBlue}
+                    />
+                  ))}
+                </div>
               ) : (
                 <p className="small text-muted">No countries found</p>
               )}
@@ -499,8 +497,8 @@ const FiltersSection: React.FC<FiltersSectionProps> = ({
   );
 };
 
-/** Row component for react-window virtualized country list */
 type CountryRowProps = {
+  index: number;
   countries: Country[];
   selectedCountries: string[];
   onCountryChange: (name: string) => void;
@@ -510,18 +508,17 @@ type CountryRowProps = {
 
 const CountryRow = ({
   index,
-  style,
   countries,
   selectedCountries,
   onCountryChange,
   isMobile,
   navyBlue,
-}: RowComponentProps<CountryRowProps>) => {
+}: CountryRowProps) => {
   const c = countries[index];
   if (!c) return null;
 
   return (
-    <div style={{ ...style, display: 'flex', alignItems: 'center', gap: '8px' }}>
+    <div className="form-check mb-1" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
       <input
         className="form-check-input"
         type="checkbox"

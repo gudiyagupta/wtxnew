@@ -14,6 +14,7 @@ import AIFilterChips, { ParsedSearchIntent } from 'apps/buyer/components/ai-sear
 import DeepSearchPanel from 'apps/buyer/components/ai-searchbar/DeepSearchPanel';
 import { getSearchOutcome, isUsableAiIntent } from 'apps/buyer/components/ai-searchbar/aiSearchState';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
@@ -160,6 +161,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
   const latestSearchRequestRef = useRef(0);
 
   const gridRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const [gridColumns, setGridColumns] = useState(3);
 
   // Detect grid column count for responsive stagger animation
@@ -508,13 +510,7 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
   return (
     <div
-      style={{
-        width: '100vw',
-        height: 'calc(100vh - 90px)',
-        marginTop: '90px',
-        overflowY: 'auto',
-        scrollbarWidth: 'none',
-      }}
+      style={{ width: '100vw' }}
       className="d-flex flex-column flex-md-row gap-4 pl-2 pr-5"
     >
       <style jsx global>{`
@@ -530,7 +526,12 @@ const SearchPage = ({ params }: SearchPageProps) => {
 
       <div className="search-page-layout">
         {/* --- Sidebar Filters (Desktop) --- */}
-        <aside className="search-page-sidebar d-none d-md-block">
+        <motion.aside
+          className="search-page-sidebar d-none d-md-block"
+          initial={{ x: -20, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        >
           <FiltersSection
             initialValues={appliedFilters}
             onApply={handleFilterApply}
@@ -538,11 +539,16 @@ const SearchPage = ({ params }: SearchPageProps) => {
             onCountryArrayFetched={handleCountryArrayFetched}
             onBack={() => router.back()}
           />
-        </aside>
+        </motion.aside>
 
         {/* --- Product Listing Section --- */}
-        <section className="search-page-content">
-          <div className="mb-4">
+        <section className="search-page-content" ref={contentRef}>
+          <motion.div
+            className="mb-4"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
+          >
             <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
               <h1
                 className="fw-bold display-6 mb-0"
@@ -691,62 +697,89 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 the search to broaden the results.
               </div>
             )}
-          </div>
+          </motion.div>
 
           <DeepSearchPanel parsedIntent={aiIntent} thinkingPhase={aiThinkingPhase} />
 
-          {loading ? (
-            <div className="search-results-grid">
-              {Array.from({ length: pageSize }).map((_, index) => (
-                <div key={`skeleton-${index}`}>
-                  <ProductCard3Skeleton />
-                </div>
-              ))}
-            </div>
-          ) : productListData.length > 0 ? (
-            <>
-              <div className="search-results-grid" ref={gridRef}>
-                {productListData.map((item, index) => {
-                  // Calculate row index based on actual grid columns
-                  const rowIndex = Math.floor(index / gridColumns);
-                  const delayMs = rowIndex * 50; // 50ms delay between rows
-
-                  return (
-                    <div
-                      key={item.Id + index}
-                      className="product-card-reveal"
-                      style={{ animationDelay: `${delayMs}ms` }}
-                    >
-                      <ProductCard3 items={item} unique={index} countryArray={countryArray} />
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="d-flex justify-content-center mt-5 mb-5">
-                <CustomPagination
-                  totalItems={totalResults}
-                  currentPage={currentPage}
-                  pageSize={pageSize}
-                  onPageChange={(page) => {
-                    setCurrentPage(page);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
-              </div>
-            </>
-          ) : !initialLoad && (
-            <div className="text-center py-5 my-5">
-              <Search size={64} className="text-muted mb-3" />
-              <h3 className="text-muted fw-bold">No Products Found</h3>
-              <button
-                className="btn btn-primary mt-3"
-                style={{ backgroundColor: navyBlue, border: 'none' }}
-                onClick={handleFilterReset}
+          <AnimatePresence mode="wait">
+            {loading ? (
+              <motion.div
+                key="skeleton-grid"
+                className="search-results-grid"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
               >
-                Clear all filters
-              </button>
-            </div>
-          )}
+                {Array.from({ length: pageSize }).map((_, index) => (
+                  <div key={`skeleton-${index}`}>
+                    <ProductCard3Skeleton />
+                  </div>
+                ))}
+              </motion.div>
+            ) : productListData.length > 0 ? (
+              <motion.div
+                key="results-grid"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+              >
+                <div className="search-results-grid" ref={gridRef}>
+                  {productListData.map((item, index) => {
+                    const rowIndex = Math.floor(index / gridColumns);
+                    const delayS = rowIndex * 0.05;
+
+                    return (
+                      <motion.div
+                        key={item.Id}
+                        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.97 }}
+                        transition={{
+                          duration: 0.28,
+                          delay: delayS,
+                          ease: [0.25, 0.46, 0.45, 0.94],
+                        }}
+                      >
+                        <ProductCard3 items={item} unique={index} countryArray={countryArray} isPriority={index < gridColumns} />
+                      </motion.div>
+                    );
+                  })}
+                </div>
+                <div className="d-flex justify-content-center mt-5 mb-5">
+                  <CustomPagination
+                    totalItems={totalResults}
+                    currentPage={currentPage}
+                    pageSize={pageSize}
+                    onPageChange={(page) => {
+                      setCurrentPage(page);
+                      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  />
+                </div>
+              </motion.div>
+            ) : !initialLoad ? (
+              <motion.div
+                key="empty-state"
+                className="text-center py-5 my-5"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+              >
+                <Search size={64} className="text-muted mb-3" />
+                <h3 className="text-muted fw-bold">No Products Found</h3>
+                <button
+                  className="btn btn-primary mt-3"
+                  style={{ backgroundColor: navyBlue, border: 'none' }}
+                  onClick={handleFilterReset}
+                >
+                  Clear all filters
+                </button>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </section>
       </div>
 

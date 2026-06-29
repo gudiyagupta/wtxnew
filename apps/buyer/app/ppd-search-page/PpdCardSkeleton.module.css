@@ -1,23 +1,20 @@
-/* Skeleton shimmer animation - soft, elegant horizontal drift */
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0%   { background-position: -300% 0; }
+  100% { background-position: 300% 0; }
 }
 
 .skeletonBase {
-  background: #f0f0f0;
+  background-color: rgba(0, 0, 0, 0.06);
   background-image: linear-gradient(
     90deg,
-    #f0f0f0 0%,
-    #e8e8e8 40%,
-    #f0f0f0 80%
+    rgba(0,0,0,0.06)  0%,
+    rgba(0,0,0,0.08)  20%,
+    rgba(0,0,0,0.18)  50%,
+    rgba(0,0,0,0.08)  80%,
+    rgba(0,0,0,0.06) 100%
   );
-  background-size: 200% 100%;
-  animation: shimmer 1.8s ease-in-out infinite;
+  background-size: 300% 100%;
+  animation: shimmer 1.3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   border-radius: 4px;
 }
 

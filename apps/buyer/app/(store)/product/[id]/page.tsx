@@ -404,7 +404,7 @@ export default function Id(props: Props) {
   }
 
   if (loading) {
-    return <ProductDetailLoader />;
+    return <ProductDetailLoader productId={id} />;
   }
 
   return (
@@ -424,7 +424,10 @@ export default function Id(props: Props) {
           {/* ── Left column: images ── */}
           <div className="col-lg-5 col-md-6 order-lg-2">
             <div className="product-media">
-              <div className="product-media-main pdp-image-morph">
+              <div
+                className="product-media-main pdp-image-morph"
+                style={{ viewTransitionName: 'product-hero' } as React.CSSProperties}
+              >
                 {mainImage ? (
                   <Image
                     src={mainImage}

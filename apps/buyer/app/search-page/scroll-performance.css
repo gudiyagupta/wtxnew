@@ -50,10 +50,21 @@ html {
 
 /* --- Content Visibility for Off-Screen Cards --- */
 .search-results-grid > * {
-  /* Browser can skip rendering off-screen cards entirely */
   content-visibility: auto;
-  /* Estimated size hint to prevent scroll jumps */
-  contain-intrinsic-size: auto 320px;
+  /* Updated to match real card height (image 190px + content ~150px) */
+  contain-intrinsic-size: auto 340px;
+}
+
+/* --- Content Area Scroll Physics --- */
+.search-page-content {
+  /* iOS momentum scrolling — feels native, not digital */
+  -webkit-overflow-scrolling: touch;
+  /* Prevent scroll chaining to the page body */
+  overscroll-behavior: contain;
+  /* Promote scroll surface to its own compositor layer */
+  will-change: scroll-position;
+  /* Isolate stacking context so card shadows don't trigger full-page repaints */
+  isolation: isolate;
 }
 
 /* --- Sidebar Scroll Performance --- */

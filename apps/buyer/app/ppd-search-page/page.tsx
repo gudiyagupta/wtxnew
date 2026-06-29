@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Search, ArrowLeft, MessageCircle, AlertCircle } from 'lucide-react';
@@ -41,6 +42,7 @@ const PpdSearchPage = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const cardsPerPage = 3;
+  const contentRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const urlQuery = searchParams.get('q') || '';
@@ -181,7 +183,12 @@ const PpdSearchPage = () => {
   return (
     <div className={styles.pageContainer}>
       <div className={styles.content}>
-        <aside className={styles.filtersSidebar}>
+        <motion.aside
+          className={styles.filtersSidebar}
+          initial={{ x: -20, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        >
           <button
             className={styles.backButton}
             onClick={() => router.back()}
@@ -232,9 +239,14 @@ const PpdSearchPage = () => {
             onApply={handleApply}
             onReset={handleReset}
           />
-        </aside>
+        </motion.aside>
 
-        <main className={styles.resultsSection}>
+        <main className={styles.resultsSection} ref={contentRef}>
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
+          >
           <h3 className={styles.pageTitle}>Find Packers, Processors and Distributors</h3>
           <div className={styles.searchBarContainer}>
             <form className={styles.searchForm}>
@@ -263,22 +275,45 @@ const PpdSearchPage = () => {
               </div>
             </div>
           )}
+          </motion.div>
 
+          <AnimatePresence mode="wait">
           {loading ? (
-            <div className={styles.ppdListContainer}>
+            <motion.div
+              key="ppd-skeleton"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className={styles.ppdListContainer}
+            >
               <div className={styles.ppdList}>
                 <PpdCardSkeletonList count={3} />
               </div>
-            </div>
+            </motion.div>
           ) : (
             <>
           {error && <div>Error loading PPDs.</div>}
           {ppdList.length > 0 ? (
             <>
-              <div className={styles.ppdListContainer}>
+              <motion.div
+                key="ppd-results"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className={styles.ppdListContainer}
+              >
                 <div className={styles.ppdList}>
-                  {displayedPpds.map((ppd: any) => (
-                    <div key={ppd.id} className={styles.ppdCard}>
+                  {displayedPpds.map((ppd: any, index: number) => (
+                    <motion.div
+                      key={ppd.id}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.28, delay: index * 0.07, ease: [0.25, 0.46, 0.45, 0.94] }}
+                      className={styles.ppdCard}
+                    >
                       <div className={styles.ppdHeader}>
                         <div className={styles.ppdMeta}>
                           <div className={styles.ppdLogo}>
@@ -324,17 +359,20 @@ const PpdSearchPage = () => {
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
-              </div>
+              </motion.div>
 
               {/* Pagination */}
               {totalPages > 1 && (
                 <div className={styles.paginationContainer}>
                   <button
                     className={styles.paginationButton}
-                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    onClick={() => {
+                      setCurrentPage(prev => Math.max(prev - 1, 1));
+                      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     disabled={currentPage === 1}
                   >
                     ← Previous
@@ -346,7 +384,10 @@ const PpdSearchPage = () => {
 
                   <button
                     className={styles.paginationButton}
-                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    onClick={() => {
+                      setCurrentPage(prev => Math.min(prev + 1, totalPages));
+                      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     disabled={currentPage === totalPages}
                   >
                     Next →
@@ -363,6 +404,7 @@ const PpdSearchPage = () => {
           )}
             </>
           )}
+          </AnimatePresence>
         </main>
       </div>
 

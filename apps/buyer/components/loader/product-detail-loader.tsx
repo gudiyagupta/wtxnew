@@ -7,7 +7,11 @@ import React from 'react';
  * Characteristics: low contrast, subtle opacity, horizontal drift animation (1.8s).
  * Uses the global .skeleton-bone class from styles/index.css.
  */
-export default function ProductDetailLoader() {
+interface ProductDetailLoaderProps {
+  productId?: string;
+}
+
+export default function ProductDetailLoader({ productId }: ProductDetailLoaderProps = {}) {
   return (
     <div className="container max-width-none mt-16 mt-md-15 px-10">
       {/* Page title */}
@@ -93,7 +97,14 @@ export default function ProductDetailLoader() {
               gap: 12,
             }}
           >
-            <Bone width="100%" height={0} radius={16} style={{ gridColumn: 'span 2', aspectRatio: '4 / 3' }} />
+            <div
+              style={{
+                gridColumn: 'span 2',
+                ...(productId ? ({ viewTransitionName: 'product-hero' } as React.CSSProperties) : {}),
+              }}
+            >
+              <Bone width="100%" height={0} radius={16} style={{ aspectRatio: '4 / 3' }} />
+            </div>
             <Bone width="100%" height={0} radius={12} style={{ aspectRatio: '1' }} />
             <Bone width="100%" height={0} radius={12} style={{ aspectRatio: '1' }} />
             <Bone width="100%" height={0} radius={12} style={{ aspectRatio: '1' }} />
