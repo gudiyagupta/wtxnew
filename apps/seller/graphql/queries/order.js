@@ -882,3 +882,26 @@ export const ASSIGN_BOXES_TO_TRANSX_RFQ = gql`
     }
   }
 `;
+
+export const GET_BLOCKCHAIN_LOGS = gql`
+  query GetBlockchainLogs($orderId: String!) {
+    getBlockchainLogs(orderId: $orderId) {
+      success
+      message
+      data {
+        _id
+        orderId
+        orderStatus
+        previousStatus
+        changedBy
+        txHash
+        blockNumber
+        createdAt
+      }
+      totalCount
+      page
+      limit
+      hasMore
+    }
+  }
+`;

@@ -2849,3 +2849,26 @@ export const GET_AIT_PURCHASE_PREVIEW_BY_COORDINATES = gql`
     }
   }
 `;
+
+export const GET_BLOCKCHAIN_LOGS = gql`
+  query GetBlockchainLogs($orderId: String!) {
+    getBlockchainLogs(orderId: $orderId) {
+      success
+      message
+      data {
+        _id
+        orderId
+        orderStatus
+        previousStatus
+        changedBy
+        txHash
+        blockNumber
+        createdAt
+      }
+      totalCount
+      page
+      limit
+      hasMore
+    }
+  }
+`;
