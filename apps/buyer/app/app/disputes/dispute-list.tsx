@@ -2,6 +2,7 @@
 'use client';
 // third party modules
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams, useRouter as useNextRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
@@ -94,9 +95,13 @@ const defaultFilterDraft: FilterDraft = {
   status: 'all',
 };
 const DisputeList = () => {
+  const searchParams = useSearchParams();
+  const nextRouter = useNextRouter();
   // states
   const [openCreateRequestModal, setOpenCreateRequestModal] =
     useState<boolean>(false);
+  const [disputeOrderId, setDisputeOrderId] = useState<string | null>(null);
+  const [pendingDisputeOrderId, setPendingDisputeOrderId] = useState<string | null>(null);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
@@ -206,7 +211,7 @@ const DisputeList = () => {
   const [createClientAction] = useMutation(CREATE_CLIENT_API);
 
   // api - get buyer details by id
-  const { data, refetch: refetchUserDetails } = useQuery(GET_PROFILE_INFO, {
+  const { data, loading: profileLoading, error: profileError, refetch: refetchUserDetails } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: currentSeller,
     },
@@ -251,6 +256,7 @@ const DisputeList = () => {
     if (!clientCreated) {
       toast.error('Zendesk client is not created for your account');
     } else {
+      setDisputeOrderId(null);
       setOpenCreateRequestModal(true);
     }
   };
@@ -291,6 +297,16 @@ const DisputeList = () => {
     }
   }, []);
 
+  // capture orderId from URL param — hold it until API is ready, then open modal
+  useEffect(() => {
+    const orderId = searchParams.get('orderId');
+    if (orderId) {
+      setPendingDisputeOrderId(orderId);
+      // clean the URL immediately so refreshing doesn't re-trigger this
+      nextRouter.replace('/app/disputes');
+    }
+  }, [searchParams]);
+
   // check if zendesk id is available
   useEffect(() => {
     if (data?.getBuyer?.data) {
@@ -305,6 +321,23 @@ const DisputeList = () => {
       }
     }
   }, [data?.getBuyer?.data]);
+
+  // open modal once API is ready and a pending orderId is waiting
+  useEffect(() => {
+    if (clientCreated && pendingDisputeOrderId) {
+      setDisputeOrderId(pendingDisputeOrderId);
+      setPendingDisputeOrderId(null);
+      setOpenCreateRequestModal(true);
+    }
+  }, [clientCreated, pendingDisputeOrderId]);
+
+  // if profile API fails while waiting to open dispute modal, clear pending state gracefully
+  useEffect(() => {
+    if (profileError && pendingDisputeOrderId) {
+      setPendingDisputeOrderId(null);
+      toast.error('Unable to load your account details. Please try again.');
+    }
+  }, [profileError, pendingDisputeOrderId]);
 
   // update ticket list
   useEffect(() => {
@@ -645,17 +678,34 @@ const DisputeList = () => {
         </div>
       </div>
 
+      {/* skeleton overlay while waiting for API before auto-opening dispute modal */}
+      {pendingDisputeOrderId && (profileLoading || !currentSeller) && (
+        <div className={styles.skeletonOverlay}>
+          <div className={styles.skeletonCard}>
+            <div className={styles.skeletonTitle} />
+            <div className={styles.skeletonField} />
+            <div className={styles.skeletonField} style={{ width: '70%' }} />
+            <div className={styles.skeletonField} style={{ width: '85%' }} />
+            <div className={styles.skeletonButton} />
+          </div>
+        </div>
+      )}
+
       {/* request modal */}
       {openCreateRequestModal && (
         <CreateRequestModal
           userEmail={userEmail as string}
+          initialOrderId={disputeOrderId ?? undefined}
           handleSuccess={(newTicket: any) => {
             // put at top as optimistic ticket
             setOptimisticTickets((prev) => [{ ...newTicket, _optimistic: true }, ...prev]);
             // refetch to pick up server copy when ready
             refetchTicketList();
           }}
-          handleClose={() => setOpenCreateRequestModal(false)}
+          handleClose={() => {
+            setOpenCreateRequestModal(false);
+            setDisputeOrderId(null);
+          }}
         />
       )}
     </>

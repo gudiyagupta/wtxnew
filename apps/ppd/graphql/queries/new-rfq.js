@@ -107,6 +107,13 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey, 
       notes
       orderAcceptance
       orderStatus
+      cancelReason
+      cancelReasonOther
+      cancelledAt
+      disputeId
+      disputeStatus
+      disputedAt
+      refundStatus
       packageDimensions {
         boxCount
         height
@@ -569,6 +576,22 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       notes
       orderAcceptance
       orderStatus
+      cancelEligibility {
+        cancellable
+        disputable
+        ineligibilityReason
+        orderClassification
+      }
+      cancelReason
+      cancelReasonOther
+      cancelledAt
+      disputeId
+      disputeStatus
+      disputedAt
+      disputedBy
+      refundStatus
+      paymentFrozen
+      orderClassification
       packageDimensions {
         boxCount
         height
