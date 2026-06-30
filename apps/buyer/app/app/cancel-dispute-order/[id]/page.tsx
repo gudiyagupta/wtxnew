@@ -1,6 +1,6 @@
 'use client';
 
-import OrderDetailsPage from '../../active-order/[id]/page';
+import { OrderDetailsContent } from '../../active-order/[id]/OrderDetailsContent';
 import styles from './page.module.css';
 
 interface CancelDisputeOrderDetailsPageProps {
@@ -10,7 +10,7 @@ interface CancelDisputeOrderDetailsPageProps {
 export default function CancelDisputeOrderDetailsPage({ params }: CancelDisputeOrderDetailsPageProps) {
   return (
     <div className={styles.wrapper}>
-      <OrderDetailsPage params={params} hideWorkflowSection={true} />
+      <OrderDetailsContent params={params} hideWorkflowSection={true} />
     </div>
   );
 }

@@ -921,7 +921,7 @@ function TrustArchitectureStack() {
                   </h4>
                 </div>
                 <p className="text-[11px] md:text-xs text-white/50 sm:text-right max-w-[260px]">
-                  {layer.caption}
+                  {(layer as { caption?: string }).caption}
                 </p>
               </div>
 

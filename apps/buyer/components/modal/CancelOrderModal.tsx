@@ -77,7 +77,7 @@ export default function CancelOrderModal({
     resetForm();
     onClose();
     try {
-      const result = onSuccess?.();
+      const result: unknown = onSuccess?.();
       if (result instanceof Promise) {
         result.catch((err: any) => {
           console.error('Order refetch after cancellation failed:', err);
