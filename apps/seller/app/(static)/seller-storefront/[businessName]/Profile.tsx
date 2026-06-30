@@ -328,6 +328,9 @@ export default function StorefrontCustomizer() {
   const [search, setSearch] = useState<string>('');
   const router = useRouter();
   const [springCardId, setSpringCardId] = useState<string | null>(null);
+  const [gridRevealKey, setGridRevealKey] = useState(0);
+  const [productSkelPhase, setProductSkelPhase] = useState<'loading' | 'exiting' | 'done'>('loading');
+  const prevProductsLoadingRef = useRef(false);
   const scrollObserverRef = useRef<IntersectionObserver | null>(null);
   // Asset upload input refs
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -786,6 +789,29 @@ export default function StorefrontCustomizer() {
     ? !themeOwnerData && !themeData?.getStoreFrontThemeBySellerId
     : themeLoadingRes;
 
+  // Skeleton crossfade: when products finish loading, hold skeleton briefly while
+  // content fades in, then remove skeleton entirely.
+  useEffect(() => {
+    if (prevProductsLoadingRef.current && !isProductsLoading) {
+      setProductSkelPhase('exiting');
+      const t = setTimeout(() => setProductSkelPhase('done'), 200);
+      return () => clearTimeout(t);
+    }
+    if (isProductsLoading) {
+      setProductSkelPhase('loading');
+    }
+    prevProductsLoadingRef.current = isProductsLoading;
+  }, [isProductsLoading]);
+
+  // Increment gridRevealKey each time a fresh product set arrives so the grid
+  // re-mounts and re-triggers the wave entrance animations.
+  useEffect(() => {
+    if (!isProductsLoading) {
+      setGridRevealKey(prev => prev + 1);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isProductsLoading]);
+
   // Scroll-enter IntersectionObserver — placed after all loading flags are declared
   useEffect(() => {
     scrollObserverRef.current = new IntersectionObserver(
@@ -797,7 +823,7 @@ export default function StorefrontCustomizer() {
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.04 }
     );
     const targets = document.querySelectorAll('.sf-scroll-enter');
     targets.forEach((el) => scrollObserverRef.current?.observe(el));
@@ -1132,9 +1158,13 @@ export default function StorefrontCustomizer() {
                 )}
               </section>
 
-              <section className="products sf-cinematic seq-2 sf-scroll-enter">
-                {isProductsLoading ? (
-                  <div className="sf-skel-products">
+              <section className="products sf-cinematic seq-2 sf-scroll-enter" style={{ position: 'relative' }}>
+                {/* Skeleton: visible while loading; absolutely overlays during exit so content can crossfade beneath it */}
+                {productSkelPhase !== 'done' && (
+                  <div
+                    className={`sf-skel-products${productSkelPhase === 'exiting' ? ' sf-skel-exit' : ''}`}
+                    style={productSkelPhase === 'exiting' ? { position: 'absolute', inset: 0, zIndex: 1 } : {}}
+                  >
                     <div className="shimmer-bone sf-skel-hdr" style={{ width: '80px' }} />
                     <div className="sf-skel-product-grid">
                       {[0, 1, 2, 3].map(i => (
@@ -1149,7 +1179,8 @@ export default function StorefrontCustomizer() {
                       ))}
                     </div>
                   </div>
-                ) : (
+                )}
+                {productSkelPhase !== 'loading' && (
                   <div className="storefront-card sf-content-ready sf-depth-card">
                     <div className="section-title-row">
                       <div>
@@ -1157,7 +1188,7 @@ export default function StorefrontCustomizer() {
                       </div>
                     </div>
                     {productCount > 0 ? (
-                      <div className="product-grid-preview">
+                      <div key={gridRevealKey} className="product-grid-preview">
                         {displayProducts
                           .slice(0, 10)
                           .map((product: any, index: number) => {

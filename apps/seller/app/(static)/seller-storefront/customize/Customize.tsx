@@ -669,7 +669,7 @@ export default function StorefrontCustomizer() {
   };
 
   return (
-    <div className="customize-page h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]">
+    <div className={`customize-page h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 flex gap-[25px]${isCompactViewport && isEditorPanelOpen ? ' compact-open' : ''}`}>
 
       {storefrontEnabled ? (
         <>
