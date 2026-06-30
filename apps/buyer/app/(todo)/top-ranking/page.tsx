@@ -7,9 +7,7 @@ import Tabs from '../../../components/custom-tab/index';
 import { useRouter } from 'next/navigation';
 import NoDataFound from '../../../components/no-data-found';
 import Loader from '../../../components/Loader';
-import { FOOTER_COVER, NO_IMG_ICON } from 'apps/buyer/assets';
-import TopCategories from 'apps/buyer/components/homepageComponents/TopCategories';
-import Cookies from 'js-cookie';
+import { NO_IMG_ICON } from 'apps/buyer/assets';
 
 export default function TopRanking(props: any) {
   const router = useRouter();
@@ -18,8 +16,6 @@ export default function TopRanking(props: any) {
   const [subcategorySearch, setSubcategorySearch] = useState<string>('');
   const [listData, setListData] = useState<any[]>([]);
   const [tabLoading, setTabLoading] = useState<boolean>(false);
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
-
   const { data, loading } = useQuery(TopRankings, {
     variables: {
       categoryId: selectedCategory || '',
@@ -69,10 +65,6 @@ export default function TopRanking(props: any) {
     }
   }, [data, subcategorySearch]);
 
-  useEffect(() => {
-    setIsLoggedIn(Boolean(Cookies.get('accessToken')));
-  }, []);
-
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSubcategorySearch(e.target.value);
   };
@@ -85,10 +77,6 @@ export default function TopRanking(props: any) {
   return (
     <div className={`container-fluid custom-tab-container mt-14 ${!props?.limit ? 'my-5' : ''} px-7`}>
       <div>
-        <div className="top-ranking-breadcrumb">
-          <p className="breadcrumb-text mb-0">Category &gt; Sub Category &gt; Top Ranking</p>
-        </div>
-
         <div className="d-flex align-items-center w-100 top-ranking-header-content">
           <div className="container p-0 m-0 max-width-none">
             <div className="row p-0 m-0">
@@ -216,33 +204,6 @@ export default function TopRanking(props: any) {
       ) : (
         <NoDataFound message={noResultsMessage} />
       )}
-      <div className="position-relative">
-        <div />
-        <div className="position-relative" style={{ zIndex: 1 }}>
-          <TopCategories paddingTop="40px" />
-        </div>
-      </div>
-      <div className="position-relative container rounded mt-8">
-        <div className="rounded">
-          <div className="position-relative">
-            <img src={FOOTER_COVER.src} alt="footer cover" className="w-100 rounded" />
-          </div>
-          <div className="position-absolute top-50 new-bottom-banner-css translate-middle d-flex text-start flex-column gap-md-4 w-75 w-md-auto">
-            <h1 className="my-1 text-white fw-bold responsive-heading">Ready to get started</h1>
-            <p className="my-1 text-white fs-6 responsive-para px-md-0">
-              Explore from millions of products from trusted suppliers by
-              signing up today
-            </p>
-            {isLoggedIn === false && (
-              <div>
-                <a href="/register" className="btn btn-light btn-sm py-1 py-md-3 px-5 px-md-14 text-dark">
-                  Create an Account
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -346,7 +346,7 @@ export default function RFQStatusTrackerGox({
           </div>
         </div>
       )}
-      {(statusToUse === 'READY_FOR_PICKUP_BUYER' || statusToUse === 'READY_FOR_PICKUP') && (
+        {isB2BFlow && (statusToUse === 'READY_FOR_PICKUP_BUYER' || statusToUse === 'READY_FOR_PICKUP') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             Your order is ready for pickup.

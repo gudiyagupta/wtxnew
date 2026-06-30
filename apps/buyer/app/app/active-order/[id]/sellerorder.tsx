@@ -593,7 +593,7 @@ export default function SellerOrder({
           <TransportDetailsCard
             packages={deliveryPackageData}
             trackerData={quoteData.trackerData}
-            deliveryAddress={orderData.deliveryAddress[0] || null}
+            deliveryAddress={orderData.deliveryAddress?.[0] || null}
             pickupAddress={quoteData.pickUpAddress}
             pickupAddressTitle="Pickup Address"
             seller={orderData?.seller}

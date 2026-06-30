@@ -387,8 +387,10 @@ export default function RFQStatusTrackerPpd({
   }
 
   sellerOrdersToRender.forEach((sellerOrder: any, index: number) => {
-    const showReviewSection =
-      transxOrdersToRender.length === 0 && index === 0;
+    const allTransxDelivered =
+      transxOrdersToRender.length === 0 ||
+      transxOrdersToRender.every((t: any) => t.orderStatus === 'DELIVERED');
+    const showReviewSection = allTransxDelivered && index === 0;
 
     summaryCardsToRender.push({
       key: sellerOrder.id || sellerOrder.poId || `seller-${index}`,

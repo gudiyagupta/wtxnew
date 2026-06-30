@@ -969,6 +969,7 @@ export default function SellerOrderSummary({
   const boxes =
     packageDetails && Array.isArray(packageDetails) && packageDetails.length > 0
       ? packageDetails
+        .filter((pkg: any) => !pkg.isDeliveredToBuyer)
         .map(
           (pkg: any) =>
             pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`

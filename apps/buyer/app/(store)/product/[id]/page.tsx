@@ -413,9 +413,7 @@ export default function Id(props: Props) {
                 <div className="info-column pickup-col">
                   <span className="info-label">Ready to pickups</span>
                   <span className="info-value">
-                    {product?.futureHarvestDateRange?.startDate
-                      ? moment(product?.futureHarvestDateRange?.startDate).format('ll')
-                      : '20 Days'}
+                    {product?.pickupWindow ? `${product.pickupWindow} Days` : '-'}
                   </span>
                 </div>
 

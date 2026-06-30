@@ -284,18 +284,18 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   };
 
   const preparationAddressDetails = buildAddressDetails(
-    pickupAddress || deliveryAddress,
-    getDelivery()?.name || '',
-    getDelivery()?.phone || ''
-  );
-
-  const finalDeliveryAddressDetails = buildAddressDetails(
     deliveryAddress || pickupAddress,
     buyer?.fullName ||
       deliveryAddress?.contactPerson ||
       deliveryAddress?.contactName ||
       deliveryAddress?.name,
     buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
+  );
+
+  const finalDeliveryAddressDetails = buildAddressDetails(
+    pickupAddress || deliveryAddress,
+    getPickup()?.name || '',
+    getPickup()?.phone || ''
   );
 
   const hasAddressSection =
