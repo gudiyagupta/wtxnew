@@ -317,13 +317,6 @@ export default function ShipmentTrackingCard({
         </div>
       </div>
 
-      {orderData?.isInternational && (
-        <div className={styles.internationalBadge}>
-          <Globe size={13} />
-          <span>International Shipment &mdash; {pickupAddress?.country || 'N/A'} &rarr; {deliveryAddress?.country || 'N/A'}</span>
-        </div>
-      )}
-
       {/* View Items Link */}
       {hasPackageDetails && (
         <div className={styles.viewItemsSection}>
@@ -439,7 +432,7 @@ export default function ShipmentTrackingCard({
       )}
 
       {bottomContent && (
-        <div style={{ borderTop: '1px solid #e5e7eb' }}>
+        <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '16px' }}>
           {bottomContent}
         </div>
       )}

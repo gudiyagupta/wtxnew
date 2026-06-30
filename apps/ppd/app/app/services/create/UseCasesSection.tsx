@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+'use client';
+import { useState, useEffect, useRef } from 'react';
 import type { UseCasesSectionProps } from 'apps/ppd/types/ppd-services';
 import { USE_CASE_TITLE_MAX, USE_CASE_DESCRIPTION_MAX } from './constants';
 import styles from './create-service.module.css';
@@ -20,18 +21,17 @@ export const UseCasesSection = ({
   onRemoveUseCase,
   getNameById,
 }: UseCasesSectionProps) => {
-  const [titleCount, setTitleCount] = useState((draft.title ?? '').length);
-  const [descriptionCount, setDescriptionCount] = useState(
-    (draft.description ?? '').length
-  );
+  const [localTitle, setLocalTitle] = useState(draft.title ?? '');
+  const [localDescription, setLocalDescription] = useState(draft.description ?? '');
+  const prevDraftId = useRef(draft.id);
 
   useEffect(() => {
-    setTitleCount((draft.title ?? '').length);
-  }, [draft.title]);
-
-  useEffect(() => {
-    setDescriptionCount((draft.description ?? '').length);
-  }, [draft.description]);
+    if (draft.id !== prevDraftId.current) {
+      prevDraftId.current = draft.id;
+      setLocalTitle(draft.title ?? '');
+      setLocalDescription(draft.description ?? '');
+    }
+  }, [draft.id, draft.title, draft.description]);
 
   return (
     <>
@@ -120,15 +120,15 @@ export const UseCasesSection = ({
             className={styles.input}
             placeholder="e.g. Bulk Wheat Packaging"
             maxLength={USE_CASE_TITLE_MAX}
-            value={draft.title ?? ''}
+            value={localTitle}
             onChange={(e) => {
-              const nextValue = e.target.value.slice(0, USE_CASE_TITLE_MAX);
-              setTitleCount(nextValue.length);
-              onDraftChange('title', nextValue);
+              const val = e.target.value.slice(0, USE_CASE_TITLE_MAX);
+              setLocalTitle(val);
+              onDraftChange('title', val);
             }}
           />
-          <p className={styles.helpText}>
-            {titleCount}/{USE_CASE_TITLE_MAX}
+          <p className={styles.helpText} translate="no">
+            {localTitle.length}/{USE_CASE_TITLE_MAX}
           </p>
         </div>
 
@@ -207,18 +207,15 @@ export const UseCasesSection = ({
             className={styles.textarea}
             placeholder="Describe this specific use case..."
             maxLength={USE_CASE_DESCRIPTION_MAX}
-            value={draft.description ?? ''}
+            value={localDescription}
             onChange={(e) => {
-              const nextValue = e.target.value.slice(
-                0,
-                USE_CASE_DESCRIPTION_MAX
-              );
-              setDescriptionCount(nextValue.length);
-              onDraftChange('description', nextValue);
+              const val = e.target.value.slice(0, USE_CASE_DESCRIPTION_MAX);
+              setLocalDescription(val);
+              onDraftChange('description', val);
             }}
           />
-          <p className={styles.helpText}>
-            {descriptionCount}/{USE_CASE_DESCRIPTION_MAX}
+          <p className={styles.helpText} translate="no">
+            {localDescription.length}/{USE_CASE_DESCRIPTION_MAX}
           </p>
         </div>
         {error && <p className={styles.errorText}>{error}</p>}

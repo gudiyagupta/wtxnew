@@ -385,6 +385,16 @@ export default function RFQStatusTracker({
 
       <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
 
+      {/* Seller pickup date message - show below timeline when Processing */}
+      {poType === 'Seller' && (statusToUse === 'PROCESSING' || statusToUse === 'PROCESS') && orderData?.pickupDate && (
+        <div className={styles.paymentVerifiedSection}>
+          <p className={styles.paymentVerifiedMessage}>
+            Seller has set the Pickup date for{' '}
+            {new Date(orderData.pickupDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}
+          </p>
+        </div>
+      )}
+
       {/* Pay Button Section - Show based on timeline and status */}
       {
         showPayButton &&
@@ -577,7 +587,7 @@ export default function RFQStatusTracker({
                 summaryOnly
                 showReviewSection={transxOrdersToRender.length === 0}
               />
-            )} */}
+            )}
             {/* Transx order cards */}
             {transxOrdersToRender.map((transxOrder: any, index: number) => {
               if (shouldHideExtraSummaryCards && index > 0) {
@@ -590,7 +600,28 @@ export default function RFQStatusTracker({
 
               // Filter packageDetails by transxId if available
               const transxId = transxOrder.transxId || transxOrder.id;
-              const filteredPackageDetails = orderData?.packageDetails
+              // Use the transxOrder's own packageDetails if available (each order has its own packages)
+              const filteredPackageDetails = Array.isArray(transxOrder?.packageDetails) && transxOrder.packageDetails.length > 0
+                ? transxOrder.packageDetails
+                : Array.isArray(orderData?.packageDetails)
+                  ? (() => {
+                      const transxOrderIds = new Set(
+                        [
+                          transxOrder.id,
+                          transxOrder.transxOrderId,
+                          transxOrder.transxPo?.rfqId,
+                          transxOrder.transxPo?.transXOrderId,
+                          transxOrder.transxId,
+                        ].filter(Boolean)
+                      );
+                      const filtered = orderData.packageDetails.filter((pkg: any) => {
+                        const pkgLink = pkg.transxOrderId || pkg.transxId;
+                        if (!pkgLink) return false;
+                        return transxOrderIds.has(pkgLink);
+                      });
+                      return filtered.length > 0 ? filtered : orderData.packageDetails;
+                    })()
+                  : orderData?.packageDetails;
 
               const transxOrderId = transxOrder.id || transxOrder.transxId;
               const isInChangeMode = orderInChangeMode === transxOrderId;
@@ -719,8 +750,8 @@ export default function RFQStatusTracker({
                     rfqloading={isInChangeMode ? rfqloading : undefined}
                     readyItems={isInChangeMode ? readyItems : undefined}
                     mainOrderData={orderData}
-                    showReviewSection={index === 0}
                     bottomContent={renderTradeDocsForOrder?.(transxOrder.id || transxOrder.transxId || '', transxOrder.orderStatus || '', transxOrder)}
+                    showReviewSection={index === 0 && transxOrdersToRender.every((t: any) => t.orderStatus === 'DELIVERED')}
                   />
                 </div>
               );
