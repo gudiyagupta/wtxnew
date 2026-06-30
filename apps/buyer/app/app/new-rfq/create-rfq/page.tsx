@@ -99,12 +99,15 @@ const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
 const sanitizeAddress = (
   address: DeliveryAddress
 ): Record<string, string | undefined> => {
-  const { addressLine1, addressLine2, city, state, country, zipCode } = address;
-  return Object.fromEntries(
-    Object.entries({ addressLine1, addressLine2, city, state, country, zipCode }).filter(
-      ([, value]) => value !== undefined && value !== null && value !== ''
-    )
-  );
+  const allowed = ['addressLine1', 'addressLine2', 'city', 'state', 'country', 'zipCode'] as const;
+  const result: Record<string, string | undefined> = {};
+  for (const key of allowed) {
+    const value = address[key];
+    if (value !== undefined && value !== null && value !== '') {
+      result[key] = value;
+    }
+  }
+  return result;
 };
 
 const ViewRaisedDetails = () => {

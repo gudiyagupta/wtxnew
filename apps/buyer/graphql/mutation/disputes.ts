@@ -53,3 +53,13 @@ mutation GenerateUpload($doc: [Upload!]!) {
   }
 }
 `
+
+// mark order disputed after zendesk ticket is created
+export const MARK_ORDER_DISPUTED = gql`
+  mutation MarkOrderDisputed($input: MarkOrderDisputedInput!) {
+    markOrderDisputed(input: $input) {
+      success
+      message
+    }
+  }
+`

@@ -157,6 +157,9 @@ interface ShipmentTrackingCardProps {
   orderDetailsData?: any;
   connectedOrdersData?: any;
   onOpenDsrCustodyModal?: () => void;
+  /** When true (order is CANCELLED / CANCEL / DISPUTED) hide the status timeline
+   *  and all operational sections/actions, keeping only the PO ID + custody header. */
+  isCancelledOrDisputed?: boolean;
 }
 
 export default function ShipmentTrackingCard({
@@ -190,6 +193,7 @@ export default function ShipmentTrackingCard({
   productImage,
   renderMode = 'full',
   onOpenDsrCustodyModal,
+  isCancelledOrDisputed = false,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -548,34 +552,41 @@ export default function ShipmentTrackingCard({
           {/* Header */}
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO&nbsp;{poId}</h2>
-            <div className={styles.dsrCustodySummary}>
-              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
-              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
-              {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
-                <button
-                  type="button"
-                  className={styles.dsrCustodyTrigger}
-                  onClick={onOpenDsrCustodyModal}
-                  aria-label="Open DSR custody details"
-                >
-                  <ExternalLink size={16} />
-                </button>
-              ) : null}
-            </div>
+            {/* DSR Custody summary hidden for cancelled / disputed orders */}
+            {!isCancelledOrDisputed && (
+              <div className={styles.dsrCustodySummary}>
+                <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+                <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+                {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
+                  <button
+                    type="button"
+                    className={styles.dsrCustodyTrigger}
+                    onClick={onOpenDsrCustodyModal}
+                    aria-label="Open DSR custody details"
+                  >
+                    <ExternalLink size={16} />
+                  </button>
+                ) : null}
+              </div>
+            )}
           </div>
 
-          {/* Progress Timeline */}
-          <div className={styles.progressSection}>
-            <OrderStatusStepper
-              currentStatus={statusToUse}
-              timeline={timeline}
-            />
-          </div>
-          {shouldShowThirdPartyAccordion && (
-            <DynamicThirdPartyLogisticsAccordion
-              orderData={orderDetailsData}
-              currentStatus={statusToUse}
-            />
+          {/* Progress Timeline — hidden for cancelled / disputed orders (guide §5) */}
+          {!isCancelledOrDisputed && (
+            <>
+              <div className={styles.progressSection}>
+                <OrderStatusStepper
+                  currentStatus={statusToUse}
+                  timeline={timeline}
+                />
+              </div>
+              {shouldShowThirdPartyAccordion && (
+                <DynamicThirdPartyLogisticsAccordion
+                  orderData={orderDetailsData}
+                  currentStatus={statusToUse}
+                />
+              )}
+            </>
           )}
           {(statusToUse === 'READY_FOR_PICKUP_SELLER' ||
             statusToUse === 'DRIVER_CONFIRMED') && (
@@ -587,7 +598,7 @@ export default function ShipmentTrackingCard({
           )}
         </>
       )}
-      {showContent && (
+      {showContent && !isCancelledOrDisputed && (
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
           {/* Payment Initiated - Show verification message */}
