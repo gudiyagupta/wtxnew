@@ -2063,6 +2063,23 @@ export const GET_ORDER_DETAIL = gql`
         poType
         isCurrentlyListed
         isConnectedToPPDOrder
+        orderClassification
+        cancelEligibility {
+          cancellable
+          disputable
+          ineligibilityReason
+          orderClassification
+        }
+        cancelReason
+        cancelReasonOther
+        cancelledAt
+        cancelledBy
+        refundStatus
+        paymentFrozen
+        disputeId
+        disputeStatus
+        disputedAt
+        disputedBy
         packageData {
           packageType
           boxDimensions {
@@ -2807,23 +2824,31 @@ export const GET_TRADE_DOCUMENTS_LIST = gql`
       success
       message
       masterTrackingNumber
-      data {
+       data {
+      id
+      orderId
+      orderType
+      logisticsDirection
+      thirdPartyShipmentId
+      trackingNumber
+      documentType
+      uploadPhase
+      document {
         id
-        orderId
-        orderType
-        documentType
-        uploadPhase
-        trackingNumber
-        document {
-          id
-          url
-          name
-          type
-        }
-        uploadedBy
-        uploadedByUserId
-        status
-          }
+        url
+        name
+        type
+      }
+      notes
+      uploadedBy
+      uploadedByUserId
+      isVisibleToDriver
+      fedexPreDocId
+      fedexPostDocId
+      status
+      createdAt
+      updatedAt
+    }
   }
 }
 `;

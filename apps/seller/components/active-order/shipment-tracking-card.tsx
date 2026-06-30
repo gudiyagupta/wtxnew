@@ -157,6 +157,9 @@ interface ShipmentTrackingCardProps {
   orderDetailsData?: any;
   connectedOrdersData?: any;
   onOpenDsrCustodyModal?: () => void;
+  /** When true (order is CANCELLED / CANCEL / DISPUTED) hide the status timeline
+   *  and all operational sections/actions, keeping only the PO ID + custody header. */
+  isCancelledOrDisputed?: boolean;
 }
 
 export default function ShipmentTrackingCard({
@@ -190,6 +193,7 @@ export default function ShipmentTrackingCard({
   productImage,
   renderMode = 'full',
   onOpenDsrCustodyModal,
+  isCancelledOrDisputed = false,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -548,46 +552,59 @@ export default function ShipmentTrackingCard({
           {/* Header */}
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO&nbsp;{poId}</h2>
-            <div className={styles.dsrCustodySummary}>
-              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
-              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
-              {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
-                <button
-                  type="button"
-                  className={styles.dsrCustodyTrigger}
-                  onClick={onOpenDsrCustodyModal}
-                  aria-label="Open DSR custody details"
-                >
-                  <ExternalLink size={16} />
-                </button>
-              ) : null}
-            </div>
+            {/* DSR Custody summary hidden for cancelled / disputed orders */}
+            {!isCancelledOrDisputed && (
+              <div className={styles.dsrCustodySummary}>
+                <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+                <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+                {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
+                  <button
+                    type="button"
+                    className={styles.dsrCustodyTrigger}
+                    onClick={onOpenDsrCustodyModal}
+                    aria-label="Open DSR custody details"
+                  >
+                    <ExternalLink size={16} />
+                  </button>
+                ) : null}
+              </div>
+            )}
           </div>
 
           {/* Progress Timeline */}
+           {!isCancelledOrDisputed && (
           <div className={styles.progressSection}>
             <OrderStatusStepper
               currentStatus={statusToUse}
               timeline={timeline}
             />
-          </div>
+          </div>)}
+          {/* Show below timeline when buyer arranges transport */}
+          {isReadyForPickupSeller && !isAllItemsAdded &&
+            !hasFedexThirdPartyShipment && (
+            <div className={styles.paymentVerifiedSection}>
+              <p className={styles.paymentVerifiedMessage}>
+                Please wait while buyer arranges for transport
+              </p>
+            </div>
+          )}
+          {/* Show QR hint text below timeline on the left */}
+          {isReadyForPickup && isAllItemsAdded && onGenerateQR && !hasMultipleTransxOrders && (
+            <div className={styles.paymentVerifiedSection}>
+              <p className={styles.paymentVerifiedMessage}>
+                Please generate the QR to show for pickup or swipe card
+              </p>
+            </div>
+          )}
           {shouldShowThirdPartyAccordion && (
             <DynamicThirdPartyLogisticsAccordion
               orderData={orderDetailsData}
               currentStatus={statusToUse}
             />
           )}
-          {(statusToUse === 'READY_FOR_PICKUP_SELLER' ||
-            statusToUse === 'DRIVER_CONFIRMED') && (
-            <div className={styles.paymentVerifiedSection}>
-              <p className={styles.paymentVerifiedMessage}>
-                Please generate the QR to show for pickup or Swipe Card
-              </p>
-            </div>
-          )}
         </>
       )}
-      {showContent && (
+      {showContent && !isCancelledOrDisputed && (
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
           {/* Payment Initiated - Show verification message */}
@@ -600,7 +617,7 @@ export default function ShipmentTrackingCard({
             </div>
           )}
           {/* Date Selection Section - Show when status is OPEN */}
-          {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' &&
+          {/* {effectiveOrderStatus === 'READY_FOR_PICKUP_SELLER' &&
             !isAllItemsAdded &&
             !hasFedexThirdPartyShipment && (
               <div className={styles.paymentVerifiedSection}>
@@ -608,7 +625,7 @@ export default function ShipmentTrackingCard({
                   Please wait while buyer arranges for transport
                 </p>
               </div>
-            )}
+            )} */}
           {statusToUse === 'PROCESSING' && (
             <div className={styles.paymentVerifiedSection}>
               {showDatePicker && !isDateConfirmed ? (
@@ -761,6 +778,16 @@ export default function ShipmentTrackingCard({
             </div>
           )}
 
+          {/* Show assign box message when Add Items button is visible */}
+          {hasTransxOrderDetails && onAddItems && !isAllItemsAdded &&
+            ((hasTransxOrderDetailsArray && isTransxOrderProcessing) ||
+              (!hasTransxOrderDetailsArray && isReadyForPickupSeller)) && (
+            <div className={styles.paymentVerifiedSection}>
+              <p className={styles.paymentVerifiedMessage}>
+                Please assign the box to transport
+              </p>
+            </div>
+          )}
           {/* Carrier Information Section - Only show when transxOrderDetails has data */}
           {hasTransxOrderDetails &&
             (statusToUse !== 'DELIVERED' || isReviewAlreadySubmitted) && (
@@ -938,20 +965,16 @@ export default function ShipmentTrackingCard({
                         Shipping Label
                       </button>
                     )}
-
-                    {isReadyForPickup && isAllItemsAdded && onGenerateQR && (
-                      <div className={styles.qrWrapper}>
-                        <p className={styles.qrHintTag}>
-                          Please generate the QR to show for pickup or swipe
-                          card
-                        </p>
-                        <button
-                          className={styles.generateQRButton}
-                          onClick={onGenerateQR}
-                        >
-                          Generate QR
-                        </button>
-                      </div>
+                  {/* Show Generate QR button - for both single and multiple orders */}
+                  {isReadyForPickup &&
+                    isAllItemsAdded &&
+                    onGenerateQR && (
+                      <button
+                        className={styles.generateQRButton}
+                        onClick={onGenerateQR}
+                      >
+                        Generate QR
+                      </button>
                     )}
                     {(statusToUse === 'IN_TRANSIT' ||
                       statusToUse === 'IN_TRANSIT_PPD') && (

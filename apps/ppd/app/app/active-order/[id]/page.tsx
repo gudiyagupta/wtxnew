@@ -27,6 +27,8 @@ import {
 } from '@wtx/shared/ui';
 import TrackerInformation from 'apps/ppd/components/active-order/tracker-information';
 import ShipmentTrackingCard, { ShipmentTrackingCardGroupWrapper } from 'apps/ppd/components/active-order/shipment-tracking-card';
+import OrderStatusBanner from 'apps/ppd/components/active-order/OrderStatusBanner';
+import { isCancelledOrDisputed } from 'apps/ppd/utils/orderStatus';
 import AddItemsTransportModal from 'apps/ppd/components/modal/AddItemsTransportModal';
 import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionModal';
 import ConfirmationModal from 'apps/ppd/components/modal/ConfirmationModal';
@@ -791,6 +793,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     orderData?.mainOrderId ||
     orderData?.id;
   const rfqType = orderData?.rfqType || 'Open';
+  // Cancelled / Disputed orders are read-only: hide the active-order timeline
+  // and operational sections/actions (guide §3, §5, §6).
+  const cancelledOrDisputed = isCancelledOrDisputed(orderData?.orderStatus);
   const resolvedPoType = resolvePoTypeValue(orderData, poTypeParam);
 
   // Calculate items ready (this would come from API in real scenario)
@@ -1382,6 +1387,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           <ShipmentTrackingCardGroupWrapper>
             <ShipmentTrackingCard
               variant="headerAndStepperOnly"
+              isCancelledOrDisputed={cancelledOrDisputed}
               poId={orderData.id}
               orderDetailsData={orderData}
               connectedOrdersData={connectedOrdersData}
@@ -1419,6 +1425,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   <ShipmentTrackingCard
                     variant="contentOnly"
                     showReviewSection={shouldShowReviewSection}
+                    isCancelledOrDisputed={cancelledOrDisputed}
                     poId={detailPoId || orderData.id}
                     transxOrderDetailsPoId={detailPoId}
                     orderDetailsData={orderData}
@@ -1479,6 +1486,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             return (
               <ShipmentTrackingCard
                 key={transxDetail?.id || detailPoId || orderData.id}
+                isCancelledOrDisputed={cancelledOrDisputed}
                 poId={orderData.id}
                 transxOrderDetailsPoId={detailPoId}
                 orderDetailsData={orderData}
@@ -1517,6 +1525,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           // Fallback: Show main order data if no transxOrderDetails
           <ShipmentTrackingCard
             poId={poId || orderData.id}
+            isCancelledOrDisputed={cancelledOrDisputed}
             orderStatus={orderData.orderStatus}
             orderDetailsData={orderData}
             connectedOrdersData={connectedOrdersData}
@@ -1556,7 +1565,17 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         )}
 
 
-        {/* International Trade Documents — per-sub-order in multi-order mode, global otherwise */}
+        {/* Cancelled / Disputed banner — sits between the PO ID / shipment header
+            and the order details body (guide §4.1, §8) */}
+        <OrderStatusBanner order={orderData} />
+
+        {/* Show Tracker Information when trackerList exists or selected packages exist.
+            Hidden for cancelled / disputed orders (operational data — guide §5, §6). */}
+        {!cancelledOrDisputed &&
+          ((orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
+          selectedPackages.length > 0) ? (
+          <TrackerInformation trackerData={displayTrackerData()} />
+        ) : null}
         {showTradeDocsSection && transxOrderDetails.length <= 1 && (
           <div>
             <ShipmentBadge pickupAddress={orderData?.pickupAddress} deliveryAddress={orderData?.deliveryAddress} />
@@ -1570,12 +1589,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             />
           </div>
         )}
-
-        {/* Show Tracker Information when trackerList exists or selected packages exist */}
-        {(orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
-          selectedPackages.length > 0 ? (
-          <TrackerInformation trackerData={displayTrackerData()} />
-        ) : null}
         <RFQDetailsCard
           rfqDetails={{
             id: rfqData.id,

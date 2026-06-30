@@ -483,7 +483,7 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     if (city || state || country) {
       setSellerServiceLocation({
         variables: {
-          sellerId: currentSeller,
+          // sellerId: currentSeller,
           input: {
             city,
             state,

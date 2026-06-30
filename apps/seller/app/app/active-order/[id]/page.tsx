@@ -45,6 +45,8 @@ import {
   AdditionalNotesSummaryCard,
 } from '@wtx/shared/ui';
 import { formatDate } from 'apps/seller/utils/functions';
+import { isCancelledOrDisputed } from 'apps/seller/utils/orderStatus';
+import OrderStatusBanner from 'apps/seller/components/active-order/OrderStatusBanner';
 import styles from './page.module.css';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
@@ -838,6 +840,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     orderData?.mainOrderId ||
     orderData?.id;
   const rfqType = orderData?.rfqType || 'Open';
+  // Cancelled / Disputed orders are read-only: hide the active-order timeline
+  // and operational sections/actions (guide §3, §5, §6).
+  const cancelledOrDisputed = isCancelledOrDisputed(orderData?.orderStatus);
 
   // Calculate items ready (this would come from API in real scenario)
   const childOrders = orderData?.childOrder
@@ -1515,6 +1520,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 rfqType={rfqType}
                 refetchConnectedOrders={refetchConnectedOrders}
                 renderMode="headerAndStepperOnly"
+                isCancelledOrDisputed={cancelledOrDisputed}
                 onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
               />
               {transxOrderDetails.map((transxDetail: any, index: number) => {
@@ -1562,6 +1568,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                       deliveryDate={transxDetail.expectedDeliveryDate}
                       productImage={productImageUrl}
                       renderMode="contentOnly"
+                      isCancelledOrDisputed={cancelledOrDisputed}
                       onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
                       onPostSecondaryMarket={() => {
                         window.location.href = '/app/secondary-market';
@@ -1615,6 +1622,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <ShipmentTrackingCard
                   key={transxDetail?.id}
                   poId={orderData.id}
+                  isCancelledOrDisputed={cancelledOrDisputed}
                   orderDetailsData={orderData}
                   connectedOrdersData={connectedOrdersData}
                   nftHolder={orderData.nftDetails?.nftHolder}
@@ -1663,6 +1671,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           // Fallback: Show main order data if no transxOrderDetails
           <ShipmentTrackingCard
             poId={poId || orderData.id}
+            isCancelledOrDisputed={cancelledOrDisputed}
             orderStatus={orderData.orderStatus}
             orderId={orderData.id}
             orderDetailsData={orderData}
@@ -1713,6 +1722,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           />
         )}
 
+        {/* Cancelled / Disputed banner — sits between the PO ID header and the
+            order details body (guide §4.1, §8) */}
+        <OrderStatusBanner order={orderData} />
         {/* Trade Documents — FedEx: international only; Normal: always */}
         {showTradeDocsSection && transxOrderDetails.length <= 1 && (
           <>
@@ -1730,11 +1742,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
         {/* Track Order button - Show when status is IN_TRANSIT */}
 
-        {/* Show Tracker Information when trackerList exists or selected packages exist */}
-        {(orderData?.trackerList &&
-          Array.isArray(orderData.trackerList) &&
-          orderData.trackerList.length > 0) ||
-          selectedPackages.length > 0 ? (
+        {/* Show Tracker Information when trackerList exists or selected packages exist.
+            Hidden for cancelled / disputed orders (operational data — guide §5, §6). */}
+        {!cancelledOrDisputed &&
+          ((orderData?.trackerList &&
+            Array.isArray(orderData.trackerList) &&
+            orderData.trackerList.length > 0) ||
+            selectedPackages.length > 0) ? (
           <TrackerInformation trackerData={displayTrackerData()} />
         ) : null}
         <RFQDetailsCard

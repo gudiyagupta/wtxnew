@@ -47,7 +47,7 @@ const DashboardControl = () => {
   const [newStockQuantity, setNewStockQuantity] = useState(0);
   const [isUpdatingStock, setIsUpdatingStock] = useState(false);
   const [dashboardDatePreset, setDashboardDatePreset] =
-    useState<DashboardDateFilterPreset>('week');
+    useState<DashboardDateFilterPreset>('month');
   const [dashboardCustomRange, setDashboardCustomRange] =
     useState<DashboardDateFilterCustomRange>({
       startDate: null,
@@ -55,7 +55,7 @@ const DashboardControl = () => {
     });
   const [dashboardDateRange, setDashboardDateRange] =
     useState<DashboardDateFilterIsoRange>(() =>
-      getDashboardDatePresetRange('week')
+      getDashboardDatePresetRange('month')
     );
 
   // Pagination state for stock alerts
