@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client';
 
 export const SET_SELLER_SERVICE_LOCATION = gql`
-  mutation setSellerServiceLocation($sellerId: ID!, $input: ServiceLocationInput!) {
-    setSellerServiceLocation(sellerId: $sellerId, input: $input) {
+  mutation setSellerServiceLocation($input: ServiceLocationInput!) {
+    setSellerServiceLocation(input: $input) {
       success
       message
       data {
