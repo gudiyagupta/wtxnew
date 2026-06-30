@@ -8,12 +8,15 @@ import { BecomeSupplier } from './BecomeSupplier';
 import { HelpCenter } from './HelpCenter';
 import { GetApp } from './GetApp';
 import Gox from './Gox';
+import Ppd from './Ppd';
 import AskAi from './AskAi';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_constant';
 import { ShowHeaderMenu } from 'apps/buyer/utils/constants';
 import { usePathname } from 'next/navigation';
 import Cookies from 'js-cookie';
+import PayX from './Payx';
+
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -84,10 +87,16 @@ export function HeaderMenu() {
               />
             </div>
             <div className="nav-item mx-1">
+              <Ppd isOpen={activeDropdown === 'ppd'} />
+            </div>
+            <div className="nav-item mx-1">
               <Gox
                 isOpen={activeDropdown === 'gox'}
               // onToggle={() => handleDropdownToggle('gox')}
               />
+            </div>
+            <div className="nav-item mx-1">
+              <PayX isOpen={activeDropdown === 'payx'} />
             </div>
             <div className="nav-item mx-1">
               <AskAi isOpen={activeDropdown === 'askai'} />
