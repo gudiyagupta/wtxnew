@@ -52,6 +52,8 @@ type Props = {
   shipmentBadge?: string;
   /** When true, renders without the outer card wrapper (for embedding inside another card) */
   embedded?: boolean;
+  /** When false, heading reads "Trade Documents" instead of "International Trade Documents" */
+  isInternational?: boolean;
 };
 
 const BADGE_MAP: Record<string, string> = {
@@ -79,6 +81,7 @@ export function TradeDocumentsSection({
   orderType,
   shipmentBadge,
   embedded = false,
+  isInternational = true,
 }: Props) {
   const [showModal, setShowModal] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -127,7 +130,7 @@ export function TradeDocumentsSection({
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <Globe size={16} className={styles.globeIcon} />
-          <h3 className={styles.title}>International Trade Documents</h3>
+          <h3 className={styles.title}>{isInternational ? 'International Trade Documents' : 'Trade Documents'}</h3>
           {shipmentBadge && (
             <span className={styles.shipmentBadge}>{shipmentBadge}</span>
           )}
