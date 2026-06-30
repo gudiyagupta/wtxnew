@@ -1,12 +1,15 @@
 'use client';
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import React, { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
-import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL } from 'apps/seller/graphql/queries/new-rfq';
+import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL, GET_TRADE_DOCUMENTS_LIST, UPLOAD_TRADE_DOCUMENT, ATTACH_FEDEX_POST_DOCUMENT } from 'apps/seller/graphql/queries/new-rfq';
+import { Storage } from 'aws-amplify';
+import AttachmentViewer from 'apps/seller/components/message/attachment-viewer';
+import type { TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import {
   GENERATE_RQ_CODE_SELLER,
   GENERATE_LABEL,
@@ -22,6 +25,8 @@ import {
   DownloadDocumentsPopover,
   OrderOverview,
   OrderUpdatesCard,
+  TradeDocumentsSection,
+  ShipmentBadge,
   type OrderUpdatesCardItem,
 } from '@wtx/shared/ui';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
@@ -311,6 +316,123 @@ const ensureArray = (value: any) => {
   return [];
 };
 
+function normalizeDocType(apiType: string): string {
+  const lower = (apiType ?? '').toLowerCase();
+  if (lower === 'other') return 'other_customs';
+  return lower;
+}
+
+function formatTradeDocDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString('en-US', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function formatUploadedByRole(role: string): string {
+  const map: Record<string, string> = { buyer: 'Buyer', seller: 'Seller', ppd: 'PPD', transx: 'GoX' };
+  return map[(role ?? '').toLowerCase()] ?? role ?? '';
+}
+
+function SubOrderTradeDocuments({
+  orderId,
+  orderStatus,
+  isInternational,
+  isFedex,
+  orderType,
+  pickupAddress,
+  deliveryAddress,
+}: {
+  orderId: string;
+  orderStatus: string;
+  isInternational: boolean;
+  isFedex: boolean;
+  orderType: string;
+  pickupAddress?: any;
+  deliveryAddress?: any;
+}) {
+  const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
+  const [attachPostMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
+
+  const { data, refetch } = useQuery(GET_TRADE_DOCUMENTS_LIST, {
+    variables: { input: { orderId } },
+    skip: !orderId || !isInternational,
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const documents: TradeDocument[] = (data?.getTradeDocumentsList?.data ?? []).map(
+    (doc: any): TradeDocument => ({
+      id: doc.id,
+      name: doc.document?.name ?? 'Unknown',
+      documentType: normalizeDocType(doc.documentType ?? ''),
+      uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
+      uploadedByRole: '',
+      uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
+      url: doc.document?.url ?? '',
+    })
+  );
+
+  const handleUpload = async (payload: UploadTradeDocumentPayload) => {
+    const toastId = toast.loading('Uploading document...');
+    try {
+      const ext = payload.file.name.split('.').pop() ?? 'bin';
+      const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
+      const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
+      const signedUrl = await Storage.get(stored.key, { level: 'public' });
+      const cleanUrl = (signedUrl as string).split('?')[0];
+      const docInput = { id: stored.key, url: cleanUrl, name: payload.file.name, type: payload.file.type };
+
+      const postStatuses = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'];
+      const trackingNumber = data?.getTradeDocumentsList?.masterTrackingNumber ?? null;
+      const isPostShipment = isFedex && !!trackingNumber && postStatuses.includes(orderStatus);
+
+      let success = false;
+      let errorMsg = 'Upload failed';
+
+      if (isPostShipment) {
+        const { data: res } = await attachPostMutation({
+          variables: { input: { orderId, trackingNumber, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null, orderType: payload.orderType } },
+        });
+        success = res?.attachFedexPostDocument?.success;
+        errorMsg = res?.attachFedexPostDocument?.message || 'Upload failed';
+      } else {
+        const { data: res } = await uploadMutation({
+          variables: { input: { orderId, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null, orderType: payload.orderType } },
+        });
+        success = res?.uploadTradeDocument?.success;
+        errorMsg = res?.uploadTradeDocument?.message || 'Upload failed';
+      }
+
+      if (success) { toast.success('Document uploaded successfully'); refetch?.(); }
+      else { toast.error(errorMsg); }
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
+
+  if (!isInternational) return null;
+
+  return (
+    <>
+      <ShipmentBadge pickupAddress={pickupAddress} deliveryAddress={deliveryAddress} />
+      <TradeDocumentsSection
+        orderStatus={orderStatus}
+        documents={documents}
+        canUpload={true}
+        onUpload={handleUpload}
+        AttachmentViewer={AttachmentViewer}
+        orderType={orderType}
+      />
+    </>
+  );
+}
+
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
   const [orderData, setOrderData] = useState<any>(null);
@@ -356,6 +478,114 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [GenerateLabel] = useMutation(GENERATE_LABEL);
+  const [uploadTradeDocMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
+  const [attachFedexPostDocMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
+
+  const tradeDocPoId =
+    orderData?.sellerPo?.poId ||
+    orderData?.transxPo?.poId ||
+    orderData?.transxPo?.ppdPOId ||
+    orderData?.ppdPo?.poId ||
+    orderData?.mainOrderId ||
+    orderData?.id;
+
+  const { data: tradeDocsData, refetch: refetchTradeDocs } = useQuery(
+    GET_TRADE_DOCUMENTS_LIST,
+    {
+      variables: { input: { orderId: tradeDocPoId ?? '' } },
+      skip: !tradeDocPoId,
+      fetchPolicy: 'cache-and-network',
+    }
+  );
+
+  const tradeDocuments: TradeDocument[] = (
+    tradeDocsData?.getTradeDocumentsList?.data ?? []
+  ).map((doc: any): TradeDocument => ({
+    id: doc.id,
+    name: doc.document?.name ?? 'Unknown',
+    documentType: normalizeDocType(doc.documentType ?? ''),
+    uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
+    uploadedByRole: '',
+    uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
+    url: doc.document?.url ?? '',
+  }));
+
+  const handleTradeDocUpload = async (payload: UploadTradeDocumentPayload) => {
+    const toastId = toast.loading('Uploading document...');
+    try {
+      const ext = payload.file.name.split('.').pop() ?? 'bin';
+      const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
+      const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
+      const signedUrl = await Storage.get(stored.key, { level: 'public' });
+      const cleanUrl = (signedUrl as string).split('?')[0];
+
+      const docInput = {
+        id: stored.key,
+        url: cleanUrl,
+        name: payload.file.name,
+        type: payload.file.type,
+      };
+
+      const postShipmentStatuses = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'];
+      const trackingNumber =
+        orderData?.trackingNumber ??
+        orderData?.masterTrackingNumber ??
+        orderData?.deliveryData?.[0]?.trackingNumber ??
+        null;
+      const isFedex = String(orderData?.thirdPartyServiceType ?? orderData?.serviceType ?? '')
+        .toUpperCase().includes('FEDEX') ||
+        (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0);
+      const isPostShipment =
+        isFedex &&
+        !!trackingNumber &&
+        postShipmentStatuses.includes(orderData?.orderStatus ?? '');
+
+      let success = false;
+      let errorMsg = 'Upload failed';
+
+      if (isPostShipment) {
+        const { data: uploadData } = await attachFedexPostDocMutation({
+          variables: {
+            input: {
+              orderId: tradeDocPoId,
+              trackingNumber,
+              documentType: payload.documentType.toUpperCase(),
+              document: docInput,
+              notes: payload.notes || null,
+              orderType: payload.orderType,
+            },
+          },
+        });
+        success = uploadData?.attachFedexPostDocument?.success;
+        errorMsg = uploadData?.attachFedexPostDocument?.message || 'Upload failed';
+      } else {
+        const { data: uploadData } = await uploadTradeDocMutation({
+          variables: {
+            input: {
+              orderId: tradeDocPoId,
+              documentType: payload.documentType.toUpperCase(),
+              document: docInput,
+              notes: payload.notes || null,
+              orderType: payload.orderType,
+            },
+          },
+        });
+        success = uploadData?.uploadTradeDocument?.success;
+        errorMsg = uploadData?.uploadTradeDocument?.message || 'Upload failed';
+      }
+
+      if (success) {
+        toast.success('Document uploaded successfully');
+        refetchTradeDocs?.();
+      } else {
+        toast.error(errorMsg);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
   const autoAssignAttemptedRef = useRef(false);
   const [fetchMatchingBoxes, { data: matchingBoxesData }] = useLazyQuery(
     GET_MATCHING_BOXES_FOR_TRANSX_RFQ,
@@ -526,6 +756,15 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // Check if there are multiple transx orders
   const hasMultipleTransxOrders = transxOrderDetails.length > 1;
+
+  const isFedexOrder =
+    String(orderData?.thirdPartyServiceType ?? orderData?.serviceType ?? '')
+      .toUpperCase().includes('FEDEX') ||
+    (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0);
+  // FedEx orders: show trade docs only when international
+  // Normal orders: show trade docs for all (domestic + international)
+  const showTradeDocsSection = isFedexOrder ? !!orderData?.isInternational : true;
+  const resolvedOrderType = isFedexOrder ? 'thirdParty' : 'gox';
 
   // Determine which orderId and orderStatus to use for CheckOrderStatus
   // For multiple orders: use the specific transxOrderDetail that QR was generated for
@@ -1297,56 +1536,68 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   orderData.item?.extraImage?.[0]?.url ||
                   orderData.item?.image ||
                   null;
+                const detailIsFedex = String(transxDetail?.thirdPartyServiceType ?? transxDetail?.serviceType ?? orderData?.thirdPartyServiceType ?? '').toUpperCase().includes('FEDEX');
+                const detailShowTradeDocs = detailIsFedex ? !!orderData?.isInternational : true;
 
                 return (
-                  <ShipmentTrackingCard
-                    key={transxDetail?.id || index}
-                    poId={detailPoId || orderData.id}
-                    orderDetailsData={orderData}
-                    connectedOrdersData={connectedOrdersData}
-                    nftHolder={orderData.nftDetails?.nftHolder}
-                    transxOrderDetails={transxDetail}
-                    orderStatus={orderData.orderStatus}
-                    orderId={orderData.id}
-                    rfqType={rfqType}
-                    isAllItemsAdded={transxDetail?.isAllItemsAdded}
-                    title={transxDetail?.title || orderData.title}
-                    transx={transxDetail?.transx || orderData.transx}
-                    pickupAddress={
-                      transxDetail?.pickupAddress || orderData.pickupAddress
-                    }
-                    driverData={orderData.driverData}
-                    vehicleData={orderData.vehicleData}
-                    packageDetails={detailPackageData}
-                    refetchOrder={refetchOrderDetails}
-                    refetchConnectedOrders={refetchConnectedOrders}
-                    trackerList={orderData.trackerList}
-                    pickupDate={
-                      transxDetail?.pickupDate || orderData.pickupDate
-                    }
-                    deliveryDate={transxDetail.expectedDeliveryDate}
-                    productImage={productImageUrl}
-                    renderMode="contentOnly"
-                    isCancelledOrDisputed={cancelledOrDisputed}
-                    onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
-                    onPostSecondaryMarket={() => {
-                      window.location.href = '/app/secondary-market';
-                    }}
-                    onStatusUpdate={() => { }}
-                    onShippingLabel={handleShippingLabel}
-                    onAddItems={
-                      showActionButtons
-                        ? () => handleAddItems(transxDetail?.transxPo?.rfqId)
-                        : undefined
-                    }
-                    onGenerateQR={
-                      showActionButtons
-                        ? () => handleGenerateQR(transxDetail)
-                        : undefined
-                    }
-                    onComm={() => { }}
-                    transxPo={transxDetail?.transxPo}
-                  />
+                  <React.Fragment key={transxDetail?.id || index}>
+                    <ShipmentTrackingCard
+                      poId={detailPoId || orderData.id}
+                      orderDetailsData={orderData}
+                      connectedOrdersData={connectedOrdersData}
+                      nftHolder={orderData.nftDetails?.nftHolder}
+                      transxOrderDetails={transxDetail}
+                      orderStatus={orderData.orderStatus}
+                      orderId={orderData.id}
+                      rfqType={rfqType}
+                      isAllItemsAdded={transxDetail?.isAllItemsAdded}
+                      title={transxDetail?.title || orderData.title}
+                      transx={transxDetail?.transx || orderData.transx}
+                      pickupAddress={
+                        transxDetail?.pickupAddress || orderData.pickupAddress
+                      }
+                      driverData={orderData.driverData}
+                      vehicleData={orderData.vehicleData}
+                      packageDetails={detailPackageData}
+                      refetchOrder={refetchOrderDetails}
+                      refetchConnectedOrders={refetchConnectedOrders}
+                      trackerList={orderData.trackerList}
+                      pickupDate={
+                        transxDetail?.pickupDate || orderData.pickupDate
+                      }
+                      deliveryDate={transxDetail.expectedDeliveryDate}
+                      productImage={productImageUrl}
+                      renderMode="contentOnly"
+                      isCancelledOrDisputed={cancelledOrDisputed}
+                      onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
+                      onPostSecondaryMarket={() => {
+                        window.location.href = '/app/secondary-market';
+                      }}
+                      onStatusUpdate={() => { }}
+                      onShippingLabel={handleShippingLabel}
+                      onAddItems={
+                        showActionButtons
+                          ? () => handleAddItems(transxDetail?.transxPo?.rfqId)
+                          : undefined
+                      }
+                      onGenerateQR={
+                        showActionButtons
+                          ? () => handleGenerateQR(transxDetail)
+                          : undefined
+                      }
+                      onComm={() => { }}
+                      transxPo={transxDetail?.transxPo}
+                    />
+                    <SubOrderTradeDocuments
+                      orderId={detailPoId || orderData.id}
+                      orderStatus={orderData.orderStatus}
+                      isInternational={detailShowTradeDocs}
+                      isFedex={detailIsFedex}
+                      orderType={detailIsFedex ? 'thirdParty' : 'gox'}
+                      pickupAddress={transxDetail?.pickupAddress ?? orderData?.pickupAddress}
+                      deliveryAddress={transxDetail?.deliveryAddress ?? orderData?.deliveryAddress}
+                    />
+                  </React.Fragment>
                 );
               })}
             </div>
@@ -1474,6 +1725,20 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         {/* Cancelled / Disputed banner — sits between the PO ID header and the
             order details body (guide §4.1, §8) */}
         <OrderStatusBanner order={orderData} />
+        {/* Trade Documents — FedEx: international only; Normal: always */}
+        {showTradeDocsSection && transxOrderDetails.length <= 1 && (
+          <>
+            <ShipmentBadge pickupAddress={orderData?.pickupAddress} deliveryAddress={orderData?.deliveryAddress} />
+            <TradeDocumentsSection
+              orderStatus={orderData?.orderStatus ?? ''}
+              documents={tradeDocuments}
+              canUpload={true}
+              onUpload={handleTradeDocUpload}
+              AttachmentViewer={AttachmentViewer}
+              orderType={resolvedOrderType}
+            />
+          </>
+        )}
 
         {/* Track Order button - Show when status is IN_TRANSIT */}
 

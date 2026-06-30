@@ -17,8 +17,7 @@ export function WhySection() {
             Why this works
           </span>
           <h2 className="mt-6 text-3xl font-bold text-ink sm:text-4xl text-balance">
-            Every other system asks the parties to trust each other. WTX asks the
-            system to enforce the trade.
+            Every other system asks the parties to trust each other. WTX asks the system to enforce the deal.
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
             The trust isn't built between buyer and seller. It's built into the

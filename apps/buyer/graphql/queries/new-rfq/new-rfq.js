@@ -1990,6 +1990,7 @@ export const GET_ORDER_DETAIL = gql`
         isBuyerToBuyerDelivery
         serviceType
         masterTrackingNumber
+        trackingNumber
         thirdPartyServiceType
         thirdPartyOrderType
         logisticsBy
@@ -2014,6 +2015,8 @@ export const GET_ORDER_DETAIL = gql`
         easyPostClaimStatus
         remainingBoxes
         fedexTranxOrder
+        fedexChildOrderMeta
+        isInternational
         packageDetails
         transxOrders
         transxOrderDetails
@@ -2806,6 +2809,41 @@ export const GET_AIT_PURCHASE_FLOW = gql`
   }
 `;
 
+export const UPLOAD_TRADE_DOCUMENT = gql`
+  mutation UploadTradeDocument($input: UploadTradeDocumentInput!) {
+    uploadTradeDocument(input: $input) {
+      success
+      message
+    }
+  }
+`;
+
+export const GET_TRADE_DOCUMENTS_LIST = gql`
+  query GetTradeDocumentsList($input: GetTradeDocumentsListInput!) {
+    getTradeDocumentsList(input: $input) {
+      success
+      message
+      masterTrackingNumber
+      data {
+        id
+        orderId
+        orderType
+        documentType
+        uploadPhase
+        trackingNumber
+        document {
+          id
+          url
+          name
+          type
+        }
+        uploadedBy
+        uploadedByUserId
+        status
+          }
+  }
+}
+`;
 export const GET_PACKAGE_TYPES = gql`
   query GetPackageTypes {
     getPackageTypes {
@@ -2826,6 +2864,15 @@ export const GET_PACKAGE_TYPES = gql`
         createdAt
         updatedAt
       }
+    }
+  }
+`;
+
+export const ATTACH_FEDEX_POST_DOCUMENT = gql`
+  mutation AttachFedexPostDocument($input: AttachFedexPostDocumentInput!) {
+    attachFedexPostDocument(input: $input) {
+      success
+      message
     }
   }
 `;
