@@ -6,6 +6,7 @@ import PERCENT_ARC from '../../../assets/rfq/percentArc.svg';
 import VERIFY_BADGE from '../../../assets/verify-badge.png';
 import VERIFIED_CHECK from '../../../assets/rightVerified.png';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { formatUnit } from '@wtx/helper';
 import Tooltip from '../../tooltip/DynamicTooltip';
 import { useState } from 'react';
 
@@ -560,7 +561,7 @@ export const QuoteCard = ({
                   isTransxRFQ ? 'Qty for quote' : 'Qty for Boxes'}
                 </span>
                 <span className={styles.detailValue}>
-                  {quote.quantity || 'N/A'} {quote.unit || ''}
+                  {quote.quantity || 'N/A'} {formatUnit(quote.unit) || ''}
                 </span>
               </div>
             )}
