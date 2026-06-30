@@ -674,6 +674,7 @@ query GetOrderDetailsById($orderId: String!) {
         unit
         weight
         width
+      }
       packageData {
         packageType
         boxDimensions {
