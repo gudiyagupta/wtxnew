@@ -512,7 +512,7 @@ const RequestForQuotation = (props: any) => {
                           <p className="rfq-unit-price">
                             USD {formattedUnitPrice}
                             {unitLabel ? (
-                              <span className="rfq-unit">/ {unitLabel}</span>
+                              <span className="rfq-unit">/ {formatUnit(unitLabel)}</span>
                             ) : null}
                           </p>
                           <div className="rfq-quantity">

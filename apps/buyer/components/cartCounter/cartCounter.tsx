@@ -111,7 +111,11 @@ const Counter = ({
             // Dynamic width ensures the number and text stay centered together
             style={{ width: `${String(displayValue ?? '').length || 1}ch` }}
           />
-          {!hideUnitLabel && <span className="unit-label">{formatUnit(unitType)}</span>}
+          {!hideUnitLabel && (
+            <span className="unit-label" title={formatUnit(unitType)}>
+              {formatUnit(unitType)}
+            </span>
+          )}
         </div>
 
         {/* Right Side: Plus Button */}

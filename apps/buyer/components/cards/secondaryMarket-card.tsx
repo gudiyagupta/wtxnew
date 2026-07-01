@@ -5,6 +5,7 @@ import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 import { BUYER_SECONDARY_ORDER_VIEWDETAIL } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { formatUnit } from '@wtx/helper';
 import { NO_PROFILE_IMAGE } from '../../assets';
 import { SecondaryMarketItem } from '../secondary-market/types';
 
@@ -135,7 +136,7 @@ export const SecondaryMarketCard = (props: SecondaryMarketCardProps) => {
                     {item?.productName || 'Mango pudding'}
                   </div>
                   <div className="overlay-quantity">
-                    QTY: {item?.poDetails?.item?.quantity || item?.quantity || '5'} {item?.poDetails?.item?.unit || item?.unit || 'kilograms'}
+                    QTY: {item?.poDetails?.item?.quantity || item?.quantity || '5'} {formatUnit(item?.poDetails?.item?.unit || item?.unit) || 'kilograms'}
                   </div>
                   {isLivestockInTransitCard && (
                     <div className="overlay-meta-row">

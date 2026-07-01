@@ -22,6 +22,7 @@ import BuyerProfileModal from './components/BuyerProfileModal';
 import CancelQuoteModal from '../modal/cancel-quote-modal';
 import messageIcon from '../../../../libs/shared/ui/src/assets/message-icon.png';
 import MessageDropdown from '../message/message-dropdown';
+import { formatUnit } from '@wtx/helper';
 
 const RfqDetailsView: React.FC = () => {
   const router = useRouter();
@@ -445,7 +446,7 @@ const RfqDetailsView: React.FC = () => {
             }
             quantityText={
               rfqData.quantity
-                ? `${rfqData.quantity}${rfqData.unit ? ` ${rfqData.unit}` : ''}`
+                ? `${rfqData.quantity}${rfqData.unit ? ` ${formatUnit(rfqData.unit)}` : ''}`
                 : 'N/A'
             }
             integrityTrackerText={rfqData.integrityTracker ? 'Yes' : 'No'}

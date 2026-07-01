@@ -3,6 +3,7 @@ import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { PAYMENTS_BY_PAYMENT_INTENT_ID } from 'apps/buyer/graphql/queries';
+import { formatUnit } from '@wtx/helper';
 interface Item {
   unitPrice: number;
   image: string;
@@ -105,7 +106,7 @@ const SuccessClient = () => {
                                     </Link>
                                     <span>
                                       <small className="text-muted">
-                                        ${item?.unitPrice} / {item?.unit}
+                                        ${item?.unitPrice} / {formatUnit(item?.unit)}
                                       </small>
                                     </span>
                                   </div>

@@ -1,5 +1,6 @@
 import CloseIcon from '../../../assets/Close.png';
 import { formatDate, getProductAttribute } from 'apps/ppd/utils';
+import { formatUnit } from '@wtx/helper';
 import useOrder from './useOrder';
 // css
 import './index.css';
@@ -39,7 +40,7 @@ const OrderDetailModal = (props: any) => {
 
                   {OrderValueCard(
                     'Quantity',
-                    `${orderDetails?.item?.quantity} ${orderDetails?.item?.unit}`
+                    `${orderDetails?.item?.quantity} ${formatUnit(orderDetails?.item?.unit)}`
                   )}
 
                   {orderDetails?.productData?.attributes && (
@@ -117,7 +118,7 @@ const OrderDetailModal = (props: any) => {
                             <>
                               {OrderValueCard(
                                 item?.name,
-                                `${item?.quantity} ${item?.unit}`
+                                `${item?.quantity} ${formatUnit(item?.unit)}`
                               )}
                             </>
                           );
