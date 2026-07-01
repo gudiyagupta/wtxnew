@@ -1,4 +1,5 @@
 ﻿'use client';
+import './message.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
@@ -2178,7 +2179,7 @@ const Message = () => {
 
                       {/* Chat Conversation - Full Screen when chat selected */}
                       {(selectedUser || isCreatingChat) && (
-                        <div className="col-12 chat chat-fixed-height user-chat">
+                        <div className={`col-12 chat chat-fixed-height user-chat${isGroupChat ? ' has-order-banner' : ''}`}>
                           {isCreatingChat ? (
                             <div className="d-flex align-items-center justify-content-center h-100">
                               <div className="text-center">
@@ -2189,7 +2190,10 @@ const Message = () => {
                               </div>
                             </div>
                           ) : (
-                            <>
+                            <div
+                              key={selectedUser?.groupChatId || selectedUser?.id || 'chat'}
+                              className="chat-conversation-enter"
+                            >
                           {/* Main Chat Header*/}
                           <ChatHeader
                             selectedUser={selectedUserForHeader}
@@ -2269,7 +2273,7 @@ const Message = () => {
                             />
                             )}
                           </div>
-                            </>
+                            </div>
                           )}
                         </div>
                       )}

@@ -2932,11 +2932,22 @@ input:disabled {
 }
 
 .message-fixed-height2 {
-  height: calc(100vh - 376px) !important;
+  height: calc(100vh - 315px) !important;
   overflow: auto;
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
+}
+
+/* Group chat variants — adds 46px for the OrderStatusBanner */
+.has-order-banner .message-fixed-height {
+  height: calc(100vh - 321px) !important;
+}
+.has-order-banner .message-fixed-height2 {
+  height: calc(100vh - 361px) !important;
+}
+.has-order-banner .message-fixed-height-with-content {
+  height: calc(100vh - 421px) !important;
 }
 
 .modal-fixed-container {
