@@ -5,6 +5,7 @@ import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import { useParams, useRouter } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
+import { formatUnit } from '@wtx/helper';
 import Link from 'next/link';
 // custom
 import OrderDataListing from '../../../../data/order_status.json';
@@ -835,7 +836,7 @@ export default function OrderDetails({ params }: any) {
                           {/* Quantity */}
                           <td>
                             {orderItems?.quantity}
-                            <span> {orderItems?.unit}</span>
+                            <span> {formatUnit(orderItems?.unit)}</span>
                           </td>
 
                           {/* Total */}
