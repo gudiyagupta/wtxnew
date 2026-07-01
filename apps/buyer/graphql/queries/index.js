@@ -1082,6 +1082,40 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
             }
           }
           mainOrderId
+          packageData {
+            packageType
+            boxDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerBox
+              numberOfBoxes
+            }
+            bagDimensions {
+              weightUnit
+              weightPerBag
+              numberOfBags
+            }
+            barrelDimensions {
+              dimensionUnit
+              diameter
+              height
+              weightUnit
+              weightPerBarrel
+              numberOfBarrels
+            }
+            containerDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerContainer
+              numberOfContainers
+            }
+          }
         }
         highestBid
         highestBidderId
@@ -4085,6 +4119,40 @@ export const SECONDARY_ORDER_DETAIL = gql`
           materialsDeliveryAddress
           expectedDeliveryDate
           estimatedPreparationTime
+          packageData {
+            packageType
+            boxDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerBox
+              numberOfBoxes
+            }
+            bagDimensions {
+              weightUnit
+              weightPerBag
+              numberOfBags
+            }
+            barrelDimensions {
+              dimensionUnit
+              diameter
+              height
+              weightUnit
+              weightPerBarrel
+              numberOfBarrels
+            }
+            containerDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerContainer
+              numberOfContainers
+            }
+          }
         }
         createdAt
         updatedAt

@@ -8,7 +8,7 @@ import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import ReactDatePicker from 'react-datepicker';
 import { offset } from '@floating-ui/dom';
-import { IoWarning, IoCalendarOutline } from 'react-icons/io5';
+import { IoWarning, IoCalendarOutline, IoChevronDown } from 'react-icons/io5';
 import { RiDeleteBinLine } from 'react-icons/ri';
 
 // Static imports
@@ -31,6 +31,7 @@ import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import {
   formatCalendarDateTimeUtcForApi,
   parseDatePreservingLocalDate,
+  UNIT_OPTIONS,
 } from '@wtx/helper';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
@@ -79,6 +80,7 @@ interface RaiseOpenRfqFormValues {
 
 type NewDeliveryAddress = Omit<DeliveryAddress, 'id'>;
 
+
 const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
   addressLine1: '',
   addressLine2: '',
@@ -97,12 +99,15 @@ const EMPTY_DELIVERY_ADDRESS: NewDeliveryAddress = {
 const sanitizeAddress = (
   address: DeliveryAddress
 ): Record<string, string | undefined> => {
-  const { addressLine1, addressLine2, city, state, country, zipCode } = address;
-  return Object.fromEntries(
-    Object.entries({ addressLine1, addressLine2, city, state, country, zipCode }).filter(
-      ([, value]) => value !== undefined && value !== null && value !== ''
-    )
-  );
+  const allowed = ['addressLine1', 'addressLine2', 'city', 'state', 'country', 'zipCode'] as const;
+  const result: Record<string, string | undefined> = {};
+  for (const key of allowed) {
+    const value = address[key];
+    if (value !== undefined && value !== null && value !== '') {
+      result[key] = value;
+    }
+  }
+  return result;
 };
 
 const ViewRaisedDetails = () => {
@@ -138,6 +143,10 @@ const ViewRaisedDetails = () => {
   const preferredLocationInputRef = useRef<HTMLInputElement>(null);
   const addressLine1Ref = useRef<HTMLInputElement>(null);
   const addPreferredLocationRef = useRef<((location: string) => void) | null>(null);
+  const unitDropdownRef = useRef<HTMLDivElement>(null);
+  const [unitDropdownOpen, setUnitDropdownOpen] = useState(false);
+  const integrityDropdownRef = useRef<HTMLDivElement>(null);
+  const [integrityDropdownOpen, setIntegrityDropdownOpen] = useState(false);
 
   const searchParams = useSearchParams();
   const sourcing = searchParams.get('sourcing');
@@ -217,6 +226,19 @@ const ViewRaisedDetails = () => {
     return () => {
       document.documentElement.style.removeProperty('--ai-search-bar-offset');
     };
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (unitDropdownRef.current && !unitDropdownRef.current.contains(e.target as Node)) {
+        setUnitDropdownOpen(false);
+      }
+      if (integrityDropdownRef.current && !integrityDropdownRef.current.contains(e.target as Node)) {
+        setIntegrityDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   useEffect(() => {
@@ -1430,13 +1452,14 @@ const ViewRaisedDetails = () => {
                       <div className={styles.sectionCardBody}>
                         <div className={styles.specifyNeedsGrid}>
                           <div className={styles.specifyNeedsItem}>
-                            <div className={styles.specifyPillContainer}>
+                            <div className={`${styles.specifyPillContainer} ${
+                              (errors.quantity && touched.quantity) || (errors.unit && touched.unit)
+                                ? styles.pillError
+                                : ''
+                            }`}>
                               <input
                                 id="quantity"
-                                className={`${styles.specifyInput} ${errors.quantity && touched.quantity
-                                  ? styles.inputError
-                                  : ''
-                                  }`}
+                                className={styles.specifyInput}
                                 name="quantity"
                                 placeholder="Required Quantity*"
                                 type="number"
@@ -1471,29 +1494,47 @@ const ViewRaisedDetails = () => {
                                 }}
                                 disabled={isDetailMode}
                               />
-                              <select
-                                className={`${styles.specifySelectInline} ${errors.unit && touched.unit
-                                  ? styles.inputError
-                                  : ''
-                                  }`}
-                                name="unit"
-                                onChange={handleChange}
-                                value={values.unit || ''}
-                                onBlur={() => {
-                                  setFieldValue('unit', values.unit);
-                                  setFieldTouched('unit', true);
-                                }}
-                                disabled={isDetailMode}
+                              <div
+                                ref={unitDropdownRef}
+                                className={`${styles.customDropdown} ${unitDropdownOpen ? styles.customDropdownOpen : ''}`}
                               >
-                                <option value="" disabled>
-                                  Unit*
-                                </option>
-                                <option value="tons">TON</option>
-                                <option value="kilograms">Kilograms</option>
-                                <option value="meters">Meters</option>
-                                <option value="units">Units</option>
-                                <option value="liters">Litres</option>
-                              </select>
+                                <button
+                                  type="button"
+                                  className={styles.customDropdownTrigger}
+                                  onClick={() => { if (!isDetailMode) setUnitDropdownOpen(prev => !prev); }}
+                                  onBlur={() => { setFieldValue('unit', values.unit); setFieldTouched('unit', true); }}
+                                  disabled={isDetailMode}
+                                  aria-expanded={unitDropdownOpen}
+                                  aria-haspopup="listbox"
+                                >
+                                  <span className={!values.unit ? styles.customDropdownPlaceholder : ''}>
+                                    {values.unit
+                                      ? UNIT_OPTIONS.find(o => o.value === values.unit)?.label ?? values.unit
+                                      : 'Unit*'}
+                                  </span>
+                                  <IoChevronDown className={styles.customDropdownArrow} size={14} />
+                                </button>
+                                {unitDropdownOpen && (
+                                  <ul className={styles.customDropdownList} role="listbox">
+                                    {UNIT_OPTIONS.map(opt => (
+                                      <li
+                                        key={opt.value}
+                                        role="option"
+                                        aria-selected={values.unit === opt.value}
+                                        className={`${styles.customDropdownItem} ${values.unit === opt.value ? styles.customDropdownItemSelected : ''}`}
+                                        onMouseDown={e => e.preventDefault()}
+                                        onClick={() => {
+                                          setFieldValue('unit', opt.value);
+                                          setFieldTouched('unit', true);
+                                          setUnitDropdownOpen(false);
+                                        }}
+                                      >
+                                        {opt.label}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
                             </div>
                             <div className={styles.errorMessage}>
                               {((errors.quantity && touched.quantity) || (errors.unit && touched.unit)) ? (
@@ -1554,27 +1595,46 @@ const ViewRaisedDetails = () => {
                                   </div>
                                 </ToolTip>
                               </div>
-                              <select
-                                className={styles.specifySelectInline}
-                                value={values.integrityTracker}
-                                onChange={(event) => {
-                                  setFieldValue(
-                                    'integrityTracker',
-                                    event.target.value as IntegrityTrackerOption
-                                  );
-                                  setOpenTracker(event.target.value === 'No');
-                                }}
-                                onBlur={() => {
-                                  setFieldTouched('integrityTracker', true);
-                                }}
-                                disabled={isDetailMode}
+                              <div
+                                ref={integrityDropdownRef}
+                                className={`${styles.customDropdown} ${integrityDropdownOpen ? styles.customDropdownOpen : ''}`}
                               >
-                                <option value="" disabled>
-                                  Select*
-                                </option>
-                                <option value="Yes">Yes</option>
-                                <option value="No">No</option>
-                              </select>
+                                <button
+                                  type="button"
+                                  className={styles.customDropdownTrigger}
+                                  onClick={() => { if (!isDetailMode) setIntegrityDropdownOpen(prev => !prev); }}
+                                  onBlur={() => { setFieldTouched('integrityTracker', true); }}
+                                  disabled={isDetailMode}
+                                  aria-expanded={integrityDropdownOpen}
+                                  aria-haspopup="listbox"
+                                >
+                                  <span className={!values.integrityTracker ? styles.customDropdownPlaceholder : ''}>
+                                    {values.integrityTracker || 'Select*'}
+                                  </span>
+                                  <IoChevronDown className={styles.customDropdownArrow} size={14} />
+                                </button>
+                                {integrityDropdownOpen && (
+                                  <ul className={styles.customDropdownList} role="listbox">
+                                    {(['Yes', 'No'] as IntegrityTrackerOption[]).map(opt => (
+                                      <li
+                                        key={opt}
+                                        role="option"
+                                        aria-selected={values.integrityTracker === opt}
+                                        className={`${styles.customDropdownItem} ${values.integrityTracker === opt ? styles.customDropdownItemSelected : ''}`}
+                                        onMouseDown={e => e.preventDefault()}
+                                        onClick={() => {
+                                          setFieldValue('integrityTracker', opt);
+                                          setFieldTouched('integrityTracker', true);
+                                          setOpenTracker(opt === 'No');
+                                          setIntegrityDropdownOpen(false);
+                                        }}
+                                      >
+                                        {opt}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
                             </div>
                             <div className={styles.errorMessage}>
                               {errors.integrityTracker && touched.integrityTracker ? (

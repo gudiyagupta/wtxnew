@@ -60,6 +60,7 @@ interface SellerOrderSummaryProps {
   displayReviewStep?: 'delivery' | 'ppd' | 'seller';
   summaryOnly?: boolean;
   showReviewSection?: boolean;
+  bottomContent?: React.ReactNode;
 }
 
 type ReviewStep = 'delivery' | 'ppd' | 'seller';
@@ -187,6 +188,7 @@ export default function SellerOrderSummary({
   displayReviewStep,
   summaryOnly = false,
   showReviewSection = true,
+  bottomContent,
 }: SellerOrderSummaryProps) {
   if (!orderData) return null;
 
@@ -967,6 +969,7 @@ export default function SellerOrderSummary({
   const boxes =
     packageDetails && Array.isArray(packageDetails) && packageDetails.length > 0
       ? packageDetails
+        .filter((pkg: any) => !pkg.isDeliveredToBuyer)
         .map(
           (pkg: any) =>
             pkg.packageName || `cargo${pkg.transxId || ''}-${pkg.id || ''}`
@@ -993,6 +996,9 @@ export default function SellerOrderSummary({
       orderData?.transxOrderDetails?.some(
         (t: { pendingAction?: boolean }) => t?.pendingAction === true
       ));
+  const canChangeTransport = !['DRIVER_CONFIRMED', 'IN_TRANSIT', 'READY_FOR_PICKUP_BUYER', 'DELIVERED'].includes(
+    orderData?.orderStatus
+  );
   const pendingActionBusinessName =
     orderData?.transx?.businessName ||
     connectedTransxOrder?.transx?.businessName ||
@@ -1034,20 +1040,22 @@ export default function SellerOrderSummary({
               </div>
             </div>
             <div className={styles.pendingActionButtons}>
-              <button
-                className={styles.changeButton}
-                onClick={() => {
-                  const rfqId = orderData?.transxPo?.rfqId;
-                  if (rfqId && onDisconnect && onChangeRFQ) {
-                    setPendingOrderDataForChange(orderData);
-                    setShowDisconnectModal(true);
-                  } else if (onChangeRFQ) {
-                    onChangeRFQ(orderData);
-                  }
-                }}
-              >
-                Change
-              </button>
+              {canChangeTransport && (
+                <button
+                  className={styles.changeButton}
+                  onClick={() => {
+                    const rfqId = orderData?.transxPo?.rfqId;
+                    if (rfqId && onDisconnect && onChangeRFQ) {
+                      setPendingOrderDataForChange(orderData);
+                      setShowDisconnectModal(true);
+                    } else if (onChangeRFQ) {
+                      onChangeRFQ(orderData);
+                    }
+                  }}
+                >
+                  Change
+                </button>
+              )}
               <button
                 className={styles.pendingActionButton}
                 onClick={() => {
@@ -1119,6 +1127,7 @@ export default function SellerOrderSummary({
               }}
               showShipmentDetails={false}
               submitFeedbackLabel={isLastPendingReview ? 'Submit' : 'Next'}
+              bottomContent={bottomContent}
             />
             <SellerRatingSection
               key={currentReviewQueueItem.key}
@@ -1166,6 +1175,7 @@ export default function SellerOrderSummary({
               }}
               useCompletionActionButtons={false}
               hideActions={shouldHideDeliveredReviewActions}
+              bottomContent={bottomContent}
             />
           )
         )}

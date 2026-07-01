@@ -876,16 +876,8 @@ export default function ProductDetailsPage() {
                 ) : (
                   <div className="mt-4">
                     <TransportDetailsCard
-                      packages={SecondaryProductDetail?.poDetails?.packageDimensions && Array.isArray(SecondaryProductDetail.poDetails.packageDimensions) && SecondaryProductDetail.poDetails.packageDimensions.length > 0
-                        ? SecondaryProductDetail.poDetails.packageDimensions.map((pkg: any) => ({
-                          length: pkg.length,
-                          width: pkg.width,
-                          height: pkg.height,
-                          measurementUnit: pkg.measurementUnit,
-                          weight: pkg.weight,
-                          unit: pkg.unit,
-                          boxCount: pkg.boxCount,
-                        }))
+                      packages={SecondaryProductDetail?.poDetails?.packageData?.packageType
+                        ? [SecondaryProductDetail.poDetails.packageData]
                         : []}
                       trackerData={SecondaryProductDetail?.poDetails?.integrityTracker ? {
                         trackerRequired: SecondaryProductDetail?.poDetails?.trackerFee ? '1' : '0',

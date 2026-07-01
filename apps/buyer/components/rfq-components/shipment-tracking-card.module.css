@@ -219,6 +219,20 @@
   text-decoration: underline;
 }
 
+.internationalBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  padding: 4px 10px;
+  border: 1px solid #D1D5DB;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #374151;
+  font-weight: 500;
+}
+
 /* View Items Section */
 .viewItemsSection {
   margin-top: 16px;

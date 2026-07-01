@@ -3,16 +3,25 @@
 import React, { useState,useCallback  } from 'react';
 import styles from './transport-details-card.module.css';
 import AttachmentViewer from "../attachmentviewer-card/index"
+import { PackageDimensionRows, PackageDimensionsShape } from '../package-dimensions-card/package-dimension-rows';
 
 export interface TransportPackage {
+  packageType?: string;
+  // flat fields (legacy format)
   length?: number | string;
   width?: number | string;
   height?: number | string;
   measurementUnit?: string;
+  dimensionUnit?: string;
   weight?: number | string;
   unit?: string;
   weightUnit?: string;
   boxCount?: number | string;
+  // nested fields (new packageData format)
+  boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number } | null;
+  bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number } | null;
+  barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number } | null;
+  containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number } | null;
 }
 
 export interface TransportTrackerData {
@@ -172,35 +181,6 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   //   setOpenPackageIndex(openPackageIndex === index ? null : index);
   // };
 
-  const formatUnit = (unit?: string, fallback = '') =>
-    unit ? unit.toUpperCase() : fallback;
-
-  const normalizeUnit = (unit?: string) =>
-    unit ? unit.toLowerCase().trim() : '';
-
-  const isDimensionUnit = (unit?: string) =>
-    ['cm', 'in', 'mm', 'm', 'meter', 'meters', 'inch', 'inches'].includes(
-      normalizeUnit(unit)
-    );
-
-  const isWeightUnit = (unit?: string) =>
-    [
-      'kg',
-      'kgs',
-      'kilogram',
-      'kilograms',
-      'g',
-      'gram',
-      'grams',
-      'lb',
-      'lbs',
-      'pound',
-      'pounds',
-      'oz',
-      'ounce',
-      'ounces',
-    ].includes(normalizeUnit(unit));
-
   const formatCurrency = (value?: number | string) => {
     if (value === undefined || value === null || value === '') return '$0.00';
     const num = Number(value);
@@ -304,18 +284,18 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   };
 
   const preparationAddressDetails = buildAddressDetails(
-    pickupAddress || deliveryAddress,
-    getDelivery()?.name || '',
-    getDelivery()?.phone || ''
-  );
-
-  const finalDeliveryAddressDetails = buildAddressDetails(
     deliveryAddress || pickupAddress,
     buyer?.fullName ||
       deliveryAddress?.contactPerson ||
       deliveryAddress?.contactName ||
       deliveryAddress?.name,
     buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
+  );
+
+  const finalDeliveryAddressDetails = buildAddressDetails(
+    pickupAddress || deliveryAddress,
+    getPickup()?.name || '',
+    getPickup()?.phone || ''
   );
 
   const hasAddressSection =
@@ -879,7 +859,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                       }}
                     >
                       <span className={styles.packageTitle}>
-                        Package {index + 1}
+                        Package {index + 1}{pkg.packageType ? ` (${pkg.packageType})` : ''}
                       </span>
                       <span className={styles.packageIcon}>
                         {isExpanded ? '−' : '+'}
@@ -889,56 +869,14 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                     {isExpanded && (
                       <div className={styles.packageContent}>
                         <div className={styles.section}>
-                          <div className={styles.sectionTitle}>
-                            Package dimension/weight
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>Length</span>
-                            <span className={styles.value}>
-                              {pkg.length ?? 'N/A'}{' '}
-                              {formatUnit(pkg.measurementUnit)}
-                            </span>
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>Width</span>
-                            <span className={styles.value}>
-                              {pkg.width ?? 'N/A'}{' '}
-                              {formatUnit(pkg.measurementUnit)}
-                            </span>
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>Height</span>
-                            <span className={styles.value}>
-                              {pkg.height ?? 'N/A'}{' '}
-                              {formatUnit(pkg.measurementUnit)}
-                            </span>
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>Weight (Per Box)</span>
-                            <span className={styles.value}>
-                              {pkg.weight ?? 'N/A'}{' '}
-                              {formatUnit(
-                                isWeightUnit(pkg.weightUnit)
-                                  ? pkg.weightUnit
-                                  : isWeightUnit(pkg.unit)
-                                  ? pkg.unit
-                                  : isDimensionUnit(pkg.unit)
-                                  ? 'kg'
-                                  : pkg.unit
-                              )}
-                            </span>
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>No. of Boxes</span>
-                            <span className={styles.value}>
-                              {pkg.boxCount ?? 'N/A'}
-                            </span>
-                          </div>
+                          <PackageDimensionRows
+                            pkg={pkg as PackageDimensionsShape}
+                            stylesMap={{
+                              detailItem: styles.rowItem,
+                              detailLabel: styles.label,
+                              detailValue: styles.value,
+                            }}
+                          />
                         </div>
                       </div>
                     )}

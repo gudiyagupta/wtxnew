@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, forwardRef, type ReactNode, useEffect } from 'react';
-import { Thermometer, Droplets, ExternalLink } from 'lucide-react';
+import { Globe, Thermometer, Droplets, ExternalLink } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
 import {
@@ -145,6 +145,9 @@ interface ShipmentTrackingCardProps {
   assignedDriverPhone?: string | null;
   assignedVehicleNumber?: string | null;
   showBuyerTransportWaitingMessage?: boolean;
+  /** When true (order is CANCELLED / CANCEL / DISPUTED) hide the status timeline
+   *  and all operational sections/actions, keeping only the PO ID + custody header. */
+  isCancelledOrDisputed?: boolean;
 }
 const ppdSteps = [
   'Accepted',
@@ -196,6 +199,7 @@ export default function ShipmentTrackingCard({
   assignedDriverPhone,
   assignedVehicleNumber,
   showBuyerTransportWaitingMessage = false,
+  isCancelledOrDisputed = false,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -545,59 +549,67 @@ export default function ShipmentTrackingCard({
         <>
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO {poId}</h2>
-            <div className={styles.dsrCustodySummary}>
-              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
-              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
-              {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
-                <button
-                  type="button"
-                  className={styles.dsrCustodyTrigger}
-                  onClick={onOpenDsrCustodyModal}
-                  aria-label="Open DSR custody details"
-                >
-                  <ExternalLink size={16} />
-                </button>
-              ) : null}
-            </div>
+            {/* DSR Custody summary hidden for cancelled / disputed orders */}
+            {!isCancelledOrDisputed && (
+              <div className={styles.dsrCustodySummary}>
+                <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+                <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+                {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
+                  <button
+                    type="button"
+                    className={styles.dsrCustodyTrigger}
+                    onClick={onOpenDsrCustodyModal}
+                    aria-label="Open DSR custody details"
+                  >
+                    <ExternalLink size={16} />
+                  </button>
+                ) : null}
+              </div>
+            )}
           </div>
 
-          <div className={styles.progressSection}>
-            <PpdStepper
-              currentStatus={statusToUse}
-              timeline={timeline}
-              steps={ppdSteps}
-              communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
-            />
-          </div>
-          {(() => {
-            type ARP = { provider?: string; orderStatus?: string | null; connectedOrder?: { orderStatus?: string } | null };
-            const buyerMaterials = (additionalRequiredProduct ?? [] as ARP[]).filter(
-              (p: ARP) => p?.provider === 'Buyer'
-            );
-            const totalCount = buyerMaterials.length;
-            if (totalCount === 0) return null;
-            const deliveredCount = buyerMaterials.filter((p: ARP) =>
-              p?.orderStatus === 'DELIVERED' ||
-              p?.connectedOrder?.orderStatus === 'DELIVERED'
-            ).length;
-            if (deliveredCount === totalCount) return null;
-            return (
-              <div className={styles.paymentVerifiedSection}>
-                <p className={styles.paymentVerifiedMessage}>
-                  {deliveredCount} of {totalCount} materials have been delivered to you.
-                </p>
+          {/* Progress Timeline & operational summaries — hidden for cancelled / disputed orders (guide §5) */}
+          {!isCancelledOrDisputed && (
+            <>
+              <div className={styles.progressSection}>
+                <PpdStepper
+                  currentStatus={statusToUse}
+                  timeline={timeline}
+                  steps={ppdSteps}
+                  communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
+                />
               </div>
-            );
-          })()}
-          {orderDetailsData?.logisticsBy === 'ThirdParty' && (
-            <DynamicThirdPartyLogisticsAccordion
-              orderData={orderDetailsData}
-              currentStatus={statusToUse}
-            />
+              {(() => {
+                type ARP = { provider?: string; orderStatus?: string | null; connectedOrder?: { orderStatus?: string } | null };
+                const buyerMaterials = (additionalRequiredProduct ?? [] as ARP[]).filter(
+                  (p: ARP) => p?.provider === 'Buyer'
+                );
+                const totalCount = buyerMaterials.length;
+                if (totalCount === 0) return null;
+                const deliveredCount = buyerMaterials.filter((p: ARP) =>
+                  p?.orderStatus === 'DELIVERED' ||
+                  p?.connectedOrder?.orderStatus === 'DELIVERED'
+                ).length;
+                if (deliveredCount === totalCount) return null;
+                return (
+                  <div className={styles.paymentVerifiedSection}>
+                    <p className={styles.paymentVerifiedMessage}>
+                      {deliveredCount} of {totalCount} materials have been delivered to you.
+                    </p>
+                  </div>
+                );
+              })()}
+              {orderDetailsData?.logisticsBy === 'ThirdParty' && (
+                <DynamicThirdPartyLogisticsAccordion
+                  orderData={orderDetailsData}
+                  currentStatus={statusToUse}
+                />
+              )}
+            </>
           )}
         </>
       )}
-      {showContent && (
+      {showContent && !isCancelledOrDisputed && (
         <>
           {isContentOnly && <div className={styles.shipmentCardTopDivider} />}
 
@@ -980,6 +992,13 @@ export default function ShipmentTrackingCard({
               </div>
             </div>
           </div>
+
+          {orderDetailsData?.isInternational && (
+            <div className={styles.internationalBadge}>
+              <Globe size={13} />
+              <span>International Shipment &mdash; {orderDetailsData?.pickupAddress?.country || 'N/A'} &rarr; {orderDetailsData?.deliveryAddress?.[0]?.country || 'N/A'}</span>
+            </div>
+          )}
         </>
       )}
       {statusToUse === 'DELIVERED' && showReviewSection && (

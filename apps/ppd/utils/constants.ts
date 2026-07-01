@@ -7,6 +7,11 @@ import {
   XLS_ICON,
 } from '../assets';
 
+export const ORDER_TYPE = {
+  GOX: 'gox',
+  THIRD_PARTY: 'thirdParty',
+} as const;
+
 export const WTX_LOGO_URL = 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png';
 export const FEDEX_URL = 'https://www.fedex.com/wtrk/track/?trknbr=';
 
