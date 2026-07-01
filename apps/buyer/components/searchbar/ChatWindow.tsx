@@ -12,6 +12,7 @@ import PackageDetailCard from '../buisnessCard/PackageDetailCard';
 import SupplierMatchingCard from '../cards/supplier-matching-card';
 import { WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
 import { getRouteConfig, VOICE_NAVIGATION_ROUTES } from 'apps/buyer/utils/voiceNavigationRoutes';
+import AnalyzingIndicator from 'apps/buyer/components/analyzer-loader/AnalyzingIndicator';
 // css
 import './searchBar.css';
 import Cookies from 'js-cookie';
@@ -78,7 +79,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [isHistoryLoading, setIsHistoryLoading] = useState<boolean>(!!Cookies.get('accessToken'));
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const hasScrolledInitiallyRef = useRef(false);
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const baseMessageRef = useRef<string>('');
@@ -123,8 +126,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   };
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    if (isHistoryLoading) return;
+    messagesEndRef.current?.scrollIntoView({
+      behavior: hasScrolledInitiallyRef.current ? 'smooth' : 'auto',
+    });
+    hasScrolledInitiallyRef.current = true;
+  }, [messages, isHistoryLoading]);
 
   useEffect(() => {
     if (token && AiData?.length > 0) {
@@ -144,9 +151,15 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
   // Ensure logged-in user chat history API is hit when chat window opens
   useEffect(() => {
-    if (token) {
-      GetAiHistory(dispatch);
-    }
+    if (!token) return;
+    setIsHistoryLoading(true);
+    (async () => {
+      try {
+        await GetAiHistory(dispatch);
+      } finally {
+        setIsHistoryLoading(false);
+      }
+    })();
   }, [token, dispatch]);
 
   // This effect runs when the component mounts or when the initialMessage prop changes
@@ -909,7 +922,14 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       </div>
 
       <div className="chat-messages">
-        {messages.map((msg, index) => (
+        {isHistoryLoading && (
+          <div className="chat-history-skeleton" aria-hidden="true">
+            <div className="skeleton-bubble skeleton-bubble--ai" />
+            <div className="skeleton-bubble skeleton-bubble--user" />
+            <div className="skeleton-bubble skeleton-bubble--ai" />
+          </div>
+        )}
+        {!isHistoryLoading && messages.map((msg, index) => (
           <React.Fragment key={msg.id}>
             <div
               className={`message ${
@@ -925,8 +945,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                 {renderMessageContent(msg, index)}
               </div>
             ) : loadingResponseFor === msg.text ? (
-              <div className="message ai-message italic text-muted">
-                <div className="message-content">Thinking...</div>
+              <div className="message ai-message ai-analyzing-message">
+                <div className="message-content">
+                  <AnalyzingIndicator />
+                </div>
               </div>
             ) : null}
           </React.Fragment>

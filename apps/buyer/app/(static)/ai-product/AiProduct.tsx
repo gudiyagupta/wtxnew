@@ -4,13 +4,26 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Package, Building2, Search } from 'lucide-react';
 // custom
-import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
 import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
 import { useDispatch, useSelector } from 'react-redux';
 import { NO_IMG_ICON } from 'apps/buyer/assets';
 // css
 import './productStyle.css';
 import Cookies from 'js-cookie';
+
+const ProductSkeletonRow: React.FC<{ count?: number }> = ({ count = 6 }) => (
+  <div className="d-flex flex-wrap gap-5">
+    {Array.from({ length: count }).map((_, i) => (
+      <div key={i} className="ai-skeleton-card">
+        <div className="ai-skeleton-img" />
+        <div className="product-details">
+          <div className="ai-skeleton-line w-75" />
+          <div className="ai-skeleton-line w-50" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
 
 const AiProduct = () => {
   const dispatch = useDispatch();
@@ -129,7 +142,7 @@ const getLoggedUser = () => typeof window !== 'undefined' ? Cookies.get('accessT
         </div>
 
         {/* Loader */}
-        {loading && <CenteredLoader message="Loading..." />}
+        {loading && <ProductSkeletonRow count={6} />}
 
         {/* Empty State */}
         {!loading && elasticProducts?.length === 0 && (
@@ -149,9 +162,7 @@ const getLoggedUser = () => typeof window !== 'undefined' ? Cookies.get('accessT
                     ref={isLast ? latestRef : null}
                   >
                     <h2>{item?.query}</h2>
-                    <div className="text-muted research-content">
-                      Finding products...
-                    </div>
+                    <ProductSkeletonRow count={3} />
                   </div>
                 );
               }
