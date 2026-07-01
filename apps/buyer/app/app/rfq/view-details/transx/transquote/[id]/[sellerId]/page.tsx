@@ -283,7 +283,11 @@ export default function Id({ params }: Props) {
       setLoading(false);
     } catch (err: any) {
       console.log(err);
-      toast.error(err.message);
+      // CRB: 'orderPurchased' can arrive twice (pay-in + escrow). A duplicate accept
+      // throws "Quote already accepted" — benign, the order already exists.
+      if (!String(err?.message || '').includes('already accepted')) {
+        toast.error(err.message);
+      }
       setLoading(false);
     }
     toast.dismiss(toastId);

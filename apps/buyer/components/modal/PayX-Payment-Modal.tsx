@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PaymentFailed from '../../assets/paymentFailed.gif';
 import { RefreshCw, X } from 'lucide-react';
 import paypaymentModal from '../../assets/paypaymentModal.png';
@@ -20,6 +20,9 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   animation,
 }) => {
   const [paymentStatus, setPaymentStatus] = useState('');
+  const [waitedTooLong, setWaitedTooLong] = useState(false);
+  // 'orderPurchased' arrives twice on CRB (pay-in + escrow); accept the order only once.
+  const acceptFiredRef = useRef(false);
 
   // Step 1: Initialize payment status
   useEffect(() => {
@@ -42,12 +45,17 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
           animation && setIsComponentVisible?.(true);
         }
 
-        // 🔥 Start acceptRFQHandler timer BEFORE unmount (safe)
-        if (payxResponse?.plaidTransactionId && acceptOrder) {
+        // 🔥 Start acceptRFQHandler timer BEFORE unmount (safe).
+        // CRB has no plaidTransactionId (engine sends crbLeg1PaymentId); fall back to
+        // paymentId so the CRB rail can create the order. Fire exactly once.
+        const acceptId =
+          payxResponse?.plaidTransactionId ?? payxResponse?.paymentId;
+        if (acceptId && acceptOrder && !acceptFiredRef.current) {
+          acceptFiredRef.current = true;
           setTimeout(
             () => {
               console.log('accept called');
-              acceptOrder(payxResponse.plaidTransactionId);
+              acceptOrder(acceptId);
             },
             animation ? 6000 : 2500
           );
@@ -67,6 +75,19 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
     setIsComponentVisible,
     onClose,
   ]);
+
+  // Step 3: Safety fallback. The waiting state is resolved ONLY by the
+  // 'orderPurchased' socket event; there is no poll/refetch. If that event
+  // never arrives (e.g. the engine callback didn't fire), surface a manual
+  // escape after a timeout instead of hanging on the spinner forever.
+  useEffect(() => {
+    if (paymentStatus !== 'pending') {
+      setWaitedTooLong(false);
+      return;
+    }
+    const t = setTimeout(() => setWaitedTooLong(true), 60000);
+    return () => clearTimeout(t);
+  }, [paymentStatus]);
 
   return (
     <div className="modal show d-block" style={{ background: '#00000080' }}>
@@ -184,20 +205,65 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="btn w-100 d-flex align-items-center justify-content-center gap-2 mt-4"
-                  style={{
-                    background: '#173b5a',
-                    color: '#fff',
-                    borderRadius: 10,
-                    padding: '10px 12px',
-                    fontWeight: 600,
-                  }}
-                >
-                  <RefreshCw size={16} />
-                  Waiting for PayX app...
-                </button>
+                {!waitedTooLong ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="btn w-100 d-flex align-items-center justify-content-center gap-2 mt-4"
+                    style={{
+                      background: '#173b5a',
+                      color: '#fff',
+                      borderRadius: 10,
+                      padding: '10px 12px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    <RefreshCw size={16} />
+                    Waiting for PayX app...
+                  </button>
+                ) : (
+                  <div className="mt-4">
+                    <p
+                      className="text-start mb-3"
+                      style={{ color: '#6b7280', fontSize: '13px' }}
+                    >
+                      Taking longer than expected. If you&apos;ve completed the
+                      payment in your PayX app, refresh to check the latest
+                      status — or close this and track it under Active Orders.
+                    </p>
+                    <div className="d-flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => window.location.reload()}
+                        className="btn w-100 d-flex align-items-center justify-content-center gap-2"
+                        style={{
+                          background: '#173b5a',
+                          color: '#fff',
+                          borderRadius: 10,
+                          padding: '10px 12px',
+                          fontWeight: 600,
+                        }}
+                      >
+                        <RefreshCw size={16} />
+                        Refresh status
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="btn w-100"
+                        style={{
+                          border: '1px solid #d1d5db',
+                          color: '#374151',
+                          borderRadius: 10,
+                          padding: '10px 12px',
+                          fontWeight: 600,
+                        }}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </>
           )}

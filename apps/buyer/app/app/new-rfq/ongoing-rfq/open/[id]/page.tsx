@@ -461,12 +461,15 @@ export default function QuoteDetailPage({
         ).toFixed(2)
         : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2);
 
-      // Initialize socket listeners
+      // Initialize socket listeners.
+      // Charge the buyer the fee-INCLUSIVE total (base + platform fee) shown on the Pay button —
+      // `sendamount` is that value (set by PaymentSection, same value used for extraParams.sendAmount).
+      // Fall back to the base `amount` only if sendamount isn't populated yet.
       const cleanup = PayxSocketListeners(
         socket,
         sourcing === 'TransxRFQ' ? rfqId : quoteId,
         sourcing === 'TransxRFQ' ? quoteId : rfqId,
-        amount,
+        sendamount || amount,
         moment(Rfq_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')

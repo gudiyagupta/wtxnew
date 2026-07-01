@@ -112,6 +112,8 @@ export default function RFQStatusTrackerGox({
   const {
     data: orderStatusDataByOrderId,
     refetch: refetchOrderStatusByOrderId,
+    startPolling: startOrderStatusPolling,
+    stopPolling: stopOrderStatusPolling,
   } = useQuery(GET_TRANSX_ORDER_STATUS, {
     variables: {
       orderId: orderId || null,
@@ -123,6 +125,25 @@ export default function RFQStatusTrackerGox({
   // Use the appropriate data based on which query was called
   const orderStatusData = orderStatusDataByOrderId;
   const refetchOrderStatus = refetchOrderStatusByOrderId;
+
+  // CRB: the order advances PAYMENT_INITIATED → OPEN asynchronously via the escrow
+  // webhook (handleLeg1Sent), with no socket push to this view. Poll while the order
+  // is pre-delivery so the timeline updates live; stop once DELIVERED.
+  useEffect(() => {
+    if (!orderId) return;
+    const polledStatus =
+      orderStatusDataByOrderId?.getCurrentTransXOrderStatus?.data?.orderStatus;
+    if (polledStatus === 'DELIVERED') {
+      stopOrderStatusPolling?.();
+    } else {
+      startOrderStatusPolling?.(8000);
+    }
+  }, [
+    orderId,
+    orderStatusDataByOrderId,
+    startOrderStatusPolling,
+    stopOrderStatusPolling,
+  ]);
 
   // API: Update OnHold Status
   const [updateOnholdStatusAction] = useMutation(UPDATE_ONHOLD_STATUS);
