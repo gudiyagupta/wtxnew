@@ -235,32 +235,15 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         ref={(el) => {
                           if (el) messageRefs.current[message?.id] = el;
                         }}
-                        className={`chat-container d-flex flex-column ${
+                        className={`message-item chat-container d-flex flex-column position-relative ${
                           message?.sender === 'ppd'
                             ? 'align-items-end'
                             : 'align-items-start'
-                        } position-relative message-hover-container`}
+                        } message-hover-container`}
                       >
                             {/* Reply Message with Integrated Reply */}
                         {message?.replyMessage ? (
                           <div className={`reply-message-container mb-2 ${message?.sender === 'ppd' ? 'reply-message-sender' : 'reply-message-receiver'}`}>
-                            {/* Reply button positioned above reply message */}
-                            {setReplyToMessage && (
-                              <button
-                                className="btn btn-sm btn-light reply-button position-absolute"
-                                style={{
-                                  top: '-35px',
-                                  right: message?.sender === 'ppd' ? 'auto' : '-5px',
-                                  left: message?.sender === 'ppd' ? '10px' : 'auto',
-                                  opacity: 0,
-                                  transition: 'opacity 0.2s',
-                                }}
-                                onClick={() => setReplyToMessage(message)}
-                                title="Reply"
-                              >
-                                <i className="bi bi-reply-fill"></i>Reply
-                              </button>
-                            )}
                             <div className="integrated-reply-bubble">
                               {/* Replied Message Header */}
                               <div className="replied-message-header">
@@ -404,23 +387,6 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         )}
                          {!message?.replyMessage && message?.content?.text && (
                           <div className={`chat-bubble mb-2 position-relative ${message?.sender === 'ppd' ? 'chat-bubble-sender' : 'chat-bubble-receiver'}`}>
-                            {/* Reply button for regular messages */}
-                            {setReplyToMessage && (
-                              <button
-                                className="btn btn-sm btn-light reply-button position-absolute"
-                                style={{
-                                  top: '-35px',
-                                  right: message?.sender === 'ppd' ? 'auto' : '-5px',
-                                  left: message?.sender === 'ppd' ? '10px' : 'auto',
-                                  opacity: 0,
-                                  transition: 'opacity 0.2s',
-                                }}
-                                onClick={() => setReplyToMessage(message)}
-                                title="Reply"
-                              >
-                                <i className="bi bi-reply-fill"></i>Reply
-                              </button>
-                            )}
                             <p className="mb-0 ms-3">
                               {message?.content?.text}
                             </p>

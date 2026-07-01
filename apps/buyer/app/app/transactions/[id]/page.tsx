@@ -133,7 +133,7 @@ export default function TransactionDetailPage({ params }: Props) {
   };
 
   const handleRaiseDispute = () => {
-    // TODO: Implement dispute flow
+    router.push('/app/disputes?openModal=true');
   };
 
   const handleMessageVendor = () => {
