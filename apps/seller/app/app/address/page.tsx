@@ -69,7 +69,7 @@ const AddressPage = () => {
       (address: any, index: number) => ({
         id: `seller-address-${index}`,
         index,
-        label: `Address ${index + 1}`,
+        label: address?.addressLableName || `Address ${index + 1}`,
         userId: userId || undefined,
         createdAt: '',
         addressLine1: address?.addressLine1 || '',
@@ -78,9 +78,10 @@ const AddressPage = () => {
         state: address?.provinceState || '',
         country: address?.country || '',
         zipCode: address?.zipPostalCode || '',
-        contactName: sellerData?.fullName || '',
-        contactEmail: sellerData?.email || '',
-        contactPhone: sellerData?.phoneNo || '',
+        contactName: address?.contactName || sellerData?.fullName || '',
+        contactEmail: address?.email || sellerData?.email || '',
+        contactPhone: address?.phoneNumber || sellerData?.phoneNo || '',
+        isDefault: address?.isDefault || false,
       })
     ) || [];
 
@@ -95,6 +96,11 @@ const AddressPage = () => {
             city: item.city || '',
             zipPostalCode: item.zipCode || '',
             provinceState: item.state || '',
+            addressLableName: item.label || '',
+            contactName: item.contactName || '',
+            email: item.contactEmail || '',
+            phoneNumber: item.contactPhone || '',
+            isDefault: item.isDefault || false,
           },
         },
       });
@@ -119,6 +125,11 @@ const AddressPage = () => {
             city: item.city || null,
             zipPostalCode: item.zipCode || null,
             provinceState: item.state || null,
+            addressLableName: item.label || null,
+            contactName: item.contactName || null,
+            email: item.contactEmail || null,
+            phoneNumber: item.contactPhone || null,
+            isDefault: item.isDefault || false,
           },
         },
       });

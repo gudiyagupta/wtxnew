@@ -7,22 +7,24 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
-import { GET_PPD_SERVICES, GET_RFQ_VIEW_DETAIL, GET_USER_DATA } from '../../graphql/queries/index';
+import { GET_PPD_SERVICES, GET_RFQ_VIEW_DETAIL, GET_USER_DATA, GET_PACKAGE_TYPES } from '../../graphql/queries/index';
 import { SEND_QUOTE_BY_PPD, UPDATE_QUOTE_BY_PPD, ADD_STEP1_ADDRESS, GET_TOTAL_COST } from '../../graphql/mutation/query/index';
 import { AddPpdQuoteRecommendation } from 'apps/ppd/utils/axiosClient';
 import Cookies from 'js-cookie';
 import { getCalendarDayDifference } from '@wtx/helper';
-import { 
-  PageHeader, 
-  Badge, 
-  RFQDetailsCard, 
-  QuotationFormCard, 
-  PickupAddressCard, 
+import {
+  PageHeader,
+  Badge,
+  RFQDetailsCard,
+  QuotationFormCard,
+  PickupAddressCard,
   Address,
   TrackerRequirementCard,
-  PackageDimensionsCard,
+  PackageDimensionsForm,
+  FIELD_KEY_MAP,
   AdditionalNotesCard,
-  Package
+  type GoxPackage as Package,
+  type PackageType,
 } from '@wtx/shared/ui';
 
 // Components
@@ -59,12 +61,9 @@ const rfqValidationSchema = yup.object({
   pickupDeliveryAddress: yup.string().required('Pickup/Delivery Address is required'),
   packageDimensions: yup.array().of(
     yup.object({
-      length: yup.number().required('Length is required').positive('Must be positive'),
-      width: yup.number().required('Width is required').positive('Must be positive'),
-      height: yup.number().required('Height is required').positive('Must be positive'),
-      unit: yup.string().required('Unit is required'),
+      packageTypeId: yup.string().required('Package type is required'),
       weight: yup.number().required('Weight is required').positive('Must be positive'),
-      noOfBoxes: yup.number().required('Number of boxes is required').positive('Must be positive').integer('Must be a whole number'),
+      numberOfBoxes: yup.number().required('Number of boxes/units is required').positive('Must be positive').integer('Must be a whole number'),
     })
   ).min(1, 'At least one package dimension is required'),
   trackerRequirement: yup.object({
@@ -95,6 +94,7 @@ interface PackageDimension {
   noOfBoxes: string;
 }
 
+
 interface TrackerRequirement {
   requiredTrackers: number;
   perBox: string;
@@ -109,16 +109,16 @@ interface FormValues {
   selectedServices: string[];
   requiredMaterials: Material[];
   pickupDeliveryAddress: string;
-  packageDimensions: PackageDimension[];
+  packageDimensions: Package[];
   trackerRequirement: TrackerRequirement;
   additionalNotes: string;
   furtherNegotiation: boolean;
   supportingDocs: { id: string; name: string; file?: File }[];
 }
 
-const getTotalBoxesFromPackages = (packages: PackageDimension[] = []): number =>
+const getTotalBoxesFromPackages = (packages: Package[] = []): number =>
   packages.reduce(
-    (sum, pkg) => sum + (parseInt(String(pkg.noOfBoxes), 10) || 0),
+    (sum, pkg) => sum + (parseInt(String(pkg.numberOfBoxes), 10) || 0),
     0
   );
 
@@ -144,6 +144,10 @@ const RfqSubmit = () => {
     country: '',
     zipCode: '',
     contactName: '',
+    addressLableName: '',
+    phoneNumber: '',
+    email: '',
+    isDefault: false,
   });
   const addressLine1Ref = useRef<HTMLInputElement | null>(null);
   const autocompleteRef = useRef<any>(null);
@@ -187,6 +191,15 @@ const RfqSubmit = () => {
     fetchPolicy: 'network-only',
   });
 
+  const { data: packageTypesData, loading: packageTypesLoading } = useQuery(GET_PACKAGE_TYPES);
+  const packageTypes: PackageType[] = (packageTypesData?.getPackageTypes?.data ?? []).filter(
+    (t: PackageType) => t.isActive
+  );
+
+  const [packageErrors, setPackageErrors] = useState<
+    Record<number, Partial<Record<keyof Package, string>>>
+  >({});
+
   const activeServices = useMemo(() => {
     const items = servicesData?.getPpdServices?.items ?? [];
     return items.filter((item: any) => (item.status || '').toLowerCase() === 'active');
@@ -213,28 +226,82 @@ const RfqSubmit = () => {
   // Get initial values - populate from API if in update mode
   const initialValues: FormValues = useMemo(() => {
     if (isUpdateMode && rfqData) {
-      const mappedPackageDimensions: PackageDimension[] = rfqData.packageDimensions?.length > 0
-        ? rfqData.packageDimensions.map((pkg: any) => ({
-            length: pkg.length?.toString() || '',
-            width: pkg.width?.toString() || '',
-            height: pkg.height?.toString() || '',
-            unit: (() => {
-              const unit = pkg.measurementUnit || pkg.unit || 'cm';
-              // Convert 'meters' to 'cm' if needed
-              return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
-            })(),
-            weight: pkg.weight?.toString() || '',
-            weightUnit: (pkg.weightUnit || pkg.weight_unit || 'kg') as string,
-            noOfBoxes: pkg.boxCount?.toString() || '',
-          }))
+      const mappedPackageDimensions: Package[] = rfqData.packageData?.length > 0
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ? rfqData.packageData.map((pkg: any, index: number) => {
+            const typeName = (pkg.packageType || '').toLowerCase();
+            const matchedType = packageTypes.find((t: PackageType) =>
+              t.name?.toLowerCase() === typeName
+            );
+
+            let dimensionUnit = '';
+            let length = '';
+            let width = '';
+            let height = '';
+            let diameter = '';
+            let weightUnit = '';
+            let weight = '';
+            let numberOfBoxes = '';
+
+            if (typeName === 'container' && pkg.containerDimensions) {
+              const d = pkg.containerDimensions;
+              dimensionUnit = d.dimensionUnit || '';
+              length = d.length?.toString() || '';
+              width = d.width?.toString() || '';
+              height = d.height?.toString() || '';
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerContainer?.toString() || '';
+              numberOfBoxes = d.numberOfContainers?.toString() || '';
+            } else if (typeName === 'bag' && pkg.bagDimensions) {
+              const d = pkg.bagDimensions;
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerBag?.toString() || '';
+              numberOfBoxes = d.numberOfBags?.toString() || '';
+            } else if (typeName === 'barrel' && pkg.barrelDimensions) {
+              const d = pkg.barrelDimensions;
+              dimensionUnit = d.dimensionUnit || '';
+              diameter = d.diameter?.toString() || '';
+              height = d.height?.toString() || '';
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerBarrel?.toString() || '';
+              numberOfBoxes = d.numberOfBarrels?.toString() || '';
+            } else if (typeName === 'box' && pkg.boxDimensions) {
+              const d = pkg.boxDimensions;
+              dimensionUnit = d.dimensionUnit || '';
+              length = d.length?.toString() || '';
+              width = d.width?.toString() || '';
+              height = d.height?.toString() || '';
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerBox?.toString() || '';
+              numberOfBoxes = d.numberOfBoxes?.toString() || '';
+            }
+
+            return {
+              id: index + 1,
+              packageTypeId: matchedType?.id || '',
+              packageTypeName: pkg.packageType || '',
+              dimensionUnit,
+              length,
+              width,
+              height,
+              diameter,
+              weightUnit,
+              weight,
+              numberOfBoxes,
+            };
+          })
         : [{
+            id: 1,
+            packageTypeId: '',
+            packageTypeName: '',
+            dimensionUnit: '',
             length: '',
             width: '',
             height: '',
-            unit: 'cm',
+            diameter: '',
+            weightUnit: '',
             weight: '',
-            weightUnit: 'kg',
-            noOfBoxes: '',
+            numberOfBoxes: '',
           }];
 
       const totalTrackersFromPackages = getTotalBoxesFromPackages(
@@ -291,14 +358,18 @@ const RfqSubmit = () => {
       provider: 'Select'
     }],
     pickupDeliveryAddress: '',
-    packageDimensions: [{ 
-      length: '', 
-      width: '', 
-      height: '', 
-      unit: 'cm', 
-      weight: '', 
-      weightUnit: 'kg',
-      noOfBoxes: '' 
+    packageDimensions: [{
+      id: 1,
+      packageTypeId: '',
+      packageTypeName: '',
+      dimensionUnit: '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: '',
+      weight: '',
+      numberOfBoxes: '',
     }],
     trackerRequirement: {
       requiredTrackers: 0,
@@ -310,7 +381,7 @@ const RfqSubmit = () => {
     furtherNegotiation: true,
     supportingDocs: [],
     };
-  }, [isUpdateMode, rfqData]);
+  }, [isUpdateMode, rfqData, packageTypes]);
 
   const handleDeleteConfirmation = (callback: () => void) => {
     setDeleteCallback(() => callback);
@@ -332,6 +403,75 @@ const RfqSubmit = () => {
       // The address will be passed through the form or we can get it from rfqData
       const selectedAddressId = values.pickupDeliveryAddress;
       
+      // Resolve a unit field: use state value if set, otherwise fall back to
+      // the first option defined on the package type.
+      const resolveUnit = (pkg: Package, fieldKey: 'weightUnit' | 'dimensionUnit'): string | null => {
+        if (pkg[fieldKey]) return pkg[fieldKey] as string;
+        const pt = packageTypes.find((t) => t.id === pkg.packageTypeId);
+        return pt?.fields.find((f) => f.key === fieldKey)?.options?.[0] ?? null;
+      };
+
+      // Build packageData — one entry per package with type-specific nested dims
+      const packageData = values.packageDimensions.map((pkg) => {
+        const typeName = (pkg.packageTypeName || '').toLowerCase();
+        const packageType = pkg.packageTypeName
+          ? pkg.packageTypeName.charAt(0).toUpperCase() + pkg.packageTypeName.slice(1).toLowerCase()
+          : null;
+
+        if (typeName === 'bag') {
+          return {
+            packageType,
+            bagDimensions: {
+              numberOfBags: parseFloat(pkg.numberOfBoxes) || null,
+              weightPerBag: parseFloat(pkg.weight) || null,
+              weightUnit: resolveUnit(pkg, 'weightUnit'),
+            },
+          };
+        }
+        if (typeName === 'barrel') {
+          return {
+            packageType,
+            barrelDimensions: {
+              diameter: parseFloat(pkg.diameter) || null,
+              dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+              height: parseFloat(pkg.height) || null,
+              numberOfBarrels: parseFloat(pkg.numberOfBoxes) || null,
+              weightPerBarrel: parseFloat(pkg.weight) || null,
+              weightUnit: resolveUnit(pkg, 'weightUnit'),
+            },
+          };
+        }
+        if (typeName === 'box') {
+          return {
+            packageType,
+            boxDimensions: {
+              dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+              height: parseFloat(pkg.height) || null,
+              length: parseFloat(pkg.length) || null,
+              numberOfBoxes: parseFloat(pkg.numberOfBoxes) || null,
+              weightPerBox: parseFloat(pkg.weight) || null,
+              weightUnit: resolveUnit(pkg, 'weightUnit'),
+              width: parseFloat(pkg.width) || null,
+            },
+          };
+        }
+        if (typeName === 'container') {
+          return {
+            packageType,
+            containerDimensions: {
+              dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+              height: parseFloat(pkg.height) || null,
+              length: parseFloat(pkg.length) || null,
+              numberOfContainers: parseFloat(pkg.numberOfBoxes) || null,
+              weightPerContainer: parseFloat(pkg.weight) || null,
+              weightUnit: resolveUnit(pkg, 'weightUnit'),
+              width: parseFloat(pkg.width) || null,
+            },
+          };
+        }
+        return { packageType };
+      });
+
       // Map form values to API input structure
       const input: any = {
         openRFQPPDId: rfqId,
@@ -342,7 +482,7 @@ const RfqSubmit = () => {
         furtherNegotiationPossible: values.furtherNegotiation,
         additionalNotes: values.additionalNotes || null,
         connectedPPDServiceIds: values.selectedServices,
-        
+
         // Map required materials
         additionalRequiredProduct: values.requiredMaterials
           .filter((material) => material.materialName && material.unitType !== 'Select')
@@ -356,20 +496,9 @@ const RfqSubmit = () => {
             image: null,
             price: null,
           })),
-        
-        // Map package dimensions
-        packageDimensions: values.packageDimensions
-          .filter((pkg) => pkg.length && pkg.width && pkg.height)
-          .map((pkg) => ({
-            length: pkg.length ? parseFloat(pkg.length) : null,
-            width: pkg.width ? parseFloat(pkg.width) : null,
-            height: pkg.height ? parseFloat(pkg.height) : null,
-            unit: pkg.weightUnit || 'kg',
-            measurementUnit: pkg.unit || null,
-            weight: pkg.weight ? parseFloat(pkg.weight) : null,
-            boxCount: pkg.noOfBoxes ? parseInt(pkg.noOfBoxes) : null,
-          })),
-        
+
+        packageData,
+
         // Address fields - will be populated from selected address
         pickupAddress: null,
         materialsDeliveryAddress: null,
@@ -450,18 +579,9 @@ const RfqSubmit = () => {
               quantity: material.quantity ? parseFloat(material.quantity) : null,
               provider: material.provider !== 'Select' ? material.provider : null,
             })),
-          packageDimensions: values.packageDimensions
-            .filter((pkg) => pkg.length && pkg.width && pkg.height)
-            .map((pkg) => ({
-              length: pkg.length ? parseFloat(pkg.length) : null,
-              width: pkg.width ? parseFloat(pkg.width) : null,
-              height: pkg.height ? parseFloat(pkg.height) : null,
-              unit: pkg.unit || 'kg',
-              measurementUnit: pkg.unit || null,
-              weight: pkg.weight ? parseFloat(pkg.weight) : null,
-              boxCount: pkg.noOfBoxes ? parseInt(pkg.noOfBoxes) : null,
-            })),
+          packageData,
         };
+        console.log("🚀 ~ onSubmit ~ updateInput:", updateInput)
 
         // Add address if selected
         if (selectedAddress) {
@@ -482,21 +602,21 @@ const RfqSubmit = () => {
           updateInput.materialsDeliveryAddress = addressFormat;
         }
 
-        const { data: result } = await updateQuotation({
-          variables: {
-            input: updateInput,
-          },
-        });
+        // const { data: result } = await updateQuotation({
+        //   variables: {
+        //     input: updateInput,
+        //   },
+        // });
 
-        if (result?.updateQuotation?.success) {
-          toast.success(result.updateQuotation.message || 'Quote updated successfully!');
-          router.push('/app/ongoing-rfq');
-        } else {
-          const errorMsg = result?.updateQuotation?.errors?.[0]
-            || result?.updateQuotation?.message
-            || 'Failed to update quote';
-          toast.error(typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
-        }
+        // if (result?.updateQuotation?.success) {
+        //   toast.success(result.updateQuotation.message || 'Quote updated successfully!');
+        //   router.push('/app/ongoing-rfq');
+        // } else {
+        //   const errorMsg = result?.updateQuotation?.errors?.[0]
+        //     || result?.updateQuotation?.message
+        //     || 'Failed to update quote';
+        //   toast.error(typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
+        // }
       } else {
         const { data: result } = await sendQuotation({
           variables: {
@@ -529,6 +649,37 @@ const RfqSubmit = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const validatePackagesDimensions = (pkgs: Package[]): boolean => {
+    const errors: Record<number, Partial<Record<keyof Package, string>>> = {};
+    let hasErrors = false;
+    pkgs.forEach((pkg, index) => {
+      const pkgErrors: Partial<Record<keyof Package, string>> = {};
+      if (!pkg.packageTypeId) {
+        pkgErrors.packageTypeId = 'Package type is required';
+        hasErrors = true;
+      } else {
+        const selectedType = packageTypes.find((t) => t.id === pkg.packageTypeId);
+        if (selectedType) {
+          selectedType.fields.forEach((field) => {
+            if (field.fieldType === 'number') {
+              const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof Package;
+              const val = pkg[mappedKey] as string;
+              if (!val || !String(val).trim()) {
+                pkgErrors[mappedKey] = `${field.label} is required`;
+                hasErrors = true;
+              }
+            }
+          });
+        }
+      }
+      if (Object.keys(pkgErrors).length > 0) {
+        errors[index] = pkgErrors;
+      }
+    });
+    setPackageErrors(errors);
+    return !hasErrors;
   };
 
   const handleBack = () => {
@@ -578,6 +729,9 @@ const RfqSubmit = () => {
       contactName: addr.contactName || undefined,
       phone: addr.phone || undefined,
       email: addr.email || undefined,
+      addressLableName: addr.addressLableName || undefined,
+      phoneNumber: addr.phoneNumber || undefined,
+      isDefault: addr.isDefault || false,
     }));
 
     // Add pickUpAddress from RFQ if it exists and is not already in the list
@@ -663,7 +817,7 @@ const RfqSubmit = () => {
 
   // Save new address
   const handleSaveAddress = async () => {
-    const { addressLine1, city, state, country, zipCode, addressLine2 } = newAddress;
+    const { addressLine1, city, state, country, zipCode, addressLine2, contactName, addressLableName, phoneNumber, email, isDefault } = newAddress;
     if (!addressLine1 || !city || !state || !country || !zipCode) {
       toast.error('Please fill all required fields');
       return;
@@ -681,6 +835,11 @@ const RfqSubmit = () => {
                 state: state.trim(),
                 country: country.trim(),
                 zipCode: zipCode.trim(),
+                contactName: contactName?.trim() || null,
+                addressLableName: addressLableName?.trim() || null,
+                phoneNumber: phoneNumber?.trim() || null,
+                email: email?.trim() || null,
+                isDefault: isDefault || false,
               },
             ],
             address: {
@@ -690,6 +849,11 @@ const RfqSubmit = () => {
               state: state.trim(),
               country: country.trim(),
               zipCode: zipCode.trim(),
+              contactName: contactName?.trim() || null,
+              addressLableName: addressLableName?.trim() || null,
+              phoneNumber: phoneNumber?.trim() || null,
+              email: email?.trim() || null,
+              isDefault: isDefault || false,
             },
           },
         },
@@ -707,6 +871,10 @@ const RfqSubmit = () => {
           country: '',
           zipCode: '',
           contactName: '',
+          addressLableName: '',
+          phoneNumber: '',
+          email: '',
+          isDefault: false,
         });
       } else {
         const errorMsg = data?.addStep1Address?.errors?.[0]
@@ -1068,14 +1236,26 @@ const RfqSubmit = () => {
                 addAddressFormContent={
                   showAddAddressForm ? (
                     <div style={{ padding: '16px', borderTop: '1px solid #e5e7eb', background: '#fff', borderRadius: '8px' }}>
-                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))' }}>
+                      {/* Row 1: Label Name & Address Line 1 */}
+                      <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
                         <input
                           className={styles.inputControl}
                           placeholder="Address Line 1*"
                           ref={addressLine1Ref}
                           value={newAddress.addressLine1}
                           onChange={(e) => setNewAddress((p) => ({ ...p, addressLine1: e.target.value }))}
+                          style={{ order: 2, flex: 1 }}
                         />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Label Name (e.g. Home, Office)"
+                          value={newAddress.addressLableName}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, addressLableName: e.target.value }))}
+                          style={{ order: 1, flex: 1 }}
+                        />
+                      </div>
+                      {/* Row 2: Address Line 2 & City */}
+                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '10px' }}>
                         <input
                           className={styles.inputControl}
                           placeholder="Address Line 2"
@@ -1088,6 +1268,9 @@ const RfqSubmit = () => {
                           value={newAddress.city}
                           onChange={(e) => setNewAddress((p) => ({ ...p, city: e.target.value }))}
                         />
+                      </div>
+                      {/* Row 3: State, Country*/}
+                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '10px' }}>
                         <input
                           className={styles.inputControl}
                           placeholder="State*"
@@ -1100,7 +1283,10 @@ const RfqSubmit = () => {
                           value={newAddress.country}
                           onChange={(e) => setNewAddress((p) => ({ ...p, country: e.target.value }))}
                         />
-                        <input
+                      </div>
+                      {/* Row 4: Contact Name & Zip code */}
+                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '10px' }}>
+                      <input
                           className={styles.inputControl}
                           placeholder="Zip / Postal Code*"
                           value={newAddress.zipCode}
@@ -1108,126 +1294,149 @@ const RfqSubmit = () => {
                         />
                         <input
                           className={styles.inputControl}
-                          placeholder="Contact Name (optional)"
+                          placeholder="Contact Name"
                           value={newAddress.contactName}
                           onChange={(e) => setNewAddress((p) => ({ ...p, contactName: e.target.value }))}
                         />
                       </div>
-                      <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
-                        <button
-                          type="button"
-                          className={styles.submitButton}
-                          onClick={handleSaveAddress}
-                          style={{ padding: '10px 16px' }}
-                        >
-                          Save Address
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.cancelButton}
-                          onClick={() => {
-                            setShowAddAddressForm(false);
-                            setNewAddress({
-                              addressLine1: '',
-                              addressLine2: '',
-                              city: '',
-                              state: '',
-                              country: '',
-                              zipCode: '',
-                              contactName: '',
-                            });
-                          }}
-                          style={{ padding: '10px 16px' }}
-                        >
-                          Cancel
-                        </button>
+                      {/* Row 5: Email & Contact number */}
+                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr', marginBottom: '12px', alignItems: 'center' }}>
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Email"
+                          value={newAddress.email}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, email: e.target.value }))}
+                        />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Phone Number"
+                          value={newAddress.phoneNumber}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, phoneNumber: e.target.value }))}
+                        />
+                        
+                      </div>
+                      {/* Buttons & Set as Default */}
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#374151', cursor: 'pointer', fontWeight: 500 }}>
+                          <input
+                            type="checkbox"
+                            checked={newAddress.isDefault}
+                            onChange={(e) => setNewAddress((p) => ({ ...p, isDefault: e.target.checked }))}
+                            style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#0369a1' }}
+                          />
+                          Set as Default
+                        </label>
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                          <button
+                            type="button"
+                            className={styles.submitButton}
+                            onClick={handleSaveAddress}
+                            style={{ padding: '10px 16px' }}
+                          >
+                            Save Address
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.cancelButton}
+                            onClick={() => {
+                              setShowAddAddressForm(false);
+                              setNewAddress({
+                                addressLine1: '',
+                                addressLine2: '',
+                                city: '',
+                                state: '',
+                                country: '',
+                                zipCode: '',
+                                contactName: '',
+                                addressLableName: '',
+                                phoneNumber: '',
+                                email: '',
+                                isDefault: false,
+                              });
+                            }}
+                            style={{ padding: '10px 16px' }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ) : null
                 }
               />
 
-              <PackageDimensionsCard
-                packages={values.packageDimensions.map((pkg) => ({
-                  dimension: {
-                    length: pkg.length,
-                    width: pkg.width,
-                    height: pkg.height,
-                    unit: (pkg.unit === 'cm' || pkg.unit === 'in' ? pkg.unit : (pkg.unit === 'meters' ? 'cm' : '')) as 'cm' | 'in' | '',
-                  },
-                  weight: {
-                    noOfboxes: pkg.weight,
-                    unit: (pkg.weightUnit === 'kg' || pkg.weightUnit === 'lbs' ? pkg.weightUnit : 'kg') as 'kg' | 'lbs' | '',
-                  },
-                  numberOfBoxes: pkg.noOfBoxes,
-                }))}
-                onDimensionChange={(index, key, value) => {
+              <PackageDimensionsForm
+                packages={values.packageDimensions}
+                packageTypes={packageTypes}
+                packageTypesLoading={packageTypesLoading}
+                onChange={(index, field, value) => {
                   const updated = [...values.packageDimensions];
-                  updated[index] = {
-                    ...updated[index],
-                    [key]: value,
-                  };
+                  updated[index] = { ...updated[index], [field]: value };
                   setFieldValue('packageDimensions', updated);
-                }}
-                onWeightChange={(index, key, value) => {
-                  const updated = [...values.packageDimensions];
-                  if (key === 'noOfboxes') {
-                    updated[index] = {
-                      ...updated[index],
-                      weight: value,
-                    };
-                  } else if (key === 'unit') {
-                    updated[index] = {
-                      ...updated[index],
-                      weightUnit: value,
-                    };
+                  if (field === 'numberOfBoxes') {
+                    const totalBoxes = getTotalBoxesFromPackages(updated);
+                    setFieldValue('trackerRequirement', {
+                      ...values.trackerRequirement,
+                      totalTrackers: totalBoxes,
+                      cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
+                    });
                   }
-                  setFieldValue('packageDimensions', updated);
-                }}
-                onNumberOfBoxesChange={(index, value) => {
-                  const updated = [...values.packageDimensions];
-                  updated[index] = {
-                    ...updated[index],
-                    noOfBoxes: value,
-                  };
-                  setFieldValue('packageDimensions', updated);
-                  const totalBoxes = getTotalBoxesFromPackages(updated);
-                  setFieldValue('trackerRequirement', {
-                    ...values.trackerRequirement,
-                    totalTrackers: totalBoxes,
-                    cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
+                  setPackageErrors((prev) => {
+                    const next = { ...prev };
+                    if (next[index]) {
+                      const entry = { ...next[index] };
+                      delete entry[field];
+                      next[index] = entry;
+                    }
+                    return next;
                   });
                 }}
-                onAddPackage={() => {
+                onTypeChange={(index, packageTypeId, packageTypeName) => {
+                  const selectedType = packageTypes.find((t) => t.id === packageTypeId);
+                  const resetFields: Partial<Package> = {
+                    packageTypeId,
+                    packageTypeName,
+                    dimensionUnit: '',
+                    length: '',
+                    width: '',
+                    height: '',
+                    diameter: '',
+                    weightUnit: '',
+                    weight: '',
+                    numberOfBoxes: '',
+                  };
+                  if (packageTypeId && selectedType) {
+                    selectedType.fields.forEach((field) => {
+                      const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof Package;
+                      if (field.fieldType === 'dropdown' && field.options && field.options.length > 0) {
+                        (resetFields as unknown as Record<keyof Package, string>)[mappedKey] = field.options[0];
+                      }
+                    });
+                  }
+                  const updated = [...values.packageDimensions];
+                  updated[index] = { ...updated[index], ...resetFields };
+                  setFieldValue('packageDimensions', updated);
+                  setPackageErrors((prev) => ({ ...prev, [index]: {} }));
+                }}
+                onAdd={() => {
                   setFieldValue('packageDimensions', [
                     ...values.packageDimensions,
                     {
+                      id: values.packageDimensions.length + 1,
+                      packageTypeId: '',
+                      packageTypeName: '',
+                      dimensionUnit: '',
                       length: '',
                       width: '',
                       height: '',
-                      unit: 'cm',
+                      diameter: '',
+                      weightUnit: '',
                       weight: '',
-                      weightUnit: 'kg',
-                      noOfBoxes: '',
+                      numberOfBoxes: '',
                     },
                   ]);
                 }}
-                removeIcon={
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="m19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
-                }
-                onRemovePackage={(index) => {
+                onRemove={(index) => {
                   handleDeleteConfirmation(() => {
                     const updated = values.packageDimensions.filter((_, i) => i !== index);
                     setFieldValue('packageDimensions', updated);
@@ -1237,9 +1446,25 @@ const RfqSubmit = () => {
                       totalTrackers: totalBoxes,
                       cost: totalBoxes <= 0 ? 0 : values.trackerRequirement.cost,
                     });
+                    setPackageErrors((prev) => {
+                      const next: typeof prev = {};
+                      Object.entries(prev).forEach(([k, v]) => {
+                        const ki = parseInt(k);
+                        if (ki < index) next[ki] = v;
+                        else if (ki > index) next[ki - 1] = v;
+                      });
+                      return next;
+                    });
                   });
                 }}
-                packageError={touched.packageDimensions && errors.packageDimensions ? (typeof errors.packageDimensions === 'string' ? errors.packageDimensions : 'Package dimensions are required') : undefined}
+                packageErrors={packageErrors}
+                error={
+                  touched.packageDimensions && errors.packageDimensions
+                    ? typeof errors.packageDimensions === 'string'
+                      ? errors.packageDimensions
+                      : 'Package dimensions are required'
+                    : undefined
+                }
               />
 
               {rfqData?.integrityTracker !== 'No' && rfqData?.integrityTracker !== false && (
@@ -1368,7 +1593,10 @@ const RfqSubmit = () => {
                   type="button"
                   className={styles.submitButton}
                   disabled={isSubmitting || submitLoading || updateLoading}
-                  onClick={submitForm}
+                  onClick={() => {
+                    validatePackagesDimensions(values.packageDimensions);
+                    submitForm();
+                  }}
                 >
                   {isSubmitting || submitLoading || updateLoading 
                     ? (isUpdateMode ? 'Updating...' : 'Submitting...') 

@@ -16,11 +16,7 @@ export default function HeroSection() {
 
         {/* Layer 2: solid black overlay — strengthens contrast so white text is always readable */}
         <div className="absolute inset-0 bg-black/60" />
-
         {/* Layer 3: gradient — blends bottom of hero smoothly into the ink-colored page below */}
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/85 to-ink" />
-
-        {/* Layer 4: grid texture — decorative pattern, defined in tailwind.config as bg-grid */}
         <div className="absolute inset-0 bg-grid opacity-30" />
       </div>
 
@@ -53,11 +49,7 @@ export default function HeroSection() {
         {/* Supporting paragraph */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.25 }}
-          className="mt-8 max-w-2xl text-lg text-white/70"
-        >
-          Verification, payments, custody and audit infrastructure engineered so that funds, goods,
           and accountability move in lockstep, with proof at every step.
         </motion.p>
 

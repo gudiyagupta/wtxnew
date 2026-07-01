@@ -14,7 +14,10 @@ import {
   QuotationFormCard,
   ContentCard,
   PickupAddressCard,
-  PackageDimensionsCard,
+  PackageDimensionsForm,
+  FIELD_KEY_MAP,
+  type GoxPackage,
+  type PackageType,
   AdditionalNotesCard,
   TrackerRequirementCard,
 } from '@wtx/shared/ui';
@@ -29,10 +32,7 @@ import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
 import { formatDate } from 'apps/seller/utils/functions';
 import {
   businessProps,
-  Dimension,
   InvitedRfqProps,
-  Package,
-  Weight,
 } from '../../open-rfq-quote-form/interfaces';
 import AddressComponent from '../../open-rfq-quote-form/AddressComponent';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
@@ -43,7 +43,7 @@ import { TRACK_INVITED_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions } from 'apps/seller/components';
 import Cookies from 'js-cookie';
-import { CHECK_PRODUCT_STOCK } from 'apps/seller/graphql/queries';
+import { CHECK_PRODUCT_STOCK, GET_PACKAGE_TYPES } from 'apps/seller/graphql/queries';
 import { GET_TRACKER_INVENTORY } from 'apps/seller/graphql/queries/tracker';
 import StockWarningModal from '../../../../components/modal/StockWarningModal';
 import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
@@ -135,6 +135,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   });
 
   const [error, setError] = useState('');
+  const [packageErrors, setPackageErrors] = useState<Record<number, Partial<Record<keyof GoxPackage, string>>>>({});
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
 
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -153,6 +154,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
   });
   const trackerCurrentStock =
     trackerInventoryData?.getTrackerInventory?.data?.currentStock;
+
+  // Package types for the new package dimensions form
+  const { data: packageTypesData, loading: packageTypesLoading } = useQuery(GET_PACKAGE_TYPES);
+  const packageTypes: PackageType[] = useMemo(
+    () => (packageTypesData?.getPackageTypes?.data ?? []).filter((t: PackageType) => t.isActive),
+    [packageTypesData]
+  );
 
   const { data: productDetailData } = useQuery(
     GET_PRODUCT_DETAILS,
@@ -218,11 +226,18 @@ const InvitedRfqSumbitQuote = (props: any) => {
     trackerCost: '',
   });
 
-  const [packages, setPackages] = useState<Package[]>([
+  const [packages, setPackages] = useState<GoxPackage[]>([
     {
       id: 1,
-      dimension: { length: '', width: '', height: '', unit: '' },
-      weight: { noOfboxes: '', unit: '' },
+      packageTypeId: '',
+      packageTypeName: '',
+      dimensionUnit: '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: '',
+      weight: '',
       numberOfBoxes: '',
     },
   ]);
@@ -254,79 +269,99 @@ const InvitedRfqSumbitQuote = (props: any) => {
   };
 
   const addPackage = () => {
-    const newPackage = {
+    const newPackage: GoxPackage = {
       id: packages.length + 1,
-      dimension: { length: '', width: '', height: '', unit: '' },
-      weight: { noOfboxes: '', unit: '' },
+      packageTypeId: '',
+      packageTypeName: '',
+      dimensionUnit: '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: '',
+      weight: '',
       numberOfBoxes: '',
     };
     setPackages([...packages, newPackage]);
   };
 
-  const removePackage = (index: any) => {
-    const updatedPackages = packages.filter((_, i) => i !== index);
-    setPackages(updatedPackages);
+  const removePackage = (index: number) => {
+    setPackages(packages.filter((_, i) => i !== index));
   };
 
-  const handleDimensionChange = (
-    index: number,
-    key: keyof Dimension,
-    value: string
-  ) => {
+  const handlePackageChange = (index: number, field: keyof GoxPackage, value: string) => {
     const updatedPackages = [...packages];
-    updatedPackages[index].dimension[key] = value;
+    (updatedPackages[index] as any)[field] = value;
     setPackages(updatedPackages);
   };
 
-  const handleWeightChange = (
-    index: number,
-    key: keyof Weight,
-    value: string
-  ) => {
+  const handlePackageTypeChange = (index: number, packageTypeId: string, packageTypeName: string) => {
+    const selectedType = packageTypes.find((t) => t.id === packageTypeId);
+    const dimensionUnitField = selectedType?.fields.find((f) => f.key === 'dimensionUnit');
+    const weightUnitField = selectedType?.fields.find((f) => f.key === 'weightUnit');
+
     const updatedPackages = [...packages];
-    updatedPackages[index].weight[key] = value;
+    updatedPackages[index] = {
+      ...updatedPackages[index],
+      packageTypeId,
+      packageTypeName,
+      dimensionUnit: dimensionUnitField?.options?.[0] ?? '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: weightUnitField?.options?.[0] ?? '',
+      weight: '',
+      numberOfBoxes: '',
+    };
     setPackages(updatedPackages);
   };
 
-  const getTotalTrackersRequiredFromPackages = (packageList: Package[]) =>
-    packageList.reduce(
-      (total, pkg) => total + (parseInt(pkg.numberOfBoxes || '0', 10) || 0),
-      0
+  // Backfill packageTypeId once packageTypes list is available (timing guard)
+  useEffect(() => {
+    if (!packageTypes.length) return;
+    setPackages((prev) =>
+      prev.map((pkg) => {
+        if (pkg.packageTypeId || !pkg.packageTypeName) return pkg;
+        const matched = packageTypes.find(
+          (t: PackageType) => t.name?.toLowerCase() === pkg.packageTypeName.toLowerCase()
+        );
+        return matched ? { ...pkg, packageTypeId: matched.id } : pkg;
+      })
     );
+  }, [packageTypes]);
 
-  const handleNumberOfBoxesChange = (index: number, value: string) => {
-    const updatedPackages = [...packages];
-    updatedPackages[index].numberOfBoxes = value;
-    setPackages(updatedPackages);
-  };
+  const totalTrackersRequiredFromBoxes = (() => {
+    const totalBoxes = packages.reduce((sum, pkg) => {
+      const boxCount = parseInt(pkg.numberOfBoxes || '0', 10);
+      return Number.isNaN(boxCount) ? sum : sum + boxCount;
+    }, 0);
+    return totalBoxes > 0 ? totalBoxes.toString() : '';
+  })();
 
   useEffect(() => {
     if (isLivestockProduct || !rfqDetails?.integrityTracker) {
       return;
     }
 
-    const totalTrackersRequired =
-      getTotalTrackersRequiredFromPackages(packages);
-    const nextTrackersRequired =
-      totalTrackersRequired > 0 ? totalTrackersRequired.toString() : '';
-
     setFormData((prev: any) => {
-      const nextTrackerCost = nextTrackersRequired ? prev.trackerCost : '';
+      const shouldClearTrackerCost =
+        !totalTrackersRequiredFromBoxes && prev.trackerCost;
 
       if (
-        prev.TrackersRequired === nextTrackersRequired &&
-        prev.trackerCost === nextTrackerCost
+        prev.TrackersRequired === totalTrackersRequiredFromBoxes &&
+        !shouldClearTrackerCost
       ) {
         return prev;
       }
 
       return {
         ...prev,
-        TrackersRequired: nextTrackersRequired,
-        trackerCost: nextTrackerCost,
+        TrackersRequired: totalTrackersRequiredFromBoxes,
+        ...(shouldClearTrackerCost ? { trackerCost: '' } : {}),
       };
     });
-  }, [packages, rfqDetails?.integrityTracker, isLivestockProduct]);
+  }, [totalTrackersRequiredFromBoxes, rfqDetails?.integrityTracker, isLivestockProduct]);
 
   const handleFurtherNegotiationChange = (e: any) => {
     setFormData({
@@ -374,8 +409,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
         setPackages([
           {
             id: 1,
-            dimension: { length: '', width: '', height: '', unit: '' },
-            weight: { noOfboxes: '', unit: '' },
+            packageTypeId: '',
+            packageTypeName: '',
+            dimensionUnit: '',
+            length: '',
+            width: '',
+            height: '',
+            diameter: '',
+            weightUnit: '',
+            weight: '',
             numberOfBoxes: '',
           },
         ]);
@@ -406,9 +448,53 @@ const InvitedRfqSumbitQuote = (props: any) => {
     if (!isLivestockProduct) {
       const builtPackage = buildSmartFillPackage(extracted);
       if (builtPackage) {
-        setPackages([builtPackage]);
+        const goxPackage: GoxPackage = {
+          id: builtPackage.id,
+          packageTypeId: '',
+          packageTypeName: '',
+          dimensionUnit: builtPackage.dimension.unit,
+          length: builtPackage.dimension.length,
+          width: builtPackage.dimension.width,
+          height: builtPackage.dimension.height,
+          diameter: '',
+          weightUnit: builtPackage.weight.unit,
+          weight: builtPackage.weight.noOfboxes,
+          numberOfBoxes: builtPackage.numberOfBoxes,
+        };
+        setPackages([goxPackage]);
       }
     }
+  };
+
+  const validatePackages = (): boolean => {
+    const errors: Record<number, Partial<Record<keyof GoxPackage, string>>> = {};
+    let hasErrors = false;
+    packages.forEach((pkg, index) => {
+      const pkgErrors: Partial<Record<keyof GoxPackage, string>> = {};
+      if (!pkg.packageTypeId) {
+        pkgErrors.packageTypeId = 'Package type is required';
+        hasErrors = true;
+      } else {
+        const selectedType = packageTypes.find((t) => t.id === pkg.packageTypeId);
+        if (selectedType) {
+          selectedType.fields.forEach((field) => {
+            if (field.fieldType === 'number') {
+              const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof GoxPackage;
+              const val = pkg[mappedKey] as string;
+              if (!val || !String(val).trim()) {
+                pkgErrors[mappedKey] = `${field.label} is required`;
+                hasErrors = true;
+              }
+            }
+          });
+        }
+      }
+      if (Object.keys(pkgErrors).length > 0) {
+        errors[index] = pkgErrors;
+      }
+    });
+    setPackageErrors(errors);
+    return !hasErrors;
   };
 
   // function to validate tracker requirements data (same as open-rfq-quote-form)
@@ -453,21 +539,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
 
     if (!isLivestockProduct) {
-      // check for package data
-      for (const pkg of packages) {
-        if (
-          !pkg.dimension.length ||
-          !pkg.dimension.height ||
-          !pkg.dimension.width ||
-          !pkg.dimension.unit ||
-          !pkg.weight.noOfboxes ||
-          !pkg.weight.unit ||
-          !pkg.numberOfBoxes
-        ) {
-          setError('Package Dimensions/Weight is required');
-          return;
-        }
-      }
+      if (!validatePackages()) return;
     }
 
     if (!isLivestockProduct) {
@@ -487,17 +559,75 @@ const InvitedRfqSumbitQuote = (props: any) => {
     //   return;
     // }
 
-    // Prepare quote data for stock verification
-    const newPackageDimensions = !isLivestockProduct
-      ? packages.map((obj) => ({
-          length: parseFloat(obj.dimension.length),
-          height: parseFloat(obj.dimension.height),
-          width: parseFloat(obj.dimension.width),
-          measurementUnit: obj.dimension.unit,
-          weight: parseFloat(obj.weight.noOfboxes),
-          unit: obj.weight.unit,
-          boxCount: parseFloat(obj.numberOfBoxes),
-        }))
+    // Resolve a unit field: use state value if set, otherwise fall back to the
+    // first option defined on the package type (handles the case where the user
+    // never touched the unit dropdown, which stays empty in state even though
+    // the form visually shows the first option as default).
+    const resolveUnit = (pkg: GoxPackage, fieldKey: 'weightUnit' | 'dimensionUnit'): string | null => {
+      if (pkg[fieldKey]) return pkg[fieldKey];
+      const pt = packageTypes.find((t) => t.id === pkg.packageTypeId);
+      return pt?.fields.find((f) => f.key === fieldKey)?.options?.[0] ?? null;
+    };
+
+    // Prepare packageData — only the dimension key matching the selected packageType is included
+    const packageData = !isLivestockProduct
+      ? packages.map((pkg) => {
+          const typeName = pkg.packageTypeName.toLowerCase();
+          const packageType = pkg.packageTypeName.charAt(0).toUpperCase() + pkg.packageTypeName.slice(1).toLowerCase();
+
+          if (typeName === 'bag') {
+            return {
+              packageType,
+              bagDimensions: {
+                numberOfBags: parseFloat(pkg.numberOfBoxes) || null,
+                weightPerBag: parseFloat(pkg.weight) || null,
+                weightUnit: resolveUnit(pkg, 'weightUnit'),
+              },
+            };
+          }
+          if (typeName === 'barrel') {
+            return {
+              packageType,
+              barrelDimensions: {
+                diameter: parseFloat(pkg.diameter) || null,
+                dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+                height: parseFloat(pkg.height) || null,
+                numberOfBarrels: parseFloat(pkg.numberOfBoxes) || null,
+                weightPerBarrel: parseFloat(pkg.weight) || null,
+                weightUnit: resolveUnit(pkg, 'weightUnit'),
+              },
+            };
+          }
+          if (typeName === 'box') {
+            return {
+              packageType,
+              boxDimensions: {
+                dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+                height: parseFloat(pkg.height) || null,
+                length: parseFloat(pkg.length) || null,
+                numberOfBoxes: parseFloat(pkg.numberOfBoxes) || null,
+                weightPerBox: parseFloat(pkg.weight) || null,
+                weightUnit: resolveUnit(pkg, 'weightUnit'),
+                width: parseFloat(pkg.width) || null,
+              },
+            };
+          }
+          if (typeName === 'container') {
+            return {
+              packageType,
+              containerDimensions: {
+                dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+                height: parseFloat(pkg.height) || null,
+                length: parseFloat(pkg.length) || null,
+                numberOfContainers: parseFloat(pkg.numberOfBoxes) || null,
+                weightPerContainer: parseFloat(pkg.weight) || null,
+                weightUnit: resolveUnit(pkg, 'weightUnit'),
+                width: parseFloat(pkg.width) || null,
+              },
+            };
+          }
+          return { packageType };
+        })
       : [];
 
     const input: any = {
@@ -522,7 +652,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     };
 
     if (!isLivestockProduct) {
-      input.packageDimensions = newPackageDimensions;
+      input.packageData = packageData;
     }
 
     // check if integrityTracker is true or any tracker data is provided (same as open-rfq-quote-form)
@@ -1600,44 +1730,20 @@ const InvitedRfqSumbitQuote = (props: any) => {
                           />
 
                           {!isLivestockProduct && (
-                            <PackageDimensionsCard
-                              packages={packages.map((pkg) => ({
-                                dimension: {
-                                  ...pkg.dimension,
-                                  unit: (pkg.dimension.unit === 'cm' ||
-                                  pkg.dimension.unit === 'in'
-                                    ? pkg.dimension.unit
-                                    : '') as 'cm' | 'in' | '',
-                                },
-                                weight: {
-                                  ...pkg.weight,
-                                  unit: (pkg.weight.unit === 'kg' ||
-                                  pkg.weight.unit === 'lbs'
-                                    ? pkg.weight.unit
-                                    : '') as 'kg' | 'lbs' | '',
-                                },
-                                numberOfBoxes: pkg.numberOfBoxes,
-                              }))}
-                              onDimensionChange={handleDimensionChange}
-                              onWeightChange={handleWeightChange}
-                              onNumberOfBoxesChange={handleNumberOfBoxesChange}
-                              onAddPackage={addPackage}
-                              onRemovePackage={removePackage}
-                              packageError={
-                                error ? PACKAGE_DETAILS_REQUIRED : undefined
-                              }
+                            <PackageDimensionsForm
+                              packages={packages}
+                              packageTypes={packageTypes}
+                              packageTypesLoading={packageTypesLoading}
+                              onChange={handlePackageChange}
+                              onTypeChange={handlePackageTypeChange}
+                              onAdd={addPackage}
+                              onRemove={removePackage}
                               tooltipContent={
                                 <Tooltip>
                                   <RecommendedDimensions />
                                 </Tooltip>
                               }
-                              removeIcon={
-                                <img
-                                  src={trash.src}
-                                  alt="delete"
-                                  style={{ width: '20px', height: '20px' }}
-                                />
-                              }
+                              packageErrors={packageErrors}
                             />
                           )}
 
@@ -1797,6 +1903,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <button
                                 type="submit"
                                 disabled={loading}
+                                onClick={() => { if (!isLivestockProduct) validatePackages(); }}
                                 style={{
                                   background: loading ? '#9ca3af' : '#183B59',
                                   border: 'none',

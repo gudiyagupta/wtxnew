@@ -176,10 +176,12 @@ export const RfqCard = ({
 
   const handleSubmitQuotation = () => {
     if (rfq.id) {
-      // Determine type based on status
-      const type = rfq.status === 'Invited' ? 'invited' : 'open';
+    const type = rfq.status === 'Invited' ? 'invited' : 'open';
       if (onSubmitQuotation) {
         onSubmitQuotation(rfq.id, type);
+      } else {
+        // Fallback to direct navigation if prop not provided
+        window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
       }
     }
   }

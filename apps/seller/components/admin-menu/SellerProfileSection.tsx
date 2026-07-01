@@ -27,11 +27,11 @@ interface SellerProfileSectionProps {
       country?: string;
     };
     generatedFromPPD?: boolean;
-      kyc?: {
+    kyc?: {
       status?: string;
     };
     onboardedStatus?: boolean;
-    verificationStatus:string;
+    verificationStatus?:string;
   } | null;
   rating?: number;
   isLoading?: boolean;
@@ -87,7 +87,8 @@ export default function SellerProfileSection({
 
   const isPPD = sellerData?.generatedFromPPD === true;
   const displayRating = rating?.toFixed(1) || 'N/A';
-const isVerified = sellerData?.verificationStatus === 'APPROVED';
+  const isVerified = sellerData?.verificationStatus === 'APPROVED';
+
   const handleImageError = () => {
     setImageError(true);
   };

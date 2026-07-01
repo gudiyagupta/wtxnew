@@ -122,6 +122,11 @@ export const GET_USER_DETAILS = gql`
           city
           zipPostalCode
           provinceState
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
       }
       step2Data {
@@ -176,7 +181,7 @@ export const GET_USER_DETAILS = gql`
       wtxApprovedSellerStatus
       verificationExpiredAt
       verificationStatus
-      furtherNegotiationPossible
+        furtherNegotiationPossible
       averageRating
       serviceLocation {
         city

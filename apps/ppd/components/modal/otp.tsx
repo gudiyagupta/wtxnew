@@ -194,6 +194,15 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
                   if (prev) prev.focus();
                 }
               }}
+              onPaste={(e) => {
+                e.preventDefault();
+                const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                if (!pasted) return;
+                const newOtp = (otp.slice(0, idx) + pasted + otp.slice(idx + pasted.length)).slice(0, 6);
+                handleChange(newOtp);
+                const inputs = e.currentTarget.closest('.otp-boxes-container')?.querySelectorAll('.otp-box-input');
+                if (inputs) (inputs[Math.min(idx + pasted.length, 5)] as HTMLInputElement)?.focus();
+              }}
               onFocus={(e) => e.target.select()}
             />
           ))}

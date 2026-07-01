@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { formatUnit } from '@wtx/helper';
 import { useQuery } from '@apollo/client';
 import { useRouter, useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -204,7 +205,7 @@ const FarmDetailsPage: React.FC = () => {
                   null;
                 const productName = product.productName || 'Unnamed Product';
                 const unitPrice = product.unitPrice || 0;
-                const unitType = product.unitType || '';
+                const unitType = formatUnit(product.unitType) || '';
                 const rating = product.rating || null;
 
                 return (

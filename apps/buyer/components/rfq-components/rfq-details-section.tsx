@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import styles from './new-rfq.module.css';
 import parse from 'html-react-parser';
 import AttachmentViewer from '../../components/message/attachment-viewer';
+import { PackageDimensionRows } from '@wtx/shared/ui';
 
 interface RFQDetailsSectionProps {
   rfqData?: {
@@ -105,7 +106,7 @@ interface RFQDetailsSectionProps {
       businessName?: string;
     };
     transxName?: string;
-    PackageDimesions?: {
+    PackageDimensions?: {
       length?: number;
       width?: number;
       height?: number;
@@ -113,8 +114,21 @@ interface RFQDetailsSectionProps {
       measurementUnit?: string;
       dimensionUnit?: string;
       unit?: string;
+      weightUnit?: string;
       boxCount?: number;
+      packageType?: string;
+      boxDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number; dimensionUnit?: string };
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number; dimensionUnit?: string };
+      containerDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number; dimensionUnit?: string };
     };
+    packageData?: Array<{
+      packageType?: string;
+      boxDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerBox?: number | null; numberOfBoxes?: number | null } | null;
+      bagDimensions?: { weightUnit?: string | null; weightPerBag?: number | null; numberOfBags?: number | null } | null;
+      barrelDimensions?: { dimensionUnit?: string | null; diameter?: number | null; height?: number | null; weightUnit?: string | null; weightPerBarrel?: number | null; numberOfBarrels?: number | null } | null;
+      containerDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerContainer?: number | null; numberOfContainers?: number | null } | null;
+    }>;
     packageDimensions?: Array<{
       length?: number;
       width?: number;
@@ -124,9 +138,15 @@ interface RFQDetailsSectionProps {
       dimensionUnit?: string;
       unit?: string;
       boxCount?: number;
+      packageType?: string;
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number };
+      boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number };
+      containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number };
     }>;
     deliveryData?: Array<{
-      PackageDimesions?: {
+      packageType?: string;
+      PackageDimensions?: {
         length?: number;
         width?: number;
         height?: number;
@@ -134,8 +154,19 @@ interface RFQDetailsSectionProps {
         measurementUnit?: string;
         dimensionUnit?: string;
         unit?: string;
+        weightUnit?: string;
         boxCount?: number;
+        packageType?: string;
+        allocatedBoxCount?: number;
+        remainingBoxCount?: number;
       };
+      packageData?: Array<{
+        packageType?: string;
+        boxDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number; dimensionUnit?: string } | null;
+        bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number } | null;
+        barrelDimensions?: { diameter?: number; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number; dimensionUnit?: string } | null;
+        containerDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number; dimensionUnit?: string } | null;
+      }>;
     }>;
     pickupAddress?: {
       addressLine1?: string;
@@ -318,8 +349,20 @@ interface RFQDetailsSectionProps {
       dimensionUnit?: string;
       unit?: string;
       boxCount?: number;
+      packageType?: string;
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number };
+      boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number };
+      containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number };
     }>;
-    PackageDimesions?: {
+    packageData?: Array<{
+      packageType?: string;
+      boxDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerBox?: number | null; numberOfBoxes?: number | null } | null;
+      bagDimensions?: { weightUnit?: string | null; weightPerBag?: number | null; numberOfBags?: number | null } | null;
+      barrelDimensions?: { dimensionUnit?: string | null; diameter?: number | null; height?: number | null; weightUnit?: string | null; weightPerBarrel?: number | null; numberOfBarrels?: number | null } | null;
+      containerDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerContainer?: number | null; numberOfContainers?: number | null } | null;
+    }>;
+    PackageDimensions?: {
       length?: number;
       width?: number;
       height?: number;
@@ -327,7 +370,13 @@ interface RFQDetailsSectionProps {
       measurementUnit?: string;
       dimensionUnit?: string;
       unit?: string;
+      weightUnit?: string;
       boxCount?: number;
+      packageType?: string;
+      boxDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number; dimensionUnit?: string };
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number; dimensionUnit?: string };
+      containerDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number; dimensionUnit?: string };
     };
     trackerData?: {
       pallets?: number;
@@ -635,44 +684,16 @@ export default function RFQDetailsSection({
   // Resolve package dimensions - Transx can have multiple from deliveryData
   // For PPD RFQ, check rfqData.packageDimensions first, then quote level
   const packageList = useMemo(() => {
-    const deliveryPackages = Array.isArray(rfqData?.deliveryData)
-      ? (rfqData?.deliveryData as Array<any>)
-      : [];
-    const sellerPackages = Array.isArray(quoteData?.packageDimensions)
-      ? (quoteData?.packageDimensions as Array<any>)
-      : [];
-    const rfqPackages = Array.isArray(rfqData?.packageDimensions)
-      ? (rfqData?.packageDimensions as Array<any>)
-      : [];
-
-    if (isTransxRFQ) {
-      if (quoteData?.PackageDimesions) return [quoteData.PackageDimesions];
-      if (deliveryPackages.length) {
-        return deliveryPackages
-          .map((item) => item?.PackageDimesions)
-          .filter(Boolean);
-      }
-      if (rfqData?.PackageDimesions) return [rfqData.PackageDimesions];
-      return [];
-    }
-
-    // For PPD RFQ, prioritize rfqData.packageDimensions
-    if (sourcing === 'PpdrRFQ' && rfqPackages.length) {
-      return rfqPackages;
-    }
-
-    // Check quote level packageDimensions
-    if (sellerPackages.length) {
-      return sellerPackages;
-    }
-
-    // Fallback to rfq level packageDimensions for other sourcing types
-    if (rfqPackages.length) {
-      return rfqPackages;
-    }
-
-    return [];
-  }, [isTransxRFQ, sourcing, quoteData?.PackageDimesions, quoteData?.packageDimensions, rfqData?.PackageDimesions, rfqData?.packageDimensions, rfqData?.deliveryData]);
+    const rootPackageData = rfqData?.packageData ?? [];
+    return rootPackageData.map((pkg) => ({
+      packageType: pkg?.packageType,
+      boxDimensions: pkg?.boxDimensions ?? null,
+      bagDimensions: pkg?.bagDimensions ?? null,
+      barrelDimensions: pkg?.barrelDimensions ?? null,
+      containerDimensions: pkg?.containerDimensions ?? null,
+    }));
+  }, [rfqData?.packageData]);
+  console.log("🚀 ~ RFQDetailsSection ~ packageList:", packageList)
 
   return (
     <div className={className}>
@@ -731,6 +752,7 @@ export default function RFQDetailsSection({
                     <div className={styles.packageList}>
                       {packageList.map((pkg: any, index: number) => {
                         const isOpen = packageOpenState[index] ?? true;
+                        const pkgType = pkg?.packageType;
                         return (
                           <div key={index} className={styles.packageItem}>
                             <button
@@ -738,49 +760,16 @@ export default function RFQDetailsSection({
                               className={styles.packageHeader}
                               onClick={() => togglePackage(index)}
                             >
-                              <span className={styles.packageTitle}>Package {index + 1}</span>
+                              <span className={styles.packageTitle}>
+                                Package {index + 1}{pkgType ? ` (${pkgType})` : ''}
+                              </span>
                               <span className={styles.packageToggle}>
                                 {isOpen ? '-' : '+'}
                               </span>
                             </button>
                             {isOpen && (
                               <div className={styles.packageBody}>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>Length</span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.length || 'N/A'}{' '}
-                                    {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
-                                  </span>
-                                </div>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>Width</span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.width || 'N/A'}{' '}
-                                    {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
-                                  </span>
-                                </div>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>Height</span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.height || 'N/A'}{' '}
-                                    {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
-                                  </span>
-                                </div>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>
-                                    Weight (Per Box)
-                                  </span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.weight || 'N/A'}{' '}
-                                    {pkg?.unit || ''}
-                                  </span>
-                                </div>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>No. of Boxes</span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.boxCount || 'N/A'}
-                                  </span>
-                                </div>
+                                <PackageDimensionRows pkg={pkg} stylesMap={styles} />
                               </div>
                             )}
                           </div>
@@ -788,44 +777,7 @@ export default function RFQDetailsSection({
                       })}
                     </div>
                   ) : (
-                    <>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Length</span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.length || 'N/A'}{' '}
-                          {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
-                        </span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Width</span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.width || 'N/A'}{' '}
-                          {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
-                        </span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Height</span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.height || 'N/A'}{' '}
-                          {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
-                        </span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>
-                          Weight (Per Box)
-                        </span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.weight || 'N/A'}{' '}
-                          {packageList[0]?.unit || ''}
-                        </span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>No. of Boxes</span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.boxCount || 'N/A'}
-                        </span>
-                      </div>
-                    </>
+                    <PackageDimensionRows pkg={packageList[0]} stylesMap={styles} />
                   )
                 ) : (
                   <div className={styles.detailItem}>

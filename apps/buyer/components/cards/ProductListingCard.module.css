@@ -192,6 +192,15 @@
   letter-spacing: 0.03em;
 }
 
+.statusBadgeInTransit {
+  background-color: #17c784;
+  color: #ffffff;
+  border-color: #17c784;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
 .statusButton {
   padding: 4px 10px;
   border-radius: 4px;

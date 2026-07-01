@@ -35,7 +35,9 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
       typeof title === 'string' && title.trim().length > 0
         ? title
         : 'Complete onboarding';
-    const illustrationAsset = showOnboardingImage ? OnboardingImage : kycIllustration;
+    const illustrationAsset = showOnboardingImage
+      ? OnboardingImage
+      : kycIllustration;
 
     return (
       <div className={styles.backdrop} role="dialog" aria-modal="true">

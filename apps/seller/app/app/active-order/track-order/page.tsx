@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useRouter } from 'next/navigation'
 import {
   Area,
   AreaChart,
@@ -18,6 +17,7 @@ import { useSocketHook } from 'apps/seller/utils/useSocketHook'
 import { selectColor } from 'apps/seller/utils/functions'
 import Select from 'react-select'
 import styles from './page.module.css'
+import { useRouter } from 'next/navigation'
 
 type Tracker = {
   id: string

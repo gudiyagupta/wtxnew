@@ -1,6 +1,7 @@
 import React from 'react';
 import './NewArrivalsCard.css';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import { formatUnit } from '@wtx/helper';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 interface NewArrivalsCardProps {

@@ -217,6 +217,15 @@ height: 56px;
   max-width: 100%;
 }
 
+.message-content p-2 {
+  padding: 8px;
+}
+
+.message-content.max-width .suppliers-container {
+  width: 100%;
+  max-width: 100%;
+}
+
 /* Product card styles within chat */
 .message-content .product-card {
   background: #f8f9fa;

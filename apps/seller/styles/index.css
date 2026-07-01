@@ -1691,6 +1691,12 @@ span.footer-para {
   margin: 0;
 }
 
+
+.footer-link-item {
+  margin-bottom: 0.5rem;
+}
+
+
 .footer-link {
   color: #6c757d;
   text-decoration: none;

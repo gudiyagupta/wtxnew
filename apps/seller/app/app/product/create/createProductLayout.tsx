@@ -42,7 +42,8 @@ import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { getKycStatus } from 'apps/seller/utils/functions';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import { Category, farm, Option, subCategory } from '../interface';
-import { trackMixpanelEvent, unitsDropdownOption } from 'apps/seller/utils';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { UNIT_OPTIONS } from '@wtx/helper';
 import SampleProductComponent from './SampleProductComponent';
 import HealthComplianceComponent from './HealthLivestockComponent';
 import LivestockTradeInformationComponent from './LivestockTradeInformationComponent';
@@ -304,8 +305,7 @@ const CreateProductLayout = () => {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [duplicateModalMode, setDuplicateModalMode] = useState<
     'similar' | 'edit-existing' | null
-  >(null);
-  const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
+  >(null);  const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
     { id: '', label: 'Other', value: 'Other' },
   ]);
   const [dateRange, setDateRange] = useState<{
@@ -2813,7 +2813,7 @@ useEffect(()=>{
                                     Select Units
                                   </option>
 
-                                  {unitsDropdownOption.map((item, index) => (
+                                  {UNIT_OPTIONS.map((item, index) => (
                                     <option key={index} value={item.value} style={{
                                       color: "#8b9097"
                                     }}>

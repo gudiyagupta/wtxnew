@@ -3,16 +3,25 @@
 import React, { useState,useCallback  } from 'react';
 import styles from './transport-details-card.module.css';
 import AttachmentViewer from "../attachmentviewer-card/index"
+import { PackageDimensionRows, PackageDimensionsShape } from '../package-dimensions-card/package-dimension-rows';
 
 export interface TransportPackage {
+  packageType?: string;
+  // flat fields (legacy format)
   length?: number | string;
   width?: number | string;
   height?: number | string;
   measurementUnit?: string;
+  dimensionUnit?: string;
   weight?: number | string;
   unit?: string;
   weightUnit?: string;
   boxCount?: number | string;
+  // nested fields (new packageData format)
+  boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number } | null;
+  bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number } | null;
+  barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number } | null;
+  containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number } | null;
 }
 
 export interface TransportTrackerData {
@@ -35,8 +44,31 @@ export interface TransportPickupAddress {
   phoneNumber?: string;
   phone?: string;
   farmName?: string;
+  addressLableName?: string;
+  email?: string;
+  isDefault?: boolean | null;
 }
 
+export interface LivestockDetailsData {
+  animalType?: string;
+  breed?: string;
+  totalHeadcountAvailable?: number | string;
+  averageWeightKg?: number | string;
+  transportType?: string;
+  age?: number | string;
+  ageUnit?: string;
+  gender?: string;
+  intendedUse?: string | string[];
+  vaccinationStatus?: string;
+  lastVetCheckDate?: string;
+  healthConditionDescription?: string;
+  healthCertificates?: Array<{
+    id?: string;
+    name?: string;
+    type?: string;
+    url?: string;
+  }>;
+}
 export interface LivestockDetailsData {
   animalType?: string;
   breed?: string;
@@ -132,9 +164,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
 
-  // State to track expanded packages
-  // If only 1 package, keep it expanded initially (no accordion needed)
-  // If multiple packages, all expanded initially
+  // All packages are always expanded by default
   const [expandedPackages, setExpandedPackages] = useState<Set<number>>(() => {
     const initial = new Set<number>();
     if (packages.length <= 1) {
@@ -170,35 +200,6 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   //   // If clicking the same package, close it; otherwise open the clicked one
   //   setOpenPackageIndex(openPackageIndex === index ? null : index);
   // };
-
-  const formatUnit = (unit?: string, fallback = '') =>
-    unit ? unit.toUpperCase() : fallback;
-
-  const normalizeUnit = (unit?: string) =>
-    unit ? unit.toLowerCase().trim() : '';
-
-  const isDimensionUnit = (unit?: string) =>
-    ['cm', 'in', 'mm', 'm', 'meter', 'meters', 'inch', 'inches'].includes(
-      normalizeUnit(unit)
-    );
-
-  const isWeightUnit = (unit?: string) =>
-    [
-      'kg',
-      'kgs',
-      'kilogram',
-      'kilograms',
-      'g',
-      'gram',
-      'grams',
-      'lb',
-      'lbs',
-      'pound',
-      'pounds',
-      'oz',
-      'ounce',
-      'ounces',
-    ].includes(normalizeUnit(unit));
 
   const formatCurrency = (value?: number | string) => {
     if (value === undefined || value === null || value === '') return '$0.00';
@@ -285,6 +286,8 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     const contactPhone = cleanValue(
       fallbackPhone || sourceAddress?.phoneNumber || sourceAddress?.phone
     );
+    const addressLableName = cleanValue(sourceAddress?.addressLableName);
+    const email = cleanValue(sourceAddress?.email);
 
     return {
       firmName,
@@ -292,25 +295,27 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       addressLine2,
       contactName,
       contactPhone,
+      addressLableName,
+      email,
       hasData: Boolean(
         firmName || addressLine1 || addressLine2 || contactName || contactPhone
       ),
     };
   };
-  
-  const preparationAddressDetails = buildAddressDetails(
-    pickupAddress || deliveryAddress,
-    getDelivery()?.name || '',
-    getDelivery()?.phone || ''
-  );
 
-  const finalDeliveryAddressDetails = buildAddressDetails(
+  const preparationAddressDetails = buildAddressDetails(
     deliveryAddress || pickupAddress,
     buyer?.fullName ||
       deliveryAddress?.contactPerson ||
       deliveryAddress?.contactName ||
       deliveryAddress?.name,
     buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
+  );
+
+  const finalDeliveryAddressDetails = buildAddressDetails(
+    pickupAddress || deliveryAddress,
+    getPickup()?.name || '',
+    getPickup()?.phone || ''
   );
 
   const hasAddressSection =
@@ -874,7 +879,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                       }}
                     >
                       <span className={styles.packageTitle}>
-                        Package {index + 1}
+                        Package {index + 1}{pkg.packageType ? ` (${pkg.packageType})` : ''}
                       </span>
                       <span className={styles.packageIcon}>
                         {isExpanded ? '−' : '+'}
@@ -884,56 +889,14 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                     {isExpanded && (
                       <div className={styles.packageContent}>
                         <div className={styles.section}>
-                          <div className={styles.sectionTitle}>
-                            Package dimension/weight
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>Length</span>
-                            <span className={styles.value}>
-                              {pkg.length ?? 'N/A'}{' '}
-                              {formatUnit(pkg.measurementUnit)}
-                            </span>
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>Width</span>
-                            <span className={styles.value}>
-                              {pkg.width ?? 'N/A'}{' '}
-                              {formatUnit(pkg.measurementUnit)}
-                            </span>
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>Height</span>
-                            <span className={styles.value}>
-                              {pkg.height ?? 'N/A'}{' '}
-                              {formatUnit(pkg.measurementUnit)}
-                            </span>
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>Weight (Per Box)</span>
-                            <span className={styles.value}>
-                              {pkg.weight ?? 'N/A'}{' '}
-                              {formatUnit(
-                                isWeightUnit(pkg.weightUnit)
-                                  ? pkg.weightUnit
-                                  : isWeightUnit(pkg.unit)
-                                  ? pkg.unit
-                                  : isDimensionUnit(pkg.unit)
-                                  ? 'kg'
-                                  : pkg.unit
-                              )}
-                            </span>
-                          </div>
-
-                          <div className={styles.rowItem}>
-                            <span className={styles.label}>No. of Boxes</span>
-                            <span className={styles.value}>
-                              {pkg.boxCount ?? 'N/A'}
-                            </span>
-                          </div>
+                          <PackageDimensionRows
+                            pkg={pkg as PackageDimensionsShape}
+                            stylesMap={{
+                              detailItem: styles.rowItem,
+                              detailLabel: styles.label,
+                              detailValue: styles.value,
+                            }}
+                          />
                         </div>
                       </div>
                     )}
@@ -974,6 +937,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                   <div className={styles.addressSectionTitle}>
                     Delivery Address
                   </div>
+                  {preparationAddressDetails.addressLableName && (
+                    <div className={styles.addressMeta}>
+                      {preparationAddressDetails.addressLableName}
+                    </div>
+                  )}
                   {preparationAddressDetails.firmName && (
                     <div className={styles.addressMeta}>
                       {preparationAddressDetails.firmName}
@@ -989,14 +957,14 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                       {preparationAddressDetails.addressLine2}
                     </div>
                   )}
-                  {preparationAddressDetails.contactName && (
+                  {(preparationAddressDetails.contactName || preparationAddressDetails.contactPhone) && (
                     <div className={styles.contactName}>
-                      {preparationAddressDetails.contactName}
+                      {[preparationAddressDetails.contactName, preparationAddressDetails.contactPhone].filter(Boolean).join(' | ')}
                     </div>
                   )}
-                  {preparationAddressDetails.contactPhone && (
+                  {preparationAddressDetails.email && (
                     <div className={styles.contactPhone}>
-                      {preparationAddressDetails.contactPhone}
+                      {preparationAddressDetails.email}
                     </div>
                   )}
                 </div>
@@ -1004,6 +972,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               {finalDeliveryAddressDetails.hasData && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
+                  {finalDeliveryAddressDetails.addressLableName && (
+                    <div className={styles.addressMeta}>
+                      {finalDeliveryAddressDetails.addressLableName}
+                    </div>
+                  )}
                   {finalDeliveryAddressDetails.firmName && (
                     <div className={styles.addressMeta}>
                       {finalDeliveryAddressDetails.firmName}
@@ -1019,14 +992,14 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                       {finalDeliveryAddressDetails.addressLine2}
                     </div>
                   )}
-                  {finalDeliveryAddressDetails.contactName && (
+                  {(finalDeliveryAddressDetails.contactName || finalDeliveryAddressDetails.contactPhone) && (
                     <div className={styles.contactName}>
-                      {finalDeliveryAddressDetails.contactName}
+                      {[finalDeliveryAddressDetails.contactName, finalDeliveryAddressDetails.contactPhone].filter(Boolean).join(' | ')}
                     </div>
                   )}
-                  {finalDeliveryAddressDetails.contactPhone && (
+                  {finalDeliveryAddressDetails.email && (
                     <div className={styles.contactPhone}>
-                      {finalDeliveryAddressDetails.contactPhone}
+                      {finalDeliveryAddressDetails.email}
                     </div>
                   )}
                 </div>

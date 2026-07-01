@@ -28,7 +28,8 @@ export interface RfqProps {
   quantity: string;
   unit: string;
   detailRequirements: string;
-  preferredLocation?:string;
+  preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   integrityTracker: boolean;
   expiryDate?: string;
   expectedDeliveryDate?: string;

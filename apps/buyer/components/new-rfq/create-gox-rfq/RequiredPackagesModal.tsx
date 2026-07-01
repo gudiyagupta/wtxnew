@@ -9,10 +9,12 @@ import styles from './RequiredPackagesModal.module.css';
 
 interface Package {
   id: number;
+  packageTypeName?: string;
   dimensionUnit: string;
   length: string;
   width: string;
   height: string;
+  diameter?: string;
   weightUnit: string;
   weight: string;
   numberOfBoxes: string;
@@ -24,10 +26,12 @@ interface RequiredPackagesModalProps {
   poId: string | null;
   currentPackages: Package[];
   onSelectPackages: (packageData: {
+    packageTypeName: string;
     dimensionUnit: string;
     length: string;
     width: string;
     height: string;
+    diameter: string;
     weightUnit: string;
     weight: string;
     numberOfBoxes: string;
@@ -81,15 +85,34 @@ const RequiredPackagesModal: React.FC<RequiredPackagesModalProps> = ({
       data.packagesLeftToAssign.forEach((pkg) => {
         if (existingMatches.has(pkg.id)) return;
 
-        const matchExists = currentPackages.some(
-          (formPkg) =>
+        const matchExists = currentPackages.some((formPkg) => {
+          // A form package without a type cannot match any required package
+          if (!formPkg.packageTypeName ||
+              formPkg.packageTypeName.toLowerCase() !== (pkg.packageType ?? '').toLowerCase()) {
+            return false;
+          }
+          const weightMatch =
+            String(formPkg.weight) === String(pkg.weight) &&
+            String(formPkg.weightUnit).toLowerCase() === String(pkg.weightUnit).toLowerCase();
+          if (pkg.packageType === 'Bag') {
+            return weightMatch && String(formPkg.numberOfBoxes) === String(pkg.boxCount);
+          }
+          if (pkg.packageType === 'Barrel') {
+            return (
+              weightMatch &&
+              String(formPkg.diameter ?? '') === String(pkg.length) &&
+              String(formPkg.height) === String(pkg.height) &&
+              String(formPkg.dimensionUnit).toLowerCase() === String(pkg.dimensionUnit).toLowerCase()
+            );
+          }
+          return (
+            weightMatch &&
             String(formPkg.length) === String(pkg.length) &&
             String(formPkg.width) === String(pkg.width) &&
             String(formPkg.height) === String(pkg.height) &&
-            String(formPkg.dimensionUnit).toLowerCase() === String(pkg.dimensionUnit).toLowerCase() &&
-            String(formPkg.weight) === String(pkg.weight) &&
-            String(formPkg.weightUnit).toLowerCase() === String(pkg.weightUnit).toLowerCase()
-        );
+            String(formPkg.dimensionUnit).toLowerCase() === String(pkg.dimensionUnit).toLowerCase()
+          );
+        });
         if (matchExists) {
           existingMatches.add(pkg.id);
         }

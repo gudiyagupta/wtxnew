@@ -976,6 +976,8 @@ export default function RegisterControl() {
                           </button>
                         </div>
                       </div>
+
+                      {/* USDA Sign Up Button */}
                     </>
                   )}
                 </form>

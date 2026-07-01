@@ -23,6 +23,7 @@ import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, 
 export function AdminMenu() {
   const pathname = usePathname();
   const isActiveOrderPage = pathname === '/app/active-order' || pathname?.startsWith('/app/active-order/');
+  const isCancelDisputeOrderPage = pathname === '/app/cancel-dispute-order' || pathname?.startsWith('/app/cancel-dispute-order/');
   const [unreadCount, setUnreadCount] = useState(0);
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [newRfqCount, setNewRfqCount] = useState(0);
@@ -81,7 +82,7 @@ export function AdminMenu() {
         asc: false,
       },
     },
-    skip: !sellerId || isActiveOrderPage,
+    skip: !sellerId || isActiveOrderPage || isCancelDisputeOrderPage,
     fetchPolicy: 'no-cache',
   });
 
@@ -180,6 +181,7 @@ export function AdminMenu() {
     return [
       { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: ACTIVE_ORDER_ICON, badge: activeOrderUnreadCount > 0 ? activeOrderUnreadCount : null },
       { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON},
+      { name: 'Cancel / Dispute Orders', href: '/app/cancel-dispute-order', icon: DISPUTE_ICON },
       { name: 'Transaction History', href: '/app/transactions', icon: TRANSACTION_ICON }
     ];
   }, [activeOrderUnreadCount]);

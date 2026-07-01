@@ -47,6 +47,20 @@ interface LocationFilterInput {
 }
 
 
+interface LocationFilterInput {
+  type: LocationFilterType;
+  countryCode?: string;
+  countryName?: string;
+  state?: string;
+  city?: string;
+  postalCode?: string;
+  searchText?: string;
+  lat?: number;
+  lon?: number;
+  radiusKm?: number;
+}
+
+
 //Type for GraphQL response items (SellerOpenRFQ or SellerInvitedRFQ)
 type GraphQLRfqItem = {
   id: string;

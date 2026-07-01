@@ -100,7 +100,7 @@ export function OrderStatusStepper({
   // Map current status to step name
   const currentStepName = mapApiStatusToStep(currentStatus);
 
-  const hasTimeline = !!timeline && Object.values(timeline).some((v) => v === true);
+   const hasTimeline = !!timeline && Object.values(timeline).some((v) => v === true);
   const transxProgress = getTransxProgress(timeline, hasTimeline);
 
   // Calculate current step index based on timeline or status

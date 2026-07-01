@@ -276,6 +276,12 @@ query GetRfqViewDetail($input: GetRfqDetail!) {
         phone
         pincode
         state
+        firmName
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
         assignedDriverId
         assignedDriverName
         assignedDriverPhone
@@ -318,7 +324,6 @@ query GetRfqViewDetail($input: GetRfqDetail!) {
           serviceMedia
           complianceDocuments
           useCases
-     
         }
       }
       productImage
@@ -386,8 +391,44 @@ query GetRfqViewDetail($input: GetRfqDetail!) {
         logisticsBy
         labelData
       }
-      materialsDeliveryAddress
-      pickupAddress
+      materialsDeliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        state
+        pincode
+        zipCode
+        phone
+        firmName
+        contactPerson
+        latitude
+        longitude
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
+      }
+      pickupAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        state
+        pincode
+        zipCode
+        phone
+        firmName
+        contactPerson
+        latitude
+        longitude
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
+      }
       productScore
       deliveryScore
       priceScore
@@ -722,6 +763,12 @@ export const VIEW_ORDER_HISTORY = gql`
             phone
             pincode
             state
+            firmName
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
             assignedDriverId
             assignedDriverName
             assignedDriverPhone
@@ -756,13 +803,18 @@ export const VIEW_ORDER_HISTORY = gql`
           phone
           pincode
           state
+          firmName
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
           assignedDriverId
           assignedDriverName
           assignedDriverPhone
           assignedVehicleId
           assignedVehicleNumber
           assignedVehicleType
-        
         }
         deliveryDate
         deliveryTotal
@@ -806,6 +858,35 @@ export const VIEW_ORDER_HISTORY = gql`
           phone
           pincode
           state
+          firmName
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
+          assignedDriverId
+          assignedDriverName
+          assignedDriverPhone
+          assignedVehicleId
+          assignedVehicleNumber
+          assignedVehicleType
+        }
+        materialsDeliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          phone
+          pincode
+          state
+          firmName
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
           assignedDriverId
           assignedDriverName
           assignedDriverPhone
@@ -1177,6 +1258,11 @@ query GetUser($getUserId: String!) {
           country
           state
           zipCode
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
       }
       step2Data {
@@ -2392,6 +2478,30 @@ export const GENERATE_INVOICE_PDF = gql`
       success
       message
       invoiceUrl
+    }
+  }
+`;
+
+export const GET_PACKAGE_TYPES = gql`
+  query GetPackageTypes {
+    getPackageTypes {
+      success
+      message
+      data {
+        id
+        name
+        label
+        fields {
+          key
+          label
+          fieldType
+          required
+          options
+        }
+        isActive
+        createdAt
+        updatedAt
+      }
     }
   }
 `;

@@ -25,7 +25,7 @@ function Footer() {
         {/* Main Footer Content */}
         <div className="row justify-content-between py-5">
           {/* Left Section - What is World TradeX */}
-          <div className="col-lg-4 mb-4 mb-lg-0">
+            <div className="col-lg-4 mb-4 mb-lg-0">
             <h4 className="footer-main-title mb-3">What World TradeX is</h4>
             <p className="footer-description">
               <span className="footer-para">The global food system is broken.</span>
