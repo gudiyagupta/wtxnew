@@ -549,23 +549,22 @@ export default function ShipmentTrackingCard({
         <>
           <div className={styles.cardHeader}>
             <h2 className={styles.poId}>PO {poId}</h2>
-            {/* DSR Custody summary hidden for cancelled / disputed orders */}
-            {!isCancelledOrDisputed && (
-              <div className={styles.dsrCustodySummary}>
-                <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
-                <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
-                {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
-                  <button
-                    type="button"
-                    className={styles.dsrCustodyTrigger}
-                    onClick={onOpenDsrCustodyModal}
-                    aria-label="Open DSR custody details"
-                  >
-                    <ExternalLink size={16} />
-                  </button>
-                ) : null}
-              </div>
-            )}
+            {/* DSR Custody summary — shown alongside the PO ID even for
+                cancelled / disputed orders (PO ID + custody header) */}
+            <div className={styles.dsrCustodySummary}>
+              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+              {onOpenDsrCustodyModal && canOpenDsrCustodyDetails ? (
+                <button
+                  type="button"
+                  className={styles.dsrCustodyTrigger}
+                  onClick={onOpenDsrCustodyModal}
+                  aria-label="Open DSR custody details"
+                >
+                  <ExternalLink size={16} />
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {/* Progress Timeline & operational summaries — hidden for cancelled / disputed orders (guide §5) */}

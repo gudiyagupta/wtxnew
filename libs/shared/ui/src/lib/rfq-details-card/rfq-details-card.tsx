@@ -27,6 +27,15 @@ export interface BusinessAddress {
   postal_code?: string;
   postalCode?: string;
   zipCode?: string;
+  addressLableName?: string;
+  contactName?: string;
+  contactPerson?: string;
+  name?: string;
+  contactPhone?: string;
+  phoneNumber?: string;
+  phone?: string;
+  email?: string;
+  isDefault?: boolean | null;
 }
 
 export interface BusinessDetails {

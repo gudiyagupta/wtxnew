@@ -815,16 +815,18 @@ const InvitedRfqSumbitQuote = (props: any) => {
     const registeredBusinessName = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.registeredBusinessName || '';
     const sellerAddresses = step1Addresses.map((addr: any, index: number) => ({
       id: `seller-addr-${index}`,
-      companyName: registeredBusinessName || (matchedItem?.buyerData as any)?.businessName || '',
+      companyName: '',
+      addressLableName: addr?.addressLableName || '',
+      isDefault: addr?.isDefault || false,
       addressLine1: addr?.addressLine1 || '',
       addressLine2: addr?.addressLine2 || '',
       city: addr?.city || '',
       state: addr?.provinceState || '',
       country: addr?.country || '',
       zipCode: addr?.zipPostalCode || '',
-      contactName: (matchedItem?.sellerName as string) || (matchedItem?.buyerData as any)?.name || '',
-      phone: (matchedItem?.buyerData as any)?.phone || '',
-      email: '',
+      contactName: addr?.contactName || '',
+      phone: addr?.phoneNumber || '',
+      email: addr?.email || '',
     }));
 
     if (farm && (farm.addressLine1 || farm.country || farm.city)) {
@@ -896,16 +898,18 @@ const InvitedRfqSumbitQuote = (props: any) => {
       const registeredBusinessName = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.registeredBusinessName || '';
       const sellerAddresses = step1Addresses.map((addr: any, index: number) => ({
         id: `seller-addr-${index}`,
-        companyName: registeredBusinessName || (matchedItem?.buyerData as any)?.businessName || '',
+        companyName: '',
+        addressLableName: addr?.addressLableName || '',
+        isDefault: addr?.isDefault || false,
         addressLine1: addr?.addressLine1 || '',
         addressLine2: addr?.addressLine2 || '',
         city: addr?.city || '',
         state: addr?.provinceState || '',
         country: addr?.country || '',
         zipCode: addr?.zipPostalCode || '',
-        contactName: (matchedItem?.sellerName as string) || (matchedItem?.buyerData as any)?.name || '',
-        phone: (matchedItem?.buyerData as any)?.phone || '',
-        email: '',
+        contactName: addr?.contactName || '',
+        phone: addr?.phoneNumber || '',
+        email: addr?.email || '',
       }));
 
 
