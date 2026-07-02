@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PaymentFailed from '../../assets/paymentFailed.gif';
 import bank from '../../assets/paypaymentModal.png';
 import { RefreshCw, X } from 'lucide-react';
@@ -21,6 +21,8 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   animation,
 }) => {
   const [paymentStatus, setPaymentStatus] = useState('');
+  // 'orderPurchased' arrives twice on CRB (pay-in + escrow); accept the order only once.
+  const acceptFiredRef = useRef(false);
 
   useEffect(() => {
     if (payxResponse?.status === 'pending') {
@@ -37,9 +39,14 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
     if (paymentStatus === 'PENDING') {
       closeTimer = setTimeout(() => {
         animation && setIsComponentVisible?.(true);
-        if (payxResponse?.plaidTransactionId && acceptOrder) {
+        // CRB has no plaidTransactionId (engine sends crbLeg1PaymentId); fall back to
+        // paymentId so the CRB rail can proceed. Fire exactly once.
+        const acceptId =
+          payxResponse?.plaidTransactionId ?? payxResponse?.paymentId;
+        if (acceptId && acceptOrder && !acceptFiredRef.current) {
+          acceptFiredRef.current = true;
           setTimeout(
-            () => acceptOrder(payxResponse.plaidTransactionId),
+            () => acceptOrder(acceptId),
             animation ? 6000 : 2500
           );
         }

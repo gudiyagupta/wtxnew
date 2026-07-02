@@ -4,6 +4,7 @@
 // confirm -> VERIFIED. Drives wtx-ms-plaid registerBankAccount /
 // confirmMicroDeposits / resendMicroDeposits / listBankAccounts (clientName 'plaid').
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import { useMutation, useQuery } from '@apollo/client';
@@ -17,6 +18,7 @@ import {
   CONFIRM_MICRO_DEPOSITS,
   RESEND_MICRO_DEPOSITS,
   DELETE_BANK_ACCOUNT,
+  PREPARE_MICRO_DEPOSIT_VERIFICATION_DEV,
 } from 'apps/seller/graphql/mutation/plaid';
 import { LIST_BANK_ACCOUNTS } from 'apps/seller/graphql/queries/plaid';
 
@@ -86,6 +88,11 @@ const CrbBankModal = ({
   const [step, setStep] = useState<'list' | 'register' | 'confirm'>('list');
   const [activeAccount, setActiveAccount] = useState<any>(null);
   const [pendingDelete, setPendingDelete] = useState<any>(null);
+  // DEV/STAGE only: micro-deposit amounts revealed by the (gated) backend. null in prod.
+  const [revealed, setRevealed] = useState<{
+    amount1: string;
+    amount2: string;
+  } | null>(null);
 
   const baseVars = useMemo(
     () => ({ userType, ...(requestFrom ? { requestFrom } : {}) }),
@@ -115,12 +122,40 @@ const CrbBankModal = ({
     DELETE_BANK_ACCOUNT,
     ctx
   );
+  const [prepareRevealDev] = useMutation(
+    PREPARE_MICRO_DEPOSIT_VERIFICATION_DEV,
+    ctx
+  );
 
   const accounts: any[] = listData?.listBankAccounts?.data || [];
 
   const refresh = () => {
     refetch();
     onChanged?.();
+  };
+
+  // DEV/STAGE: ask the backend to reveal this account's micro-deposit amounts and
+  // advance it to AWAITING_USER_CONFIRMATION (so it can be verified without waiting
+  // for the sandbox ACH webhook). Backend is gated (non-prod + CRB_DEV_TOOLS); in
+  // production it returns blocked, we stay silent and the user types amounts manually.
+  const tryRevealDev = async (accountId?: string) => {
+    setRevealed(null);
+    if (!accountId) return;
+    try {
+      const { data } = await prepareRevealDev({
+        variables: { ...baseVars, accountId },
+      });
+      const r = data?.prepareMicroDepositVerificationDev;
+      if (r?.success && Array.isArray(r.amounts) && r.amounts.length >= 2) {
+        setRevealed({
+          amount1: (Number(r.amounts[0]) / 100).toFixed(2),
+          amount2: (Number(r.amounts[1]) / 100).toFixed(2),
+        });
+        refresh();
+      }
+    } catch {
+      /* dev-only helper; ignore (prod backend blocks this mutation) */
+    }
   };
 
   const handleRegister = async (values: any) => {
@@ -144,6 +179,7 @@ const CrbBankModal = ({
         refresh();
         setActiveAccount(data?.registerBankAccount?.data || null);
         setStep('confirm');
+        tryRevealDev(data?.registerBankAccount?.data?.accountId);
       } else {
         toast.error(data?.registerBankAccount?.message || 'Could not add bank');
       }
@@ -196,6 +232,9 @@ const CrbBankModal = ({
         toast.success(
           data?.resendMicroDeposits?.message || 'New deposits sent.'
         );
+        // Resend issues FRESH amounts and resets the account to MICRO_DEPOSIT_SENT;
+        // re-reveal to refresh the banner/prefill and re-advance to AWAITING (dev).
+        tryRevealDev(activeAccount.accountId);
       } else {
         toast.error(
           data?.resendMicroDeposits?.message || 'Could not resend deposits'
@@ -258,6 +297,7 @@ const CrbBankModal = ({
                   } else if (!selectable && canConfirm) {
                     setActiveAccount(acc);
                     setStep('confirm');
+                    tryRevealDev(acc.accountId);
                   }
                 }}
                 className="d-flex flex-column align-items-start border-0 bg-transparent text-start p-0 flex-grow-1"
@@ -407,7 +447,11 @@ const CrbBankModal = ({
 
   const renderConfirm = () => (
     <Formik
-      initialValues={{ amount1: '', amount2: '' }}
+      enableReinitialize
+      initialValues={{
+        amount1: revealed?.amount1 ?? '',
+        amount2: revealed?.amount2 ?? '',
+      }}
       validationSchema={confirmSchema}
       onSubmit={handleConfirm}
     >
@@ -420,6 +464,15 @@ const CrbBankModal = ({
               : 'bank'}{' '}
             statement (e.g. 0.07).
           </span>
+          {revealed && (
+            <div
+              className="alert alert-info py-2 px-3 mb-0"
+              style={{ fontSize: '0.85rem' }}
+            >
+              <strong>DEV:</strong> amounts auto-filled from CRB ({revealed.amount1}
+              , {revealed.amount2}). Hidden in production.
+            </div>
+          )}
           <div>
             <label className="form-label-custom" htmlFor="amount1">
               <span className="form-label-custom">Deposit 1 ($)</span>
@@ -506,17 +559,23 @@ const CrbBankModal = ({
         {step === 'register' && renderRegister()}
         {step === 'confirm' && renderConfirm()}
       </RightSidebarModal>
-      {pendingDelete && (
-        <ConfirmationModal
-          title="Remove Bank Account"
-          subtitle="Are you sure you want to remove this account?"
-          btnName1="Yes"
-          btnName2="No"
-          loading={deleting}
-          onClose={() => setPendingDelete(null)}
-          successHandler={handleDelete}
-        />
-      )}
+      {pendingDelete &&
+        createPortal(
+          // Portal above the sidebar overlay (z-index 999999) so the confirm isn't
+          // trapped behind it. The centered Bootstrap modal renders within this context.
+          <div style={{ position: 'fixed', inset: 0, zIndex: 1000001 }}>
+            <ConfirmationModal
+              title="Remove Bank Account"
+              subtitle="Are you sure you want to remove this account?"
+              btnName1="Yes"
+              btnName2="No"
+              loading={deleting}
+              onClose={() => setPendingDelete(null)}
+              successHandler={handleDelete}
+            />
+          </div>,
+          document.body
+        )}
     </>
   );
 };

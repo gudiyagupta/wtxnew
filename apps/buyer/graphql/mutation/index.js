@@ -404,6 +404,27 @@ export const RESEND_MICRO_DEPOSITS = gql`
     }
   }
 `;
+// DEV/STAGE ONLY (backend-gated: non-prod + CRB_DEV_TOOLS). Reveals this account's
+// micro-deposit amounts and advances it to AWAITING_USER_CONFIRMATION so it can be
+// verified without the sandbox ACH webhook. Returns blocked in production.
+export const PREPARE_MICRO_DEPOSIT_VERIFICATION_DEV = gql`
+  mutation PrepareMicroDepositVerificationDev(
+    $accountId: String!
+    $userType: UserTypes
+    $requestFrom: String
+  ) {
+    prepareMicroDepositVerificationDev(
+      accountId: $accountId
+      userType: $userType
+      requestFrom: $requestFrom
+    ) {
+      success
+      message
+      verificationStatus
+      amounts
+    }
+  }
+`;
 // order flow Integration
 export const ADD_LOGISTIC = gql`
   mutation AddLogisticOrder(
