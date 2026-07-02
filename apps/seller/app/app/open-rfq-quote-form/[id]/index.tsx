@@ -1229,16 +1229,18 @@ const RfqOpenSendQuote = (props: any) => {
         const registeredBusinessName = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.registeredBusinessName || '';
         const sellerAddresses = step1Addresses.map((addr: any, index: number) => ({
           id: `seller-addr-${index}`,
-          companyName: registeredBusinessName || businessDetails?.businessName || '',
+          companyName: '',
+          addressLableName: addr?.addressLableName || '',
+          isDefault: addr?.isDefault || false,
           addressLine1: addr?.addressLine1 || '',
           addressLine2: addr?.addressLine2 || '',
           city: addr?.city || '',
           state: addr?.provinceState || '',
           country: addr?.country || '',
           zipCode: addr?.zipPostalCode || '',
-          contactName: (rfqDetails as any)?.sellerName || businessDetails?.name || (businessDetails as any)?.fullName || '',
-          phone: (rfqDetails as any)?.phone || businessDetails?.phone || '',
-          email: (businessDetails as any)?.email || '',
+          contactName: addr?.contactName || '',
+          phone: addr?.phoneNumber || '',
+          email: addr?.email || '',
         }));
 
         if (matchedFarm?.location) {

@@ -268,6 +268,10 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     );
     const addressLableName = cleanValue(sourceAddress?.addressLableName);
     const email = cleanValue(sourceAddress?.email);
+    const isDefault =
+      sourceAddress?.isDefault === true ||
+      sourceAddress?.isDefault === 'true' ||
+      sourceAddress?.isDefault === 1;
 
     return {
       firmName,
@@ -277,6 +281,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       contactPhone,
       addressLableName,
       email,
+      isDefault,
       hasData: Boolean(
         firmName || addressLine1 || addressLine2 || contactName || contactPhone
       ),
@@ -285,17 +290,21 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
 
   const preparationAddressDetails = buildAddressDetails(
     deliveryAddress || pickupAddress,
-    buyer?.fullName ||
+    deliveryAddress?.contactName ||
       deliveryAddress?.contactPerson ||
-      deliveryAddress?.contactName ||
-      deliveryAddress?.name,
-    buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
+      deliveryAddress?.name ||
+      buyer?.fullName,
+    deliveryAddress?.phoneNumber || deliveryAddress?.phone || buyer?.phone
   );
 
   const finalDeliveryAddressDetails = buildAddressDetails(
     pickupAddress || deliveryAddress,
-    getPickup()?.name || '',
-    getPickup()?.phone || ''
+    pickupAddress?.contactName ||
+      pickupAddress?.contactPerson ||
+      pickupAddress?.name ||
+      getPickup()?.name ||
+      '',
+    pickupAddress?.phoneNumber || pickupAddress?.phone || getPickup()?.phone || ''
   );
 
   const hasAddressSection =
@@ -917,6 +926,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
                   <div className={styles.addressSectionTitle}>
                     Delivery Address
                   </div>
+                  {preparationAddressDetails.isDefault && (
+                    <div>
+                      <span className={styles.defaultBadge}>Default Address</span>
+                    </div>
+                  )}
                   {preparationAddressDetails.addressLableName && (
                     <div className={styles.addressMeta}>
                       {preparationAddressDetails.addressLableName}
@@ -952,6 +966,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               {finalDeliveryAddressDetails.hasData && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
+                  {finalDeliveryAddressDetails.isDefault && (
+                    <div>
+                      <span className={styles.defaultBadge}>Default Address</span>
+                    </div>
+                  )}
                   {finalDeliveryAddressDetails.addressLableName && (
                     <div className={styles.addressMeta}>
                       {finalDeliveryAddressDetails.addressLableName}

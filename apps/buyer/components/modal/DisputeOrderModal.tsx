@@ -85,13 +85,36 @@ export default function DisputeOrderModal({
           </div>
 
           {/* Body */}
-          <div className="modal-body" style={{ padding: '20px 24px' }}>
+          <div className="modal-body" style={{ padding: '20px 24px', maxHeight: '60vh', overflowY: 'auto' }}>
             <p style={{ fontSize: '14px', color: '#111827', marginBottom: '8px', lineHeight: 1.6 }}>
               Are you sure you want to dispute this order?
             </p>
-            <p style={{ fontSize: '13px', color: '#374151', marginBottom: '0', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '13px', color: '#374151', marginBottom: '16px', lineHeight: 1.6 }}>
               Once disputed, all active order actions will be suspended and the dispute team will review your request.
             </p>
+
+            <p style={{ fontSize: '13px', color: '#374151', marginBottom: '10px', lineHeight: 1.6 }}>
+              This order can no longer be cancelled because operational activities have already begun.
+            </p>
+            <p style={{ fontSize: '13px', color: '#374151', marginBottom: '6px', lineHeight: 1.6 }}>
+              Examples may include:
+            </p>
+            <ul style={{ fontSize: '13px', color: '#374151', marginBottom: '16px', paddingLeft: '20px', lineHeight: 1.6 }}>
+              <li>Goods are already in transit</li>
+              <li>Materials have been delivered to the PPD</li>
+              <li>Product processing has started</li>
+              <li>Logistics resources have already been allocated</li>
+            </ul>
+            <p style={{ fontSize: '13px', color: '#374151', marginBottom: '6px', lineHeight: 1.6 }}>
+              By proceeding:
+            </p>
+            <ul style={{ fontSize: '13px', color: '#374151', marginBottom: '0', paddingLeft: '20px', lineHeight: 1.6 }}>
+              <li>The order will be marked as Disputed</li>
+              <li>Escrow funds will remain on hold until the dispute is resolved</li>
+              <li>Future payouts will be paused where possible</li>
+              <li>You will be redirected to the Dispute page to provide dispute details and supporting evidence</li>
+              <li>The WTX team will review the dispute and determine the appropriate resolution</li>
+            </ul>
           </div>
 
           {/* Footer */}

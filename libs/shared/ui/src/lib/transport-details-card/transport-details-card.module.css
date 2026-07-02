@@ -175,6 +175,20 @@
   margin-bottom: 2px;
 }
 
+.defaultBadge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 12px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  line-height: 1.6;
+  white-space: nowrap;
+  margin-bottom: 6px;
+}
+
 .contactName {
   font-size: 14px;
   font-weight: 700;
