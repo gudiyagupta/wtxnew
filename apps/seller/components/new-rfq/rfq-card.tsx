@@ -161,9 +161,11 @@ const formatRfqId = (id: string): string => {
 export const RfqCard = ({
   rfq,
   styles,
+   onSubmitQuotation,
 }: {
   rfq: RfqItem;
   styles: Record<string, string>;
+   onSubmitQuotation?: (rfqId: string, type: 'open' | 'invited') => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -174,7 +176,13 @@ export const RfqCard = ({
 
   const handleSubmitQuotation = () => {
     if (rfq.id) {
-      window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
+    const type = rfq.status === 'Invited' ? 'invited' : 'open';
+      if (onSubmitQuotation) {
+        onSubmitQuotation(rfq.id, type);
+      } else {
+        // Fallback to direct navigation if prop not provided
+        window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
+      }
     }
   };
 
@@ -223,13 +231,17 @@ export const RfqCard = ({
           <span className={styles.badge}>
             {rfq.metrics.views} Viewed
           </span>
-          {
-            rfq?.preferredLocation && (
-              <span className={styles.badge}>
-                {rfq?.preferredLocation}
-              </span>
-            )
-          }
+          {rfq?.preferredLocationDetails?.length ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {rfq.preferredLocationDetails.map((loc, i) => (
+                <span key={i} className={styles.badge}>
+                  {[loc.city, loc.state, loc.country].filter(Boolean).join(', ')}
+                </span>
+              ))}
+            </div>
+          ) : rfq?.preferredLocation ? (
+            <span className={styles.badge}>{rfq.preferredLocation}</span>
+          ) : null}
          
         </div>
         <div className={`${styles.expiryBadge} ${styles[`expiry${expiryTone.charAt(0).toUpperCase() + expiryTone.slice(1)}`]}`}>

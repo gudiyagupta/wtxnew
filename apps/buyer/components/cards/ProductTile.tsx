@@ -1,5 +1,6 @@
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { formatUnit } from '@wtx/helper';
 import React from 'react';
 
 type Variant = 'largeHero' | 'history' | 'compact';
@@ -108,7 +109,7 @@ export const ProductTile: React.FC<ProductTileProps> = ({
               }
             {/* <span className='tile-price me-1'>{discountedPrice}</span>
             <div className="original-price me-1">{priceLabel} </div> */}
-            <span className='text-white price-unit'>Per {unitType}</span>
+            <span className='text-white price-unit'>Per {formatUnit(unitType)}</span>
             </div>
             )}
             {minOrder && <div className="tile-meta">{minOrder}</div>}

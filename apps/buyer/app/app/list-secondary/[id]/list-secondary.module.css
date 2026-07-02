@@ -3,7 +3,7 @@
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+ gap: 16px;
 }
 
 .card {
@@ -40,7 +40,12 @@
   flex-direction: column;
   gap: 8px;
 }
-
+.badgeContainer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 0;
+}
 .detailLabel {
   font-size: 16px;
   color: #404040;
@@ -218,7 +223,7 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0px;
-  margin-top: 24px;
+  margin-top: 8px;
   width: 100%;
   align-items: flex-start;
   border: 1px solid #D7D7D7;
@@ -347,6 +352,127 @@
   font-family: 'DM Sans', sans-serif;
 }
 
+.shipmentCard {
+  border: 1px solid #d7d7d7;
+  border-radius: 15px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.shipmentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #d7d7d7;
+  font-size: 18px;
+  font-weight: 700;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.shipmentAitBadge {
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.shipmentBody {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 16px 20px 20px;
+}
+
+.shipmentColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shipmentRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shipmentLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.shipmentValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  text-align: right;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.shipmentAddress {
+  font-size: 14px;
+  font-weight: 500;
+  color: #393939;
+  line-height: 1.5;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.shipmentContact {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.shipmentPhone {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.shipmentMapSection {
+  margin-top: 12px;
+}
+
+.shipmentMapTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.shipmentMapPlaceholder {
+  height: 110px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(148, 163, 184, 0.28) 0, rgba(148, 163, 184, 0.28) 18px, transparent 19px),
+    radial-gradient(circle at 60% 65%, rgba(148, 163, 184, 0.22) 0, rgba(148, 163, 184, 0.22) 14px, transparent 15px),
+    linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shipmentMapChip {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+
 @media (max-width: 480px) {
   .container {
     padding: 20px 16px;
@@ -362,6 +488,16 @@
 
   .productInfoSection {
     grid-template-columns: 1fr;
+  }
+
+  .shipmentBody {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .shipmentHeader {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .nftCardContainer {

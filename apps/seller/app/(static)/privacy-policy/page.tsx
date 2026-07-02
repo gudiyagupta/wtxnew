@@ -21,7 +21,6 @@ const PrivacyPolicy = () => {
       </div>
       <div className="container py-5">
         <h1 className="mb-4">Privacy Policy</h1>
-
         <p className="mb-4">
           World TradeX, Inc. (“World TradeX,” “WTX,” “we,” “us,” or “our”)
           values the trust that farmers, buyers, suppliers, logistics providers,

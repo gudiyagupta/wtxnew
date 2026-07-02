@@ -54,13 +54,28 @@ const TopCategories: React.FC<TopCategoriesProps> = ({
 
       <div className="container-fluid">
         <div className="text-center mb-5">
-          <h2 className="fw-bold display-6 mb-3 text-dark">
-            Explore Our Top Categories
+            <h2 className="fw-bold display-6 mb-3 text-dark">
+            What's moving on the platform
           </h2>
-          <p className="fs-5 text-muted mx-auto" style={{ maxWidth: '600px' }}>
-            Discover a wide range of products from trusted suppliers across key
-            industries. Browse, compare, and connect directly with top
-            manufacturers to meet all your business needs efficiently.
+             <p
+            className="fs-5 text-muted mx-auto text-start"
+            style={{ maxWidth: '600px' }}
+          >
+            <p>
+              Active trade is running across more than 29+ verified categories
+            </p>
+            <p>
+              Buyers post RFQs. AI-matches the verified sellers and PPDs with
+              capacity, location, and certifications that fit. Quotes come back
+              side-by-side.
+            </p>
+            <p>
+              Citrus shipment from Veracruz. Specialty coffee from Colombia.
+              Cold-chain dairy headed to Riyadh. Processed sauce on contract for
+              a national grocery brand.
+            </p>
+            The fragmented food supply chain doesn't get fixed by another
+            catalog. It gets fixed by infrastructure.
           </p>
         </div>
 

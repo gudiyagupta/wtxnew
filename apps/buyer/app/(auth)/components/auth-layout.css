@@ -15,7 +15,6 @@
 }
 
 .auth-image-border {
-    border: 3px solid #add8e6;
     overflow: hidden;
     width: 100%;
     height: 100%;
@@ -44,6 +43,96 @@
     margin: 1.75rem 0;
     line-height: 1.5;
     font-weight: 400;
+}
+
+/* User Selection Header */
+.user-selection-header {
+    text-align: center;
+    font-size: 42px;
+    font-weight: 700;
+    color: #081B4B;
+    margin-bottom: 16px;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    padding: 0 24px;
+    font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Main Heading */
+.user-selection-main-heading {
+    text-align: center;
+    font-size: 42px;
+    font-weight: 700;
+    color: #081B4B;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin: 0;
+    padding: 0;
+    font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Subheading */
+.user-selection-subheading {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 400;
+    color: #1E293B;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 24px;
+    font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Brushstroke Divider */
+.user-selection-brushstroke {
+    margin: 16px 0;
+}
+
+/* CTA Text */
+.user-selection-cta {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 400;
+    color: #1E293B;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 24px;
+    font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Custom Stroke Container */
+.custom-stroke-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto;
+}
+
+.custom-stroke-container img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* User Selection Wrapper */
+.user-selection-wrapper {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* User Selection Grid */
+.user-selection-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    max-width: 100%;
+    margin: 0;
+}
+
+/* Full width card (5th card - LaborX) */
+.user-selection-card.full-width-card {
+    grid-column: 1 / -1;
 }
 
 /* Form Input */
@@ -275,19 +364,18 @@ select.auth-form-input option[disabled][value=""] {
 
 /* Footer Link */
 .auth-footer-link {
-    color: #183B59;
-    font-weight: 500;
-    cursor: pointer;
-    text-decoration: none;
-    transition: color 0.2s ease;
+  color: #8B5CF6;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .auth-footer-link:hover {
-    color: #393939;
-    text-decoration: none;
-    font-weight: 500;
+  color: #7C3AED;
+  text-decoration: none;
+  font-weight: 700;
 }
-
 /* Forgot Password Link */
 .auth-forgot-link {
     font-size: 14px;
@@ -444,98 +532,257 @@ select.auth-form-input option[disabled][value=""] {
 }
 
 /* ============================================
-   USER SELECTION CARD STYLES
+   USER SELECTION CARD STYLES - MODERN DESIGN
    ============================================
-   Styles for user type selection cards on registration page
-   - Clean, modern card design matching the screenshot
-   - Smooth hover and active states
-   - Fully responsive across all devices
+   Satoshi Font Family with modern fintech aesthetic
+   Card Design: 28px radius, subtle shadow, glow on selection
    ============================================ */
 
-/* Base Card Style */
+/* User Selection Wrapper */
+.user-selection-wrapper {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+
+/* User Selection Header */
+.user-access-header {
+  text-align: center;
+  font-size: 42px;
+  font-weight: 700;
+  color: #081B4B;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 16px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.user-selection-header {
+  text-align: center;
+  font-size: 42px;
+  font-weight: 700;
+  color: #081B4B;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 16px;
+  padding: 0 24px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Main Heading - Modern Typography */
+.user-selection-main-heading {
+  text-align: center;
+  font-size: clamp(26px, 5vw, 42px);
+  font-weight: 700;
+  color: #081B4B;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  margin: 0;
+  padding: 0;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Subheading */
+.user-selection-subheading {
+  text-align: center;
+  font-size: clamp(14px, 2.5vw, 20px);
+  line-height: 1.5;
+  font-weight: 500;
+  color: #081B4B;
+  margin: 0;
+  padding: 0 12px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* CTA Text - Section Description */
+.user-selection-cta {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 400;
+  color: #1E293B;
+  line-height: 1.6;
+  margin: 0;
+  padding: 0 24px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Grid Layout for User Selection */
+.user-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  max-width: 100%;
+  margin: 0;
+}
 .user-selection-card {
-    width: 100%;
-    background-color: #ffffff;
-    border: 1.5px solid #e0e0e0;
-    border-radius: 10px;
-    padding: 24px 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    min-height: 160px;
-    text-align: center;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    position: relative;
-    overflow: hidden;
+  width: 100%;
+  background-color: #FFFFFF;
+  border: 2px solid #E5E7EB;
+  border-radius: 20px;
+  position: relative;
+  padding: 18px 18px 16px 22px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  min-height: 160px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
 }
-
-/* Hover State - Elevated card with brand color border */
+/* Base Card Style - Modern Design */
+/* .user-selection-card {
+  width: 100%;
+  background-color: #ffffff;
+  border: 2px solid #E5E7EB;
+  border-radius: 20px;
+  position: relative;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  min-height: 180px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+} */
+.card-icon-wrapper svg,
+.card-icon-wrapper .card-icon-img {
+  width: 36px;
+  height: 36px;
+  transition: all 0.2s ease;
+}
 .user-selection-card:hover {
-    border-color: #183B59;
-    background-color: #f8fafb;
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(24, 59, 89, 0.12);
+  transform: translateY(-4px);
+  box-shadow: 0px 16px 40px color-mix(in srgb, var(--card-accent) 25%, transparent),
+              0px 8px 16px rgba(0, 0, 0, 0.08);
+  border-color: var(--card-accent) !important;
+  border: 2px solid var(--card-accent);
+  background-color: color-mix(in srgb, var(--card-bg) 95%, var(--card-accent) 5%);
 }
-
+/* Selected Card State - brand border with glow */
+.user-selection-card.is-selected {
+  border: 2px solid var(--card-accent);
+  box-shadow: 0px 0px 25px color-mix(in srgb, var(--card-accent) 25%, transparent),
+              0px 10px 30px rgba(0, 0, 0, 0.06);
+  background-color: color-mix(in srgb, var(--card-bg) 90%, var(--card-accent) 10%);
+}
 /* Active/Selected State - Highlighted with brand background */
 .user-selection-card-active {
-    border-color: #183B59;
-    background-color: #e8f2f7;
-    border-width: 2.5px;
-    box-shadow: 0 4px 16px rgba(24, 59, 89, 0.15);
+  border-color: #2F6BFF;
+  background-color: #ffffff;
+  border-width: 2px;
+  box-shadow: 0px 0px 25px rgba(47, 107, 255, 0.25);
 }
+
+.user-selection-card.full-width-card {
+  grid-column: 1 / -1;
+}
+
+/* Accent Bar on LEFT side */
+.card-accent-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 25%;
+  background: var(--card-accent, #3B82F6);
+  border-radius: 0 4px 4px 0;
+}
+.strokeImage {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.card-icon-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
 
 /* Icon Container */
-.user-selection-icon-wrapper {
-    width: 70px;
-    height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-    transition: transform 0.3s ease;
+.card-icon-wrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-bg, #EFF6FF);
+  flex-shrink: 0;
 }
 
-/* Icon Scale Effect on Hover */
-.user-selection-card:hover .user-selection-icon-wrapper {
-    transform: scale(1.08);
-}
-
-/* Icon Image */
-.user-selection-icon {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
-}
-
-/* Card Title Text */
+/* Card Title - 18px Bold */
 .user-selection-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: #2d3748;
-    margin: 0;
-    line-height: 1.45;
-    min-height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: color 0.2s ease;
+  font-size: clamp(13px, 1.8vw, 18px);
+  font-weight: 700;
+  color: #1E293B;
+  margin: 0;
+  line-height: 1.2;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  white-space: pre-line;
 }
 
-/* Title Color Change on Hover */
-.user-selection-card:hover .user-selection-title {
-    color: #183B59;
+/* Card Divider Line */
+.card-divider {
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  margin: 6px 0 4px;
+  background: var(--card-accent, #2F6BFF);
+}
+
+/* Card Description - 14px */
+.card-description {
+  font-size: clamp(12px, 1.4vw, 15px);
+  color: #6B7280;
+  margin: 0;
+  line-height: 1.5;
+  padding-right: 36px;
+}
+
+/* Arrow Button - Bottom Right */
+.card-arrow-btn {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--card-bg, #EFF6FF);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: all 0.25s ease;
+}
+
+.user-selection-card:hover .card-arrow-btn {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.card-selected-btn {
+  background: var(--card-accent, #2F6BFF) !important;
+}
+
+.card-selected-btn svg {
+  stroke: #ffffff !important;
 }
 
 /* Footer Text for Login Link */
 .auth-footer-text {
-    font-size: 14px;
-    color: #6c757d;
-    font-weight: 400;
+   font-size: 18px;
+  color: #0a0a0b;
+  font-weight: 500;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 /* ============================================
@@ -1671,8 +1918,9 @@ select.auth-form-input option[disabled][value=""] {
 /* Large Tablets and Small Desktops (768px - 991px) */
 @media (min-width: 768px) and (max-width: 991px) {
     .user-selection-card {
-        padding: 22px 14px;
+        padding: 16px 14px 14px 18px;
         min-height: 150px;
+        border-radius: 16px;
     }
 
     .user-selection-icon-wrapper {
@@ -1682,70 +1930,103 @@ select.auth-form-input option[disabled][value=""] {
     }
 
     .user-selection-title {
-        font-size: 13.5px;
-        min-height: 40px;
+        font-size: 14px;
+    }
+
+    .card-description {
+        font-size: 12px;
+        padding-right: 28px;
     }
 }
 
 /* Mobile Landscape and Tablets (481px - 767px) */
 @media (min-width: 481px) and (max-width: 767px) {
-    .user-selection-card {
-        padding: 18px 12px;
-        min-height: 140px;
-        border-radius: 8px;
+    .user-selection-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
 
-    .user-selection-icon-wrapper {
-        width: 60px;
-        height: 60px;
-        margin-bottom: 12px;
+    .user-selection-card {
+        padding: 14px 14px 14px 18px;
+        min-height: 120px;
+        border-radius: 14px;
+    }
+
+    .user-selection-card.full-width-card {
+        grid-column: 1;
     }
 
     .user-selection-title {
+        font-size: 15px;
+    }
+
+    .card-description {
         font-size: 13px;
-        min-height: 38px;
+        padding-right: 36px;
     }
 
     .auth-footer-text {
-        font-size: 13px;
+        font-size: 14px;
     }
 }
 
-/* Mobile Portrait (376px - 480px) */
-@media (min-width: 376px) and (max-width: 480px) {
+/* Mobile Portrait (max 480px) */
+@media (max-width: 480px) {
+    .user-selection-wrapper {
+        padding: 0 4px;
+    }
+
+    .user-selection-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
     .user-selection-card {
-        padding: 16px 10px;
-        min-height: 130px;
-        border-radius: 8px;
+        padding: 14px 14px 14px 18px;
+        min-height: 110px;
+        border-radius: 14px;
+    }
+
+    .user-selection-card.full-width-card {
+        grid-column: 1;
     }
 
     .user-selection-card:hover {
         transform: translateY(-2px);
     }
 
-    .user-selection-icon-wrapper {
-        width: 55px;
-        height: 55px;
-        margin-bottom: 10px;
+    .card-icon-wrapper {
+        width: 40px;
+        height: 40px;
     }
 
     .user-selection-title {
-        font-size: 12.5px;
-        min-height: 36px;
-        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .card-description {
+        font-size: 12px;
+        padding-right: 32px;
+    }
+
+    .card-arrow-btn {
+        width: 26px;
+        height: 26px;
+        right: 12px;
+        bottom: 12px;
     }
 
     .auth-footer-text {
-        font-size: 13px;
+        font-size: 14px;
     }
 }
 
 /* Small Mobile (max 375px) */
 @media (max-width: 375px) {
     .user-selection-card {
-        padding: 14px 8px;
-        min-height: 120px;
-        border-radius: 7px;
+        padding: 12px 12px 12px 16px;
+        min-height: 100px;
+        border-radius: 12px;
     }
 
     .user-selection-card:hover {
@@ -1753,41 +2034,33 @@ select.auth-form-input option[disabled][value=""] {
         box-shadow: 0 6px 16px rgba(24, 59, 89, 0.1);
     }
 
-    .user-selection-icon-wrapper {
-        width: 50px;
-        height: 50px;
-        margin-bottom: 8px;
+    .user-selection-title {
+        font-size: 13px;
     }
 
-    .user-selection-title {
-        font-size: 11.5px;
-        min-height: 34px;
-        font-weight: 600;
-        line-height: 1.35;
+    .card-description {
+        font-size: 11px;
+        padding-right: 28px;
     }
 
     .auth-footer-text {
-        font-size: 12px;
+        font-size: 13px;
     }
 }
 
 /* Extra Small Mobile - iPhone SE (max 360px) */
 @media (max-width: 360px) {
     .user-selection-card {
-        padding: 12px 6px;
-        min-height: 110px;
-    }
-
-    .user-selection-icon-wrapper {
-        width: 46px;
-        height: 46px;
-        margin-bottom: 8px;
+        padding: 10px 10px 10px 14px;
+        min-height: 90px;
     }
 
     .user-selection-title {
+        font-size: 12px;
+    }
+
+    .card-description {
         font-size: 11px;
-        min-height: 32px;
-        line-height: 1.3;
     }
 }
 
@@ -1797,19 +2070,22 @@ select.auth-form-input option[disabled][value=""] {
 
 /* Landscape Mode for Mobile Devices */
 @media (max-width: 991px) and (orientation: landscape) {
-    .user-selection-card {
-        padding: 16px 12px;
-        min-height: 130px;
+    .user-selection-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
     }
 
-    .user-selection-icon-wrapper {
-        width: 55px;
-        height: 55px;
+    .user-selection-card {
+        padding: 12px 12px 12px 16px;
+        min-height: 110px;
+    }
+
+    .user-selection-card.full-width-card {
+        grid-column: 1 / -1;
     }
 
     .user-selection-title {
-        font-size: 12px;
-        min-height: 30px;
+        font-size: 13px;
     }
 }
 

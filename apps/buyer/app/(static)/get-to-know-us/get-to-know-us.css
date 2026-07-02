@@ -1,0 +1,111 @@
+/*
+ * Tailwind utilities — generated only from get-to-know-us component files.
+ * The content[] paths in tailwind.config.js ensure no other page is scanned.
+ */
+@tailwind utilities;
+
+/*
+ * All CSS custom properties are scoped to .wtx-page, NOT :root.
+ * This means these values are ONLY inherited by children of .wtx-page
+ * and cannot leak to any other page or component in the app.
+ */
+.wtx-page {
+  --radius: 0.625rem;
+
+  /* Brand colors */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.165 0.018 256); /* #0A0D12 */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.165 0.018 256);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.165 0.018 256);
+  --primary: oklch(0.385 0.151 259); /* #034189 */
+  --primary-foreground: oklch(1 0 0);
+  --primary-deep: oklch(0.28 0.13 260);
+  --secondary: oklch(0.965 0.005 256); /* #F3F4F8 */
+  --secondary-foreground: oklch(0.165 0.018 256);
+  --muted: oklch(0.965 0.005 256);
+  --muted-foreground: oklch(0.45 0.02 256);
+  --accent: oklch(0.965 0.005 256);
+  --accent-foreground: oklch(0.385 0.151 259);
+  --accent-green: oklch(0.74 0.205 154); /* #00C461 */
+  --accent-violet: oklch(0.55 0.27 282); /* #643AFF */
+  --accent-orange: oklch(0.72 0.18 40); /* #FF6E4D */
+  --accent-coral: oklch(0.68 0.22 22); /* #FF5561 */
+  --ink: oklch(0.165 0.018 256);
+  --surface: oklch(0.965 0.005 256);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.91 0.01 256);
+  --input: oklch(0.91 0.01 256);
+  --ring: oklch(0.385 0.151 259);
+}
+
+/*
+ * Force headings to inherit text color from their container section.
+ * Specificity (0,1,1) beats any Bootstrap/global "h1 { color: ... }" rule (0,0,1),
+ * so dark sections with text-white/text-primary-foreground on a parent will correctly
+ * cascade white into their h1/h2/h3 children without needing per-element classes.
+ */
+.wtx-page h1,
+.wtx-page h2,
+.wtx-page h3,
+.wtx-page h4,
+.wtx-page h5,
+.wtx-page h6 {
+  color: inherit;
+}
+
+/*
+ * Bootstrap theme (theme.min.css) overrides shared class names like .bg-primary,
+ * .text-primary with !important. Counter with higher specificity + !important scoped
+ * to .wtx-page so only our page is affected.
+ */
+.wtx-page .bg-primary {
+  background-color: #034189 !important;
+}
+.wtx-page .text-primary {
+  color: #034189 !important;
+}
+
+/*
+ * Bootstrap's .border shorthand sets border-color via !important, overriding
+ * Tailwind's border-white/* opacity utilities. Counter each variant with
+ * higher-specificity !important scoped to .wtx-page.
+ */
+.wtx-page .border-white\/5 {
+  border-color: rgba(255, 255, 255, 0.05) !important;
+}
+.wtx-page .border-white\/10 {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.wtx-page .border-white\/15 {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+.wtx-page .border-white\/40 {
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Dark-mode variant — only applies when .dark is present on or above .wtx-page */
+.dark .wtx-page,
+.wtx-page.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+}

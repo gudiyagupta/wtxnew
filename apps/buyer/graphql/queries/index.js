@@ -252,6 +252,10 @@ export const SECONDARY_PRODUCT_LIST = gql`
             assignedSubHubId
             assignedHubName
             assignedSubHubName
+            addressLableName
+            contactName
+            email
+            phoneNumber
           }
           deliveryAddress {
             pickupDate
@@ -274,6 +278,10 @@ export const SECONDARY_PRODUCT_LIST = gql`
             assignedSubHubId
             assignedHubName
             assignedSubHubName
+            addressLableName
+            contactName
+            email
+            phoneNumber
           }
           sellerPo {
             rfqId
@@ -302,6 +310,7 @@ export const SECONDARY_PRODUCT_LIST = gql`
             nftHolder
             tokenId
             nftHash
+            mintedAt
             holderId
           }
           packageDimensions {
@@ -555,6 +564,7 @@ export const SECONDARY_PRODUCT_LIST = gql`
     }
   }
 `;
+
 export const SECONDARY_PRODUCT_DETAIL = gql`
   query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
     secondaryProductDetails(id: $secondaryProductDetailsId) {
@@ -624,6 +634,8 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
               state
               city
               phone
+              contactName
+              contactPhone
             }
             masterTrackingNumber
             serviceType
@@ -635,6 +647,19 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
             packageBoxCount
             packageAllocatedBoxCount
             packageRemainingBoxCount
+            boxType
+            assignLabel
+            dispatchDate
+            expectedPickupTime
+            contactNumber
+            orderNumber
+            transportStatus
+            payment {
+              paymentStatus
+              paymentMethod
+              paidDate
+              amount
+            }
           }
           changeLog {
             userId
@@ -642,6 +667,7 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
             timestamp
             orderStatus
           }
+          transxRfqIds
           rfqType
           item {
             id
@@ -661,6 +687,7 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
             subCategoryName
           }
           buyer {
+            id
             fullName
             email
             phone
@@ -675,21 +702,29 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
               longitude
               latitude
             }
+            logo
+            joinedWorldtradexDate
+            businessType
+            rating
           }
           seller {
             businessName
             email
             phone
+            kyc
           }
           transx {
             businessName
             email
             phone
+            kyc
           }
+          transxRfqDetails
           ppd {
             businessName
             email
             phone
+            kyc
           }
           transportedBy
           orderStatus
@@ -714,6 +749,10 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
             assignedSubHubId
             assignedHubName
             assignedSubHubName
+            addressLableName
+            contactName
+            email
+            phoneNumber
           }
           deliveryAddress {
             pickupDate
@@ -736,6 +775,10 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
             assignedSubHubId
             assignedHubName
             assignedSubHubName
+            addressLableName
+            contactName
+            email
+            phoneNumber
           }
           sellerPo {
             rfqId
@@ -764,6 +807,7 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
             nftHolder
             tokenId
             nftHash
+            mintedAt
             holderId
           }
           packageDimensions {
@@ -815,6 +859,14 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
               }
             }
           }
+          livestockTransportDetails {
+            animalType
+            species
+            breed
+            headcount
+            avgWeightPerAnimal
+            transportType
+          }
           isReviewAdded
           isPPDReviewAdded
           isTransxReviewAdded
@@ -864,6 +916,7 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
             trackerOrderStatus
             trackingLink
           }
+          livestockData
           additionalRequiredProduct {
             productId
             name
@@ -970,6 +1023,99 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
           materialsDeliveryAddress
           expectedDeliveryDate
           estimatedPreparationTime
+          estimateTime
+          quotationDate
+          acceptedDate
+          buyerAcceptedDate
+          productQuotePrice
+          ppdImage
+          paymentMode
+          paymentDate
+          furtherNegotiationPossible
+          transportStatus
+          payment {
+            contact {
+              personName
+              emailAddress
+              phoneNumber
+              companyName
+              phone
+              email
+            }
+            packageDetails {
+              boxType
+              assignLabel
+              noOfBoxes
+              dimension
+              totalWeight
+              estimatedPreparationTime
+            }
+            paymentStatus
+            paymentMethod
+            paidDate
+            amount
+          }
+          statusCounts {
+            processing
+            readyForPickup
+            inTransit
+            outForDelivery
+            delivered
+            onHold
+            total
+          }
+          poType
+          connectedPpdServices {
+            id
+            serviceId
+            attachedAt
+            snapshot {
+              serviceId
+              title
+              shortDescription
+              detailedDescription
+              slug
+              useCases
+              serviceMedia
+              complianceDocuments
+              snapshotCreatedAt
+            }
+          }
+          mainOrderId
+          packageData {
+            packageType
+            boxDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerBox
+              numberOfBoxes
+            }
+            bagDimensions {
+              weightUnit
+              weightPerBag
+              numberOfBags
+            }
+            barrelDimensions {
+              dimensionUnit
+              diameter
+              height
+              weightUnit
+              weightPerBarrel
+              numberOfBarrels
+            }
+            containerDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerContainer
+              numberOfContainers
+            }
+          }
         }
         highestBid
         highestBidderId
@@ -996,6 +1142,8 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
           }
           rating
           logo
+          joinedWorldtradexDate
+          businessType
         }
         sellerDetails {
           id
@@ -1025,10 +1173,83 @@ export const SECONDARY_PRODUCT_DETAIL = gql`
         categoryId
         subCategoryId
         productImages
+        livestockData
+        aitPurchaseFlow {
+          requestId
+          status
+          buyerId
+          buyerName
+          requestedAt
+          updatedAt
+          reviewedAt
+          reviewReason
+          reviewedBy
+          originalDeliveryAddress {
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            latitude
+            longitude
+          }
+          requestedDeliveryAddress {
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            latitude
+            longitude
+          }
+          rerouteDistanceMiles
+          maxAllowedRerouteMiles
+          shipmentValue
+          freightAdjustment {
+            min
+            max
+            baseFreightQuote
+            approvedAmount
+            currency
+          }
+          intentFee {
+            paymentId
+            percentage
+            cap
+            amount
+            rawAmount
+            capApplied
+            status
+            paidAt
+            refundedAt
+            refundPaymentId
+            forfeitedAt
+            appliedAt
+            appliedAmount
+          }
+          finalPayment {
+            status
+            dueAt
+            paidAt
+            paymentId
+            amount
+            grossAmount
+            intentFeeApplied
+          }
+          paymentWindowMinutes
+          buyerNotes
+          cancelledAt
+          cancelReason
+          ghostNftTransferStatus
+          ghostNftTransferredAt
+        }
       }
     }
   }
 `;
+
 
 // AKSHAY QUERIES STARTS HERE
 export const GET_PRODUCT_CATEGORY = gql`
@@ -1053,6 +1274,7 @@ export const GET_PRODUCT_CATEGORY = gql`
         discountedPrice
         minQuantity
         unitType
+        productType
         attributes
         active
         deleted
@@ -1339,6 +1561,7 @@ export const GET_PRODUCTS = gql`
         discountedPrice
         minQuantity
         unitType
+        productType
         attributes
         active
         deleted
@@ -1553,6 +1776,7 @@ export const SEARCH_ORDER = gql`
         orderStatus
         buyerId
         id
+        fedexChildOrderMeta
         createdAt
         items
       }
@@ -1622,6 +1846,7 @@ export const GET_ORDER = gql`
       message
       items {
         id
+        fedexChildOrderMeta
         title
         notes
         item {
@@ -1864,6 +2089,7 @@ export const GET_PRODUCT = gql`
         discountedPrice
         minQuantity
         unitType
+        productType
         attributes
         active
         deleted
@@ -1958,6 +2184,16 @@ export const GET_PRODUCT = gql`
             provinceState
             city
             zipPostalCode
+            addresses {
+              addressLine
+              city
+              provinceState
+              country
+              zipPostalCode
+              label
+            }
+            businessAssociationNumber
+            serviceProvidedIn
           }
           step2Data {
             businessRegistrationNumber
@@ -2001,6 +2237,9 @@ export const GET_PRODUCT = gql`
             }
           }
           isStoreFrontEnabled
+          rating
+          reviewCount
+          wtxApprovedSeller
         }
         feedbacks {
           id
@@ -2039,9 +2278,15 @@ export const GET_PRODUCT = gql`
             latitude
           }
           contactInfo {
+            personName
+            emailAddress
+            phoneNumber
+            companyName
             phone
             email
           }
+          image
+          wtxApprovedFarm
         }
         moreProducts {
           id
@@ -2051,9 +2296,15 @@ export const GET_PRODUCT = gql`
           discountedPrice
           minQuantity
           unitType
+          productType
+          stock
           createdAt
           rating
           averageRating
+          wtxApprovedFarm
+          wtxApprovedSeller
+          productCategoryName
+          productSubCategoryName
         }
         sampleUnit
         sampleAvailability
@@ -2071,6 +2322,30 @@ export const GET_PRODUCT = gql`
         wtxApprovedFarm
         wtxApprovedSeller
         pickupTime
+        livestockWeight
+        livestockAge
+        livestockGender
+        livestockIntendedUse
+        vaccinationStatus
+        vetCheckDate
+        healthCondition
+        healthCertificates
+        pickupWindow
+        loadingFacility
+        holdingPen
+        specialHandling
+        farmName
+        farmLocation {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
       }
       success
       message
@@ -2327,6 +2602,7 @@ export const GET_PROFILE_INFO = gql`
         }
         isAccountAdded
         isSocialSignedUp
+        averageRating
         kyc {
           verification_url
           reference
@@ -2349,6 +2625,7 @@ export const GET_ORDERS = gql`
       message
       items {
         id
+        fedexChildOrderMeta
         title
         notes
         item {
@@ -2464,26 +2741,82 @@ export const GET_ORDER_DETAILS = gql`
       success
       message
       data {
-        isFutureHarvest
-        futureHarvestStatus
-        futureHarvestDateRange {
-          startDate
-          endDate
-        }
         id
         createdAt
+        title
         notes
         currency
         total
+        assignedDriverId
+        assignedDriverName
+        assignedDriverContactNumber
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleNo
+        assignedVehicleType
+        transxImage
+        averageRating
+        attachments {
+          url
+          name
+          desc
+          type
+        }
         subTotal
         taxTotal
         deliveryTotal
+        deliveryData {
+          PackageDimesions {
+            unit
+            boxCount
+            length
+            width
+            weight
+            measurementUnit
+            height
+          }
+          deliveryAddress {
+            addressLine1
+            country
+            zipCode
+            addressLine2
+            state
+            city
+            phone
+            contactName
+            contactPhone
+          }
+          masterTrackingNumber
+          serviceType
+          thirdPartyServiceType
+          trackingNumber
+          labelData
+          packageIndex
+          shippedBoxCount
+          packageBoxCount
+          packageAllocatedBoxCount
+          packageRemainingBoxCount
+          boxType
+          assignLabel
+          dispatchDate
+          expectedPickupTime
+          contactNumber
+          orderNumber
+          transportStatus
+          payment {
+            paymentStatus
+            paymentMethod
+            paidDate
+            amount
+          }
+        }
         changeLog {
           userId
           message
           timestamp
           orderStatus
         }
+        transxRfqIds
         rfqType
         item {
           id
@@ -2493,6 +2826,7 @@ export const GET_ORDER_DETAILS = gql`
           extraImage {
             url
             name
+            desc
             type
           }
           price
@@ -2502,6 +2836,7 @@ export const GET_ORDER_DETAILS = gql`
           subCategoryName
         }
         buyer {
+          id
           fullName
           email
           phone
@@ -2516,21 +2851,29 @@ export const GET_ORDER_DETAILS = gql`
             longitude
             latitude
           }
+          logo
+          joinedWorldtradexDate
+          businessType
+          rating
         }
         seller {
           businessName
           email
           phone
+          kyc
         }
         transx {
           businessName
           email
           phone
+          kyc
         }
+        transxRfqDetails
         ppd {
           businessName
           email
           phone
+          kyc
         }
         transportedBy
         orderStatus
@@ -2555,6 +2898,10 @@ export const GET_ORDER_DETAILS = gql`
           assignedSubHubId
           assignedHubName
           assignedSubHubName
+          addressLableName
+          contactName
+          email
+          phoneNumber
         }
         deliveryAddress {
           pickupDate
@@ -2577,6 +2924,10 @@ export const GET_ORDER_DETAILS = gql`
           assignedSubHubId
           assignedHubName
           assignedSubHubName
+          addressLableName
+          contactName
+          email
+          phoneNumber
         }
         sellerPo {
           rfqId
@@ -2605,6 +2956,8 @@ export const GET_ORDER_DETAILS = gql`
           nftHolder
           tokenId
           nftHash
+          mintedAt
+          holderId
         }
         packageDimensions {
           boxCount
@@ -2615,9 +2968,17 @@ export const GET_ORDER_DETAILS = gql`
           measurementUnit
           unit
           dimensionUnit
+          allocatedBoxCount
+          remainingBoxCount
         }
         integrityTracker
+        livestockData
         pickupDate
+        pickupConfirmationCode
+        pickupLocation
+        fedexPickupDate
+        fedexReadyTime
+        fedexCloseTime
         shipmentDetails {
           trackingNumber
           trackingLink
@@ -2648,9 +3009,9 @@ export const GET_ORDER_DETAILS = gql`
             }
           }
         }
+        isReviewAdded
         isPPDReviewAdded
         isTransxReviewAdded
-        isReviewAdded
         reviewAt
         farmData {
           farmNumber
@@ -2715,7 +3076,17 @@ export const GET_ORDER_DETAILS = gql`
           thirdPartyOrderType
           logisticsBy
           labelData
+          provider
+          mandatory
+          title
+          createdAt
+          rfqId
+          connectedAt
+          isPending
+          hubName
+          connectedOrder
         }
+        sellerPoIds
         transxOrderId
         transXOrderType
         transxNotes
@@ -2770,10 +3141,89 @@ export const GET_ORDER_DETAILS = gql`
         paymentFees
         trackerFee
         isSampleOrder
+        isFutureHarvest
+        futureHarvestStatus
+        futureHarvestDateRange {
+          startDate
+          endDate
+        }
         buyerId
         ppdId
         sellerId
         transxId
+        quoteData
+        easyPostShipment
+        easyPostShipmentStatus
+        easyPostClaim
+        easyPostClaimStatus
+        remainingBoxes
+        packageDetails
+        transxOrders
+        transxOrderDetails
+        sellerOrderDetails
+        materialsDeliveryAddress
+        expectedDeliveryDate
+        estimatedPreparationTime
+        estimateTime
+        quotationDate
+        acceptedDate
+        buyerAcceptedDate
+        productQuotePrice
+        ppdImage
+        paymentMode
+        paymentDate
+        furtherNegotiationPossible
+        transportStatus
+        payment {
+          contact {
+            personName
+            emailAddress
+            phoneNumber
+            companyName
+            phone
+            email
+          }
+          packageDetails {
+            boxType
+            assignLabel
+            noOfBoxes
+            dimension
+            totalWeight
+            estimatedPreparationTime
+          }
+          paymentStatus
+          paymentMethod
+          paidDate
+          amount
+        }
+        statusCounts {
+          processing
+          readyForPickup
+          inTransit
+          outForDelivery
+          delivered
+          onHold
+          total
+        }
+        poType
+        connectedPpdServices {
+          id
+          serviceId
+          attachedAt
+          snapshot {
+            serviceId
+            title
+            shortDescription
+            detailedDescription
+            slug
+            useCases
+            serviceMedia
+            complianceDocuments
+            snapshotCreatedAt
+          }
+        }
+        fedexChildOrderMeta
+        fedexTranxOrder
         mainOrderId
       }
     }
@@ -2940,6 +3390,10 @@ export const SECONDARY_ORDER_HISTORY_LIST = gql`
             assignedSubHubId
             assignedHubName
             assignedSubHubName
+            addressLableName
+            contactName
+            email
+            phoneNumber
           }
           deliveryAddress {
             pickupDate
@@ -2962,6 +3416,10 @@ export const SECONDARY_ORDER_HISTORY_LIST = gql`
             assignedSubHubId
             assignedHubName
             assignedSubHubName
+            addressLableName
+            contactName
+            email
+            phoneNumber
           }
           sellerPo {
             rfqId
@@ -2990,6 +3448,7 @@ export const SECONDARY_ORDER_HISTORY_LIST = gql`
             nftHolder
             tokenId
             nftHash
+            mintedAt
             holderId
           }
           packageDimensions {
@@ -3294,6 +3753,7 @@ export const SECONDARY_ORDER_DETAIL = gql`
               city
               phone
             }
+         
             masterTrackingNumber
             serviceType
             thirdPartyServiceType
@@ -3304,6 +3764,14 @@ export const SECONDARY_ORDER_DETAIL = gql`
             packageBoxCount
             packageAllocatedBoxCount
             packageRemainingBoxCount
+          }
+              livestockTransportDetails {
+            animalType
+            species
+            breed
+            headcount
+            avgWeightPerAnimal
+            transportType
           }
           changeLog {
             userId
@@ -3374,6 +3842,11 @@ export const SECONDARY_ORDER_DETAIL = gql`
             state
             phone
             pincode
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
             assignedDriverId
             assignedDriverName
             assignedVehicleNumber
@@ -3396,6 +3869,11 @@ export const SECONDARY_ORDER_DETAIL = gql`
             state
             phone
             pincode
+            addressLableName
+            contactName
+            email
+            phoneNumber
+            isDefault
             assignedDriverId
             assignedDriverName
             assignedVehicleNumber
@@ -3433,6 +3911,7 @@ export const SECONDARY_ORDER_DETAIL = gql`
             nftHolder
             tokenId
             nftHash
+            mintedAt
             holderId
           }
           packageDimensions {
@@ -3533,6 +4012,7 @@ export const SECONDARY_ORDER_DETAIL = gql`
             trackerOrderStatus
             trackingLink
           }
+          livestockData
           additionalRequiredProduct {
             productId
             name
@@ -3639,6 +4119,40 @@ export const SECONDARY_ORDER_DETAIL = gql`
           materialsDeliveryAddress
           expectedDeliveryDate
           estimatedPreparationTime
+          packageData {
+            packageType
+            boxDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerBox
+              numberOfBoxes
+            }
+            bagDimensions {
+              weightUnit
+              weightPerBag
+              numberOfBags
+            }
+            barrelDimensions {
+              dimensionUnit
+              diameter
+              height
+              weightUnit
+              weightPerBarrel
+              numberOfBarrels
+            }
+            containerDimensions {
+              dimensionUnit
+              length
+              width
+              height
+              weightUnit
+              weightPerContainer
+              numberOfContainers
+            }
+          }
         }
         createdAt
         updatedAt
@@ -3864,6 +4378,7 @@ export const GET_RAISED_RFQ_DETAIL = gql`
         id
         createdAt
         integrityTracker
+        livestockData
         productId
         productName
         productImage
@@ -3991,6 +4506,7 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
         detailRequirements
         expectedDeliveryDate
         unit
+        livestockData
         subCategoryId
         subCategory {
           name
@@ -4424,6 +4940,7 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
             tokenId
             holderId
             nftHolder
+            mintedAt
           }
           updatedAt
           taxTotal
@@ -4495,6 +5012,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
   query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
     getPPDRFQDetails(input: $input) {
       data {
+        companyLogo
         isBankAdded
         productName
         ppdBankAccountAdded
@@ -4549,6 +5067,16 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
             image
           }
           furtherNegotiationPossible
+             trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+          trackerOrderStatus
+          trackingLink
+        }
           additionalRequiredProduct {
             productId
             name
@@ -5048,8 +5576,6 @@ export const GET_TRANSACTIONS_DETAIL = gql`
       message
       items {
         id
-        fees
-        trackerFee
         senderId
         receipientId
         amount
@@ -5062,10 +5588,17 @@ export const GET_TRANSACTIONS_DETAIL = gql`
         updatedAt
         account_id
         isPayOut
+        changeLog {
+          createdAt
+          status
+        }
         orderId
         type
         referenceId
         image
+        receiptUrl
+        paymentConfirmedAt
+        escrowAutoReleaseDate
         paymentFlow
         paymentBy
         payoutStatus
@@ -5076,6 +5609,8 @@ export const GET_TRANSACTIONS_DETAIL = gql`
           email
           payoutTransactionId
         }
+        fees
+        trackerFee
       }
     }
   }
@@ -5840,6 +6375,53 @@ export const GET_PPD_REVIEW = gql`
         star
         count
       }
+    }
+  }
+`;
+
+export const GET_ORDER_DOCUMENTS_LIST = gql`
+  query GetOrderDocumentsList($mainOrderId: String!) {
+    getOrderDocumentsList(mainOrderId: $mainOrderId) {
+      success
+      message
+      purchaseOrders {
+        poId
+        displayId
+        poType
+        label
+        createdAt
+        sellerName
+      }
+      paymentReceipts {
+        paymentId
+        displayId
+        orderId
+        poType
+        label
+        createdAt
+        amount
+        currency
+      }
+    }
+  }
+`;
+
+export const GENERATE_INVOICE_PDF = gql`
+  mutation GenerateInvoicePDF($orderId: String!) {
+    generateInvoicePDF(orderId: $orderId) {
+      success
+      message
+      invoiceUrl
+    }
+  }
+`;
+
+export const GET_DOWNLOAD_PO = gql`
+  query DownloadPo($poId: String!) {
+    downloadPo(poId: $poId) {
+      success
+      message
+      pdfUrl
     }
   }
 `;

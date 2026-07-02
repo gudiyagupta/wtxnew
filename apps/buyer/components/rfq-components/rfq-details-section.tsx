@@ -1,21 +1,104 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import moment from 'moment';
 import styles from './new-rfq.module.css';
 import parse from 'html-react-parser';
+import AttachmentViewer from '../../components/message/attachment-viewer';
+import { PackageDimensionRows } from '@wtx/shared/ui';
 
 interface RFQDetailsSectionProps {
   rfqData?: {
     id?: string;
     productName?: string;
+    productId?: string;
     createdAt?: string;
     quantity?: number;
     unit?: string;
+    shipmentType?: string;
+    transportedBy?: string;
+    species?: string;
+    breed?: string;
+    headcount?: number | string;
+    avgWeightPerAnimal?: number | string;
+    livestockTransportDetails?: {
+      animalType?: string | null;
+      species?: string | null;
+      breed?: string | null;
+      headcount?: number | string | null;
+      avgWeightPerAnimal?: number | string | null;
+      transportType?: string | null;
+    };
+    livestockData?: {
+      productSummary?: {
+        productType?: string;
+        livestockWeight?: string | number;
+        livestockAge?: string;
+        livestockGender?: string;
+        livestockIntendedUse?: string;
+        averageWeightKg?: string | number;
+        age?: string | number;
+        ageUnit?: string;
+        gender?: string;
+        intendedUse?: string | string[];
+        vaccinationStatus?: string;
+        vetCheckDate?: string;
+        lastVetCheckDate?: string;
+        healthCondition?: string;
+        healthConditionDescription?: string;
+        healthCertificates?: string[];
+        productHealthDocument?: string;
+        pickupWindow?: string;
+        loadingFacilityAvailable?: boolean;
+        holdingPenAvailable?: boolean;
+        specialHandlingInstructions?: string;
+        farmName?: string;
+        farmLocation?: {
+          country?: string;
+          zipCode?: string;
+          city?: string;
+          addressLine1?: string;
+          addressLine2?: string;
+          state?: string;
+          latitude?: string;
+          longitude?: string;
+        };
+      };
+      attributes?: Record<string, any>;
+      shipmentDetails?: {
+        headcount?: number | string;
+        breed?: string;
+        species?: string;
+        transportType?: string;
+        animalType?: string;
+      };
+    };
+    livestockConditionDeclaration?: {
+      vaccinationStatus?: string;
+      lastVetCheckDate?: string;
+      healthDescription?: string;
+      healthCertificate?: Array<{
+        name?: string;
+        url?: string;
+        desc?: string;
+        type?: string;
+        id?: string;
+      }>;
+    };
     integrityTracker?: boolean;
     additionalNotes?: string;
+    requiredTracker?: boolean;
     farmName?: string;
+    category?: {
+      name?: string;
+    };
+    subCategory?: {
+      name?: string;
+    };
+    categoryName?: string;
+    subcategoryName?: string;
     sellerName?: string;
+    sellerId?: string;
+    productType?: string;
     buyerData?: {
       fullName?: string;
       name?: string;
@@ -23,7 +106,7 @@ interface RFQDetailsSectionProps {
       businessName?: string;
     };
     transxName?: string;
-    PackageDimesions?: {
+    PackageDimensions?: {
       length?: number;
       width?: number;
       height?: number;
@@ -31,8 +114,21 @@ interface RFQDetailsSectionProps {
       measurementUnit?: string;
       dimensionUnit?: string;
       unit?: string;
+      weightUnit?: string;
       boxCount?: number;
+      packageType?: string;
+      boxDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number; dimensionUnit?: string };
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number; dimensionUnit?: string };
+      containerDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number; dimensionUnit?: string };
     };
+    packageData?: Array<{
+      packageType?: string;
+      boxDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerBox?: number | null; numberOfBoxes?: number | null } | null;
+      bagDimensions?: { weightUnit?: string | null; weightPerBag?: number | null; numberOfBags?: number | null } | null;
+      barrelDimensions?: { dimensionUnit?: string | null; diameter?: number | null; height?: number | null; weightUnit?: string | null; weightPerBarrel?: number | null; numberOfBarrels?: number | null } | null;
+      containerDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerContainer?: number | null; numberOfContainers?: number | null } | null;
+    }>;
     packageDimensions?: Array<{
       length?: number;
       width?: number;
@@ -42,9 +138,15 @@ interface RFQDetailsSectionProps {
       dimensionUnit?: string;
       unit?: string;
       boxCount?: number;
+      packageType?: string;
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number };
+      boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number };
+      containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number };
     }>;
     deliveryData?: Array<{
-      PackageDimesions?: {
+      packageType?: string;
+      PackageDimensions?: {
         length?: number;
         width?: number;
         height?: number;
@@ -52,8 +154,19 @@ interface RFQDetailsSectionProps {
         measurementUnit?: string;
         dimensionUnit?: string;
         unit?: string;
+        weightUnit?: string;
         boxCount?: number;
+        packageType?: string;
+        allocatedBoxCount?: number;
+        remainingBoxCount?: number;
       };
+      packageData?: Array<{
+        packageType?: string;
+        boxDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number; dimensionUnit?: string } | null;
+        bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number } | null;
+        barrelDimensions?: { diameter?: number; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number; dimensionUnit?: string } | null;
+        containerDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number; dimensionUnit?: string } | null;
+      }>;
     }>;
     pickupAddress?: {
       addressLine1?: string;
@@ -97,11 +210,79 @@ interface RFQDetailsSectionProps {
   };
   quoteData?: {
     id?: string;
+    productId?: string;
+    sellerId?: string;
     productName?: string;
     productQuotePrice?: number;
     overallPrice?: number;
     estimateTime?: number | number[];
     additionalNotes?: string;
+    shipmentType?: string;
+    transportedBy?: string;
+    livestockTransportDetails?: {
+      animalType?: string | null;
+      species?: string | null;
+      breed?: string | null;
+      headcount?: number | string | null;
+      avgWeightPerAnimal?: number | string | null;
+      transportType?: string | null;
+    };
+    livestockData?: {
+      productSummary?: {
+        productType?: string;
+        livestockWeight?: string | number;
+        livestockAge?: string;
+        livestockGender?: string;
+        livestockIntendedUse?: string;
+        averageWeightKg?: string | number;
+        age?: string | number;
+        ageUnit?: string;
+        gender?: string;
+        intendedUse?: string | string[];
+        vaccinationStatus?: string;
+        vetCheckDate?: string;
+        lastVetCheckDate?: string;
+        healthCondition?: string;
+        healthConditionDescription?: string;
+        healthCertificates?: string[];
+        productHealthDocument?: string;
+        pickupWindow?: string;
+        loadingFacilityAvailable?: boolean;
+        holdingPenAvailable?: boolean;
+        specialHandlingInstructions?: string;
+        farmName?: string;
+        farmLocation?: {
+          country?: string;
+          zipCode?: string;
+          city?: string;
+          addressLine1?: string;
+          addressLine2?: string;
+          state?: string;
+          latitude?: string;
+          longitude?: string;
+        };
+      };
+      attributes?: Record<string, any>;
+      shipmentDetails?: {
+        headcount?: number | string;
+        breed?: string;
+        species?: string;
+        transportType?: string;
+        animalType?: string;
+      };
+    };
+    livestockConditionDeclaration?: {
+      vaccinationStatus?: string;
+      lastVetCheckDate?: string;
+      healthDescription?: string;
+      healthCertificate?: Array<{
+        name?: string;
+        url?: string;
+        desc?: string;
+        type?: string;
+        id?: string;
+      }>;
+    };
     farmName?: string;
     sellerData?: {
       businessName?: string;
@@ -168,8 +349,20 @@ interface RFQDetailsSectionProps {
       dimensionUnit?: string;
       unit?: string;
       boxCount?: number;
+      packageType?: string;
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number };
+      boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number };
+      containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number };
     }>;
-    PackageDimesions?: {
+    packageData?: Array<{
+      packageType?: string;
+      boxDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerBox?: number | null; numberOfBoxes?: number | null } | null;
+      bagDimensions?: { weightUnit?: string | null; weightPerBag?: number | null; numberOfBags?: number | null } | null;
+      barrelDimensions?: { dimensionUnit?: string | null; diameter?: number | null; height?: number | null; weightUnit?: string | null; weightPerBarrel?: number | null; numberOfBarrels?: number | null } | null;
+      containerDimensions?: { dimensionUnit?: string | null; length?: number | null; width?: number | null; height?: number | null; weightUnit?: string | null; weightPerContainer?: number | null; numberOfContainers?: number | null } | null;
+    }>;
+    PackageDimensions?: {
       length?: number;
       width?: number;
       height?: number;
@@ -177,7 +370,13 @@ interface RFQDetailsSectionProps {
       measurementUnit?: string;
       dimensionUnit?: string;
       unit?: string;
+      weightUnit?: string;
       boxCount?: number;
+      packageType?: string;
+      boxDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number; dimensionUnit?: string };
+      bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number };
+      barrelDimensions?: { diameter?: number; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number; dimensionUnit?: string };
+      containerDimensions?: { length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number; dimensionUnit?: string };
     };
     trackerData?: {
       pallets?: number;
@@ -186,16 +385,16 @@ interface RFQDetailsSectionProps {
       trackerRequired?: number;
       trackerCost?: number;
     };
+    category?: {
+      name?: string;
+    };
+    subCategory?: {
+      name?: string;
+    };
   };
   sourcing?: string;
   className?: string;
 }
-
-// Helper function to format date
-const formatDate = (dateString?: string) => {
-  if (!dateString) return 'N/A';
-  return moment(dateString).local().format('D-MMM-YY, HH:mm');
-};
 
 // Helper function to format pickup address
 const formatPickupAddress = (pickUpAddress?: any) => {
@@ -250,6 +449,162 @@ export default function RFQDetailsSection({
 }: RFQDetailsSectionProps) {
   const isTransxRFQ = sourcing === 'TransxRFQ';
   const [packageOpenState, setPackageOpenState] = useState<Record<number, boolean>>({});
+  const [isHealthViewerOpen, setIsHealthViewerOpen] = useState(false);
+  const [healthViewerInitialIndex, setHealthViewerInitialIndex] = useState(0);
+
+  // Extract livestock data from rfqData or quoteData
+  const livestockData = rfqData?.livestockData || quoteData?.livestockData || null;
+  const productSummary = livestockData?.productSummary || null;
+  const livestockConditionDeclaration = rfqData?.livestockConditionDeclaration || quoteData?.livestockConditionDeclaration || null;
+
+  const productSnapshot =
+    (quoteData as any)?.productDetails ||
+    (quoteData as any)?.productData ||
+    (rfqData as any)?.productDetails ||
+    (rfqData as any)?.productData ||
+    null;
+
+  // Get customAttributes from livestock data or productData
+  const customLivestockAttrs = useMemo(() => {
+    // Try from productData.attributes.customAttributes.livestock
+    const productAttrs = (productSnapshot as any)?.attributes;
+    const customFromProduct = productAttrs?.customAttributes?.livestock;
+
+    // Try from livestockData.attributes.customAttributes.livestock
+    const livestockCustomAttrs = livestockData?.attributes?.customAttributes?.livestock;
+
+    return customFromProduct || livestockCustomAttrs || {};
+  }, [productSnapshot, livestockData]);
+
+  const livestockAttrs =
+    (productSnapshot as any)?.livestockAttributes ||
+    (quoteData as any)?.livestockAttributes ||
+    (rfqData as any)?.livestockAttributes ||
+    {};
+  const livestockTransportDetails =
+    quoteData?.livestockTransportDetails ||
+    rfqData?.livestockTransportDetails ||
+    null;
+  const isLivestockProduct = useMemo(() => {
+    const unitType = String(
+      (productSnapshot as any)?.unitType || rfqData?.unit || ''
+    )
+      .trim()
+      .toLowerCase();
+    const shipmentType = String(
+      rfqData?.shipmentType || quoteData?.shipmentType || ''
+    )
+      .trim()
+      .toLowerCase()
+      .replace(/[_\s-]+/g, '');
+    const productType = String(
+      (productSnapshot as any)?.productType ||
+        (productSnapshot as any)?.attributes?.productType ||
+        (quoteData as any)?.productType ||
+        rfqData?.productType ||
+        ''
+    )
+      .trim()
+      .toLowerCase();
+    return (
+      unitType === 'head' ||
+      productType === 'livestock' ||
+      shipmentType === 'livestock' ||
+      Boolean(livestockTransportDetails) ||
+      Boolean(productSummary)
+    );
+  }, [
+    productSnapshot,
+    quoteData,
+    rfqData?.productType,
+    rfqData?.unit,
+    rfqData?.shipmentType,
+    quoteData?.shipmentType,
+    livestockTransportDetails,
+    productSummary,
+  ]);
+  const formatLivestockTransportType = (value?: string | null) => {
+    const normalized = String(value || '')
+      .trim()
+      .toLowerCase();
+    if (!normalized) return '-';
+    if (normalized === 'road') return 'Road Transport';
+    if (normalized === 'air') return 'Air Transport';
+    if (normalized === 'sea') return 'Sea Transport';
+    if (normalized === 'rail') return 'Rail Transport';
+    return value || '-';
+  };
+  const formatLivestockHeadcount = (value?: number | string | null) =>
+    value === null || value === undefined || value === ''
+      ? '-'
+      : `${value} Head`;
+  const formatLivestockWeight = (value?: number | string | null) => {
+    if (value === null || value === undefined || value === '') return '-';
+    const normalized = String(value).trim();
+    return /kg$/i.test(normalized) ? normalized : `${normalized} kg`;
+  };
+  const livestockDetailsData = useMemo(
+    () => ({
+      species:
+        (quoteData as any)?.category?.name ||
+        (rfqData as any)?.category?.name ||
+        (rfqData as any)?.categoryName ||
+        productSummary?.productType ||
+        livestockTransportDetails?.animalType ||
+        livestockTransportDetails?.species ||
+        rfqData?.species ||
+        (livestockAttrs as any)?.species ||
+        (productSnapshot as any)?.productType ||
+        (productSnapshot as any)?.attributes?.productType ||
+        'N/A',
+      breed: (() => {
+        if (productSummary?.livestockWeight && !((quoteData as any)?.subCategory?.name || (rfqData as any)?.subCategory?.name || (rfqData as any)?.subcategoryName)) {
+          return productSummary.livestockWeight + ' kg';
+        }
+        return (
+          (quoteData as any)?.subCategory?.name ||
+          (rfqData as any)?.subCategory?.name ||
+          (rfqData as any)?.subcategoryName ||
+          livestockTransportDetails?.breed ||
+          rfqData?.breed ||
+          (productSnapshot as any)?.attributes?.variety ||
+          (productSnapshot as any)?.productName ||
+          rfqData?.productName ||
+          'N/A'
+        );
+      })(),
+      totalAnimals:
+        livestockData?.shipmentDetails?.headcount ??
+        livestockTransportDetails?.headcount ??
+        rfqData?.headcount ??
+        (productSnapshot as any)?.stock ??
+        null,
+      avgWeightPerAnimal:
+        productSummary?.averageWeightKg ??
+        livestockTransportDetails?.avgWeightPerAnimal ??
+        rfqData?.avgWeightPerAnimal ??
+        (livestockAttrs as any)?.averageWeightKg ??
+        null,
+    }),
+    [
+      productSummary,
+      livestockData?.shipmentDetails?.headcount,
+      livestockTransportDetails,
+      rfqData?.species,
+      rfqData?.breed,
+      rfqData?.headcount,
+      rfqData?.avgWeightPerAnimal,
+      rfqData?.productName,
+      livestockAttrs,
+      productSnapshot,
+      (quoteData as any)?.category?.name,
+      (rfqData as any)?.category?.name,
+      (rfqData as any)?.categoryName,
+      (quoteData as any)?.subCategory?.name,
+      (rfqData as any)?.subCategory?.name,
+      (rfqData as any)?.subcategoryName,
+    ]
+  );
 
   const togglePackage = (index: number) => {
     setPackageOpenState((prev) => ({
@@ -329,44 +684,16 @@ export default function RFQDetailsSection({
   // Resolve package dimensions - Transx can have multiple from deliveryData
   // For PPD RFQ, check rfqData.packageDimensions first, then quote level
   const packageList = useMemo(() => {
-    const deliveryPackages = Array.isArray(rfqData?.deliveryData)
-      ? (rfqData?.deliveryData as Array<any>)
-      : [];
-    const sellerPackages = Array.isArray(quoteData?.packageDimensions)
-      ? (quoteData?.packageDimensions as Array<any>)
-      : [];
-    const rfqPackages = Array.isArray(rfqData?.packageDimensions)
-      ? (rfqData?.packageDimensions as Array<any>)
-      : [];
-
-    if (isTransxRFQ) {
-      if (quoteData?.PackageDimesions) return [quoteData.PackageDimesions];
-      if (deliveryPackages.length) {
-        return deliveryPackages
-          .map((item) => item?.PackageDimesions)
-          .filter(Boolean);
-      }
-      if (rfqData?.PackageDimesions) return [rfqData.PackageDimesions];
-      return [];
-    }
-
-    // For PPD RFQ, prioritize rfqData.packageDimensions
-    if (sourcing === 'PpdrRFQ' && rfqPackages.length) {
-      return rfqPackages;
-    }
-
-    // Check quote level packageDimensions
-    if (sellerPackages.length) {
-      return sellerPackages;
-    }
-
-    // Fallback to rfq level packageDimensions for other sourcing types
-    if (rfqPackages.length) {
-      return rfqPackages;
-    }
-
-    return [];
-  }, [isTransxRFQ, sourcing, quoteData?.PackageDimesions, quoteData?.packageDimensions, rfqData?.PackageDimesions, rfqData?.packageDimensions, rfqData?.deliveryData]);
+    const rootPackageData = rfqData?.packageData ?? [];
+    return rootPackageData.map((pkg) => ({
+      packageType: pkg?.packageType,
+      boxDimensions: pkg?.boxDimensions ?? null,
+      bagDimensions: pkg?.bagDimensions ?? null,
+      barrelDimensions: pkg?.barrelDimensions ?? null,
+      containerDimensions: pkg?.containerDimensions ?? null,
+    }));
+  }, [rfqData?.packageData]);
+  console.log("🚀 ~ RFQDetailsSection ~ packageList:", packageList)
 
   return (
     <div className={className}>
@@ -382,14 +709,50 @@ export default function RFQDetailsSection({
           <div className={styles.transportLeft}>
             <div className={styles.detailsSubSection}>
               <div className={styles.subSectionTitle}>
-                Package dimension/weight
+                {isLivestockProduct
+                  ? 'Livestock Transport Details'
+                  : 'Package dimension/weight'}
               </div>
               <div className={styles.subSectionContent}>
-                {packageList.length > 0 ? (
-                  (isTransxRFQ || (sourcing === 'PpdrRFQ' && packageList.length > 1) || (sourcing === 'SellerRFQ' && packageList.length > 1)) ? (
+                {false ? (
+                  <>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Species</span>
+                      <span className={styles.detailValue}>
+                        {livestockDetailsData.species}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Breed</span>
+                      <span className={styles.detailValue}>
+                        {livestockDetailsData.breed}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Total Animals</span>
+                      <span className={styles.detailValue}>
+                        {formatLivestockHeadcount(
+                          livestockDetailsData.totalAnimals
+                        )}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>
+                        Average Weight per Animal
+                      </span>
+                      <span className={styles.detailValue}>
+                        {formatLivestockWeight(
+                          livestockDetailsData.avgWeightPerAnimal
+                        )}
+                      </span>
+                    </div>
+                  </>
+                ) : packageList.length > 0 ? (
+                  (isTransxRFQ || packageList.length > 1) ? (
                     <div className={styles.packageList}>
                       {packageList.map((pkg: any, index: number) => {
                         const isOpen = packageOpenState[index] ?? true;
+                        const pkgType = pkg?.packageType;
                         return (
                           <div key={index} className={styles.packageItem}>
                             <button
@@ -397,49 +760,16 @@ export default function RFQDetailsSection({
                               className={styles.packageHeader}
                               onClick={() => togglePackage(index)}
                             >
-                              <span className={styles.packageTitle}>Package {index + 1}</span>
+                              <span className={styles.packageTitle}>
+                                Package {index + 1}{pkgType ? ` (${pkgType})` : ''}
+                              </span>
                               <span className={styles.packageToggle}>
-                                {isOpen ? '−' : '+'}
+                                {isOpen ? '-' : '+'}
                               </span>
                             </button>
                             {isOpen && (
                               <div className={styles.packageBody}>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>Length</span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.length || 'N/A'}{' '}
-                                    {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
-                                  </span>
-                                </div>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>Width</span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.width || 'N/A'}{' '}
-                                    {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
-                                  </span>
-                                </div>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>Height</span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.height || 'N/A'}{' '}
-                                    {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
-                                  </span>
-                                </div>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>
-                                    Weight (Per Box)
-                                  </span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.weight || 'N/A'}{' '}
-                                    {pkg?.unit || ''}
-                                  </span>
-                                </div>
-                                <div className={styles.detailItem}>
-                                  <span className={styles.detailLabel}>No. of Boxes</span>
-                                  <span className={styles.detailValue}>
-                                    {pkg?.boxCount || 'N/A'}
-                                  </span>
-                                </div>
+                                <PackageDimensionRows pkg={pkg} stylesMap={styles} />
                               </div>
                             )}
                           </div>
@@ -447,44 +777,7 @@ export default function RFQDetailsSection({
                       })}
                     </div>
                   ) : (
-                    <>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Length</span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.length || 'N/A'}{' '}
-                          {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
-                        </span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Width</span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.width || 'N/A'}{' '}
-                          {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
-                        </span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>Height</span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.height || 'N/A'}{' '}
-                          {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
-                        </span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>
-                          Weight (Per Box)
-                        </span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.weight || 'N/A'}{' '}
-                          {packageList[0]?.unit || ''}
-                        </span>
-                      </div>
-                      <div className={styles.detailItem}>
-                        <span className={styles.detailLabel}>No. of Boxes</span>
-                        <span className={styles.detailValue}>
-                          {packageList[0]?.boxCount || 'N/A'}
-                        </span>
-                      </div>
-                    </>
+                    <PackageDimensionRows pkg={packageList[0]} stylesMap={styles} />
                   )
                 ) : (
                   <div className={styles.detailItem}>
@@ -493,8 +786,8 @@ export default function RFQDetailsSection({
                 )}
               </div>
             </div>
-
-            {!isTransxRFQ && quoteData?.trackerData  && (
+ 
+         {!isLivestockProduct && !isTransxRFQ && (rfqData?.requiredTracker || rfqData?.integrityTracker) && quoteData?.trackerData && (
               <div className={styles.detailsSubSection}>
                 <div className={styles.subSectionTitle}>Tracker Requirement</div>
                 <div className={styles.subSectionContent}>
@@ -604,6 +897,101 @@ export default function RFQDetailsSection({
         </div>
       </div>
 
+      {/* Health Section - for livestock products */}
+      {isLivestockProduct && productSummary && (
+        <div className={styles.combinedDetailsCard}>
+          <div className={styles.transportHeader}>
+            <h3 className={styles.transportTitle}>Health Details</h3>
+          </div>
+          <hr className={styles.panelTitleLine}/>
+          <div className={styles.transportGrid}>
+            <div className={styles.transportLeft}>
+              <div className={styles.detailsSubSection}>
+                <div className={styles.subSectionContent}>
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailLabel}>Vaccination Status</span>
+                    <span className={styles.detailValue}>
+                      {livestockConditionDeclaration?.vaccinationStatus || productSummary?.vaccinationStatus || 'N/A'}
+                    </span>
+                  </div>
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailLabel}>Last Vet Check Date</span>
+                    <span className={styles.detailValue}>
+                      {livestockConditionDeclaration?.lastVetCheckDate || productSummary?.lastVetCheckDate || productSummary?.vetCheckDate || 'N/A'}
+                    </span>
+                  </div>
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailLabel}>Health Condition</span>
+                    <span className={styles.detailValue}>
+                      {livestockConditionDeclaration?.healthDescription || productSummary?.healthCondition || productSummary?.healthConditionDescription || 'N/A'}
+                    </span>
+                  </div>
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailLabel}>Loading Facility</span>
+                    <span className={styles.detailValue}>
+                      {productSummary?.loadingFacilityAvailable ? 'Available' : 'Not Available'}
+                    </span>
+                  </div>
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailLabel}>Holding Pen</span>
+                    <span className={styles.detailValue}>
+                      {productSummary?.holdingPenAvailable ? 'Available' : 'Not Available'}
+                    </span>
+                  </div>
+                  {productSummary?.specialHandlingInstructions && (
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Special Handling</span>
+                      <span className={styles.detailValue}>
+                        {productSummary.specialHandlingInstructions}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className={styles.transportRight}>
+              {((livestockConditionDeclaration?.healthCertificate?.length ?? 0) > 0 || (productSummary?.healthCertificates?.length ?? 0) > 0) && (
+                <div className={styles.detailsSubSection}>
+                  <div className={styles.subSectionTitle}>Health Certificates</div>
+                  <div className={styles.subSectionContent}>
+                    {livestockConditionDeclaration?.healthCertificate?.map((cert: any, index: number) => (
+                      <div key={`cond-${index}`} className={styles.detailItem}>
+                        <span className={styles.detailLabel}>{cert.name || `Certificate ${index + 1}`}</span>
+                        <button
+                          type="button"
+                          className={styles.viewDocumentBtn}
+                          onClick={() => {
+                            setHealthViewerInitialIndex(index);
+                            setIsHealthViewerOpen(true);
+                          }}
+                        >
+                          View Document
+                        </button>
+                      </div>
+                    ))}
+                    {productSummary?.healthCertificates?.map((cert: string, index: number) => (
+                      <div key={`prod-${index}`} className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Certificate {index + 1 + (livestockConditionDeclaration?.healthCertificate?.length ?? 0)}</span>
+                        <button
+                          type="button"
+                          className={styles.viewDocumentBtn}
+                          onClick={() => {
+                            setHealthViewerInitialIndex(index + (livestockConditionDeclaration?.healthCertificate?.length ?? 0));
+                            setIsHealthViewerOpen(true);
+                          }}
+                        >
+                          View Document
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Additional Notes Section */}
       <div className={styles.notesSection}>
         <div className={styles.sectionTitle}>Additional Notes</div>
@@ -612,19 +1000,36 @@ export default function RFQDetailsSection({
             {parse(quoteData?.additionalNotes ||
               rfqData?.additionalNotes ||
               'No additional notes available.')}
-              
+
           </p>
-     
-            
-                
-                
-            
         </div>
         <div className={styles.negotiationText}>
           <p >Further Negotiation Possible</p>
           <span>{quoteData?.furtherNegotiationPossible ? 'Yes' : 'No'}</span>
         </div>
       </div>
+
+      {/* Health Certificate Viewer Modal */}
+      {isHealthViewerOpen && ((livestockConditionDeclaration?.healthCertificate?.length ?? 0) > 0 || (productSummary?.healthCertificates?.length ?? 0) > 0) && (
+        <AttachmentViewer
+          isOpen={isHealthViewerOpen}
+          onClose={() => setIsHealthViewerOpen(false)}
+          attachments={
+            [
+              ...(livestockConditionDeclaration?.healthCertificate || []).map((cert) => ({
+                url: cert.url || '',
+                type: cert.type || 'pdf',
+              })),
+              ...(productSummary?.healthCertificates || []).map((url) => ({
+                url: url || '',
+                type: 'pdf',
+              })),
+            ]
+          }
+          initialIndex={healthViewerInitialIndex}
+        />
+      )}
     </div>
   );
 }
+

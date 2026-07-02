@@ -119,6 +119,17 @@ const ProfileControl = () => {
     fetchPolicy: 'network-only',
   });
 
+  useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (onboardedStatus) {
+      setOnboardingPending(false);
+    } else if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
+
+
   // api - get onboarding progress
   const {
     data: onboardingProgressData,
@@ -129,6 +140,13 @@ const ProfileControl = () => {
     setSelectBankOption(true)
     // setAddBankModal(true); // Open the modal
   };
+    useEffect(() => {
+    const onboardedStatus = data?.getUser?.data?.onboardedStatus;
+    const kycStatus = getKycStatus(data?.getUser?.data?.kyc);
+    if (!onboardedStatus || kycStatus) {
+      setOnboardingPending(true);
+    }
+  }, [data?.getUser?.data]);
   const handleRemobePayxAccount = async (Index: any) => {
     setIsLoading(true);
     try {
@@ -659,7 +677,7 @@ const ProfileControl = () => {
       value: userDetail?.step1Data?.registeredBusinessName || 'N/A',
     },
     {
-      label: 'Business Association Number',
+      label: 'USDA (FSA) Farm Number',
       value: userDetail?.step1Data?.businessAssociationNumber || 'N/A',
     },
     {
@@ -669,7 +687,7 @@ const ProfileControl = () => {
     {
       label: 'Services Provided In',
       value:
-        userDetail?.step1Data?.serviceProvidedIn?.length > 0
+      userDetail?.step1Data?.serviceProvidedIn?.length > 0
           ? userDetail.step1Data?.serviceProvidedIn.join(', ')
           : 'N/A',
     },

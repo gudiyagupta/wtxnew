@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import toast from 'react-hot-toast';
@@ -21,7 +21,8 @@ import { AddressSelector } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { TransportTypeSelect } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { OrderDropdown } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import { RequiredPackagesModal } from 'apps/buyer/components/new-rfq/create-gox-rfq';
-import type { Package } from 'apps/buyer/components/new-rfq/create-gox-rfq';
+import type { Package, PackageType } from 'apps/buyer/components/new-rfq/create-gox-rfq';
+import { FIELD_KEY_MAP } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import type { Address } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import type { Order } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 import {
@@ -30,13 +31,21 @@ import {
   CREATE_GOX_RFQ,
   GET_TRANSX_RFQ_DETAIL,
   GET_ALL_SELLER_PPD_ORDER_LIST,
+  GET_BUYER_LIVESTOCK_ORDERS,
+  CONNECT_GOX_RFQ_ORDER,
+  GET_PACKAGE_TYPES,
 } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import './styles.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { IoWarning, IoCalendarOutline } from 'react-icons/io5';
+import { IoWarning, IoCalendarOutline, IoArrowForward } from 'react-icons/io5';
 import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import styles from '../create-rfq/raise-open-rfq.module.css';
+import {
+  ShipmentTypeSelectModal,
+  DEFAULT_SHIPMENT_TYPE_OPTIONS,
+  type ShipmentTypeOption,
+} from 'apps/buyer/components/new-rfq/common/shipment-type-select-modal';
 import { formatCalendarDateTimeUtcForApi } from '@wtx/helper';
 
 interface Document {
@@ -58,19 +67,40 @@ interface FormValues {
   pickupAddressId: string;
   deliveryAddressId: string;
   rfqExpiryDate: Date | null;
+  livestockHeadcount: string;
+  livestockAverageWeight: string;
+  livestockSpecies: string;
+  livestockBreed: string;
+  livestockSellerPO: string; // Dummy field for Formik validation
+}
+
+interface LivestockOrderOption {
+  id: string;
+  title: string;
+  sellerPoId: string;
+  item: {
+    quantity: number | null;
+    weight: number | null;
+    categoryName: string;
+    subcategoryName: string;
+  };
 }
 
 const CreateGoxPage = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const [buyerId, setBuyerId] = useState('');
   const [token, setToken] = useState('');
   const [packages, setPackages] = useState<Package[]>([
     {
       id: 1,
+      packageTypeId: '',
+      packageTypeName: '',
       dimensionUnit: 'CM',
       length: '',
       width: '',
       height: '',
+      diameter: '',
       weightUnit: 'KG',
       weight: '',
       numberOfBoxes: '',
@@ -89,6 +119,9 @@ const CreateGoxPage = () => {
   const searchParams = useSearchParams();
   const ppdPoId = searchParams.get('ppdPoId');
   const ppdPOIDForRawMaterial = searchParams.get('ppdPOIDForRawMaterial');
+  const ppdId = searchParams.get('ppdId');
+  const productTypeParam = searchParams.get('productType');
+  const isProductTypeLivestock = productTypeParam?.toLowerCase() === 'livestock';
   const productIdIndexParam = searchParams.get('productIdIndex');
   const productIdIndex =
     productIdIndexParam !== null && !Number.isNaN(parseInt(productIdIndexParam, 10))
@@ -97,6 +130,54 @@ const CreateGoxPage = () => {
   const rfqId = searchParams.get('rfqId');
   const mode = searchParams.get('mode');
   const isDetailMode = Boolean(mode === 'detail' && rfqId);
+  const [isShipmentTypeModalOpen, setIsShipmentTypeModalOpen] = useState(false);
+  const [shipmentTypeKey, setShipmentTypeKey] = useState(0);
+  const shipmentTypeParam = searchParams.get('shipmentType');
+
+  const defaultShipmentType =
+    isProductTypeLivestock
+      ? DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'livestock') ||
+        DEFAULT_SHIPMENT_TYPE_OPTIONS[0]
+      : DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === 'general-cargo') ||
+        DEFAULT_SHIPMENT_TYPE_OPTIONS[0];
+  const [selectedShipmentType, setSelectedShipmentType] = useState<ShipmentTypeOption>(
+    DEFAULT_SHIPMENT_TYPE_OPTIONS.find((option) => option.id === shipmentTypeParam) ||
+      defaultShipmentType
+  );
+  const isLivestockShipmentType = selectedShipmentType.id === 'livestock'
+  // Show livestock order selector when it's livestock shipment type and not in detail mode
+  // OR when we have ppdPoId with productType=livestock
+  const shouldShowLivestockOrderSelector =
+    isLivestockShipmentType &&
+    !isDetailMode &&
+    !(ppdPOIDForRawMaterial || ppdId);
+  const shipmentTypeEnumMap: Record<
+    string,
+    'Agricultural' | 'Livestock' | 'GeneralCargo'
+  > = {
+    'agricultural-goods': 'Agricultural',
+    livestock: 'Livestock',
+    'general-cargo': 'GeneralCargo',
+  };
+
+  const updateShipmentTypeInUrl = (shipmentTypeId: string) => {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set('shipmentType', shipmentTypeId);
+    router.replace(`${pathname}?${nextParams.toString()}`);
+  };
+
+  // Sync local state with URL when page loads (handles browser back/forward)
+  useEffect(() => {
+    const param = searchParams.get('shipmentType');
+    if (param && param !== selectedShipmentType.id) {
+      const option = DEFAULT_SHIPMENT_TYPE_OPTIONS.find(o => o.id === param);
+      if (option) {
+        setSelectedShipmentType(option);
+        setShipmentTypeKey(prev => prev + 1);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   // Order dropdown state
   const [orders, setOrders] = useState<Order[]>([]);
@@ -106,6 +187,11 @@ const CreateGoxPage = () => {
   const [hasMoreOrders, setHasMoreOrders] = useState(true);
   const [isOrderDropdownOpen, setIsOrderDropdownOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [livestockOrders, setLivestockOrders] = useState<LivestockOrderOption[]>(
+    []
+  );
+  const [selectedLivestockOrderId, setSelectedLivestockOrderId] = useState('');
+  const [livestockOrderTouched, setLivestockOrderTouched] = useState(false);
   const [isRequiredPackagesModalOpen, setIsRequiredPackagesModalOpen] = useState(false);
   const [boxCountError, setBoxCountError] = useState<{
     available: number;
@@ -114,6 +200,12 @@ const CreateGoxPage = () => {
   const [pendingPickupAddressId, setPendingPickupAddressId] = useState<
     string | null
   >(null);
+  const selectedLivestockOrder = livestockOrders.find(
+    (order) => order.sellerPoId === selectedLivestockOrderId
+  );
+  const shouldLockLivestockPrefilledFields = Boolean(
+    isLivestockShipmentType && selectedLivestockOrder
+  );
   // Helper function to reset address form
   const resetAddressForm = (): Omit<Address, 'id'> => ({
     addressLine1: '',
@@ -122,8 +214,11 @@ const CreateGoxPage = () => {
     state: '',
     country: '',
     zipCode: '',
+    addressLableName: '',
     contactName: '',
     contactPhone: '',
+    email: '',
+    isDefault: false,
   });
 
   const [newPickupAddress, setNewPickupAddress] = useState<Omit<Address, 'id'>>(
@@ -238,9 +333,32 @@ const CreateGoxPage = () => {
     skip: !buyerId,
   });
 
+  // Fetch package types
+  const { data: packageTypesData, loading: packageTypesLoading } = useQuery(GET_PACKAGE_TYPES);
+  const packageTypes: PackageType[] = (packageTypesData?.getPackageTypes?.data ?? []).filter((t: PackageType) => t.isActive);
+
+  // Auto-select livestock order when ppdPoId is provided in URL
+  useEffect(() => {
+    if (!ppdPoId || !isLivestockShipmentType || isDetailMode) return;
+
+    // Wait for livestock orders to be fetched
+    if (livestockOrders.length === 0) return;
+
+    // Check if the ppdPoId matches any livestock order's sellerPoId
+    const matchingOrder = livestockOrders.find(
+      (order) => order.sellerPoId === ppdPoId
+    );
+
+    if (matchingOrder) {
+      setSelectedLivestockOrderId(matchingOrder.sellerPoId);
+    }
+  }, [ppdPoId, livestockOrders, isLivestockShipmentType, isDetailMode]);
+
   const [saveAddressMutation] = useMutation(SAVE_ADDRESS);
   const [createGoxRfqMutation, { loading: creatingRfq }] =
     useMutation(CREATE_GOX_RFQ);
+  const [connectOrderToRFQMutation, { loading: connectingOrderToRfq }] =
+    useMutation(CONNECT_GOX_RFQ_ORDER);
 
   // Order dropdown query
   const [fetchOrders, { loading: ordersLoading }] = useLazyQuery(
@@ -266,6 +384,38 @@ const CreateGoxPage = () => {
       },
     }
   );
+  const [fetchBuyerLivestockOrders, { loading: buyerLivestockOrdersLoading }] =
+    useLazyQuery(GET_BUYER_LIVESTOCK_ORDERS, {
+      fetchPolicy: 'network-only',
+      onCompleted: (data) => {
+        if (data?.getBuyerLivestockOrders?.success) {
+          const mappedOrders: LivestockOrderOption[] = (
+            data?.getBuyerLivestockOrders?.items || []
+          ).map((item: any) => ({
+            id: item?.id || '',
+            title: item?.title || 'Untitled',
+            sellerPoId: item?.sellerPo?.poId || item?.id || '',
+            item: {
+              quantity:
+                typeof item?.item?.quantity === 'number'
+                  ? item.item.quantity
+                  : null,
+              weight:
+                typeof item?.item?.weight === 'number' ? item.item.weight : null,
+              categoryName: item?.item?.categoryName || '',
+              subcategoryName: item?.item?.subcategoryName || '',
+            },
+          }));
+          setLivestockOrders(mappedOrders.filter((item) => item.sellerPoId));
+          return;
+        }
+        setLivestockOrders([]);
+      },
+      onError: (error) => {
+        console.error('Error fetching buyer livestock orders:', error);
+        toast.error('Failed to load livestock orders');
+      },
+    });
 
   // Fetch RFQ details when in detail mode
   const {
@@ -290,6 +440,16 @@ const CreateGoxPage = () => {
     setToken(authToken);
   }, []);
 
+  useEffect(() => {
+    if (!buyerId || !shouldShowLivestockOrderSelector) {
+      setLivestockOrders([]);
+      setSelectedLivestockOrderId('');
+      return;
+    }
+
+    fetchBuyerLivestockOrders();
+  }, [buyerId, shouldShowLivestockOrderSelector, fetchBuyerLivestockOrders]);
+
   // Map Transx RFQ data to form values
   const mapTransxRFQDataToForm = (data: any): Partial<FormValues> => {
     if (!data?.getTransxRFQDetails?.data) return {};
@@ -302,7 +462,7 @@ const CreateGoxPage = () => {
         rfqData.exceptedAmount !== undefined && rfqData.exceptedAmount !== null
           ? String(rfqData.exceptedAmount)
           : '',
-      transportType: rfqData.transportedBy || '',
+      transportType: isLivestockShipmentType ? 'Road' : rfqData.transportedBy || '',
       preferredVendorLocations: rfqData.preferredLocation
         ? typeof rfqData.preferredLocation === 'string'
           ? [rfqData.preferredLocation.trim()].filter(Boolean)
@@ -357,8 +517,10 @@ const CreateGoxPage = () => {
     }
 
     if (addressesData?.getMyAddresses?.items) {
-      const apiAddresses: Address[] = addressesData.getMyAddresses.items.map(
-        (addr: any) => ({
+      const apiAddresses: Address[] = addressesData.getMyAddresses.items
+        .slice()
+        .sort((a: any, b: any) => ((b?.isDefault === true || b?.isDefault === 'true') ? 1 : 0) - ((a?.isDefault === true || a?.isDefault === 'true') ? 1 : 0))
+        .map((addr: any) => ({
           id: `buyer-address-${addr.id}`,
           addressLine1: addr.addressLine1 || '',
           addressLine2: addr.addressLine2 || '',
@@ -366,15 +528,17 @@ const CreateGoxPage = () => {
           state: addr.state || '',
           country: addr.country || '',
           zipCode: addr.zipCode || '',
+          addressLableName: addr.addressLableName || '',
           contactName: addr.contactName || '',
-          contactPhone: addr.contactPhone || '',
+          contactPhone: addr.contactPhone || addr.phoneNumber || '',
+          email: addr.email || '',
+          isDefault: addr.isDefault === true || addr.isDefault === 'true',
           title:
             `${addr.city || ''}, ${addr.state || ''}`.replace(
               /^,\s*|,\s*$/g,
               ''
             ) || 'Address',
-        })
-      );
+        }));
 
       setPickupAddresses(apiAddresses);
       setDeliveryAddresses(apiAddresses);
@@ -490,17 +654,21 @@ const CreateGoxPage = () => {
     address: Omit<Address, 'id'>
   ): Partial<Record<keyof Omit<Address, 'id'>, string>> => {
     const requiredFields: (keyof Omit<Address, 'id'>)[] = [
+      'addressLableName',
       'addressLine1',
       'city',
       'state',
       'country',
       'zipCode',
+      'contactName',
+      'contactPhone',
+      'email',
     ];
     const validationErrors: Partial<Record<keyof Omit<Address, 'id'>, string>> =
       {};
 
     requiredFields.forEach((field) => {
-      if (!address[field] || !address[field]?.trim()) {
+      if (!address[field] || !(address[field] as string)?.trim()) {
         validationErrors[field] = 'This field is required.';
       }
     });
@@ -524,14 +692,18 @@ const CreateGoxPage = () => {
       const { data: saveAddressData } = await saveAddressMutation({
         variables: {
           input: {
+            addressLableName: address.addressLableName?.trim() || null,
             addressLine1: address.addressLine1.trim(),
             addressLine2: address.addressLine2?.trim() || null,
             city: address.city.trim(),
             state: address.state.trim(),
             country: address.country.trim(),
             zipCode: address.zipCode.trim(),
-            contactName: address.contactName?.trim() || '',
-            contactPhone: address.contactPhone?.trim() || '',
+            contactName: address.contactName?.trim() || null,
+            contactPhone: address.contactPhone?.trim() || null,
+            email: address.email?.trim() || null,
+            phoneNumber: address.contactPhone?.trim() || null,
+            isDefault: address.isDefault ?? false,
           },
         },
       });
@@ -693,7 +865,36 @@ const CreateGoxPage = () => {
       .nullable()
       .required('RFQ expiry date is required')
       .typeError('Please select a valid expiry date')
-      .min(new Date(new Date().setHours(0, 0, 0, 0)), 'RFQ expiry date must be today or in the future'),
+       .min(new Date(new Date().setHours(0, 0, 0, 0)), 'RFQ expiry date must be today or in the future'),
+    livestockHeadcount: isLivestockShipmentType
+      ? Yup.number()
+          .typeError('Number of animals must be a number')
+          .integer('Number of animals must be a whole number')
+          .positive('Number of animals must be greater than 0')
+          .required('Number of animals is required')
+      : Yup.mixed().notRequired(),
+    livestockAverageWeight: isLivestockShipmentType
+      ? Yup.number()
+          .transform((value, originalValue) =>
+            originalValue === '' ? null : value
+          )
+          .nullable()
+          .typeError('Average weight must be a number')
+          .positive('Average weight must be greater than 0')
+      : Yup.mixed().notRequired(),
+    livestockSpecies: isLivestockShipmentType
+      ? Yup.string().trim().notRequired()
+      : Yup.mixed().notRequired(),
+    livestockBreed: isLivestockShipmentType
+      ? Yup.string().trim().notRequired()
+      : Yup.mixed().notRequired(),
+    livestockSellerPO: isLivestockShipmentType && shouldShowLivestockOrderSelector
+      ? Yup.string()
+          .required('Please select a seller PO id')
+          .test('livestock-seller-po', 'Please select a seller PO id', (value) => {
+            return Boolean(value && value.trim() !== '');
+          })
+      : Yup.mixed().notRequired(),
   });
 
   const initialValues: FormValues = {
@@ -702,11 +903,16 @@ const CreateGoxPage = () => {
     expectedPickupDate: null,
     expectedDeliveryDate: null,
     expectedPrice: '',
-    transportType: '',
+    transportType: isLivestockShipmentType ? 'Road' : '',
     preferredVendorLocations: [],
     pickupAddressId: '',
     deliveryAddressId: '',
     rfqExpiryDate: null,
+    livestockHeadcount: '',
+    livestockAverageWeight: '',
+    livestockSpecies: '',
+    livestockBreed: '',
+    livestockSellerPO: '',
   };
 
   // Update form values, packages, addresses, and documents when detail data loads
@@ -721,10 +927,13 @@ const CreateGoxPage = () => {
             const pkg = delivery.PackageDimesions || {};
             return {
               id: index + 1,
+              packageTypeId: '',
+              packageTypeName: pkg.packageTypeName || '',
               dimensionUnit: pkg.measurementUnit || pkg.dimensionUnit || 'CM',
               length: pkg.length ? String(pkg.length) : '',
               width: pkg.width ? String(pkg.width) : '',
               height: pkg.height ? String(pkg.height) : '',
+              diameter: pkg.diameter ? String(pkg.diameter) : '',
               weightUnit: pkg.unit || 'KG',
               weight: pkg.weight ? String(pkg.weight) : '',
               numberOfBoxes: pkg.boxCount ? String(pkg.boxCount) : '',
@@ -740,10 +949,13 @@ const CreateGoxPage = () => {
         setPackages([
           {
             id: 1,
+            packageTypeId: '',
+            packageTypeName: pkg.packageTypeName || '',
             dimensionUnit: pkg.measurementUnit || pkg.dimensionUnit || 'CM',
             length: pkg.length ? String(pkg.length) : '',
             width: pkg.width ? String(pkg.width) : '',
             height: pkg.height ? String(pkg.height) : '',
+            diameter: pkg.diameter ? String(pkg.diameter) : '',
             weightUnit: pkg.unit || 'KG',
             weight: pkg.weight ? String(pkg.weight) : '',
             numberOfBoxes: pkg.boxCount ? String(pkg.boxCount) : '',
@@ -904,13 +1116,50 @@ const CreateGoxPage = () => {
     }
   };
 
+  const handleTypeChange = (
+    index: number,
+    packageTypeId: string,
+    packageTypeName: string
+  ) => {
+    const selectedType = packageTypes.find((t) => t.id === packageTypeId);
+    const resetFields: Partial<Package> = {
+      packageTypeId,
+      packageTypeName,
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weight: '',
+      numberOfBoxes: '',
+    };
+    if (selectedType) {
+      selectedType.fields.forEach((field) => {
+        if (field.fieldType === 'dropdown' && field.options?.length) {
+          const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as Exclude<keyof Package, 'id'>;
+          resetFields[mappedKey] = field.options[0];
+        }
+      });
+    }
+    const updatedPackages = [...packages];
+    updatedPackages[index] = { ...updatedPackages[index], ...resetFields };
+    setPackages(updatedPackages);
+    setPackageErrors((prev) => {
+      const updated = { ...prev };
+      delete updated[index];
+      return updated;
+    });
+  };
+
   const handleAddPackage = () => {
     const newPackage: Package = {
       id: packages.length + 1,
+      packageTypeId: '',
+      packageTypeName: '',
       dimensionUnit: 'CM',
       length: '',
       width: '',
       height: '',
+      diameter: '',
       weightUnit: 'KG',
       weight: '',
       numberOfBoxes: '',
@@ -923,31 +1172,29 @@ const CreateGoxPage = () => {
     let hasErrors = false;
 
     packages.forEach((pkg, index) => {
-      const packageErrors: Partial<Record<keyof Package, string>> = {};
+      const pkgErrors: Partial<Record<keyof Package, string>> = {};
 
-      if (!pkg.length || !pkg.length.trim()) {
-        packageErrors.length = 'Length is required';
+      if (!pkg.packageTypeId) {
+        pkgErrors.packageTypeId = 'Package type is required';
         hasErrors = true;
-      }
-      if (!pkg.width || !pkg.width.trim()) {
-        packageErrors.width = 'Width is required';
-        hasErrors = true;
-      }
-      if (!pkg.height || !pkg.height.trim()) {
-        packageErrors.height = 'Height is required';
-        hasErrors = true;
-      }
-      if (!pkg.weight || !pkg.weight.trim()) {
-        packageErrors.weight = 'Weight is required';
-        hasErrors = true;
-      }
-      if (!pkg.numberOfBoxes || !pkg.numberOfBoxes.trim()) {
-        packageErrors.numberOfBoxes = 'Number of boxes is required';
-        hasErrors = true;
+      } else {
+        const selectedType = packageTypes.find((t) => t.id === pkg.packageTypeId);
+        if (selectedType) {
+          selectedType.fields.forEach((field) => {
+            if (field.fieldType === 'number') {
+              const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof Package;
+              const val = pkg[mappedKey] as string;
+              if (!val || !String(val).trim()) {
+                pkgErrors[mappedKey] = `${field.label} is required`;
+                hasErrors = true;
+              }
+            }
+          });
+        }
       }
 
-      if (Object.keys(packageErrors).length > 0) {
-        errors[index] = packageErrors;
+      if (Object.keys(pkgErrors).length > 0) {
+        errors[index] = pkgErrors;
       }
     });
 
@@ -1143,6 +1390,14 @@ const CreateGoxPage = () => {
     setFieldError?: (field: string, message: string | undefined) => void
   ) => {
     try {
+      if (
+        !order.packageDimensions ||
+        !Array.isArray(order.packageDimensions) ||
+        order.packageDimensions.length === 0
+      ) {
+        toast.error('No package dimensions available for this order');
+        return;
+      }
       setSelectedOrder(order);
       // Map package dimensions - packageDimensions is an array
       if (
@@ -1151,16 +1406,29 @@ const CreateGoxPage = () => {
         order.packageDimensions.length > 0
       ) {
         const mappedPackages: Package[] = order.packageDimensions.map(
-          (pkgItem: any, index: number) => ({
-            id: index + 1,
-            dimensionUnit: (pkgItem.measurementUnit || 'CM').toUpperCase(),
-            length: pkgItem.length ? String(pkgItem.length) : '',
-            width: pkgItem.width ? String(pkgItem.width) : '',
-            height: pkgItem.height ? String(pkgItem.height) : '',
-            weightUnit: (pkgItem.unit || 'KG').toUpperCase(),
-            weight: pkgItem.weight ? String(pkgItem.weight) : '',
-            numberOfBoxes: pkgItem.boxCount ? String(pkgItem.boxCount) : '',
-          })
+          (pkgItem: any, index: number) => {
+            const matchedType = packageTypes.find(
+              (t) =>
+                t.name.toLowerCase() === (pkgItem.packageType || '').toLowerCase()
+            );
+            return {
+              id: index + 1,
+              packageTypeId: matchedType?.id ?? '',
+              packageTypeName: matchedType?.name ?? '',
+              dimensionUnit: pkgItem.measurementUnit || 'cm',
+              length: pkgItem.length ? String(pkgItem.length) : '',
+              width: pkgItem.width ? String(pkgItem.width) : '',
+              height: pkgItem.height ? String(pkgItem.height) : '',
+              diameter: pkgItem.barrelDimensions?.diameter
+                ? String(pkgItem.barrelDimensions.diameter)
+                : pkgItem.diameter
+                ? String(pkgItem.diameter)
+                : '',
+              weightUnit: pkgItem.unit || 'kg',
+              weight: pkgItem.weight ? String(pkgItem.weight) : '',
+              numberOfBoxes: pkgItem.boxCount ? String(pkgItem.boxCount) : '',
+            };
+          }
         );
 
         if (mappedPackages.length > 0) {
@@ -1247,10 +1515,12 @@ const CreateGoxPage = () => {
 
   // Handle package selection from Required Packages modal
   const handleRequiredPackageSelect = (packagesData: {
+    packageTypeName: string;
     dimensionUnit: string;
     length: string;
     width: string;
     height: string;
+    diameter: string;
     weightUnit: string;
     weight: string;
     numberOfBoxes: string;
@@ -1258,23 +1528,31 @@ const CreateGoxPage = () => {
     // Check if the first package is the empty initial one (all fields empty)
     const firstPackageIsEmpty =
       packages.length === 1 &&
+      !packages[0].packageTypeId &&
       !packages[0].length &&
-      !packages[0].width &&
-      !packages[0].height &&
+      !packages[0].diameter &&
       !packages[0].weight &&
       !packages[0].numberOfBoxes;
 
     // Create new packages from the array
-    const newPackages: Package[] = packagesData.map((pkgData, index) => ({
-      id: packages.length + index + 1,
-      dimensionUnit: pkgData.dimensionUnit,
-      length: pkgData.length,
-      width: pkgData.width,
-      height: pkgData.height,
-      weightUnit: pkgData.weightUnit,
-      weight: pkgData.weight,
-      numberOfBoxes: pkgData.numberOfBoxes,
-    }));
+    const newPackages: Package[] = packagesData.map((pkgData, index) => {
+      const matchedType = packageTypes.find(
+        (t) => t.name.toLowerCase() === pkgData.packageTypeName.toLowerCase()
+      );
+      return {
+        id: packages.length + index + 1,
+        packageTypeId: matchedType?.id ?? '',
+        packageTypeName: matchedType?.name ?? pkgData.packageTypeName,
+        dimensionUnit: pkgData.dimensionUnit,
+        length: pkgData.length,
+        width: pkgData.width,
+        height: pkgData.height,
+        diameter: pkgData.diameter,
+        weightUnit: pkgData.weightUnit,
+        weight: pkgData.weight,
+        numberOfBoxes: pkgData.numberOfBoxes,
+      };
+    });
 
     if (firstPackageIsEmpty) {
       // Replace the empty initial package with the new packages
@@ -1389,17 +1667,32 @@ const CreateGoxPage = () => {
   };
 
   const handleSubmit = async (values: FormValues) => {
+    // Mark livestock order as touched if it's required
+    if (isLivestockShipmentType && shouldShowLivestockOrderSelector) {
+      setLivestockOrderTouched(true);
+      if (!selectedLivestockOrderId) {
+        // Set Formik error so it displays properly
+        if (formRef.current) {
+          formRef.current.setFieldError('livestockSellerPO', 'Please select a seller PO id');
+          formRef.current.setSubmitting(false);
+        }
+        return;
+      }
+    }
+
     // Validate packages
-    if (!validatePackages()) {
+    if (!isLivestockShipmentType && !validatePackages()) {
       toast.error('Please fill all required package dimension fields');
       return;
     }
 
-    const availableBoxes = getAvailableBoxesFromOrder(selectedOrder);
-    const selectedBoxes = getSelectedBoxesTotal(packages);
-    if (availableBoxes !== null && selectedBoxes > availableBoxes) {
-      setBoxCountError({ available: availableBoxes, selected: selectedBoxes });
-      return;
+    if (!isLivestockShipmentType) {
+      const availableBoxes = getAvailableBoxesFromOrder(selectedOrder);
+      const selectedBoxes = getSelectedBoxesTotal(packages);
+      if (availableBoxes !== null && selectedBoxes > availableBoxes) {
+        setBoxCountError({ available: availableBoxes, selected: selectedBoxes });
+        return;
+      }
     }
 
     try {
@@ -1443,55 +1736,115 @@ const CreateGoxPage = () => {
         values.preferredVendorLocations.length > 0
           ? values.preferredVendorLocations.join(', ')
           : null;
+      const preferredLocationDetails =
+        values.preferredVendorLocations.length > 0
+          ? values.preferredVendorLocations.map((loc: string) => {
+              const parts = loc.split(',').map((p: string) => p.trim());
+              return { city: parts[0] || '', state: parts[1] || '', country: parts[2] || '' };
+            })
+          : null;
+
+      const parseIntOrNull = (value?: string): number | null => {
+        const trimmedValue = value?.trim();
+        if (!trimmedValue) return null;
+        const parsed = Number(trimmedValue);
+        if (!Number.isFinite(parsed) || !Number.isInteger(parsed)) {
+          return null;
+        }
+        return parsed;
+      };
+
+      const parseFloatOrNull = (value?: string): number | null => {
+        const trimmedValue = value?.trim();
+        if (!trimmedValue) return null;
+        const parsed = Number.parseFloat(trimmedValue);
+        return Number.isNaN(parsed) ? null : parsed;
+      };
+
+      const additionalNotes = values.requirementDetails?.trim() || null;
+
+      const selectedShipmentTypeEnum =
+        shipmentTypeEnumMap[selectedShipmentType.id] || 'GeneralCargo';
+      const linkedPpdPoId =
+        ppdPOIDForRawMaterial ||
+        ppdPoId ||
+        selectedLivestockOrderId ||
+        null;
+      const livestockInput = isLivestockShipmentType
+        ? {
+            headcount: parseIntOrNull(values.livestockHeadcount),
+            avgWeightPerAnimal: parseFloatOrNull(values.livestockAverageWeight),
+            species: values.livestockSpecies?.trim() || null,
+            breed: values.livestockBreed?.trim() || null,
+          }
+        : {};
 
       // Prepare deliveryData with package dimensions
-      const deliveryData = packages.map((pkg) => ({
-        PackageDimesions: {
-          boxCount:
-            pkg.numberOfBoxes && pkg.numberOfBoxes.trim()
-              ? isNaN(Number(pkg.numberOfBoxes))
-                ? null
-                : Number(pkg.numberOfBoxes)
-              : null,
-          height:
-            pkg.height && pkg.height.trim()
-              ? isNaN(Number(pkg.height))
-                ? null
-                : Number(pkg.height)
-              : null,
-          length:
-            pkg.length && pkg.length.trim()
-              ? isNaN(Number(pkg.length))
-                ? null
-                : Number(pkg.length)
-              : null,
-          measurementUnit: pkg.dimensionUnit || null,
-          unit: pkg.weightUnit || null,
-          weight:
-            pkg.weight && pkg.weight.trim()
-              ? isNaN(Number(pkg.weight))
-                ? null
-                : Number(pkg.weight)
-              : null,
-          width:
-            pkg.width && pkg.width.trim()
-              ? isNaN(Number(pkg.width))
-                ? null
-                : Number(pkg.width)
-              : null,
-        },
-      }));
+      const toNum = (v?: string) => (v?.trim() && !isNaN(Number(v)) ? Number(v) : null);
+      const deliveryData = isLivestockShipmentType
+        ? null
+        : packages.map((pkg) => {
+            const type = pkg.packageTypeName?.toUpperCase();
+            const packageTypeEnum = type
+              ? type.charAt(0) + type.slice(1).toLowerCase()
+              : null;
+            const isBox = type === 'BOX';
+            const isBag = type === 'BAG';
+            const isBarrel = type === 'BARREL';
+            const isContainer = type === 'CONTAINER';
+            return {
+              packageData: [
+                {
+                  packageType: packageTypeEnum,
+                  boxDimensions: isBox ? {
+                    dimensionUnit: pkg.dimensionUnit || null,
+                    length: toNum(pkg.length),
+                    width: toNum(pkg.width),
+                    height: toNum(pkg.height),
+                    weightUnit: pkg.weightUnit || null,
+                    weightPerBox: toNum(pkg.weight),
+                    numberOfBoxes: toNum(pkg.numberOfBoxes),
+                  } : null,
+                  bagDimensions: isBag ? {
+                    weightUnit: pkg.weightUnit || null,
+                    weightPerBag: toNum(pkg.weight),
+                    numberOfBags: toNum(pkg.numberOfBoxes),
+                  } : null,
+                  barrelDimensions: isBarrel ? {
+                    dimensionUnit: pkg.dimensionUnit || null,
+                    diameter: toNum(pkg.diameter),
+                    height: toNum(pkg.height),
+                    weightUnit: pkg.weightUnit || null,
+                    weightPerBarrel: toNum(pkg.weight),
+                    numberOfBarrels: toNum(pkg.numberOfBoxes),
+                  } : null,
+                  containerDimensions: isContainer ? {
+                    dimensionUnit: pkg.dimensionUnit || null,
+                    length: toNum(pkg.length),
+                    width: toNum(pkg.width),
+                    height: toNum(pkg.height),
+                    weightUnit: pkg.weightUnit || null,
+                    weightPerContainer: toNum(pkg.weight),
+                    numberOfContainers: toNum(pkg.numberOfBoxes),
+                  } : null,
+                },
+              ],
+            };
+          });
 
       // Prepare API input
       const input = {
-        ...(ppdPoId && { ppdPoId }),
-        ...(ppdPOIDForRawMaterial && { ppdPOIDForRawMaterial }),
+        ...(linkedPpdPoId && { ppdPOIDForRawMaterial: linkedPpdPoId }),
+         ppdPoId: linkedPpdPoId,
         ...(productIdIndex !== null && { productIdIndex }),
-        additionalNotes: values.requirementDetails || null,
+        additionalNotes: additionalNotes,
         attachments: formattedAttachments,
-        transportedBy: values.transportType || null,
+        transportedBy: isLivestockShipmentType
+          ? 'Road'
+          : values.transportType || null,
         title: values.requirementTitle || null,
         preferredLocation: preferredLocation,
+        preferredLocationDetails: preferredLocationDetails,
         expectedPickupDate: formatCalendarDateTimeUtcForApi(values.expectedPickupDate),
         expectedDeliveryDate: formatCalendarDateTimeUtcForApi(values.expectedDeliveryDate),
         exceptedAmount: values.expectedPrice
@@ -1499,6 +1852,9 @@ const CreateGoxPage = () => {
           : null,
         expiryDate: formatCalendarDateTimeUtcForApi(values.rfqExpiryDate),
         integrityTracker: false,
+        shipmentType: selectedShipmentTypeEnum,
+        inTransitTradePermission: false,
+        ...livestockInput,
         deliveryData: deliveryData,
         pickupAddress: {
           addressLine1: selectedPickupAddress.addressLine1 || null,
@@ -1521,6 +1877,7 @@ const CreateGoxPage = () => {
           contactPhone: selectedDeliveryAddress.contactPhone || null,
         },
       };
+      console.log("🚀 ~ handleSubmit ~ input:", input)
 
       // Call API
       const { data } = await createGoxRfqMutation({
@@ -1529,6 +1886,40 @@ const CreateGoxPage = () => {
         },
       });
       if (data?.createTransxRFQ?.success) {
+        // if (isLivestockShipmentType) {
+        //   const createdRfqIdFromResponse = data?.createTransxRFQ?.rfqId;
+        //   const createdRfqData = data?.createTransxRFQ?.data;
+        //   const createdRfqId =
+        //     createdRfqIdFromResponse ||
+        //     (typeof createdRfqData === 'string'
+        //       ? createdRfqData
+        //       : createdRfqData?.id || createdRfqData?.rfqId || null);
+
+        //   if (!createdRfqId) {
+        //     toast.error(
+        //       'RFQ created, but failed to get RFQ id for order connection'
+        //     );
+        //     return;
+        //   }
+
+        //   const { data: connectData } = await connectOrderToRFQMutation({
+        //     variables: {
+        //       input: {
+        //         rfqId: createdRfqId,
+        //         ppdPoId: linkedPpdPoId,
+        //       },
+        //     },
+        //   });
+
+        //   if (!connectData?.connectOrderToRFQ?.success) {
+        //     toast.error(
+        //       connectData?.connectOrderToRFQ?.message ||
+        //         'Failed to connect livestock order to RFQ'
+        //     );
+        //     return;
+        //   }
+        // }
+
         // toast.success(
         //   data.createTransxRFQ.message || 'RFQ created successfully!'
         // );
@@ -1538,6 +1929,8 @@ const CreateGoxPage = () => {
         // if (rfqId) {
         //   await matchTopRfq(values, rfqId)
         // }
+
+        window.location.href = '/app/new-rfq';
       } else {
         const errorMessage = data?.createTransxRFQ?.message;
         if (isBoxCountExceededMessage(errorMessage)) {
@@ -1572,6 +1965,56 @@ const CreateGoxPage = () => {
 
   // Form ref to update values when API data loads
   const formRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!isLivestockShipmentType || !formRef.current) return;
+
+    if (selectedLivestockOrder) {
+      formRef.current.setFieldValue(
+        'livestockHeadcount',
+        selectedLivestockOrder.item.quantity !== null
+          ? String(selectedLivestockOrder.item.quantity)
+          : ''
+      );
+      formRef.current.setFieldValue(
+        'livestockAverageWeight',
+        selectedLivestockOrder.item.weight !== null
+          ? String(selectedLivestockOrder.item.weight)
+          : ''
+      );
+      formRef.current.setFieldValue(
+        'livestockSpecies',
+        selectedLivestockOrder.item.categoryName || ''
+      );
+      formRef.current.setFieldValue(
+        'livestockBreed',
+        selectedLivestockOrder.item.subcategoryName || ''
+      );
+      return;
+    }
+
+    if (shouldShowLivestockOrderSelector && !selectedLivestockOrderId) {
+      formRef.current.setFieldValue('livestockHeadcount', '');
+      formRef.current.setFieldValue('livestockAverageWeight', '');
+      formRef.current.setFieldValue('livestockSpecies', '');
+      formRef.current.setFieldValue('livestockBreed', '');
+    }
+  }, [
+    isLivestockShipmentType,
+    selectedLivestockOrder,
+    selectedLivestockOrderId,
+    shouldShowLivestockOrderSelector,
+  ]);
+
+  // Enforce Road Transport for livestock shipment type.
+  useEffect(() => {
+    if (!isLivestockShipmentType || !formRef.current) return;
+
+    if (formRef.current.values?.transportType !== 'Road') {
+      formRef.current.setFieldValue('transportType', 'Road');
+      formRef.current.setFieldTouched('transportType', false);
+    }
+  }, [isLivestockShipmentType]);
 
   // Update form values when API data loads
   useEffect(() => {
@@ -1700,15 +2143,27 @@ const CreateGoxPage = () => {
     return () => clearTimeout(redirectTimer);
   }, [open, router]);
 
+  const handleShipmentTypeSelect = (shipmentType: ShipmentTypeOption) => {
+    setIsShipmentTypeModalOpen(false);
+    setSelectedShipmentType(shipmentType);
+    // Force Formik to reinitialize by changing the key
+    setShipmentTypeKey((prev) => prev + 1);
+    // Update URL after state update
+    setTimeout(() => {
+      updateShipmentTypeInUrl(shipmentType.id);
+    }, 0);
+  };
+
   return (
     <div className="create-gox-page">
       <div className="create-gox-container">
         <Formik
+          key={shipmentTypeKey}
           innerRef={formRef}
           initialValues={getInitialValues()}
           validationSchema={validationSchema}
           onSubmit={(values) => handleSubmit(values)}
-          enableReinitialize={isDetailMode}
+          enableReinitialize={true}
         >
           {({
             values,
@@ -1722,8 +2177,79 @@ const CreateGoxPage = () => {
           }) => (
             <Form>
               <TopHeader title="GOX Solutions" backoption={true} />
+              <div className="create-gox-card mb-4 mt-4">
+                <h5 className="create-gox-card-heading">Select Shipment Type</h5>
+                <div className="create-gox-card-content">
+                  <div className="gox-shipment-row">
+                    <div className="gox-shipment-left">
+                      <div className="gox-shipment-icon">
+                        <IoArrowForward size={20} />
+                      </div>
+                      <div className="gox-shipment-texts">
+                        <h6 className="gox-shipment-title">
+                          {selectedShipmentType.title}
+                        </h6>
+                        <p className="gox-shipment-description">
+                          {selectedShipmentType.description}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="gox-shipment-change-btn"
+                      onClick={() => setIsShipmentTypeModalOpen(true)}
+                    >
+                      Change
+                    </button>
+                  </div>
+                </div>
+              </div>
+              {shouldShowLivestockOrderSelector && (
+                <div className="create-gox-card mb-4">
+                  <h5 className="create-gox-card-heading mb-4">
+                    Select Livestock Seller PO
+                  </h5>
+                  <div className="create-gox-card-content">
+                    {errors.livestockSellerPO && touched.livestockSellerPO && (
+                      <div className={styles.errorMessage} style={{ marginBottom: '10px' }}>
+                        <IoWarning className={styles.errorIcon} size={15} />
+                        <span>{errors.livestockSellerPO}</span>
+                      </div>
+                    )}
+                    <select
+                      className={`address-form-input ${
+                        touched.livestockSellerPO && errors.livestockSellerPO
+                          ? styles.inputError
+                          : ''
+                      }`}
+                      value={selectedLivestockOrderId}
+                      onChange={(event) => {
+                        setSelectedLivestockOrderId(event.target.value);
+                        setFieldValue('livestockSellerPO', event.target.value);
+                        setFieldTouched('livestockSellerPO', true);
+                      }}
+                      onBlur={() => {
+                        setLivestockOrderTouched(true);
+                        setFieldTouched('livestockSellerPO', true);
+                      }}
+                      disabled={buyerLivestockOrdersLoading || isDetailMode}
+                    >
+                      <option value="">
+                        {buyerLivestockOrdersLoading
+                          ? 'Loading livestock orders...'
+                          : 'Select seller PO id'}
+                      </option>
+                      {livestockOrders.map((order) => (
+                        <option key={order.sellerPoId} value={order.sellerPoId}>
+                          {`${order.sellerPoId} : ${order.title || 'Untitled'}`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
               {/* Requirement Title */}
-              <div className="create-gox-card mb-4 mt-5">
+              <div className="create-gox-card mb-4">
                 <FormInput
                   name="requirementTitle"
                   placeholder="Enter a title for your requirement"
@@ -1969,14 +2495,15 @@ const CreateGoxPage = () => {
                         <select
                           className={styles.specifySelectInline}
                           name="transportType"
-                          value={values.transportType || ''}
+                          value={isLivestockShipmentType ? 'Road' : values.transportType || ''}
                           onChange={(event) => {
+                            if (isLivestockShipmentType) return;
                             setFieldValue('transportType', event.target.value);
                           }}
                           onBlur={() => {
                             setFieldTouched('transportType', true);
                           }}
-                          disabled={isDetailMode}
+                          disabled={isDetailMode || isLivestockShipmentType}
                         >
                           <option value="" disabled>
                             Select*
@@ -1992,12 +2519,133 @@ const CreateGoxPage = () => {
                 </div>
               </section>
 
-              {/* Package Dimensions & Weight */}
-              <div className="create-gox-card my-4">
-                <div className="create-gox-card-content">
+              {isLivestockShipmentType && (
+                <div className="create-gox-card my-4">
+                  <h5 className="create-gox-card-heading">Livestock Transport Details</h5>
+                  <div className="create-gox-card-content">
+                    <div className="livestock-grid">
+                      <div className="livestock-field">
+                        <label className="livestock-label" htmlFor="livestockHeadcount">
+                          Number of Animals (Headcount)*
+                        </label>
+                        <input
+                          type="number"
+                          id="livestockHeadcount"
+                          name="livestockHeadcount"
+                          className={`livestock-input ${
+                            errors.livestockHeadcount && touched.livestockHeadcount
+                              ? 'livestock-input-error'
+                              : ''
+                          }`}
+                          placeholder="e.g. 50"
+                          value={values.livestockHeadcount || ''}
+                          onChange={(event) =>
+                            setFieldValue('livestockHeadcount', event.target.value)
+                          }
+                          onBlur={() => setFieldTouched('livestockHeadcount', true)}
+                          disabled={
+                            isDetailMode || shouldLockLivestockPrefilledFields
+                          }
+                        />
+                        <p className="livestock-error">
+                          {errors.livestockHeadcount && touched.livestockHeadcount
+                            ? String(errors.livestockHeadcount)
+                            : ''}
+                        </p>
+                      </div>
+
+                      <div className="livestock-field">
+                        <label
+                          className="livestock-label"
+                          htmlFor="livestockAverageWeight"
+                        >
+                          Average Weight per Animal (kg)
+                        </label>
+                        <input
+                          type="number"
+                          id="livestockAverageWeight"
+                          name="livestockAverageWeight"
+                          className={`livestock-input ${
+                            errors.livestockAverageWeight &&
+                            touched.livestockAverageWeight
+                              ? 'livestock-input-error'
+                              : ''
+                          }`}
+                          placeholder="e.g. 450"
+                          value={values.livestockAverageWeight || ''}
+                          onChange={(event) =>
+                            setFieldValue('livestockAverageWeight', event.target.value)
+                          }
+                          onBlur={() => setFieldTouched('livestockAverageWeight', true)}
+                          disabled={
+                            isDetailMode || shouldLockLivestockPrefilledFields
+                          }
+                        />
+                        <p className="livestock-error">
+                          {errors.livestockAverageWeight &&
+                          touched.livestockAverageWeight
+                            ? String(errors.livestockAverageWeight)
+                            : ''}
+                        </p>
+                      </div>
+
+                      <div className="livestock-field">
+                        <label className="livestock-label" htmlFor="livestockSpecies">
+                          Species
+                        </label>
+                        <input
+                          type="text"
+                          id="livestockSpecies"
+                          name="livestockSpecies"
+                          className="livestock-input"
+                          placeholder="e.g. Cattle"
+                          value={values.livestockSpecies || ''}
+                          onChange={(event) =>
+                            setFieldValue('livestockSpecies', event.target.value)
+                          }
+                          onBlur={() => setFieldTouched('livestockSpecies', true)}
+                          disabled={
+                            isDetailMode || shouldLockLivestockPrefilledFields
+                          }
+                        />
+                        <p className="livestock-error"></p>
+                      </div>
+
+                      <div className="livestock-field">
+                        <label className="livestock-label" htmlFor="livestockBreed">
+                          Breed
+                        </label>
+                        <input
+                          type="text"
+                          id="livestockBreed"
+                          name="livestockBreed"
+                          className="livestock-input"
+                          placeholder="e.g. Angus"
+                          value={values.livestockBreed || ''}
+                          onChange={(event) =>
+                            setFieldValue('livestockBreed', event.target.value)
+                          }
+                          onBlur={() => setFieldTouched('livestockBreed', true)}
+                          disabled={
+                            isDetailMode || shouldLockLivestockPrefilledFields
+                          }
+                        />
+                        <p className="livestock-error"></p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {!isLivestockShipmentType && (
+                <div className="create-gox-card my-4">
+                 <div className="create-gox-card-content">
                   <PackageDimensionsForm
                     packages={packages}
+                    packageTypes={packageTypes}
+                    packageTypesLoading={packageTypesLoading}
                     onChange={isDetailMode ? () => {} : handlePackageChange}
+                    onTypeChange={isDetailMode ? (_i: number, _id: string, _n: string) => undefined : handleTypeChange}
                     onAdd={isDetailMode ? () => {} : handleAddPackage}
                     onRemove={isDetailMode ? () => {} : handleRemovePackage}
                     packageErrors={packageErrors}
@@ -2035,7 +2683,8 @@ const CreateGoxPage = () => {
                     }
                   />
                 </div>
-              </div>
+                </div>
+              )}
 
               {/* Preferred Vendor Location */}
               <div className="create-gox-card mb-4">
@@ -2047,26 +2696,28 @@ const CreateGoxPage = () => {
                     // label='Preferred Vendor Location'
                     locations={values.preferredVendorLocations || []}
                     onAdd={
-                      isDetailMode
-                        ? () => {}
-                        : (location: string) =>
-                            handleAddLocation(
-                              location,
-                              setFieldValue,
-                              setFieldTouched,
-                              values.preferredVendorLocations
-                            )
+                      (location: string) => {
+                        if (!isDetailMode) {
+                          handleAddLocation(
+                            location,
+                            setFieldValue,
+                            setFieldTouched,
+                            values.preferredVendorLocations
+                          );
+                        }
+                      }
                     }
                     onRemove={
-                      isDetailMode
-                        ? () => {}
-                        : (index: number) =>
-                            handleRemoveLocation(
-                              index,
-                              setFieldValue,
-                              setFieldTouched,
-                              values.preferredVendorLocations
-                            )
+                      (index: number) => {
+                        if (!isDetailMode) {
+                          handleRemoveLocation(
+                            index,
+                            setFieldValue,
+                            setFieldTouched,
+                            values.preferredVendorLocations
+                          );
+                        }
+                      }
                     }
                     placeholder="Type a city, state, or country"
                     disabled={isDetailMode}
@@ -2112,6 +2763,32 @@ const CreateGoxPage = () => {
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
+                            htmlFor="pickupAddressLabelName"
+                          >
+                            Label Name <span className="required">*</span>
+                          </label>
+                          <input
+                            id="pickupAddressLabelName"
+                            type="text"
+                            className="address-form-input"
+                            value={newPickupAddress.addressLableName || ''}
+                            onChange={(e) =>
+                              handleNewPickupAddressFieldChange(
+                                'addressLableName',
+                                e.target.value
+                              )
+                            }
+                            placeholder="e.g. Home, Office"
+                          />
+                          {pickupAddressErrors.addressLableName && (
+                            <p className="address-form-error">
+                              {pickupAddressErrors.addressLableName}
+                            </p>
+                          )}
+                        </div>
+                        <div className="address-form-field">
+                          <label
+                            className="address-form-label"
                             htmlFor="pickupAddressLine1"
                           >
                             Address Line 1 <span className="required">*</span>
@@ -2136,6 +2813,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2156,8 +2835,6 @@ const CreateGoxPage = () => {
                             }
                           />
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2183,6 +2860,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2208,8 +2887,6 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2235,6 +2912,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2261,65 +2940,119 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
                             htmlFor="pickupContactName"
                           >
-                            Contact Name
+                            Contact Person <span className="required">*</span>
                           </label>
                           <input
                             id="pickupContactName"
                             type="text"
                             className="address-form-input"
-                            value={newPickupAddress.contactName}
+                            value={newPickupAddress.contactName || ''}
                             onChange={(e) =>
                               handleNewPickupAddressFieldChange(
                                 'contactName',
                                 e.target.value
                               )
                             }
+                            placeholder="Contact person name"
                           />
+                          {pickupAddressErrors.contactName && (
+                            <p className="address-form-error">
+                              {pickupAddressErrors.contactName}
+                            </p>
+                          )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
                             htmlFor="pickupContactPhone"
                           >
-                            Contact Phone
+                            Contact Number <span className="required">*</span>
                           </label>
                           <input
                             id="pickupContactPhone"
-                            type="text"
+                            type="tel"
                             className="address-form-input"
-                            value={newPickupAddress.contactPhone}
+                            value={newPickupAddress.contactPhone || ''}
                             onChange={(e) =>
                               handleNewPickupAddressFieldChange(
                                 'contactPhone',
                                 e.target.value
                               )
                             }
+                            placeholder="Contact number"
                           />
+                          {pickupAddressErrors.contactPhone && (
+                            <p className="address-form-error">
+                              {pickupAddressErrors.contactPhone}
+                            </p>
+                          )}
+                        </div>
+                        <div className="address-form-field">
+                          <label
+                            className="address-form-label"
+                            htmlFor="pickupEmail"
+                          >
+                            Email <span className="required">*</span>
+                          </label>
+                          <input
+                            id="pickupEmail"
+                            type="email"
+                            className="address-form-input"
+                            value={newPickupAddress.email || ''}
+                            onChange={(e) =>
+                              handleNewPickupAddressFieldChange(
+                                'email',
+                                e.target.value
+                              )
+                            }
+                            placeholder="Email address"
+                          />
+                          {pickupAddressErrors.email && (
+                            <p className="address-form-error">
+                              {pickupAddressErrors.email}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="address-form-actions">
-                        <button
-                          type="button"
-                          className="address-form-cancel"
-                          onClick={handleCancelPickupAddress}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          className="address-form-save"
-                          onClick={() => handleSavePickupAddress(setFieldValue)}
-                          disabled={savingAddress}
-                        >
-                          {savingAddress ? 'Saving...' : 'Save Address'}
-                        </button>
+                        <label className="address-default-checkbox-label">
+                          <input
+                            type="checkbox"
+                            className="address-default-checkbox"
+                            checked={newPickupAddress.isDefault || false}
+                            onChange={(e) =>
+                              setNewPickupAddress((prev) => ({
+                                ...prev,
+                                isDefault: e.target.checked,
+                              }))
+                            }
+                          />
+                          Set as default
+                        </label>
+                        <div className="address-form-action-buttons">
+                          <button
+                            type="button"
+                            className="address-form-cancel"
+                            onClick={handleCancelPickupAddress}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="address-form-save"
+                            onClick={() => handleSavePickupAddress(setFieldValue)}
+                            disabled={savingAddress}
+                          >
+                            {savingAddress ? 'Saving...' : 'Save Address'}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -2364,6 +3097,32 @@ const CreateGoxPage = () => {
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
+                            htmlFor="deliveryAddressLabelName"
+                          >
+                            Label Name <span className="required">*</span>
+                          </label>
+                          <input
+                            id="deliveryAddressLabelName"
+                            type="text"
+                            className="address-form-input"
+                            value={newDeliveryAddress.addressLableName || ''}
+                            onChange={(e) =>
+                              handleNewDeliveryAddressFieldChange(
+                                'addressLableName',
+                                e.target.value
+                              )
+                            }
+                            placeholder="e.g. Home, Office"
+                          />
+                          {deliveryAddressErrors.addressLableName && (
+                            <p className="address-form-error">
+                              {deliveryAddressErrors.addressLableName}
+                            </p>
+                          )}
+                        </div>
+                        <div className="address-form-field">
+                          <label
+                            className="address-form-label"
                             htmlFor="deliveryAddressLine1"
                           >
                             Address Line 1 <span className="required">*</span>
@@ -2388,6 +3147,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2408,8 +3169,6 @@ const CreateGoxPage = () => {
                             }
                           />
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2435,6 +3194,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2460,8 +3221,6 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2487,6 +3246,8 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
@@ -2513,67 +3274,121 @@ const CreateGoxPage = () => {
                             </p>
                           )}
                         </div>
-                      </div>
-                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
                             htmlFor="deliveryContactName"
                           >
-                            Contact Name
+                            Contact Person <span className="required">*</span>
                           </label>
                           <input
                             id="deliveryContactName"
                             type="text"
                             className="address-form-input"
-                            value={newDeliveryAddress.contactName}
+                            value={newDeliveryAddress.contactName || ''}
                             onChange={(e) =>
                               handleNewDeliveryAddressFieldChange(
                                 'contactName',
                                 e.target.value
                               )
                             }
+                            placeholder="Contact person name"
                           />
+                          {deliveryAddressErrors.contactName && (
+                            <p className="address-form-error">
+                              {deliveryAddressErrors.contactName}
+                            </p>
+                          )}
                         </div>
+                      </div>
+                      <div className="address-form-row">
                         <div className="address-form-field">
                           <label
                             className="address-form-label"
                             htmlFor="deliveryContactPhone"
                           >
-                            Contact Phone
+                            Contact Number <span className="required">*</span>
                           </label>
                           <input
                             id="deliveryContactPhone"
-                            type="text"
+                            type="tel"
                             className="address-form-input"
-                            value={newDeliveryAddress.contactPhone}
+                            value={newDeliveryAddress.contactPhone || ''}
                             onChange={(e) =>
                               handleNewDeliveryAddressFieldChange(
                                 'contactPhone',
                                 e.target.value
                               )
                             }
+                            placeholder="Contact number"
                           />
+                          {deliveryAddressErrors.contactPhone && (
+                            <p className="address-form-error">
+                              {deliveryAddressErrors.contactPhone}
+                            </p>
+                          )}
+                        </div>
+                        <div className="address-form-field">
+                          <label
+                            className="address-form-label"
+                            htmlFor="deliveryEmail"
+                          >
+                            Email <span className="required">*</span>
+                          </label>
+                          <input
+                            id="deliveryEmail"
+                            type="email"
+                            className="address-form-input"
+                            value={newDeliveryAddress.email || ''}
+                            onChange={(e) =>
+                              handleNewDeliveryAddressFieldChange(
+                                'email',
+                                e.target.value
+                              )
+                            }
+                            placeholder="Email address"
+                          />
+                          {deliveryAddressErrors.email && (
+                            <p className="address-form-error">
+                              {deliveryAddressErrors.email}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="address-form-actions">
-                        <button
-                          type="button"
-                          className="address-form-cancel"
-                          onClick={handleCancelDeliveryAddress}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          className="address-form-save"
-                          onClick={() =>
-                            handleSaveDeliveryAddress(setFieldValue)
-                          }
-                          disabled={savingAddress}
-                        >
-                          {savingAddress ? 'Saving...' : 'Save Address'}
-                        </button>
+                        <label className="address-default-checkbox-label">
+                          <input
+                            type="checkbox"
+                            className="address-default-checkbox"
+                            checked={newDeliveryAddress.isDefault || false}
+                            onChange={(e) =>
+                              setNewDeliveryAddress((prev) => ({
+                                ...prev,
+                                isDefault: e.target.checked,
+                              }))
+                            }
+                          />
+                          Set as default
+                        </label>
+                        <div className="address-form-action-buttons">
+                          <button
+                            type="button"
+                            className="address-form-cancel"
+                            onClick={handleCancelDeliveryAddress}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="address-form-save"
+                            onClick={() =>
+                              handleSaveDeliveryAddress(setFieldValue)
+                            }
+                            disabled={savingAddress}
+                          >
+                            {savingAddress ? 'Saving...' : 'Save Address'}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -2611,14 +3426,23 @@ const CreateGoxPage = () => {
                       <button
                         type="submit"
                         className="create-gox-submit-button"
-                        disabled={creatingRfq}
+                        disabled={creatingRfq || connectingOrderToRfq}
+                        onClick={() => { if (!isLivestockShipmentType) validatePackages(); }}
                       >
-                        {creatingRfq ? 'Submitting...' : 'Submit'}
+                        {creatingRfq || connectingOrderToRfq
+                          ? 'Submitting...'
+                          : 'Submit'}
                       </button>
                     )}
                   </div>
                 </div>
               </div>
+
+              <ShipmentTypeSelectModal
+                isOpen={isShipmentTypeModalOpen}
+                onClose={() => setIsShipmentTypeModalOpen(false)}
+                onSelect={handleShipmentTypeSelect}
+              />
             </Form>
           )}
         </Formik>

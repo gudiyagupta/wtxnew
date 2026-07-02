@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 
 export const useCountdownTimer = (
-  endTime: string,
-  startTime: string,
-  type: string
+  endTime: string | undefined,
+  startTime: string | undefined,
+  type: string | undefined
 ) => {
   const [timeLeft, setTimeLeft] = useState(
     calculateTimeLeft(endTime, startTime)
@@ -33,10 +33,10 @@ export const useCountdownTimer = (
   return timeLeft;
 };
 
-const calculateTimeLeft = (endTime: string, startTime: string) => {
+const calculateTimeLeft = (endTime: string | undefined, startTime: string | undefined) => {
   const now = new Date();
-  const start = new Date(startTime);
-  const end = new Date(endTime);
+  const start = new Date(startTime ?? now);
+  const end = new Date(endTime ?? now);
 
   const difference = end.getTime() - now.getTime();
 

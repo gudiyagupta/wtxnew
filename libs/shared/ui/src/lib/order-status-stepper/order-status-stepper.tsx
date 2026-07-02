@@ -61,6 +61,9 @@ const mapApiStatusToStep = (apiStatus: string): string => {
     ON_HOLD: 'On Hold',
     // 'PROCESS': 'Process',
     PROCESSING: 'Processing',
+    PENDING_CONFIRMATION: 'Ready for Pickup',
+    DRIVER_CONFIRMED: 'Ready for Pickup',
+    REASSIGNMENT_REQUIRED: 'Ready for Pickup',
     READY_FOR_PICKUP: 'Ready for Pickup',
     READY_FOR_PICKUP_SELLER: 'Ready for Pickup',
     READY_FOR_PICKUP_BUYER: 'Ready for Pickup',
@@ -97,7 +100,7 @@ export function OrderStatusStepper({
   // Map current status to step name
   const currentStepName = mapApiStatusToStep(currentStatus);
 
-  const hasTimeline = !!timeline && Object.keys(timeline).length > 0;
+   const hasTimeline = !!timeline && Object.values(timeline).some((v) => v === true);
   const transxProgress = getTransxProgress(timeline, hasTimeline);
 
   // Calculate current step index based on timeline or status
@@ -358,7 +361,9 @@ export function OrderStatusStepper({
     return step;
   };
   return (
-    <div className={`${styles.progressTracker} ${styles.sellerProgressTracker} ${className}`}>
+    <div
+      className={`${styles.progressTracker} ${styles.sellerProgressTracker} ${className}`}
+    >
       <div className={styles.stageLabelsContainer}>
         <div
           className={`${styles.stageLabelWrapper} ${styles.stageLabelCommunication}`}
@@ -382,7 +387,8 @@ export function OrderStatusStepper({
             // Progress line stops at "Ready for Pickup" (index 5)
             const shouldShowAsActive =
               completed ||
-              (active && (transxProgress.useTransxProgress ? index <= 6 : index <= 5));
+              (active &&
+                (transxProgress.useTransxProgress ? index <= 6 : index <= 5));
 
             return (
               <div key={step} className={styles.stepperStep}>

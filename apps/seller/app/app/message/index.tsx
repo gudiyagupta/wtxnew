@@ -5,7 +5,7 @@ import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 // static imports
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, BlockedUserBanner } from '@wtx/shared/ui';
 import {
   ChatBox,
   ChatComponent,
@@ -362,7 +362,6 @@ const Message = () => {
     if (!Messagesocket) return;
 
     const handleNewMessage = (data: any) => {
-      console.log('[Seller] newMessage event:', data);
       const newMsg = data?.data;
       const isCurrentChat = selectedUser?.id === newMsg?.chatId;
 
@@ -405,7 +404,6 @@ const Message = () => {
 
     // Handle message delivered status
     const handleMessageDelivered = (payload: any) => {
-      console.log('Message delivered event:', payload);
       
       // Handle array format: ["User_Online_Message_Delivered", {...}]
       const data = Array.isArray(payload) ? payload[1] : payload;
@@ -430,7 +428,6 @@ const Message = () => {
 
     // Handle message read status
     const handleMessageRead = (payload: any) => {
-      console.log('Message read event:', payload);
       
       // Handle array format: ["User_Online_Message_Read", {...}]
       const data = Array.isArray(payload) ? payload[1] : payload;
@@ -455,7 +452,6 @@ const Message = () => {
 
     // Handle user online/offline status
     const handleUserStatus = (payload: any) => {
-      console.log('User status event:', payload);
       
       // Handle array format or direct payload
       const data = Array.isArray(payload) ? payload[1] : payload;
@@ -520,10 +516,7 @@ const Message = () => {
       
       
       // The status field contains 'typing' or 'stopTyping'
-      const status = data?.status;
-      
-      console.log('Status:', status, 'Success:', data?.success);
-      
+      const status = data?.status;      
       // If success is true and we have a status
       if (data?.success && status) {
         if (status === 'typing') {
@@ -716,7 +709,11 @@ const Message = () => {
       const groupChatId = user.groupChatId || user.id;
       try {
         const messages = await getGroupMessages(groupChatId);
-        setMessageList(messages.map((msg: any) => transformMessageData(msg)));
+        const sortedMessages = [...messages].sort(
+          (a: any, b: any) =>
+            new Date(a?.updatedAt || a?.createdAt).getTime() - new Date(b?.updatedAt || b?.createdAt).getTime()
+        );
+        setMessageList(sortedMessages.map((msg: any) => transformMessageData(msg)));
       } catch {
         setMessageList([]);
       }
@@ -739,7 +736,13 @@ const Message = () => {
       setmesssageLoading(true);
       const groupChatId = user.groupChatId || user.id;
       getGroupMessages(groupChatId)
-        .then((messages) => setMessageList(messages.map((msg: any) => transformMessageData(msg))))
+        .then((messages: any[]) => {
+          const sortedMessages = [...messages].sort(
+            (a: any, b: any) =>
+              new Date(a?.updatedAt || a?.createdAt).getTime() - new Date(b?.updatedAt || b?.createdAt).getTime()
+          );
+          setMessageList(sortedMessages.map((msg: any) => transformMessageData(msg)));
+        })
         .catch(() => setMessageList([]))
         .finally(() => setmesssageLoading(false));
     } else {
@@ -848,13 +851,20 @@ const Message = () => {
         )
         .map((message: any) => ({
           ...message,
-          // Map messageDeliveryStatus to status for UI
           status: message.messageDeliveryStatus?.toLowerCase() || 'sent',
-          // Map replyMessageId to replyMessage for UI
           replyMessage: message.replyMessageId || null,
         }));
       setMessageList(updatedList || []);
       setmesssageLoading(false);
+
+      const derivedIsBlockedByMe = data?.blocked
+        ? !!(data.blocked.buyer || data.blocked.ppd || data.blocked.transx)
+        : data?.isBlockedByMe;
+      if (derivedIsBlockedByMe !== undefined) {
+        setSelectedUser((prev: any) =>
+          prev ? { ...prev, isBlockedByMe: !!derivedIsBlockedByMe } : prev
+        );
+      }
     };
 
     // Add listener once
@@ -945,9 +955,6 @@ const Message = () => {
   };
 
   const handleUserTypeSelect = (userType: any) => {
-    console.log('Selected RFQ/PO:', selectedRFQPO);
-    console.log('Selected User Type:', userType);
-    
     // TODO: Implement logic to create new chat with selected RFQ/PO and user type
     // This will involve calling your backend API to create a new conversation
     toast.success(`Starting new chat with ${userType.type} about ${selectedRFQPO?.id}`);
@@ -1012,11 +1019,7 @@ const Message = () => {
           sellerId: currentSellerId,
           [userTypeField]: userId,
         };
-
-        console.log('[handleChatSelect] Emitting createChat:', CreateChatBody);
-
         const successHandler = (data: any) => {
-          console.log('[handleChatSelect] Received success:', data);
           if (data?.success && data?.data) {
             resolve(data.data);
           } else {
@@ -1037,8 +1040,6 @@ const Message = () => {
         Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, errorHandler);
         Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
       });
-
-      console.log('[handleChatSelect] Chat created/exists:', createdChat);
 
       // Ensure receiverUser has the fullName from our selection
       const chatWithName = {
@@ -1071,6 +1072,20 @@ const Message = () => {
       console.error('Error handling chat selection:', error);
       toast.error('Failed to open chat');
     }
+  };
+
+  // Block/Unblock chat socket emit
+  const blockUnblockChatHandler = (block: boolean) => {
+    Messagesocket.emit(SOCKET_MESSAGE_EVENTS.BLOCK_CHAT, {
+      chatId: selectedUser?.id,
+      blockBuyer: selectedUser?.buyerId ? block : false,
+      blockPpd: selectedUser?.ppdId ? block : false,
+      blockTransx: selectedUser?.transxId ? block : false,
+      blockSeller: false,
+    });
+    setSelectedUser((prev: any) =>
+      prev ? { ...prev, isBlockedByMe: block } : prev
+    );
   };
 
   // Mute Unmute chat socket emit
@@ -1365,6 +1380,7 @@ const Message = () => {
                             setCustomSelected={setCustomSelected}
                             clearChatHandler={clearChatHandler}
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
+                            blockUnblockChatHandler={!isGroupChat ? blockUnblockChatHandler : undefined}
                             setIsChatOpen={handleBackToList}
                             onGroupDetailsOpen={isGroupChat ? () => setIsGroupDetailsOpen(true) : undefined}
                             groupChatOnlineCount={isGroupChat ? groupChatOnlineCount : undefined}
@@ -1399,24 +1415,29 @@ const Message = () => {
                             isGroupChat={isGroupChat}
                           />
                           <div>
-                            <ChatBox
-                              media={media}
-                              mentionedPoList={mentionedPoList}
-                              mentionedRfqList={mentionedRfqList}
-                              value={value}
-                              setValue={setValue}
-                              sendMessageHandler={sendMessageHandler}
-                              setOpenMessageOrder={setOpenMessageOrder}
-                              setOpenRFD={setOpenRFD}
-                              setMedia={setMedia}
-                              replyToMessage={replyToMessage}
-                              setReplyToMessage={setReplyToMessage}
-                              selectedUser={selectedUser}
-                              emitTyping={emitTyping}
-                              isGroupChat={isGroupChat}
-                              orderStatus={groupOrderStatus?.orderStatus || selectedUser?.orderStatus}
-                              groupParticipants={getGroupParticipants().map((p) => ({ businessName: p.businessName, role: p.role }))}
-                            />
+                            {selectedUser?.isBlockedByMe ? (
+                              <BlockedUserBanner onUnblock={() => blockUnblockChatHandler(false)} />
+                            ) : (
+                              <ChatBox
+                                media={media}
+                                mentionedPoList={mentionedPoList}
+                                mentionedRfqList={mentionedRfqList}
+                                value={value}
+                                setValue={setValue}
+                                sendMessageHandler={sendMessageHandler}
+                                setOpenMessageOrder={setOpenMessageOrder}
+                                setOpenRFD={setOpenRFD}
+                                setMedia={setMedia}
+                                replyToMessage={replyToMessage}
+                                setReplyToMessage={setReplyToMessage}
+                                selectedUser={selectedUser}
+                                emitTyping={emitTyping}
+                                isGroupChat={isGroupChat}
+                                isBlockedByMe={!!selectedUser?.isBlockedByMe}
+                                orderStatus={groupOrderStatus?.orderStatus || selectedUser?.orderStatus}
+                                groupParticipants={getGroupParticipants().map((p) => ({ businessName: p.businessName, role: p.role }))}
+                              />
+                            )}
                           </div>
                         </div>
                       )}

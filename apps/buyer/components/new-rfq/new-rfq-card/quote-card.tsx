@@ -1,11 +1,14 @@
 import moment from 'moment';
+import Image from 'next/image';
 import styles from './quote-card.module.css';
-import { NO_IMAGE_AVAILABLE_ICON, NO_PROFILE_IMAGE } from '../../../assets';
+import { WTX_LOGO_2 } from 'apps/buyer/assets';
 import PERCENT_ARC from '../../../assets/rfq/percentArc.svg';
 import VERIFY_BADGE from '../../../assets/verify-badge.png';
 import VERIFIED_CHECK from '../../../assets/rightVerified.png';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import { formatUnit } from '@wtx/helper';
 import Tooltip from '../../tooltip/DynamicTooltip';
+import { useState } from 'react';
 
 export interface ServiceSnapshot {
   serviceId?: string;
@@ -61,6 +64,8 @@ export interface QuoteCardData {
   unit?: string;
   businessInfo?: any;
   integrityTracker?: boolean;
+  shipmentType?: string;
+  isLivestock?: boolean;
   transportQuotePrice?: number;
   // PPD Services
   connectedPpdServices?: ConnectedPpdService[];
@@ -136,9 +141,20 @@ export const QuoteCard = ({
     cardClasses.push(styles.quoteCardHighlighted);
   }
   const { convertPrice } = useConvertedPrice();
+  const [productImageError, setProductImageError] = useState(false);
   // Sourcing flag
   const isTransxRFQ = sourcing === 'TransxRFQ';
   const isPpdrRFQ = sourcing === 'PpdrRFQ';
+  const isLivestockRFQ = (() => {
+    if (quote.isLivestock === true) return true;
+    const shipmentType = String(quote.shipmentType || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[_\s-]+/g, '');
+    if (shipmentType.includes('livestock')) return true;
+    const unit = String(quote.unit || '').trim().toLowerCase();
+    return unit === 'head';
+  })();
   // Calculate star fill
   const fullStars = Math.floor(quote.averageRating);
   const hasHalfStar = quote.averageRating % 1 >= 0.5;
@@ -243,6 +259,7 @@ export const QuoteCard = ({
       (quote.productImage as any)?.image?.trim() ||
       '';
   })();
+  console.log("🚀 ~ QuoteCard ~ resolvedProductImage:", resolvedProductImage)
   const serviceSlug = quote.connectedPpdServices?.[0]?.snapshot?.slug?.trim() || '';
 
   return (
@@ -274,7 +291,7 @@ export const QuoteCard = ({
         {/* Right: Action Buttons */}
         {showTopRight && (
           <div className={styles.topRight}>
-        {showAiMatch && quote.aiMatch !== undefined && quote.aiMatch !== null && !(sourcing === 'SellerRFQ' && type === 'invited') && (
+            {showAiMatch && quote.aiMatch !== undefined && quote.aiMatch !== null && !(sourcing === 'SellerRFQ' && type === 'invited') && (
               <Tooltip customTrigger={
                 <div className={styles.aiMatchContainer}>
                   <div className={styles.aiSquare}>AI</div>
@@ -285,9 +302,11 @@ export const QuoteCard = ({
                   <div className={styles.aiMatchGauge}>
                     <div className={styles.gaugeWrapper}>
                       {/* Arc background image */}
-                      <img
-                        src={PERCENT_ARC.src}
+                      <Image
+                        src={PERCENT_ARC}
                         alt="gauge"
+                        width={41}
+                        height={21}
                         className={styles.gaugeArc}
                       />
                       {/* Tick/needle overlay */}
@@ -393,16 +412,14 @@ export const QuoteCard = ({
             {/* Top Section: Image, Title, Rating */}
             <div className={styles.leftTop}>
               <div className={styles.productImageWrapper}>
-                <img
-                  src={resolvedProductImage || NO_IMAGE_AVAILABLE_ICON.src}
+                <Image
+                  src={productImageError ? WTX_LOGO_2.src : (resolvedProductImage || WTX_LOGO_2.src)}
                   alt={isPpdrRFQ && quote.connectedPpdServices?.[0]?.snapshot?.title ? quote.connectedPpdServices[0].snapshot.title : quote.productName}
                   className={styles.productImage}
-                  onError={(event) => {
-                    const target = event.currentTarget;
-                    if (target.src !== NO_IMAGE_AVAILABLE_ICON.src) {
-                      target.src = NO_IMAGE_AVAILABLE_ICON.src;
-                    }
-                  }}
+                  width={100}
+                  height={100}
+                  unoptimized
+                  onError={() => setProductImageError(true)}
                 />
               </div>
 
@@ -430,18 +447,22 @@ export const QuoteCard = ({
                 )}
               </div>
 
-              <div className={styles.ratingBox}>
-                <span className={styles.ratingValue}>
-                  {quote?.productRating?.toFixed(1)}
-                </span>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="#404040"
-                  className={styles.ratingStarIcon}
-                >
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                </svg>
-              </div>
+              {quote?.productRating !== undefined &&
+                quote?.productRating !== null &&
+                Number(quote.productRating) > 0 && (
+                <div className={styles.ratingBox}>
+                  <span className={styles.ratingValue}>
+                    {quote?.productRating?.toFixed(1)}
+                  </span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="#404040"
+                    className={styles.ratingStarIcon}
+                  >
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                  </svg>
+                </div>
+              )}
             </div>
 
             {/* Bottom Section: Firm Name with Stars, Address */}
@@ -544,11 +565,11 @@ export const QuoteCard = ({
                   isTransxRFQ ? 'Qty for quote' : 'Qty for Boxes'}
                 </span>
                 <span className={styles.detailValue}>
-                  {quote.quantity || 'N/A'} {quote.unit || ''}
+                  {quote.quantity || 'N/A'} {formatUnit(quote.unit) || ''}
                 </span>
               </div>
             )}
-            {isTransxRFQ && quote.integrityTracker !== undefined && (
+            {isTransxRFQ && !isLivestockRFQ && quote.integrityTracker !== undefined && (
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Integrity tracker</span>
                 <span className={styles.detailValue}>

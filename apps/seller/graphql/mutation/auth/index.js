@@ -159,14 +159,17 @@ export const FIND_USDA_ACTION = gql`
       message
       data {
         name
-      address
-      streetLine1
-      state
-      city
-      stateCode
-      zipcode
-      sellerId
+        address
+        streetLine1
+        state
+        city
+        stateCode
+        zipcode
+        sellerId
       }
+      totalCount
+      page
+      limit
     }
   }
 `;

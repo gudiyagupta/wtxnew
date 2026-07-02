@@ -3,11 +3,14 @@
 import { useQuery, useMutation } from '@apollo/client';
 import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { formatUnit } from '@wtx/helper';
+import { PackagePlus, Store, FileBarChart, ArrowRight, Sparkles } from 'lucide-react';
 import {
   DashboardDateFilter,
   DashboardDateFilterCustomRange,
   DashboardDateFilterIsoRange,
   DashboardDateFilterPreset,
+  Spinner,
   getDashboardDatePresetRange,
 } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
@@ -176,7 +179,7 @@ const DashboardControl = () => {
   const [newStockQuantity, setNewStockQuantity] = useState(0);
   const [isUpdatingStock, setIsUpdatingStock] = useState(false);
   const [dashboardDatePreset, setDashboardDatePreset] =
-    useState<DashboardDateFilterPreset>('week');
+    useState<DashboardDateFilterPreset>('month');
   const [dashboardCustomRange, setDashboardCustomRange] =
     useState<DashboardDateFilterCustomRange>({
       startDate: null,
@@ -184,7 +187,7 @@ const DashboardControl = () => {
     });
   const [dashboardDateRange, setDashboardDateRange] =
     useState<DashboardDateFilterIsoRange>(() =>
-      getDashboardDatePresetRange('week')
+      getDashboardDatePresetRange('month')
     );
 
   const [currentStockPage, setCurrentStockPage] = useState(1);
@@ -366,8 +369,11 @@ const DashboardControl = () => {
     if (isAllowed) window.location.href = '/app/product';
   };
 
+  const isNewUser = !sellerloading && getKycStatus(SellerDetail?.kyc ?? null);
+
   // ── Main render ────────────────────────────────────────────────────────────
   return (
+    <Spinner show={loading}>
     <motion.section
       className="seller-dashboard"
       variants={shellVariants}
@@ -383,6 +389,10 @@ const DashboardControl = () => {
         Welcome, {heroName}
       </motion.h1>
 
+      {isNewUser && <GrowSection />}
+
+      {!isNewUser && (
+        <>
       {/* Stage 2 + 4: Charts cascade */}
       <motion.div
         className="seller-dashboard__chart-grid"
@@ -577,6 +587,7 @@ const DashboardControl = () => {
       </motion.div>
 
       {/* Stock overview */}
+      {stockAlerts.length > 0 && (
       <motion.div
         className="stock-overview"
         variants={sectionVariants}
@@ -610,9 +621,9 @@ const DashboardControl = () => {
                       <tr key={index} style={{ backgroundColor: 'white' }}>
                         <td className="fw-semibold">{alert.productName}</td>
                         <td>{alert.categoryName}</td>
-                        <td>{alert.availableStock} {alert.unitType}</td>
-                        <td>{alert.minOrderQuantity} {alert.unitType}</td>
-                        <td>${alert.price}/{alert.unitType}</td>
+                        <td>{alert.availableStock} {formatUnit(alert.unitType)}</td>
+                        <td>{alert.minOrderQuantity} {formatUnit(alert.unitType)}</td>
+                        <td>${alert.price}/{formatUnit(alert.unitType)}</td>
                         <td>
                           <span className={`badge ${stockStatusColor} text-dark-primary`}>{alert.alertType}</span>
                         </td>
@@ -648,6 +659,9 @@ const DashboardControl = () => {
           )}
         </div>
       </motion.div>
+      )}
+        </>
+      )}
 
       {showOnboardingAlert && (
         <AlertWarningModal
@@ -674,8 +688,73 @@ const DashboardControl = () => {
         isLoading={isUpdatingStock}
       />
     </motion.section>
+    </Spinner>
   );
 };
+
+function GrowSection() {
+  const quickActions = [
+    {
+      icon: <PackagePlus size={22} />,
+      title: 'List Your Products',
+      description: 'Add products to the marketplace and make them discoverable by buyers searching globally.',
+      cta: 'Add Products',
+      href: '/app/product',
+      iconClass: 'grow-card__icon--purple',
+    },
+    {
+      icon: <Store size={22} />,
+      title: 'Create Your Storefront',
+      description: 'Build your digital business presence with company information, certifications, and product catalogs.',
+      cta: 'Create Storefront',
+      href: '/seller-storefront/Fast-Suppliers',
+      iconClass: 'grow-card__icon--blue',
+    },
+    {
+      icon: <FileBarChart size={22} />,
+      title: 'Reply to RFQs',
+      description: 'Review sourcing requests from buyers and submit competitive quotations to win business.',
+      cta: 'View RFQs',
+      href: '/app/rfq',
+      iconClass: 'grow-card__icon--green',
+    },
+  ];
+
+  return (
+    <div className="grow-section">
+      <div className="grow-hero">
+        <div className="grow-hero__overlay" aria-hidden />
+        <div className="grow-hero__content">
+          <span className="grow-hero__badge">
+            <Sparkles size={13} /> Get Started
+          </span>
+          <h2 className="grow-hero__title">
+            Grow your global business on{' '}
+            <span className="grow-hero__gradient">World TradeX</span>
+          </h2>
+          <p className="grow-hero__desc">
+            Showcase your products, respond to buyer RFQs, and build a trusted storefront that
+            reaches buyers worldwide. Your performance insights and business opportunities will
+            appear here as you start selling.
+          </p>
+        </div>
+      </div>
+
+      <div className="grow-cards">
+        {quickActions.map((action) => (
+          <a key={action.href} href={action.href} className="grow-card">
+            <div className={`grow-card__icon ${action.iconClass}`}>{action.icon}</div>
+            <h3 className="grow-card__title">{action.title}</h3>
+            <p className="grow-card__desc">{action.description}</p>
+            <span className="grow-card__cta">
+              {action.cta} <ArrowRight size={14} className="grow-card__arrow" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default DashboardControl;
 

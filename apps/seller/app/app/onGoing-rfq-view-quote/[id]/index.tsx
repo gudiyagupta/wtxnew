@@ -3,34 +3,24 @@
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Spinner, RFQDetailsCard, ChangeRequestCard, PageHeader, Badge, QuoteDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
 import { Formik } from 'formik';
-import parse from 'html-react-parser';
-// import article from '../../../../assets/article.png';
-// import galleryBlack from '../../../../assets/galleryBlack.png';
-// import pdfPic from '../../../../assets/picture_as_pdf.png';
-// import download from '../../../../assets/Download.png';
-
 // static imports
-import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import {
   GET_ONGOING_ACCEPRED_QUOTE_DETAIL,
-  GET_ONGOING_RFQ_LIST,
-  RFQ_BY_QUOTE_ID,
 } from '../../../../graphql/queries/rfq';
-import { GET_PRODUCTS } from '../../../../graphql/queries/product';
+import { GET_PRODUCTS, GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
 import {
   GET_TOTAL_COST,
   ONGOING_RFQ_SEND_QUOTE_FORM,
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
-import { formatDate, getFileType } from 'apps/seller/utils/functions';
+import { formatDate } from 'apps/seller/utils/functions';
 import moment from 'moment';
-import { Edit3 } from 'lucide-react';
 import Image from 'next/image';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
@@ -44,11 +34,12 @@ import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
-// import { handleDownload } from '../../../../../seller/utils/functions';
+import { formatUnit } from '@wtx/helper';
 
 interface RfqProps {
   id: string;
   preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   isFutureHarvest: boolean;
   futureHarvestDateRange: {
     startDate: string;
@@ -216,6 +207,76 @@ const OngoingRfqSumbitQuote = (props: any) => {
   });
 
   const matchedItem = productInfo?.getProductByQuoteID?.data;
+  const currentProductId = matchedItem?.productId || selectedProductId;
+
+  const { data: productDetailsData } = useQuery(GET_PRODUCT_DETAILS, {
+    variables: {
+      sellerId: currentSeller,
+      productId: currentProductId,
+    },
+    skip: !currentSeller || !currentProductId,
+    fetchPolicy: 'network-only',
+  });
+
+  const productDetails = productDetailsData?.getProductDetailsById?.data;
+  const isLivestockProduct = useMemo(() => {
+    const unitType = String(
+      productDetails?.unitType || matchedItem?.unit || ''
+    )
+      .trim()
+      .toLowerCase();
+    const productType = String(
+      productDetails?.productType ||
+        productDetails?.attributes?.productType ||
+        matchedItem?.productType ||
+        ''
+    )
+      .trim()
+      .toLowerCase();
+
+    return unitType === 'head' || productType === 'livestock';
+  }, [
+    matchedItem?.productType,
+    matchedItem?.unit,
+    productDetails?.attributes?.productType,
+    productDetails?.productType,
+    productDetails?.unitType,
+  ]);
+
+  const livestockDetails = useMemo(() => {
+    const livestock = productDetails?.livestockAttributes || {};
+    return {
+      animalType:
+        productDetails?.productCategoryName ||
+        matchedItem?.categoryName ||
+        productDetails?.productType ||
+        'N/A',
+      breed:
+        productDetails?.attributes?.variety ||
+        productDetails?.productName ||
+        matchedItem?.productName ||
+        'N/A',
+      totalHeadcountAvailable: productDetails?.stock,
+      averageWeightKg: livestock?.averageWeightKg,
+      age: livestock?.age,
+      ageUnit: livestock?.ageUnit,
+      gender: livestock?.gender,
+      intendedUse: livestock?.intendedUse,
+      vaccinationStatus: livestock?.vaccinationStatus,
+      lastVetCheckDate: livestock?.lastVetCheckDate,
+      healthConditionDescription: livestock?.healthConditionDescription,
+      healthCertificates: livestock?.healthCertificates,
+    };
+  }, [
+    matchedItem?.categoryName,
+    matchedItem?.productName,
+    productDetails?.attributes?.variety,
+    productDetails?.livestockAttributes,
+    productDetails?.productCategoryName,
+    productDetails?.productName,
+    productDetails?.productType,
+    productDetails?.stock,
+  ]);
 
   // Calculate expiry status and days left
   const getExpiryStatus = () => {
@@ -344,6 +405,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
   // api call - get total cost
   useEffect(() => {
     setTrackerDetailsError('');
+    if (isLivestockProduct) {
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: '',
+      }));
+      return;
+    }
     if (
       formData?.noOfPallets &&
       formData?.BoxesPerPallet &&
@@ -362,10 +430,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
     formData?.BoxesPerPallet,
     formData?.TrackerPerPallet,
     formData?.TrackersRequired,
+    isLivestockProduct,
   ]);
 
   // update value of tracker required
   useEffect(() => {
+    if (isLivestockProduct) return;
     if (isUpdating) {
       if (formData?.noOfPallets && formData?.TrackerPerPallet) {
         setFormData((prev: any) => ({
@@ -381,7 +451,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         }));
       }
     }
-  }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
+  }, [formData?.noOfPallets, formData?.TrackerPerPallet, isLivestockProduct, isUpdating]);
 
   useEffect(() => {
     const getToken = Cookies.get('userId');
@@ -421,6 +491,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   // function to validate tracker requirements data
   const validateTrackerData = (values: any) => {
+    if (isLivestockProduct) {
+      return true;
+    }
     if (rfqDetails?.integrityTracker === true) {
       // if integrityTracker is true -> compulsory
       if (
@@ -461,19 +534,21 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   // function to handle submit ongoing RFQ send quote form
   const onSubmit = async (values: any, flag: any) => {
-    // check for package data
-    for (const pkg of packages) {
-      if (
-        !pkg.dimension.length ||
-        !pkg.dimension.height ||
-        !pkg.dimension.width ||
-        !pkg.dimension.unit ||
-        !pkg.weight.noOfboxes ||
-        !pkg.weight.unit ||
-        !pkg.numberOfBoxes
-      ) {
-        setError('All fields are required to enter');
-        return;
+    if (!isLivestockProduct) {
+      // check for package data
+      for (const pkg of packages) {
+        if (
+          !pkg.dimension.length ||
+          !pkg.dimension.height ||
+          !pkg.dimension.width ||
+          !pkg.dimension.unit ||
+          !pkg.weight.noOfboxes ||
+          !pkg.weight.unit ||
+          !pkg.numberOfBoxes
+        ) {
+          setError('All fields are required to enter');
+          return;
+        }
       }
     }
 
@@ -496,15 +571,23 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
     try {
       setLoading(true);
-      const newPackageDimensions = packages.map((obj) => ({
-        length: parseFloat(obj.dimension.length),
-        height: parseFloat(obj.dimension.height),
-        width: parseFloat(obj.dimension.width),
-        measurementUnit: obj.dimension.unit,
-        weight: parseFloat(obj.weight.noOfboxes),
-        unit: obj.weight.unit,
-        boxCount: parseFloat(obj.numberOfBoxes),
-      }));
+      const packageData = !isLivestockProduct
+        ? packages.map((obj) => ({
+            packageType: 'Box',
+            boxDimensions: {
+              dimensionUnit: obj.dimension.unit || null,
+              length: parseFloat(obj.dimension.length) || null,
+              width: parseFloat(obj.dimension.width) || null,
+              height: parseFloat(obj.dimension.height) || null,
+              weightUnit: obj.weight.unit || null,
+              weightPerBox: parseFloat(obj.weight.noOfboxes) || null,
+              numberOfBoxes: parseFloat(obj.numberOfBoxes) || null,
+            },
+            bagDimensions: null,
+            barrelDimensions: null,
+            containerDimensions: null,
+          }))
+        : [];
       const input: any = {
         categoryId: selectedCategoryId,
         subCategoryId: selectedSubCategoryId,
@@ -518,7 +601,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
           addressLine2: formData.addressLine2,
           addressLine1: formData.addressLine1,
         },
-        packageDimensions: newPackageDimensions,
         overallPrice: parseFloat(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
@@ -526,6 +608,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
         additionalNotes: formData.additionalNotes,
         HSNCode: formData?.hsnCode,
       };
+      if (!isLivestockProduct) {
+        input.packageData = packageData;
+      }
 
       // check if integrityTracker is true or any tracker data is provided
       const filledAnyTrackerData =
@@ -535,7 +620,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
         values?.TrackersRequired ||
         formData?.trackerCost;
 
-      if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+      if (
+        !isLivestockProduct &&
+        (rfqDetails?.integrityTracker === true || filledAnyTrackerData)
+      ) {
         input.trackerData = {
           pallets: parseFloat(values?.noOfPallets),
           boxesPerPallet: parseFloat(values?.BoxesPerPallet),
@@ -661,23 +749,45 @@ const OngoingRfqSumbitQuote = (props: any) => {
           TrackersRequired: res?.trackerData?.trackerRequired,
           trackerCost: res?.trackerData?.trackerCost,
         });
-        const formattedData = res?.packageDimensions?.map(
-          (item: any, index: any) => ({
-            id: index + 1,
-            dimension: {
-              length: item.length.toString(),
-              width: item.width.toString(),
-              height: item.height.toString(),
-              unit: item.measurementUnit,
-            },
-            weight: {
-              noOfboxes: item.weight.toString(),
-              unit: item.unit,
-            },
-            numberOfBoxes: item.boxCount.toString(),
-          })
-        );
-        setPackages(formattedData);
+        const formattedData = res?.packageData?.length > 0
+          ? res.packageData.map((item: any, index: number) => {
+              const type = item.packageType?.toLowerCase();
+              const dims = (
+                type === 'bag' ? item.bagDimensions :
+                type === 'barrel' ? item.barrelDimensions :
+                type === 'container' ? item.containerDimensions :
+                item.boxDimensions
+              ) || {};
+              return {
+                id: index + 1,
+                dimension: {
+                  length: dims.length?.toString() || '',
+                  width: dims.width?.toString() || '',
+                  height: dims.height?.toString() || '',
+                  unit: dims.dimensionUnit || '',
+                },
+                weight: {
+                  noOfboxes: (dims.weightPerBox ?? dims.weightPerBag ?? dims.weightPerBarrel ?? dims.weightPerContainer)?.toString() || '',
+                  unit: dims.weightUnit || '',
+                },
+                numberOfBoxes: (dims.numberOfBoxes ?? dims.numberOfBags ?? dims.numberOfBarrels ?? dims.numberOfContainers)?.toString() || '',
+              };
+            })
+          : res?.packageDimensions?.map((item: any, index: number) => ({
+              id: index + 1,
+              dimension: {
+                length: item.length?.toString() || '',
+                width: item.width?.toString() || '',
+                height: item.height?.toString() || '',
+                unit: item.measurementUnit || '',
+              },
+              weight: {
+                noOfboxes: item.weight?.toString() || '',
+                unit: item.unit || '',
+              },
+              numberOfBoxes: item.boxCount?.toString() || '',
+            }));
+        if (formattedData?.length > 0) setPackages(formattedData);
       }
       setShowSpinner(false);
     } catch (error) {
@@ -720,7 +830,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
   }, [selectedProductId]);
 
   const showQuoteForm = false;
-
   return (
     <section className="">
       <div className="container">
@@ -773,7 +882,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       >
                         <Image src={messageIcon} alt="Message" width={18} height={18} />
                       </button>
-                      {/* <div style={{ position: 'relative' }} data-dropdown-container>
+                      <div style={{ position: 'relative' }} data-dropdown-container>
                         <button
                           type="button"
                           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -845,7 +954,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             </button>
                           </div>
                         )}
-                      </div> */}
+                      </div>
                     </div>
                   }
                 />
@@ -904,6 +1013,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       formatDate={formatDate}
                       preferredVendorLocation={rfqDetails?.preferredLocation}
                       preferredVendorLocationDisplay="inline"
+                      preferredLocationDetails={rfqDetails?.preferredLocationDetails}
+                      hideIntegrityTrackerRow={isLivestockProduct}
                       onViewProfile={() => {
                         const buyerId = productInfo?.getProductByQuoteID?.data?.buyerId ||
                           productInfo?.getProductByQuoteID?.data?.buyerData?.id;
@@ -943,7 +1054,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       }
                       quantityText={
                         matchedItem?.quantity
-                          ? `${matchedItem.quantity} ${matchedItem.unit || ''}`
+                          ? `${matchedItem.quantity} ${formatUnit(matchedItem.unit)}`
                           : 'N/A'
                       }
                       integrityTrackerText={
@@ -953,6 +1064,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             ? 'No'
                             : 'N/A'
                       }
+                      hideIntegrityTrackerRow={isLivestockProduct}
                       expiringInText={
                         rfqDetails?.expiryDate
                           ? (() => {
@@ -980,21 +1092,40 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         .filter(Boolean)
                         .join(', ')}
                       ratingValue={
-                        productListData?.find((p: any) => p.id === matchedItem?.productId)
-                          ?.rating
+                        matchedItem?.averageRating ??
+                        (productListData?.find((p: any) => p.id === matchedItem?.productId)
+                          ?.rating || productListData?.find((p: any) => p.id === matchedItem?.productId)?.averageRating)
                       }
                     />
 
                     {/* Transport Details Card – shared UI */}
-                    {(matchedItem?.packageDimensions?.length > 0 ||
+                    {(isLivestockProduct ||
+                      matchedItem?.packageData?.length > 0 ||
                       matchedItem?.pickUpAddress ||
                       matchedItem?.trackerData) && (
                         <TransportDetailsCard
-                          packages={matchedItem?.packageDimensions || []}
+                          packages={matchedItem?.packageData || []}
                           trackerData={matchedItem?.trackerData}
                           pickupAddressTitle="Pick up address"
-                          pickupAddress={matchedItem?.pickUpAddress}
+                          pickupAddress={
+                            matchedItem?.pickUpAddress
+                              ? (() => {
+                                  const src = matchedItem.pickUpAddress;
+                                  return {
+                                    ...src,
+                                    zipCode: src?.zipCode || src?.pincode || '',
+                                    phoneNumber: src?.phoneNumber || src?.phone || '',
+                                    contactName: src?.contactName || src?.contactPerson || '',
+                                    firmName: src?.firmName || '',
+                                    addressLableName: src?.addressLableName || '',
+                                    email: src?.email || '',
+                                  };
+                                })()
+                              : undefined
+                          }
                           integrityTracker={matchedItem?.integrityTracker}
+                          isLivestockProduct={isLivestockProduct}
+                          livestockDetails={isLivestockProduct ? livestockDetails : undefined}
                           hideDeliveryAddress={true}
                           poType="Seller"
                           seller={{
@@ -1380,17 +1511,38 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               </div>
                             </div>
                             {/* Transport Details card – matches open RFQ style */}
-                            <div
-                              style={{
-                                border: '1px solid #eceff3',
-                                borderRadius: '18px',
-                                background: '#ffffff',
-                                boxShadow: '0 4px 16px rgb(15 23 42 / 4%)',
-                                padding: '20px 24px',
-                                fontFamily: "'DM Sans', sans-serif",
-                                marginTop: '16px',
-                              }}
-                            >
+                            {isLivestockProduct ? (
+                              <TransportDetailsCard
+                                packages={[]}
+                                trackerData={null}
+                                pickupAddress={{
+                                  addressLine1: formData?.addressLine1,
+                                  addressLine2: formData?.addressLine2,
+                                  city: formData?.city,
+                                  state: formData?.state,
+                                  country: formData?.country,
+                                  zipCode: formData?.zipCode,
+                                }}
+                                integrityTracker={false}
+                                isLivestockProduct
+                                livestockDetails={livestockDetails}
+                                seller={{
+                                  businessName: rfqDetails?.sellerName,
+                                  phone: rfqDetails?.phone,
+                                }}
+                              />
+                            ) : (
+                              <div
+                                style={{
+                                  border: '1px solid #eceff3',
+                                  borderRadius: '18px',
+                                  background: '#ffffff',
+                                  boxShadow: '0 4px 16px rgb(15 23 42 / 4%)',
+                                  padding: '20px 24px',
+                                  fontFamily: "'DM Sans', sans-serif",
+                                  marginTop: '16px',
+                                }}
+                              >
                               <h3
                                 style={{
                                   margin: 0,
@@ -1651,9 +1803,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   </div>
                                 </>
                               )}
-                            </div>
+                              </div>
+                            )}
 
-                            <div className="row">
+                            {!isLivestockProduct && (
+                              <div className="row">
                               <div className="col-12 mt-3">
                                 <div className="row mb-2">
                                   <div>
@@ -1816,11 +1970,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   </div>
                                 </div>
                               </div>
-                            </div>
+                              </div>
+                            )}
 
 
                             {/* Tracker Requirements */}
-                            <div className="d-flex flex-column">
+                            {!isLivestockProduct && (
+                              <div className="d-flex flex-column">
                               <div>
                                 <h5 className="mt-5">Tracker Requirement</h5>
                               </div>
@@ -1952,7 +2108,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               {trackerDetailsError && (
                                 <p className="text-danger">{trackerDetailsError}</p>
                               )}
-                            </div>
+                              </div>
+                            )}
 
 
 

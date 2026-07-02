@@ -24,6 +24,7 @@ type ReviewItem = {
   reviewerBusinessName: string | null;
   reviewerAddress: string | null;
   revieweeImage?: string | null;
+  reviewerImage?: string | null;  
   media?: Array<{
     id?: string | null;
     name?: string | null;
@@ -104,11 +105,13 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
     useState<ReviewRatingFilter>('All');
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
+  
+  const debouncedSearch = useDebounce(search, 1000);
 
 
   const reviewQueryVariables = useMemo(
     () => {
-    const normalizedSearch = debouncedSearch.trim();
+      const normalizedSearch = debouncedSearch.trim();
       const filters: { rating?: number; search?: string } = {};
 
       if (reviewRating !== 'All') {
@@ -125,9 +128,8 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
         limit: itemsPerPage,
       };
     },
-    [currentPage, itemsPerPage, reviewRating]
+    [currentPage, itemsPerPage, reviewRating, debouncedSearch]
   );
- const debouncedSearch = useDebounce(search, 1000);
   const { data, loading, error } = useQuery(GET_MY_REVIEWS, {
     variables: reviewQueryVariables,
     fetchPolicy: 'network-only',
@@ -252,7 +254,7 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
 
         return {
           id: `${review.reviewerBusinessName ?? 'review'}-${idx}`,
-          logoSrc: review.revieweeImage ?? null,
+          logoSrc: review.reviewerImage ?? null,
           logoAlt: review.reviewerBusinessName ?? 'Reviewer',
           companyName: review.reviewerBusinessName ?? 'N/A',
           secondaryText: review.reviewerAddress ?? null,
@@ -280,7 +282,6 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
       }),
     [filteredReviews]
   );
-
 
   if (error) return <div className="reviews-page reviews-page--state">Error: {error.message}</div>;
 
@@ -317,7 +318,7 @@ const SellerReviews = ({ onOpenFilters }: SellerReviewsProps) => {
           <Star rating={rating} maxRating={5} allowHalf />
         )}
         emptyStateText="No reviews found."
-         isLoading={loading}
+        isLoading={loading}
       />
 
       {stats.totalCount > itemsPerPage && (

@@ -11,6 +11,7 @@ import CustomPagination from '../pagination/customPagination';
 import CommonInfoCard from '../cards/common-info-card';
 import RightSidebarModal from '../modal/RightSidebarModal';
 import { formatDate } from 'apps/ppd/utils';
+import { formatUnit } from '@wtx/helper';
 
 interface UserType {
   type: 'Buyer' | 'Seller' | 'PPD' | 'GoX';
@@ -227,7 +228,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             title_value: rfq.id,
             subtitle1: rfq.productName || rfq.title || 'N/A',
             subtitle2: 'Quantity: ',
-            subtitle2_value: `${rfq.quantity || 0} ${rfq.unit || ''}`,
+            subtitle2_value: `${rfq.quantity || 0} ${formatUnit(rfq.unit) || ''}`,
             image: rfq.productImage || null,
             items: [
               {
@@ -369,6 +370,16 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
     }, 1000),
     []
   );
+
+  // Reset search state when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      setRfqSearchTerm('');
+      setOrdersSearchTerm('');
+      setRfqCurrentPage(0);
+      setOrdersCurrentPage(0);
+    }
+  }, [isOpen]);
 
   // Fetch RFQs when modal opens
   useEffect(() => {
@@ -731,7 +742,6 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
                       transx: { name: 'GoX', bgColor: '#e2e3f0', textColor: '#383d41' },
                     };
                     const typeInfo = typeDisplayMap[userType] || { name: 'User', bgColor: '#f8f9fa', textColor: '#6c757d' };
-
                     // Generate initials for avatar
                     const initials = fullName
                       .split(' ')

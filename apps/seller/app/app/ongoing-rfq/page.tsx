@@ -14,13 +14,16 @@ import {
   PostedTimePreset,
   PostedTimeRange,
 } from '@wtx/shared/ui';
+import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
+import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import { RfqItem, RfqStatus } from 'apps/seller/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
-import toast from 'react-hot-toast';
 import { useMessageSocketHook } from 'apps/seller/utils';
+import toast from 'react-hot-toast';
+import { Messagesocket } from 'apps/seller/utils/messageSocket';
 import { SOCKET_MESSAGE_EVENTS } from 'apps/seller/utils';
 import { useRouter } from 'next/navigation';
 
@@ -48,6 +51,7 @@ type GraphQLOngoingRfqItem = {
   buyerId: string;
   detailRequirements?: string | null;
   preferredLocation?: string[] | null;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[] | null;
   additionalNotes?: string | null;
   status?: string | null;
   expiryDate?: string | null;
@@ -72,6 +76,7 @@ type GraphQLOngoingRfqItem = {
   } | null;
   changeRequest?: { message?: string | null; read?: boolean | null }[] | null;
   unreadChangeRequestCount?: number | null;
+  quoteId?: string | null;
 };
 
 const normalizeOngoingStatus = (
@@ -159,6 +164,9 @@ const mapOngoingGraphQLRfqToRfqItem = (
     ),
     status,
     preferredLocation: String(item?.preferredLocation || ''),
+    preferredLocationDetails: Array.isArray(item?.preferredLocationDetails) && item.preferredLocationDetails.length > 0
+      ? item.preferredLocationDetails.map((d: any) => ({ city: d?.city || '', state: d?.state || '', country: d?.country || '' }))
+      : undefined,
     expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
     createdAt: String(item?.createdAt || ''),
     metrics: {
@@ -179,6 +187,7 @@ const mapOngoingGraphQLRfqToRfqItem = (
     estimatedPreparationTimeDays: estimateDays,
     hasChangeRequest,
     unreadChangeRequestCount: Number(item?.unreadChangeRequestCount) || 0,
+    quoteId: item?.quoteId ? String(item.quoteId) : undefined,
   };
 
   return rfq;
@@ -195,6 +204,9 @@ const formatCountLabel = (count: number) => {
 const OngoingRfqPage = () => {
   const router = useRouter();
   const Messagesocket = useMessageSocketHook();
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [openCancel, setOpenCancel] = useState(false);
+  const [cancelQuoteId, setCancelQuoteId] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
@@ -474,9 +486,15 @@ const OngoingRfqPage = () => {
                     <OngoingRfqCard
                       key={rfq.id}
                       rfq={rfq}
-                      showMoreOptions={false}
+                      showMoreOptions={true}
                       showTitleMessageButton={false}
                       notificationCount={rfq.unreadChangeRequestCount || 0}
+                      hideIntegrityTrackerForHeadUnit
+                      onCancelOrder={(rfqId) => {
+                        const quoteId = rfq.quoteId || rfqId;
+                        setCancelQuoteId(quoteId);
+                        setOpenConfirmation(true);
+                      }}
                       onMessageClick={handleMessageClick}
                     />
                   ))}
@@ -500,6 +518,27 @@ const OngoingRfqPage = () => {
           </>
         )}
       </div>
+      {openConfirmation && (
+        <ConfirmationModal
+          title="Cancel Order"
+          subtitle="Are you sure you want to cancel this order? This action cannot be undone."
+          btnName1="Yes, Cancel"
+          btnName2="No, Keep Order"
+          onClose={() => setOpenConfirmation(false)}
+          successHandler={() => {
+            setOpenCancel(true);
+          }}
+        />
+      )}
+      {openCancel && (
+        <CancelQuoteModal
+          quoteId={cancelQuoteId}
+          onClose={() => {
+            setOpenCancel(false);
+            setOpenConfirmation(false);
+          }}
+        />
+      )}
     </section>
   );
 };

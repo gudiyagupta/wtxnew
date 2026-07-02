@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
+import { formatUnit } from '@wtx/helper';
 import ReactCardFlip from 'react-card-flip';
 import { useRouter } from 'next/navigation';
 
@@ -70,7 +71,7 @@ const NftCardPreview = (props: any) => {
                     <div className="row">
                       <div className="col-8">
                         <p className="nft-subtitle-1">
-                          Quantity: {order?.item?.quantity} {order?.item?.unit}
+                          Quantity: {order?.item?.quantity} {formatUnit(order?.item?.unit)}
                         </p>
                         <p className="nft-subtitle">
                           Sold By: {order?.buyer?.fullName}

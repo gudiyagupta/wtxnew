@@ -13,10 +13,10 @@ import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 import { useRouter } from 'next/navigation';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
-import {
-  initiateSuspensionSocket,
-  initSuspensionListener,
-} from '../utils/suspensionSocket';
+// import {
+//   initiateSuspensionSocket,
+//   initSuspensionListener,
+// } from '../utils/suspensionSocket';
 
 // Static imports
 import Footer from '../components/footer/footer';
@@ -167,9 +167,14 @@ function getRouteTitle(pathname: string, appLabel: string) {
     { prefix: '/user-selection', title: 'User Selection' },
     { prefix: '/onboarding', title: 'Onboarding' },
     { prefix: '/app/dashboard', title: 'Dashboard' },
+    { prefix: '/app/ait-reroute-rfq', title: 'AIT reroute rfq' },
     { prefix: '/app/new-rfq', title: 'Manage RFQs' },
     { prefix: '/app/message', title: 'Messages' },
-    { prefix: '/app/orders', title: 'My Listed Orders' },
+    {
+      prefix: '/app/orders/livestock-intransit',
+      title: 'Livestock In-Transit Marketplace',
+    },
+    { prefix: '/app/orders', title: 'Order Resale' },
     { prefix: '/app/ongoing-rfq', title: 'Ongoing RFQs' },
     { prefix: '/app/active-order', title: 'Active Orders' },
     { prefix: '/app/completed-order', title: 'Completed Orders' },
@@ -283,13 +288,13 @@ export default function RootLayout({
   });
 
   // Initialize suspension socket listener
-  useEffect(() => {
-    const socket = initiateSuspensionSocket();
-    if (socket) {
-      const cleanup = initSuspensionListener(socket);
-      return cleanup;
-    }
-  }, []);
+  // useEffect(() => {
+  //   const socket = initiateSuspensionSocket();
+  //   if (socket) {
+  //     const cleanup = initSuspensionListener(socket);
+  //     return cleanup;
+  //   }
+  // }, []);
 
   const client = new ApolloClient({
     link: ApolloLink.from([errorLink, authLink, link]),
@@ -430,7 +435,7 @@ export default function RootLayout({
             <ApolloProvider client={client}>
               <CurrencyProvider>
                 <HelpProvider appType="BUYER" platform="WEB_APP">
-                    {isVerified === false && platform !== 'flutter'  ? (
+                  {isVerified === false && platform !== 'flutter' ? (
                     <ModulePassword
                       cookieName="wtxRedirectToDashboard"
                       expectedPassword={BUYER_MODULE_PASSWORD || ''}

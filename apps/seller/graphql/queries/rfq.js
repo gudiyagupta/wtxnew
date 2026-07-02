@@ -426,6 +426,11 @@ export const RFQ_BY_QUOTE_ID = gql`
           country
           state
           zipCode
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         packageDimensions {
           boxCount
@@ -522,7 +527,13 @@ export const GET_SELLER_RFQ_DETAIL = gql`
           estimateTime
           expectedPrice
           preferredLocation
+          preferredLocationDetails {
+            city
+            state
+            country
+          }
           expiryDate
+          expectedDeliveryDate
           HSNCode
           id
           integrityTracker
@@ -695,14 +706,39 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
       HSNCode
       minOrderQuantity
       overallPrice
-      packageDimensions {
-        boxCount
-        height
-        length
-        measurementUnit
-        unit
-        weight
-        width
+      packageData {
+        packageType
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
       }
       pickUpAddress {
         addressLine1
@@ -715,6 +751,11 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
         farmAddress
         sellerName
         phone
+        addressLableName
+        contactName
+        email
+        phoneNumber
+        isDefault
       }
       productId
       productName
@@ -801,6 +842,12 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
       }
       averageRating
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
+      expectedDeliveryDate
       productImage
       businessName
       sellerName
@@ -819,8 +866,40 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
     success
     message
     total
-     totalRfqCount
+    totalRfqCount
     unreadChangeRequestCountTotal
+    appliedLocation {
+      city
+      state
+      country
+    }
+    emptyStateContext {
+      selectedCountry
+      hasResultsInSelectedCountry
+      locationMissing
+    }
+    groupedRFQs {
+      preferredMatches { id matchScore matchTier expiryDate }
+      nearYou          { id matchScore matchTier expiryDate }
+      withinCountry    { id matchScore matchTier expiryDate }
+      global           { id matchScore matchTier expiryDate }
+    }
+    otherAvailableTotal
+    otherAvailableRFQs {
+      id
+      productName
+      status
+      totalView
+      expiryDate
+      createdAt
+      matchTier
+      matchScore
+      address { city state country }
+      preferredLocation
+      preferredVendorLocations { city state country }
+      additionalNotes
+      attachments
+    }
     items {
       id
       typename
@@ -914,6 +993,81 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       trackerData
       selectedQuoteId
       sellerPoId
+      matchScore
+      matchTier
+      preferredVendorLocations {
+        city
+        state
+        country
+      }
+      changeRequest {
+        message
+        read
+      }
+    }
+    recommended_rfqs {
+      id
+      typename
+      buyerName
+      unit
+      detailRequirements
+      additionalNotes
+      status
+      productQuotePrice
+      createdAt
+      updatedAt
+      buyerId
+      currentBids
+      expiryDate
+      integrityTracker
+      productName
+      quantity
+      attachments
+      expectedDeliveryDate
+      preferredLocation
+      quoteId
+      categoryId
+      normalized_product
+      ai_tags
+      recommendationScore
+      oversellRisk
+      recommendationBadge
+      totalView
+      totalNewQuote
+      quoteSenderIds
+      changeRequest {
+        message
+        read
+      }
+    }
+    other_rfqs {
+      id
+      typename
+      buyerName
+      unit
+      detailRequirements
+      additionalNotes
+      status
+      productQuotePrice
+      createdAt
+      updatedAt
+      buyerId
+      currentBids
+      expiryDate
+      integrityTracker
+      productName
+      quantity
+      attachments
+      expectedDeliveryDate
+      preferredLocation
+      quoteId
+      categoryId
+      normalized_product
+      ai_tags
+      recommendationScore
+      totalView
+      totalNewQuote
+      quoteSenderIds
       changeRequest {
         message
         read

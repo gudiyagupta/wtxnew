@@ -1,11 +1,25 @@
 'use client';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import clsx from 'clsx';
 import styles from './rfq-selection.module.css';
+import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import sellerIcon from '../../../../assets/rfq/seller.png';
 import ppdIcon from '../../../../assets/rfq/ppd.png';
 import goxIcon from '../../../../assets/rfq/gox.png';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
+import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
+import { useQuery, useMutation } from '@apollo/client';
+import Cookies from 'js-cookie';
+import WarningModal from 'apps/buyer/components/modal/WarningModal';
+import { getKycStatus } from 'apps/buyer/utils/functions';
+import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
+import { useRouter } from 'next/navigation';
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
+import {
+  ShipmentTypeSelectModal,
+  type ShipmentTypeOption,
+} from 'apps/buyer/components/new-rfq/common/shipment-type-select-modal';
 
 const rfqSections = [
   {
@@ -50,6 +64,127 @@ const rfqSections = [
 ];
 
 const RfqSelectionPage = () => {
+    const router = useRouter();
+  const [buyerId, setBuyerId] = useState<string>('');
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState<boolean>(false);
+  const [showKycModal, setShowKycModal] = useState<boolean>(false);
+  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+    line1: '',
+    line2: ''
+  });
+  const [pendingHref, setPendingHref] = useState<string>('');
+  const [kycLoading, setKycLoading] = useState<boolean>(false);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
+
+  const { data, refetch } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+    skip: !buyerId,
+  });
+
+  const buyerData = data?.getBuyer?.data;
+
+  useEffect(() => {
+    const id = Cookies.get('userId') || '';
+    setBuyerId(id);
+  }, []);
+
+  const handleSelectClick = (optionId: string, href: string) => {
+    // Check onboarding status first
+    const isOnboardingComplete = buyerData && buyerData?.onboardedStatus;
+
+    if (!isOnboardingComplete) {
+      setPendingHref(href);
+      setShowOnboardingAlert(true);
+      setAlertText({
+        line1: 'Please complete your onboarding before posting an RFQ.',
+        line2: 'To complete onboarding, please click Yes.'
+      });
+      return;
+    }
+
+    // Check KYC status
+    const rawKycFlag = getKycStatus(buyerData?.kyc ?? null);
+    const isKycDone = !rawKycFlag;
+
+    if (!isKycDone) {
+      setPendingHref(href);
+      setShowKycModal(true);
+      return;
+    }
+  if (optionId === 'logistics') {
+      setGoxRedirectBase(href);
+      setIsShipmentTypeModalOpen(true);
+      return;
+    }
+    // Both checks passed, navigate to the href
+    window.location.href = href;
+  };
+
+  const handleOnboardingRedirect = () => {
+    setShowOnboardingAlert(false);
+    router.push('/onboarding');
+  };
+
+  const handleKycStart = async () => {
+    setKycLoading(true);
+    try {
+      const response = await RequestKYC({
+        variables: {
+          userId: buyerId,
+          userType: 'BUYER',
+        },
+      });
+
+      if (response?.data?.requestKyc?.status === 200) {
+        const referenceId = response.data.requestKyc?.data?.reference_id;
+        if (referenceId) {
+          Cookies.set('kycReferenceId', referenceId, { expires: 1 });
+          window.open(
+            `https://fc42f69f.resources.shuftipro.com/resources/iframe/?reference_id=${referenceId}`,
+            '_blank',
+            'width=600,height=700'
+          );
+        }
+        setShowKycModal(false);
+        // Refetch buyer data to update KYC status
+        refetch();
+      }
+    } catch (error) {
+      console.error('KYC request failed:', error);
+    } finally {
+      setKycLoading(false);
+    }
+  };
+
+  const [isShipmentTypeModalOpen, setIsShipmentTypeModalOpen] = useState(false);
+  const [goxRedirectBase, setGoxRedirectBase] = useState('/app/new-rfq/create-gox-rfq');
+
+  const buildShipmentTypeRedirectUrl = (baseHref: string, shipmentTypeId: string) => {
+    const [pathname, queryString = ''] = baseHref.split('?');
+    const searchParams = new URLSearchParams(queryString);
+    searchParams.set('shipmentType', shipmentTypeId);
+    return `${pathname}?${searchParams.toString()}`;
+  };
+
+  // const handleRfqSelect = (optionId: string, href: string) => {
+  //   if (optionId === 'logistics') {
+  //     setGoxRedirectBase(href);
+  //     setIsShipmentTypeModalOpen(true);
+  //     return;
+  //   }
+  //   window.location.href = href;
+  // };
+
+  const handleShipmentTypeSelect = (shipmentType: ShipmentTypeOption) => {
+    setIsShipmentTypeModalOpen(false);
+    window.location.href = buildShipmentTypeRedirectUrl(
+      goxRedirectBase,
+      shipmentType.id
+    );
+  };
+
   return (
     <div className={styles.pageBackground}>
       <div className={styles.pageWrapper}>
@@ -62,7 +197,7 @@ const RfqSelectionPage = () => {
             <div key={section.id} className={styles.section}>
               <h2 className={styles.sectionHeader}>{section.title}</h2>
               <div className={styles.groupedCardContainer}>
-                {section.options.map((option, index) => (
+                {section.options.map((option) => (
                   <div key={option.id} className={styles.rfqCard}>
                     <div className={styles.rfqIcon}>
                       <Image
@@ -82,7 +217,7 @@ const RfqSelectionPage = () => {
                     <div className={styles.rfqAction}>
                       <button
                         className={styles.actionButton}
-                        onClick={() => (window.location.href = option.href)}
+                        onClick={() => handleSelectClick (option.id, option.href)}
                       >
                         Select
                       </button>
@@ -93,7 +228,30 @@ const RfqSelectionPage = () => {
             </div>
           ))}
         </div>
+
+        <ShipmentTypeSelectModal
+          isOpen={isShipmentTypeModalOpen}
+          onClose={() => setIsShipmentTypeModalOpen(false)}
+          onSelect={handleShipmentTypeSelect}
+        />
       </div>
+      {showOnboardingAlert && (
+        <WarningModal
+          handleAlert={handleOnboardingRedirect}
+          handleClose={() => setShowOnboardingAlert(false)}
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
+        />
+      )}
+
+      {/* KYC Start Modal */}
+      <KycStartModal
+        open={showKycModal}
+        loading={kycLoading}
+        businessType="Individual"
+        onClose={() => setShowKycModal(false)}
+        onStart={handleKycStart}
+      />
     </div>
   );
 };

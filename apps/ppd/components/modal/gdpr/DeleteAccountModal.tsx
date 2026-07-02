@@ -23,7 +23,9 @@ const DeleteAccountModal: React.FC<Props> = ({
       className="modal show d-flex"
       style={{
         background: '#00000080',
-        alignItems: 'flex-end',
+        position: 'fixed',
+        inset: 0,
+        alignItems: 'center',
         justifyContent: 'center',
       }}
       role="dialog"

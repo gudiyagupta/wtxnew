@@ -17,6 +17,7 @@ import { useSocketHook } from 'apps/seller/utils/useSocketHook'
 import { selectColor } from 'apps/seller/utils/functions'
 import Select from 'react-select'
 import styles from './page.module.css'
+import { useRouter } from 'next/navigation'
 
 type Tracker = {
   id: string
@@ -56,6 +57,7 @@ interface BatteryRecord {
 
 export default function TrackOrderPage() {
   const searchParams = useSearchParams()
+   const router = useRouter()
   const id = searchParams?.get('id') || ''
   const token = Cookies.get('accessToken')
   
@@ -766,9 +768,9 @@ export default function TrackOrderPage() {
   return (
     <div className={styles.page}>
       <div className={styles.pageHeader}>
-        <Link href={`/app/active-order`} className={styles.backLink}>
+         <button className={styles.backLink} onClick={() => router.back()}>
           Back to Order Page
-        </Link>
+         </button>
       </div>
 
       <div className={styles.topGrid}>

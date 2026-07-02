@@ -611,6 +611,13 @@ html {
   margin: 20px 10px 0px 0px !important;
 }
 
+/* Chat header (three-dots) menu: anchor to the right edge of its trigger so it
+   opens inward and stays within the viewport instead of overflowing off-screen. */
+.message-dropdown-menu.more-button {
+  right: 0 !important;
+  left: auto !important;
+}
+
 .custom-check:checked {
   border-color: #0aad0a !important;
   background-color: #0aad0a !important;
@@ -4485,4 +4492,8 @@ body {
 /* Global react-datepicker z-index fix for PPD */
 .react-datepicker-popper {
   z-index: 2 !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
 }

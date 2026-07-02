@@ -9,7 +9,7 @@ import { formatDate } from 'apps/ppd/utils';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
 import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries/index';
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, BlockedUserBanner } from '@wtx/shared/ui';
 import 'yet-another-react-lightbox/styles.css';
 import {
   Messagesocket,
@@ -723,6 +723,16 @@ const Message = () => {
         replyMessage: message.replyMessageId || null,
       }));
       setMessageList(updatedList || []);
+
+      const derivedIsBlockedByMe = data?.blocked
+        ? !!(data.blocked.buyer || data.blocked.seller || data.blocked.transx)
+        : data?.isBlockedByMe;
+      if (derivedIsBlockedByMe !== undefined) {
+        setSelectedUser((prev: Record<string, unknown> | null) =>
+          prev ? { ...prev, isBlockedByMe: !!derivedIsBlockedByMe } : prev
+        );
+      }
+
       setmesssageLoading(false);
     };
 
@@ -827,7 +837,7 @@ const Message = () => {
   };
 
   // Handle chat selection from RFQ/Order
-  const handleChatSelect = async (userData: any) => {
+    const handleChatSelect = async (userData: any) => {
     try {
       // Extract user data from the new generic format
       const {
@@ -950,6 +960,36 @@ const Message = () => {
       Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleMessageResponse);
     } catch (err: any) {
       console.log(err.message);
+    }
+  };
+
+  const blockUnblockChatHandler = async (block: boolean) => {
+    try {
+      const payload = {
+        chatId: selectedUser?.id,
+        blockBuyer: selectedUser?.buyerId ? block : false,
+        blockSeller: selectedUser?.sellerId ? block : false,
+        blockTransx: selectedUser?.transxId ? block : false,
+        blockPPD: false,
+      };
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.BLOCK_CHAT, payload);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, (response: any) => {
+        handleMessageResponse(response);
+        setChatList((prev: any[]) =>
+          prev.map((chat) =>
+            chat.id === selectedUser?.id ? { ...chat, isBlockedByMe: block } : chat
+          )
+        );
+        setSelectedUser((prev: any) =>
+          prev ? { ...prev, isBlockedByMe: block } : prev
+        );
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
+      });
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, (response: any) => {
+        handleMessageResponse(response);
+      });
+    } catch (err: any) {
+      console.error('[blockChat] catch error:', err.message);
     }
   };
 
@@ -1177,6 +1217,7 @@ const Message = () => {
                             setCustomSelected={setCustomSelected}
                             clearChatHandler={clearChatHandler}
                             muteUnMuteChatHandler={muteUnMuteChatHandler}
+                            blockUnblockChatHandler={blockUnblockChatHandler}
                             setIsChatOpen={handleBackToList}
                             onGroupDetailsOpen={isGroupChat ? () => setIsGroupDetailsOpen(true) : undefined}
                             groupChatOnlineCount={isGroupChat ? groupChatOnlineCount : undefined}
@@ -1211,6 +1252,9 @@ const Message = () => {
                             isGroupChat={isGroupChat}
                           />
                           <div>
+                            {selectedUser?.isBlockedByMe ? (
+                              <BlockedUserBanner onUnblock={() => blockUnblockChatHandler(false)} />
+                            ) : (
                             <ChatBox
                               media={media}
                               mentionedPoList={mentionedPoList}
@@ -1229,6 +1273,7 @@ const Message = () => {
                               orderStatus={groupOrderStatus?.orderStatus || selectedUser?.orderStatus}
                               groupParticipants={getGroupParticipants().map((p) => ({ businessName: p.businessName, role: p.role }))}
                             />
+                            )}
                           </div>
                         </div>
                       )}

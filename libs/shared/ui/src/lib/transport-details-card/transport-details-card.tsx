@@ -1,17 +1,27 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState,useCallback  } from 'react';
 import styles from './transport-details-card.module.css';
+import AttachmentViewer from "../attachmentviewer-card/index"
+import { PackageDimensionRows, PackageDimensionsShape } from '../package-dimensions-card/package-dimension-rows';
 
 export interface TransportPackage {
+  packageType?: string;
+  // flat fields (legacy format)
   length?: number | string;
   width?: number | string;
   height?: number | string;
   measurementUnit?: string;
+  dimensionUnit?: string;
   weight?: number | string;
   unit?: string;
   weightUnit?: string;
   boxCount?: number | string;
+  // nested fields (new packageData format)
+  boxDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerBox?: number; numberOfBoxes?: number } | null;
+  bagDimensions?: { weightUnit?: string; weightPerBag?: number; numberOfBags?: number } | null;
+  barrelDimensions?: { diameter?: number; dimensionUnit?: string; height?: number; weightUnit?: string; weightPerBarrel?: number; numberOfBarrels?: number } | null;
+  containerDimensions?: { dimensionUnit?: string; length?: number; width?: number; height?: number; weightUnit?: string; weightPerContainer?: number; numberOfContainers?: number } | null;
 }
 
 export interface TransportTrackerData {
@@ -34,6 +44,40 @@ export interface TransportPickupAddress {
   phoneNumber?: string;
   phone?: string;
   farmName?: string;
+  addressLableName?: string;
+  email?: string;
+  isDefault?: boolean | null;
+}
+
+export interface LivestockDetailsData {
+  animalType?: string;
+  breed?: string;
+  totalHeadcountAvailable?: number | string;
+  averageWeightKg?: number | string;
+  transportType?: string;
+  age?: number | string;
+  ageUnit?: string;
+  gender?: string;
+  intendedUse?: string | string[];
+  vaccinationStatus?: string;
+  lastVetCheckDate?: string;
+  healthConditionDescription?: string;
+  healthCertificates?: Array<{
+    id?: string;
+    name?: string;
+    type?: string;
+    url?: string;
+  }>;
+}
+
+export interface LivestockRawData {
+  productSummary?: Record<string, any> | null;
+  attributes?: Record<string, any> | null;
+  shipmentDetails?: Record<string, any> | null;
+  productData?: {
+    attributes?: Record<string, any> | null;
+  } | null;
+  [key: string]: any;
 }
 
 export interface TransportDetailsCardProps {
@@ -63,12 +107,17 @@ export interface TransportDetailsCardProps {
     phone?: string;
   } | null;
   ppd?: {
+    businessName?: string;
     registeredBusinessName?: string;
     phone?: string;
   } | null;
   sellerDetails?: {
     businessName?: string;
   } | null;
+  isLivestockProduct?: boolean;
+  livestockDetails?: LivestockDetailsData | null;
+  livestockData?: LivestockRawData | null;
+  livestockEnhancedView?: boolean;
 }
 
 export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
@@ -87,13 +136,15 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   ppd,
   poType,
   sellerDetails,
+  isLivestockProduct = false,
+  livestockDetails,
+  livestockData,
+  livestockEnhancedView = false,
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
 
-  // State to track expanded packages
-  // If only 1 package, keep it expanded initially (no accordion needed)
-  // If multiple packages, all expanded initially
+  // All packages are always expanded by default
   const [expandedPackages, setExpandedPackages] = useState<Set<number>>(() => {
     const initial = new Set<number>();
     if (packages.length <= 1) {
@@ -117,35 +168,18 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       return next;
     });
   }, []);
+  // State to track which package is open (only one at a time)
+  const [openPackageIndex, setOpenPackageIndex] = useState<number | null>(
+    hasPackages && packages.length > 0 ? 0 : null
+  );
+  const [isHealthDescriptionExpanded, setIsHealthDescriptionExpanded] =
+    useState(false);
+  const [isHealthViewerOpen, setIsHealthViewerOpen] = useState(false);
 
-  const formatUnit = (unit?: string, fallback = '') =>
-    unit ? unit.toUpperCase() : fallback;
-
-  const normalizeUnit = (unit?: string) =>
-    unit ? unit.toLowerCase().trim() : '';
-
-  const isDimensionUnit = (unit?: string) =>
-    ['cm', 'in', 'mm', 'm', 'meter', 'meters', 'inch', 'inches'].includes(
-      normalizeUnit(unit)
-    );
-
-  const isWeightUnit = (unit?: string) =>
-    [
-      'kg',
-      'kgs',
-      'kilogram',
-      'kilograms',
-      'g',
-      'gram',
-      'grams',
-      'lb',
-      'lbs',
-      'pound',
-      'pounds',
-      'oz',
-      'ounce',
-      'ounces',
-    ].includes(normalizeUnit(unit));
+  // const togglePackage = (index: number) => {
+  //   // If clicking the same package, close it; otherwise open the clicked one
+  //   setOpenPackageIndex(openPackageIndex === index ? null : index);
+  // };
 
   const formatCurrency = (value?: number | string) => {
     if (value === undefined || value === null || value === '') return '$0.00';
@@ -154,237 +188,717 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     return `$${num.toFixed(2)}`;
   };
 
-  const fullAddress = pickupAddress
-    ? [
-        pickupAddress.addressLine1,
-        pickupAddress.addressLine2,
-        pickupAddress.city,
-        pickupAddress.state,
-        pickupAddress.country,
-        pickupAddress.zipCode,
-      ]
-        .filter(Boolean)
-        .join(' ')
-    : '';
-
   // Pickup contact based on poType
-  const getPickupContact = () => {
-    // Use sellerDetails.businessName directly, no fallback
-    if (sellerDetails?.businessName || seller?.phone) {
+  const getPickup = () => {
+    if(poType === 'Ppd') {
       return {
-        name: sellerDetails?.businessName || '',
-        phone: seller?.phone || '',
-      };
-    }
-
-    if (buyer?.businessName || buyer?.fullName || buyer?.name || buyer?.phone) {
-      return {
-        name: buyer?.businessName || buyer?.fullName || buyer?.name || '',
-        phone: buyer?.phone || '',
-      };
-    }
-
-    if (poType === 'Ppd') {
-      return {
-        name: ppd?.registeredBusinessName || '',
+        name:  ppd?.businessName || ppd?.registeredBusinessName || '',
         phone: ppd?.phone || '',
-      };
+      }
     }
 
-    if (poType === 'Transx') {
+    if(poType === 'Seller') {
       return {
-        name: transx?.businessName || '',
-        phone: transx?.phone || '',
-      };
+        name: seller?.businessName || '',
+        phone: seller?.phone || '',
+      }
     }
 
-    // Fallback to pickupAddress fields
-    return {
-      name:
-        pickupAddress?.contactPerson ||
-        pickupAddress?.contactName ||
-        pickupAddress?.name ||
-        '',
-      phone: pickupAddress?.phoneNumber || pickupAddress?.phone || '',
-    };
-  };
+    if(poType === 'Transx') {
+      return {}
+    }
+    return {};
+  }
 
-  const pickupContact = getPickupContact();
-  const pickupContactName = pickupContact.name;
-  const pickupPhone = pickupContact.phone;
+  const getDelivery = () =>  {
+    if(poType === 'Ppd') {
+      return {
+        name: ppd?.registeredBusinessName || ppd?.businessName || '',
+        phone: ppd?.phone || '',
+      }
+    }
+
+    if(poType === 'Seller') {
+      return {
+        name: buyer?.fullName || buyer?.businessName || '',
+        phone: buyer?.phone || '',
+      }
+    }
+
+    if(poType === 'Transx') {
+      return {}
+    }
+    return {};
+  }
 
   const cleanValue = (value?: string | null) => {
     const text = (value || '').trim();
     return text && text.toLowerCase() !== 'n/a' ? text : '';
   };
 
-  const buildAddressSectionData = (
-    primaryAddress?: TransportPickupAddress | null,
-    fallbackAddress?: TransportPickupAddress | null,
-    primaryContactName?: string | null,
-    fallbackContactName?: string | null,
-    primaryPhone?: string | null,
-    fallbackPhone?: string | null
+  const buildAddressDetails = (
+    sourceAddress?: TransportPickupAddress | null,
+    fallbackContactName?: string,
+    fallbackPhone?: string
   ) => {
-    const resolvedAddress = primaryAddress || fallbackAddress;
-    const firmName = cleanValue(resolvedAddress?.firmName);
+    const firmName = cleanValue(sourceAddress?.firmName);
     const addressLine1 = cleanValue(
-      [resolvedAddress?.addressLine1, resolvedAddress?.addressLine2]
+      [sourceAddress?.addressLine1, sourceAddress?.addressLine2]
         .filter(Boolean)
         .join(' ')
     );
     const addressLine2 = cleanValue(
       [
-        resolvedAddress?.country,
-        resolvedAddress?.city,
-        resolvedAddress?.state,
-        resolvedAddress?.zipCode,
+        sourceAddress?.country,
+        sourceAddress?.city,
+        sourceAddress?.state,
+        sourceAddress?.zipCode,
       ]
         .filter(Boolean)
         .join(' ')
     );
-    const contactNameValue = cleanValue(primaryContactName || fallbackContactName);
-    const contactName =
-      contactNameValue &&
-      firmName &&
-      contactNameValue.toLowerCase() === firmName.toLowerCase()
-        ? ''
-        : contactNameValue;
-    const phone = cleanValue(primaryPhone || fallbackPhone);
-    const farmName = cleanValue(resolvedAddress?.farmName);
+    const contactName = cleanValue(
+      fallbackContactName ||
+        sourceAddress?.contactPerson ||
+        sourceAddress?.contactName ||
+        sourceAddress?.name
+    );
+    const contactPhone = cleanValue(
+      fallbackPhone || sourceAddress?.phoneNumber || sourceAddress?.phone
+    );
+    const addressLableName = cleanValue(sourceAddress?.addressLableName);
+    const email = cleanValue(sourceAddress?.email);
+    const isDefault =
+      sourceAddress?.isDefault === true ||
+      sourceAddress?.isDefault === 'true' ||
+      sourceAddress?.isDefault === 1;
 
     return {
       firmName,
       addressLine1,
       addressLine2,
       contactName,
-      phone,
-      farmName,
+      contactPhone,
+      addressLableName,
+      email,
+      isDefault,
       hasData: Boolean(
-        firmName || addressLine1 || addressLine2 || contactName || phone || farmName
+        firmName || addressLine1 || addressLine2 || contactName || contactPhone
       ),
     };
   };
 
-  const deliverySectionData = buildAddressSectionData(
-    deliveryAddress,
-    pickupAddress,
-    deliveryAddress?.contactPerson ||
-      deliveryAddress?.contactName ||
-      deliveryAddress?.name,
-    buyer?.fullName || pickupContactName,
-    deliveryAddress?.phoneNumber || deliveryAddress?.phone,
-    buyer?.phone || pickupPhone
-  );
-
-  const pickupSectionData = buildAddressSectionData(
-    pickupAddress,
-    deliveryAddress,
-    pickupContactName,
-    buyer?.fullName ||
+  const preparationAddressDetails = buildAddressDetails(
+    deliveryAddress || pickupAddress,
+    deliveryAddress?.contactName ||
       deliveryAddress?.contactPerson ||
-      deliveryAddress?.contactName ||
-      deliveryAddress?.name,
-    pickupPhone,
-    buyer?.phone || deliveryAddress?.phoneNumber || deliveryAddress?.phone
+      deliveryAddress?.name ||
+      buyer?.fullName,
+    deliveryAddress?.phoneNumber || deliveryAddress?.phone || buyer?.phone
   );
 
-  const hasMappedAddressData =
-    deliverySectionData.hasData || pickupSectionData.hasData;
+  const finalDeliveryAddressDetails = buildAddressDetails(
+    pickupAddress || deliveryAddress,
+    pickupAddress?.contactName ||
+      pickupAddress?.contactPerson ||
+      pickupAddress?.name ||
+      getPickup()?.name ||
+      '',
+    pickupAddress?.phoneNumber || pickupAddress?.phone || getPickup()?.phone || ''
+  );
+
+  const hasAddressSection =
+    preparationAddressDetails.hasData || finalDeliveryAddressDetails.hasData;
+
+  const normalizeHealthCertificates = (
+    certificates?: any,
+    fallbackUrl?: string
+  ): NonNullable<LivestockDetailsData['healthCertificates']> => {
+    const fromCertificates = Array.isArray(certificates) ? certificates : [];
+    const withFallback =
+      fromCertificates.length > 0
+        ? fromCertificates
+        : fallbackUrl
+          ? [fallbackUrl]
+          : [];
+
+    return withFallback
+      .map((certificate: any, index: number) => {
+        if (typeof certificate === 'string') {
+          const trimmedUrl = certificate.trim();
+          if (!trimmedUrl) return null;
+          return {
+            id: `cert-${index + 1}`,
+            name: `Certificate ${index + 1}`,
+            type: 'document',
+            url: trimmedUrl,
+          };
+        }
+
+        if (certificate?.url) {
+          return {
+            id: certificate?.id || `cert-${index + 1}`,
+            name: certificate?.name || `Certificate ${index + 1}`,
+            type: certificate?.type || 'document',
+            url: certificate.url,
+          };
+        }
+
+        return null;
+      })
+      .filter(Boolean) as NonNullable<LivestockDetailsData['healthCertificates']>;
+  };
+
+  const parseCustomLivestockAttributes = (customAttributes?: any) => {
+    if (!customAttributes) return {};
+    if (typeof customAttributes === 'object') {
+      return customAttributes?.livestock || customAttributes || {};
+    }
+
+    if (typeof customAttributes === 'string') {
+      try {
+        const parsed = JSON.parse(customAttributes);
+        return parsed?.livestock || parsed || {};
+      } catch {
+        return {};
+      }
+    }
+
+    return {};
+  };
+
+  const parseObjectValue = (value: any): Record<string, any> => {
+    if (!value) return {};
+
+    if (typeof value === 'object') {
+      return value;
+    }
+
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    return {};
+  };
+
+  const normalizeIntendedUse = (value: any) => {
+    if (Array.isArray(value)) {
+      return value.filter(Boolean);
+    }
+
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) return undefined;
+
+      if (trimmed.includes(',')) {
+        return trimmed
+          .split(',')
+          .map((part) => part.trim())
+          .filter(Boolean);
+      }
+
+      return trimmed;
+    }
+
+    return undefined;
+  };
+
+  const parseAgeFromLegacyValue = (value: any) => {
+    if (typeof value !== 'string') {
+      return { age: undefined, ageUnit: undefined };
+    }
+
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return { age: undefined, ageUnit: undefined };
+    }
+
+    const match = trimmed.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+    if (!match) {
+      return { age: trimmed, ageUnit: undefined };
+    }
+
+    const [, age, ageUnit] = match;
+    return {
+      age,
+      ageUnit: ageUnit?.trim() || undefined,
+    };
+  };
+
+  const buildLivestockDetailsFromRawData = (
+    rawData?: LivestockRawData | null
+  ): LivestockDetailsData | null => {
+    if (!rawData) return null;
+
+    const normalizedRawData = parseObjectValue(rawData);
+    const parsedSummary = parseObjectValue(normalizedRawData?.productSummary);
+    const parsedAttributes = parseObjectValue(normalizedRawData?.attributes);
+    const parsedProductData = parseObjectValue(normalizedRawData?.productData);
+    const parsedProductDataAttrs = parseObjectValue(parsedProductData?.attributes);
+    const summary = {
+      ...normalizedRawData,
+      ...parsedSummary,
+    };
+    const attributes = {
+      ...normalizedRawData,
+      ...parsedAttributes,
+    };
+    const shipment = parseObjectValue(normalizedRawData?.shipmentDetails);
+
+    // Parse customAttributes from both attributes and productData.attributes
+    const customFromAttrs = parseCustomLivestockAttributes(attributes?.customAttributes);
+    const customFromProductData = parseCustomLivestockAttributes(parsedProductDataAttrs?.customAttributes);
+    const custom = {
+      ...customFromAttrs,
+      ...customFromProductData, // productData takes precedence
+    };
+    const legacyAge = parseAgeFromLegacyValue(
+      attributes?.livestockAge || summary?.livestockAge
+    );
+
+    const resolvedAnimalType =
+      shipment?.animalType ||
+      attributes?.animalType ||
+      attributes?.species ||
+      shipment?.species ||
+      summary?.animalType ||
+      summary?.productType;
+
+    const resolvedHeadcount =
+      shipment?.headcount ??
+      attributes?.headcount ??
+      summary?.headcount ??
+      custom?.headcount;
+
+    const resolvedAverageWeight =
+      summary?.averageWeightKg ??
+      attributes?.averageWeightKg ??
+      summary?.livestockWeight ??
+      attributes?.livestockWeight ??
+      custom?.averageWeightKg;
+
+    const certificates = normalizeHealthCertificates(
+      attributes?.healthCertificates ?? summary?.healthCertificates ?? custom?.healthCertificates,
+      attributes?.productHealthDocument || summary?.productHealthDocument
+    );
+
+    return {
+      animalType: resolvedAnimalType,
+      breed: shipment?.breed || attributes?.breed || summary?.breed,
+      totalHeadcountAvailable: resolvedHeadcount,
+      averageWeightKg: resolvedAverageWeight,
+      transportType:
+        shipment?.transportType ||
+        attributes?.transportType ||
+        summary?.transportType ||
+        custom?.transportType,
+      age:
+        attributes?.age ??
+        summary?.age ??
+        custom?.age ??
+        legacyAge.age,
+      ageUnit:
+        attributes?.ageUnit ||
+        summary?.ageUnit ||
+        custom?.ageUnit ||
+        legacyAge.ageUnit,
+      gender: attributes?.gender || summary?.gender || custom?.gender,
+      intendedUse: normalizeIntendedUse(
+        attributes?.intendedUse ??
+          summary?.intendedUse ??
+          custom?.intendedUse ??
+          attributes?.livestockIntendedUse ??
+          summary?.livestockIntendedUse
+      ),
+      vaccinationStatus:
+        attributes?.vaccinationStatus ||
+        summary?.vaccinationStatus ||
+        custom?.vaccinationStatus,
+      lastVetCheckDate:
+        attributes?.lastVetCheckDate ||
+        attributes?.vetCheckDate ||
+        summary?.lastVetCheckDate ||
+        summary?.vetCheckDate ||
+        custom?.lastVetCheckDate,
+      healthConditionDescription:
+        attributes?.healthConditionDescription ||
+        attributes?.healthCondition ||
+        summary?.healthConditionDescription ||
+        summary?.healthCondition ||
+        custom?.healthConditionDescription,
+      healthCertificates: certificates,
+    };
+  };
+
+  const normalizedLivestockData = parseObjectValue(livestockData);
+  const normalizedLivestockShipmentDetails = parseObjectValue(
+    normalizedLivestockData?.shipmentDetails
+  );
+  const normalizedLivestockSummary = parseObjectValue(
+    normalizedLivestockData?.productSummary
+  );
+  const normalizedLivestockAttributes = parseObjectValue(
+    normalizedLivestockData?.attributes
+  );
+
+  const shipmentTypeFromRaw = String(
+    normalizedLivestockShipmentDetails?.shipmentType ||
+      normalizedLivestockSummary?.productType ||
+      normalizedLivestockAttributes?.productType ||
+      normalizedLivestockData?.productType ||
+      normalizedLivestockData?.shipmentType ||
+      ''
+  )
+    .trim()
+    .toLowerCase();
+
+  const derivedIsLivestock = Boolean(livestockData) || shipmentTypeFromRaw === 'livestock';
+  const resolvedLivestockDetails =
+    livestockDetails || buildLivestockDetailsFromRawData(normalizedLivestockData);
+  const hasLivestockDetails = Boolean(
+    (isLivestockProduct || derivedIsLivestock) && resolvedLivestockDetails
+  );
+
+  const intendedUseText = Array.isArray(resolvedLivestockDetails?.intendedUse)
+    ? resolvedLivestockDetails?.intendedUse.join(', ')
+    : resolvedLivestockDetails?.intendedUse || 'N/A';
+  const ageText =
+    resolvedLivestockDetails?.age !== undefined &&
+    resolvedLivestockDetails?.age !== null
+      ? `${resolvedLivestockDetails.age}${resolvedLivestockDetails?.ageUnit ? ` ${resolvedLivestockDetails.ageUnit}` : ''}`
+      : 'N/A';
+  const averageWeightText =
+    resolvedLivestockDetails?.averageWeightKg !== undefined &&
+    resolvedLivestockDetails?.averageWeightKg !== null
+      ? `${resolvedLivestockDetails.averageWeightKg} kg`
+      : 'N/A';
+  const lastVetCheckText = (() => {
+    if (!resolvedLivestockDetails?.lastVetCheckDate) return 'N/A';
+    const parsedDate = new Date(resolvedLivestockDetails.lastVetCheckDate);
+    if (Number.isNaN(parsedDate.getTime())) return 'N/A';
+    return parsedDate.toLocaleDateString('en-US', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  })();
+  const healthDescription =
+    resolvedLivestockDetails?.healthConditionDescription || 'N/A';
+  const shouldClampHealthDescription =
+    healthDescription !== 'N/A' && healthDescription.length > 260;
+  const healthCertificates: NonNullable<
+    LivestockDetailsData['healthCertificates']
+  > = Array.isArray(resolvedLivestockDetails?.healthCertificates)
+    ? resolvedLivestockDetails?.healthCertificates ?? []
+    : [];
+  const healthViewerItems = healthCertificates
+    .filter((certificate) => Boolean(certificate?.url))
+    .map((certificate, index) => ({
+      id: certificate?.id || `health-doc-${index + 1}`,
+      url: certificate?.url || '',
+      type: certificate?.type || 'document',
+      name: certificate?.name || `Certificate ${index + 1}`,
+    }));
+
+  const routeSource = pickupAddress?.state || pickupAddress?.city || '-';
+  const routeDestination = deliveryAddress?.state || deliveryAddress?.city || '-';
+  const routeLabel =
+    routeSource !== '-' && routeDestination !== '-'
+      ? `${routeSource} -> ${routeDestination}`
+      : '-';
+
+  const currentLocationLabel =
+    [pickupAddress?.city, pickupAddress?.state, pickupAddress?.country]
+      .filter(Boolean)
+      .join(', ') || '-';
+
+  const parseEstimatedArrivalFromWindow = (pickupWindow?: string) => {
+    if (!pickupWindow || typeof pickupWindow !== 'string') return '-';
+    const endWindow = pickupWindow.split('to')[1]?.trim();
+    if (!endWindow) return '-';
+    const endDate = new Date(endWindow);
+    if (Number.isNaN(endDate.getTime())) return '-';
+    const diffInDays = Math.max(
+      Math.ceil(
+        (endDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
+      ),
+      0
+    );
+    return `${diffInDays} ${diffInDays === 1 ? 'Day' : 'Days'}`;
+  };
+
+  const estimatedArrivalLabel =
+    normalizedLivestockShipmentDetails?.estimatedArrival ||
+    parseEstimatedArrivalFromWindow(
+      normalizedLivestockShipmentDetails?.pickupWindow
+    );
+
+  const allowedRerouteRadiusValue =
+    normalizedLivestockShipmentDetails?.allowedRerouteRadius ??
+    normalizedLivestockShipmentDetails?.rerouteRadius ??
+    '-';
+
+  const allowedRerouteRadiusLabel =
+    allowedRerouteRadiusValue === '-' ||
+    allowedRerouteRadiusValue === null ||
+    allowedRerouteRadiusValue === undefined ||
+    allowedRerouteRadiusValue === ''
+      ? '-'
+      : `${allowedRerouteRadiusValue} miles`;
+
+  const healthComplianceDocs =
+    healthCertificates.length > 0
+      ? healthCertificates.map((doc, index) => ({
+          id: doc?.id || `health-doc-${index + 1}`,
+          name: doc?.name || `Certificate ${index + 1}`,
+          size:
+            (doc as any)?.size ||
+            (doc as any)?.fileSize ||
+            (doc as any)?.file_size ||
+            '-',
+          url: doc?.url,
+        }))
+      : [
+          { id: 'health-cert', name: 'Health Certificate.pdf', size: '2.4 MB', url: '' },
+          { id: 'vet-clearance', name: 'Veterinary Clearance.docx', size: '1.1 MB', url: '' },
+          { id: 'vaccination-records', name: 'Vaccination Records.pdf', size: '3.8 MB', url: '' },
+        ];
+
+  // const hasMappedAddressData =
+  //   deliverySectionData.hasData || pickupSectionData.hasData;
 
   return (
     <div className={styles.card}>
-      <div className={styles.header}>Transport Details</div>
+      <div className={styles.header}>
+        {hasLivestockDetails ? 'Livestock Details' : 'Transport Details'}
+      </div>
       <div className={styles.body}>
         <div className={styles.leftColumn}>
-          {hasPackages &&
-            packages.map((pkg, index) => {
-              const isExpanded = expandedPackages.has(index);
-              return (
-                <div key={index} className={styles.packageAccordion}>
-                  <div
-                    className={styles.packageHeader}
-                    onClick={() => togglePackage(index)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        togglePackage(index);
-                      }
-                    }}
+          {hasLivestockDetails && !livestockEnhancedView && (
+            <div className={styles.section}>
+              <div className={styles.sectionTitle}>Livestock Information</div>
+
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Species</span>
+                <span className={styles.value}>
+                  {resolvedLivestockDetails?.animalType || 'N/A'}
+                </span>
+              </div>
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Breed</span>
+                <span className={styles.value}>
+                  {resolvedLivestockDetails?.breed || 'N/A'}
+                </span>
+              </div>
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Total Headcount Available</span>
+                <span className={styles.value}>
+                  {resolvedLivestockDetails?.totalHeadcountAvailable !== undefined &&
+                  resolvedLivestockDetails?.totalHeadcountAvailable !== null &&
+                  String(resolvedLivestockDetails?.totalHeadcountAvailable) !== ''
+                    ? `${resolvedLivestockDetails.totalHeadcountAvailable} Head`
+                    : 'N/A'}
+                </span>
+              </div>
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Average Weight</span>
+                <span className={styles.value}>{averageWeightText}</span>
+              </div>
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Transport Type</span>
+                <span className={styles.value}>
+                  {resolvedLivestockDetails?.transportType || '-'}
+                </span>
+              </div>
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Age</span>
+                <span className={styles.value}>{ageText}</span>
+              </div>
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Gender</span>
+                <span className={styles.value}>
+                  {resolvedLivestockDetails?.gender || '-'}
+                </span>
+              </div>
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Intended Use</span>
+                <span className={styles.value}>{intendedUseText}</span>
+              </div>
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Vaccination Status</span>
+                <span className={styles.value}>
+                  {resolvedLivestockDetails?.vaccinationStatus || '-'}
+                </span>
+              </div>
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Last Vet Check Date</span>
+                <span className={styles.value}>{lastVetCheckText}</span>
+              </div>
+              <div className={styles.healthSection}>
+                <div className={styles.healthTitle}>Health Condition Description</div>
+                <div
+                  className={`${styles.healthDescription} ${
+                    !isHealthDescriptionExpanded && shouldClampHealthDescription
+                      ? styles.healthDescriptionClamped
+                      : ''
+                  }`}
+                >
+                  {healthDescription}
+                </div>
+                {shouldClampHealthDescription && (
+                  <button
+                    type="button"
+                    className={styles.toggleHealthButton}
+                    onClick={() =>
+                      setIsHealthDescriptionExpanded((prev) => !prev)
+                    }
                   >
-                    <span className={styles.packageTitle}>
-                      Package {index + 1}
+                    {isHealthDescriptionExpanded ? 'See less' : 'See more'}
+                  </button>
+                )}
+              </div>
+              {healthViewerItems.length > 0 && (
+                <div className={styles.healthSection}>
+                  <div className={styles.rowItem}>
+                    <span className={styles.label}>
+                      Health Certificates ({healthViewerItems.length})
                     </span>
-                    <span className={styles.packageIcon}>
-                      {isExpanded ? '−' : '+'}
+                    <button
+                      type="button"
+                      className={styles.healthViewerButton}
+                      onClick={() => setIsHealthViewerOpen(true)}
+                    >
+                      Open Document Viewer
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {hasLivestockDetails && livestockEnhancedView && (
+            <>
+              <div className={styles.section}>
+                <div className={styles.sectionTitle}>Shipment Details</div>
+                <div className={styles.shipmentMetricsGrid}>
+                  <div className={styles.shipmentMetric}>
+                    <span className={styles.shipmentMetricLabel}>Headcount</span>
+                    <span className={styles.shipmentMetricValue}>
+                      {resolvedLivestockDetails?.totalHeadcountAvailable !== undefined &&
+                      resolvedLivestockDetails?.totalHeadcountAvailable !== null &&
+                      String(resolvedLivestockDetails?.totalHeadcountAvailable) !== ''
+                        ? `${resolvedLivestockDetails.totalHeadcountAvailable} Head`
+                        : '-'}
                     </span>
                   </div>
-                  {isExpanded && (
-                    <div className={styles.packageContent}>
-                      <div className={styles.section}>
-                        <div className={styles.sectionTitle}>
-                          Package dimension/weight
-                        </div>
+                  <div className={styles.shipmentMetric}>
+                    <span className={styles.shipmentMetricLabel}>Breed</span>
+                    <span className={styles.shipmentMetricValue}>
+                      {resolvedLivestockDetails?.breed || '-'}
+                    </span>
+                  </div>
+                  <div className={styles.shipmentMetric}>
+                    <span className={styles.shipmentMetricLabel}>Average Weight</span>
+                    <span className={styles.shipmentMetricValue}>{averageWeightText}</span>
+                  </div>
+                  <div className={styles.shipmentMetric}>
+                    <span className={styles.shipmentMetricLabel}>Route</span>
+                    <span className={styles.shipmentMetricValue}>{routeLabel}</span>
+                  </div>
+                </div>
+              </div>
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>Length</span>
-                          <span className={styles.value}>
-                            {pkg.length ?? 'N/A'}{' '}
-                            {formatUnit(pkg.measurementUnit)}
-                          </span>
-                        </div>
+              <div className={styles.section}>
+                <div className={styles.sectionTitle}>Health & Compliance</div>
+                <div className={styles.healthComplianceGrid}>
+                  {healthComplianceDocs.map((doc) => (
+                    <div key={doc.id} className={styles.healthComplianceCard}>
+                      <div className={styles.healthComplianceName}>{doc.name}</div>
+                      <div className={styles.healthComplianceSize}>{doc.size}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>Width</span>
-                          <span className={styles.value}>
-                            {pkg.width ?? 'N/A'}{' '}
-                            {formatUnit(pkg.measurementUnit)}
-                          </span>
-                        </div>
+              <div className={styles.section}>
+                <div className={styles.sectionTitle}>Transport Details</div>
+                <div className={styles.sectionTitleMuted}>Current Transit Status</div>
+                <div className={styles.rowItem}>
+                  <span className={styles.label}>Current Location</span>
+                  <span className={styles.value}>{currentLocationLabel}</span>
+                </div>
+                <div className={styles.rowItem}>
+                  <span className={styles.label}>Original Route</span>
+                  <span className={styles.value}>{routeLabel}</span>
+                </div>
+                <div className={styles.rowItem}>
+                  <span className={styles.label}>Estimated Arrival</span>
+                  <span className={styles.value}>{estimatedArrivalLabel}</span>
+                </div>
+                <div className={styles.rowItem}>
+                  <span className={styles.label}>Allowed Reroute Radius</span>
+                  <span className={styles.value}>{allowedRerouteRadiusLabel}</span>
+                </div>
+              </div>
+            </>
+          )}
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>Height</span>
-                          <span className={styles.value}>
-                            {pkg.height ?? 'N/A'}{' '}
-                            {formatUnit(pkg.measurementUnit)}
-                          </span>
-                        </div>
+          {!hasLivestockDetails && hasPackages && (
+            <div className={styles.packagesScrollContainer}>
+              {packages.map((pkg, index) => {
+                const isExpanded = expandedPackages.has(index);
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>Weight (Per Box)</span>
-                          <span className={styles.value}>
-                            {pkg.weight ?? 'N/A'}{' '}
-                            {formatUnit(
-                              isWeightUnit(pkg.weightUnit)
-                                ? pkg.weightUnit
-                                : isWeightUnit(pkg.unit)
-                                ? pkg.unit
-                                : isDimensionUnit(pkg.unit)
-                                ? 'kg'
-                                : pkg.unit
-                            )}
-                          </span>
-                        </div>
+                return (
+                  <div key={index} className={styles.packageAccordion}>
+                    <div
+                      className={styles.packageHeader}
+                      onClick={() => togglePackage(index)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          togglePackage(index);
+                        }
+                      }}
+                    >
+                      <span className={styles.packageTitle}>
+                        Package {index + 1}{pkg.packageType ? ` (${pkg.packageType})` : ''}
+                      </span>
+                      <span className={styles.packageIcon}>
+                        {isExpanded ? '−' : '+'}
+                      </span>
+                    </div>
 
-                        <div className={styles.rowItem}>
-                          <span className={styles.label}>No. of Boxes</span>
-                          <span className={styles.value}>
-                            {pkg.boxCount ?? 'N/A'}
-                          </span>
+                    {isExpanded && (
+                      <div className={styles.packageContent}>
+                        <div className={styles.section}>
+                          <PackageDimensionRows
+                            pkg={pkg as PackageDimensionsShape}
+                            stylesMap={{
+                              detailItem: styles.rowItem,
+                              detailLabel: styles.label,
+                              detailValue: styles.value,
+                            }}
+                          />
                         </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
-          {hasTracker && integrityTracker && (
+          {!hasLivestockDetails && hasTracker && integrityTracker && (
             <div className={styles.section}>
               <div className={styles.sectionTitle}>
-                Package dimension/weight
+              Tracker Requirement
               </div>
 
               <div className={styles.rowItem}>
@@ -405,81 +919,100 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         </div>
 
         <div className={styles.rightColumn}>
-          {hasMappedAddressData && (
+          {hasAddressSection && (
             <>
-              {!hideDeliveryAddress && (
+              {!hidePreparationAddress && preparationAddressDetails.hasData && !hideDeliveryAddress && (
                 <div className={styles.addressSection}>
                   <div className={styles.addressSectionTitle}>
                     Delivery Address
                   </div>
-                  {deliverySectionData.firmName && (
+                  {preparationAddressDetails.isDefault && (
+                    <div>
+                      <span className={styles.defaultBadge}>Default Address</span>
+                    </div>
+                  )}
+                  {preparationAddressDetails.addressLableName && (
                     <div className={styles.addressMeta}>
-                      {deliverySectionData.firmName}
+                      {preparationAddressDetails.addressLableName}
                     </div>
                   )}
-                  {deliverySectionData.addressLine1 && (
+                  {preparationAddressDetails.firmName && (
+                    <div className={styles.addressMeta}>
+                      {preparationAddressDetails.firmName}
+                    </div>
+                  )}
+                  {preparationAddressDetails.addressLine1 && (
                     <div className={styles.addressLine}>
-                      {deliverySectionData.addressLine1}
+                      {preparationAddressDetails.addressLine1}
                     </div>
                   )}
-                  {deliverySectionData.addressLine2 && (
+                  {preparationAddressDetails.addressLine2 && (
                     <div className={styles.addressLine}>
-                      {deliverySectionData.addressLine2}
+                      {preparationAddressDetails.addressLine2}
                     </div>
                   )}
-                  {deliverySectionData.contactName && (
+                  {(preparationAddressDetails.contactName || preparationAddressDetails.contactPhone) && (
                     <div className={styles.contactName}>
-                      {deliverySectionData.contactName}
+                      {[preparationAddressDetails.contactName, preparationAddressDetails.contactPhone].filter(Boolean).join(' | ')}
                     </div>
                   )}
-                  {deliverySectionData.phone && (
+                  {preparationAddressDetails.email && (
                     <div className={styles.contactPhone}>
-                      {deliverySectionData.phone}
+                      {preparationAddressDetails.email}
                     </div>
                   )}
                 </div>
               )}
-              {!hidePreparationAddress && (
+              {finalDeliveryAddressDetails.hasData && (
                 <div className={styles.addressSection}>
-                  <div className={styles.addressSectionTitle}>
-                    {pickupAddressTitle}
-                  </div>
-                {pickupSectionData.farmName && (
-                  <div className={styles.addressMeta}>
-                    {pickupSectionData.farmName}
-                  </div>
-                )}
-                {pickupSectionData.firmName && (
-                  <div className={styles.addressMeta}>
-                    {pickupSectionData.firmName}
-                  </div>
-                )}
-                {pickupSectionData.addressLine1 && (
-                  <div className={styles.addressLine}>
-                    {pickupSectionData.addressLine1}
-                  </div>
-                )}
-                {pickupSectionData.addressLine2 && (
-                  <div className={styles.addressLine}>
-                    {pickupSectionData.addressLine2}
-                  </div>
-                )}
-                {pickupSectionData.contactName && (
-                  <div className={styles.contactName}>
-                    {pickupSectionData.contactName}
-                  </div>
-                )}
-                {pickupSectionData.phone && (
-                  <div className={styles.contactPhone}>
-                    {pickupSectionData.phone}
-                  </div>
-                )}
+                  <div className={styles.addressSectionTitle}>{pickupAddressTitle}</div>
+                  {finalDeliveryAddressDetails.isDefault && (
+                    <div>
+                      <span className={styles.defaultBadge}>Default Address</span>
+                    </div>
+                  )}
+                  {finalDeliveryAddressDetails.addressLableName && (
+                    <div className={styles.addressMeta}>
+                      {finalDeliveryAddressDetails.addressLableName}
+                    </div>
+                  )}
+                  {finalDeliveryAddressDetails.firmName && (
+                    <div className={styles.addressMeta}>
+                      {finalDeliveryAddressDetails.firmName}
+                    </div>
+                  )}
+                  {finalDeliveryAddressDetails.addressLine1 && (
+                    <div className={styles.addressLine}>
+                      {finalDeliveryAddressDetails.addressLine1}
+                    </div>
+                  )}
+                  {finalDeliveryAddressDetails.addressLine2 && (
+                    <div className={styles.addressLine}>
+                      {finalDeliveryAddressDetails.addressLine2}
+                    </div>
+                  )}
+                  {(finalDeliveryAddressDetails.contactName || finalDeliveryAddressDetails.contactPhone) && (
+                    <div className={styles.contactName}>
+                      {[finalDeliveryAddressDetails.contactName, finalDeliveryAddressDetails.contactPhone].filter(Boolean).join(' | ')}
+                    </div>
+                  )}
+                  {finalDeliveryAddressDetails.email && (
+                    <div className={styles.contactPhone}>
+                      {finalDeliveryAddressDetails.email}
+                    </div>
+                  )}
                 </div>
               )}
             </>
           )}
         </div>
       </div>
+      <AttachmentViewer
+        isOpen={isHealthViewerOpen}
+        onClose={() => setIsHealthViewerOpen(false)}
+        attachments={healthViewerItems}
+        initialIndex={0}
+      />
     </div>
   );
 };

@@ -382,7 +382,7 @@ const AiBuisness = () => {
                   {parse(it?.response)}
 
                   {/* Show suggestions if available from suggestions array */}
-                  {it?.suggestions && it.suggestions.length > 0 && (
+                    {Array.isArray(it?.suggestions) && it.suggestions.length > 0 && (
                     <div className="suggestions-container">
                       {it.suggestions.map((suggestion, suggestionIdx) => (
                         <button

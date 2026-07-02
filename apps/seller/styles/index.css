@@ -1127,6 +1127,12 @@
   display: block !important;
   margin: 20px 10px 0px 0px !important;
 }
+/* Chat header (three-dots) menu: anchor to the right edge of its trigger so it
+   opens inward and stays within the viewport instead of overflowing off-screen. */
+.message-dropdown-menu.more-button {
+  right: 0 !important;
+  left: auto !important;
+}
 .micIcon {
   position: absolute;
   right: -2px;
@@ -1646,3 +1652,136 @@
   border-bottom: 1px solid #D7D7D7!important;
   height:75px!important
 }
+
+/* Footer Styles */
+.footer {
+  background-color: #fff;
+  border-top: 1px solid #e9ecef;
+}
+
+
+.footer-main-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #000;
+  margin-bottom: 1rem;
+}
+
+
+.footer-description {
+  color: #6c757d;
+  line-height: 1.6;
+  font-size: 0.95rem;
+  margin-bottom: 0;
+  display: block;
+  margin-bottom: 10px;
+}
+
+
+span.footer-para {
+  display: block;
+  margin-bottom: 4px;
+}
+
+
+.footer-section {
+  margin-bottom: 2rem;
+}
+
+
+.footer-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #000;
+  margin-bottom: 0.75rem;
+}
+
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+
+.footer-link-item {
+  margin-bottom: 0.5rem;
+}
+
+
+.footer-link {
+  color: #6c757d;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+
+.footer-bold {
+  color: black !important;
+  font-weight: bold !important;
+  font-size: 15px !important;
+}
+
+
+.footer-link:hover {
+  color: #007bff;
+  text-decoration: none;
+}
+
+
+.footer-app-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+
+.app-badge {
+  display: block;
+}
+
+
+.app-badge-img {
+  width: 140px;
+  height: auto;
+  transition: transform 0.3s ease;
+}
+
+
+.app-badge-img:hover {
+  transform: scale(1.05);
+}
+
+
+@media (max-width: 768px) {
+  .footer-main-title {
+    font-size: 1.25rem;
+  }
+
+
+  .footer-description {
+    font-size: 0.9rem;
+  }
+
+
+  .footer-app-section {
+    align-items: center;
+    margin-top: 2rem;
+  }
+}
+
+
+@media (max-width: 576px) {
+  .footer-section {
+    margin-bottom: 1.5rem;
+  }
+
+
+  .app-badge-img {
+    width: 120px;
+  }
+}
+
+.cursor-pointer { cursor: pointer; }

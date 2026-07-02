@@ -139,6 +139,7 @@ export const GET_ORDER_LIST = gql`
           desc
           name
           type
+          id
         }
         name
         price
@@ -147,7 +148,10 @@ export const GET_ORDER_LIST = gql`
         weight
         hsnCode
       }
+      isReviewAdded
       notes
+      additionalNotes
+      detailRequirements
       orderAcceptance
       orderStatus
       packageDimensions {
@@ -285,6 +289,9 @@ export const GET_ORDER_LIST = gql`
       }
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        holderId
       }
       childOrder {
         currency
@@ -338,6 +345,7 @@ export const GET_ORDER_LIST = gql`
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
@@ -401,6 +409,7 @@ export const GET_ORDER_DETAIL = gql`
         }
         email
         fullName
+        businessName
         phone
         image
         id
@@ -444,6 +453,7 @@ export const GET_ORDER_DETAIL = gql`
           desc
           name
           type
+          id
         }
         name
         price
@@ -452,7 +462,10 @@ export const GET_ORDER_DETAIL = gql`
         weight
         hsnCode
       }
+      isReviewAdded
       notes
+      additionalNotes
+      detailRequirements
       orderAcceptance
       orderStatus
       packageDimensions {
@@ -591,6 +604,10 @@ export const GET_ORDER_DETAIL = gql`
       }
       nftDetails {
         nftHolder
+        tokenId
+        nftHash
+        mintedAt
+        holderId
       }
       childOrder {
         currency
@@ -644,6 +661,7 @@ export const GET_ORDER_DETAIL = gql`
           customAttributes
         }
       }
+      livestockData
       categoryName
       subcategoryName
       trackerData {
@@ -680,6 +698,8 @@ export const GET_ORDER_DETAIL = gql`
         endDate
       }
       quoteData
+      fedexChildOrderMeta
+      fedexTranxOrder
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign
@@ -799,23 +819,55 @@ mutation GenerateLabel($poId: String!, $packageName: String) {
 `;
 
 export const GET_MATCHING_BOXES_FOR_TRANSX_RFQ = gql`
-  query GetMatchingBoxesForTransxRFQ($orderId: String!, $rfqId: String!) {
+    query GetMatchingBoxesForTransxRFQ($orderId: String!, $rfqId: String!) {
     getMatchingBoxesForTransxRFQ(orderId: $orderId, rfqId: $rfqId) {
       success
       message
       boxes {
         packageName
         boxCount
-        length
-        width
-        height
-        weight
-        measurementUnit
         transxId
       }
       totalMatchingBoxes
       remainingBoxesToAssign
       boxesToAssign
+      requiredPackages {
+        packageName
+        packageType
+        boxCount
+        transxId
+        boxDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerBox
+          numberOfBoxes
+        }
+        bagDimensions {
+          weightUnit
+          weightPerBag
+          numberOfBags
+        }
+        barrelDimensions {
+          dimensionUnit
+          diameter
+          height
+          weightUnit
+          weightPerBarrel
+          numberOfBarrels
+        }
+        containerDimensions {
+          dimensionUnit
+          length
+          width
+          height
+          weightUnit
+          weightPerContainer
+          numberOfContainers
+        }
+      }
     }
   }
 `;
@@ -827,6 +879,29 @@ export const ASSIGN_BOXES_TO_TRANSX_RFQ = gql`
       message
       assignedCount
       remainingBoxesToAssign
+    }
+  }
+`;
+
+export const GET_BLOCKCHAIN_LOGS = gql`
+  query GetBlockchainLogs($orderId: String!) {
+    getBlockchainLogs(orderId: $orderId) {
+      success
+      message
+      data {
+        _id
+        orderId
+        orderStatus
+        previousStatus
+        changedBy
+        txHash
+        blockNumber
+        createdAt
+      }
+      totalCount
+      page
+      limit
+      hasMore
     }
   }
 `;

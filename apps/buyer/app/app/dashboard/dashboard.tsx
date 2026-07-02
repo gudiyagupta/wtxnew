@@ -15,11 +15,13 @@ import Cookies from 'js-cookie';
 import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import IntercomDemo from 'apps/buyer/components/intercom';
 import { FiBell, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { TrendingUp, Search, FilePlus, Factory, ArrowRight } from 'lucide-react';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import { show } from '@intercom/messenger-js-sdk';
 import KycCompleteModal from 'apps/buyer/components/modal/kyc/KycCompleteModal';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
+import AitPaymentRequiredCards from 'apps/buyer/components/dashboard/ait-payment-required-cards';
 
 // Premium easing — fast start, controlled middle, gentle landing on the final 20%
 const EASE_SETTLE = [0.22, 1, 0.36, 1] as const;      // custom ease-out with slow tail
@@ -352,6 +354,9 @@ const Dashboard = () => {
   const firstName =
     buyerData?.fullName?.split(' ')?.[0] || buyerData?.fullName || 'Buyer';
 const { convertPrice } = useConvertedPrice();
+
+  const isDashboardEmpty = !profileLoader && getKycStatus(buyerData?.kyc ?? null);
+
   return (
       <>
         <IntercomDemo />
@@ -366,6 +371,8 @@ const { convertPrice } = useConvertedPrice();
               <h1 className="welcome-title">Welcome , {firstName}</h1>
             </div>
           </div>
+
+          {isDashboardEmpty && <BuyerLaunchpad />}
 
           {getKycStatus(buyerData?.kyc) && (
             <div className="verify-banner">
@@ -408,6 +415,18 @@ const { convertPrice } = useConvertedPrice();
                   </motion.div>
                 ))}
           </motion.div>
+          {!isDashboardEmpty && (
+            <>
+          <div className="stats-grid">
+            {stats.map((stat) => (
+              <div key={stat.label} className="stat-box">
+                <div className="stat-value">
+                  {stat.value.toString().padStart(2, '0')}
+                </div>
+                <div className="stat-label">{stat.label}</div>
+              </div>
+            ))}
+          </div>
 
           <motion.section
             className="rfq-section"
@@ -643,8 +662,11 @@ const { convertPrice } = useConvertedPrice();
               <p className="rfq-loading">No recently viewed products yet.</p>
             )}
           </motion.section>
-        </motion.div>
+            </>
+          )}
 
+          <AitPaymentRequiredCards />
+        </motion.div>
 
         {ShowOnboardingModal && (
           <WarningModal
@@ -690,5 +712,69 @@ const { convertPrice } = useConvertedPrice();
      
   );
 };
+
+function BuyerLaunchpad() {
+  const actions = [
+    {
+      icon: <Search size={20} />,
+      emoji: '🔍',
+      title: 'Search Products',
+      description: 'Browse products from suppliers worldwide and discover new sourcing opportunities.',
+      cta: 'Browse Products',
+      href: '/search-page',
+    },
+    {
+      icon: <FilePlus size={20} />,
+      emoji: '📝',
+      title: 'Create RFQ',
+      description: 'Receive quotations from multiple suppliers by submitting your sourcing requirements.',
+      cta: 'Create RFQ',
+      href: '/app/new-rfq',
+    },
+    {
+      icon: <Factory size={20} />,
+      emoji: '🏭',
+      title: 'Explore Verified Suppliers',
+      description: 'Connect with trusted and verified suppliers across the World TradeX network.',
+      cta: 'Explore Suppliers',
+      href: '/verified-supplier',
+    },
+  ];
+
+  return (
+    <div className="buyer-launchpad">
+      <div className="buyer-launchpad__hero">
+        <div className="buyer-launchpad__grid" aria-hidden />
+        <div className="buyer-launchpad__content">
+          <span className="buyer-launchpad__badge">
+            <TrendingUp size={13} /> Get Started
+          </span>
+          <h2 className="buyer-launchpad__title">
+            Kick off your sourcing journey on World TradeX
+          </h2>
+          <p className="buyer-launchpad__desc">
+            Discover verified suppliers, request quotations, and manage every order from one
+            workspace. Your trade analytics will populate here as you take your first actions below.
+          </p>
+        </div>
+      </div>
+
+      <div className="buyer-launchpad__cards">
+        {actions.map((action) => (
+          <a key={action.href} href={action.href} className="buyer-action-card">
+            <div className="buyer-action-card__icon">{action.icon}</div>
+            <h3 className="buyer-action-card__title">
+              <span aria-hidden>{action.emoji}</span> {action.title}
+            </h3>
+            <p className="buyer-action-card__desc">{action.description}</p>
+            <span className="buyer-action-card__cta">
+              {action.cta} <ArrowRight size={14} className="buyer-action-card__arrow" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default Dashboard;

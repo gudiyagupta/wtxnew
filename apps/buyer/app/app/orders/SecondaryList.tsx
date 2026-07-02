@@ -88,6 +88,13 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   const searchParams = useSearchParams();
   const initialTab: 'listed' | 'ready' =
     useMemo(() => (searchParams.get('tab') === 'ready' ? 'ready' : 'listed'), [searchParams]);
+  const requestedMarketplace = searchParams.get('marketplace');
+  const isLivestockInTransitPath = pathName?.includes(
+    '/app/orders/livestock-intransit'
+  );
+  const isInTransitMarketplace =
+    isLivestockInTransitPath ||
+    requestedMarketplace === 'in-transit' || requestedMarketplace === 'livestock';
   const [activeTab, setActiveTab] = useState<'listed' | 'ready'>(initialTab);
   const [secondaryOrders, setSecondaryOrders] = useState<any[]>([]);
   const [readyToListRfqs, setReadyToListRfqs] = useState<RfqItem[]>([]);
@@ -111,7 +118,6 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   const [rfqLoading, setRfqLoading] = useState(false);
   const { fetchRFQs } = useGetAllRFQs();
 
-  
   // Debounced search for each tab
   const debouncedListedSearch = useDebounce(listedSearchValue, 600);
   const debouncedReadySearch = useDebounce(readySearchValue, 600);
@@ -131,12 +137,18 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
       limit: itemsPerPage,
     };
 
+    if (isInTransitMarketplace) {
+      filter.productType = 'Livestock';
+    } else {
+      filter.productType = 'Agricultural';
+    }
+
     if (debouncedListedSearch) {
       filter.search = debouncedListedSearch.toLowerCase();
     }
 
     return filter;
-  }, [debouncedListedSearch, listedFilter, listedPage, itemsPerPage]);
+  }, [debouncedListedSearch, listedFilter, listedPage, itemsPerPage, isInTransitMarketplace]);
 
   const { data, loading, networkStatus } = useQuery(
     SECONDARY_ORDER_HISTORY_LIST,
@@ -193,10 +205,11 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
       onlySellerOrder: true,
       buyerId: userId || null,
       asc: readyFilter.asc !== undefined ? readyFilter.asc : true,
-      orderStatus: ['ON_HOLD'],
-      alreadyListed: false
+      orderStatus: isInTransitMarketplace ? ['IN_TRANSIT'] : ['ON_HOLD'],
+      alreadyListed: false,
+      isLivestockProduct: isInTransitMarketplace,
     };
-  }, [debouncedReadySearch, readyFilter, userId, readyPage, itemsPerPage]);
+  }, [debouncedReadySearch, readyFilter, userId, readyPage, itemsPerPage, isInTransitMarketplace]);
 
   // Fetch orders for "Ready to List" tab using GET_ORDERS query
   const { data: ordersData, loading: ordersLoading, error: ordersError, refetch: refetchOrders } = useQuery(
@@ -215,13 +228,27 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
     const productName = order?.productName || order?.item?.name || '';
     const title = `PO ${order?.id || 'N/A'}${productName ? ` - ${productName}` : ''}`;
     const buyer = order?.seller?.businessName || order?.seller?.email || 'N/A';
-    const description = order?.notes || 'N/A';
-    // Don't set rfqType to avoid showing "Open" badge
+    const description = isInTransitMarketplace
+      ? 'RFQ to seller'
+      : order?.notes || 'N/A';
 
+    const views = Number(order?.totalView ?? order?.viewCount ?? 0) || 0;
+    const quotations = Number(order?.totalNewQuote ?? order?.offersCount ?? 0) || 0;
+    const displayQuantity =
+      order?.quantity ?? order?.item?.quantity ?? order?.poDetails?.item?.quantity ?? 0;
+    const rawDisplayUnit =
+      order?.unit || order?.item?.unit || order?.poDetails?.item?.unit || 'Head';
+    const normalizedUnit =
+      String(rawDisplayUnit).toLowerCase() === 'head' ||
+      String(rawDisplayUnit).toLowerCase() === 'heads'
+        ? 'Head'
+        : rawDisplayUnit;
+    const livestockDescriptor =
+      order?.item?.subcategoryName || order?.item?.name || productName || 'N/A';
     const metrics = {
-      views: 0,
+      views,
       replies: 0,
-      quotations: 0,
+      quotations,
       applied: 0,
     };
 
@@ -242,8 +269,30 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
       metrics,
       rfqType: undefined, // Don't show "Open" badge
       pendingActions: 0,
-      createdFor: '',
+      createdFor: 'Seller',
       typename: order?.__typename || '',
+      detailItems: isInTransitMarketplace
+        ? [
+            {
+              label: 'Livestock Details',
+              value: `${displayQuantity} ${normalizedUnit} • ${livestockDescriptor}`,
+            },
+            { label: 'Current Location', value: getCurrentLocationLabel(order) },
+            { label: 'Route', value: getRouteLabel(order) },
+            { label: 'ETA', value: getEtaLabel(order) },
+            { label: 'Reroute Radius', value: getRerouteRadiusLabel(order) },
+          ]
+        : undefined,
+      customBadges: isInTransitMarketplace
+        ? [
+            { label: 'Active', tone: 'Success' },
+            { label: 'IN_TRANSIT' },
+            { label: `${views} Viewed` },
+            { label: `${quotations} New Quotations` },
+            { label: 'AIT Enabled' },
+          ]
+        : undefined,
+      expiryTextOverride: isInTransitMarketplace ? 'No expiry date' : undefined,
     };
   };
 
@@ -327,6 +376,163 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
       return row?.auctionDetails?.endTime;
     }
     return row?.fixedPriceDetails?.availableUntil;
+  };
+
+  const getPrimaryTransitOrder = (row: any): any | null => {
+    const transitOrders = Array.isArray(row?.transxOrderDetails)
+      ? row.transxOrderDetails
+      : [];
+
+    if (!transitOrders.length) {
+      return null;
+    }
+
+    return (
+      transitOrders.find(
+        (order: any) => String(order?.orderStatus || '').toUpperCase() === 'IN_TRANSIT'
+      ) || transitOrders[0]
+    );
+  };
+
+  const formatAddress = (address: any): string | null => {
+    if (!address) return null;
+    if (Array.isArray(address)) {
+      return address.length > 0 ? formatAddress(address[0]) : null;
+    }
+    if (typeof address === 'string') {
+      return address.trim() || null;
+    }
+
+    const parts = [address?.city, address?.state, address?.country].filter(Boolean);
+    if (parts.length > 0) {
+      return parts.join(', ');
+    }
+
+    return null;
+  };
+
+  const getCurrentLocationLabel = (row: any): string => {
+    const transitOrder = getPrimaryTransitOrder(row);
+    const candidates = [
+      row?.currentLocationLabel,
+      row?.locationLabel,
+      formatAddress(row?.currentLocation),
+      formatAddress(transitOrder?.pickupAddress),
+      formatAddress(row?.pickupAddress),
+      formatAddress(row?.poDetails?.pickupAddress),
+      formatAddress(row?.poDetails?.farmData?.location),
+      formatAddress(row?.poDetails?.buyer?.address),
+    ].filter(Boolean);
+
+    return candidates[0] || 'N/A';
+  };
+
+  const getRouteLabel = (row: any): string => {
+    const transitOrder = getPrimaryTransitOrder(row);
+    if (row?.routeLabel) {
+      return row.routeLabel;
+    }
+
+    const sourceCandidates = [
+      row?.sourceRouteLabel,
+      row?.originLabel,
+      row?.fromLocation,
+      transitOrder?.pickupAddress?.state,
+      row?.pickupAddress?.state,
+      row?.poDetails?.sourceRoute,
+      row?.poDetails?.originRoute,
+      row?.poDetails?.pickupAddress?.state,
+      row?.poDetails?.farmData?.location?.state,
+    ].filter(Boolean);
+
+    const destinationCandidates = [
+      row?.destinationRouteLabel,
+      row?.destinationLabel,
+      row?.toLocation,
+      transitOrder?.deliveryAddress?.[0]?.state,
+      row?.deliveryAddress?.state,
+      row?.poDetails?.destinationRoute,
+      row?.poDetails?.deliveryAddress?.state,
+      row?.poDetails?.buyer?.address?.state,
+    ].filter(Boolean);
+
+    const source = sourceCandidates[0];
+    const destination = destinationCandidates[0];
+
+    if (source && destination) {
+      return `${source} -> ${destination}`;
+    }
+
+    return source || destination || 'N/A';
+  };
+
+  const getEtaLabel = (row: any): string => {
+    const transitOrder = getPrimaryTransitOrder(row);
+    const rawEtaLabel =
+      typeof row?.etaLabel === 'string' ? row.etaLabel.trim() : '';
+    if (rawEtaLabel) {
+      const normalized = rawEtaLabel.toLowerCase();
+      const looksLikeEta =
+        /\d/.test(rawEtaLabel) ||
+        normalized.includes('day') ||
+        normalized.includes('hour') ||
+        normalized.includes('min') ||
+        normalized.includes('eta');
+      if (looksLikeEta) {
+        return rawEtaLabel;
+      }
+    }
+
+    const deliveryDate =
+      row?.expectedDeliveryDate ||
+      transitOrder?.expectedDeliveryDate ||
+      row?.poDetails?.expectedDeliveryDate;
+    if (deliveryDate) {
+      const etaMoment = moment(deliveryDate);
+      if (etaMoment.isValid()) {
+        const diffInDays = Math.max(
+          etaMoment.startOf('day').diff(moment().startOf('day'), 'days'),
+          0
+        );
+        return `${diffInDays} ${diffInDays === 1 ? 'Day' : 'Days'}`;
+      }
+    }
+
+    const prepTime =
+      typeof row?.estimatedPreparationTime === 'number'
+        ? row.estimatedPreparationTime
+        : Number(row?.estimatedPreparationTime);
+    if (!Number.isNaN(prepTime) && prepTime >= 0) {
+      const days = Math.max(prepTime, 0);
+      return `${days} ${days === 1 ? 'Day' : 'Days'}`;
+    }
+
+    return 'TBD';
+  };
+
+  const getRerouteRadiusLabel = (row: any): string => {
+    const transitOrder = getPrimaryTransitOrder(row);
+    const rawCandidates = [
+      row?.rerouteRadius,
+      row?.routeDeviationRadius,
+      row?.allowedRerouteRadius,
+      transitOrder?.rerouteRadius,
+      transitOrder?.allowedRerouteRadius,
+      row?.poDetails?.rerouteRadius,
+      row?.poDetails?.allowedRerouteRadius,
+      row?.livestockData?.rerouteRadius,
+    ].filter((value) => value !== undefined && value !== null && value !== '');
+
+    if (rawCandidates.length > 0) {
+      const first = rawCandidates[0];
+      const numeric = Number(first);
+      if (!Number.isNaN(numeric)) {
+        return `${numeric} Miles`;
+      }
+      return `${first}`.toString();
+    }
+
+    return '150 Miles';
   };
 
   // Handle page changes
@@ -440,6 +646,13 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                       {secondaryOrders.map((order: any) => {
                         const isCreatedByUser = order?.createdBy === userId;
                         const badgeText = isCreatedByUser ? 'Sell' : 'Buy';
+                        const listedPriceValue =
+                          order?.listedPrice || getListedPrice(order);
+                        const unitLabel =
+                          (order?.unit || order?.poDetails?.item?.unit || '').toString().trim();
+                        const resalePriceLabel = `${
+                          formatDecimalPrice(listedPriceValue) || 'N/A'
+                        }${unitLabel ? ` / ${unitLabel}` : ''}`;
 
                         return (
                           <ProductListingCard
@@ -452,10 +665,10 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             productImage={order?.poDetails?.item?.image}
                             description={order?.description || 'No description available'}
                             enableDescriptionToggle={true}
-                            descriptionPreviewLimit={200}
+                            descriptionPreviewLimit={180}
                             categoryName={undefined}
                             subcategoryName={undefined}
-                            listedPrice={order?.listedPrice || getListedPrice(order)}
+                            listedPrice={listedPriceValue}
                             actualCost={order?.poDetails?.total || order?.totalAmount}
                             createdAt={order?.createdAt}
                             expiresIn={order?.expiresIn !== undefined ? order?.expiresIn : getExpiryDate(order)}
@@ -470,6 +683,12 @@ const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
                             showFooterBadge={true}
                             footerBadgeText={badgeText}
                             viewCount={order?.totalView || order?.viewCount || 0}
+                            offersCount={order?.offersCount || order?.totalOffers || order?.totalNewQuote || 0}
+                            cardVariant={isInTransitMarketplace ? 'in-transit' : 'default'}
+                            currentLocationLabel={isInTransitMarketplace ? getCurrentLocationLabel(order) : undefined}
+                            routeLabel={isInTransitMarketplace ? getRouteLabel(order) : undefined}
+                            etaLabel={isInTransitMarketplace ? getEtaLabel(order) : undefined}
+                            resalePriceLabel={isInTransitMarketplace ? resalePriceLabel : undefined}
                             onClick={() => {
                               window.location.href = `/app/secondary-orders/${order?.id}`;
                               trackMixpanelEvent(

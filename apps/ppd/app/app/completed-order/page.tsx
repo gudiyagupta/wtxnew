@@ -11,6 +11,7 @@ import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPagination
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
 import styles from '../active-order/active-order.module.css';
+import { formatUnit } from '@wtx/helper';
 
 type StatusFilter = 'all' | string;
 
@@ -208,7 +209,7 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
 const buildCustomMetricColumns = (rfq: RfqItem): Array<Array<{ label: string; value: string }>> => {
   const quantityLabel =
     typeof rfq.quantity === 'number'
-      ? `${rfq.quantity}${rfq.unit ? ` ${rfq.unit}` : ''}`
+      ? `${rfq.quantity}${rfq.unit ? ` ${formatUnit(rfq.unit)}` : ''}`
       : 'N/A';
 
   const integrityLabel =
@@ -283,7 +284,7 @@ const ActiveOrderPage = () => {
   
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [sortBy, setSortBy] = useState<SortKey>('desc');
+   const [sortBy, setSortBy] = useState<SortKey>('desc');
   const [amountSort, setAmountSort] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
   
@@ -391,7 +392,7 @@ const ActiveOrderPage = () => {
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
-        processedOrders.sort((a: any, b: any) => {
+        processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;

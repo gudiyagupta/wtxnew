@@ -23,6 +23,7 @@ type ChatHeaderProps = {
   clearChatHandler: () => void;
   setIsChatOpen: any;
   muteUnMuteChatHandler: (status: boolean) => void;
+  blockUnblockChatHandler?: (block: boolean) => void;
   onGroupDetailsOpen?: () => void;
   groupChatOnlineCount?: number;
 };
@@ -40,6 +41,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   setIsChatOpen,
   clearChatHandler,
   muteUnMuteChatHandler,
+  blockUnblockChatHandler,
   onGroupDetailsOpen,
   groupChatOnlineCount = 0,
 }) => {
@@ -49,6 +51,21 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const [profileUserData, setProfileUserData] = useState<any>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const toggleDropdown = () => setShowDropdown((prev) => !prev);
+
+  useEffect(() => {
+    if (!showDropdown) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showDropdown]);
+
   //  toggle for showing the search Bar
   const toggleSearch = () => setIsSearchOpen((prev) => !prev);
   //   Frontend Search searching on basis of user message bases on chatId
@@ -168,6 +185,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   };
 
   const isGroupChat = !!selectedUser?.groupChatId || !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
+  const isBlocked = !!selectedUser?.isBlockedByMe;
   const groupTitle = isGroupChat
     ? (selectedUser?.groupName || selectedUser?.groupDetails?.groupName || 'Group')
     : (userName?.name || selectedUser?.receiverUser?.fullName);
@@ -292,57 +310,79 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
               </form>
             )}
           </div>
-          <button
-            className="input-group-buttons dropdown-toggle"
-            type="button"
-            id="dropdownMenuButton1"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            <img
-              src={moreIcon.src}
-              alt="More"
-              width={28}
-              height={28}
-              className="object-fit-contain"
-            />
-            <ul
-              className="dropdown-menu message-dropdown-menu"
-              aria-labelledby="dropdownMenuButton1"
+          <div className="position-relative" ref={dropdownRef}>
+            <button
+              className="input-group-buttons"
+              type="button"
+              onClick={toggleDropdown}
             >
-              <li>
-                <a className="dropdown-item" onClick={clearChatHandler}>
-                  <p className="user-option-text">Clear Chat</p>
-                </a>
-              </li>
-              <li>
-                <a
-                  className="dropdown-item"
-                  onClick={() =>
-                    muteUnMuteChatHandler(
-                      isGroupChat
-                        ? !groupMuted
-                        : selectedUser?.ppdId
-                        ? !selectedUser?.muted?.ppd
-                        : selectedUser?.buyerId
-                        ? !selectedUser?.muted?.buyer
-                        : !selectedUser?.muted?.transx
-                    )
-                  }
-                >
-                  <p className="user-option-text">
-                    {isGroupChat
-                      ? (isMuted ? 'Unmute Group' : 'Mute Group')
-                      : ((selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
-                         (selectedUser?.buyerId && selectedUser?.muted?.buyer) ||
-                         (selectedUser?.transxId && selectedUser?.muted?.transx))
-                        ? 'Unmute User'
-                        : 'Mute User'}
-                  </p>
-                </a>
-              </li>
-            </ul>
-          </button>
+              <img
+                src={moreIcon.src}
+                alt="More"
+                width={28}
+                height={28}
+                className="object-fit-contain"
+              />
+            </button>
+
+            {showDropdown && (
+              <ul className="dropdown-menu show message-dropdown-menu more-button">
+                <li>
+                  <a
+                    className="dropdown-item cursor-pointer"
+                    onClick={() => {
+                      setShowDropdown(false);
+                      clearChatHandler();
+                    }}
+                  >
+                    <p className="user-option-text">Clear Chat</p>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="dropdown-item cursor-pointer"
+                    onClick={() => {
+                      setShowDropdown(false);
+                      muteUnMuteChatHandler(
+                        isGroupChat
+                          ? !groupMuted
+                          : selectedUser?.ppdId
+                          ? !selectedUser?.muted?.ppd
+                          : selectedUser?.buyerId
+                          ? !selectedUser?.muted?.buyer
+                          : !selectedUser?.muted?.transx
+                      );
+                    }}
+                  >
+                    <p className="user-option-text">
+                      {isGroupChat
+                        ? (isMuted ? 'Unmute Group' : 'Mute Group')
+                        : ((selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
+                           (selectedUser?.buyerId && selectedUser?.muted?.buyer) ||
+                           (selectedUser?.transxId && selectedUser?.muted?.transx))
+                          ? 'Unmute User'
+                          : 'Mute User'}
+                    </p>
+                  </a>
+                </li>
+                {!isGroupChat && blockUnblockChatHandler && (
+                  <li>
+                    <a
+                      className="dropdown-item cursor-pointer"
+                      onClick={() => {
+                        setShowDropdown(false);
+                        blockUnblockChatHandler(!isBlocked);
+                      }}
+                    >
+                      <p className="user-option-text">
+                        {isBlocked ? 'Unblock User' : 'Block User'}
+                      </p>
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
         </div>
       </div>
       </div>

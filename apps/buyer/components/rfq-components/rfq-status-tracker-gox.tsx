@@ -49,6 +49,8 @@ interface RFQStatusTrackerProps {
   qrLoading?: boolean;
   refetchOrderDetails?: () => void;
   onPickupVerified?: (status: string) => void;
+  onLiveStatusChange?: (status?: string | null) => void;
+  bottomContent?: React.ReactNode;
   // Props for SellerOrderSummary
   orderData?: any;
   vendor?: any;
@@ -102,6 +104,8 @@ export default function RFQStatusTrackerGox({
   onShippingLabel,
   refetchOrderDetails,
   onPickupVerified,
+  onLiveStatusChange,
+  bottomContent,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const lastPickupVerifiedStatusRef = useRef<string | null>(null);
@@ -160,6 +164,10 @@ export default function RFQStatusTrackerGox({
     lastPickupVerifiedStatusRef.current = statusToUse;
     onPickupVerified?.(statusToUse);
   }, [onPickupVerified, statusToUse]);
+
+  useEffect(() => {
+    onLiveStatusChange?.(statusToUse);
+  }, [onLiveStatusChange, statusToUse]);
 
   // Map API status to display step (only if we have a valid status)
   const mappedStatus = hasValidStatus ? mapApiStatusToStep(statusToUse) : null;
@@ -338,7 +346,7 @@ export default function RFQStatusTrackerGox({
           </div>
         </div>
       )}
-        {(statusToUse === 'READY_FOR_PICKUP_BUYER' || statusToUse === 'READY_FOR_PICKUP') && (
+        {isB2BFlow && (statusToUse === 'READY_FOR_PICKUP_BUYER' || statusToUse === 'READY_FOR_PICKUP') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             Your order is ready for pickup.
@@ -359,6 +367,7 @@ export default function RFQStatusTrackerGox({
           onGenerateQR={onGenerateQR}
           qrLoading={qrLoading}
           refetchOrderDetails={refetchOrderDetails}
+          bottomContent={bottomContent}
         />
       )}
     </div>

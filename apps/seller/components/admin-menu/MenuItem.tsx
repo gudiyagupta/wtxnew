@@ -25,10 +25,7 @@ export default function MenuItem({
     (href.includes('?') && pathname.includes(href.split('?')[0]));
 
   return (
-    <li
-      className={`${styles.navItem} ${isActive ? styles.active : ''}`}
-      data-bs-dismiss="offcanvas"
-    >
+    <li className={`${styles.navItem} ${isActive ? styles.active : ''}`} >
       <Link className={styles.navLink} href={href} onClick={onClick}>
         <div className={styles.navLinkContent}>
           <span className={styles.navLinkIcon}>

@@ -25,16 +25,17 @@ function Footer() {
         {/* Main Footer Content */}
         <div className="row justify-content-between py-5">
           {/* Left Section - What is World TradeX */}
-          <div className="col-lg-4 mb-4 mb-lg-0">
-            <h4 className="footer-main-title mb-3">What is World TradeX</h4>
+            <div className="col-lg-4 mb-4 mb-lg-0">
+            <h4 className="footer-main-title mb-3">What World TradeX is</h4>
             <p className="footer-description">
-              World trade enables nations to access products they cannot produce domestically, 
-              sell surplus goods to global markets, and benefit from specialization and 
-              comparative advantage. It drives economic growth, innovation, and global 
-              cooperation while addressing challenges like trade imbalances and tariffs.
+              <span className="footer-para">The global food system is broken.</span>
+              <span className="footer-para">Farmers produce the world&apos;s food and capture the smallest slice of its value. Layers of intermediaries extract margin, obscure accountability, and slow the chain to a crawl. Food is lost. Traceability is weak. And global hunger persists alongside global overproduction.</span>
+              <span className="footer-para">We&apos;re rebuilding it.</span>
+              <span className="footer-para">Not as a marketplace. As the Operating System for the Global Food Supply Chain, six integrated apps, one verified network, source to settlement.</span>
+              <span className="footer-para"><strong>Buyer · Seller · PPD · GoX · WTX Payments · LaborX.</strong>{' '}One ecosystem.</span>
+              <span className="footer-para"><strong>Verified. Visible. Valued.</strong></span>
             </p>
           </div>
-
           {/* Middle Section - Link Columns */}
           <div className="col-lg-5">
             <div className="row justify-content-start justify-content-lg-end">

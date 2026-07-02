@@ -6,7 +6,6 @@ import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 // custom
-import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
 import { capitalizeString, getKycStatus, trackMixpanelEvent } from 'apps/seller/utils';
@@ -34,6 +33,13 @@ import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiU
 import './product.css';
 
 const ProductList = () => {
+  const PRODUCT_FILTER_OPTIONS = [
+    'All',
+    'Active',
+    'Inactive',
+    'Agricultural',
+    'Livestock',
+  ];
   // states
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [sortingParam, setSortingParam] = useState<any>({
@@ -45,6 +51,9 @@ const ProductList = () => {
   const [showValidateModal, setShowValidateModal] = useState(false);
   const [openUploadCSVModal, setOpenUploadCSVModal] = useState<boolean>(false);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [showBulkUploadWarningsModal, setShowBulkUploadWarningsModal] =
+    useState(false);
+  const [bulkUploadWarnings, setBulkUploadWarnings] = useState<string[]>([]);
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchParam, setSearchParam] = useState<string>('');
@@ -89,7 +98,16 @@ const ProductList = () => {
       setcurrentSeller(getToken);
     }
   }, []);
-
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('openDrawer') === 'true') {
+      setShoeCreationModal(true);
+      // Clean up the URL without reloading
+      window.history.replaceState({}, '', window.location.pathname);
+    } else {
+      setShoeCreationModal(false);
+    }
+  }, []);
   const sortTable = (keyName: string) => {
     const params = {
       order:
@@ -104,12 +122,14 @@ const ProductList = () => {
 
   if (selectFilter !== 'all') {
     let filter: any = {};
-
-    if (selectFilter === 'not harvested' || selectFilter === 'harvested') {
-      filter.futureHarvestStatus =
-        selectFilter === 'not harvested' ? 'pending' : 'harvested';
-    } else {
-      filter.status = selectFilter;
+    if (selectFilter === 'active') {
+      filter.status = 'active';
+    } else if (selectFilter === 'inactive') {
+      filter.status = 'inactive';
+    } else if (selectFilter === 'agricultural') {
+      filter.productType = 'Agricultural';
+    } else if (selectFilter === 'livestock') {
+      filter.productType = 'Livestock';
     }
 
     productInput = {
@@ -281,22 +301,29 @@ const ProductList = () => {
     const isAllowed: boolean = handleCheckOnboarding();
     if (isAllowed) {
       trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CLICK);
+      setBulkUploadWarnings([]);
+      setShowBulkUploadWarningsModal(false);
       setOpenUploadCSVModal(true);
       setShowValidateModal(false);
       setShowConfirmationModal(false);
     }
   };
 
-  // handle close session
-  const handleCloseSession = async () => {
-    if (!sessionId) {
-      // clear state if no session
-      setParsedProducts({ valid: [], invalid: [] });
-      setSessionId(null);
-      setInvalidProductsCSVLink(null);
-      setShowValidateModal(false);
+  const clearBulkUploadState = (keepUploadModalOpen = false) => {
+    setParsedProducts({ valid: [], invalid: [] });
+    setSessionId(null);
+    setInvalidProductsCSVLink(null);
+    setShowValidateModal(false);
+    setShowConfirmationModal(false);
+    if (!keepUploadModalOpen) {
       setOpenUploadCSVModal(false);
-      setShowConfirmationModal(false);
+    }
+  };
+
+  // handle close session
+  const handleCloseSession = async (keepUploadModalOpen = false) => {
+    if (!sessionId) {
+      clearBulkUploadState(keepUploadModalOpen);
       return;
     }
     try {
@@ -304,12 +331,7 @@ const ProductList = () => {
         variables: { sessionId },
       });
     } catch (error: any) {}
-    // clear state and close modals
-    setParsedProducts({ valid: [], invalid: [] });
-    setSessionId(null);
-    setInvalidProductsCSVLink(null);
-    setShowValidateModal(false);
-    setShowConfirmationModal(false);
+    clearBulkUploadState(keepUploadModalOpen);
   };
 
   // handle confirm upload
@@ -327,8 +349,26 @@ const ProductList = () => {
         success: data?.confirmSession?.success,
       });
       if (data?.confirmSession?.success) {
+        const confirmErrors = Array.isArray(data?.confirmSession?.errors)
+          ? data.confirmSession.errors.filter(
+              (item: any) => typeof item === 'string' && item.trim() !== ''
+            )
+          : [];
+
         toast.success(data.confirmSession.message || 'Uploaded successfully!');
+        if (confirmErrors.length > 0) {
+          setBulkUploadWarnings(confirmErrors);
+          setShowBulkUploadWarningsModal(true);
+          toast.error(
+            `${confirmErrors.length} row(s) were skipped. Review details.`
+          );
+        } else {
+          setBulkUploadWarnings([]);
+          setShowBulkUploadWarningsModal(false);
+        }
+
         setShowConfirmationModal(false);
+        await handleCloseSession();
         refetchProductList();
       } else {
         toast.error(data?.confirmSession?.message || 'Upload failed.');
@@ -351,12 +391,6 @@ const ProductList = () => {
       label: 'Product Type',
       sortable: false,
       width: '150px',
-    },
-    {
-      key: 'harvestStatus',
-      label: 'Product Status',
-      sortable: false,
-      width: '160px',
     },
     {
       key: 'farmName',
@@ -383,12 +417,6 @@ const ProductList = () => {
       sortable: true,
       sortKey: 'unitPrice',
       width: '150px',
-    },
-    {
-      key: 'unitType',
-      label: 'Unit Type',
-      sortable: false,
-      width: '160px',
     },
     {
       key: 'stock',
@@ -436,10 +464,7 @@ const ProductList = () => {
       <div className="mb-3">
         <TableHeader
           dropdown={true}
-          statusOptions={
-            productListData?.data[productListData?.data?.length - 2].options ||
-            []
-          }
+          statusOptions={PRODUCT_FILTER_OPTIONS}
           SearchValue={searchParam}
           searchPlaceholder="Search By Product Name"
           onChange={(e: any) => {
@@ -554,14 +579,9 @@ const ProductList = () => {
                                   : 'N/A'}
                               </td>
                               <td className="product-grid-cell">
-                                {product?.isFutureHarvest
-                                  ? 'Future Listing'
-                                  : 'Current Listing'}
-                              </td>
-                              <td className="product-grid-cell">
-                                {product?.futureHarvestStatus === 'pending'
-                                  ? 'Not Harvested'
-                                  : 'Harvested'}
+                                {product?.productType
+                                  ? capitalizeString(product?.productType)
+                                  : 'N/A'}
                               </td>
                               {/* farm name */}
                               <td className="product-grid-cell">
@@ -582,12 +602,6 @@ const ProductList = () => {
                                 {/*Unit price*/}
                               <td className="product-grid-cell">
                                 {product?.unitPrice ? product?.unitPrice : 'N/A'}
-                              </td>
-                              {/* unit type */}
-                              <td className="product-grid-cell">
-                                {product?.unitType
-                                  ? product?.unitType
-                                  : 'N/A'}
                               </td>
                               {/* unit type */}
                               <td className="product-grid-cell">
@@ -672,7 +686,7 @@ const ProductList = () => {
           onClose={() => {
             setShowValidateModal(false);
             setOpenUploadCSVModal(true);
-            handleCloseSession();
+            handleCloseSession(true);
           }}
           onContinue={() => {
             setShowValidateModal(false);
@@ -694,6 +708,47 @@ const ProductList = () => {
           loading={confirmLoading}
           loadingtext={'Uploading...'}
         />
+      )}
+      {showBulkUploadWarningsModal && (
+        <div
+          className="modal show d-block"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bulk-upload-warnings-title"
+        >
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title" id="bulk-upload-warnings-title">
+                  Upload Completed With Skipped Rows
+                </h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowBulkUploadWarningsModal(false)}
+                ></button>
+              </div>
+              <div className="modal-body">
+                <p className="mb-2">
+                  Some rows were skipped during bulk upload:
+                </p>
+                <ul className="mb-0 ps-3">
+                  {bulkUploadWarnings.map((error, index) => (
+                    <li key={`${error}-${index}`}>{error}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="modal-footer">
+                <button
+                  className="btn btn-dark"
+                  onClick={() => setShowBulkUploadWarningsModal(false)}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       <ProductChooseModeModal

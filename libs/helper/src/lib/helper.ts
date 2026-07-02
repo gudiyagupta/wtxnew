@@ -11,3 +11,28 @@ export const algolia = algoliasearch('3F1EKTQZV9', 'd53537a2c2ad07b694530cf08f59
 export const isOwner = (role: string) => role === 'OWNER';
 export const isEditor = (role: string) => role === 'EDITOR';
 export const isViewer = (role: string) => role === 'VIEWER';
+
+export const formatUnit = (unit: string | undefined | null): string => {
+  if (!unit) return '';
+  return unit.replace(/_/g, ' ');
+};
+
+export const UNIT_OPTIONS = [
+  { value: 'Kilograms', label: 'Kilograms' },
+  { value: 'Metric_Tons', label: 'Metric Tons' },
+  { value: 'Short_Tons_US', label: 'Short Tons (US)' },
+  { value: 'Long_Tons_UK_Commonwealth', label: 'Long Tons (UK/Commonwealth)' },
+  { value: 'Hundredweight', label: 'Hundredweight' },
+  { value: 'Pounds', label: 'Pounds' },
+  { value: 'Litres', label: 'Litres' },
+  { value: 'Gallons', label: 'Gallons' },
+  { value: 'Kilolitres', label: 'Kilolitres' },
+  { value: 'Barrels', label: 'Barrels' },
+  { value: 'Generic_Units', label: 'Generic Units' },
+  { value: 'Pieces', label: 'Pieces' },
+  { value: 'Packages', label: 'Packages' },
+  { value: 'Metres', label: 'Metres' },
+  { value: 'Centimetres', label: 'Centimetres' },
+  { value: 'Feet', label: 'Feet' },
+  { value: 'head', label: 'Head' },
+] as const;
