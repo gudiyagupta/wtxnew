@@ -336,7 +336,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           </div>
                         ))}
 
-                        <p className="mb-0 text-right">
+                        <div className="mb-0 text-right">
                           {(message?.mentionedPOs?.length > 0 ||
                             message?.mentionedRFQs?.length > 0) && (
                             <div>
@@ -369,7 +369,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               ))}
                             </div>
                           )}
-                        </p>                        
+                        </div>                        
 
                         {isGroupChat && message?.sender !== 'ppd' && (
                           <div className="d-flex align-items-center mb-1" style={{ gap: '8px' }}>

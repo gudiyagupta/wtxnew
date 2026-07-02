@@ -268,10 +268,11 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
     );
     const addressLableName = cleanValue(sourceAddress?.addressLableName);
     const email = cleanValue(sourceAddress?.email);
+    const rawIsDefault = sourceAddress?.isDefault as unknown;
     const isDefault =
-      sourceAddress?.isDefault === true ||
-      sourceAddress?.isDefault === 'true' ||
-      sourceAddress?.isDefault === 1;
+      rawIsDefault === true ||
+      rawIsDefault === 'true' ||
+      rawIsDefault === 1;
 
     return {
       firmName,
