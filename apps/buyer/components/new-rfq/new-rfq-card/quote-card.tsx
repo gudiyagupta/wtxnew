@@ -9,8 +9,6 @@ import VERIFIED_CHECK from '../../../assets/rightVerified.png';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import { formatUnit } from '@wtx/helper';
 import Tooltip from '../../tooltip/DynamicTooltip';
-import { useState } from 'react';
-
 
 export interface ServiceSnapshot {
   serviceId?: string;

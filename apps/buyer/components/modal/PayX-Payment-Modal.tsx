@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import PaymentFailed from '../../assets/paymentFailed.gif';
 import { RefreshCw, X } from 'lucide-react';
 import paypaymentModal from '../../assets/paypaymentModal.png';
+import styles from './payment-animation.module.css';
 
 type PaymentModalProps = {
   onClose: () => void;
@@ -20,6 +21,9 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   animation,
 }) => {
   const [paymentStatus, setPaymentStatus] = useState('');
+  // Cosmetic progression through the "waiting" checklist — purely visual,
+  // does not affect the acceptOrder/onClose timers below.
+  const [checklistStep, setChecklistStep] = useState(0);
 
   // Step 1: Initialize payment status
   useEffect(() => {
@@ -30,6 +34,20 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
       setPaymentStatus(payxResponse?.orderStatus);
     }
   }, [payxResponse]);
+
+  // Step 1b: Animate the waiting checklist through its 3 stages while pending
+  useEffect(() => {
+    if (paymentStatus !== 'pending') {
+      setChecklistStep(0);
+      return;
+    }
+    const t1 = setTimeout(() => setChecklistStep(1), 2200);
+    const t2 = setTimeout(() => setChecklistStep(2), 4400);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [paymentStatus]);
 
   // Step 2: Manage payment flow
   useEffect(() => {
@@ -72,7 +90,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
     <div className="modal show d-block" style={{ background: '#00000080' }}>
       <div className="modal-dialog modal-dialog-centered" role="document">
         <div
-          className="modal-content position-relative text-center"
+          className={`modal-content position-relative text-center ${styles.payxCardEnter}`}
           style={{
             borderRadius: '20px',
             overflow: 'hidden',
@@ -132,61 +150,46 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                 </div>
 
                 <div className="px-2">
-                  <div className="d-flex align-items-start mb-4">
-                    <div className="d-flex flex-column align-items-center me-3">
+                  {[
+                    'Go to PayX linked mobile app or click the notification from your PayX app.',
+                    'Check pending transactions.',
+                    'Complete the payment by selecting the bank and entering your PIN.',
+                  ].map((text, i) => {
+                    const isDone = i < checklistStep;
+                    const isActive = i === checklistStep;
+                    return (
                       <div
-                        style={{
-                          width: 18,
-                          height: 18,
-                          borderRadius: 9,
-                          border: '2px solid #1f2937',
-                        }}
-                      />
-                      <div style={{ width: 2, height: 28, background: '#d1d5db' }} />
-                    </div>
-                    <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
-                      Go to PayX linked mobile app or click the notification from
-                      your PayX app.
-                    </p>
-                  </div>
-                  <div className="d-flex align-items-start mb-4">
-                    <div className="d-flex flex-column align-items-center me-3">
-                      <div
-                        style={{
-                          width: 18,
-                          height: 18,
-                          borderRadius: 9,
-                          border: '2px solid #9ca3af',
-                          background: '#f9fafb',
-                        }}
-                      />
-                      <div style={{ width: 2, height: 28, background: '#d1d5db' }} />
-                    </div>
-                    <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
-                      Check pending transactions.
-                    </p>
-                  </div>
-                  <div className="d-flex align-items-start">
-                    <div className="d-flex flex-column align-items-center me-3">
-                      <div
-                        style={{
-                          width: 18,
-                          height: 18,
-                          borderRadius: 9,
-                          border: '2px solid #9ca3af',
-                          background: '#f9fafb',
-                        }}
-                      />
-                    </div>
-                    <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
-                      Complete the payment by selecting the bank and entering your PIN.
-                    </p>
-                  </div>
+                        key={i}
+                        className={`d-flex align-items-start ${i < 2 ? 'mb-4' : ''}`}
+                      >
+                        <div className="d-flex flex-column align-items-center me-3">
+                          <div
+                            className={
+                              isDone || isActive ? styles.stepDotActive : styles.stepDot
+                            }
+                            style={{ width: 18, height: 18, borderRadius: 9, fontSize: 10 }}
+                          >
+                            {isDone ? '✓' : ''}
+                          </div>
+                          {i < 2 && (
+                            <div
+                              className={
+                                isDone ? styles.stepLineVerticalDone : styles.stepLineVertical
+                              }
+                            />
+                          )}
+                        </div>
+                        <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
+                          {text}
+                        </p>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 <button
                   type="button"
-                  className="btn w-100 d-flex align-items-center justify-content-center gap-2 mt-4"
+                  className={`btn w-100 d-flex align-items-center justify-content-center gap-2 mt-4 ${styles.waitingBtn}`}
                   style={{
                     background: '#173b5a',
                     color: '#fff',
@@ -195,7 +198,9 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                     fontWeight: 600,
                   }}
                 >
-                  <RefreshCw size={16} />
+                  <span className={styles.spinIcon}>
+                    <RefreshCw size={16} />
+                  </span>
                   Waiting for PayX app...
                 </button>
               </div>
@@ -204,7 +209,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
 
           {/* Success UI */}
           {paymentStatus === 'PENDING' && (
-            <div className="d-flex flex-column align-items-center gap-6 mt-4">
+            <div className={`d-flex flex-column align-items-center gap-6 mt-4 ${styles.successEnter}`}>
                   <img
                     src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
                     alt="Success"
@@ -218,7 +223,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
 
           {/* Failed UI */}
           {paymentStatus === 'failed' && (
-            <div className="d-flex flex-column align-items-center gap-6 mt-4">
+            <div className={`d-flex flex-column align-items-center gap-6 mt-4 ${styles.failEnter}`}>
               <img
                 src={PaymentFailed.src}
                 alt="Failed"
