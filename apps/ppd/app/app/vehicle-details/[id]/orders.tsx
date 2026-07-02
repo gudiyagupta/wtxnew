@@ -6,6 +6,7 @@ import { GET_ORDERS_BY_VEHICLE_ID } from 'apps/ppd/graphql/queries';
 import moment from 'moment';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
+import { formatUnit } from '@wtx/helper';
 
 const Orders = () => {
   const router = useRouter();
@@ -52,7 +53,7 @@ const Orders = () => {
       title_value: `${item?.id}`,
       subtitle1: truncateProductName(`${item?.item?.name}`),
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.item?.quantity} ${item?.item?.unit}`,
+      subtitle2_value: `${item?.item?.quantity} ${formatUnit(item?.item?.unit)}`,
       type: item?.orderStatus === 'DELIVERED' ? 'Delivered' : 'Assigned',
       id: item?.id,
       image:

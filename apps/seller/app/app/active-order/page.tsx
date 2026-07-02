@@ -10,6 +10,7 @@ import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
+import { formatUnit } from '@wtx/helper';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
 import MessageDropdown from 'apps/seller/components/message/message-dropdown';
@@ -455,7 +456,7 @@ const [sortBy, setSortBy] = useState<SortKey>('desc');
                 const rfqItem = mapOrderToRfqItem(order);
                 const quantityLabel =
                   typeof rfqItem.quantity === 'number'
-                    ? `${rfqItem.quantity}${rfqItem.unit ? ` ${rfqItem.unit}` : ''}`
+                    ? `${rfqItem.quantity}${rfqItem.unit ? ` ${formatUnit(rfqItem.unit)}` : ''}`
                     : 'N/A';
                 const integrityLabel =
                   rfqItem.integrityTracker === true

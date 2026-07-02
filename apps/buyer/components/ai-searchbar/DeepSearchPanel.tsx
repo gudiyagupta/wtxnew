@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { formatUnit } from '@wtx/helper';
 import { ParsedSearchIntent } from './AIFilterChips';
 
 interface DeepSearchPanelProps {
@@ -26,7 +27,7 @@ const buildStep1Body = (intent: ParsedSearchIntent): string => {
   if (intent.location?.city) reqs.push(`in <strong>${intent.location.city}</strong>`);
   if (intent.supplier_features?.verified_farm) reqs.push('<strong>verified farm</strong>');
   if (intent.supplier_features?.verified_seller) reqs.push('<strong>verified seller</strong>');
-  if (intent.moq?.value) reqs.push(`MOQ <strong>${intent.moq.value}${intent.moq.unit ? ' ' + intent.moq.unit : ''}</strong>`);
+  if (intent.moq?.value) reqs.push(`MOQ <strong>${intent.moq.value}${intent.moq.unit ? ' ' + formatUnit(intent.moq.unit) : ''}</strong>`);
   if (intent.price?.min !== null && intent.price?.min !== undefined) reqs.push(`min price <strong>$${intent.price.min}</strong>`);
   if (intent.price?.max !== null && intent.price?.max !== undefined) reqs.push(`max price <strong>$${intent.price.max}</strong>`);
   if (parts.length === 0 && reqs.length === 0) return `Searching for &quot;${intent.raw_query}&quot;`;

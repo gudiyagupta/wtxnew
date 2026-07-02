@@ -5,6 +5,7 @@ import React from 'react';
 import { useQuery } from '@apollo/client';
 import { GET_ORDERS_BY_DRIVER_ID } from 'apps/ppd/graphql/queries';
 import moment from 'moment';
+import { formatUnit } from '@wtx/helper';
 
 const Orders = () => {
   const router = useRouter();
@@ -53,7 +54,7 @@ const Orders = () => {
       title_value: `${item?.id}`,
       subtitle1: truncateProductName(`${item?.item?.name}`),
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.item?.quantity} ${item?.item?.unit}`,
+      subtitle2_value: `${item?.item?.quantity} ${formatUnit(item?.item?.unit)}`,
       type: item?.orderStatus === 'DELIVERED' ? 'Delivered' : 'Assigned',
       isFilterType: item?.orderStatus === 'DELIVERED' ? false : true,
       id: item?.id,

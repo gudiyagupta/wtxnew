@@ -7,6 +7,7 @@ import { debounce } from './chat-sidebar-search';
 import CustomPagination from '../pagination/customPagination';
 import CommonInfoCard from '../cards/common-info-card';
 import { formatDate, slugify } from 'apps/ppd/utils';
+import { formatUnit } from '@wtx/helper';
 import RightSidebarModal from '../modal/RightSidebarModal';
 
 
@@ -690,7 +691,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
       title_value: order.id,
       subtitle1: order.productName || order.item?.name || 'N/A',
       subtitle2: 'Quantity: ',
-      subtitle2_value: `${order.item?.quantity || 0} ${order.item?.unit || ''}`,
+      subtitle2_value: `${order.item?.quantity || 0} ${formatUnit(order.item?.unit) || ''}`,
       image: order.item?.image || null, // Show image from item
       items: [
 
