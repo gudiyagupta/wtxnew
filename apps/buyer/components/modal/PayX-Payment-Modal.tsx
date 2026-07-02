@@ -21,9 +21,6 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
   animation,
 }) => {
   const [paymentStatus, setPaymentStatus] = useState('');
-  // Cosmetic progression through the "waiting" checklist — purely visual,
-  // does not affect the acceptOrder/onClose timers below.
-  const [checklistStep, setChecklistStep] = useState(0);
 
   // Step 1: Initialize payment status
   useEffect(() => {
@@ -34,20 +31,6 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
       setPaymentStatus(payxResponse?.orderStatus);
     }
   }, [payxResponse]);
-
-  // Step 1b: Animate the waiting checklist through its 3 stages while pending
-  useEffect(() => {
-    if (paymentStatus !== 'pending') {
-      setChecklistStep(0);
-      return;
-    }
-    const t1 = setTimeout(() => setChecklistStep(1), 2200);
-    const t2 = setTimeout(() => setChecklistStep(2), 4400);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [paymentStatus]);
 
   // Step 2: Manage payment flow
   useEffect(() => {
@@ -154,37 +137,25 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                     'Go to PayX linked mobile app or click the notification from your PayX app.',
                     'Check pending transactions.',
                     'Complete the payment by selecting the bank and entering your PIN.',
-                  ].map((text, i) => {
-                    const isDone = i < checklistStep;
-                    const isActive = i === checklistStep;
-                    return (
-                      <div
-                        key={i}
-                        className={`d-flex align-items-start ${i < 2 ? 'mb-4' : ''}`}
-                      >
-                        <div className="d-flex flex-column align-items-center me-3">
-                          <div
-                            className={
-                              isDone || isActive ? styles.stepDotActive : styles.stepDot
-                            }
-                            style={{ width: 18, height: 18, borderRadius: 9, fontSize: 10 }}
-                          >
-                            {isDone ? '✓' : ''}
-                          </div>
-                          {i < 2 && (
-                            <div
-                              className={
-                                isDone ? styles.stepLineVerticalDone : styles.stepLineVertical
-                              }
-                            />
-                          )}
+                  ].map((text, i) => (
+                    <div
+                      key={i}
+                      className={`d-flex align-items-start ${i < 2 ? 'mb-4' : ''}`}
+                    >
+                      <div className="d-flex flex-column align-items-center me-3">
+                        <div
+                          className={styles.stepDot}
+                          style={{ width: 18, height: 18, borderRadius: 9, fontSize: 10 }}
+                        >
+                          {i + 1}
                         </div>
-                        <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
-                          {text}
-                        </p>
+                        {i < 2 && <div className={styles.stepLineVertical} />}
                       </div>
-                    );
-                  })}
+                      <p className="mb-0 text-start" style={{ color: '#4b5563' }}>
+                        {text}
+                      </p>
+                    </div>
+                  ))}
                 </div>
 
                 <button
@@ -209,15 +180,23 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
 
           {/* Success UI */}
           {paymentStatus === 'PENDING' && (
-            <div className={`d-flex flex-column align-items-center gap-6 mt-4 ${styles.successEnter}`}>
-                  <img
-                    src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
-                    alt="Success"
-                width="180"
-                height="150"
-                className="mb-3"
-                  />
-              <h4 className="modal-title mb-2 fs-2">Order Payment completed</h4>
+            <div
+              className={`d-flex flex-column align-items-center px-4 pt-5 pb-5 ${styles.successEnter}`}
+            >
+              <div className={styles.successIconWrap}>
+                <img
+                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
+                  alt="Success"
+                  width="72"
+                  height="72"
+                />
+              </div>
+              <h4 className="fw-bold mb-2 mt-4" style={{ color: '#0f172a', fontSize: '20px' }}>
+                Order Payment completed
+              </h4>
+              <p className="mb-0" style={{ color: '#64748b', fontSize: '14px' }}>
+                Your transaction was successful.
+              </p>
             </div>
           )}
 

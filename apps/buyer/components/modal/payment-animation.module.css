@@ -444,6 +444,17 @@
 .successEnter {
   animation: stepPop 420ms cubic-bezier(0.34, 1.5, 0.64, 1) forwards;
 }
+.successIconWrap {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #f0fdf7;
+  border: 1px solid #d3f5e3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: stepGlow 1.8s ease-in-out 420ms 2;
+}
 .failEnter {
   animation: slideUp 300ms ease forwards;
 }

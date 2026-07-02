@@ -64,7 +64,6 @@
   height: 100%;
   min-height: 420px;
   border-radius: 10px;
-  filter: grayscale(100%);
   opacity: 0;
   transition: opacity 0.55s ease;
 }
@@ -406,6 +405,28 @@ background: #D7D7D733;
 }
 
 .mapSkeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: wtxShimmer 1.6s ease-in-out infinite;
+  transform: translateX(-100%);
+}
+
+/* ── Generic page skeleton block (reused across the page's initial-load state) ──── */
+.skeletonBlock {
+  position: relative;
+  overflow: hidden;
+  background: #e8ecf1;
+  border-radius: 6px;
+}
+
+.skeletonBlock::after {
   content: '';
   position: absolute;
   inset: 0;
