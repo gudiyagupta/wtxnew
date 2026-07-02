@@ -256,6 +256,7 @@ export const transformMessageData = (apiMessage: any) => {
   return {
     id: apiMessage.id || apiMessage._id,
     sender: apiMessage.senderRole || apiMessage.sender || 'buyer',
+    senderId: apiMessage.senderId || apiMessage.senderUserId || null,
     senderName: apiMessage.senderDisplayName,
     senderAvatar: apiMessage.senderAvatarUrl,
     content: apiMessage.content,
