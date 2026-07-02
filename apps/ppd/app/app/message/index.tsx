@@ -720,7 +720,7 @@ const Message = () => {
       .map((message: any) => ({
         ...message,
         status: message.messageDeliveryStatus?.toLowerCase() || 'sent',
-        replyMessage: message.replyMessageId || null,
+        replyMessageId: message.replyMessageId || null,
       }));
       setMessageList(updatedList || []);
 

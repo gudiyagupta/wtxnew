@@ -350,7 +350,7 @@
 
 .message-dropdown-menu.show {
   display: block !important;
-  margin: 20px 10px 0px 0px !important;
+  /* margin: 20px 10px 0px 0px !important; */
 }
 
 /* Chat header (three-dots) menu: anchor to the right edge of its trigger so it
