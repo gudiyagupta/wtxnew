@@ -408,6 +408,7 @@ function SubOrderTradeDocuments({
 
   if (!isInternational) return null;
 
+  
   return (
     <>
       <ShipmentBadge pickupAddress={pickupAddress} deliveryAddress={deliveryAddress} />
