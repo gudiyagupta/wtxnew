@@ -11,7 +11,7 @@ const nextConfig = {
   nx: {
     // Set this to true if you would like to use SVGR
     // See: https://github.com/gregberge/svgr
-    svgr: true,
+    svgr: false,
   },
   webpack: (config, { isServer, nextRuntime, webpack }) => {
     // Avoid AWS SDK Node.js require issue
