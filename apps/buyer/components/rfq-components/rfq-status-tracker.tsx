@@ -102,6 +102,7 @@ interface RFQStatusTrackerProps {
   handleToggleSelect?: any;
   isLivestockProduct?: boolean;
   renderTradeDocsForOrder?: (orderId: string, orderStatus: string, orderDetails?: any) => React.ReactNode;
+  fedexTradeDocSections?: React.ReactNode[];
 }
 
 // Map API status values to display steps
@@ -173,6 +174,7 @@ export default function RFQStatusTracker({
   rfqloading,
   isLivestockProduct = false,
   renderTradeDocsForOrder,
+  fedexTradeDocSections,
 }: RFQStatusTrackerProps) {
   const isLivestockOrder = useMemo(() => {
     // Use the prop if provided, otherwise detect from orderData
@@ -269,8 +271,8 @@ export default function RFQStatusTracker({
     reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
     !allConnectedReviewsSubmitted;
   const hasFedexChildShipments =
-    Array.isArray(orderData?.fedexTranxOrder) &&
-    orderData.fedexTranxOrder.length > 0;
+    (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0) ||
+    (Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0);
   const hasActiveThirdPartyShipment =
     (Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0) ||
     hasFedexChildShipments;
@@ -416,36 +418,31 @@ export default function RFQStatusTracker({
           </div>
         )}
 
-      {/* Transport selection UI - show for remaining boxes or livestock orders */}
+      {/* Transport selection UI - show only while boxes still need a carrier assigned */}
       {shouldShowTransportArrangement && (
-        <>
-          {/* Box selection UI - show when remainingBoxes !== 0 OR is livestock order */}
-          {isProcessingStatus && (orderData?.remainingBoxes > 0 || isLivestockOrder) && (
-            <ThirdPartySection
-              readyItems={readyItems}
-              rfqs={rfqs}
-              getVendorName={getVendorName}
-              getBoxCount={getBoxCount}
-              pickupDate={orderData?.pickupDate}
-              rfqloading={rfqloading}
-              handleToggleSelect={handleToggleSelect}
-              handleAssign={handleassign || handleAssign}
-              selectedRFQ={selectedRFQ}
-              isassigning={isassigning}
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              orderData={orderData}
-            />
-          )}
+        <ThirdPartySection
+          readyItems={readyItems}
+          rfqs={rfqs}
+          getVendorName={getVendorName}
+          getBoxCount={getBoxCount}
+          pickupDate={orderData?.pickupDate}
+          rfqloading={rfqloading}
+          handleToggleSelect={handleToggleSelect}
+          handleAssign={handleassign || handleAssign}
+          selectedRFQ={selectedRFQ}
+          isassigning={isassigning}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          orderData={orderData}
+        />
+      )}
 
-          {
-            (orderData?.logisticsBy === 'ThirdParty' || hasFedexChildShipments) && hasActiveThirdPartyShipment && (
-              <ThirdPartyLogisticsAccordion orderData={orderData}
-                currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus}
-              />
-            )
-          }
-        </>
+      {/* FedEx connected shipment - always visible once FedEx is connected, regardless of remainingBoxes */}
+      {(orderData?.logisticsBy === 'ThirdParty' || hasFedexChildShipments) && hasActiveThirdPartyShipment && (
+        <ThirdPartyLogisticsAccordion orderData={orderData}
+          currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus}
+          tradeDocsSections={fedexTradeDocSections}
+        />
       )}
 
       {/* Payment verification / verified section:

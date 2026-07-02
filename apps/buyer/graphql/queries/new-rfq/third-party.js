@@ -106,6 +106,7 @@ query GetOrder($getOrderId: String!) {
         dimensionUnit
         allocatedBoxCount
         remainingBoxCount
+        packageType
       }
       ppdId
       ppdPo {

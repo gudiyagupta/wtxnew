@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, forwardRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, forwardRef, useMemo } from 'react';
 import {
   ExternalLink,
   Globe,
@@ -160,6 +160,7 @@ interface ShipmentTrackingCardProps {
   /** When true (order is CANCELLED / CANCEL / DISPUTED) hide the status timeline
    *  and all operational sections/actions, keeping only the PO ID + custody header. */
   isCancelledOrDisputed?: boolean;
+  tradeDocsSections?: React.ReactNode[];
 }
 
 export default function ShipmentTrackingCard({
@@ -194,6 +195,7 @@ export default function ShipmentTrackingCard({
   renderMode = 'full',
   onOpenDsrCustodyModal,
   isCancelledOrDisputed = false,
+  tradeDocsSections,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -600,6 +602,7 @@ export default function ShipmentTrackingCard({
             <DynamicThirdPartyLogisticsAccordion
               orderData={orderDetailsData}
               currentStatus={statusToUse}
+              tradeDocsSections={tradeDocsSections}
             />
           )}
         </>

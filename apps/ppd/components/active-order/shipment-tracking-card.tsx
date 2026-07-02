@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, forwardRef, type ReactNode, useEffect } from 'react';
+import React, { useState, forwardRef, type ReactNode, useEffect } from 'react';
 import { Globe, Thermometer, Droplets, ExternalLink } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { CONFIRM_PICKUP_DATE, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
@@ -148,6 +148,7 @@ interface ShipmentTrackingCardProps {
   /** When true (order is CANCELLED / CANCEL / DISPUTED) hide the status timeline
    *  and all operational sections/actions, keeping only the PO ID + custody header. */
   isCancelledOrDisputed?: boolean;
+  tradeDocsSections?: React.ReactNode[];
 }
 const ppdSteps = [
   'Accepted',
@@ -200,6 +201,7 @@ export default function ShipmentTrackingCard({
   assignedVehicleNumber,
   showBuyerTransportWaitingMessage = false,
   isCancelledOrDisputed = false,
+  tradeDocsSections,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -603,6 +605,7 @@ export default function ShipmentTrackingCard({
                 <DynamicThirdPartyLogisticsAccordion
                   orderData={orderDetailsData}
                   currentStatus={statusToUse}
+                  tradeDocsSections={tradeDocsSections}
                 />
               )}
             </>

@@ -191,7 +191,8 @@ function SubOrderTradeDocuments({
     }
   };
 
-  const canUpload = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'].includes(orderStatus);
+  const canUpload = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderStatus);
 
   return (
     <>
@@ -627,6 +628,29 @@ export default function PpdOrder({
               deliveryAddress={orderDetails?.deliveryAddress ?? safeOrderData?.deliveryAddress}
             />
           )}
+          fedexTradeDocSections={
+            isFedexInternational
+              ? (safeOrderData?.fedexChildOrderMeta ?? []).map((child: any) => {
+                  const matchedFedexOrder = (safeOrderData?.fedexTranxOrder ?? []).find(
+                    (fo: any) => fo?.id === child.childOrderId
+                  );
+                  const childTrackingNumber =
+                    matchedFedexOrder?.trackingNumber ??
+                    matchedFedexOrder?.masterTrackingNumber ??
+                    matchedFedexOrder?.deliveryData?.[0]?.trackingNumber ??
+                    matchedFedexOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+                    null;
+                  return (
+                    <FedexChildTradeDocSection
+                      key={child.childOrderId}
+                      childOrderId={child.childOrderId}
+                      orderStatus={safeOrderData?.orderStatus ?? ''}
+                      trackingNumber={childTrackingNumber}
+                    />
+                  );
+                })
+              : undefined
+          }
         />
       </div>}
 
@@ -690,17 +714,6 @@ export default function PpdOrder({
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
-
-      {isFedexInternational &&
-        (safeOrderData?.fedexChildOrderMeta ?? []).map((child: any) => (
-          <FedexChildTradeDocSection
-            key={child.childOrderId}
-            childOrderId={child.childOrderId}
-            orderStatus={safeOrderData?.orderStatus ?? ''}
-            trackingNumber={trackingNumber}
-          />
-        ))
-      }
 
       <BuyerDsrCustodyModal
         isOpen={showDsrCustodyModal}
