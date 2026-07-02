@@ -10,7 +10,6 @@ import {
   DashboardDateFilterCustomRange,
   DashboardDateFilterIsoRange,
   DashboardDateFilterPreset,
-  Spinner,
   getDashboardDatePresetRange,
 } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
@@ -30,85 +29,83 @@ import messageIcon from "../../../assets/messageIcon_lee.png"
 import orderIcon from "../../../assets/orderIcon_lee.png"
 import FormattedStatusText from 'apps/seller/components/common/FormattedStatusText';
 
-// ─── Animation variants ───────────────────────────────────────────────────────
+// ─── Animation variants (mirrors buyer dashboard) ─────────────────────────────
+
+// Premium easing — fast start, controlled middle, gentle landing on the final 20%
+const EASE_SETTLE = [0.22, 1, 0.36, 1] as const;      // custom ease-out with slow tail
+const EASE_SOFT   = [0.25, 0.46, 0.45, 0.94] as const; // subtle ease-out for secondary items
 
 // Stage 1 shell entry (sidebar/bg/header handled via CSS @keyframes in index.css)
 const shellVariants = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: 8 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.18, ease: 'easeOut' as const },
+    transition: { duration: 0.38, ease: EASE_SETTLE },
   },
 };
 
-// Stage 2 KPI cascade
+// Stage 3 KPI cascade — follows the chart cascade for staged depth
 const kpiContainerVariants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.075, delayChildren: 0.18 },
+    transition: { staggerChildren: 0.09, delayChildren: 0.52 },
   },
 };
 
 const kpiCardVariants = {
-  hidden: { opacity: 0, y: 24, scale: 0.96 },
+  hidden: { opacity: 0, y: 14, scale: 0.97 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: {
-      duration: 0.38,
-      ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number],
-    },
+    transition: { duration: 0.52, ease: EASE_SETTLE }, // longer duration, gentle tail
   },
 };
 
-// Charts + sections fade-up
+// Sections fade-up — slow settle on final 20%
 const sectionVariants = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 0, y: 10 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.4, ease: 'easeOut' as const },
+    transition: { duration: 0.55, ease: EASE_SETTLE },
   },
 };
 
-// Stage 2 for chart cards (slightly longer cascade)
+// Stage 2 for chart cards — arrives after shell settles, larger inter-group gap
 const chartContainerVariants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.09, delayChildren: 0.1 },
+    transition: { staggerChildren: 0.09, delayChildren: 0.32 },
   },
 };
 
 const chartCardVariants = {
-  hidden: { opacity: 0, y: 20, scale: 0.97 },
+  hidden: { opacity: 0, y: 14, scale: 0.97 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: {
-      duration: 0.42,
-      ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number],
-    },
+    transition: { duration: 0.52, ease: EASE_SETTLE },
   },
 };
 
-// Recent orders stagger
+// Recent orders stagger — independent timing from section header for depth
 const ordersContainerVariants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
+    transition: { staggerChildren: 0.07, delayChildren: 0.08 },
   },
 };
 
 const orderCardVariants = {
-  hidden: { opacity: 0, y: 16, scale: 0.97 },
+  hidden: { opacity: 0, y: 10, scale: 0.98 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] },
+    transition: { duration: 0.44, ease: EASE_SOFT }, // smooth deceleration, no abrupt stop
   },
 };
 
@@ -229,6 +226,8 @@ const DashboardControl = () => {
   });
 
   const [updateStockMutation] = useMutation(UPDATE_STOCK);
+  // Per-section skeletons: also treat the pre-cookie tick (query skipped) as loading
+  const isDashboardLoading = loading || !currentSeller;
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
   const DashboardDetail: any = DashboardData?.getDashboardDataBySellerId?.data?.[0];
   const months = [
@@ -369,11 +368,13 @@ const DashboardControl = () => {
     if (isAllowed) window.location.href = '/app/product';
   };
 
-  const isNewUser = !sellerloading && getKycStatus(SellerDetail?.kyc ?? null);
+  // Only flag as new user once the profile has actually loaded — before that the
+  // query is skipped (no cookie yet), so default to the skeleton dashboard state
+  const isNewUser =
+    !sellerloading && !!SellerDetail && getKycStatus(SellerDetail?.kyc ?? null);
 
   // ── Main render ────────────────────────────────────────────────────────────
   return (
-    <Spinner show={loading}>
     <motion.section
       className="seller-dashboard"
       variants={shellVariants}
@@ -382,9 +383,9 @@ const DashboardControl = () => {
     >
       <motion.h1
         className="seller-dashboard__title"
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, ease: 'easeOut', delay: 0.06 }}
+        transition={{ duration: 0.38, ease: EASE_SETTLE, delay: 0.06 }}
       >
         Welcome, {heroName}
       </motion.h1>
@@ -410,7 +411,7 @@ const DashboardControl = () => {
             />
           </div>
           <div className="chart-card__body">
-            {loading ? (
+            {isDashboardLoading ? (
               <div className="seller-skeleton-block" style={{ width: '100%', height: 220 }} />
             ) : (
               <BarChart data={(valuesArray && valuesArray) || []} total={valuesArray?.length} />
@@ -422,7 +423,7 @@ const DashboardControl = () => {
             <p className="chart-card__title">Total Orders by Status</p>
           </div>
           <div className="chart-card__body chart-card__body--center">
-            {loading ? (
+            {isDashboardLoading ? (
               <div className="seller-skeleton-block" style={{ width: 180, height: 180, borderRadius: '50%' }} />
             ) : PieChartData ? (
               <DoughnutChart data={PieDataResult || []} total={PieDataResult?.dataSet?.length} />
@@ -440,7 +441,7 @@ const DashboardControl = () => {
         initial="hidden"
         animate="visible"
       >
-        {loading ? (
+        {isDashboardLoading ? (
           <>
             {[0, 1, 2].map((i) => (
               <motion.article className="stat-card" variants={kpiCardVariants} key={i}>
@@ -490,7 +491,7 @@ const DashboardControl = () => {
           whileInView="visible"
           viewport={{ once: true, amount: 0.05 }}
         >
-          {loading ? (
+          {isDashboardLoading ? (
             <>
               {[0, 1, 2].map((i) => (
                 <motion.article className="recent-order-card" key={i} variants={orderCardVariants}>
@@ -688,7 +689,6 @@ const DashboardControl = () => {
         isLoading={isUpdatingStock}
       />
     </motion.section>
-    </Spinner>
   );
 };
 

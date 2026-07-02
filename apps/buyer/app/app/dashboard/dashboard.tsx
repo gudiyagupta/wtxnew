@@ -374,7 +374,7 @@ const { convertPrice } = useConvertedPrice();
 
           {isDashboardEmpty && <BuyerLaunchpad />}
 
-          {getKycStatus(buyerData?.kyc) && (
+          {!profileLoader && getKycStatus(buyerData?.kyc) && (
             <div className="verify-banner">
               <div>
                 <p className="verify-title">Stay connected and competitive!</p>
@@ -417,17 +417,6 @@ const { convertPrice } = useConvertedPrice();
           </motion.div>
           {!isDashboardEmpty && (
             <>
-          <div className="stats-grid">
-            {stats.map((stat) => (
-              <div key={stat.label} className="stat-box">
-                <div className="stat-value">
-                  {stat.value.toString().padStart(2, '0')}
-                </div>
-                <div className="stat-label">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-
           <motion.section
             className="rfq-section"
             variants={sectionVariants}

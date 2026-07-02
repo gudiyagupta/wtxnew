@@ -32,60 +32,64 @@ import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import { Sparkles, FileText, Factory, ClipboardList, ArrowRight } from 'lucide-react';
 import './dashboard-variant.css';
 
-// ─── Animation variants (mirrors seller dashboard) ────────────────────────────
+// ─── Animation variants (mirrors buyer dashboard) ─────────────────────────────
+
+// Premium easing — fast start, controlled middle, gentle landing on the final 20%
+const EASE_SETTLE = [0.22, 1, 0.36, 1] as const;      // custom ease-out with slow tail
+const EASE_SOFT   = [0.25, 0.46, 0.45, 0.94] as const; // subtle ease-out for secondary items
 
 // Stage 1: shell entry
 const shellVariants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.18, ease: 'easeOut' as const } },
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: EASE_SETTLE } },
 };
 
-// Stage 2: chart card cascade
+// Stage 2: chart card cascade — arrives after shell settles, larger inter-group gap
 const chartContainerVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } },
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.32 } },
 };
 
 const chartCardVariants = {
-  hidden: { opacity: 0, y: 20, scale: 0.97 },
+  hidden: { opacity: 0, y: 14, scale: 0.97 },
   visible: {
     opacity: 1, y: 0, scale: 1,
-    transition: { duration: 0.42, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] },
+    transition: { duration: 0.52, ease: EASE_SETTLE },
   },
 };
 
-// Stage 2: KPI stat card cascade
+// Stage 3: KPI stat card cascade — follows the chart cascade for staged depth
 const kpiContainerVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.075, delayChildren: 0.18 } },
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.52 } },
 };
 
 const kpiCardVariants = {
-  hidden: { opacity: 0, y: 24, scale: 0.96 },
+  hidden: { opacity: 0, y: 14, scale: 0.97 },
   visible: {
     opacity: 1, y: 0, scale: 1,
-    transition: { duration: 0.38, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] },
+    transition: { duration: 0.52, ease: EASE_SETTLE }, // longer duration, gentle tail
   },
 };
 
-// Recent orders stagger
+// Recent orders stagger — independent timing from section header for depth
 const ordersContainerVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.08 } },
 };
 
 const orderCardVariants = {
-  hidden: { opacity: 0, y: 16, scale: 0.97 },
+  hidden: { opacity: 0, y: 10, scale: 0.98 },
   visible: {
     opacity: 1, y: 0, scale: 1,
-    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] },
+    transition: { duration: 0.44, ease: EASE_SOFT }, // smooth deceleration, no abrupt stop
   },
 };
 
-// Section fade-up (recent orders header + stock)
+// Section fade-up (recent orders header + stock) — slow settle on final 20%
 const sectionVariants = {
-  hidden: { opacity: 0, y: 18 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' as const } },
+  hidden: { opacity: 0, y: 10 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE_SETTLE } },
 };
 
 // ─── Stage 3: KPI count-up hook ───────────────────────────────────────────────
@@ -299,7 +303,10 @@ const Dashboard = () => {
 
   const isLoading = dashboardLoader || loading;
 
-  const isPpdEmpty = !userLoader && getKycStatus(PpdUserDetail?.kyc ?? null);
+  // Only flag as empty/new user once the profile has actually loaded — before that
+  // the query is skipped (no cookie yet), so default to the skeleton dashboard state
+  const isPpdEmpty =
+    !userLoader && !!PpdUserDetail && getKycStatus(PpdUserDetail?.kyc ?? null);
 
   // ── Main render ────────────────────────────────────────────────────────────
   return (
@@ -314,9 +321,9 @@ const Dashboard = () => {
         >
           <motion.h1
             className="ppd-dashboard__title"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: 'easeOut', delay: 0.06 }}
+            transition={{ duration: 0.38, ease: EASE_SETTLE, delay: 0.06 }}
           >
             Welcome, {displayName}
           </motion.h1>
@@ -421,8 +428,7 @@ const Dashboard = () => {
             className="ppd-recent-orders"
             variants={sectionVariants}
             initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
+            animate="visible"
           >
             <header className="ppd-recent-orders__header">
               <h3>Recent Orders</h3>
@@ -431,8 +437,7 @@ const Dashboard = () => {
               className="ppd-recent-orders__list"
               variants={ordersContainerVariants}
               initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.05 }}
+              animate="visible"
             >
               {isLoading ? (
                 <>

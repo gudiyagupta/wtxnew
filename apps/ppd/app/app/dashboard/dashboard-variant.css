@@ -501,9 +501,7 @@
 }
 
 .ppd-dashboard {
-  background: linear-gradient(135deg, #f8faff 0%, #f5f7fb 50%, #f8faff 100%);
-  background-size: 200% 200%;
-  animation: ppd-bg-drift 18s ease-in-out infinite;
+  background: transparent;
 }
 
 /* ---------- Skeleton shimmer (loading placeholders) ---------- */
