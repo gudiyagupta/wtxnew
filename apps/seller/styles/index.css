@@ -1791,3 +1791,32 @@ span.footer-para {
 }
 
 .cursor-pointer { cursor: pointer; }
+
+.skeleton-bone {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.08) 30%,
+    rgba(0, 0, 0, 0.18) 50%,
+    rgba(0, 0, 0, 0.08) 70%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+  background-size: 300% 100%;
+  animation: skeletonShimmer 1.3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bone {
+    animation: none;
+    background: rgba(0, 0, 0, 0.08);
+  }
+}
