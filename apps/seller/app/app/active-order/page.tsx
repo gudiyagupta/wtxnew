@@ -11,6 +11,7 @@ import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { OngoingRfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
+import { formatUnit } from '@wtx/helper';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
 import MessageDropdown from 'apps/seller/components/message/message-dropdown';
@@ -226,7 +227,7 @@ const ActiveOrderPage = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [sortBy, setSortBy] = useState<SortKey>('desc');
+const [sortBy, setSortBy] = useState<SortKey>('desc');
   const [amountSort, setAmountSort] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
 
@@ -327,7 +328,7 @@ const ActiveOrderPage = () => {
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
-        processedOrders.sort((a: any, b: any) => {
+        processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;
@@ -511,7 +512,7 @@ const ActiveOrderPage = () => {
                 const rfqItem = mapOrderToRfqItem(order);
                 const quantityLabel =
                   typeof rfqItem.quantity === 'number'
-                    ? `${rfqItem.quantity}${rfqItem.unit ? ` ${rfqItem.unit}` : ''}`
+                    ? `${rfqItem.quantity}${rfqItem.unit ? ` ${formatUnit(rfqItem.unit)}` : ''}`
                     : 'N/A';
                 const integrityLabel =
                   rfqItem.integrityTracker === true

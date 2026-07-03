@@ -58,6 +58,7 @@ export { default as NOTE_ICON } from './trade-assurance/note_icon.png';
 export { default as GROUP_ICON } from './trade-assurance/Group.png';
 export { default as CLAIM_ICON } from './trade-assurance/claim.png';
 export { default as LEARN_MORE } from './trade-assurance/learn_more.jpg';
+export { default as TRADE_HERO_SECTION } from './trade-assurance/trade-hero-section.webp';
 
 // get started - why Trade X
 export { default as GET_STARTED_COVER } from './get_started_cover.png';
@@ -82,10 +83,11 @@ export { default as WHY_US_COVER } from './howsourcing.png';
 export { default as HERO_IMG } from './hero-section-img.png'
 export { default as HERO_IMG1 } from './hero-sec1.png'
 export { default as HERO_IMG2 } from './hero-sec2.png'
-export { default as BECOME_BUYER } from './becomeBuyer.png'
+export { default as BECOME_BUYER } from './buyer.webp'
 export { default as BECOME_SELLER } from './becomeSeller.png'
-export { default as BECOME_PPD } from './becomePpd.png'
-export { default as BECOME_LOGISTICS } from './becomeLogistics.png'
+export { default as BECOME_PPD } from './ppd.webp'
+export { default as BECOME_LOGISTICS } from './gox.webp'
+export { default as WHY_US } from './why-us.webp'
 export { default as FOOTER_COVER } from './footer-img.png'
 export { default as LIST_ORDER_LEFT} from './listorder-left.png'
 export { default as LIST_ORDER_RIGHT} from './listorder-right.png'
@@ -110,5 +112,3 @@ export { default as Fronge} from './categories/fronge.png'
 export { default as Seasonal} from './categories/seasonal.png'
 export { default as BANK_ICON } from './manual.png';
 export { default as PAYX_ICON } from './payx.png';
-
-

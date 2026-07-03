@@ -2,7 +2,7 @@
 
 import { ChangeEvent, useMemo, useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
-import { useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation'
 import styles from '../new-rfq/active-rfq.module.css';
 import {
   FilterOption,
@@ -67,6 +67,7 @@ type GraphQLOngoingRfqItem = {
   totalView?: number | null;
   totalNewQuote?: number | null;
   preferredLocation?: string | null;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[] | null;
   estimatedDeliveryTime?: number[] | null;
   productQuotePrice?: number | null;
   totalEstimatedValue?: number | null;
@@ -244,9 +245,9 @@ const mapOngoingGraphQLRfqToRfqItem = (
     Array.isArray(item?.changeRequest) &&
     item.changeRequest.some((cr) => cr.read === false);
 
-  // Get preferredLocation - handle as string
-  const preferredLocation = item?.preferredLocation
-    ? String(item.preferredLocation)
+  const preferredLocation = item?.preferredLocation ? String(item.preferredLocation) : undefined;
+  const preferredLocationDetails = Array.isArray(item?.preferredLocationDetails) && item.preferredLocationDetails.length > 0
+    ? item.preferredLocationDetails.map((d: any) => ({ city: d?.city || '', state: d?.state || '', country: d?.country || '' }))
     : undefined;
 
   const rfq: RfqItem = {
@@ -287,6 +288,7 @@ const mapOngoingGraphQLRfqToRfqItem = (
     hasChangeRequest,
     unreadChangeRequestCount: Number(item?.unreadChangeRequestCount) || 0,
     preferredLocation,
+    preferredLocationDetails,
   };
 
   return rfq;
@@ -451,7 +453,7 @@ const OngoingRfqPage = () => {
     setCurrentPage(selectedPage);
   };
 
-  function handleMessageClick(rfq: RfqItem) {
+    function handleMessageClick(rfq: RfqItem) {
     const { userId, userName, userType } = { userId: rfq.buyerId, userName: rfq.buyer, userType: 'buyer' };
     if (!userId) {
       toast.error('Missing user information');

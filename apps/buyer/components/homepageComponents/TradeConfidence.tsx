@@ -11,7 +11,7 @@ const TradeConfidence: React.FC = () => {
           {/* Left content */}
           <div className="col-lg-4 mb-5 mb-lg-0">
             <h2 className="fw-bold display-6 mb-4 text-dark">
-              Trade with Confidence
+              Not every supplier gets in
               <br />
               Verified Suppliers & Trade Assurance
             </h2>

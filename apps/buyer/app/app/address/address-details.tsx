@@ -24,18 +24,32 @@ const AddressDetails = () => {
     window.location.href = '/app/profile';
   };
 
-  const addresses =
-    data?.getMyAddresses?.items?.map((item: any, index: number) => ({
+  const addresses = (data?.getMyAddresses?.items || [])
+    .slice()
+    .sort((a: any, b: any) => (b?.isDefault ? 1 : 0) - (a?.isDefault ? 1 : 0))
+    .map((item: any, index: number) => ({
       ...item,
       id: item?.id || `buyer-address-${index}`,
       index,
-      label: `Address ${index + 1}`,
+      label: item?.addressLableName || item?.label || `Address ${index + 1}`,
       contactName: item?.contactName || '',
-      contactEmail: item?.contactEmail || '',
-      contactPhone: item?.contactPhone || '',
-    })) || [];
+      contactEmail: item?.contactEmail || item?.email || '',
+      contactPhone: item?.contactPhone || item?.phoneNumber || '',
+      isDefault: item?.isDefault ?? false,
+      latitude: item?.latitude,
+      longitude: item?.longitude,
+    }));
 
   const handleSaveAddress = async (item: any, mode: 'add' | 'edit') => {
+    const parseCoordinate = (value: unknown): number | null => {
+      if (typeof value === 'number' && Number.isFinite(value)) return value;
+      if (typeof value === 'string' && value.trim()) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+      return null;
+    };
+
     const addressPayload = {
       addressLine1: item.addressLine1 || null,
       addressLine2: item.addressLine2 || null,
@@ -43,8 +57,18 @@ const AddressDetails = () => {
       state: item.state || null,
       country: item.country || null,
       zipCode: item.zipCode || null,
+      addressLableName: item.label || null,
       contactName: item.contactName || null,
+      email: item.contactEmail || null,
+      phoneNumber: item.contactPhone || null,
       contactPhone: item.contactPhone || null,
+      isDefault: item.isDefault ?? false,
+      ...((mode === 'add' ||
+        item?.latitude !== undefined ||
+        item?.longitude !== undefined) && {
+        latitude: parseCoordinate(item.latitude),
+        longitude: parseCoordinate(item.longitude),
+      }),
     };
 
     if (mode === 'add') {
@@ -124,6 +148,8 @@ const AddressDetails = () => {
           items={addresses}
           onBack={handleBack}
           isLoading={addressLoading}
+          enableAddressAutocomplete
+          allowContactNameEdit
           onSaveAddress={handleSaveAddress}
           onDeleteAddress={handleDeleteAddress}
         />

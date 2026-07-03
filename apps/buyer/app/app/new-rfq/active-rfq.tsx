@@ -90,7 +90,7 @@ interface ActiveRfqProps {
 const mapSortToGraphQL = (
   sort: SortKey
 ): 'NEW_TO_OLD' | 'OLD_TO_NEW' | undefined => {
-if (sort === 'asc') {
+  if (sort === 'asc') {
     return 'NEW_TO_OLD';
   }
   if (sort === 'desc') {
@@ -125,9 +125,8 @@ const statusOptions: FilterOption<StatusFilter>[] = [
 ];
 
 const sortOptions: FilterOption<SortKey>[] = [
-    { label: 'Latest To Oldest', value: 'asc' },
+  { label: 'Latest To Oldest', value: 'asc' },
   { label: 'Oldest To Latest', value: 'desc' },
-
 ];
 
 const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {

@@ -1,5 +1,21 @@
 import { gql } from '@apollo/client';
 
+export const SET_PPD_SERVICE_LOCATION = gql`
+  mutation setPpdServiceLocation($input: ServiceLocationInput!) {
+    setPpdServiceLocation(input: $input) {
+      success
+      message
+      data {
+        city
+        state
+        country
+        source
+        updatedAt
+      }
+    }
+  }
+`;
+
 export const GET_OPEN_RFQ_LIST = gql`
 query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
   getCombinedRFQs(input: $input) {
@@ -33,6 +49,11 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       totalView
       totalNewQuote
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       estimatedDeliveryTime
       productQuotePrice
       totalEstimatedValue
@@ -811,8 +832,53 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
     success
     message
     total
-     totalRfqCount
+    totalRfqCount
     unreadChangeRequestCountTotal
+    appliedLocation {
+      city
+      state
+      country
+    }
+    emptyStateContext {
+      selectedCountry
+      hasResultsInSelectedCountry
+      locationMissing
+    }
+    groupedRFQs {
+      preferredMatches { id matchScore matchTier expiryDate }
+      nearYou          { id matchScore matchTier expiryDate }
+      withinCountry    { id matchScore matchTier expiryDate }
+      global           { id matchScore matchTier expiryDate }
+    }
+    otherAvailableTotal
+    otherAvailableRFQs {
+      id
+      productName
+      status
+      totalView
+      expiryDate
+      createdAt
+      matchTier
+      matchScore
+      preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
+      preferredVendorLocations {
+        city
+        state
+        country
+      }
+      additionalNotes
+      expectedPrice
+      attachments {
+        url
+        type
+        desc
+      }
+    }
     items {
       id
       typename
@@ -840,11 +906,23 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       totalView
       totalNewQuote
       preferredLocation
+      preferredLocationDetails {
+        city
+        state
+        country
+      }
       estimatedDeliveryTime
       productQuotePrice
       totalEstimatedValue
       integrityTracker
       unreadChangeRequestCount
+      matchScore
+      matchTier
+      preferredVendorLocations {
+        city
+        state
+        country
+      }
       attachments {
         url
         desc

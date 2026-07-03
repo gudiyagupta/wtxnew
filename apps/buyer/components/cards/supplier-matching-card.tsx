@@ -1,5 +1,6 @@
 import React from 'react';
 import { Eye, MessageCircle, Store } from 'lucide-react';
+import { formatUnit } from '@wtx/helper';
 import { slugify } from 'apps/buyer/utils/functions';
 import Star from 'apps/buyer/components/star/star';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
@@ -148,9 +149,9 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
         <div className="product-info">
           <div className="product-name">{supplier.name}</div>
           {/* View Storefront button - only shown if isStoreFrontEnabled is true */}
-          <div className="d-flex flex-wrap gap-2 mt-2">
+          <div className="product-buttons">
             {supplier.sellerDetails?.isStoreFrontEnabled && (
-              <button 
+              <button
                 onClick={handleStorefrontClick}
                 className='btn btn-dark btn-sm'
               >
@@ -158,7 +159,7 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
                 View Storefront
               </button>
             )}
-            <button 
+            <button
               onClick={handleContactSupplierClick}
               className='btn btn-outline-secondary btn-sm d-flex align-items-center'
             >
@@ -179,45 +180,29 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
       </div>
 
       <div className="supplier-specs">
-        <div className="spec-column">
-          <div className="spec-item">
-            <span className="spec-label">Unit Price:</span>
-            <span className="spec-value">
-              {hasDiscount ? (
-                <>
-                  <span style={{ textDecoration: 'line-through', color: '#666', marginLeft: '5px' }}>
-                    {displayPrice(supplier.unitPrice)}
-                  </span>
-                  <span style={{ color: '#28a745', marginLeft: '8px', fontWeight: 'bold' }}>
-                    {displayPrice(supplier.discountedPrice)}
-                  </span>
-                </>
-              ) : (
-                displayPrice(supplier.unitPrice)
-              )}
-              {supplier.unitType && (
-                <span style={{ marginLeft: '2px', color: '#666', fontSize: '0.9em' }}>
-                  /{supplier.unitType}
-                </span>
-              )}
-            </span>
-          </div>
-          <div className="spec-item">
-            <span className="spec-label">Stock Available:</span>
-            <span className="spec-value">{formatStock(supplier.stock)} units</span>
-          </div>
+        <div className="spec-item">
+          <span className="spec-label">Unit Price:</span>
+          <span className="spec-value price-inline">
+            {hasDiscount ? (
+              <>
+                <span className="original-price">${typeof supplier.unitPrice === 'number' ? supplier.unitPrice.toFixed(2) : supplier.unitPrice}</span>
+                <span className="discounted-price">${typeof supplier.discountedPrice === 'number' ? supplier.discountedPrice.toFixed(2) : supplier.discountedPrice}</span>
+              </>
+            ) : (
+              <span>${typeof supplier.unitPrice === 'number' ? supplier.unitPrice.toFixed(2) : supplier.unitPrice}</span>
+            )}
+            {supplier.unitType && <span className="unit-type">/{formatUnit(supplier.unitType)}</span>}
+          </span>
         </div>
-        <div className="spec-column">
-          <div className="spec-item">
-            <span className="spec-label">MOQ:</span>
-            <span className="spec-value">
-              {supplier.minQuantity ? `${formatStock(supplier.minQuantity)} ${supplier.unitType || 'units'}` : 'N/A'}
-            </span>
-          </div>
-          {/* <div className="spec-item">
-            <span className="spec-label">Product ID:</span>
-            <span className="spec-value">{supplier.id}</span>
-          </div> */}
+        <div className="spec-item">
+          <span className="spec-label">Stock Available:</span>
+          <span className="spec-value">{formatStock(supplier.stock)} units</span>
+        </div>
+        <div className="spec-item">
+          <span className="spec-label">MOQ:</span>
+          <span className="spec-value">
+            {supplier.minQuantity ? `${formatStock(supplier.minQuantity)} ${formatUnit(supplier.unitType) || 'units'}` : 'N/A'}
+          </span>
         </div>
       </div>
 

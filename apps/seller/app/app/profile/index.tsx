@@ -179,7 +179,17 @@ const UserProfile = () => {
       setOnboardingPending(true);
     }
   }, [onboardingProgressData]);
-
+useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const openDrawer = params.get('openDrawer');
+      if (openDrawer === 'bank') {
+        setSelectBankOption(true);
+        // Clean up the URL without reloading
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    }
+  }, []);
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (

@@ -19,6 +19,7 @@ import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components
 import styles from './active-order.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { NewActiveOrderCard } from '@wtx/shared/ui';
+import MessageDropdown from 'apps/buyer/components/message/message-dropdown';
 
 type StatusFilter = 'all' | string;
 
@@ -40,7 +41,7 @@ const STATUS_OPTIONS = [
 ];
 
 const SORT_OPTIONS: FilterOption[] = [
-{ label: 'Latest To Oldest', value: 'desc' },
+  { label: 'Latest To Oldest', value: 'desc' },
   { label: 'Oldest To Latest', value: 'asc' },
 ];
 
@@ -136,13 +137,14 @@ const ActiveOrderPage = () => {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
+  const [openMessageDropdownId, setOpenMessageDropdownId] = useState<string | null>(null);
   
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10;
   
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-   const [sortBy, setSortBy] = useState<SortKey>('desc');
+  const [sortBy, setSortBy] = useState<SortKey>('desc');
   const [amountSort, setAmountSort] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
   
@@ -236,7 +238,7 @@ const ActiveOrderPage = () => {
 
       // Apply amount sort if needed
       if (amountSort !== 'all') {
-        processedOrders.sort((a: OrderItem, b: OrderItem) => {
+        processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;
@@ -373,21 +375,23 @@ const ActiveOrderPage = () => {
   }, [orders]);
 
   useEffect(() => {
-    if (isSearchTransitioning) return;
+    if (isSearchTransitioning || orders.length === 0) return;
+    const toExpand: ExpandedOrders = {};
+    const toAddSubs: Record<string, OrderItem[]> = {};
     orders.forEach((order) => {
-      if (!order?.id) return;
-      const hasPrefetchedSubs = subOrdersData[order.id]?.length;
-      const hasSubs = getSubOrdersFromOrder(order).length > 0;
-      if (
-        order.poType === 'Transx' &&
-        (hasSubs || hasPrefetchedSubs) &&
-        !expandedOrders[order.id]
-      ) {
-        toggleSubOrders(order, true);
+      if (!order?.id || order.poType !== 'Transx') return;
+      const subs = getSubOrdersFromOrder(order);
+      if (subs.length > 0) {
+        toExpand[order.id] = true;
+        toAddSubs[order.id] = subs;
       }
     });
+    if (Object.keys(toExpand).length) {
+      setExpandedOrders((prev) => ({ ...prev, ...toExpand }));
+      setSubOrdersData((prev) => ({ ...prev, ...toAddSubs }));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orders, expandedOrders, subOrdersData, isSearchTransitioning]);
+  }, [orders, isSearchTransitioning]);
 
   // True initial load — nothing to show yet, show skeletons
   if (loading && orders.length === 0) {
@@ -472,6 +476,7 @@ const ActiveOrderPage = () => {
                     layout
                     layoutId={orderKey}
                     style={{ willChange: 'transform, opacity' }}
+                    className={styles.orderCardWrapper}
                   >
                     <NewActiveOrderCard
                       order={order}
@@ -481,8 +486,24 @@ const ActiveOrderPage = () => {
                       onToggleSubOrders={() => toggleSubOrders(order)}
                       onViewOrder={handleViewOrder}
                       showMoreOptions={false}
+                      showHeaderMessageButton={true}
+                      onMessageClick={() => setOpenMessageDropdownId(openMessageDropdownId === orderKey ? null : orderKey)}
                       notificationCount={order.unreadNotificationCount || 0}
                     />
+                    {openMessageDropdownId === orderKey && (
+                      <div className={styles.messageDropdownContainer}>
+                        <MessageDropdown
+                          orderId={orderKey}
+                          orderDetails={order}
+                          className={styles.messageDropdown}
+                          isOpen={true}
+                          onToggle={(isOpen) => {
+                            if (!isOpen) setOpenMessageDropdownId(null);
+                          }}
+                          hideButton={true}
+                        />
+                      </div>
+                    )}
                   </motion.div>
                 );
               })

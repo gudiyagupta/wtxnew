@@ -72,7 +72,7 @@ export function AdminMenu() {
   const { data: activeOrderData } = useQuery(GET_ORDER_LIST, {
     variables: {
       skip: 0,
-      limit: 1,
+      limit: 10,
     },
     skip: !ppdId || isActiveOrderPage,
     fetchPolicy: 'no-cache',
@@ -111,7 +111,7 @@ export function AdminMenu() {
   // Update new RFQ count
   useEffect(() => {
     if (rfqData?.getCombinedRFQs) {
-      const total = rfqData.getCombinedRFQs.total || rfqData.getCombinedRFQs.items?.length || 0;
+      const total = rfqData.getCombinedRFQs.totalRfqCount || rfqData.getCombinedRFQs.total || 0;
       setNewRfqCount(total);
     }
   }, [rfqData]);
@@ -194,6 +194,7 @@ export function AdminMenu() {
       { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: ACTIVE_ORDER_ICON, badge: activeOrderUnreadCount > 0 ? activeOrderUnreadCount : null },
       // { name: 'Orders', href: orderItem?.href || '/app/order', icon: ACTIVE_ORDER_ICON },
       { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON },
+      { name: 'Cancelled & Disputed Orders', href: '/app/cancel-dispute-order', icon: COMPLETED_ORDER_ICON },
       { name: 'Tracker Manager', href: '/app/tracker-manager', icon: TRACKER_ICON },
     ];
   }, [activeOrderUnreadCount]);

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import blankRfqIllustration from '../../../assets/rfq/blank-rfq.png';
 import { ActionButton } from './rfq-ui';
 import styles from './empty.module.css';
-import { getKycStatus } from 'apps/buyer/utils/functions';
+
 
 export const EmptyState = ({
   onCreate,
@@ -36,12 +36,12 @@ export const EmptyState = ({
 
     <div className={styles.emptyActions}>
       
-          {getKycStatus(buyerData?.kyc) === false && (
+        
       
       <button className={styles.emptyActionsButton} onClick={onCreate}>
         Post Requirement
       </button>
-          )}
+         
 
       <ActionButton
         label="Browse Products"

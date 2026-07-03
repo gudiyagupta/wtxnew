@@ -3,6 +3,50 @@ import { useQuery } from '@apollo/client';
 import { GET_ORDER_PACKAGE_ASSIGNMENTS } from '../../../graphql/queries/order.js';
 import { useMemo } from 'react';
 
+// Nested dimension sub-types
+export interface BoxDimensions {
+  dimensionUnit: string;
+  length: number;
+  width: number;
+  height: number;
+  weightUnit: string;
+  weightPerBox: number;
+  numberOfBoxes: number;
+}
+
+export interface BagDimensions {
+  weightUnit: string;
+  weightPerBag: number;
+  numberOfBags: number;
+}
+
+export interface BarrelDimensions {
+  dimensionUnit: string;
+  diameter: number;
+  height: number;
+  weightUnit: string;
+  weightPerBarrel: number;
+  numberOfBarrels: number;
+}
+
+export interface ContainerDimensions {
+  dimensionUnit: string;
+  length: number;
+  width: number;
+  height: number;
+  weightUnit: string;
+  weightPerContainer: number;
+  numberOfContainers: number;
+}
+
+export interface PackageData {
+  packageType: string;
+  boxDimensions: BoxDimensions | null;
+  bagDimensions: BagDimensions | null;
+  barrelDimensions: BarrelDimensions | null;
+  containerDimensions: ContainerDimensions | null;
+}
+
 // API Response structure from GraphQL
 export interface PackageAssignmentAPIResponse {
   success: boolean;
@@ -19,13 +63,9 @@ export interface PackageAssignmentAPIResponse {
 
 export interface AssignedPackage {
   packageName: string;
-  length: number;
-  width: number;
-  height: number;
-  weight: number;
-  unit: string;
-  measurementUnit: string;
+  packageType: string;
   isDeliveredToBuyer: boolean;
+  packageData: PackageData;
   transxId: string;
   transxOrderId: string;
   rfqId: string;
@@ -46,23 +86,15 @@ export interface AssignedPackage {
 
 export interface UnassignedPackage {
   packageName: string;
-  length: number;
-  width: number;
-  height: number;
-  weight: number;
-  unit: string;
-  measurementUnit: string;
+  packageType: string;
   isDeliveredToBuyer: boolean;
+  packageData: PackageData;
 }
 
 export interface DimensionPackage {
-  length: number;
-  width: number;
-  height: number;
-  weight: number;
-  unit: string;
-  measurementUnit: string;
+  packageType: string;
   count: number;
+  packageData: PackageData;
 }
 
 // Response structure that mirrors the expected API response
@@ -77,21 +109,81 @@ export interface RequiredPackagesResponse {
   };
 }
 
+// Extract flat dimension fields from the nested packageData based on packageType
+const extractDimensions = (
+  packageData: PackageData | null | undefined
+): {
+  dimensionUnit: string;
+  length: string;
+  width: string;
+  height: string;
+  weightUnit: string;
+  weight: string;
+  boxCount: number;
+} => {
+  if (!packageData) {
+    return { dimensionUnit: '', length: '', width: '', height: '', weightUnit: '', weight: '', boxCount: 1 };
+  }
+
+  const { packageType, boxDimensions, bagDimensions, barrelDimensions, containerDimensions } = packageData;
+
+  switch (packageType) {
+    case 'Box':
+      return {
+        dimensionUnit: boxDimensions?.dimensionUnit ?? '',
+        length: String(boxDimensions?.length ?? ''),
+        width: String(boxDimensions?.width ?? ''),
+        height: String(boxDimensions?.height ?? ''),
+        weightUnit: boxDimensions?.weightUnit ?? '',
+        weight: String(boxDimensions?.weightPerBox ?? ''),
+        boxCount: boxDimensions?.numberOfBoxes ?? 1,
+      };
+    case 'Bag':
+      return {
+        dimensionUnit: '',
+        length: '',
+        width: '',
+        height: '',
+        weightUnit: bagDimensions?.weightUnit ?? '',
+        weight: String(bagDimensions?.weightPerBag ?? ''),
+        boxCount: bagDimensions?.numberOfBags ?? 1,
+      };
+    case 'Barrel':
+      return {
+        dimensionUnit: barrelDimensions?.dimensionUnit ?? '',
+        length: String(barrelDimensions?.diameter ?? ''),
+        width: '',
+        height: String(barrelDimensions?.height ?? ''),
+        weightUnit: barrelDimensions?.weightUnit ?? '',
+        weight: String(barrelDimensions?.weightPerBarrel ?? ''),
+        boxCount: barrelDimensions?.numberOfBarrels ?? 1,
+      };
+    case 'Container':
+      return {
+        dimensionUnit: containerDimensions?.dimensionUnit ?? '',
+        length: String(containerDimensions?.length ?? ''),
+        width: String(containerDimensions?.width ?? ''),
+        height: String(containerDimensions?.height ?? ''),
+        weightUnit: containerDimensions?.weightUnit ?? '',
+        weight: String(containerDimensions?.weightPerContainer ?? ''),
+        boxCount: containerDimensions?.numberOfContainers ?? 1,
+      };
+    default:
+      return { dimensionUnit: '', length: '', width: '', height: '', weightUnit: '', weight: '', boxCount: 1 };
+  }
+};
+
 // Convert assigned package to RequiredPackageData format
 const assignedToRequiredPackageData = (
   pkg: AssignedPackage,
   index: number
 ): RequiredPackageData => {
+  const dims = extractDimensions(pkg.packageData);
   return {
     id: `assigned-${pkg.transxId || index}`,
-    packageName: pkg.packageName || `${pkg.length}x${pkg.width}x${pkg.height} ${pkg.measurementUnit}`,
-    dimensionUnit: pkg.measurementUnit,
-    length: String(pkg.length),
-    width: String(pkg.width),
-    height: String(pkg.height),
-    weightUnit: pkg.unit,
-    weight: String(pkg.weight),
-    boxCount: 1,
+    packageName: pkg.packageType || pkg.packageName,
+    packageType: pkg.packageType,
+    ...dims,
   };
 };
 
@@ -100,16 +192,12 @@ const unassignedToRequiredPackageData = (
   pkg: UnassignedPackage,
   index: number
 ): RequiredPackageData => {
+  const dims = extractDimensions(pkg.packageData);
   return {
     id: `unassigned-${index}`,
-    packageName: pkg.packageName || `${pkg.length}x${pkg.width}x${pkg.height} ${pkg.measurementUnit}`,
-    dimensionUnit: pkg.measurementUnit,
-    length: String(pkg.length),
-    width: String(pkg.width),
-    height: String(pkg.height),
-    weightUnit: pkg.unit,
-    weight: String(pkg.weight),
-    boxCount: 1,
+    packageName: pkg.packageType || pkg.packageName,
+    packageType: pkg.packageType,
+    ...dims,
   };
 };
 
@@ -119,15 +207,12 @@ const dimensionToRequiredPackageData = (
   prefix: string,
   index: number
 ): RequiredPackageData => {
+  const dims = extractDimensions(dim.packageData);
   return {
     id: `${prefix}-${index}`,
-    packageName: `${dim.length}x${dim.width}x${dim.height} ${dim.measurementUnit}`,
-    dimensionUnit: dim.measurementUnit,
-    length: String(dim.length),
-    width: String(dim.width),
-    height: String(dim.height),
-    weightUnit: dim.unit,
-    weight: String(dim.weight),
+    packageName: dim.packageType,
+    packageType: dim.packageType,
+    ...dims,
     boxCount: dim.count,
   };
 };
@@ -170,27 +255,23 @@ export const useOrderPackageAssignments = (poId: string | null) => {
         };
       }
 
-      // Transform unassigned packages → packages that can be assigned
       // Use unassignedByDimension (grouped) when available, otherwise fall back to individual packages
       const unassignedDims: DimensionPackage[] = apiData.unassignedByDimension || [];
       const packagesLeftToAssign: RequiredPackageData[] = unassignedDims.length > 0
-        ? unassignedDims.map((dim: DimensionPackage, index: number) => ({
-            ...dimensionToRequiredPackageData(dim, 'unassigned-dim', index),
-            packageName: `Package ${index + 1}`,
-          }))
-        : apiData.unassignedPackages.map((pkg: UnassignedPackage, index: number) =>
+        ? unassignedDims.map((dim: DimensionPackage, index: number) =>
+            dimensionToRequiredPackageData(dim, 'unassigned-dim', index)
+          )
+        : (apiData.unassignedPackages || []).map((pkg: UnassignedPackage, index: number) =>
             unassignedToRequiredPackageData(pkg, index)
           );
 
-      // Transform assigned packages → packages already assigned to an order
       // Use assignedByDimension (grouped) when available, otherwise fall back to individual packages
       const assignedDims: DimensionPackage[] = apiData.assignedByDimension || [];
       const packagesAlreadyAssigned: RequiredPackageData[] = assignedDims.length > 0
-        ? assignedDims.map((dim: DimensionPackage, index: number) => ({
-            ...dimensionToRequiredPackageData(dim, 'assigned-dim', index),
-            packageName: `Package ${index + 1}`,
-          }))
-        : apiData.assignedPackages.map((pkg: AssignedPackage, index: number) =>
+        ? assignedDims.map((dim: DimensionPackage, index: number) =>
+            dimensionToRequiredPackageData(dim, 'assigned-dim', index)
+          )
+        : (apiData.assignedPackages || []).map((pkg: AssignedPackage, index: number) =>
             assignedToRequiredPackageData(pkg, index)
           );
 
@@ -220,7 +301,6 @@ export const useOrderPackageAssignments = (poId: string | null) => {
 export const fetchRequiredPackages = async (
   poId: string
 ): Promise<RequiredPackagesResponse> => {
-  // Handle null/undefined poId
   if (!poId) {
     return {
       success: false,
@@ -234,7 +314,6 @@ export const fetchRequiredPackages = async (
     };
   }
 
-  // Return mock data for now - actual implementation uses the hook
   return {
     success: true,
     data: {
@@ -251,19 +330,24 @@ export const fetchRequiredPackages = async (
 export const convertToPackageFormData = (
   pkg: RequiredPackageData
 ): {
+  packageTypeName: string;
   dimensionUnit: string;
   length: string;
   width: string;
   height: string;
+  diameter: string;
   weightUnit: string;
   weight: string;
   numberOfBoxes: string;
 } => {
+  const isBarrel = pkg.packageType === 'Barrel';
   return {
+    packageTypeName: pkg.packageType || '',
     dimensionUnit: pkg.dimensionUnit,
-    length: pkg.length,
+    length: isBarrel ? '' : pkg.length,
     width: pkg.width,
     height: pkg.height,
+    diameter: isBarrel ? pkg.length : '',
     weightUnit: pkg.weightUnit,
     weight: pkg.weight,
     numberOfBoxes: String(pkg.boxCount),

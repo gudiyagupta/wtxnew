@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import styles from './MenuItem.module.css';
 
 interface MenuItemProps {
@@ -19,10 +19,22 @@ export default function MenuItem({
   onClick,
 }: MenuItemProps) {
   const pathname = usePathname();
-  const isActive =
-    pathname === href ||
-    pathname.startsWith(href + '/') ||
-    (href.includes('?') && pathname.includes(href.split('?')[0]));
+  const searchParams = useSearchParams();
+
+  const [hrefPath, hrefQueryString = ''] = href.split('?');
+  const hrefQueryParams = new URLSearchParams(hrefQueryString);
+
+  const hasQueryInHref = hrefQueryString.length > 0;
+  const matchesPath =
+    pathname === hrefPath || pathname.startsWith(`${hrefPath}/`);
+
+  const matchesQuery =
+    !hasQueryInHref ||
+    Array.from(hrefQueryParams.entries()).every(
+      ([key, value]) => searchParams.get(key) === value
+    );
+
+  const isActive = matchesPath && matchesQuery;
 
   return (
     <li

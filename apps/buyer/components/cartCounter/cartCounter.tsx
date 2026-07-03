@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 import React from 'react';
+import { formatUnit } from '@wtx/helper';
 import toast, { Toaster } from 'react-hot-toast';
 import { FaMinus, FaPlus } from 'react-icons/fa6';
 
@@ -37,7 +38,7 @@ const Counter = ({
     if (disabled) return;
     const newCount = (Number(count) || 0) + 1;
     if (newCount > maxQuantity) {
-      toast.error(`Maximum order quantity is ${maxQuantity.toLocaleString()} ${unitType}`);
+      toast.error(`Maximum order quantity is ${maxQuantity.toLocaleString()} ${formatUnit(unitType)}`);
       setCount(maxQuantity);
       return;
     }
@@ -65,7 +66,7 @@ const Counter = ({
       return;
     }
     if (parsedValue > maxQuantity) {
-      toast.error(`Maximum order quantity is ${maxQuantity.toLocaleString()} ${unitType}`);
+      toast.error(`Maximum order quantity is ${maxQuantity.toLocaleString()} ${formatUnit(unitType)}`);
       setCount(maxQuantity);
       return;
     }
@@ -75,12 +76,12 @@ const Counter = ({
   const handleBlur = () => {
     const num = toIntOrNaN(count);
     if (isNaN(num) || num < minQuantity) {
-      toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
+      toast.error(`Minimum order quantity is ${minQuantity} ${formatUnit(unitType)}`);
       setCount(minQuantity);
       return;
     }
     if (num > maxQuantity) {
-      toast.error(`Maximum order quantity is ${maxQuantity.toLocaleString()} ${unitType}`);
+      toast.error(`Maximum order quantity is ${maxQuantity.toLocaleString()} ${formatUnit(unitType)}`);
       setCount(maxQuantity);
     }
   };
@@ -110,7 +111,11 @@ const Counter = ({
             // Dynamic width ensures the number and text stay centered together
             style={{ width: `${String(displayValue ?? '').length || 1}ch` }}
           />
-          {!hideUnitLabel && <span className="unit-label">{unitType}</span>}
+          {!hideUnitLabel && (
+            <span className="unit-label" title={formatUnit(unitType)}>
+              {formatUnit(unitType)}
+            </span>
+          )}
         </div>
 
         {/* Right Side: Plus Button */}

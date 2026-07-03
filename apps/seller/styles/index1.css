@@ -715,7 +715,13 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .message-dropdown-menu.show {
   display: block !important;
-  margin: 20px 10px 0px 0px !important;
+  /* margin: 20px 10px 0px 0px !important; */
+}
+/* Chat header (three-dots) menu: anchor to the right edge of its trigger so it
+   opens inward and stays within the viewport instead of overflowing off-screen. */
+.message-dropdown-menu.more-button {
+  right: 0 !important;
+  left: auto !important;
 }
 .dropdown-item {
   padding: 0;

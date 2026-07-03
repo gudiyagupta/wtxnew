@@ -1,144 +1,222 @@
 'use client';
 
-import { useQuery } from '@apollo/client';
+import { useState, useMemo } from 'react';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 import { useRouter } from 'next/navigation';
-import { GET_PAYMENT_DETAILS_BY_ID } from 'apps/seller/graphql/queries/payment';
 import Cookies from 'js-cookie';
+import { toast } from 'react-hot-toast';
+import {
+  StatusTimeline,
+  OrderOverviewCard,
+  ActionsPanel,
+  TransactionInfoPanel,
+  DocumentsSection,
+} from '@wtx/shared/ui';
+import {
+  GET_PAYMENT_DETAILS_BY_ID,
+  GENERATE_INVOICE_PDF,
+  DOWNLOAD_PO,
+} from 'apps/seller/graphql/queries/payment';
+import { GET_ORDER_DETAIL } from 'apps/seller/graphql/queries/order';
+import { GET_ORDER_DOCUMENTS_LIST } from 'apps/seller/graphql/queries/order-documents';
 import styles from './transaction-detail.module.css';
+import {
+  type DocumentItem,
+  type PurchaseOrderEntry,
+  type PaymentReceiptEntry,
+  mapOrderToDetails,
+  buildTimelineSteps,
+  buildDocumentItems,
+  formatDate,
+} from './transaction-config';
+
+// ============================================================================
+// Component
+// ============================================================================
 
 type Props = {
   params: { id: string };
   searchParams: { [key: string]: string | string[] | undefined };
 };
 
-export default function Id({ params }: Props) {
+export default function SellerPaymentDetailPage({ params }: Props) {
   const router = useRouter();
-  const getUserId = () => {
-    const UserId = Cookies.get('userId') || '';
-    return UserId;
-  };
-  const sellerID = getUserId();
+  const [downloadingIndex, setDownloadingIndex] = useState(-1);
 
-  const TransactionId: any = params.id;
-  const { loading: transactionLoader, data: paymentData } = useQuery(
+  const sellerID = Cookies.get('userId') || '';
+
+  const [generateInvoicePDF] = useMutation(GENERATE_INVOICE_PDF);
+  const [downloadPo] = useLazyQuery(DOWNLOAD_PO);
+
+  // Payment query
+  const { data: paymentData, loading: transactionLoader } = useQuery(
     GET_PAYMENT_DETAILS_BY_ID,
-    {
-      variables: {
-        sellerId: sellerID,
-        paymentId: TransactionId,
-      },
-    }
+    { variables: { sellerId: sellerID, paymentId: params.id } }
   );
 
-  const transactionDetail =
-    paymentData?.getPaymentDetailsById?.data?.[0]?.payment;
+  const paymentDetail = paymentData?.getPaymentDetailsById?.data?.[0]?.payment;
+  const orderId = paymentDetail?.orderNumber;
 
-  const getTransactionStatus = (value: any) => {
-    switch (value) {
-      case 'INITIATED':
-        return { name: 'Initiated', variant: 'pending' };
-      case 'PENDING':
-        return { name: 'Pending', variant: 'pending' };
-      case 'FAILED':
-        return { name: 'Failed', variant: 'error' };
-      case 'REJECTED':
-        return { name: 'Rejected', variant: 'error' };
-      case 'CANCELLED':
-        return { name: 'Cancelled', variant: 'error' };
-      case 'IN_ESCROW':
-        return { name: 'In Escrow', variant: 'escrow' };
-      case 'PROCESSING':
-        return { name: 'Processing', variant: 'pending' };
-      case 'PAID':
-        return { name: 'Paid', variant: 'success' };
-      case 'REFUNDED':
-        return { name: 'Refunded', variant: 'neutral' };
-      default:
-        return { name: value ?? 'N/A', variant: 'neutral' };
+  // Order details query
+  const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
+    variables: { orderId: orderId },
+    skip: !orderId,
+  });
+
+  const orderDetail = orderDetailData?.getOrderDetailsById?.data;
+
+  // Documents query
+  const { data: documentsData } = useQuery(GET_ORDER_DOCUMENTS_LIST, {
+    variables: { mainOrderId: orderId },
+    skip: !orderId,
+  });
+
+  // ============================================================================
+  // Memoized derived state
+  // ============================================================================
+
+  const mappedOrder = useMemo(() => {
+    if (!orderDetail || !paymentDetail) return null;
+    return mapOrderToDetails(orderDetail, paymentDetail);
+  }, [orderDetail, paymentDetail]);
+
+  const { filteredPurchaseOrders, filteredPaymentReceipts } = useMemo(() => {
+    const purchaseOrders = (documentsData?.getOrderDocumentsList
+      ?.purchaseOrders ?? []) as PurchaseOrderEntry[];
+    const paymentReceipts = (documentsData?.getOrderDocumentsList
+      ?.paymentReceipts ?? []) as PaymentReceiptEntry[];
+
+    return {
+      filteredPurchaseOrders: purchaseOrders.filter(
+        (po) => po.poType === 'Seller' && po.poId === orderId
+      ),
+      filteredPaymentReceipts: paymentReceipts.filter(
+        (pr) => pr.poType === 'Seller' && pr.orderId === orderId
+      ),
+    };
+  }, [documentsData, orderId]);
+
+  const timelineSteps = useMemo(
+    () => buildTimelineSteps(paymentDetail?.transactionStatus),
+    [paymentDetail?.transactionStatus]
+  );
+
+  const documents = useMemo<DocumentItem[]>(
+    () => buildDocumentItems(filteredPurchaseOrders, filteredPaymentReceipts),
+    [filteredPurchaseOrders, filteredPaymentReceipts]
+  );
+
+  // ============================================================================
+  // Handlers
+  // ============================================================================
+
+  const handleDownloadDocument = async (doc: DocumentItem, index: number) => {
+    setDownloadingIndex(index);
+    try {
+      if (doc.type === 'purchase-order' && doc.poId) {
+        const { data: poData } = await downloadPo({
+          variables: { poId: doc.poId },
+        });
+        if (poData?.downloadPo?.pdfUrl) {
+          window.open(poData.downloadPo.pdfUrl, '_blank');
+        }
+      } else if (doc.type === 'receipt' && doc.orderId) {
+        const { data: receiptData } = await generateInvoicePDF({
+          variables: { orderId: doc.orderId },
+        });
+        if (receiptData?.generateInvoicePDF?.invoiceUrl) {
+          window.open(receiptData.generateInvoicePDF.invoiceUrl, '_blank');
+        }
+      }
+    } finally {
+      setDownloadingIndex(-1);
     }
   };
 
-  const status = getTransactionStatus(transactionDetail?.transactionStatus);
-  const formattedDate = transactionDetail?.createdAt
-    ? moment(transactionDetail?.createdAt).format('MMM DD, YYYY h:mm A')
-    : 'N/A';
-  const formattedAmount =
-    transactionDetail?.amount !== undefined && transactionDetail?.amount !== null
-      ? `$ ${transactionDetail?.amount}`
-      : 'N/A';
+  const handleRaiseDispute = () => {
+    router.push('/app/disputes?openModal=true');
+  };
+
+  const handleMessageVendor = () => {
+    const buyerId = orderDetail?.buyer?.id ?? orderDetail?.buyerId;
+
+    if (!buyerId) {
+      toast.error('Vendor information is not available');
+      return;
+    }
+
+    // Consumed by the seller message page to auto-open/create the chat.
+    const mDetails = {
+      name:
+        orderDetail?.buyer?.fullName ??
+        orderDetail?.buyer?.businessName ??
+        'Buyer',
+      image: orderDetail?.buyer?.image ?? null,
+      buyerId,
+    };
+
+    localStorage.setItem('mDetails', JSON.stringify(mDetails));
+    window.location.href = '/app/message';
+  };
+
+  const handleViewProfile = () => {
+    toast.error('Vendor profile is not available');
+  };
+
+  // ============================================================================
+  // Render
+  // ============================================================================
 
   return (
     <Spinner show={transactionLoader}>
-      <div className={styles.page}>
+      <div className={styles.pageWrapper}>
         <header className={styles.header}>
           <button
             type="button"
             className={styles.backButton}
             onClick={() => router.back()}
-            aria-label="Go back"
           >
-            <svg
-              aria-hidden="true"
-              className={styles.backIcon}
-              viewBox="0 0 24 24"
-              focusable="false"
-            >
-              <path
-                d="M19 12H5m0 0 6-6m-6 6 6 6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <span className={styles.backIcon} aria-hidden="true">
+              ←
+            </span>
+            <span className={styles.headerText}>
+              Transaction Detail
+              <span className={styles.poId}>PO ID: {orderId ?? 'N/A'}</span>
+            </span>
           </button>
-          <div className={styles.titleGroup}>
-            <div className={styles.title}>Transaction Detail</div>
-            <div className={styles.subtitle}>
-              PO ID: {transactionDetail?.orderNumber ?? 'N/A'}
-            </div>
-          </div>
         </header>
 
-        <section className={styles.card}>
-          <div className={styles.cardHeader}>
-            <span className={styles.cardTitle}>
-              Transaction ID : {transactionDetail?.referenceId || 'N/A'}
-            </span>
+        <StatusTimeline steps={timelineSteps} />
+
+        <div className={styles.mainContent}>
+          <div className={styles.leftColumn}>
+            {mappedOrder ? <OrderOverviewCard {...mappedOrder} /> : null}
           </div>
 
-          <div className={styles.cardBody}>
-            <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>Transaction Date</span>
-              <span className={styles.detailValue}>{formattedDate}</span>
-            </div>
-            <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>Transaction Amount</span>
-              <span className={`${styles.detailValue} ${styles.amount}`}>
-                {formattedAmount}
-              </span>
-            </div>
-            <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>Status</span>
-              <span className={styles.detailValue}>
-                {transactionDetail?.transactionStatus ? (
-                  <span
-                    className={`${styles.statusBadge} ${
-                      styles[status?.variant] || ''
-                    }`}
-                  >
-                    {status?.name}
-                  </span>
-                ) : (
-                  'N/A'
-                )}
-              </span>
-            </div>
+          <div className={styles.rightColumn}>
+            <ActionsPanel
+              onRaiseDispute={handleRaiseDispute}
+              onMessageVendor={handleMessageVendor}
+              onViewProfile={handleViewProfile}
+            />
+            <TransactionInfoPanel
+              transactionId={
+                paymentDetail?.referenceId ?? paymentDetail?.id ?? 'N/A'
+              }
+              poId={orderId ?? 'N/A'}
+              date={formatDate(paymentDetail?.createdAt, 'MMM D, YYYY')}
+              totalPaid={Number(paymentDetail?.amount) ?? 0}
+            />
           </div>
-        </section>
+        </div>
+
+        <DocumentsSection
+          documents={documents}
+          onDownloadDocument={handleDownloadDocument}
+          isDownloading={downloadingIndex >= 0}
+          downloadingIndex={downloadingIndex}
+        />
       </div>
     </Spinner>
   );

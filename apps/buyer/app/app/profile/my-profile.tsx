@@ -812,8 +812,25 @@ const BuyerProfile = () => {
             </div>
           </div>
         </ProfileCard>
-
-
+  {!buyerData?.onboardedStatus && (
+          <div className={profileStyles.onboardingNotice}>
+            <div>
+              <h5 className={profileStyles.noticeTitle}>Onboarding Incomplete</h5>
+              <p className={profileStyles.noticeText}>
+                You must complete your buyer Onboarding and KYC/KYB to access RFQ/PO and other WTX platform features.
+              </p>
+            </div>
+            <button
+              type="button"
+              className={clsx(profileStyles.button, profileStyles.buttonPrimary)}
+              onClick={() => {
+                window.location.href = '/onboarding';
+              }}
+            >
+              Complete Onboarding
+            </button>
+          </div>
+        )}
         <div className={profileStyles.sectionGrid}>
           <ProfileCard
             className={profileStyles.pairedCard}
@@ -878,26 +895,6 @@ const BuyerProfile = () => {
             </div>
           </ProfileCard>
         </div>
-
-        {!buyerData?.onboardedStatus && (
-          <div className={profileStyles.onboardingNotice}>
-            <div>
-              <h5 className={profileStyles.noticeTitle}>Onboarding Incomplete</h5>
-              <p className={profileStyles.noticeText}>
-                You must complete your buyer Onboarding and KYC/KYB to access RFQ/PO and other WTX platform features.
-              </p>
-            </div>
-            <button
-              type="button"
-              className={clsx(profileStyles.button, profileStyles.buttonPrimary)}
-              onClick={() => {
-                window.location.href = '/onboarding';
-              }}
-            >
-              Complete Onboarding
-            </button>
-          </div>
-        )}
       </div>
       {open && (
         <UpdateEmailModal

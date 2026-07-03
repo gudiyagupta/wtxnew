@@ -8,6 +8,7 @@ import { rfqProfileQuery } from 'apps/seller/utils/rfqProfileQuery';
 import CustomPaginationSeller from '../pagination/CustomPaginationSeller';
 import { debounce } from './chat-sidebar-search';
 import { formatDate, slugify } from 'apps/seller/utils';
+import { formatUnit } from '@wtx/helper';
 import RightSidebarModal from '../modal/RightSidebarModal';
 
 interface ProfileModalProps {
@@ -725,7 +726,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
       title_value: order.id,
       subtitle1: order.productName || order.item?.name || 'N/A',
       subtitle2: 'Quantity: ',
-      subtitle2_value: `${order.item?.quantity || 0} ${order.item?.unit || ''}`,
+      subtitle2_value: `${order.item?.quantity || 0} ${formatUnit(order.item?.unit) || ''}`,
       image: order.item?.image || null, // Show image from item
       items: [
 
@@ -741,7 +742,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
         },
         {
           key: 'Service Type: ',
-          value: order.serviceType || 'N/A',
+          value: order.serviceType ?? order.transportedBy ?? order.poType ?? 'N/A',
           index: 3,
         },
       ],

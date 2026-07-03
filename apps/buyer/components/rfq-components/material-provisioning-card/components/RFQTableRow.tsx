@@ -13,11 +13,6 @@ export const RFQTableRow: React.FC<RFQTableRowProps> = React.memo(
 
     return (
       <tr>
-        <td className={materialStyles.idColumn}>{formatted.id}</td>
-        <td className={materialStyles.headingColumn}>
-          {formatted.projectHeading}
-        </td>
-        <td className={materialStyles.dateColumn}>{formatted.postedDate}</td>
         <td className={materialStyles.vendorColumn}>
           {formatted.vendor !== '—' ? (
             <a
@@ -32,13 +27,17 @@ export const RFQTableRow: React.FC<RFQTableRowProps> = React.memo(
             <span>—</span>
           )}
         </td>
-        {showBoxCount ? (
+        <td className={materialStyles.idColumn}>{formatted.id}</td>
+        <td className={materialStyles.headingColumn}>
+          {formatted.projectHeading}
+        </td>
+        <td className={materialStyles.dateColumn}>{formatted.postedDate}</td>
+        <td className={materialStyles.statusColumn}>
+            <span>{getStatusDisplay(formatted.status)}</span>
+        </td>
+        {showBoxCount && (
           <td className={materialStyles.boxColumn}>
             <span>{rfq.packageCount || '—'}</span>
-          </td>
-        ) : (
-          <td className={materialStyles.statusColumn}>
-            <span>{getStatusDisplay(formatted.status)}</span>
           </td>
         )}
         <td className={materialStyles.actionColumn}>

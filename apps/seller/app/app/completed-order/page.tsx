@@ -152,8 +152,8 @@ const mapOrderToRfqItem = (order: OrderItem): RfqItem => {
   return {
     id: order.id,
     title: productName,
-    buyerId: order?.buyerId || '',
     buyer: buyerName,
+    buyerId: order?.buyerId || '',
     description: order.notes || order.additionalNotes || order.detailRequirements || '',
     status: statusMap[order.orderStatus] || 'pending',
     createdAt: quotationDate,
@@ -284,9 +284,9 @@ const ActiveOrderPage = () => {
     if (data?.getOrderListBySellerId?.data) {
       let processedOrders = [...data.getOrderListBySellerId.data];
 
-      // Apply amount sort if needed
+      // Apply amount sort if need
       if (amountSort !== 'all') {
-        processedOrders.sort((a: any, b: any) => {
+        processedOrders.sort((a:any, b:any ) => {
           const aTotal = a.total || 0;
           const bTotal = b.total || 0;
           return amountSort === 'asc' ? aTotal - bTotal : bTotal - aTotal;

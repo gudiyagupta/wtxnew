@@ -40,6 +40,7 @@ export interface ManageAddressItem {
   contactName?: string;
   contactEmail?: string;
   contactPhone?: string;
+  isDefault?: boolean;
 }
 
 interface ManageAddressProps {
@@ -49,6 +50,8 @@ interface ManageAddressProps {
   title?: string;
   addButtonLabel?: string;
   isLoading?: boolean;
+  enableAddressAutocomplete?:boolean;
+  allowContactNameEdit?:boolean;
   onSaveAddress?: (
     item: ManageAddressItem,
     mode: 'add' | 'edit'
@@ -97,6 +100,7 @@ const blankDraft = (): ManageAddressItem => ({
   contactName: '',
   contactEmail: '',
   contactPhone: '',
+  isDefault: false,
 });
 
 export const ManageAddress: React.FC<ManageAddressProps> = ({
@@ -123,6 +127,11 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
   );
   const [stateOptions, setStateOptions] = React.useState<LocationOption[]>([]);
   const [cityOptions, setCityOptions] = React.useState<LocationOption[]>([]);
+  const [validationErrors, setValidationErrors] = React.useState<
+    Partial<Record<keyof ManageAddressItem, string>>
+  >({});
+  const addressLine1InputRef = React.useRef<HTMLInputElement | null>(null);
+  const autocompleteRef = React.useRef<any>(null);
   const wrapperRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
@@ -142,23 +151,179 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const isEditingAny = isCreating || Boolean(editingId);
-  const defaultContact = React.useMemo(() => {
-    const firstWithContact = addressList.find(
-      (item) => item.contactName || item.contactEmail || item.contactPhone
-    );
-    return {
-      contactName: firstWithContact?.contactName || '',
-      contactEmail: firstWithContact?.contactEmail || '',
-      contactPhone: firstWithContact?.contactPhone || '',
+  React.useEffect(() => {
+    if (!addressLine1InputRef.current || typeof window === 'undefined') {
+      return;
+    }
+
+    let intervalId: number | null = null;
+
+    const initializeAutocomplete = () => {
+      if (autocompleteRef.current || !(window as any).google?.maps?.places) {
+        return;
+      }
+
+      const autocomplete = new (window as any).google.maps.places.Autocomplete(
+        addressLine1InputRef.current,
+        {
+          fields: ['address_components', 'formatted_address'],
+          types: ['address'],
+        }
+      );
+
+      const handlePlaceSelect = () => {
+        const place = autocomplete.getPlace();
+        if (!place?.address_components) return;
+
+        let streetNumber = '';
+        let route = '';
+        let subpremise = '';
+        let city = '';
+        let state = '';
+        let country = '';
+        let postalCode = '';
+
+        for (const component of place.address_components) {
+          const type = component.types?.[0];
+          switch (type) {
+            case 'street_number':
+              streetNumber = component.long_name || streetNumber;
+              break;
+            case 'route':
+              route = component.long_name || route;
+              break;
+            case 'subpremise':
+            case 'premise':
+            case 'neighborhood':
+              subpremise = component.long_name || subpremise;
+              break;
+            case 'locality':
+            case 'postal_town':
+              city = component.long_name || city;
+              break;
+            case 'administrative_area_level_1':
+              state = component.long_name || state;
+              break;
+            case 'country':
+              country = component.long_name || country;
+              break;
+            case 'postal_code':
+              postalCode = component.long_name || postalCode;
+              break;
+          }
+        }
+
+        const addressLine1 =
+          [streetNumber, route].filter(Boolean).join(' ') ||
+          place.formatted_address ||
+          '';
+        const addressLine2 = subpremise ? `Suite ${subpremise}` : draft.addressLine2;
+
+        setDraft((prev) => ({
+          ...prev,
+          addressLine1,
+          addressLine2,
+          city: city || prev.city,
+          state: state || prev.state,
+          country: country || prev.country,
+          zipCode: postalCode || prev.zipCode,
+        }));
+
+        setValidationErrors((prev) => {
+          const next = { ...prev };
+          ['addressLine1', 'city', 'state', 'country', 'zipCode'].forEach(
+            (field) => {
+              delete next[field as keyof ManageAddressItem];
+            }
+          );
+          return next;
+        });
+      };
+
+      autocomplete.addListener('place_changed', handlePlaceSelect);
+      autocompleteRef.current = autocomplete;
     };
-  }, [addressList]);
+
+    if (!(window as any).google?.maps?.places) {
+      intervalId = window.setInterval(() => {
+        if ((window as any).google?.maps?.places) {
+          initializeAutocomplete();
+          if (intervalId) {
+            window.clearInterval(intervalId);
+          }
+        }
+      }, 100);
+    } else {
+      initializeAutocomplete();
+    }
+
+    return () => {
+      if (intervalId) {
+        window.clearInterval(intervalId);
+      }
+      if (autocompleteRef.current && (window as any).google?.maps?.event?.clearInstanceListeners) {
+        (window as any).google.maps.event.clearInstanceListeners(
+          autocompleteRef.current
+        );
+      }
+      autocompleteRef.current = null;
+    };
+  }, [editingId, isCreating]);
+
+  const isEditingAny = isCreating || Boolean(editingId);
+
+  const clearValidationError = (field: keyof ManageAddressItem) => {
+    setValidationErrors((prev) => {
+      const next = { ...prev };
+      if (next[field]) {
+        delete next[field];
+      }
+      return next;
+    });
+  };
 
   const handleFieldChange = (field: keyof ManageAddressItem, value: string) => {
     setDraft((prev) => ({
       ...prev,
       [field]: value,
     }));
+    if (value?.trim()) {
+      clearValidationError(field);
+    }
+  };
+
+  const validateDraft = (item: ManageAddressItem) => {
+    const errors: Partial<Record<keyof ManageAddressItem, string>> = {};
+
+    if (!item.addressLine1?.trim()) {
+      errors.addressLine1 = 'Address Line 1 is required';
+    }
+    if (!item.country?.trim()) {
+      errors.country = 'Country is required';
+    }
+    if (!item.state?.trim()) {
+      errors.state = 'State is required';
+    }
+    if (!item.city?.trim()) {
+      errors.city = 'City is required';
+    }
+    if (!item.zipCode?.trim()) {
+      errors.zipCode = 'Zip code is required';
+    }
+    if (!item.label?.trim()) {
+      errors.label = 'This field is required.';
+    }
+    if (!item.contactName?.trim()) {
+      errors.contactName = 'This field is required.';
+    }
+    if (!item.contactPhone?.trim()) {
+      errors.contactPhone = 'This field is required.';
+    }
+    if (!item.contactEmail?.trim()) {
+      errors.contactEmail = 'This field is required.';
+    }
+
+    return errors;
   };
 
   const mapStatesByCountry = React.useCallback(
@@ -222,6 +387,9 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       state: '',
       city: '',
     }));
+    clearValidationError('country');
+    clearValidationError('state');
+    clearValidationError('city');
   };
 
   const handleStateChange = async (selectedState: string) => {
@@ -231,6 +399,8 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       state: selectedState,
       city: '',
     }));
+    clearValidationError('state');
+    clearValidationError('city');
     await fetchCitiesByState(selectedCountry, selectedState);
   };
 
@@ -279,13 +449,8 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     setIsCreating(true);
     setEditingId(null);
     setActiveMenuId(null);
-    setDraft({
-      ...blankDraft(),
-      label: `Address ${addressList.length + 1}`,
-      contactName: defaultContact.contactName,
-      contactEmail: defaultContact.contactEmail,
-      contactPhone: defaultContact.contactPhone,
-    });
+    setValidationErrors({});
+    setDraft(blankDraft());
   };
 
   const handleStartEdit = (item: ManageAddressItem) => {
@@ -299,6 +464,7 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
   const handleCancel = () => {
     setIsCreating(false);
     setEditingId(null);
+    setValidationErrors({});
     setDraft(blankDraft());
   };
 
@@ -306,9 +472,15 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
     const nextItem: ManageAddressItem = {
       ...draft,
       id: draft.id || `address-${Date.now()}`,
-      label:
-        draft.label || `Address ${isCreating ? addressList.length + 1 : 1}`,
+      label: draft.label || '',
     };
+
+    const errors = validateDraft(nextItem);
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
+      return;
+    }
+
     const hasExternalSave = Boolean(onSaveAddress);
 
     try {
@@ -365,118 +537,201 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
       <p className={styles.label}>{label}</p>
       <div className={styles.editorContent}>
         <div className={styles.fieldGrid}>
-          <input
-            className={styles.input}
-            value={draft.addressLine1 || ''}
-            onChange={(event) =>
-              handleFieldChange('addressLine1', event.target.value)
-            }
-            placeholder="Address line 1"
-          />
-          <input
-            className={styles.input}
-            value={draft.addressLine2 || ''}
-            onChange={(event) =>
-              handleFieldChange('addressLine2', event.target.value)
-            }
-            placeholder="Address line 2"
-          />
-          <select
-            className={styles.select}
-            value={draft.country || ''}
-            onChange={(event) => handleCountryChange(event.target.value)}
-          >
-            <option value="">Select country</option>
-            {ensureSelectedOption(countryOptions, draft.country).map(
-              (option) => (
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Label Name <span className={styles.required}>*</span></label>
+            <input
+              className={`${styles.input} ${validationErrors.label ? styles.invalidField : ''}`}
+              value={draft.label || ''}
+              onChange={(event) =>
+                handleFieldChange('label', event.target.value)
+              }
+              placeholder="Label name"
+            />
+            {validationErrors.label && (
+              <p className={styles.fieldError}>{validationErrors.label}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Address Line 1 <span className={styles.required}>*</span></label>
+            <input
+              ref={addressLine1InputRef}
+              className={`${styles.input} ${
+                validationErrors.addressLine1 ? styles.invalidField : ''
+              }`}
+              value={draft.addressLine1 || ''}
+              onChange={(event) =>
+                handleFieldChange('addressLine1', event.target.value)
+              }
+              placeholder="Address line 1"
+            />
+            {validationErrors.addressLine1 && (
+              <p className={styles.fieldError}>{validationErrors.addressLine1}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Address Line 2</label>
+            <input
+              className={styles.input}
+              value={draft.addressLine2 || ''}
+              onChange={(event) =>
+                handleFieldChange('addressLine2', event.target.value)
+              }
+              placeholder="Address line 2"
+            />
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Country <span className={styles.required}>*</span></label>
+            <select
+              className={`${styles.select} ${
+                validationErrors.country ? styles.invalidField : ''
+              }`}
+              value={draft.country || ''}
+              onChange={(event) => handleCountryChange(event.target.value)}
+            >
+              <option value="">Select country</option>
+              {ensureSelectedOption(countryOptions, draft.country).map(
+                (option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                )
+              )}
+            </select>
+            {validationErrors.country && (
+              <p className={styles.fieldError}>{validationErrors.country}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>State <span className={styles.required}>*</span></label>
+            <select
+              className={`${styles.select} ${
+                validationErrors.state ? styles.invalidField : ''
+              }`}
+              value={draft.state || ''}
+              onChange={(event) => handleStateChange(event.target.value)}
+              disabled={!draft.country}
+            >
+              <option value="">Select state</option>
+              {ensureSelectedOption(stateOptions, draft.state).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
-              )
+              ))}
+            </select>
+            {validationErrors.state && (
+              <p className={styles.fieldError}>{validationErrors.state}</p>
             )}
-          </select>
-          <select
-            className={styles.select}
-            value={draft.state || ''}
-            onChange={(event) => handleStateChange(event.target.value)}
-            disabled={!draft.country}
-          >
-            <option value="">Select state</option>
-            {ensureSelectedOption(stateOptions, draft.state).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <select
-            className={styles.select}
-            value={draft.city || ''}
-            onChange={(event) => handleFieldChange('city', event.target.value)}
-            disabled={!draft.state}
-          >
-            <option value="">Select city</option>
-            {ensureSelectedOption(cityOptions, draft.city).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <input
-            className={styles.input}
-            value={draft.zipCode || ''}
-            onChange={(event) =>
-              handleFieldChange('zipCode', event.target.value)
-            }
-            placeholder="Zip code"
-          />
-          <input
-            className={`${styles.input} ${styles.readonlyInput}`}
-            value={draft.contactName || ''}
-            onChange={(event) =>
-              handleFieldChange('contactName', event.target.value)
-            }
-            placeholder="Contact name"
-            disabled
-            readOnly
-          />
-          <input
-            className={`${styles.input} ${styles.readonlyInput}`}
-            value={draft.contactEmail || ''}
-            onChange={(event) =>
-              handleFieldChange('contactEmail', event.target.value)
-            }
-            placeholder="Email"
-            disabled
-            readOnly
-          />
-          <input
-            className={`${styles.input} ${styles.readonlyInput}`}
-            value={draft.contactPhone || ''}
-            onChange={(event) =>
-              handleFieldChange('contactPhone', event.target.value)
-            }
-            placeholder="Phone number"
-            disabled
-            readOnly
-          />
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>City <span className={styles.required}>*</span></label>
+            <select
+              className={`${styles.select} ${
+                validationErrors.city ? styles.invalidField : ''
+              }`}
+              value={draft.city || ''}
+              onChange={(event) => handleFieldChange('city', event.target.value)}
+              disabled={!draft.state}
+            >
+              <option value="">Select city</option>
+              {ensureSelectedOption(cityOptions, draft.city).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            {validationErrors.city && (
+              <p className={styles.fieldError}>{validationErrors.city}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Zip Code <span className={styles.required}>*</span></label>
+            <input
+              className={`${styles.input} ${
+                validationErrors.zipCode ? styles.invalidField : ''
+              }`}
+              value={draft.zipCode || ''}
+              onChange={(event) =>
+                handleFieldChange('zipCode', event.target.value)
+              }
+              placeholder="Zip code"
+            />
+            {validationErrors.zipCode && (
+              <p className={styles.fieldError}>{validationErrors.zipCode}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Contact Person <span className={styles.required}>*</span></label>
+            <input
+              className={`${styles.input} ${validationErrors.contactName ? styles.invalidField : ''}`}
+              value={draft.contactName || ''}
+              onChange={(event) =>
+                handleFieldChange('contactName', event.target.value)
+              }
+              placeholder="Contact name"
+            />
+            {validationErrors.contactName && (
+              <p className={styles.fieldError}>{validationErrors.contactName}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Contact Number <span className={styles.required}>*</span></label>
+            <input
+              className={`${styles.input} ${validationErrors.contactPhone ? styles.invalidField : ''}`}
+              value={draft.contactPhone || ''}
+              onChange={(event) =>
+                handleFieldChange('contactPhone', event.target.value)
+              }
+              placeholder="Phone number"
+            />
+            {validationErrors.contactPhone && (
+              <p className={styles.fieldError}>{validationErrors.contactPhone}</p>
+            )}
+          </div>
+          <div className={styles.fieldWrapper}>
+            <label className={styles.fieldLabel}>Email <span className={styles.required}>*</span></label>
+            <input
+              className={`${styles.input} ${validationErrors.contactEmail ? styles.invalidField : ''}`}
+              value={draft.contactEmail || ''}
+              onChange={(event) =>
+                handleFieldChange('contactEmail', event.target.value)
+              }
+              placeholder="Email"
+            />
+            {validationErrors.contactEmail && (
+              <p className={styles.fieldError}>{validationErrors.contactEmail}</p>
+            )}
+          </div>
         </div>
         <div className={styles.editorActions}>
-          <button
-            type="button"
-            className={styles.cancelButton}
-            onClick={handleCancel}
-            disabled={isLoading}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={styles.saveButton}
-            onClick={handleSave}
-            disabled={isLoading}
-          >
-            {isLoading ? 'Saving...' : 'Save'}
-          </button>
+          <label className={styles.defaultCheckboxLabel}>
+            <input
+              type="checkbox"
+              className={styles.defaultCheckbox}
+              checked={draft.isDefault || false}
+              onChange={(event) =>
+                setDraft((prev) => ({ ...prev, isDefault: event.target.checked }))
+              }
+            />
+            Set as default
+          </label>
+          <div className={styles.editorActionButtons}>
+            <button
+              type="button"
+              className={styles.cancelButton}
+              onClick={handleCancel}
+              disabled={isLoading}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={styles.saveButton}
+              onClick={handleSave}
+              disabled={isLoading}
+            >
+              {isLoading ? 'Saving...' : 'Save'}
+            </button>
+          </div>
         </div>
       </div>
     </article>
@@ -528,21 +783,23 @@ export const ManageAddress: React.FC<ManageAddressProps> = ({
                     <p className={styles.addressLine}>
                       {toAddressString(item)}
                     </p>
-                    {(item.contactName ||
-                      item.contactEmail ||
-                      item.contactPhone) && (
+                    {(item.contactName || item.contactPhone) && (
                       <p className={styles.metaLine}>
-                        {[
-                          item.contactName,
-                          item.contactEmail,
-                          item.contactPhone,
-                        ]
+                        {[item.contactName, item.contactPhone]
                           .filter(Boolean)
                           .join('  |  ')}
                       </p>
                     )}
+                    {item.contactEmail && (
+                      <p className={styles.metaLine}>
+                        {item.contactEmail}
+                      </p>
+                    )}
                   </div>
                   <div className={styles.menuWrapper}>
+                    {item.isDefault && (
+                      <span className={styles.defaultBadge}>Default Address</span>
+                    )}
                     <button
                       type="button"
                       className={styles.menuTrigger}

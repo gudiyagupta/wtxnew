@@ -2,7 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useRef } from 'react';
-import { Printer, ChevronDown } from 'lucide-react';
+import { useLazyQuery } from '@apollo/client';
+import { ExternalLink, Printer, ChevronDown } from 'lucide-react';
+import { ShipmentBadge } from 'apps/buyer/components/common/shipment-badge';
 import Image from 'next/image';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 // import { OrderOverview } from 'apps/buyer/components/active-order';
@@ -14,18 +16,30 @@ import {
   Badge,
   DownloadDocumentsPopover,
   OrderUpdatesCard,
+  getDsrCustodyStatus,
+  canOpenDsrCustodyModal,
 } from '@wtx/shared/ui';
 import type { OrderUpdatesCardItem } from '@wtx/shared/ui';
-import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import styles from './page.module.css';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
+import { Storage } from 'aws-amplify';
+import { GET_TRADE_DOCUMENTS_LIST, UPLOAD_TRADE_DOCUMENT,GET_BLOCKCHAIN_LOGS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { TradeDocumentsSection } from '@wtx/shared/ui';
+import type { TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
+import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
 import { useOrderDocumentsSections } from 'apps/buyer/components/order-documents/useOrderDocumentsSections';
+import { FedexChildTradeDocSection } from 'apps/buyer/components/order-documents/FedexChildTradeDocSection';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../../orders/OrderDetailModal';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import BuyerDsrCustodyModal from './buyer-dsr-custody-modal';
+import CancelOrderModal from 'apps/buyer/components/modal/CancelOrderModal';
+import DisputeOrderModal from 'apps/buyer/components/modal/DisputeOrderModal';
+import OrderCancelledBanner from 'apps/buyer/components/modal/OrderCancelledBanner';
+import { BlockchainDetailsModal, type BlockchainApiLog } from '@wtx/shared/ui';
 
 interface PaymentInfo {
   method: string;
@@ -44,6 +58,9 @@ interface QuoteData {
   pickUpAddress?: any;
   packageDimensions?: any;
   trackerData?: any;
+  livestockData?: any;
+  livestockDetails?: any;
+  isLivestockProduct?: boolean;
 }
 
 interface RFQData {
@@ -91,6 +108,108 @@ interface SellerOrderProps {
   onViewFullActivityLog: () => void;
   orderUpdatesAnimationKey: string;
   orderUpdatesCountdownDurationMs: number;
+  hideWorkflowSection?: boolean;
+}
+
+function SubOrderTradeDocuments({
+  orderId,
+  orderStatus,
+  pickupAddress,
+  deliveryAddress,
+  isInternational,
+}: {
+  orderId: string;
+  orderStatus: string;
+  pickupAddress?: any;
+  deliveryAddress?: any;
+  isInternational?: boolean;
+}) {
+  const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
+
+  const { data, refetch } = useQuery(GET_TRADE_DOCUMENTS_LIST, {
+    variables: { input: { orderId } },
+    skip: !orderId,
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const documents: TradeDocument[] = (data?.getTradeDocumentsList?.data ?? []).map(
+    (doc: any): TradeDocument => ({
+      id: doc.id,
+      name: doc.document?.name ?? 'Unknown',
+      documentType: normalizeDocType(doc.documentType ?? ''),
+      uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
+      uploadedByRole: '',
+      uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
+      url: doc.document?.url ?? '',
+    })
+  );
+
+  const handleUpload = async (payload: UploadTradeDocumentPayload) => {
+    const toastId = toast.loading('Uploading document...');
+    try {
+      const ext = payload.file.name.split('.').pop() ?? 'bin';
+      const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
+      const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
+      const signedUrl = await Storage.get(stored.key, { level: 'public' });
+      const cleanUrl = (signedUrl as string).split('?')[0];
+      const { data: res } = await uploadMutation({
+        variables: {
+          input: {
+            orderId,
+            documentType: payload.documentType.toUpperCase(),
+            document: { id: stored.key, url: cleanUrl, name: payload.file.name, type: payload.file.type },
+            notes: payload.notes || null,
+            orderType: payload.orderType,
+          },
+        },
+      });
+      const success = res?.uploadTradeDocument?.success;
+      const errorMsg = res?.uploadTradeDocument?.message || 'Upload failed';
+      if (success) { toast.success('Document uploaded successfully'); refetch?.(); }
+      else { toast.error(errorMsg); }
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
+
+  const canUpload = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderStatus);
+
+  return (
+    <>
+      <ShipmentBadge pickupAddress={pickupAddress} deliveryAddress={deliveryAddress} />
+      <TradeDocumentsSection
+        orderStatus={orderStatus}
+        documents={documents}
+        canUpload={canUpload}
+        onUpload={canUpload ? handleUpload : undefined}
+        AttachmentViewer={AttachmentViewer}
+        orderType="gox"
+        embedded={true}
+        isInternational={isInternational}
+      />
+    </>
+  );
+}
+
+function normalizeDocType(apiType: string): string {
+  const lower = (apiType ?? '').toLowerCase();
+  if (lower === 'other') return 'other_customs';
+  return lower;
+}
+function formatTradeDocDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString('en-US', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+  } catch { return iso; }
+}
+function formatUploadedByRole(role: string): string {
+  const map: Record<string, string> = { buyer: 'Buyer', seller: 'Seller', ppd: 'PPD', transx: 'GoX' };
+  return map[(role ?? '').toLowerCase()] ?? role ?? '';
 }
 
 const resolveCurrentOwnerLabel = (value?: string | null) => {
@@ -149,6 +268,7 @@ export default function SellerOrder({
   onViewFullActivityLog,
   orderUpdatesAnimationKey,
   orderUpdatesCountdownDurationMs,
+  hideWorkflowSection,
 }: SellerOrderProps) {
   // Seller-specific data
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
@@ -156,20 +276,92 @@ export default function SellerOrder({
   const platformFeeItem = feedetail?.find(
     (fee: any) => fee.feeType === 'Platform Fee'
   );
+  const isFedexThirdPartyTransport =
+    (Array.isArray(orderData?.fedexTranxOrder) &&
+      orderData.fedexTranxOrder.length > 0) ||
+    [
+      orderData?.thirdPartyServiceType,
+      orderData?.serviceType,
+      orderData?.transportedBy,
+      ...(Array.isArray(orderData?.fedexChildOrderMeta)
+        ? orderData.fedexChildOrderMeta.flatMap((item: any) => [
+            item?.serviceType,
+            item?.thirdPartyServiceType,
+            item?.transportedBy,
+          ])
+        : []),
+      ...(Array.isArray(orderData?.deliveryData)
+        ? orderData.deliveryData.flatMap((delivery: any) => [
+            delivery?.serviceType,
+            delivery?.thirdPartyServiceType,
+            delivery?.transportedBy,
+            delivery?.fedexData?.serviceType,
+          ])
+        : []),
+    ]
+      .filter(Boolean)
+      .some((value) => String(value).toUpperCase().includes('FEDEX'));
+
+  const hasFedexChildOrders = Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0;
+  const isInternational = !!orderData?.isInternational;
+  const isFedexInternational = hasFedexChildOrders && isInternational;
+
+  const trackingNumber =
+    orderData?.trackingNumber ??
+    orderData?.masterTrackingNumber ??
+    orderData?.fedexTranxOrder?.[0]?.masterTrackingNumber ??
+    orderData?.fedexTranxOrder?.[0]?.deliveryData?.[0]?.masterTrackingNumber ??
+    null;
+
 
   // State for action buttons
   const [showNft, setShowNft] = useState<boolean>(false);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showDisputeModal, setShowDisputeModal] = useState(false);
+  // Visibility driven entirely by API response — cancelEligibility from getOrder
+  const isCancellable = orderData?.cancelEligibility?.cancellable === true;
+  const isDisputable = orderData?.cancelEligibility?.disputable === true;
+
+  const handleDisputeProceed = () => {
+    setShowDisputeModal(false);
+    const orderId = orderData?.id;
+    router.push(orderId ? `/app/disputes?orderId=${orderId}` : '/app/disputes');
+  };
+  const [showBlockchainModal, setShowBlockchainModal] = useState(false);
+  const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);
   const messageButtonRef = useRef<HTMLButtonElement>(null);
   const downloadSections = useOrderDocumentsSections(orderData?.id);
+  const [fetchBlockchainLogs, { loading: blockchainLogsLoading }] = useLazyQuery(
+    GET_BLOCKCHAIN_LOGS,
+    { fetchPolicy: 'network-only' }
+  );
 
   if (!orderData) return null;
 
+  const deliveryPackageData = orderData?.packageData || [];
   const seller = orderData.seller || vendor;
-  const currentOwnerLabel = resolveCurrentOwnerLabel(
-    orderData?.nftDetails?.nftHolder || orderData?.currentLocationStatus
-  );
+  const buyerName =
+    orderData?.buyer?.fullName ||
+    orderData?.buyer?.businessName ||
+    orderData?.buyer?.name ||
+    orderData?.user?.businessName ||
+    orderData?.user?.name ||
+    null;
+  const dsrMacroStatus = getDsrCustodyStatus({
+    context: 'seller',
+    orderStatus: orderData?.orderStatus,
+    orderData,
+    connectedOrdersData,
+    rfqType,
+    sourcing: orderData?.sourcing,
+    serviceType: orderData?.serviceType,
+    title: orderData?.title || orderData?.productName,
+    description: orderData?.description,
+  });
+  const canOpenDsrCustodyDetails = canOpenDsrCustodyModal(dsrMacroStatus);
 
   // Handlers
   const handlePrint = () => {
@@ -178,6 +370,10 @@ export default function SellerOrder({
 
   const handleViewDSR = () => {
     setShowNft(true);
+  };
+
+  const handleOpenDsrCustodyModal = () => {
+    setShowDsrCustodyModal(true);
   };
 
   const handleChat = () => {
@@ -293,6 +489,48 @@ export default function SellerOrder({
               <span>View DSR</span>
               <div className={styles.dsrBadge}>DSR</div>
             </button>
+            {isCancellable && (
+              <button
+                onClick={() => setShowCancelModal(true)}
+                style={{
+                  padding: '8px 15px', borderRadius: '10px',
+                  border: '1px solid #FECACA', background: '#FEF2F2',
+                  color: '#DC2626', fontSize: '14px', fontWeight: 500,
+                  cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Cancel Order
+              </button>
+            )}
+            {isDisputable && (
+              <button
+                onClick={() => setShowDisputeModal(true)}
+                style={{
+                  padding: '8px 15px', borderRadius: '10px',
+                  border: '1px solid #FCD34D', background: '#FFFBEB',
+                  color: '#92400E', fontSize: '14px', fontWeight: 500,
+                  cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Raise Dispute
+              </button>
+            )}
+            <button
+              className={styles.viewDsrButton}
+              onClick={() => {
+                setShowBlockchainModal(true);
+                fetchBlockchainLogs({ variables: { orderId: orderData?.id } }).then(({ data }: any) => {
+                  if (data?.getBlockchainLogs?.success) {
+                    setBlockchainLogs(data.getBlockchainLogs.data || []);
+                  }
+                }).catch(() => {});
+              }}
+            >
+              <span>Chain Log</span>
+              <div className={styles.dsrBadge}>⛓</div>
+            </button>
             {/* <DropdownMenu
               items={[]}
               align="right"
@@ -313,13 +551,55 @@ export default function SellerOrder({
         countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
 
+      {/* PO ID + DSR Custody (shown when workflow section is hidden, e.g. cancel/dispute view) */}
+      {hideWorkflowSection && (
+        <div className={styles.workflowSection}>
+          <div className={styles.workflowHeader} style={{ borderBottom: 'none', marginBottom: 0 }}>
+            <h2 className={styles.sectionTitle}>PO{poId}</h2>
+
+            <div className={styles.dsrCustodySummary}>
+              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+              <span className={styles.dsrCustodyValue}>
+                {dsrMacroStatus}
+              </span>
+              {canOpenDsrCustodyDetails ? (
+                <button
+                  type="button"
+                  className={styles.dsrCustodyTrigger}
+                  onClick={handleOpenDsrCustodyModal}
+                  aria-label="Open DSR custody details"
+                >
+                  <ExternalLink size={18} />
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cancelled / Disputed banner */}
+      <OrderCancelledBanner order={orderData} />
+
       {/* Choose Next Step Section */}
-      <div className={styles.workflowSection}>
+      {!hideWorkflowSection && <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
-          <div className={styles.currentOwner}>
-            <span>Current Owner - {currentOwnerLabel}</span>
+          <div className={styles.dsrCustodySummary}>
+            <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+            <span className={styles.dsrCustodyValue}>
+              {dsrMacroStatus}
+            </span>
+            {canOpenDsrCustodyDetails ? (
+              <button
+                type="button"
+                className={styles.dsrCustodyTrigger}
+                onClick={handleOpenDsrCustodyModal}
+                aria-label="Open DSR custody details"
+              >
+                <ExternalLink size={18} />
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -349,32 +629,72 @@ export default function SellerOrder({
           connectedOrdersData={connectedOrdersData}
           refetchOrderDetails={refetchOrderDetails}
           refetchConnectedOrders={refetchConnectedOrders}
+          isLivestockProduct={quoteData.isLivestockProduct}
           onPostSecondaryMarket={() => {
             window.location.href = `/app/list-secondary/${orderData.id}`;
           }}
           onStatusUpdate={() => {
             // Refetch order details if needed
           }}
+          renderTradeDocsForOrder={(orderId, orderStatus, orderDetails) => (
+            <SubOrderTradeDocuments
+              orderId={orderId}
+              orderStatus={orderStatus}
+              pickupAddress={orderDetails?.pickupAddress ?? orderData?.pickupAddress}
+              deliveryAddress={orderDetails?.deliveryAddress ?? orderData?.deliveryAddress}
+              isInternational={!!(orderDetails?.isInternational ?? orderData?.isInternational)}
+            />
+          )}
+          fedexTradeDocSections={
+            isFedexInternational
+              ? (orderData?.fedexChildOrderMeta ?? []).map((child: any) => {
+                  const matchedFedexOrder = (orderData?.fedexTranxOrder ?? []).find(
+                    (fo: any) => fo?.id === child.childOrderId
+                  );
+                  const childTrackingNumber =
+                    matchedFedexOrder?.trackingNumber ??
+                    matchedFedexOrder?.masterTrackingNumber ??
+                    matchedFedexOrder?.deliveryData?.[0]?.trackingNumber ??
+                    matchedFedexOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+                    null;
+                  return (
+                    <FedexChildTradeDocSection
+                      key={child.childOrderId}
+                      childOrderId={child.childOrderId}
+                      orderStatus={orderData?.orderStatus ?? ''}
+                      trackingNumber={childTrackingNumber}
+                    />
+                  );
+                })
+              : undefined
+          }
         />
-      </div>
-
-
+      </div>}
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem }} poType={poType} />
+      {!isFedexThirdPartyTransport && (
+        <OrderOverview orderData={{ ...orderData, platformFeeItem, productRating: orderData?.item?.rating ?? null }} poType={poType} />
+      )}
       {/* <OrderOverview orderData={orderData} /> */}
-      {(quoteData.packageDimensions?.length > 0 ||
+      {(deliveryPackageData.length > 0 ||
         quoteData.pickUpAddress ||
-        quoteData.trackerData) && (
+        quoteData.trackerData ||
+        quoteData.isLivestockProduct) && (
           <TransportDetailsCard
-            packages={quoteData.packageDimensions || []}
+            packages={deliveryPackageData}
             trackerData={quoteData.trackerData}
+            deliveryAddress={orderData.deliveryAddress?.[0] || null}
             pickupAddress={quoteData.pickUpAddress}
-            hidePreparationAddress
             pickupAddressTitle="Pickup Address"
             seller={orderData?.seller}
+            buyer={orderData?.buyer}
             farmName={orderData?.farmData?.farmName} 
             poType={poType}
+            isLivestockProduct={quoteData.isLivestockProduct}
+            livestockDetails={
+              poType === 'Transx' ? quoteData.livestockDetails : undefined
+            }
+            livestockData={quoteData.livestockData}
             integrityTracker={orderData?.integrityTracker || false}
           />
         )}
@@ -387,11 +707,10 @@ export default function SellerOrder({
             ? 'Yes'
             : orderData.furtherNegotiationPossible === false
               ? 'No'
-              : 'No'
+            : 'No'
         }
       />
 
-      {/* NFT Card Preview */}
       {showNft && (
         <NftCardPreview
           order={orderData}
@@ -404,11 +723,42 @@ export default function SellerOrder({
         />
       )}
 
-      {/* Order Detail Modal - shows on click QR of card preview */}
       {showOrderDetailsModal && (
         <OrderDetailModal
           orderDetails={orderData}
           onClose={() => setShowOrderDetailsModal(false)}
+        />
+      )}
+
+      <BuyerDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        ownerName={buyerName}
+        orderData={orderData}
+        connectedOrdersData={connectedOrdersData}
+        orderStatus={orderData?.orderStatus}
+      />
+
+      <CancelOrderModal
+        isOpen={showCancelModal}
+        onClose={() => setShowCancelModal(false)}
+        onSuccess={refetchOrderDetails}
+        orderId={orderData?.id}
+        poId={poId}
+      />
+
+      <DisputeOrderModal
+        isOpen={showDisputeModal}
+        onClose={() => setShowDisputeModal(false)}
+        onProceed={handleDisputeProceed}
+        poId={poId}
+      />
+      {/* Blockchain Details Modal */}
+      {showBlockchainModal && (
+        <BlockchainDetailsModal
+          onClose={() => setShowBlockchainModal(false)}
+          logs={blockchainLogs}
+          loading={blockchainLogsLoading}
         />
       )}
 

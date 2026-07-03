@@ -2,6 +2,7 @@
 'use client';
 import { useQuery } from '@apollo/client';
 import { SEARCH_PRODUCTS } from '../../../graphql/queries';
+import { formatUnit } from '@wtx/helper';
 
 export default function SavingspotLightProducts(props: any) {
   const { data } = useQuery(SEARCH_PRODUCTS, {
@@ -50,7 +51,7 @@ export default function SavingspotLightProducts(props: any) {
                           className="text-truncate"
                           style={{ fontSize: '14px' }}
                         >
-                          Type: {item?.unitType}
+                          Type: {formatUnit(item?.unitType)}
                         </p>
                       </div>
                     </div>

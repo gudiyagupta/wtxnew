@@ -55,6 +55,45 @@
   font-weight: 400;
 }
 
+.dsrCustodySummary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dsrCustodyLabel {
+  color: #6b84ae;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.dsrCustodyValue {
+  color: #111827;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.dsrCustodyTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dsrCustodyTrigger:hover {
+  color: #1d4ed8;
+}
+
 /* Progress Section */
 .progressSection {
   margin-bottom: 24px;
@@ -94,6 +133,13 @@
 .flameIcon {
   width: 32px;
   height: 32px;
+}
+
+.carrierLogoImage {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
 }
 
 .carrierDetails {
@@ -147,7 +193,16 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+.shipmentCard {
+  overflow: visible !important;
+}
+ .shipmentCard :global(.react-datepicker-popper) {
+  z-index: 2 !important;
+}
 
+.datePickerWrapper :global(.react-datepicker-popper) {
+  z-index: 2 !important;
+}
 /* Under Processing Badge (matches ppd-additional-product) */
 .underProcessingBadge {
   display: inline-flex;
@@ -276,6 +331,19 @@
 
 .detailValueLink:hover {
   text-decoration: underline;
+}
+
+.internationalBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 4px;
+  padding: 4px 10px;
+  border: 1px solid #D1D5DB;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #374151;
+  font-weight: 500;
 }
 
 /* View Items Section */

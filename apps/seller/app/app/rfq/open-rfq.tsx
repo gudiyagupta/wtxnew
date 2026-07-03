@@ -10,6 +10,7 @@ import { TRACK_RFQ_OPEN_TAB_VIEW } from 'apps/seller/constants';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import { formatUnit } from '@wtx/helper';
 import { WTX_LOGO } from 'apps/seller/assets';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
@@ -179,7 +180,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
         title_value: `${item.id}`,
         subtitle1: `${item.productName}`,
         subtitle2: 'Quantity Ordered: ',
-        subtitle2_value: `${item.quantity} ${item.unit}`,
+        subtitle2_value: `${item.quantity} ${formatUnit(item.unit)}`,
         isExpired: isExpired,
         items: [
           {

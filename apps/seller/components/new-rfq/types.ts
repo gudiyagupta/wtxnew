@@ -13,6 +13,7 @@ export interface RfqItem {
   buyerId: string;
   description: string;
   preferredLocation?: string;
+  preferredLocationDetails?: { city?: string; state?: string; country?: string }[];
   status: RfqStatus;
   expiresOn?: string;
   createdAt: string;
@@ -26,5 +27,6 @@ export interface RfqItem {
   estimatedPreparationTimeDays?: number;
   hasChangeRequest?: boolean;
   unreadChangeRequestCount?: number;
+  quoteId?: string;
 }
 

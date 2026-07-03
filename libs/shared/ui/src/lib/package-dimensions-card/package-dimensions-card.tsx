@@ -221,7 +221,7 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
             >
               <option value="">Select</option>
               <option value="kg">KG</option>
-              <option value="lbs">LBS</option>
+              <option value="lbs">LB</option>
             </select>
 
             {/* Weight Input */}

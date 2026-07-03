@@ -177,99 +177,74 @@ export class RFQProfileQuery {
 
   // New method for fetching all RFQs for new chat modal
   async fetchAllRFQsForNewChat(buyerId: string, tabType: string = 'seller', pageSize: number = 20, currentPage: number = 0, searchTerm?: string) {
-    const baseUrl = process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL || '';
-    // Try different possible indices for RFQs based on tab type
-    const possibleIndices = [
-      `${baseUrl}${tabType}-rfq`,
-    ];
+    const graphqlEndpoint =
+      process.env.NODE_ENV === 'development'
+        ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+        : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
 
-    const query: any = {
+    const input: any = {
       from: currentPage * pageSize,
+      search: searchTerm || '',
       size: pageSize,
-      query: {
-        bool: {
-          should: [
-            {
-              bool: {
-                must: [
-                  { term: { status: "Raised" } },
-                  { term: { __typename: "OpenRFQ" } }
-                ]
-              }
-            },
-            {
-              bool: {
-                must: [
-                  { term: { status: "Raised" } },
-                ]
-              }
-            },
-            {
-              bool: {
-                must: [
-                  { terms: { status: ["Accepted", "Ongoing_Discussion"] } },
-                  { term: { quoteSenderIds: buyerId } }
-                ]
-              }
-            }
-          ],
-          minimum_should_match: 1
-        }
-      },
-      sort: [
-        { updatedAt: { order: 'desc' } }
-      ]
     };
 
-    // Add search term if provided
-    if (searchTerm) {
-      query.query.bool.must.push({
-        multi_match: {
-          query: searchTerm,
-          fields: ["productName", "id", "description", "title"]
+    const gqlQuery = `
+      query GetPPDActiveRFQs($input: GetPPDActiveRFQsInput!) {
+        getPPDActiveRFQs(input: $input) {
+          total
+          items {
+            id
+            productName
+            typename
+            buyerName
+            buyerId
+            status
+            quantity
+            unit
+            createdAt
+            updatedAt
+            quoteSenderIds
+            cancelledQuoteSenderIds
+          }
         }
-      });
-    }
-
-    // Try each possible index until one works
-    for (const index of possibleIndices) {
-      try {
-        const searchUrl = `${index}/_search`;
-        console.log(`Trying to fetch ${tabType} RFQs from:`, searchUrl);
-
-        const response = await fetch(searchUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Basic ${btoa(`${process.env.NEXT_PUBLIC_USER_NAME}:${process.env.NEXT_PUBLIC_USER_PASSWORD}`)}`
-          },
-          body: JSON.stringify(query)
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          console.log('Successfully fetched from index:', index);
-
-          return {
-            success: true,
-            data: data.hits?.hits?.map((hit: any) => ({
-              ...hit._source,
-              id: hit._source.id || hit._id
-            })) || [],
-            total: data.hits?.total?.value || 0
-          };
-        } else {
-          console.log(`Index ${index} returned status: ${response.status}`);
-        }
-      } catch (error) {
-        console.log(`Error with index ${index}:`, error);
-        continue;
       }
-    }
+    `;
 
-    // If no index worked, return empty result
-    console.error('No working index found for all RFQs');
-    return { success: false, data: [], total: 0 };
+    try {
+      const response = await fetch(graphqlEndpoint as string, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': Cookies.get('accessToken') || '',
+          'IdToken': Cookies.get('idToken') || '',
+        },
+        body: JSON.stringify({
+          query: gqlQuery,
+          variables: { input },
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const json = await response.json();
+
+      if (json.errors) {
+        console.error('GraphQL errors:', json.errors);
+        return { success: false, data: [], total: 0 };
+      }
+
+      const data = json.data?.getPPDActiveRFQs;
+      return {
+        success: true,
+        data: data?.items || [],
+        total: data?.total || 0,
+      };
+    } catch (error) {
+      console.error('Error fetching RFQs:', error);
+      return { success: false, data: [], total: 0 };
+    }
   }
 
 

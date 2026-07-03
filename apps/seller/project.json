@@ -23,12 +23,14 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "seller:build",
-        "dev": true
+        "dev": true,
+        "port" : 4201
       },
       "configurations": {
         "development": {
           "buildTarget": "seller:build:development",
-          "dev": true
+          "dev": true,
+          "port" : 4201
         },
         "production": {
           "buildTarget": "seller:build:production",

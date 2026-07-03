@@ -35,6 +35,8 @@ query GetOrder($getOrderId: String!) {
       subTotal
       serviceType
       remainingBoxes
+      fedexChildOrderMeta
+      fedexTranxOrder
       pickupDate
       pickupConfirmationCode
       pickupAddress {
@@ -104,6 +106,7 @@ query GetOrder($getOrderId: String!) {
         dimensionUnit
         allocatedBoxCount
         remainingBoxCount
+        packageType
       }
       ppdId
       ppdPo {
@@ -128,6 +131,7 @@ query GetOrder($getOrderId: String!) {
       }
       id
       integrityTracker
+      livestockData
       fedexReadyTime
       fedexPickupDate
       fedexCloseTime
@@ -139,6 +143,7 @@ query GetOrder($getOrderId: String!) {
       bstPOId
       orderStatus
       mainOrderId
+      isInternational
     }
   }
 }
@@ -238,6 +243,7 @@ mutation CreatePickup($input: CreatePickupInput!) {
       pickupDate
       readyTime
       closeTime
+      childPoId
     }
   }
 }
@@ -814,7 +820,15 @@ mutation UpdateOrderAddresses($input: UpdateOrderAddressesInput!) {
       closed
     }
     totalCount
-    
+
   }
 }
+`
+export const ATTACH_FEDEX_PRE_DOCUMENT = gql`
+  mutation AttachFedexPreDocument($input: AttachFedexPreDocumentInput!) {
+    attachFedexPreDocument(input: $input) {
+      success
+      message
+    }
+  }
 `

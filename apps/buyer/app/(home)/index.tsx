@@ -1,41 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Globe } from 'lucide-react';
 
 import TopRanking from '../../components/top-ranking-new/page';
 import NewArrivalProducts from '../../components/new-arrivals/page';
-import SearchProduct from '../../components/search-producet/search-product-variant';
 import ViewBrowsingHistory from '../../components/browsing-history/page';
 import SecondaryMarket from 'apps/buyer/components/secondary-market/page';
 import HomePageCard from 'apps/buyer/components/cards/homePage-card';
 
-import homePageFrame from '../../assets/homePageFrame.png';
 import { PPD_URL, SELLER_URL, TRANSX_URL } from 'apps/buyer/constants/env';
 import Cookies from 'js-cookie';
 import { useQuery } from '@apollo/client';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import { usePathname } from 'next/navigation';
-import {
-  BUYER_BANNER,
-  FOOTER_COVER,
-  GOX_BANNER,
-  HERO_IMG,
-  PPD_BANNER,
-  SELLER_BANNER,
-} from 'apps/buyer/assets';
-import SearchBar from 'apps/buyer/components/searchbar/SearchBar';
-import ChatbotButton from 'apps/buyer/components/chatbot-button/ChatbotButton';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetAiHistory } from 'apps/buyer/utils/functions';
-import AiSearchBar from 'apps/buyer/components/ai-searchbar/searcbBar';
 import "./ai-page.css"
-import HeroContent from 'apps/buyer/components/homepageComponents/HeroContent';
 import HeroSlider from 'apps/buyer/components/homepageComponents/HeroSlider';
-import FeaturesShowcase from 'apps/buyer/components/homepageComponents/FeaturesShowcase';
-import TradeConfidence from 'apps/buyer/components/homepageComponents/TradeConfidence';
-import TopCategories from 'apps/buyer/components/homepageComponents/TopCategories';
-import SourceHero from 'apps/buyer/components/homepageComponents/SourceHero';
+import { WTXAboutSections } from 'apps/buyer/components/homepageComponents/about/WTXAboutSections';
 import { BECOME_BUYER, BECOME_LOGISTICS, BECOME_PPD, BECOME_SELLER } from '../../assets';
 
 export default function Home() {
@@ -46,9 +28,7 @@ export default function Home() {
   const getLoggedUser = () => {
     return Cookies.get('accessToken') || '';
   };
-  const token = getLoggedUser()
-  console.log("AiData", AiData)
-  console.log("getBuyerID", getLoggedUser())
+
   useEffect(() => {
     if (getLoggedUser() && AiData?.length === 0) {
       GetAiHistory(dispatch);
@@ -91,7 +71,6 @@ export default function Home() {
               : 'mt-16 mt-md-6'
             }  `}>
           <HeroSlider />
-          {/* <HeroContent/> */}
         </div>
 
         {/* CARDS  */}
@@ -138,70 +117,26 @@ export default function Home() {
             </div>
           </div>
         </div>)}
-        {
-          buyerId &&
-        
-        <div className="container-fluid">
-          {buyerId && (<div className="mt-10 container" id="top-ranking">
-            <TopRanking limit={4} />
-          </div>)}
-          {buyerId && (<div className="mt-7 container" id="new-arrivals">
-            {/* {loggedIn && <ViewBrowsingHistory limit={6} />} */}
-            <ViewBrowsingHistory limit={4} />
-          </div>)}
-          {buyerId && (<div className="mt-7 container" id="new-arrivals">
-            <NewArrivalProducts limit={4} />
-          </div>)}
-          {buyerId && (<div className="mt-7 container" id="new-arrivals">
-            <SecondaryMarket limit={4} buyertoken={getLoggedUser()} />
-          </div>)}
-        </div>
-}
-        
-        {/* Features section */}
-        <FeaturesShowcase />
-        
-        {/* Trade Confidence section */}
-        <TradeConfidence />
-        {/* Source Hero section */}
-        <SourceHero />
-        
-        {/* Circular Gradient Background Container */}
-        <div className="position-relative">
-          {/* Circular Gradient Background */}
-          <div  />
-          
-          {/* Top Categories section */}
-          <div className="position-relative" style={{ zIndex: 1 }}>
-            <TopCategories />
+
+        {buyerId && (
+          <div className="container-fluid">
+            {buyerId && (<div className="mt-10 container" id="top-ranking">
+              <TopRanking limit={4} />
+            </div>)}
+            {buyerId && (<div className="mt-7 container" id="new-arrivals">
+              <ViewBrowsingHistory limit={4} />
+            </div>)}
+            {buyerId && (<div className="mt-7 container" id="new-arrivals">
+              <NewArrivalProducts limit={4} />
+            </div>)}
+            {buyerId && (<div className="mt-7 container" id="new-arrivals">
+              <SecondaryMarket limit={4} buyertoken={getLoggedUser()} />
+            </div>)}
           </div>
-        </div>
-          <div className="position-relative container rounded">
-            <div className="rounded">
-              <div className="position-relative">
-                <img src={FOOTER_COVER.src} alt="" className="w-100 rounded" />
-              </div>
-              <div className="position-absolute top-50 new-bottom-banner-css translate-middle d-flex text-start flex-column gap-md-4 w-75 w-md-auto">
-                <h1 className="my-1 text-white fw-bold responsive-heading">
-                  Ready to get started
-                </h1>
-                <p className="my-1 text-white fs-6 responsive-para px-md-0">
-                  Explore from millions of products from trusted suppliers by
-                  signing up today
-                </p>
-                {!buyerId && (<div>
-                  <a
-                    href="/register"
-                    className="btn btn-light btn-sm py-1 py-md-3 px-5 px-md-14 text-dark"
-                  >
-                    Create an Account
-                  </a>
-                </div>)}
-              </div>
-            </div>
-          </div>
-        {/* Chatbot Button */}
-        {/* <ChatbotButton targetId="search-section" /> */}
+        )}
+
+        <WTXAboutSections />
+
       </div>
     </>
   );

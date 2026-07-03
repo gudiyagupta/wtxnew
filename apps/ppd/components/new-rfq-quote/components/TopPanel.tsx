@@ -42,7 +42,16 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
   const integrityTracker = rfqData?.integrityTracker ? 'Yes' : 'No';
   const expectedDeliveryDate = formatDate(rfqData?.expectedDeliveryDate);
   const expectedPrice = rfqData?.expectedPrice ? `$${rfqData.expectedPrice}` : '$50';
-  const preferredVendorLocation = rfqData?.preferredLocation || 'New York City, New York, Los Angeles, California, Chicago, Illinois';
+  const preferredVendorLocation = (() => {
+    const details = rfqData?.preferredLocationDetails;
+    if (Array.isArray(details) && details.length > 0) {
+      return details
+        .map((d: any) => [d?.city, d?.state, d?.country].filter(Boolean).join(', '))
+        .filter(Boolean)
+        .join(' | ');
+    }
+    return rfqData?.preferredLocation || 'New York City, New York, Los Angeles, California, Chicago, Illinois';
+  })();
   const productName = rfqData?.productName || 'Fresh Apple and Grapes Procurement';
   const detailRequirements = rfqData?.detailRequirements || 'N/A';
   const attachments = rfqData?.attachments || [];

@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
-import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
+import Image from 'next/image';
+import { Globe, MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
 import QRCodeModal from '../modal/qr-code-modal';
 import styles from './shipment-tracking-card.module.css';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
+import { WTX_LOGO_2 } from 'apps/buyer/assets';
 
 interface ShipmentTrackingCardProps {
   orderData?: any;
@@ -14,6 +16,7 @@ interface ShipmentTrackingCardProps {
   onGenerateQR?: () => void;
   qrLoading?: boolean;
   refetchOrderDetails?: () => void;
+  bottomContent?: React.ReactNode;
 }
 
 export default function ShipmentTrackingCard({
@@ -22,7 +25,9 @@ export default function ShipmentTrackingCard({
   onGenerateQR,
   qrLoading = false,
   refetchOrderDetails,
+  bottomContent,
 }: ShipmentTrackingCardProps) {
+  console.log("🚀 ~ ShipmentTrackingCard ~ orderData:", orderData)
   const [showItems, setShowItems] = useState(false);
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
@@ -34,6 +39,9 @@ export default function ShipmentTrackingCard({
 
   // Extract data from orderData
   const transx = orderData?.transx;
+  const carrierImage =
+    orderData?.transxImage ||
+    WTX_LOGO_2;
   const transxPo = orderData?.transxPo;
   const pickupAddress = orderData?.pickupAddress;
   const deliveryAddress = orderData?.deliveryAddress?.[0];
@@ -61,11 +69,6 @@ export default function ShipmentTrackingCard({
     deliveryAddress?.pickupDate ||
     orderData?.deliveryDate ||
     orderData?.expectedDeliveryDate;
-  const estimatedDeliveryDays =
-    pickupDate && expectedDeliveryDate
-      ? moment(expectedDeliveryDate).diff(moment(pickupDate), 'days')
-      : null;
-
   // Extract pricing
   const productQuotePrice = orderData?.subTotal || 0;
   const totalEstimatedValue = orderData?.total || 0;
@@ -88,12 +91,26 @@ export default function ShipmentTrackingCard({
   // Check status conditions
   const isReadyForPickup =
     orderStatus === 'READY_FOR_PICKUP' ||
-    orderStatus === 'READY_FOR_PICKUP_BUYER';
-  const isInTransit =
-    ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) &&
-    orderData?.isBuyerToBuyerDelivery;
-  const hasPackageDetails =
-    orderData?.packageDetails && orderData.packageDetails.length > 0;
+    orderStatus === 'READY_FOR_PICKUP_BUYER' ||
+    orderStatus === 'DRIVER_CONFIRMED';
+  const isInTransit = ['IN_TRANSIT', 'IN_TRANSIT_BUYER'].includes(orderStatus) && orderData?.isBuyerToBuyerDelivery;
+
+  // orderData.packageDetails sometimes arrives as a raw JSON string rather than an array
+  const parsePackageDetails = (packageDetails: any): any[] => {
+    if (!packageDetails) return [];
+    if (Array.isArray(packageDetails)) return packageDetails;
+    if (typeof packageDetails === 'string') {
+      try {
+        const parsed = JSON.parse(packageDetails);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  };
+  const packageDetailsList = parsePackageDetails(orderData?.packageDetails);
+  const hasPackageDetails = packageDetailsList.length > 0;
 
   // Helper function to format address
   const formatAddress = (address?: any) => {
@@ -114,16 +131,6 @@ export default function ShipmentTrackingCard({
     if (!dateString) return 'N/A';
     try {
       return moment(dateString).format('DD MMM YYYY h:mm A');
-    } catch {
-      return 'N/A';
-    }
-  };
-
-  // Helper function to format date without time
-  const formatDateOnly = (dateString?: string) => {
-    if (!dateString) return 'N/A';
-    try {
-      return moment(dateString).format('DD MMM YYYY');
     } catch {
       return 'N/A';
     }
@@ -169,24 +176,14 @@ export default function ShipmentTrackingCard({
       <div className={styles.carrierSection}>
         <div className={styles.carrierInfo}>
           <div className={styles.carrierLogo}>
-            <svg viewBox="0 0 24 24" fill="none" className={styles.flameIcon}>
-              <path
-                d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
-                fill="url(#flameGradient)"
-              />
-              <defs>
-                <linearGradient
-                  id="flameGradient"
-                  x1="0%"
-                  y1="0%"
-                  x2="0%"
-                  y2="100%"
-                >
-                  <stop offset="0%" stopColor="#FF8C00" />
-                  <stop offset="100%" stopColor="#FFD700" />
-                </linearGradient>
-              </defs>
-            </svg>
+            <Image
+              src={carrierImage}
+              alt={transx?.businessName || 'Transport Company'}
+              className={styles.carrierLogoImage}
+              width={48}
+              height={48}
+              unoptimized
+            />
           </div>
           <div className={styles.carrierDetails}>
             <div className={styles.carrierHeader}>
@@ -212,7 +209,7 @@ export default function ShipmentTrackingCard({
           </div>
         </div>
         <div className={styles.carrierActions}>
-          {isReadyForPickup && (
+          {isReadyForPickup && orderData?.isBuyerToBuyerDelivery && (
             <button
               className={styles.generateQRButton}
               onClick={onGenerateQR}
@@ -293,9 +290,7 @@ export default function ShipmentTrackingCard({
               Estimated Delivery (days)
             </span>
             <span className={styles.detailValue}>
-              {estimatedDeliveryDays !== null
-                ? `${estimatedDeliveryDays} days`
-                : formatDateOnly(expectedDeliveryDate)}
+              {orderData?.estimateTime != null ? orderData.estimateTime : 'N/A'}
             </span>
           </div>
           <div className={styles.detailRow}>
@@ -360,7 +355,7 @@ export default function ShipmentTrackingCard({
                   </tr>
                 </thead>
                 <tbody>
-                  {orderData.packageDetails.map((pkg: any, index: number) => {
+                  {packageDetailsList.map((pkg: any, index: number) => {
                     // Find matching tracker info for this package
                     const trackerInfo = trackerDataList?.find(
                       (tracker: any) => tracker.packageName === pkg.packageName
@@ -448,6 +443,12 @@ export default function ShipmentTrackingCard({
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {bottomContent && (
+        <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '16px', marginTop: '16px' }}>
+          {bottomContent}
         </div>
       )}
 

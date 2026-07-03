@@ -177,7 +177,7 @@ export function AdminMenu() {
   // Update new RFQ count
   useEffect(() => {
     if (rfqData?.getCombinedRFQs) {
-     const total = rfqData.getCombinedRFQs.totalRfqCount || rfqData.getCombinedRFQs.total || 0;
+      const total = rfqData.getCombinedRFQs.totalRfqCount || rfqData.getCombinedRFQs.total || 0;
       setNewRfqCount(total);
     }
   }, [rfqData]);
@@ -227,6 +227,7 @@ export function AdminMenu() {
     return [
       { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: ACTIVE_ORDER_ICON, badge: activeOrderUnreadCount > 0 ? activeOrderUnreadCount : null },
       { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON},
+      { name: 'Cancelled & Disputed Orders', href: '/app/cancel-dispute-order', icon: COMPLETED_ORDER_ICON },
       { name: 'Tracker Manager', href: '/app/tracker-manager', icon: TRACKER_ICON },
       { name: 'Transaction History', href:'/app/payment', icon: TRANSACTION_ICON }
     ];
@@ -252,7 +253,7 @@ export function AdminMenu() {
   }, []);
 
   const handleMenuClick = () => {
-    // Close mobile menu if needed
+    // Close mobile menu if needed.
     if (window.innerWidth < 1200) {
       // You can add logic here to close mobile menu
     }

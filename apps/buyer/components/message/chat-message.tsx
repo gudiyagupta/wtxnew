@@ -4,8 +4,9 @@ import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
 import { findCommonDates, formatDate } from 'apps/buyer/utils/functions';
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, ReportMessageModal } from '@wtx/shared/ui';
 import { DOC_ICON, PDF_ICON } from 'apps/buyer/assets';
+import { reportUser } from 'apps/buyer/utils/groupChatApi';
 import AttachmentViewer from './attachment-viewer';
 import MessageStatusComponent from './message-status';
 import ProductCard from './product-card';
@@ -62,6 +63,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerAttachments, setViewerAttachments] = useState<any[]>([]);
   const [viewerInitialIndex, setViewerInitialIndex] = useState(0);
+  const [reportTarget, setReportTarget] = useState<any>(null);
   const messageRefs = React.useRef<{ [key: string]: HTMLDivElement | null }>({});
   const getMessageClass = () => {
     // Check if reply, attachment, or tagged product is present
@@ -184,6 +186,35 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
       return words[0].substring(0, 2).toUpperCase();
     }
     return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  };
+
+  // Resolve who gets reported for a message (sender's user id + type).
+  // Returns null for the buyer's own messages or when the sender can't be resolved.
+  const getReportInfo = (message: any) => {
+    if (!message || message?.sender === 'buyer') return null;
+
+    const role = message.sender === 'transx' ? 'gox' : message.sender;
+    let reportedUserId = message.senderId || null;
+
+    if (!reportedUserId && selectedUser) {
+      // Group chats expose participants as [{ userId, role, businessName }]
+      if (Array.isArray(selectedUser.participants)) {
+        const participant = selectedUser.participants.find((p: any) => {
+          const pRole = (p?.role || '').toLowerCase();
+          return pRole === role || (pRole === 'transx' && role === 'gox');
+        });
+        reportedUserId = participant?.userId || participant?.id || null;
+      }
+      // Direct chats expose the counterparty id directly
+      if (!reportedUserId) {
+        if (role === 'seller') reportedUserId = selectedUser.sellerId;
+        else if (role === 'ppd') reportedUserId = selectedUser.ppdId;
+        else if (role === 'gox') reportedUserId = selectedUser.transxId;
+      }
+    }
+
+    if (!reportedUserId) return null;
+    return { reportedUserId, reportedUserType: role };
   };
 
   // Get avatar color
@@ -402,7 +433,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           </div>
                         )}
 
-                        <p className="mb-0 text-right">
+                        <div className="mb-0 text-right">
                           {(message?.mentionedPOs?.length > 0 ||
                             message?.mentionedRFQs?.length > 0) && (
                             <div>
@@ -435,7 +466,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               ))}
                             </div>
                           )}
-                        </p>
+                        </div>
 
                         {/* Reply Message with Integrated Reply */}
                         {message?.replyMessageId ? (
@@ -521,17 +552,29 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           />
                         </div>
 
-                        {/* Reply Button - Show for all messages */}
-                        {onReply && (
-                          <div className="reply-button-container">
-                            <button
-                              className="btn btn-sm btn-outline-secondary reply-button"
-                              onClick={() => onReply(message)}
-                              title="Reply to this message"
-                            >
-                              <i className="bi bi-reply me-1"></i>
-                              Reply
-                            </button>
+                        {/* Reply / Report Buttons - Shown on hover */}
+                        {(onReply || getReportInfo(message)) && (
+                          <div className="reply-button-container d-flex gap-1">
+                            {onReply && (
+                              <button
+                                className="btn btn-sm btn-outline-secondary reply-button"
+                                onClick={() => onReply(message)}
+                                title="Reply to this message"
+                              >
+                                <i className="bi bi-reply me-1"></i>
+                                Reply
+                              </button>
+                            )}
+                            {getReportInfo(message) && (
+                              <button
+                                className="btn btn-sm btn-outline-secondary reply-button report-button"
+                                onClick={() => setReportTarget(message)}
+                                title="Report this message"
+                              >
+                                <i className="bi bi-flag me-1"></i>
+                                Report
+                              </button>
+                            )}
                           </div>
                         )}
                       </motion.div>
@@ -576,6 +619,37 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
         attachments={viewerAttachments}
         initialIndex={viewerInitialIndex}
       />
+
+      {reportTarget && (() => {
+        const reportInfo = getReportInfo(reportTarget);
+        return reportInfo ? (
+          <ReportMessageModal
+            isOpen={!!reportTarget}
+            onClose={() => setReportTarget(null)}
+            messagePreview={reportTarget?.content?.text || 'Media message'}
+            reportedUserName={
+              getSenderDisplayName(reportTarget) ||
+              selectedUser?.receiverUser?.fullName ||
+              undefined
+            }
+            onSubmit={async ({ reason, concern }) => {
+              try {
+                const result = await reportUser({
+                  reportedUserId: reportInfo.reportedUserId,
+                  reportedUserType: reportInfo.reportedUserType,
+                  reason,
+                  concern,
+                  groupChatId: selectedUser?.groupChatId || selectedUser?.id || '',
+                });
+                return !!result;
+              } catch (error) {
+                // Error toast is handled by the API helper
+                return false;
+              }
+            }}
+          />
+        ) : null;
+      })()}
     </div>
   );
 };

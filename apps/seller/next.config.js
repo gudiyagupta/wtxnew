@@ -14,11 +14,16 @@ const nextConfig = {
   },
   reactStrictMode: false,
   images: {
-    domains: ['wtx101702-prod.s3.us-east-1.amazonaws.com'],
+    domains: ['wtx101702-prod.s3.us-east-1.amazonaws.com', 'worldtradex-prod.s3.ap-south-1.amazonaws.com'],
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'wtx101702-prod.s3.us-east-1.amazonaws.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'worldtradex-prod.s3.ap-south-1.amazonaws.com',
         pathname: '/**',
       },
     ],

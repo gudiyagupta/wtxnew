@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatUnit } from '@wtx/helper';
 import './NewArrivalsCard.css';
 
 const PLACEHOLDER_IMAGE =
@@ -80,7 +81,7 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
               <span className="current-price">{displayOriginalPrice}</span>
             )
           )}
-          {unitType && <span className="price-unit">Per {unitType}</span>}
+          {unitType && <span className="price-unit">Per {formatUnit(unitType)}</span>}
         </div>
 
         <div className="card-footer">

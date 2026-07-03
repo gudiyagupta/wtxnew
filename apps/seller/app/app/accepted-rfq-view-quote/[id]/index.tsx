@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
+import { formatUnit } from '@wtx/helper';
 import { usePlaidLink } from 'react-plaid-link';
 import toast from 'react-hot-toast';
 import moment from 'moment';
@@ -661,7 +662,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.quantity
-                                      ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
+                                      ? `${rfqDetails?.quantity} ${formatUnit(rfqDetails?.unit)}`
                                       : 'N/A'}
                                   </p>
                                 </div>

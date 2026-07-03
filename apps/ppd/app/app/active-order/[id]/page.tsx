@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import React, { type ReactNode, Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import moment from 'moment';
@@ -8,8 +8,12 @@ import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
-import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL } from 'apps/ppd/graphql/queries/new-rfq';
-import { GENERATE_LABEL, GENERATE_QR_PPD, CHECK_ORDER_STATUS, GET_MATCHING_BOXES_FOR_TRANSX_RFQ, ASSIGN_BOXES_TO_TRANSX_RFQ } from 'apps/ppd/graphql/queries/new-rfq';
+import { GET_CONNECTED_ORDERS, GET_ORDER_DETAIL, GET_TRADE_DOCUMENTS, UPLOAD_TRADE_DOCUMENT, ATTACH_FEDEX_POST_DOCUMENT } from 'apps/ppd/graphql/queries/new-rfq';
+import { ORDER_TYPE } from 'apps/ppd/utils/constants';
+import { GENERATE_LABEL, GENERATE_QR_PPD, CHECK_ORDER_STATUS, GET_MATCHING_BOXES_FOR_TRANSX_RFQ, ASSIGN_BOXES_TO_TRANSX_RFQ,GET_BLOCKCHAIN_LOGS } from 'apps/ppd/graphql/queries/new-rfq';
+import { Storage } from 'aws-amplify';
+import AttachmentViewer from 'apps/ppd/components/message/attachment-viewer';
+import type { TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/ppd/components/spinner/CenteredLoader';
 import {
@@ -17,10 +21,15 @@ import {
   DownloadDocumentsPopover,
   OrderOverview,
   OrderUpdatesCard,
+  TradeDocumentsSection,
+  ShipmentBadge,
   type OrderUpdatesCardItem,
 } from '@wtx/shared/ui';
 import TrackerInformation from 'apps/ppd/components/active-order/tracker-information';
 import ShipmentTrackingCard, { ShipmentTrackingCardGroupWrapper } from 'apps/ppd/components/active-order/shipment-tracking-card';
+import OrderStatusBanner from 'apps/ppd/components/active-order/OrderStatusBanner';
+import { PpdFedexChildTradeDocSection } from 'apps/ppd/components/active-order/PpdFedexChildTradeDocSection';
+import { isCancelledOrDisputed } from 'apps/ppd/utils/orderStatus';
 import AddItemsTransportModal from 'apps/ppd/components/modal/AddItemsTransportModal';
 import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionModal';
 import ConfirmationModal from 'apps/ppd/components/modal/ConfirmationModal';
@@ -38,6 +47,8 @@ import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-ico
 import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.png';
 import NftCardPreview from 'apps/ppd/components/nft-card-preview';
 import OrderDetailModal from '../../order-history/OrderDetailModal';
+import PpdDsrCustodyModal from './ppd-dsr-custody-modal';
+import { BlockchainDetailsModal, type BlockchainApiLog } from '@wtx/shared/ui';
 import { useOrderDocumentsSections } from 'apps/ppd/components/order-documents/useOrderDocumentsSections';
 import {
   fetchOrderActionLog,
@@ -296,6 +307,126 @@ const ensureArray = (value: any) => {
   return [];
 };
 
+function normalizeDocType(apiType: string): string {
+  const lower = (apiType ?? '').toLowerCase();
+  if (lower === 'other') return 'other_customs';
+  return lower;
+}
+
+function formatTradeDocDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString('en-US', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function formatUploadedByRole(role: string): string {
+  const map: Record<string, string> = { buyer: 'Buyer', seller: 'Seller', ppd: 'PPD', transx: 'GoX' };
+  return map[(role ?? '').toLowerCase()] ?? role ?? '';
+}
+
+function SubOrderTradeDocuments({
+  orderId,
+  orderStatus,
+  isInternational,
+  isFedex,
+  orderType,
+  pickupAddress,
+  deliveryAddress,
+}: {
+  orderId: string;
+  orderStatus: string;
+  isInternational: boolean;
+  isFedex: boolean;
+  orderType: string;
+  pickupAddress?: any;
+  deliveryAddress?: any;
+}) {
+  const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
+  const [attachPostMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
+
+  const { data, refetch } = useQuery(GET_TRADE_DOCUMENTS, {
+    variables: { input: { orderId } },
+    skip: !orderId || !isInternational,
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const documents: TradeDocument[] = (data?.getTradeDocuments?.items ?? []).map(
+    (doc: any): TradeDocument => ({
+      id: doc.id,
+      name: doc.document?.name ?? 'Unknown',
+      documentType: normalizeDocType(doc.documentType ?? ''),
+      uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
+      uploadedByRole: '',
+      uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
+      url: doc.document?.url ?? '',
+    })
+  );
+
+  const handleUpload = async (payload: UploadTradeDocumentPayload) => {
+    const toastId = toast.loading('Uploading document...');
+    try {
+      const ext = payload.file.name.split('.').pop() ?? 'bin';
+      const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
+      const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
+      const signedUrl = await Storage.get(stored.key, { level: 'public' });
+      const cleanUrl = (signedUrl as string).split('?')[0];
+      const docInput = { id: stored.key, url: cleanUrl, name: payload.file.name, type: payload.file.type };
+
+      const postStatuses = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'];
+      const trackingNumber = data?.getTradeDocuments?.items?.find((i: any) => i.trackingNumber)?.trackingNumber ?? null;
+      const isPostShipment = isFedex && !!trackingNumber && postStatuses.includes(orderStatus);
+
+      let success = false;
+      let errorMsg = 'Upload failed';
+
+      if (isPostShipment) {
+        const { data: res } = await attachPostMutation({
+          variables: { input: { orderId, trackingNumber, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null, orderType: payload.orderType } },
+        });
+        success = res?.attachFedexPostDocument?.success;
+        errorMsg = res?.attachFedexPostDocument?.message || 'Upload failed';
+      } else {
+        const { data: res } = await uploadMutation({
+          variables: { input: { orderId, documentType: payload.documentType.toUpperCase(), document: docInput, notes: payload.notes || null, orderType: payload.orderType } },
+        });
+        success = res?.uploadTradeDocument?.success;
+        errorMsg = res?.uploadTradeDocument?.message || 'Upload failed';
+      }
+
+      if (success) { toast.success('Document uploaded successfully'); refetch?.(); }
+      else { toast.error(errorMsg); }
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
+
+  if (!isInternational) return null;
+
+  const canUpload = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderStatus);
+
+  return (
+    <>
+      <ShipmentBadge pickupAddress={pickupAddress} deliveryAddress={deliveryAddress} />
+      <TradeDocumentsSection
+        orderStatus={orderStatus}
+        documents={documents}
+        canUpload={canUpload}
+        onUpload={canUpload ? handleUpload : undefined}
+        AttachmentViewer={AttachmentViewer}
+        orderType={orderType}
+      />
+    </>
+  );
+}
+
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -324,6 +455,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [showNft, setShowNft] = useState<boolean>(false);
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [showDsrCustodyModal, setShowDsrCustodyModal] = useState(false);
+  const [showBlockchainModal, setShowBlockchainModal] = useState(false);
+  const [blockchainLogs, setBlockchainLogs] = useState<BlockchainApiLog[]>([]);
   const [hasSeenOrderUpdates, setHasSeenOrderUpdates] = useState(false);
   const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
   const [actionLogEntries, setActionLogEntries] = useState<OrderActionLogEntry[] | null>(
@@ -335,12 +469,130 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   const [GenerateQRDataPPD] = useMutation(GENERATE_QR_PPD);
   const [GenerateLabel] = useMutation(GENERATE_LABEL);
+  const [uploadTradeDocMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
+  const [attachFedexPostDocMutation] = useMutation(ATTACH_FEDEX_POST_DOCUMENT);
+
+  const tradeDocPoId =
+    orderData?.ppdPo?.poId ||
+    orderData?.sellerPo?.poId ||
+    orderData?.transxPo?.poId ||
+    orderData?.transxPo?.ppdPOId ||
+    orderData?.mainOrderId ||
+    orderData?.id;
+
+  const { data: tradeDocsData, refetch: refetchTradeDocs } = useQuery(
+    GET_TRADE_DOCUMENTS,
+    {
+      variables: { input: { orderId: tradeDocPoId ?? '' } },
+      skip: !tradeDocPoId,
+      fetchPolicy: 'cache-and-network',
+    }
+  );
+
+  const tradeDocuments: TradeDocument[] = (
+    tradeDocsData?.getTradeDocuments?.items ?? []
+  ).map((doc: any): TradeDocument => ({
+    id: doc.id,
+    name: doc.document?.name ?? 'Unknown',
+    documentType: normalizeDocType(doc.documentType ?? ''),
+    uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
+    uploadedByRole: '',
+    uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
+    url: doc.document?.url ?? '',
+  }));
+
+  const canUploadTradeDoc = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderData?.orderStatus ?? '');
+
+  const handleTradeDocUpload = async (payload: UploadTradeDocumentPayload) => {
+    const toastId = toast.loading('Uploading document...');
+    let uploadError: Error | null = null;
+    try {
+      const ext = payload.file.name.split('.').pop() ?? 'bin';
+      const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
+      const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
+      const signedUrl = await Storage.get(stored.key, { level: 'public' });
+      const cleanUrl = (signedUrl as string).split('?')[0];
+
+      const docInput = {
+        id: stored.key,
+        url: cleanUrl,
+        name: payload.file.name,
+        type: payload.file.type,
+      };
+
+      const postShipmentStatuses = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'];
+      const trackingNumber =
+        orderData?.trackingNumber ??
+        orderData?.masterTrackingNumber ??
+        orderData?.deliveryData?.[0]?.trackingNumber ??
+        null;
+      const isFedex = String(orderData?.thirdPartyServiceType ?? orderData?.serviceType ?? '')
+        .toUpperCase().includes('FEDEX');
+      const isPostShipment =
+        isFedex &&
+        !!trackingNumber &&
+        postShipmentStatuses.includes(orderData?.orderStatus ?? '');
+
+      let success = false;
+      let errorMsg = 'Upload failed';
+
+      if (isPostShipment) {
+        const { data: uploadData } = await attachFedexPostDocMutation({
+          variables: {
+            input: {
+              orderId: tradeDocPoId,
+              trackingNumber,
+              documentType: payload.documentType.toUpperCase(),
+              document: docInput,
+              notes: payload.notes || null,
+              orderType: payload.orderType,
+            },
+          },
+        });
+        success = uploadData?.attachFedexPostDocument?.success;
+        errorMsg = uploadData?.attachFedexPostDocument?.message || 'Upload failed';
+      } else {
+        const { data: uploadData } = await uploadTradeDocMutation({
+          variables: {
+            input: {
+              orderId: tradeDocPoId,
+              documentType: payload.documentType.toUpperCase(),
+              document: docInput,
+              notes: payload.notes || null,
+              orderType: payload.orderType,
+            },
+          },
+        });
+        success = uploadData?.uploadTradeDocument?.success;
+        errorMsg = uploadData?.uploadTradeDocument?.message || 'Upload failed';
+      }
+
+      if (success) {
+        toast.success('Document uploaded successfully');
+        refetchTradeDocs?.();
+      } else {
+        toast.error(errorMsg);
+        uploadError = new Error(errorMsg);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed');
+      uploadError = err instanceof Error ? err : new Error(err?.message || 'Upload failed');
+    } finally {
+      toast.dismiss(toastId);
+    }
+    if (uploadError) throw uploadError;
+  };
   const autoAssignAttemptedRef = useRef(false);
   const [fetchMatchingBoxes, { data: matchingBoxesData }] = useLazyQuery(
     GET_MATCHING_BOXES_FOR_TRANSX_RFQ,
     { fetchPolicy: 'network-only' }
   );
   const [autoAssignBoxes] = useMutation(ASSIGN_BOXES_TO_TRANSX_RFQ);
+  const [fetchBlockchainLogs, { loading: blockchainLogsLoading }] = useLazyQuery(
+    GET_BLOCKCHAIN_LOGS,
+    { fetchPolicy: 'network-only' }
+  );
 
   const { data, loading, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
     variables: {
@@ -487,17 +739,18 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       console.error('Error marking order action log as read:', error);
     }
   };
+  const isAwaitingPickup =
+    orderData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+    orderData?.orderStatus === 'READY_FOR_PICKUP';
+
   const { data: checkOrderData } = useQuery(CHECK_ORDER_STATUS, {
-    pollInterval:
-      qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_PPD'
-        ? 5000
-        : 0,
+    pollInterval: isAwaitingPickup ? 5000 : 0,
     variables: {
       orderId: orderId,
       orderStatus: orderData?.orderStatus,
     },
     fetchPolicy: 'network-only',
-    skip: !orderId || !qrData,
+    skip: !orderId || !isAwaitingPickup,
   });
 
   const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
@@ -529,6 +782,49 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Get first transxOrderDetail for fallback values
   const transxOrderDetail = transxOrderDetails.length > 0 ? transxOrderDetails[0] : null;
 
+  const isFedexOrder =
+    String(orderData?.thirdPartyServiceType ?? orderData?.serviceType ?? '')
+      .toUpperCase().includes('FEDEX') ||
+    (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0);
+  // FedEx orders: show trade docs only when international
+  // Normal orders: show trade docs for all (domestic + international)
+  const showTradeDocsSection = isFedexOrder ? !!orderData?.isInternational : true;
+  const resolvedOrderType = isFedexOrder ? ORDER_TYPE.THIRD_PARTY : ORDER_TYPE.GOX;
+
+  const fedexTranxOrders: any[] = Array.isArray(orderData?.fedexTranxOrder)
+    ? orderData.fedexTranxOrder
+    : [];
+
+  const isFedexChildMetaOrder =
+    fedexTranxOrders.length > 0 ||
+    (Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0);
+
+  // Mirrors DynamicThirdPartyLogisticsAccordion's `shipments` construction so
+  // tradeDocsSections[shipmentIndex] lines up with the accordion card it belongs to.
+  const fedexTradeDocSections: React.ReactNode[] | undefined = isFedexChildMetaOrder && !!orderData?.isInternational
+    ? (fedexTranxOrders.length > 0
+        ? fedexTranxOrders
+        : (orderData?.fedexChildOrderMeta ?? []).map((child: any) => ({ id: child.childOrderId }))
+      ).map((childOrder: any, index: number) => {
+        const childOrderId =
+          childOrder?.id || childOrder?.childPoId || childOrder?.poId || String(index);
+        const childTrackingNumber =
+          childOrder?.trackingNumber ??
+          childOrder?.masterTrackingNumber ??
+          childOrder?.deliveryData?.[0]?.trackingNumber ??
+          childOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+          null;
+        return (
+          <PpdFedexChildTradeDocSection
+            key={childOrderId}
+            childOrderId={childOrderId}
+            orderStatus={orderData?.orderStatus ?? ''}
+            trackingNumber={childTrackingNumber}
+          />
+        );
+      })
+    : undefined;
+
   // Get PO ID for status tracker - moved before conditional returns
   const poId =
     transxOrderDetail?.id ||
@@ -542,6 +838,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     orderData?.mainOrderId ||
     orderData?.id;
   const rfqType = orderData?.rfqType || 'Open';
+  // Cancelled / Disputed orders are read-only: hide the active-order timeline
+  // and operational sections/actions (guide §3, §5, §6).
+  const cancelledOrDisputed = isCancelledOrDisputed(orderData?.orderStatus);
   const resolvedPoType = resolvePoTypeValue(orderData, poTypeParam);
 
   // Calculate items ready (this would come from API in real scenario)
@@ -648,13 +947,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // If exactly one box is available, assign it automatically without opening modal
   useEffect(() => {
-    const boxes = matchingBoxesData?.getMatchingBoxesForTransxRFQ?.boxes || [];
+    const packages = matchingBoxesData?.getMatchingBoxesForTransxRFQ?.requiredPackages || [];
     const firstDetail = transxOrderDetails[0];
     const rfqId = firstDetail?.transxPo?.rfqId;
-    if (boxes.length === 1 && rfqId) {
+    if (packages.length === 1 && rfqId) {
       autoAssignBoxes({
         variables: {
-          input: { orderId, rfqId, packageNames: [boxes[0].packageName] },
+          input: { orderId, rfqId, packageNames: [packages[0].packageName] },
         },
       }).then(({ data }: any) => {
         if (data?.assignBoxesToTransxRFQ?.success) {
@@ -720,13 +1019,26 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       ? moment(orderData.pickupDate).diff(moment(orderData.createdAt), 'days')
       : undefined,
     additionalNotes: orderData.notes,
-    pickUpAddress: orderData.pickupAddress,
-    packageDimensions: orderData.packageDimensions
-      ? orderData.packageDimensions
+    pickUpAddress: orderData.pickupAddress
+      ? (() => {
+          const src = orderData.pickupAddress;
+          return {
+            ...src,
+            zipCode: src?.zipCode || src?.pincode || '',
+            phoneNumber: src?.phoneNumber || src?.phone || '',
+            contactName: src?.contactName || src?.contactPerson || '',
+            firmName: src?.firmName || '',
+            addressLableName: src?.addressLableName || '',
+            email: src?.email || '',
+          };
+        })()
       : undefined,
+    packageDimensions: undefined,
     trackerData: orderData.trackerData,
 
   };
+
+  const deliveryPackageData = orderData?.packageData || [];
 
   const getDeliveryAddressData = () => {
     if (Array.isArray(orderData?.deliveryAddress)) {
@@ -807,14 +1119,14 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   };
 
   // Handler for package selection in shipping label
- const handlePackageSelect = async (packageName?: string) => {
+  const handlePackageSelect = async (packageName?: string) => {
     setLabelLoading(true);
     const toastId = toast.loading('Generating shipping label...');
     try {
       const { data } = await GenerateLabel({
         variables: {
           poId: orderData?.id,
-            packageName: packageName || null,
+          packageName: packageName || null,
         },
       });
       if (data?.generateLabel?.success && data?.generateLabel?.labelUrl) {
@@ -1070,6 +1382,20 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <span>View DSR</span>
                 <div className={styles.dsrBadge}>DSR</div>
               </button>
+              <button
+                className={styles.viewDsrButton}
+                onClick={() => {
+                  setShowBlockchainModal(true);
+                  fetchBlockchainLogs({ variables: { orderId } }).then(({ data }: any) => {
+                    if (data?.getBlockchainLogs?.success) {
+                      setBlockchainLogs(data.getBlockchainLogs.data || []);
+                    }
+                  }).catch(() => {});
+                }}
+              >
+                <span>Chain Log</span>
+                <div className={styles.dsrBadge}>⛓</div>
+              </button>
               {/* <DropdownMenu
                 items={[]}
                 align="right"
@@ -1106,8 +1432,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           <ShipmentTrackingCardGroupWrapper>
             <ShipmentTrackingCard
               variant="headerAndStepperOnly"
+              isCancelledOrDisputed={cancelledOrDisputed}
               poId={orderData.id}
               orderDetailsData={orderData}
+              connectedOrdersData={connectedOrdersData}
               nftHolder={orderData.nftDetails?.nftHolder}
               orderStatus={transxOrderDetails[0]?.orderStatus || orderData.orderStatus}
               orderId={orderData.id}
@@ -1128,6 +1456,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               onAddItems={() => handleAddItems(transxOrderDetails[0]?.transxPo?.rfqId)}
               onGenerateQR={() => handleGenerateQR(transxOrderDetails[0])}
               onComm={() => { }}
+              onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
               transxPo={transxOrderDetails[0]?.transxPo}
             />
             {transxOrderDetails.map((transxDetail: any, index: number) => {
@@ -1135,42 +1464,55 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
               const shouldShowReviewSection =
                 index === transxOrderDetails.length - 1;
+              const detailIsFedex = String(transxDetail?.thirdPartyServiceType ?? transxDetail?.serviceType ?? orderData?.thirdPartyServiceType ?? '').toUpperCase().includes('FEDEX');
               return (
-                <ShipmentTrackingCard
-                  key={transxDetail?.id || index}
-                  variant="contentOnly"
-                  showReviewSection={shouldShowReviewSection}
-                  poId={detailPoId || orderData.id}
-                  transxOrderDetailsPoId={detailPoId}
-                  orderDetailsData={orderData}
-                  connectedOrdersData={connectedOrdersData}
-                  refetchConnectedOrders={refetchConnectedOrders}
-                  nftHolder={orderData.nftDetails?.nftHolder}
-                  orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
-                  orderId={orderData.id}
-                  rfqType={rfqType}
-                  isAllItemsAdded={transxDetail?.isAllItemsAdded}
-                  title={transxDetail?.title || orderData.title}
-                  transx={transxDetail?.transx || orderData.transx}
-                  pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
-                  driverData={orderData.driverData}
-                  vehicleData={orderData.vehicleData}
-                  packageDetails={detailPackageData}
-                  transxOrderDetails={transxOrderDetails}
-                  trackerList={orderData.trackerList}
-                  pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
-                  deliveryDate={transxDetail?.expectedDeliveryDate}
-                  assignedDriverName={transxDetail?.assignedDriverName}
-                  assignedDriverPhone={transxDetail?.assignedDriverPhone}
-                  assignedVehicleNumber={transxDetail?.assignedVehicleNumber}
-                  onPostSecondaryMarket={() => { window.location.href = '/app/secondary-market'; }}
-                  onStatusUpdate={() => { }}
-                  onShippingLabel={handleShippingLabel}
-                  onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
-                  onGenerateQR={() => handleGenerateQR(transxDetail)}
-                  onComm={() => { }}
-                  transxPo={transxDetail?.transxPo}
-                />
+                <Fragment key={transxDetail?.id || index}>
+                  <ShipmentTrackingCard
+                    variant="contentOnly"
+                    showReviewSection={shouldShowReviewSection}
+                    isCancelledOrDisputed={cancelledOrDisputed}
+                    poId={detailPoId || orderData.id}
+                    transxOrderDetailsPoId={detailPoId}
+                    orderDetailsData={orderData}
+                    connectedOrdersData={connectedOrdersData}
+                    refetchConnectedOrders={refetchConnectedOrders}
+                    nftHolder={orderData.nftDetails?.nftHolder}
+                    orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                    orderId={orderData.id}
+                    rfqType={rfqType}
+                    isAllItemsAdded={transxDetail?.isAllItemsAdded}
+                    title={transxDetail?.title || orderData.title}
+                    transx={transxDetail?.transx || orderData.transx}
+                    pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
+                    driverData={orderData.driverData}
+                    vehicleData={orderData.vehicleData}
+                    packageDetails={detailPackageData}
+                    transxOrderDetails={transxOrderDetails}
+                    trackerList={orderData.trackerList}
+                    pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
+                    deliveryDate={transxDetail?.expectedDeliveryDate}
+                    assignedDriverName={transxDetail?.assignedDriverName}
+                    assignedDriverPhone={transxDetail?.assignedDriverPhone}
+                    assignedVehicleNumber={transxDetail?.assignedVehicleNumber}
+                    onPostSecondaryMarket={() => { window.location.href = '/app/secondary-market'; }}
+                    onStatusUpdate={() => { }}
+                    onShippingLabel={handleShippingLabel}
+                    onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
+                    onGenerateQR={() => handleGenerateQR(transxDetail)}
+                    onComm={() => { }}
+                    onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
+                    transxPo={transxDetail?.transxPo}
+                  />
+                  <SubOrderTradeDocuments
+                    orderId={detailPoId || orderData.id}
+                    orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                    isInternational={detailIsFedex ? !!orderData?.isInternational : true}
+                    isFedex={detailIsFedex}
+                    orderType={detailIsFedex ? ORDER_TYPE.THIRD_PARTY : ORDER_TYPE.GOX}
+                    pickupAddress={transxDetail?.pickupAddress ?? orderData?.pickupAddress}
+                    deliveryAddress={transxDetail?.deliveryAddress ?? orderData?.deliveryAddress}
+                  />
+                </Fragment>
               );
             })}
           </ShipmentTrackingCardGroupWrapper>
@@ -1189,9 +1531,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             return (
               <ShipmentTrackingCard
                 key={transxDetail?.id || detailPoId || orderData.id}
+                isCancelledOrDisputed={cancelledOrDisputed}
                 poId={orderData.id}
                 transxOrderDetailsPoId={detailPoId}
                 orderDetailsData={orderData}
+                connectedOrdersData={connectedOrdersData}
                 nftHolder={orderData.nftDetails?.nftHolder}
                 orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                 orderId={orderData.id}
@@ -1217,7 +1561,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 onAddItems={() => handleAddItems(transxDetail?.transxPo?.rfqId)}
                 onGenerateQR={() => handleGenerateQR(transxDetail)}
                 onComm={() => { }}
+                onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
                 transxPo={transxDetail?.transxPo}
+                tradeDocsSections={fedexTradeDocSections}
               />
             );
           })()
@@ -1225,8 +1571,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           // Fallback: Show main order data if no transxOrderDetails
           <ShipmentTrackingCard
             poId={poId || orderData.id}
+            isCancelledOrDisputed={cancelledOrDisputed}
             orderStatus={orderData.orderStatus}
             orderDetailsData={orderData}
+            connectedOrdersData={connectedOrdersData}
             orderId={orderData.id}
             nftHolder={orderData.nftDetails?.nftHolder}
             rfqType={rfqType}
@@ -1257,16 +1605,36 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             onComm={() => {
               // Handle communication
             }}
+            onOpenDsrCustodyModal={() => setShowDsrCustodyModal(true)}
             transxPo={orderData?.transxPo}
+            tradeDocsSections={fedexTradeDocSections}
           />
         )}
 
+        {/* Cancelled / Disputed banner — sits between the PO ID / shipment header
+            and the order details body (guide §4.1, §8) */}
+        <OrderStatusBanner order={orderData} />
 
-        {/* Show Tracker Information when trackerList exists or selected packages exist */}
-        {(orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
-          selectedPackages.length > 0 ? (
+        {/* Show Tracker Information when trackerList exists or selected packages exist.
+            Hidden for cancelled / disputed orders (operational data — guide §5, §6). */}
+        {!cancelledOrDisputed &&
+          ((orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
+          selectedPackages.length > 0) ? (
           <TrackerInformation trackerData={displayTrackerData()} />
         ) : null}
+        {showTradeDocsSection && transxOrderDetails.length <= 1 && !fedexTradeDocSections && (
+          <div>
+            <ShipmentBadge pickupAddress={orderData?.pickupAddress} deliveryAddress={orderData?.deliveryAddress} />
+            <TradeDocumentsSection
+              orderStatus={orderData?.orderStatus ?? ''}
+              documents={tradeDocuments}
+              canUpload={canUploadTradeDoc}
+              onUpload={canUploadTradeDoc ? handleTradeDocUpload : undefined}
+              AttachmentViewer={AttachmentViewer}
+              orderType={resolvedOrderType}
+            />
+          </div>
+        )}
         <RFQDetailsCard
           rfqDetails={{
             id: rfqData.id,
@@ -1340,11 +1708,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         />
 
         {/* Transport Details Card */}
-        {(quoteData.packageDimensions?.length > 0 ||
+        {(deliveryPackageData.length > 0 ||
           quoteData.pickUpAddress ||
           quoteData.trackerData) && (
             <TransportDetailsCard
-              packages={quoteData.packageDimensions || []}
+              packages={deliveryPackageData}
               trackerData={quoteData.trackerData}
               pickupAddress={quoteData.pickUpAddress}
               farmName={orderData?.farmData?.farmName}
@@ -1423,7 +1791,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setShowConfirmationModal(false)}
           onConfirm={handleConfirmationYes}
           onDownloadLabel={handlePackageSelect}
-           packages={packageData.map((pkg: any) => ({
+          packages={packageData.map((pkg: any) => ({
             packageName: pkg.packageName,
             transxId: pkg.transxId,
           }))}
@@ -1476,6 +1844,28 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         <OrderDetailModal
           orderDetails={orderData}
           onClose={() => setShowOrderDetailsModal(false)}
+        />
+      )}
+
+      <PpdDsrCustodyModal
+        isOpen={showDsrCustodyModal}
+        onClose={() => setShowDsrCustodyModal(false)}
+        ownerName={
+          orderData?.buyer?.fullName ||
+          orderData?.buyer?.name ||
+          orderData?.buyer?.businessName ||
+          null
+        }
+        orderData={orderData}
+        connectedOrdersData={connectedOrdersData}
+      />
+
+      {/* Blockchain Details Modal */}
+      {showBlockchainModal && (
+        <BlockchainDetailsModal
+          onClose={() => setShowBlockchainModal(false)}
+          logs={blockchainLogs}
+          loading={blockchainLogsLoading}
         />
       )}
 

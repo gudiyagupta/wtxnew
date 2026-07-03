@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 // custom
 import RFQCard from '../../../components/cards/rfq-card';
+import { formatUnit } from '@wtx/helper';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import { formatDate } from 'apps/seller/utils/functions';
 import { trackMixpanelEvent } from 'apps/seller/utils';
@@ -124,7 +125,7 @@ image: item?.openRFQ
       btn_value: item?.openRFQ ? 'Open' : 'Invited',
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.quantity} ${item?.unit}`,
+      subtitle2_value: `${item?.quantity} ${formatUnit(item?.unit)}`,
       subtitle3: 'Amount:',
        subtitle4: 'Product Type ',
       subtitle4_value: item?.isFutureHarvest?'Future Lsiting':"Current Listing",

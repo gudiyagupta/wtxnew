@@ -1,6 +1,7 @@
 'use client';
 // third party modules
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,10 +16,7 @@ import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
 import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
-import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import archiveIcon from "../../../assets/Vector.png"
-import progressIcon from "../../../assets/Progress.png"
-import newIcon from "../../../assets/NewIcon.png"
+import { ArrowUpRight, CheckCircle2, Clock, Archive } from 'lucide-react';
 
 const columns = [
   { name: 'Ticket ID', key: 'ticketID', status: false },
@@ -30,11 +28,6 @@ const columns = [
 
 const summaryConfig = [
   {
-    label: 'New',
-    keys: ['new'],
-    icon: <img src={newIcon.src} alt="New Icon" width={24} height={24}/>,
-  },
-  {
     label: 'Open',
     keys: ['open'],
     icon: <ArrowUpRight size={22} strokeWidth={1.8} />,
@@ -42,12 +35,12 @@ const summaryConfig = [
   {
     label: 'Pending',
     keys: ['in_progress', 'pending'],
-    icon: <img src={progressIcon.src} alt="progress Icon" width={24} height={24}/>,
+    icon: <Clock size={22} strokeWidth={1.8} />,
   },
   {
     label: 'Closed',
     keys: ['closed'],
-    icon: <img src={archiveIcon.src} alt="archive Icon" width={24} height={24}/>,
+    icon: <Archive size={22} strokeWidth={1.8} />,
   },
   {
     label: 'Resolved',
@@ -103,9 +96,17 @@ const defaultFilterDraft: FilterDraft = {
 };
 
 const DisputeList = () => {
+  // routing - used to read the `openModal` query param set by "Raise Dispute"
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   // states
   const [openCreateRequestModal, setOpenCreateRequestModal] =
     useState<boolean>(false);
+  // when navigated here with ?openModal=true, auto-open the modal once ready
+  const [autoOpenPending, setAutoOpenPending] = useState<boolean>(
+    () => searchParams?.get('openModal') === 'true'
+  );
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
@@ -204,6 +205,24 @@ const DisputeList = () => {
       setOpenCreateRequestModal(true);
     }
   };
+
+  // auto-open the create-ticket modal when arriving from "Raise Dispute"
+  // (?openModal=true). Wait until the Zendesk client is ready, then strip the
+  // query param so a refresh doesn't re-open the modal.
+  useEffect(() => {
+    if (!autoOpenPending || !clientCreated) {
+      return;
+    }
+    setOpenCreateRequestModal(true);
+    setAutoOpenPending(false);
+
+    const params = new URLSearchParams(
+      Array.from(searchParams?.entries() ?? [])
+    );
+    params.delete('openModal');
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname);
+  }, [autoOpenPending, clientCreated]);
 
   // function to handle create client of not created
   const handleCreateClient = async () => {

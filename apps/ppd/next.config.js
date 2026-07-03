@@ -1,6 +1,5 @@
 //@ts-check
 
-
 const { composePlugins, withNx } = require('@nx/next');
 
 /**
@@ -16,6 +15,15 @@ const nextConfig = {
   swcMinify: true, // replaces "minify"
   productionBrowserSourceMaps: false, // keeps your config
   optimizeFonts: false, // keeps your config
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'wtx101702-prod.s3.us-east-1.amazonaws.com',
+        pathname: '/public/**',
+      },
+    ],
+  },
   webpack: (config, { isServer }) => {
     // Prevent ws optional native deps from breaking the build
     if (!isServer) {
@@ -35,4 +43,3 @@ const plugins = [
 ];
 
 module.exports = composePlugins(...plugins)(nextConfig);
-

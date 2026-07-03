@@ -23,12 +23,14 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "ppd:build",
-        "dev": true
+        "dev": true,
+        "port": 4202
       },
       "configurations": {
         "development": {
           "buildTarget": "ppd:build:development",
-          "dev": true
+          "dev": true,
+          "port": 4202
         },
         "production": {
           "buildTarget": "ppd:build:production",

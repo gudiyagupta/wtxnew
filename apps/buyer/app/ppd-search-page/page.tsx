@@ -9,7 +9,7 @@ import { TagOverflow } from '@wtx/shared/ui';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { FilterPanel } from 'apps/buyer/components/seller-search/FilterPanel';
 import { SkeletonVendorList } from 'apps/buyer/components/skeletons/SkeletonCard';
-import { PPD_SEARCH } from 'apps/ppd/graphql/queries';
+import { PPD_SEARCH } from 'apps/buyer/graphql/queries/ppd-search';
 import { CustomerReviewsModal } from 'apps/buyer/components/seller-search/CustomerReviewsModal';
 import styles from './page.module.css';
 import { searchBarVariants, cardVariants, gridContainerVariants } from 'apps/buyer/utils/motionVariants';
@@ -27,12 +27,16 @@ const PpdSearchPage = () => {
 
   const [minRating, setMinRating] = useState('');
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
+  const [selectedStates, setSelectedStates] = useState<string[]>([]);
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
   const [selectedOrderSizes, setSelectedOrderSizes] = useState<string[]>([]);
   const [selectedProductTypes, setSelectedProductTypes] = useState<string[]>([]);
 
   const [appliedFilters, setAppliedFilters] = useState({
     minRating: '',
     selectedCountries: [] as string[],
+    selectedStates: [] as string[],
+    selectedCities: [] as string[],
     selectedOrderSizes: [] as string[],
     selectedProductTypes: [] as string[],
   });
@@ -66,6 +70,8 @@ const PpdSearchPage = () => {
       orderSizeRangeIds: appliedFilters.selectedOrderSizes.filter(Boolean),
       limit: 5,
       country: appliedFilters.selectedCountries.filter(Boolean),
+      state: appliedFilters.selectedStates.filter(Boolean),
+      city: appliedFilters.selectedCities.filter(Boolean),
     };
   }, [debouncedSearchQuery, appliedFilters]);
 
@@ -132,6 +138,8 @@ const PpdSearchPage = () => {
     setAppliedFilters({
       minRating,
       selectedCountries,
+      selectedStates,
+      selectedCities,
       selectedOrderSizes,
       selectedProductTypes,
     });
@@ -140,11 +148,15 @@ const PpdSearchPage = () => {
   const handleReset = () => {
     setMinRating('');
     setSelectedCountries([]);
+    setSelectedStates([]);
+    setSelectedCities([]);
     setSelectedOrderSizes([]);
     setSelectedProductTypes([]);
     setAppliedFilters({
       minRating: '',
       selectedCountries: [],
+      selectedStates: [],
+      selectedCities: [],
       selectedOrderSizes: [],
       selectedProductTypes: [],
     });
@@ -184,6 +196,8 @@ const PpdSearchPage = () => {
           <FilterPanel
             minRating={minRating}
             selectedCountries={selectedCountries}
+            selectedStates={selectedStates}
+            selectedCities={selectedCities}
             selectedOrderSizes={selectedOrderSizes}
             selectedProductTypes={selectedProductTypes}
             showOrderSizes
@@ -196,6 +210,16 @@ const PpdSearchPage = () => {
             onCountryToggle={(country) =>
               setSelectedCountries((prev) =>
                 prev.includes(country) ? prev.filter((c) => c !== country) : [...prev, country]
+              )
+            }
+            onStateToggle={(state) =>
+              setSelectedStates((prev) =>
+                prev.includes(state) ? prev.filter((s) => s !== state) : [...prev, state]
+              )
+            }
+            onCityToggle={(city) =>
+              setSelectedCities((prev) =>
+                prev.includes(city) ? prev.filter((c) => c !== city) : [...prev, city]
               )
             }
             onOrderSizeToggle={(orderSize) =>

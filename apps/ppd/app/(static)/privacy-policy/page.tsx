@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 
 function PrivacyPolicy() {
   const searchParams = useSearchParams()
-  const platform = searchParams.get('platform')
+  const platform = searchParams?.get('platform')
   const [hide, setHide] = useState(false)
 
   useEffect(() => {

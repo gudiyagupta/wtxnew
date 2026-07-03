@@ -2,6 +2,12 @@
 'use client';
 // third party modules
 import React, { useEffect, useMemo, useState } from 'react';
+import {
+  usePathname,
+  useRouter,
+  useRouter as useNextRouter,
+  useSearchParams,
+} from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
@@ -19,7 +25,6 @@ import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
 import archiveIcon from "../../../assets/Vector.png"
 import progressIcon from "../../../assets/Progress.png"
-import newIcon from "../../../assets/NewIcon.png"
 
 
 
@@ -32,7 +37,6 @@ const columns = [
 ];
 
 const summaryConfig = [
-  { label: 'New', keys: ['new'] },
   { label: 'Open', keys: ['open'] },
   { label: 'Pending', keys: ['in_progress', 'pending'] },
   { label: 'Closed', keys: ['closed'] },
@@ -40,9 +44,6 @@ const summaryConfig = [
 ];
 
 const summaryIconMap: Record<string, JSX.Element> = {
-  New: (
-    <img src={newIcon.src} alt="New Icon" width={24} height={24}/>
-  ),
   Open: (
     <ArrowUpRight size={22} strokeWidth={1.8} />
   ),
@@ -63,12 +64,10 @@ const normalizeStatus = (status: string | null) =>
 type IssueTypeFilterValue = 'all' | 'payment related' | 'order related' | 'generic';
 type StatusFilterValue =
   | 'all'
-  | 'new'
   | 'open'
   | 'pending'
   | 'closed'
-  | 'hold'
-  | 'in_progress';
+  |  'solved';
 type SortOrderValue = 'asc' | 'desc';
 type SortOrderDraftValue = SortOrderValue | '';
 
@@ -79,12 +78,10 @@ const issueTypeOptions: Array<{ label: string; value: IssueTypeFilterValue }> = 
 ];
 
 const statusFilterOptions: Array<{ label: string; value: StatusFilterValue }> = [
-  { label: 'New', value: 'new' },
   { label: 'Open', value: 'open' },
   { label: 'Pending', value: 'pending' },
-  { label: 'closed', value: 'closed' },
-  { label: 'Hold', value: 'hold' },
-  { label: 'In progress', value: 'in_progress' },
+   { label: 'Closed', value: 'closed' },
+  { label: 'Resolved', value: 'solved' },
 ];
 
 const sortOptions: Array<{ label: string; value: SortOrderValue }> = [
@@ -104,9 +101,20 @@ const defaultFilterDraft: FilterDraft = {
   status: 'all',
 };
 const DisputeList = () => {
+  // routing - used to read the `openModal` query param set by "Raise Dispute"
+  const searchParams = useSearchParams();
+  const nextRouter = useNextRouter();
+  const router = useRouter();
+  const pathname = usePathname();
   // states
   const [openCreateRequestModal, setOpenCreateRequestModal] =
     useState<boolean>(false);
+  const [disputeOrderId, setDisputeOrderId] = useState<string | null>(null);
+  const [pendingDisputeOrderId, setPendingDisputeOrderId] = useState<string | null>(null);
+  // when navigated here with ?openModal=true, auto-open the modal once ready
+  const [autoOpenPending, setAutoOpenPending] = useState<boolean>(
+    () => searchParams?.get('openModal') === 'true'
+  );
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
@@ -222,7 +230,7 @@ const DisputeList = () => {
   const [createClientAction] = useMutation(CREATE_CLIENT_API);
 
   // api - get buyer details by id
-  const { data, refetch: refetchUserDetails } = useQuery(GET_PROFILE_INFO, {
+  const { data, loading: profileLoading, error: profileError, refetch: refetchUserDetails } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: currentSeller,
     },
@@ -267,9 +275,28 @@ const DisputeList = () => {
     if (!clientCreated) {
       toast.error('Zendesk client is not created for your account');
     } else {
+      setDisputeOrderId(null);
       setOpenCreateRequestModal(true);
     }
   };
+
+  // auto-open the create-ticket modal when arriving from "Raise Dispute"
+  // (?openModal=true). Wait until the Zendesk client is ready, then strip the
+  // query param so a refresh doesn't re-open the modal.
+  useEffect(() => {
+    if (!autoOpenPending || !clientCreated) {
+      return;
+    }
+    setOpenCreateRequestModal(true);
+    setAutoOpenPending(false);
+
+    const params = new URLSearchParams(
+      Array.from(searchParams?.entries() ?? [])
+    );
+    params.delete('openModal');
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname);
+  }, [autoOpenPending, clientCreated]);
 
   // function to handle create client of not created
   const handleCreateClient = async () => {
@@ -307,6 +334,16 @@ const DisputeList = () => {
     }
   }, []);
 
+  // capture orderId from URL param — hold it until API is ready, then open modal
+  useEffect(() => {
+    const orderId = searchParams.get('orderId');
+    if (orderId) {
+      setPendingDisputeOrderId(orderId);
+      // clean the URL immediately so refreshing doesn't re-trigger this
+      nextRouter.replace('/app/disputes');
+    }
+  }, [searchParams]);
+
   // check if zendesk id is available
   useEffect(() => {
     if (data?.getBuyer?.data) {
@@ -321,6 +358,23 @@ const DisputeList = () => {
       }
     }
   }, [data?.getBuyer?.data]);
+
+  // open modal once API is ready and a pending orderId is waiting
+  useEffect(() => {
+    if (clientCreated && pendingDisputeOrderId) {
+      setDisputeOrderId(pendingDisputeOrderId);
+      setPendingDisputeOrderId(null);
+      setOpenCreateRequestModal(true);
+    }
+  }, [clientCreated, pendingDisputeOrderId]);
+
+  // if profile API fails while waiting to open dispute modal, clear pending state gracefully
+  useEffect(() => {
+    if (profileError && pendingDisputeOrderId) {
+      setPendingDisputeOrderId(null);
+      toast.error('Unable to load your account details. Please try again.');
+    }
+  }, [profileError, pendingDisputeOrderId]);
 
   // update ticket list
   useEffect(() => {
@@ -729,17 +783,34 @@ const DisputeList = () => {
         </div>
       </div>
 
+      {/* skeleton overlay while waiting for API before auto-opening dispute modal */}
+      {pendingDisputeOrderId && (profileLoading || !currentSeller) && (
+        <div className={styles.skeletonOverlay}>
+          <div className={styles.skeletonCard}>
+            <div className={styles.skeletonTitle} />
+            <div className={styles.skeletonField} />
+            <div className={styles.skeletonField} style={{ width: '70%' }} />
+            <div className={styles.skeletonField} style={{ width: '85%' }} />
+            <div className={styles.skeletonButton} />
+          </div>
+        </div>
+      )}
+
       {/* request modal */}
       {openCreateRequestModal && (
         <CreateRequestModal
           userEmail={userEmail as string}
+          initialOrderId={disputeOrderId ?? undefined}
           handleSuccess={(newTicket: any) => {
             // put at top as optimistic ticket
             setOptimisticTickets((prev) => [{ ...newTicket, _optimistic: true }, ...prev]);
             // refetch to pick up server copy when ready
             refetchTicketList();
           }}
-          handleClose={() => setOpenCreateRequestModal(false)}
+          handleClose={() => {
+            setOpenCreateRequestModal(false);
+            setDisputeOrderId(null);
+          }}
         />
       )}
     </>

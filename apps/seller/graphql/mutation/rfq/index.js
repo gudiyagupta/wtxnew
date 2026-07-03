@@ -1,5 +1,21 @@
 import { gql } from '@apollo/client';
 
+export const SET_SELLER_SERVICE_LOCATION = gql`
+  mutation setSellerServiceLocation($input: ServiceLocationInput!) {
+    setSellerServiceLocation(input: $input) {
+      success
+      message
+      data {
+        city
+        state
+        country
+        source
+        updatedAt
+      }
+    }
+  }
+`;
+
 // send quote - open RFQ
 export const OPEN_RFQ_SEND_QUOTE_FORM = gql`
   mutation InsertOpenRFQQuote($rfqId: ID!, $sellerId: ID!, $input: RFQInput!) {
@@ -108,6 +124,128 @@ export const MARK_TRACKER_ORDER_AS_DELIVERED = gql`
       success
       message
       orderId
+    }
+  }
+`;
+
+// Smart Fill — proxy file to rfq-fill via seller backend.
+// Mirrors the per-field-confidence shape emitted by
+// services/document_service.process_file in wtx-rfq-fill.
+export const EXTRACT_QUOTE_FROM_DOCUMENT = gql`
+  mutation ExtractQuoteFromDocument($file: Upload!) {
+    extractQuoteFromDocument(file: $file) {
+      success
+      message
+      sourceType
+      pagesAnalyzed
+      warnings
+      data {
+        productName {
+          value
+          confidence
+          tier
+          rawText
+          source
+        }
+        productQuotePrice {
+          value
+          unit
+          confidence
+          tier
+          rawText
+          source
+        }
+        estimatedPreparationTime {
+          value
+          unit
+          confidence
+          tier
+          rawText
+          source
+        }
+        totalAmount {
+          value
+          unit
+          confidence
+          tier
+          rawText
+          source
+        }
+        packageDimensions {
+          length {
+            value
+            unit
+            confidence
+            tier
+            rawText
+          }
+          breadth {
+            value
+            unit
+            confidence
+            tier
+            rawText
+          }
+          height {
+            value
+            unit
+            confidence
+            tier
+            rawText
+          }
+          weight {
+            value
+            unit
+            confidence
+            tier
+            rawText
+          }
+          numberOfBoxes {
+            value
+            confidence
+            tier
+            rawText
+          }
+        }
+        additionalNotes {
+          value
+          confidence
+          tier
+          rawText
+          source
+        }
+        productDescription {
+          value
+          confidence
+          tier
+          rawText
+          source
+        }
+        tradeAttributes
+        keywords
+        conflictsDetected {
+          field
+          values
+        }
+        meta {
+          mathCheck
+          mathCheckFailed
+          mathCheckDetails {
+            reason
+            computed
+            reported
+            quantityUsed
+            deltaPct
+            tolerancePct
+          }
+          conflictsPresent
+          tierSummary {
+            autoFill
+            needsReview
+            manualRequired
+          }
+        }
+      }
     }
   }
 `;

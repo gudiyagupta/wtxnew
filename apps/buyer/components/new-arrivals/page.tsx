@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { NewArrivalsCard } from '../cards/NewArrivalsCard';
-import { elasticSearchRequest } from 'apps/buyer/utils/functions';
 import { LIST_PRODUCT_CATEGORIES } from '../../graphql/queries/index';
 import { FiArrowUpRight } from "react-icons/fi";
 
@@ -46,25 +45,39 @@ export default function NewArrivalProducts(props: any) {
     const fetchElasticProducts = async () => {
       setLoading(true);
       try {
-        const result = await elasticSearchRequest({
-          query: {
-            match: {
-              active: true,
-            },
+        const graphqlEndpoint =
+          process.env.NODE_ENV === 'development'
+            ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+            : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
+
+        const gqlQuery = `
+          query SearchProductsElastic($input: ProductSearchInput!) {
+            searchProductsElastic(input: $input) {
+              products
+              totalHits
+            }
+          }
+        `;
+
+        const response = await fetch(graphqlEndpoint as string, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
           },
-          from: 0,
-          size: props?.limit || 10,
-          sort: [
-            {
-              createdAt: {
-                order: 'desc',
+          body: JSON.stringify({
+            query: gqlQuery,
+            variables: {
+              input: {
+                searchQuery: '',
+                from: 0,
+                size: props?.limit || 10,
               },
             },
-          ],
+          }),
         });
 
-        const hits = result?.hits?.hits || [];
-        const products = hits.map((hit: any) => hit._source);
+        const json = await response.json();
+        const products = json.data?.searchProductsElastic?.products || [];
         setData(products);
       } catch (err) {
         console.error('ElasticSearch Error:', err);

@@ -707,7 +707,6 @@ export default function RegisterControl() {
                             { label: 'Distributor', value: 'Distributor' },
                             { label: 'Reseller', value: 'Reseller' },
                             { label: 'Retailer', value: 'Retailer' },
-                            { label: 'Trading Company', value: 'Company' },
                             { label: 'Manufacturer', value: 'Manufacturer' },
                             { label: 'Individual', value: 'Individual' },
                           ]}

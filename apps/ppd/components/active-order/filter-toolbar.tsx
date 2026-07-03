@@ -51,6 +51,8 @@ const datePresets = [
   { label: 'Custom', value: 'custom' as DatePresetKey },
 ];
 
+const DEFAULT_DATE_RANGE = { startDate: null, endDate: null };
+
 export const FilterToolbar = ({
   searchValue,
   placeholder,
@@ -71,27 +73,29 @@ export const FilterToolbar = ({
   onPostedOnChange,
   updateTimeValue,
   onUpdateTimeChange,
-  customPostedOnRange = { startDate: null, endDate: null },
-  customUpdateTimeRange = { startDate: null, endDate: null },
+  customPostedOnRange,
+  customUpdateTimeRange,
   showPostedOnFilter = true,
   showUpdateTimeFilter = true,
   showStatusFilter = true,
 }: FilterToolbarProps) => {
+  const postedOnRange = customPostedOnRange ?? DEFAULT_DATE_RANGE;
+  const updateTimeRange = customUpdateTimeRange ?? DEFAULT_DATE_RANGE;
   const [isPostedDropdownOpen, setIsPostedDropdownOpen] = useState(false);
   const [isUpdateDropdownOpen, setIsUpdateDropdownOpen] = useState(false);
-  const [localPostedRange, setLocalPostedRange] = useState(customPostedOnRange);
-  const [localUpdateRange, setLocalUpdateRange] = useState(customUpdateTimeRange);
+  const [localPostedRange, setLocalPostedRange] = useState(postedOnRange);
+  const [localUpdateRange, setLocalUpdateRange] = useState(updateTimeRange);
   
   const postedDropdownRef = useRef<HTMLDivElement | null>(null);
   const updateDropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setLocalPostedRange(customPostedOnRange);
-  }, [customPostedOnRange]);
+    setLocalPostedRange(postedOnRange);
+  }, [postedOnRange.startDate, postedOnRange.endDate]);
 
   useEffect(() => {
-    setLocalUpdateRange(customUpdateTimeRange);
-  }, [customUpdateTimeRange]);
+    setLocalUpdateRange(updateTimeRange);
+  }, [updateTimeRange.startDate, updateTimeRange.endDate]);
 
   const handleDatePresetSelect = useCallback(
     (presetKey: DatePresetKey, isUpdate = false) => {
@@ -262,27 +266,9 @@ export const FilterToolbar = ({
     }
   }, [localUpdateRange.endDate, localUpdateRange.startDate, updateTimeValue]);
 
-  const visibleFilterCount =
-    2 + Number(showPostedOnFilter) + Number(showUpdateTimeFilter);
-  const useSingleRowLayout = visibleFilterCount <= 2;
-
   return (
-    <div
-      className={[
-        styles.toolbar,
-        useSingleRowLayout ? styles.toolbarSingleRow : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      <div
-        className={[
-          styles.searchField,
-          useSingleRowLayout ? styles.searchFieldSingleRow : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      >
+    <div className={styles.toolbar}>
+      <div className={styles.searchField}>
         <SearchIcon className={styles.searchIcon} />
         <input
           type="search"
@@ -293,41 +279,25 @@ export const FilterToolbar = ({
         />
       </div>
 
-      <div
-        className={[
-          styles.selectGroup,
-          useSingleRowLayout ? styles.selectGroupSingleRow : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      >
-        <label
-          className={[
-            styles.selectWrapper,
-            useSingleRowLayout ? styles.selectWrapperSingleRow : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
+      <div className={styles.selectGroup}>
+        <label className={styles.selectWrapper}>
           <select
             value={sortValue}
             onChange={(e) => onSortChange(e.target.value as SortKey)}
             className={styles.select}
           >
-            {sortOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
+            <option value="desc">Latest to Oldest</option>
+            <option value="asc">Oldest to Latest</option>
           </select>
         </label>
 
+        {/* Posted On filter - commented out
         {showPostedOnFilter && (
           <div
             ref={postedDropdownRef}
             className={[
               styles.selectWrapper,
-              useSingleRowLayout ? styles.selectWrapperSingleRow : '',
+              styles.selectWrapperSingleRow,
             ]
               .filter(Boolean)
               .join(' ')}
@@ -346,8 +316,8 @@ export const FilterToolbar = ({
             {isPostedDropdownOpen && (
               <div className={styles.dateDropdown} onClick={(e) => e.stopPropagation()}>
                 {datePresets.map((preset) => (
-                  <label 
-                    key={preset.value} 
+                  <label
+                    key={preset.value}
                     className={styles.radioOption}
                     onClick={(e) => {
                       e.preventDefault();
@@ -375,7 +345,7 @@ export const FilterToolbar = ({
                   </label>
                 ))}
                 {postedOnValue === 'custom' && (
-                  <div 
+                  <div
                     className={styles.customDateRange}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -419,13 +389,15 @@ export const FilterToolbar = ({
             )}
           </div>
         )}
+        */}
 
+        {/* Update Time filter - commented out
         {showUpdateTimeFilter && (
           <div
             ref={updateDropdownRef}
             className={[
               styles.selectWrapper,
-              useSingleRowLayout ? styles.selectWrapperSingleRow : '',
+              styles.selectWrapperSingleRow,
             ]
               .filter(Boolean)
               .join(' ')}
@@ -444,8 +416,8 @@ export const FilterToolbar = ({
             {isUpdateDropdownOpen && (
               <div className={styles.dateDropdown} onClick={(e) => e.stopPropagation()}>
                 {datePresets.map((preset) => (
-                  <label 
-                    key={preset.value} 
+                  <label
+                    key={preset.value}
                     className={styles.radioOption}
                     onClick={(e) => {
                       e.preventDefault();
@@ -473,7 +445,7 @@ export const FilterToolbar = ({
                   </label>
                 ))}
                 {updateTimeValue === 'custom' && (
-                  <div 
+                  <div
                     className={styles.customDateRange}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -517,6 +489,7 @@ export const FilterToolbar = ({
             )}
           </div>
         )}
+        */}
 {/* 
         <label className={styles.selectWrapper}>
           <select
@@ -548,14 +521,7 @@ export const FilterToolbar = ({
 
         {/* showStatusFilter */}
         {showStatusFilter && (
-          <label
-            className={[
-              styles.selectWrapper,
-              useSingleRowLayout ? styles.selectWrapperSingleRow : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
+          <label className={styles.selectWrapper}>
             <select
               value={statusValue}
               onChange={(e) => onStatusChange(e.target.value)}

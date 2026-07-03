@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import Image from 'next/image';
+import companyLogo from '../../assets/wtx-logo.png';
 import { GET_RFQ_VIEW_DETAIL } from '../../graphql/queries/index';
 import styles from './rfq-quote.module.css';
 import {
@@ -21,6 +22,7 @@ import BuyerProfileModal from './components/BuyerProfileModal';
 import CancelQuoteModal from '../modal/cancel-quote-modal';
 import messageIcon from '../../../../libs/shared/ui/src/assets/message-icon.png';
 import MessageDropdown from '../message/message-dropdown';
+import { formatUnit } from '@wtx/helper';
 
 const RfqDetailsView: React.FC = () => {
   const router = useRouter();
@@ -221,8 +223,15 @@ const RfqDetailsView: React.FC = () => {
   }, [rfqData]);
 
   const preferredVendorLocationForCard = useMemo(() => {
-    const preferredLocation = rfqData?.preferredLocation;
+    const details = rfqData?.preferredLocationDetails;
+    if (Array.isArray(details) && details.length > 0) {
+      return details
+        .map((d: any) => [d?.city, d?.state, d?.country].filter(Boolean).join(', '))
+        .filter(Boolean)
+        .join(' | ');
+    }
 
+    const preferredLocation = rfqData?.preferredLocation;
     if (!preferredLocation) return undefined;
 
     if (typeof preferredLocation === 'string') {
@@ -235,7 +244,6 @@ const RfqDetailsView: React.FC = () => {
           if (typeof location === 'string') {
             return location;
           }
-
           return [location?.city, location?.state, location?.country].filter(Boolean).join(', ');
         })
         .filter(Boolean)
@@ -243,11 +251,7 @@ const RfqDetailsView: React.FC = () => {
     }
 
     if (typeof preferredLocation === 'object') {
-      return [
-        preferredLocation.city,
-        preferredLocation.state,
-        preferredLocation.country,
-      ]
+      return [preferredLocation.city, preferredLocation.state, preferredLocation.country]
         .filter(Boolean)
         .join(', ');
     }
@@ -303,7 +307,7 @@ const RfqDetailsView: React.FC = () => {
     ? formatQuotationDate(quotationDateSource)
     : 'N/A';
   const estimatedTime = rfqData.estimatedDeliveryTime?.[0] || rfqData.estimateTime || 'N/A';
-  const expiryDate = rfqData.expiryDate ? formatRelativeTime(rfqData.expiryDate) : 'N/A';
+  const expiryDate = expiryDays !== null ? `${expiryDays} ${expiryDays === 1 ? 'Day' : 'Days'}` : 'N/A';
   const connectedServices = Array.isArray(rfqData?.connectedPpdServices)
     ? rfqData.connectedPpdServices
     : [];
@@ -314,17 +318,21 @@ const RfqDetailsView: React.FC = () => {
       const firstMedia = media[0];
       const imageUrl =
         (typeof firstMedia === 'string' ? firstMedia : firstMedia?.url) || undefined;
+        const rawRating = snapshot.ppd_service_rating;
+
       const ratingValue =
-        snapshot.ppd_service_rating !== undefined && snapshot.ppd_service_rating !== null
-          ? Number(snapshot.ppd_service_rating)
-          : 4.5;
+      rawRating !== undefined && rawRating !== null ? Number(rawRating) : null;
+
 
       return {
         id: item?.id || item?.serviceId,
         title: snapshot.title || 'Service',
         subtitle: snapshot.shortDescription || '',
         imageUrl,
-        ratingLabel: Number.isFinite(ratingValue) ? ratingValue.toFixed(1) : '4.5',
+        ratingLabel:
+        ratingValue !== null && Number.isFinite(ratingValue)
+          ? ratingValue.toFixed(1)
+          : null,
       };
     })
     .filter((item: any) => item.id);
@@ -412,6 +420,7 @@ const RfqDetailsView: React.FC = () => {
             businessDetails={businessDetailsForCard}
             preferredVendorLocation={preferredVendorLocationForCard}
             preferredVendorLocationDisplay="inline"
+            preferredLocationDetails={rfqData?.preferredLocationDetails}
             onViewProfile={handleViewProfile}
             formatDate={formatDate}
           />
@@ -439,7 +448,7 @@ const RfqDetailsView: React.FC = () => {
             }
             quantityText={
               rfqData.quantity
-                ? `${rfqData.quantity}${rfqData.unit ? ` ${rfqData.unit}` : ''}`
+                ? `${rfqData.quantity}${rfqData.unit ? ` ${formatUnit(rfqData.unit)}` : ''}`
                 : 'N/A'
             }
             integrityTrackerText={rfqData.integrityTracker ? 'Yes' : 'No'}
@@ -480,7 +489,13 @@ const RfqDetailsView: React.FC = () => {
                             alt={service.title}
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           />
-                        ) : null}
+                        ) : (
+                          <Image
+                            src={companyLogo}
+                            alt="Company Logo"
+                            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                          />
+                        )}
                       </div>
                       <div>
                         <div style={{ fontWeight: 700, color: '#404040', lineHeight: 1.4 }}>
@@ -493,21 +508,23 @@ const RfqDetailsView: React.FC = () => {
                         )}
                       </div>
                     </div>
-                    <div
-                      style={{
-                        border: '1px solid #e5e7eb',
-                        padding: '6px 10px',
-                        borderRadius: '8px',
-                        fontWeight: 600,
-                        color: '#111827',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
-                    >
-                      <span>{service.ratingLabel}</span>
-                      <span style={{ color: '#000', fontSize: '16px', lineHeight: 1 }}>★</span>
-                    </div>
+                    {service.ratingLabel !== null && (
+                      <div
+                        style={{
+                          border: '1px solid #e5e7eb',
+                          padding: '6px 10px',
+                          borderRadius: '8px',
+                          fontWeight: 600,
+                          color: '#111827',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <span>{service.ratingLabel}</span>
+                        <span style={{ color: '#000', fontSize: '16px', lineHeight: 1 }}>★</span>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -570,26 +587,34 @@ const RfqDetailsView: React.FC = () => {
               }
               pickupAddress={
                 rfqData.pickUpAddress || rfqData.pickupAddress
-                  ? {
-                      ...(rfqData.pickUpAddress || rfqData.pickupAddress),
-                      zipCode:
-                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.zipCode ||
-                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.pincode ||
-                        '',
-                      phoneNumber: (rfqData.pickUpAddress || rfqData.pickupAddress)?.phone || '',
-                    }
+                  ? (() => {
+                      const src = rfqData.pickUpAddress || rfqData.pickupAddress;
+                      return {
+                        ...src,
+                        zipCode: src?.zipCode || src?.pincode || '',
+                        phoneNumber: src?.phoneNumber || src?.phone || '',
+                        contactName: src?.contactName || src?.contactPerson || '',
+                        firmName: src?.firmName || '',
+                        addressLableName: src?.addressLableName || '',
+                        email: src?.email || '',
+                      };
+                    })()
                   : null
               }
               deliveryAddress={
                 rfqData.materialsDeliveryAddress || rfqData.deliveryAddress
-                  ? {
-                      ...(rfqData.materialsDeliveryAddress || rfqData.deliveryAddress),
-                      zipCode:
-                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.zipCode ||
-                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.pincode ||
-                        '',
-                      phoneNumber: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.phone || '',
-                    }
+                  ? (() => {
+                      const src = rfqData.materialsDeliveryAddress || rfqData.deliveryAddress;
+                      return {
+                        ...src,
+                        zipCode: src?.zipCode || src?.pincode || '',
+                        phoneNumber: src?.phoneNumber || src?.phone || '',
+                        contactName: src?.contactName || src?.contactPerson || '',
+                        firmName: src?.firmName || '',
+                        addressLableName: src?.addressLableName || '',
+                        email: src?.email || '',
+                      };
+                    })()
                   : null
               }
               integrityTracker={rfqData.integrityTracker}

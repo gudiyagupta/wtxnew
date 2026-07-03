@@ -1,6 +1,7 @@
 // 'use client';
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import { formatUnit } from '@wtx/helper';
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
 import { trackMixpanelEvent } from 'apps/seller/utils';
@@ -130,7 +131,7 @@ const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
       btn_value: item?.openRFQ ? 'Open' : 'Invited',
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.quantity} ${item?.unit}`,
+      subtitle2_value: `${item?.quantity} ${formatUnit(item?.unit)}`,
       subtitle3: 'Amount:',
       subtitle3_value:
         ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}` || ' N/A',

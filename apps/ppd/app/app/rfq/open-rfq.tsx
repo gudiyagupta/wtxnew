@@ -10,6 +10,7 @@ import { useQuery } from '@apollo/client';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import { FETCH_BANK_LIST, GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { getKycStatus } from 'apps/ppd/utils';
+import { formatUnit } from '@wtx/helper';
 import Cookies from 'js-cookie';
 
 const OpenRFQ = (props: any) => {
@@ -104,7 +105,7 @@ const OpenRFQ = (props: any) => {
       id: item?._source?.id,
       subtitle1: `${item?._source?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?._source?.quantity} ${item?._source?.unit}`,
+      subtitle2_value: `${item?._source?.quantity} ${formatUnit(item?._source?.unit)}`,
       buyerId: item?._source?.buyerId,
       buyerName: item?._source?.buyerName,
       buyerImage: '',

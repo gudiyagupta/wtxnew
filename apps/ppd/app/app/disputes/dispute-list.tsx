@@ -1,6 +1,7 @@
 'use client';
 // third party modules
 import { useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
@@ -23,7 +24,7 @@ import newIcon from '../../../assets/NewIcon.png';
 const summaryConfig = [
   { label: 'New', keys: ['new'] },
   { label: 'Open', keys: ['open'] },
-  { label: 'In Progress', keys: ['in_progress', 'pending'] },
+  { label: 'Pending', keys: ['in_progress', 'pending'] },
   { label: 'Closed', keys: ['closed'] },
   { label: 'Resolved', keys: ['solved', 'resolved'] },
 ];
@@ -54,12 +55,10 @@ const normalizeStatus = (status: string | null) =>
 type IssueTypeFilterValue = 'all' | 'payment related' | 'order related' | 'generic';
 type StatusFilterValue =
   | 'all'
-  | 'new'
   | 'open'
   | 'pending'
   | 'closed'
-  | 'hold'
-  | 'in_progress';
+  | 'resolved';
 type SortOrderValue = 'asc' | 'desc';
 type SortOrderDraftValue = SortOrderValue | '';
 
@@ -70,12 +69,10 @@ const issueTypeOptions: Array<{ label: string; value: IssueTypeFilterValue }> = 
 ];
 
 const statusFilterOptions: Array<{ label: string; value: StatusFilterValue }> = [
-  { label: 'New', value: 'new' },
   { label: 'Open', value: 'open' },
   { label: 'Pending', value: 'pending' },
-  { label: 'closed', value: 'closed' },
-  { label: 'Hold', value: 'hold' },
-  { label: 'In progress', value: 'in_progress' },
+  { label: 'Closed', value: 'closed' },
+  { label: 'Resolved', value: 'resolved' },
 ];
 
 const sortOptions: Array<{ label: string; value: SortOrderValue }> = [
@@ -96,9 +93,17 @@ const defaultFilterDraft: FilterDraft = {
 };
 
 const DisputeList = () => {
+  // routing - used to read the `openModal` query param set by "Raise Dispute"
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   // states
   const [openCreateRequestModal, setOpenCreateRequestModal] =
     useState<boolean>(false);
+  // when navigated here with ?openModal=true, auto-open the modal once ready
+  const [autoOpenPending, setAutoOpenPending] = useState<boolean>(
+    () => searchParams?.get('openModal') === 'true'
+  );
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
@@ -250,6 +255,24 @@ const DisputeList = () => {
     }
   };
 
+  // auto-open the create-ticket modal when arriving from "Raise Dispute"
+  // (?openModal=true). Wait until the Zendesk client is ready, then strip the
+  // query param so a refresh doesn't re-open the modal.
+  useEffect(() => {
+    if (!autoOpenPending || !clientCreated) {
+      return;
+    }
+    setOpenCreateRequestModal(true);
+    setAutoOpenPending(false);
+
+    const params = new URLSearchParams(
+      Array.from(searchParams?.entries() ?? [])
+    );
+    params.delete('openModal');
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname);
+  }, [autoOpenPending, clientCreated]);
+
   const handleCreateClient = async () => {
     if (!userEmail || !userName) {
       toast.error('User name or email not available');
@@ -337,6 +360,7 @@ const DisputeList = () => {
         <div className={styles.summaryRow}>
           <div className={styles.summaryGrid}>
             {summaryCards.map((item) => (
+              item.label === 'New' ? null : (
               <div key={item.label} className={styles.summaryCard}>
                 <div className={styles.summaryMeta}>
                   <span className={styles.summaryLabel}>{item.label}</span>
@@ -346,6 +370,7 @@ const DisputeList = () => {
                   <span className={styles.summaryIcon}>{item.icon}</span>
                 )}
               </div>
+              )
             ))}
           </div>
         </div>

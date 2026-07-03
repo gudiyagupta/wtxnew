@@ -1,12 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatUnit } from '@wtx/helper';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Search, ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FilterPanel } from '../../components/seller-search/FilterPanel';
-import { VendorCard, Vendor, Product } from '../../components/seller-search/VendorCard';
+import {
+  VendorCard,
+  Vendor,
+  Product,
+} from '../../components/seller-search/VendorCard';
 import { CustomPagination } from '../../components';
 import { SkeletonVendorList } from '../../components/skeletons/SkeletonCard';
 import { SELLERS_BY_PRODUCT } from '../../graphql/queries';
@@ -23,7 +28,19 @@ import {
 } from '../../utils/motionVariants';
 
 // Helper to build address string from location object
-const formatLocationAddress = (loc: { addressLine1?: string; addressLine2?: string; city?: string; state?: string; country?: string; zipCode?: string } | null | undefined): string => {
+const formatLocationAddress = (
+  loc:
+    | {
+        addressLine1?: string;
+        addressLine2?: string;
+        city?: string;
+        state?: string;
+        country?: string;
+        zipCode?: string;
+      }
+    | null
+    | undefined
+): string => {
   if (!loc) return '';
   const parts = [
     loc.addressLine1,
@@ -37,7 +54,11 @@ const formatLocationAddress = (loc: { addressLine1?: string; addressLine2?: stri
 };
 
 // Helper function to map API response to Vendor interface
-const mapApiResponseToVendor = (item: { seller: any; products: any[]; farms?: any[] }): Vendor => {
+const mapApiResponseToVendor = (item: {
+  seller: any;
+  products: any[];
+  farms?: any[];
+}): Vendor => {
   const seller = item.seller;
   const products = item.products || [];
   const farms = item.farms || [];
@@ -45,15 +66,21 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[]; farms?: an
   // Get seller address string
   const addressParts = [];
   if (seller.address) {
-    if (seller.address.addressLine1) addressParts.push(seller.address.addressLine1);
+    if (seller.address.addressLine1)
+      addressParts.push(seller.address.addressLine1);
     if (seller.address.city) addressParts.push(seller.address.city);
     if (seller.address.state) addressParts.push(seller.address.state);
     if (seller.address.country) addressParts.push(seller.address.country);
     if (seller.address.postalCode) addressParts.push(seller.address.postalCode);
   }
   const sellerAddress = addressParts.length > 0 ? addressParts.join(', ') : '';
-  const farmAddress = farms.length > 0 ? formatLocationAddress(farms[0]?.location) : '';
-  const address = sellerAddress || farmAddress || seller.registrationInformation?.street || '';
+  const farmAddress =
+    farms.length > 0 ? formatLocationAddress(farms[0]?.location) : '';
+  const address =
+    sellerAddress ||
+    farmAddress ||
+    seller.registrationInformation?.street ||
+    '';
 
   // Get brand text from company logo or business name
   const brandText = seller.step3Data?.companyLogo?.name
@@ -83,17 +110,22 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[]; farms?: an
 
   // Map products
   const mappedProducts: Product[] = products.slice(0, 4).map((product: any) => {
-    const productImage = product.images && product.images.length > 0
-      ? product.images[0].url
-      : product.image || (typeof BECOME_SELLER === 'string' ? BECOME_SELLER : BECOME_SELLER.src);
+    const productImage =
+      product.images && product.images.length > 0
+        ? product.images[0].url
+        : product.image ||
+          (typeof BECOME_SELLER === 'string'
+            ? BECOME_SELLER
+            : BECOME_SELLER.src);
 
     const price = product.discountedPrice || product.unitPrice || '0';
-    const originalPrice = product.discountedPrice && product.unitPrice
-      ? product.unitPrice
-      : undefined;
+    const originalPrice =
+      product.discountedPrice && product.unitPrice
+        ? product.unitPrice
+        : undefined;
 
     const minOrder = product.minQuantity
-      ? `Min. order- ${product.minQuantity} ${product.unitType || ''}`
+      ? `Min. order- ${product.minQuantity} ${formatUnit(product.unitType) || ''}`
       : 'N/A';
 
     return {
@@ -102,7 +134,9 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[]; farms?: an
       title: product.name || 'Product',
       category: product.keywords || 'Category',
       currentPrice: `$${price}`,
-      originalPrice: originalPrice ? `$${originalPrice} Per ${product.unitType || 'Unit'}` : undefined,
+      originalPrice: originalPrice
+        ? `$${originalPrice} Per ${formatUnit(product.unitType) || 'Unit'}`
+        : undefined,
       minOrder,
       rating: product.rating || 0,
       productCategoryName: product.productCategoryName,
@@ -111,7 +145,8 @@ const mapApiResponseToVendor = (item: { seller: any; products: any[]; farms?: an
   });
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
-  const registeredBusinessName = seller.step1Data?.registeredBusinessName ?? seller.businessName;
+  const registeredBusinessName =
+    seller.step1Data?.registeredBusinessName ?? seller.businessName;
   const storefrontUrl = registeredBusinessName
     ? `${baseUrl}/seller-storefront/${slugify(registeredBusinessName)}`
     : '';
@@ -154,12 +189,22 @@ const SellerSearchPage = () => {
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [countrySearch, setCountrySearch] = useState('');
   const [verifiedFilter, setVerifiedFilter] = useState('all'); // 'all', 'verified', 'non-verified'
-  const [selectedCategory, setSelectedCategory] = useState<{ name: string; id: string } | null>(null);
-  const [selectedSubcategory, setSelectedSubcategory] = useState<{ name: string; id: string } | null>(null);
+  const [selectedStates, setSelectedStates] = useState<string[]>([]);
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<{
+    name: string;
+    id: string;
+  } | null>(null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<{
+    name: string;
+    id: string;
+  } | null>(null);
 
   const [appliedFilters, setAppliedFilters] = useState({
     minRating: '',
     selectedCountries: [] as string[],
+    selectedStates: [] as string[],
+    selectedCities: [] as string[],
     verifiedFilter: 'all',
     category: null as { name: string; id: string } | null,
     subcategory: null as { name: string; id: string } | null,
@@ -174,6 +219,8 @@ const SellerSearchPage = () => {
       minRating: null,
       limit: null,
       countries: null,
+      sellerState: null,
+      sellerCity: null,
       productSubCategoryName: null,
       // productSubCategoryId: null,
       productCategoryName: null,
@@ -196,6 +243,14 @@ const SellerSearchPage = () => {
 
     if (appliedFilters.selectedCountries.length > 0) {
       input.countries = appliedFilters.selectedCountries;
+    }
+
+    if (appliedFilters.selectedStates && appliedFilters.selectedStates.length > 0) {
+      input.sellerState = appliedFilters.selectedStates;
+    }
+
+    if (appliedFilters.selectedCities && appliedFilters.selectedCities.length > 0) {
+      input.sellerCity = appliedFilters.selectedCities;
     }
 
     if (appliedFilters.verifiedFilter === 'verified') {
@@ -227,17 +282,22 @@ const SellerSearchPage = () => {
   // Map API response to vendors
   const vendors = useMemo(() => {
     if (!data?.sellersByProduct?.items) return [];
-    return data.sellersByProduct.items.map((item: any) => mapApiResponseToVendor(item));
+    return data.sellersByProduct.items.map((item: any) =>
+      mapApiResponseToVendor(item)
+    );
   }, [data]);
 
   const totalItems = data?.sellersByProduct?.totalSellerCount || 0;
-  const resultsMessage = typeof data?.sellersByProduct?.message === 'string' ? data.sellersByProduct.message : undefined;
+  const resultsMessage =
+    typeof data?.sellersByProduct?.message === 'string'
+      ? data.sellersByProduct.message
+      : undefined;
   const resultsCountText = resultsMessage
-    ? (resultsMessage.includes('{count}') || resultsMessage.includes('{total}')
-        ? resultsMessage.replace(/\{(?:count|total)\}/i, String(totalItems))
-        : resultsMessage.includes('%d')
-          ? resultsMessage.replace('%d', String(totalItems))
-          : `${resultsMessage}`)
+    ? resultsMessage.includes('{count}') || resultsMessage.includes('{total}')
+      ? resultsMessage.replace(/\{(?:count|total)\}/i, String(totalItems))
+      : resultsMessage.includes('%d')
+      ? resultsMessage.replace('%d', String(totalItems))
+      : `${resultsMessage}`
     : `${totalItems} Growers & Suppliers found`;
   // Update search query from URL params and clear category filters when search query changes
   useEffect(() => {
@@ -248,7 +308,7 @@ const SellerSearchPage = () => {
     if (urlQuery) {
       setSelectedCategory(null);
       setSelectedSubcategory(null);
-      setAppliedFilters(prev => ({
+      setAppliedFilters((prev) => ({
         ...prev,
         category: null,
         subcategory: null,
@@ -267,20 +327,33 @@ const SellerSearchPage = () => {
     const debouncedQuery = debouncedSearchQuery.trim();
 
     if (debouncedQuery && debouncedQuery !== currentQuery) {
-      router.push(`/seller-search-page?q=${encodeURIComponent(debouncedQuery)}`);
+      router.push(
+        `/seller-search-page?q=${encodeURIComponent(debouncedQuery)}`
+      );
     } else if (!debouncedQuery && currentQuery) {
       router.push('/seller-search-page');
     }
   }, [debouncedSearchQuery, searchParams, router]);
+
+  // Cascade reset: when countries change, clear states and cities
+  useEffect(() => {
+    setSelectedStates([]);
+    setSelectedCities([]);
+  }, [selectedCountries]);
+
+  // Cascade reset: when states change, clear cities
+  useEffect(() => {
+    setSelectedCities([]);
+  }, [selectedStates]);
 
   const handleRatingChange = (rating: string) => {
     setMinRating(rating);
   };
 
   const handleCountryToggle = (country: string) => {
-    setSelectedCountries(prev =>
+    setSelectedCountries((prev) =>
       prev.includes(country)
-        ? prev.filter(c => c !== country)
+        ? prev.filter((c) => c !== country)
         : [...prev, country]
     );
   };
@@ -293,10 +366,24 @@ const SellerSearchPage = () => {
     setVerifiedFilter(filter);
   };
 
+  const handleStateToggle = (state: string) => {
+    setSelectedStates((prev) =>
+      prev.includes(state) ? prev.filter((s) => s !== state) : [...prev, state]
+    );
+  };
+
+  const handleCityToggle = (city: string) => {
+    setSelectedCities((prev) =>
+      prev.includes(city) ? prev.filter((c) => c !== city) : [...prev, city]
+    );
+  };
+
   const handleApply = () => {
     setAppliedFilters({
       minRating,
       selectedCountries,
+      selectedStates,
+      selectedCities,
       verifiedFilter,
       category: selectedCategory,
       subcategory: selectedSubcategory,
@@ -311,9 +398,13 @@ const SellerSearchPage = () => {
     setVerifiedFilter('all');
     setSelectedCategory(null);
     setSelectedSubcategory(null);
+    setSelectedStates([]);
+    setSelectedCities([]);
     setAppliedFilters({
       minRating: '',
       selectedCountries: [],
+      selectedStates: [],
+      selectedCities: [],
       verifiedFilter: 'all',
       category: null,
       subcategory: null,
@@ -322,7 +413,12 @@ const SellerSearchPage = () => {
     // Note: refetch() is not needed here - useQuery will automatically refetch when appliedFilters changes
   };
 
-  const handleCategoryClick = (categoryName: string, categoryId: string, subcategoryName?: string, subcategoryId?: string) => {
+  const handleCategoryClick = (
+    categoryName: string,
+    categoryId: string,
+    subcategoryName?: string,
+    subcategoryId?: string
+  ) => {
     let newCategory: { name: string; id: string } | null = null;
     let newSubcategory: { name: string; id: string } | null = null;
 
@@ -341,6 +437,8 @@ const SellerSearchPage = () => {
     setAppliedFilters({
       minRating,
       selectedCountries,
+      selectedStates,
+      selectedCities,
       verifiedFilter,
       category: newCategory,
       subcategory: newSubcategory,
@@ -407,12 +505,16 @@ const SellerSearchPage = () => {
             onReset={handleReset}
             showCategories={showCategories}
             onCategoryClick={handleCategoryClick}
+            selectedStates={selectedStates}
+            onStateToggle={handleStateToggle}
+            selectedCities={selectedCities}
+            onCityToggle={handleCityToggle}
           />
         </aside>
 
         {/* Results Section */}
         <main className={styles.resultsSection}>
-          <h3 className='p-5'>Find Growers and Suppliers</h3>
+          <h3 className="p-5">Find Growers and Suppliers</h3>
 
           {/* Stage 1: Search bar with focus elevation */}
           <div className={styles.searchBarContainer}>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { SECONDARY_ORDER_DETAIL, DELETE_SECONDARY_ORDER, TRACK_MARKETPLACE_ORDER_VIEW } from 'apps/buyer/graphql/queries';
 import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard } from '@wtx/shared/ui';
@@ -46,6 +46,39 @@ export default function SecondaryOrderDetailsPage() {
 
   // Track marketplace order view mutation
   const [trackMarketplaceOrderView] = useMutation(TRACK_MARKETPLACE_ORDER_VIEW);
+
+  // Livestock data detection and processing
+  const livestockData = useMemo(() => {
+    const poDetails = orderData?.poDetails;
+    if (!poDetails) return null;
+
+    // Check from various sources for livestock data
+    const productSummary = poDetails?.livestockData?.productSummary || poDetails?.productSummary;
+    const attributes = poDetails?.livestockData?.attributes || poDetails?.attributes;
+    const shipmentDetails = poDetails?.livestockData?.shipmentDetails || poDetails?.shipmentDetails;
+    const productData = poDetails?.productData;
+
+    // Check if it's livestock
+    const productType = String(
+      productSummary?.productType ||
+      attributes?.productType ||
+      shipmentDetails?.productType ||
+      ''
+    ).toLowerCase().trim();
+
+    if (productType !== 'livestock' && productType !== 'livestock_breeds') {
+      return null;
+    }
+
+    return {
+      productSummary,
+      attributes,
+      shipmentDetails,
+      productData,
+    };
+  }, [orderData]);
+
+  const isLivestockProduct = Boolean(livestockData);
 
   // Track view when page loads
   useEffect(() => {
@@ -295,25 +328,53 @@ export default function SecondaryOrderDetailsPage() {
       </div>
 
       {/* Transport Details Card */}
-      {(orderData?.poDetails?.packageDimensions?.length > 0 || 
-        orderData?.poDetails?.pickupAddress || 
-        orderData?.poDetails?.deliveryAddress) && (
+      {(() => {
+        const dimensionKeys: { key: string; type: string }[] = [
+          { key: 'boxDimensions', type: 'Box' },
+          { key: 'bagDimensions', type: 'Bag' },
+          { key: 'barrelDimensions', type: 'Barrel' },
+          { key: 'containerDimensions', type: 'Container' },
+        ];
+        const rawPackageData: Record<string, unknown>[] = orderData?.poDetails?.packageData || [];
+        const deliveryPackageData = rawPackageData.flatMap((pkg: Record<string, unknown>) => {
+          const expanded = dimensionKeys
+            .filter(({ key }) => pkg[key] && typeof pkg[key] === 'object' && Object.keys(pkg[key] as object).length > 0)
+            .map(({ key, type }) => ({ ...pkg, packageType: type, [key]: pkg[key] }));
+          return expanded.length > 0 ? expanded : [pkg];
+        });
+
+        if (
+          deliveryPackageData.length === 0 &&
+          !orderData?.poDetails?.pickupAddress &&
+          !orderData?.poDetails?.deliveryAddress &&
+          !isLivestockProduct
+        ) return null;
+
+        return (
         <div className={styles.transportSection}>
           <TransportDetailsCard
-            packages={orderData?.poDetails?.packageDimensions?.map((pkg: any) => ({
-              length: pkg.length,
-              width: pkg.width,
-              height: pkg.height,
-              measurementUnit: pkg.measurementUnit,
-              weight: pkg.weight,
-              unit: pkg.unit,
-              boxCount: pkg.boxCount,
-            })) || []}
+            packages={deliveryPackageData}
             trackerData={orderData?.poDetails?.integrityTracker && orderData?.poDetails?.trackerFee ? {
               trackerRequired: orderData.poDetails.trackerFee > 0 ? '1' : '0',
               trackerCost: orderData.poDetails.trackerFee?.toString(),
             } : null}
-            pickupAddress={orderData?.poDetails?.pickupAddress ? {
+            pickupAddress={shouldHideDeliveryAddress ? null : (() => {
+              const rawDelivery = orderData?.poDetails?.deliveryAddress;
+              const deliveryAddr = Array.isArray(rawDelivery) ? rawDelivery[0] : rawDelivery;
+              return deliveryAddr ? {
+                addressLine1: deliveryAddr.addressLine1,
+                addressLine2: deliveryAddr.addressLine2,
+                city: deliveryAddr.city,
+                state: deliveryAddr.state,
+                country: deliveryAddr.country,
+                zipCode: deliveryAddr.postalCode || deliveryAddr.zipCode || deliveryAddr.pincode,
+                phoneNumber: deliveryAddr.phoneNumber || deliveryAddr.phone,
+                addressLableName: deliveryAddr.addressLableName,
+                contactName: deliveryAddr.contactName,
+                email: deliveryAddr.email,
+              } : null;
+            })()}
+            deliveryAddress={orderData?.poDetails?.pickupAddress ? {
               firmName: orderData?.sellerDetails?.businessName || '',
               addressLine1: orderData.poDetails.pickupAddress.addressLine1,
               addressLine2: orderData.poDetails.pickupAddress.addressLine2,
@@ -322,26 +383,21 @@ export default function SecondaryOrderDetailsPage() {
               country: orderData.poDetails.pickupAddress.country,
               zipCode: orderData.poDetails.pickupAddress.postalCode || orderData.poDetails.pickupAddress.zipCode || orderData.poDetails.pickupAddress.pincode,
               contactPerson: orderData.poDetails.pickupAddress.assignedDriverName || orderData?.sellerDetails?.businessName || '',
-              phoneNumber: orderData.poDetails.pickupAddress.phone,
-            } : null}
-            deliveryAddress={shouldHideDeliveryAddress ? null : orderData?.poDetails?.deliveryAddress ? {
-              firmName: orderData.poDetails.buyer?.fullName,
-              addressLine1: orderData.poDetails.deliveryAddress.addressLine1,
-              addressLine2: orderData.poDetails.deliveryAddress.addressLine2,
-              city: orderData.poDetails.deliveryAddress.city,
-              state: orderData.poDetails.deliveryAddress.state,
-              country: orderData.poDetails.deliveryAddress.country,
-              zipCode: orderData.poDetails.deliveryAddress.postalCode || orderData.poDetails.deliveryAddress.zipCode || orderData.poDetails.deliveryAddress.pincode,
-              contactPerson: orderData.poDetails.buyer?.fullName,
-              phoneNumber: orderData.poDetails.buyer?.phone,
+              phoneNumber: orderData.poDetails.pickupAddress.phoneNumber || orderData.poDetails.pickupAddress.phone,
+              addressLableName: orderData.poDetails.pickupAddress.addressLableName,
+              contactName: orderData.poDetails.pickupAddress.contactName,
+              email: orderData.poDetails.pickupAddress.email,
             } : null}
             hidePreparationAddress={shouldHideDeliveryAddress}
             integrityTracker={orderData?.poDetails?.integrityTracker}
             farmName={orderData?.poDetails?.farmData?.farmName}
             sellerDetails={orderData?.sellerDetails}
+            isLivestockProduct={isLivestockProduct}
+            livestockData={livestockData}
           />
         </div>
-      )}
+        );
+      })()}
 
       {/* Additional Notes by Seller */}
       {(orderData?.poDetails?.notes || orderData?.description) && (

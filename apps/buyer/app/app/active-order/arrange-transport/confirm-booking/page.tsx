@@ -6,7 +6,11 @@ import { useQuery, useMutation } from '@apollo/client';
 import { useDispatch, useSelector } from 'react-redux';
 import moment from 'moment';
 import { CenteredLoader } from 'apps/buyer/components';
-import { THIRD_PARTY_ORDER_DETAIL, CONFIRM_BOOKING } from 'apps/buyer/graphql/queries/new-rfq/third-party';
+import { THIRD_PARTY_ORDER_DETAIL, CONFIRM_BOOKING, ATTACH_FEDEX_PRE_DOCUMENT } from 'apps/buyer/graphql/queries/new-rfq/third-party';
+import { GET_TRADE_DOCUMENTS_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { TradeDocumentsSection, TradeDocument, UploadTradeDocumentPayload } from '@wtx/shared/ui';
+import { Storage } from 'aws-amplify';
+import AttachmentViewer from 'apps/buyer/components/message/attachment-viewer';
 import ThirdPartyPaymentSection from 'apps/buyer/components/third-party-flow/ThirdPartyPaymentSection';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
@@ -63,6 +67,24 @@ const getPickupDataFromStorage = (poId: string) => {
   }
   return null;
 };
+
+function normalizeDocType(apiType: string): string {
+  const lower = (apiType ?? '').toLowerCase();
+  if (lower === 'other') return 'other_customs';
+  return lower;
+}
+function formatTradeDocDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString('en-US', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+  } catch { return iso; }
+}
+function formatUploadedByRole(role: string): string {
+  const map: Record<string, string> = { buyer: 'Buyer', seller: 'Seller', ppd: 'PPD', transx: 'GoX' };
+  return map[(role ?? '').toLowerCase()] ?? role ?? '';
+}
 
 export default function ConfirmBookingPage() {
   const router = useRouter();
@@ -121,6 +143,18 @@ export default function ConfirmBookingPage() {
 
   const order = orderData?.getOrder?.data;
 
+  // Derive childPoId early so the trade-docs query can use the correct order ID for FedEx
+  const storedPickupData = useMemo(() => getPickupDataFromStorage(poId), [poId]);
+
+  const childPoId = useMemo(() => {
+    return (
+      order?.childPoId ||
+      storedPickupData?.childPoId ||
+      order?.fedexChildOrderMeta?.[0]?.childOrderId ||
+      null
+    );
+  }, [order?.childPoId, order?.fedexChildOrderMeta, storedPickupData]);
+
   // Get Platform Fee
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const platformFeeItem = useMemo(() => {
@@ -139,7 +173,72 @@ export default function ConfirmBookingPage() {
   // Mutations
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const [confirmBooking] = useMutation(CONFIRM_BOOKING);
-  const storedPickupData = useMemo(() => getPickupDataFromStorage(poId), [poId]);
+  const [attachFedexPreDocMutation] = useMutation(ATTACH_FEDEX_PRE_DOCUMENT);
+
+  // For FedEx orders the trade docs are stored against the child order ID (fedexChildOrderMeta[0].childOrderId),
+  // not the main order ID. Use childPoId when available so GET_TRADE_DOCUMENTS_LIST returns the right docs.
+  const tradeDocsOrderId = childPoId || poId;
+  const { data: preTradeDocsData, refetch: refetchPreTradeDocs } = useQuery(
+    GET_TRADE_DOCUMENTS_LIST,
+    {
+      variables: { input: { orderId: tradeDocsOrderId ?? '' } },
+      skip: !tradeDocsOrderId,
+      fetchPolicy: 'cache-and-network',
+    }
+  );
+
+  const preTradeDocuments: TradeDocument[] = (
+    preTradeDocsData?.getTradeDocumentsList?.data ?? []
+  ).map((doc: any): TradeDocument => ({
+    id: doc.id,
+    name: doc.document?.name ?? 'Unknown',
+    documentType: normalizeDocType(doc.documentType ?? ''),
+    uploadedBy: formatUploadedByRole(doc.uploadedBy ?? ''),
+    uploadedByRole: '',
+    uploadedAt: doc.createdAt ? formatTradeDocDate(doc.createdAt) : '',
+    url: doc.document?.url ?? '',
+  }));
+
+  const handlePreDocUpload = async (payload: UploadTradeDocumentPayload) => {
+    const toastId = toast.loading('Uploading document...');
+    try {
+      const ext = payload.file.name.split('.').pop() ?? 'bin';
+      const s3Key = `trade-docs/WTX-${Date.now()}.${ext}`;
+      const stored = await Storage.put(s3Key, payload.file, { contentType: payload.file.type });
+      const signedUrl = await Storage.get(stored.key, { level: 'public' });
+      const cleanUrl = (signedUrl as string).split('?')[0];
+      const hasFedexChildOrders = Array.isArray(order?.fedexChildOrderMeta) && order.fedexChildOrderMeta.length > 0;
+      const isFedex = hasFedexChildOrders || [order?.thirdPartyServiceType, storedPickupData?.serviceType, order?.serviceType]
+        .some((s) => s?.toUpperCase().includes('FEDEX'));
+      const orderType = isFedex ? 'thirdParty' : 'gox';
+      const { data: uploadData } = await attachFedexPreDocMutation({
+        variables: {
+          input: {
+            orderId: childPoId || poId,
+            documentType: payload.documentType.toUpperCase(),
+            orderType,
+            document: {
+              id: stored.key,
+              url: cleanUrl,
+              name: payload.file.name,
+              type: payload.file.type,
+            },
+            notes: payload.notes || null,
+          },
+        },
+      });
+      if (uploadData?.attachFedexPreDocument?.success) {
+        toast.success('Document uploaded successfully');
+        refetchPreTradeDocs?.();
+      } else {
+        toast.error(uploadData?.attachFedexPreDocument?.message || 'Upload failed');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Upload failed');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
 
   // Get totalNetFedExCharge from localStorage (stored during arrange transport)
   const totalNetFedExCharge = useMemo(() => {
@@ -351,6 +450,26 @@ export default function ConfirmBookingPage() {
     return storedPickupData?.pickupConfirmationCode || null;
   }, [order?.pickupConfirmationCode, storedPickupData]);
 
+  const requestedBoxCount = useMemo(() => {
+    const parsedPackageCount = Number(storedPickupData?.packageCount);
+    return Number.isFinite(parsedPackageCount) && parsedPackageCount > 0
+      ? parsedPackageCount
+      : null;
+  }, [storedPickupData]);
+
+  // Per-package box count actually allocated to this FedEx split shipment,
+  // keyed by packageIndex - falls back to the package's total boxCount when no split exists.
+  const splitBoxCountByPackageIndex = useMemo(() => {
+    const allocations = order?.fedexChildOrderMeta?.[0]?.splitPackageAllocations;
+    if (!Array.isArray(allocations)) return {};
+    return allocations.reduce((acc: Record<number, number>, alloc: any) => {
+      if (alloc?.packageIndex !== undefined && alloc?.packageIndex !== null) {
+        acc[alloc.packageIndex] = alloc.boxCount;
+      }
+      return acc;
+    }, {} as Record<number, number>);
+  }, [order?.fedexChildOrderMeta]);
+
   // Build DeliveryData from order.packageDimensions
   useEffect(() => {
     const packageDimensions = order?.packageDimensions;
@@ -367,8 +486,10 @@ export default function ConfirmBookingPage() {
       
       const deliveryItem: any = {
         index: packageIndex,
+        packageIndex: pkg.packageIndex ?? index,
+        packageType: pkg.packageType || 'Box',
         fedexData: { serviceType },
-        requestedBoxCount: pkg.boxCount || 0,
+        requestedBoxCount: requestedBoxCount || pkg.boxCount || 0,
       };
 
       // Add extraParams only if international and package details exist
@@ -406,7 +527,7 @@ export default function ConfirmBookingPage() {
     });
 
     setDeliveryDataInput(deliveryData);
-  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment, selectedPickupServiceType]);
+  }, [order?.packageDimensions, packageDetailsData, isInternationalShipment, selectedPickupServiceType, requestedBoxCount]);
 
   // PayX Extra Body
   const PayxExtraBody = useMemo(() => buildPayxExtraBody(
@@ -451,7 +572,7 @@ export default function ConfirmBookingPage() {
       // Build payload matching ConfirmShipment structure and user example
       const input: any = {
         paymentId,
-        poId,
+        poId: childPoId || poId,
         pickupConfirmationCode,
         DeliveryData: deliveryDataInput,
         subOrderData: [],
@@ -516,7 +637,7 @@ export default function ConfirmBookingPage() {
       toast.dismiss(toastId);
       toast.error(err.message || 'Booking confirmation failed');
     }
-  }, [order, poId, pickupConfirmationCode, deliveryDataInput, totalAmount, buyerDetails, confirmBooking, dispatch, isBookingSubmitting, isBookingConfirmed]);
+  }, [order, poId, childPoId, pickupConfirmationCode, deliveryDataInput, totalAmount, buyerDetails, confirmBooking, dispatch, isBookingSubmitting, isBookingConfirmed]);
 
   // Direct Bank Transfer API Call
   const makeDirectTransferApiCall = useCallback(async ({
@@ -537,6 +658,7 @@ export default function ConfirmBookingPage() {
           input: {
             paymentBy: 'SHIPMENT',
             accountId: userId,
+            ...(childPoId ? { orderId: childPoId } : {}),
             amount: totalAmount.toFixed(2),
             receipientEmail: ADMIN_EMAIL,
             receipientId: ADMIN_RECIPIENT_ID,
@@ -566,7 +688,7 @@ export default function ConfirmBookingPage() {
       toast.error(err.message || 'Payment failed');
       setTransferLoader(false);
     }
-  }, [order, userId, totalAmount, createPayment, handleConfirmBooking]);
+  }, [order, userId, childPoId, totalAmount, createPayment, handleConfirmBooking]);
 
   // Handle payment mode change
   const handlePaymentModeChange = useCallback((mode: 'bank' | 'payx') => {
@@ -675,8 +797,9 @@ export default function ConfirmBookingPage() {
                 {order.packageDimensions?.length ? (
                   order.packageDimensions.map((pkg: any, index: number) => {
                     const isOpen = packageOpenState[index] ?? (index === 0);
-                    const dimensionUnit = pkg.dimensionUnit || pkg.unit || 'IN';
+                    const dimensionUnit = pkg.dimensionUnit || pkg.measurementUnit || 'CM';
                     const weightUnit = pkg.unit || 'KG';
+                    const displayBoxCount = splitBoxCountByPackageIndex[index] ?? pkg.boxCount ?? 0;
                     return (
                       <div key={index} className={styles.packageItem}>
                         <button
@@ -720,7 +843,7 @@ export default function ConfirmBookingPage() {
                                 <div className={styles.packageRow}>
                                   <span className={styles.packageLabel}>No. of Boxes:</span>
                                   <span className={styles.packageValue}>
-                                    {String(pkg.boxCount || 0).padStart(2, '0')}
+                                    {String(displayBoxCount || 0).padStart(2, '0')}
                                   </span>
                                 </div>
                               </div>
@@ -746,6 +869,18 @@ export default function ConfirmBookingPage() {
                   <div className={styles.noPackages}>No packages available</div>
                 )}
               </div>
+
+              {/* Trade Documents Section - only for international shipments */}
+              {order?.isInternational && (
+                <TradeDocumentsSection
+                  orderStatus={order?.orderStatus ?? ''}
+                  documents={preTradeDocuments}
+                  canUpload={true}
+                  onUpload={handlePreDocUpload}
+                  forceVisible={true}
+                  AttachmentViewer={AttachmentViewer}
+                />
+              )}
 
               {/* Delivery Details */}
               <div className={styles.detailsSection}>

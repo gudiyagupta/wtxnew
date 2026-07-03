@@ -237,6 +237,12 @@ export default function PpdAdditionalProduct({
     return null;
   }
 
+  const hasRenderableProducts = additionalRequiredProduct.some(
+    (p: AdditionalProduct) => (p.sellerPoId && p.connectedOrder) || (p.rfqId && !p.sellerPoId)
+  );
+
+  if (!hasRenderableProducts) return null;
+
   return (
     <>
 

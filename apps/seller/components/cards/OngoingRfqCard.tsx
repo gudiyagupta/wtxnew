@@ -1,8 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useMutation } from '@apollo/client';
 import { RfqItem, RfqStatus } from 'apps/seller/components/new-rfq/types';
 import styles from 'apps/seller/app/app/new-rfq/active-rfq.module.css';
 import detailStyles from './SummaryInfoCard.module.css';
+import { CANCEL_QUOTE } from 'apps/seller/graphql/mutation/direct-bank';
+import toast from 'react-hot-toast';
+import { formatUnit } from '@wtx/helper';
 
 const formatDateTime = (dateString?: string) => {
   if (!dateString) return 'N/A';
@@ -104,9 +108,48 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
   const router = useRouter();
   const { label: statusLabel, tone } = statusMeta[rfq.status];
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const [cancelQuote] = useMutation(CANCEL_QUOTE);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    if (menuOpen) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [menuOpen]);
+
+  const handleCancelConfirm = async () => {
+    try {
+      setCancelLoading(true);
+      const { data } = await cancelQuote({
+        variables: { input: { quoteId: rfq.id, reason: "Don't need" } },
+      });
+      if (data?.cancelQuote?.success) {
+        toast.success(data.cancelQuote.message || 'Order cancelled successfully');
+        setShowCancelModal(false);
+        setTimeout(() => window.location.reload(), 1000);
+      } else {
+        toast.error(data?.cancelQuote?.message || 'Failed to cancel order');
+        setShowCancelModal(false);
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Something went wrong');
+      setShowCancelModal(false);
+    } finally {
+      setCancelLoading(false);
+    }
+  };
+
   const handleCardClick = useCallback(() => {
       window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}`;
-    
+
   }, [router, rfq.id]);
 
   const rfqId = formatRfqId(rfq.id);
@@ -115,7 +158,7 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
 
   const quantityLabel =
     typeof rfq.quantity === 'number'
-      ? `${rfq.quantity}${rfq.unit ? ` ${rfq.unit}` : ''}`
+      ? `${rfq.quantity}${rfq.unit ? ` ${formatUnit(rfq.unit)}` : ''}`
       : 'N/A';
 
   const integrityLabel =
@@ -205,16 +248,58 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
           >
             <i className="bi bi-chat-dots" />
           </button>
-          <button
-            type="button"
-            className={styles.rfqMenuButton}
-            onClick={(e) => {
-              e.stopPropagation();
-            }}
-            aria-label="More options"
-          >
-            <i className="bi bi-three-dots-vertical" />
-          </button>
+          <div ref={menuRef} style={{ position: 'relative', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <button
+              type="button"
+              className={styles.rfqMenuButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen((prev) => !prev);
+              }}
+              aria-label="More options"
+            >
+              <i className="bi bi-three-dots-vertical"></i>
+            </button>
+            {menuOpen && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '100%',
+                  right: 0,
+                  zIndex: 100,
+                  background: '#ffffff',
+                  border: '1px solid #e4e7ec',
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+                  minWidth: '150px',
+                  overflow: 'hidden',
+                }}
+              >
+                <button
+                  type="button"
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    padding: '10px 16px',
+                    background: 'transparent',
+                    border: 'none',
+                    textAlign: 'left',
+                    fontSize: '14px',
+                    color: '#b42318',
+                    cursor: 'pointer',
+                    fontWeight: 500,
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMenuOpen(false);
+                    setShowCancelModal(true);
+                  }}
+                >
+                  Cancel Order
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -231,11 +316,17 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
           <span className={styles.badge}>
             {rfq.metrics.views} Viewed
           </span>
-          {
-            rfq?.preferredLocation && (
-              <span className={styles.badge}>{rfq?.preferredLocation}</span>
-            )
-          }
+          {rfq?.preferredLocationDetails?.length ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {rfq.preferredLocationDetails.map((loc, i) => (
+                <span key={i} className={styles.badge}>
+                  {[loc.city, loc.state, loc.country].filter(Boolean).join(', ')}
+                </span>
+              ))}
+            </div>
+          ) : rfq?.preferredLocation ? (
+            <span className={styles.badge}>{rfq.preferredLocation}</span>
+          ) : null}
         </div>
         <div className={styles.expiryBadge}>
           {formatExpiryLabel(rfq.expiresOn)}
@@ -263,6 +354,58 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
           </div>
         </div>
       </div>
+      {showCancelModal && (
+        <div
+          className="modal show d-block"
+          style={{ background: '#00000080', position: 'fixed', inset: 0, zIndex: 1050 }}
+          role="dialog"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Cancel Order</h5>
+              </div>
+              <div className="modal-body">
+                <p style={{ margin: 0, fontSize: '15px', color: '#344054' }}>
+                  Are you sure you want to cancel this order? This action cannot be undone.
+                </p>
+              </div>
+              <div className="modal-footer" style={{ gap: '10px' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowCancelModal(false);
+                  }}
+                  disabled={cancelLoading}
+                >
+                  No
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCancelConfirm();
+                  }}
+                  disabled={cancelLoading}
+                >
+                  {cancelLoading ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" />
+                      Cancelling...
+                    </>
+                  ) : (
+                    'Yes, Cancel'
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </article>
   );
 };

@@ -314,7 +314,7 @@ export function Menu() {
                         </Link>
                       </div>
                       <div className="col-lg-2 col-12 mb-4 mb-lg-0">
-                        <h6 className="text-primary ps-3">Trade Services</h6>
+                        <h6 className="text-primary ps-3">Sourcing Services</h6>
                         <Link className="dropdown-item" href="/trade-assurance">
                           Trade Assurance
                         </Link>

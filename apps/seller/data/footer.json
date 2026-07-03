@@ -1,41 +1,40 @@
 [
   {
-    "name": "Platform",
-    "items": [
-      {
-        "name": "Why World TradeX",
-        "href": "/why"
-      },
-      {
-        "name": "How to sell on World TradeX",
-        "href": "/how-to-sell"
-      },
-      {
-        "name": "RFQ",
-        "href": "/rfq"
-      }
-
+    "title": "Customer Support",
+    "links": [
+      { "text": "Help Center", "base": "buyer", "path": "/contact-us" }
     ]
   },
   {
-    "name": "Solutions",
-    "items": [
-      {
-        "name": "Global e-Commerce Markets",
-        "href": "/ecommerce"
-      },
-      {
-        "name": "B2B and wholesale business",
-        "href": "/wholesale-business"
-      },
-      {
-        "name": "Global buy, global sell",
-        "href": "/global-buy-global-sell"
-      },
-        {
-        "name": "Investor",
-        "href": "/investor"
-      }
+    "title": "Buyer Protection",
+    "links": [
+      { "text": "Safe and Easy Payments", "base": "buyer", "path": "/safe-and-easy-payments" },
+      { "text": "On-Time Shipping", "base": "gox", "path": "" }
+    ]
+  },
+  {
+    "links": [
+      { "text": "Privacy Policy", "url": "/privacy-policy" },
+      { "text": "Terms and Conditions", "url": "/terms" }
+    ]
+  },
+  {
+    "title": "Source on World TradeX",
+    "links": [
+      { "text": "World TradeX Logistics", "base": "gox", "path": "" }
+    ]
+  },
+  {
+    "title": "Sell on World TradeX",
+    "links": [
+      { "text": "Become a Verified Supplier", "url": "/verified-supplier" },
+      { "text": "Partnerships", "base": "buyer", "path": "/contact-us" }
+    ]
+  },
+  {
+    "title": "Get to Know Us",
+    "links": [
+      { "text": "About World TradeX", "base": "buyer", "path": "/get-to-know-us" }
     ]
   }
 ]

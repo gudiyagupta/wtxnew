@@ -1,7 +1,7 @@
 'use client';
 // third party
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import {
@@ -14,6 +14,10 @@ import {
   TrackerRequirementCard,
   AdditionalNotesCard,
   ContentCard,
+  PackageDimensionsForm,
+  FIELD_KEY_MAP,
+  type GoxPackage,
+  type PackageType,
 } from '@wtx/shared/ui';
 import { OpenRfqSkeleton } from './OpenRfqSkeleton';
 import { useQuery, useLazyQuery, useMutation } from '@apollo/client';
@@ -26,16 +30,14 @@ import {
   attachmentProps,
   businessAddressProps,
   businessProps,
-  Dimension,
-  Package,
   Product,
   RfqProps,
-  Weight,
 } from '../interfaces';
 import useOpenRfqQuote from '../useOpenRfqQuote';
 import { formatDate } from 'apps/seller/utils/functions';
 import AddressComponent from '../AddressComponent';
 import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
+import { GET_PACKAGE_TYPES } from 'apps/seller/graphql/queries';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import Filters from '../../../../components/modal/view-full-screen';
 import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
@@ -52,9 +54,24 @@ import { GET_TRACKER_INVENTORY } from 'apps/seller/graphql/queries/tracker';
 import StockWarningModal from '../../../../components/modal/StockWarningModal';
 import moment from 'moment';
 import { Edit3, MessageCircle } from 'lucide-react';
-import { PackageDimensionsCard } from '../package-dimensions-card';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 import { getCalendarDayDifference } from '@wtx/helper';
+import {
+  buildSmartFillNotes,
+  buildSmartFillPackage,
+  fieldValue,
+  flattenSmartFillAttributes,
+  matchSmartFillProduct,
+  parseSmartFillDays,
+  parseSmartFillNumber,
+  shouldFill,
+  SmartFillCard,
+} from 'apps/seller/components/SmartFill';
+import type {
+  SmartFillDataPayload,
+} from 'apps/seller/components/SmartFill/types';
+
+const SMART_FILL_ENABLED = process.env.NEXT_PUBLIC_SMART_FILL_ENABLED === 'true';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -97,7 +114,7 @@ const RfqOpenSendQuote = (props: any) => {
 
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
-  const [packageError, setPackageError] = useState<boolean>(false);
+  const [packageErrors, setPackageErrors] = useState<Record<number, Partial<Record<keyof GoxPackage, string>>>>({});
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [hsnCode, setHsnCode] = useState('');
   const [hasShownPopup, setHasShownPopup] = useState(false);
@@ -120,6 +137,8 @@ const RfqOpenSendQuote = (props: any) => {
   const [supportingDocs, setSupportingDocs] = useState<any[]>([]);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [showSmartFill, setShowSmartFill] = useState(SMART_FILL_ENABLED);
+  const [smartFillNoProductMatch, setSmartFillNoProductMatch] = useState(false);
   const [newAddressData, setNewAddressData] = useState({
     addressLine1: '',
     addressLine2: '',
@@ -132,7 +151,8 @@ const RfqOpenSendQuote = (props: any) => {
     phone: '',
     email: '',
   });
-    // fetch seller profile to get step1Data addresses
+
+  // fetch seller profile to get step1Data addresses
   const { data: sellerDetailsData, refetch: refetchSellerDetails } = useQuery(GET_USER_DETAILS, {
     variables: { sellerId: currentSeller },
     skip: !currentSeller,
@@ -141,7 +161,19 @@ const RfqOpenSendQuote = (props: any) => {
 
   const [addStep1Address] = useMutation(ADD_STEP1_ADDRESS);
 
+  // Package types for the new package dimensions form.
+  // Memoize so the array identity stays stable across renders — otherwise a new
+  // array every render would make the backfill effect below (which depends on
+  // `packageTypes` and calls setPackages) loop infinitely and freeze the page,
+  // blocking all interaction including sidebar navigation.
+  const { data: packageTypesData, loading: packageTypesLoading } = useQuery(GET_PACKAGE_TYPES);
+  const packageTypes: PackageType[] = useMemo(
+    () => (packageTypesData?.getPackageTypes?.data ?? []).filter((t: PackageType) => t.isActive),
+    [packageTypesData]
+  );
+
   // Tracker inventory (for banner visibility)
+
   const { data: trackerInventoryData } = useQuery(GET_TRACKER_INVENTORY, {
     fetchPolicy: 'network-only',
     skip: !currentSeller,
@@ -181,7 +213,8 @@ const RfqOpenSendQuote = (props: any) => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
-    useEffect(() => {
+  // Populate all farm addresses on initial load (before any product is selected)
+  useEffect(() => {
     const allFarms: any[] = _farmData?.getFarmDetails?.data || [];
     if (!allFarms.length) return;
     // Only set if no product selected yet — product selection will re-set with correct ordering
@@ -206,12 +239,25 @@ const RfqOpenSendQuote = (props: any) => {
     }
   }, [_farmData]);
 
-
   useEffect(() => {
     if (matchedItem) {
       fetchDetails(matchedItem);
     }
   }, [matchedItem]);
+
+  // Backfill packageTypeId once packageTypes list is available (timing guard)
+  useEffect(() => {
+    if (!packageTypes.length) return;
+    setPackages((prev) =>
+      prev.map((pkg) => {
+        if (pkg.packageTypeId || !pkg.packageTypeName) return pkg;
+        const matched = packageTypes.find(
+          (t: PackageType) => t.name?.toLowerCase() === pkg.packageTypeName.toLowerCase()
+        );
+        return matched ? { ...pkg, packageTypeId: matched.id } : pkg;
+      })
+    );
+  }, [packageTypes]);
 
   // Close product menu when clicking outside
   useEffect(() => {
@@ -270,21 +316,69 @@ const RfqOpenSendQuote = (props: any) => {
         setProductId(matchedItem?.productId || '');
 
         // Set packages if available
-        if (matchedItem?.packageDimensions?.length > 0) {
-          const formattedPackages = matchedItem.packageDimensions.map((pkg: any, index: number) => ({
-            id: index + 1,
-            dimension: {
-              length: pkg.length?.toString() || '',
-              width: pkg.width?.toString() || '',
-              height: pkg.height?.toString() || '',
-              unit: pkg.measurementUnit || '',
-            },
-            weight: {
-              noOfboxes: pkg.boxCount?.toString() || '',
-              unit: pkg.unit || '',
-            },
-            numberOfBoxes: pkg.weight?.toString() || '',
-          }));
+        if (matchedItem?.packageData?.length > 0) {
+          const formattedPackages = matchedItem.packageData.map((pkg: any, index: number) => {
+            const typeName = pkg.packageType?.toLowerCase() || '';
+            const matchedType = packageTypes.find((t: PackageType) =>
+              t.name?.toLowerCase() === typeName
+            );
+
+            let dimensionUnit = '';
+            let length = '';
+            let width = '';
+            let height = '';
+            let diameter = '';
+            let weightUnit = '';
+            let weight = '';
+            let numberOfBoxes = '';
+
+            if (typeName === 'container' && pkg.containerDimensions) {
+              const d = pkg.containerDimensions;
+              dimensionUnit = d.dimensionUnit || '';
+              length = d.length?.toString() || '';
+              width = d.width?.toString() || '';
+              height = d.height?.toString() || '';
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerContainer?.toString() || '';
+              numberOfBoxes = d.numberOfContainers?.toString() || '';
+            } else if (typeName === 'bag' && pkg.bagDimensions) {
+              const d = pkg.bagDimensions;
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerBag?.toString() || '';
+              numberOfBoxes = d.numberOfBags?.toString() || '';
+            } else if (typeName === 'barrel' && pkg.barrelDimensions) {
+              const d = pkg.barrelDimensions;
+              dimensionUnit = d.dimensionUnit || '';
+              diameter = d.diameter?.toString() || '';
+              height = d.height?.toString() || '';
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerBarrel?.toString() || '';
+              numberOfBoxes = d.numberOfBarrels?.toString() || '';
+            } else if (typeName === 'box' && pkg.boxDimensions) {
+              const d = pkg.boxDimensions;
+              dimensionUnit = d.dimensionUnit || '';
+              length = d.length?.toString() || '';
+              width = d.width?.toString() || '';
+              height = d.height?.toString() || '';
+              weightUnit = d.weightUnit || '';
+              weight = d.weightPerBox?.toString() || '';
+              numberOfBoxes = d.numberOfBoxes?.toString() || '';
+            }
+
+            return {
+              id: index + 1,
+              packageTypeId: matchedType?.id || '',
+              packageTypeName: pkg.packageType || '',
+              dimensionUnit,
+              length,
+              width,
+              height,
+              diameter,
+              weightUnit,
+              weight,
+              numberOfBoxes,
+            };
+          });
           setPackages(formattedPackages);
         }
 
@@ -298,7 +392,7 @@ const RfqOpenSendQuote = (props: any) => {
             city: matchedItem.pickUpAddress.city || '',
             state: matchedItem.pickUpAddress.state || '',
             country: matchedItem.pickUpAddress.country || '',
-            zipCode: matchedItem.pickUpAddress.zipCode || '',
+            zipCode: matchedItem.pickUpAddress.zipCode || '', 
             contactName: matchedItem.pickUpAddress.contactPerson || matchedItem.pickUpAddress.contactName || matchedItem?.buyerData?.fullName || '',
             phone: matchedItem.pickUpAddress.phoneNumber || matchedItem.pickUpAddress.phone || matchedItem?.buyerData?.phone || '',
             email: matchedItem.pickUpAddress.email || matchedItem?.buyerData?.registeredEmail || '',
@@ -364,11 +458,18 @@ const RfqOpenSendQuote = (props: any) => {
     setSupportingDocs((prev: any[]) => prev.filter((doc) => doc.id !== id));
   };
 
-  const [packages, setPackages] = useState<Package[]>([
+  const [packages, setPackages] = useState<GoxPackage[]>([
     {
       id: 1,
-      dimension: { length: '', width: '', height: '', unit: '' },
-      weight: { noOfboxes: '', unit: '' },
+      packageTypeId: '',
+      packageTypeName: '',
+      dimensionUnit: '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: '',
+      weight: '',
       numberOfBoxes: '',
     },
   ]);
@@ -431,43 +532,51 @@ const RfqOpenSendQuote = (props: any) => {
   };
 
   const addPackage = () => {
-    const newPackage = {
+    const newPackage: GoxPackage = {
       id: packages.length + 1,
-      dimension: { length: '', width: '', height: '', unit: '' },
-      weight: { noOfboxes: '', unit: '' },
+      packageTypeId: '',
+      packageTypeName: '',
+      dimensionUnit: '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: '',
+      weight: '',
       numberOfBoxes: '',
     };
     setPackages([...packages, newPackage]);
   };
 
-  const removePackage = (index: any) => {
-    const updatedPackages = packages.filter((_, i) => i !== index);
+  const removePackage = (index: number) => {
+    setPackages(packages.filter((_, i) => i !== index));
+  };
+
+  const handlePackageChange = (index: number, field: keyof GoxPackage, value: string) => {
+    const updatedPackages = [...packages];
+    (updatedPackages[index] as any)[field] = value;
     setPackages(updatedPackages);
   };
 
-  const handleDimensionChange = (
-    index: number,
-    key: keyof Dimension,
-    value: string
-  ) => {
-    const updatedPackages = [...packages];
-    updatedPackages[index].dimension[key] = value;
-    setPackages(updatedPackages);
-  };
+  const handlePackageTypeChange = (index: number, packageTypeId: string, packageTypeName: string) => {
+    const selectedType = packageTypes.find((t) => t.id === packageTypeId);
+    const dimensionUnitField = selectedType?.fields.find((f) => f.key === 'dimensionUnit');
+    const weightUnitField = selectedType?.fields.find((f) => f.key === 'weightUnit');
 
-  const handleWeightChange = (
-    index: number,
-    key: keyof Weight,
-    value: string
-  ) => {
     const updatedPackages = [...packages];
-    updatedPackages[index].weight[key] = value;
-    setPackages(updatedPackages);
-  };
-
-  const handleNumberOfBoxesChange = (index: number, value: string) => {
-    const updatedPackages = [...packages];
-    updatedPackages[index].numberOfBoxes = value;
+    updatedPackages[index] = {
+      ...updatedPackages[index],
+      packageTypeId,
+      packageTypeName,
+      dimensionUnit: dimensionUnitField?.options?.[0] ?? '',
+      length: '',
+      width: '',
+      height: '',
+      diameter: '',
+      weightUnit: weightUnitField?.options?.[0] ?? '',
+      weight: '',
+      numberOfBoxes: '',
+    };
     setPackages(updatedPackages);
   };
 
@@ -788,26 +897,42 @@ const RfqOpenSendQuote = (props: any) => {
     }
     return true;
   };
+  const validatePackages = (): boolean => {
+    const errors: Record<number, Partial<Record<keyof GoxPackage, string>>> = {};
+    let hasErrors = false;
+    packages.forEach((pkg, index) => {
+      const pkgErrors: Partial<Record<keyof GoxPackage, string>> = {};
+      if (!pkg.packageTypeId) {
+        pkgErrors.packageTypeId = 'Package type is required';
+        hasErrors = true;
+      } else {
+        const selectedType = packageTypes.find((t) => t.id === pkg.packageTypeId);
+        if (selectedType) {
+          selectedType.fields.forEach((field) => {
+            if (field.fieldType === 'number') {
+              const mappedKey = (FIELD_KEY_MAP[field.key] || field.key) as keyof GoxPackage;
+              const val = pkg[mappedKey] as string;
+              if (!val || !String(val).trim()) {
+                pkgErrors[mappedKey] = `${field.label} is required`;
+                hasErrors = true;
+              }
+            }
+          });
+        }
+      }
+      if (Object.keys(pkgErrors).length > 0) {
+        errors[index] = pkgErrors;
+      }
+    });
+    setPackageErrors(errors);
+    return !hasErrors;
+  };
+
   // function to handle submit open RFQ send quote form
   const onSubmit = async (values: any) => {
     setTrackerDetailsError('');
-    setPackageError(false);
 
-    // check for package data
-    for (const pkg of packages) {
-      if (
-        !pkg.dimension.length ||
-        !pkg.dimension.height ||
-        !pkg.dimension.width ||
-        !pkg.dimension.unit ||
-        !pkg.weight.noOfboxes ||
-        !pkg.weight.unit ||
-        !pkg.numberOfBoxes
-      ) {
-        setPackageError(true);
-        return;
-      }
-    }
+    if (!validatePackages()) return;
 
     // check for tracker data validation
     const validateTracker = validateTrackerData(values);
@@ -824,16 +949,74 @@ const RfqOpenSendQuote = (props: any) => {
     //   return;
     // }
 
-    // Prepare quote data for stock verification
-    const newPackageDimensions = packages.map((obj) => ({
-      length: parseFloat(obj.dimension.length),
-      height: parseFloat(obj.dimension.height),
-      width: parseFloat(obj.dimension.width),
-      measurementUnit: obj.dimension.unit,
-      weight: parseFloat(obj.weight.noOfboxes),
-      unit: obj.weight.unit,
-      boxCount: parseFloat(obj.numberOfBoxes),
-    }));
+    // Resolve a unit field: use state value if set, otherwise fall back to the
+    // first option defined on the package type (handles the case where the user
+    // never touched the unit dropdown, which stays empty in state even though
+    // the form visually shows the first option as default).
+    const resolveUnit = (pkg: GoxPackage, fieldKey: 'weightUnit' | 'dimensionUnit'): string | null => {
+      if (pkg[fieldKey]) return pkg[fieldKey];
+      const pt = packageTypes.find((t) => t.id === pkg.packageTypeId);
+      return pt?.fields.find((f) => f.key === fieldKey)?.options?.[0] ?? null;
+    };
+
+    // Prepare packageData array — one entry per package with packageType and only the relevant dimension key
+    const packageData = packages.map((pkg) => {
+      const typeName = pkg.packageTypeName.toLowerCase();
+      const packageType = pkg.packageTypeName.charAt(0).toUpperCase() + pkg.packageTypeName.slice(1).toLowerCase();
+
+      if (typeName === 'bag') {
+        return {
+          packageType,
+          bagDimensions: {
+            numberOfBags: parseFloat(pkg.numberOfBoxes) || null,
+            weightPerBag: parseFloat(pkg.weight) || null,
+            weightUnit: resolveUnit(pkg, 'weightUnit'),
+          },
+        };
+      }
+      if (typeName === 'barrel') {
+        return {
+          packageType,
+          barrelDimensions: {
+            diameter: parseFloat(pkg.diameter) || null,
+            dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+            height: parseFloat(pkg.height) || null,
+            numberOfBarrels: parseFloat(pkg.numberOfBoxes) || null,
+            weightPerBarrel: parseFloat(pkg.weight) || null,
+            weightUnit: resolveUnit(pkg, 'weightUnit'),
+          },
+        };
+      }
+      if (typeName === 'box') {
+        return {
+          packageType,
+          boxDimensions: {
+            dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+            height: parseFloat(pkg.height) || null,
+            length: parseFloat(pkg.length) || null,
+            numberOfBoxes: parseFloat(pkg.numberOfBoxes) || null,
+            weightPerBox: parseFloat(pkg.weight) || null,
+            weightUnit: resolveUnit(pkg, 'weightUnit'),
+            width: parseFloat(pkg.width) || null,
+          },
+        };
+      }
+      if (typeName === 'container') {
+        return {
+          packageType,
+          containerDimensions: {
+            dimensionUnit: resolveUnit(pkg, 'dimensionUnit'),
+            height: parseFloat(pkg.height) || null,
+            length: parseFloat(pkg.length) || null,
+            numberOfContainers: parseFloat(pkg.numberOfBoxes) || null,
+            weightPerContainer: parseFloat(pkg.weight) || null,
+            weightUnit: resolveUnit(pkg, 'weightUnit'),
+            width: parseFloat(pkg.width) || null,
+          },
+        };
+      }
+      return { packageType };
+    });
 
     const input: any = {
       productId: productId,
@@ -854,7 +1037,7 @@ const RfqOpenSendQuote = (props: any) => {
       additionalNotes: values.additionalNotes,
       furtherNegotiationPossible:
         values.furtherNegotiationPossible === 'Yes' ? true : false,
-      packageDimensions: newPackageDimensions,
+      packageData,
     };
 
     // check if integrityTracker is true or any tracker data is provided
@@ -1053,20 +1236,20 @@ const RfqOpenSendQuote = (props: any) => {
         const registeredBusinessName = sellerDetailsData?.getSellerDetailsById?.data?.step1Data?.registeredBusinessName || '';
         const sellerAddresses = step1Addresses.map((addr: any, index: number) => ({
           id: `seller-addr-${index}`,
-          companyName: registeredBusinessName || businessDetails?.businessName || '',
+          companyName: '',
+          addressLableName: addr?.addressLableName || '',
+          isDefault: addr?.isDefault || false,
           addressLine1: addr?.addressLine1 || '',
           addressLine2: addr?.addressLine2 || '',
           city: addr?.city || '',
           state: addr?.provinceState || '',
           country: addr?.country || '',
           zipCode: addr?.zipPostalCode || '',
-          contactName: (rfqDetails as any)?.sellerName || businessDetails?.name || (businessDetails as any)?.fullName || '',
-          phone: (rfqDetails as any)?.phone || businessDetails?.phone || '',
-          email: (businessDetails as any)?.email || '',
+          contactName: addr?.contactName || '',
+          phone: addr?.phoneNumber || '',
+          email: addr?.email || '',
         }));
 
-
-        // Initialize default address from farm
         if (matchedFarm?.location) {
           const defaultAddress = {
             id: 'default-' + matchedFarm.id,
@@ -1150,6 +1333,117 @@ const RfqOpenSendQuote = (props: any) => {
   // api call - get total cost based on tracker inputs
   // Removed duplicate useEffect - API call is now handled in TrackerRequirementCard with debouncing
 
+  // Smart Fill: pre-fill form from extracted document data; pass null to undo.
+  // Accepts the structured per-field-confidence payload defined in
+  // apps/seller/components/SmartFill/types.ts.
+  const handleSmartFillApply = (extracted: SmartFillDataPayload | null) => {
+    if (!extracted) {
+      // Undo — reset pre-filled fields to empty
+      setFormData((prev: any) => ({
+        ...prev,
+        product: '',
+        productQuotePrice: '',
+        estimatedPreparationTime: '',
+        estimatedInvoiceAmount: '',
+        additionalNotes: '',
+      }));
+      setProductId('');
+      setSelectedProduct('');
+      setSmartFillNoProductMatch(false);
+      setPackages([
+        {
+          id: 1,
+          packageTypeId: '',
+          packageTypeName: '',
+          dimensionUnit: '',
+          length: '',
+          width: '',
+          height: '',
+          diameter: '',
+          weightUnit: '',
+          weight: '',
+          numberOfBoxes: '',
+        },
+      ]);
+      return;
+    }
+
+    const d = extracted;
+    const priceField = d.productQuotePrice;
+    const prepField = d.estimatedPreparationTime;
+    const totalField = d.totalAmount;
+    const productNameField = d.productName;
+    const descriptionField = d.productDescription;
+
+    const quotePrice = shouldFill(priceField)
+      ? parseSmartFillNumber(fieldValue(priceField))
+      : '';
+    const preparationDays = shouldFill(prepField)
+      ? parseSmartFillDays(fieldValue(prepField))
+      : '';
+    const totalAmount = shouldFill(totalField)
+      ? parseSmartFillNumber(fieldValue(totalField))
+      : '';
+
+    const keywords = Array.isArray(d.keywords) ? d.keywords : [];
+
+    // Product matching always searches over EVERYTHING the LLM saw, even
+    // manual_required values, because we just want to suggest a product
+    // — not auto-fill a field.
+    const productNameAny = String(fieldValue(productNameField) ?? '');
+    const descriptionAny = String(fieldValue(descriptionField) ?? '');
+    const tradeAttributesAny = flattenSmartFillAttributes(d.tradeAttributes);
+    const blobText = [
+      descriptionAny,
+      keywords.join(' '),
+      Object.values(tradeAttributesAny).join(' '),
+    ].join(' ');
+
+    const matchedProduct = matchSmartFillProduct(
+      { productName: productNameAny, blobText },
+      productList
+    );
+    const selectedSmartFillProduct = matchedProduct?.product ?? null;
+    const smartFillProductMatchFailed =
+      Boolean(productNameAny.trim()) &&
+      (productList?.length ?? 0) > 0 &&
+      !selectedSmartFillProduct;
+    setSmartFillNoProductMatch(smartFillProductMatchFailed);
+
+    const smartFillNotes = buildSmartFillNotes(d);
+
+    setFormData((prev: any) => ({
+      ...prev,
+      ...(quotePrice ? { productQuotePrice: quotePrice } : {}),
+      ...(preparationDays ? { estimatedPreparationTime: preparationDays } : {}),
+      ...(totalAmount ? { estimatedInvoiceAmount: totalAmount } : {}),
+      ...(selectedSmartFillProduct?.id ? { product: selectedSmartFillProduct.id } : {}),
+      ...(smartFillNotes ? { additionalNotes: smartFillNotes } : {}),
+    }));
+
+    if (selectedSmartFillProduct?.id) {
+      setProductId(selectedSmartFillProduct.id);
+      setSelectedProduct(selectedSmartFillProduct.id);
+    }
+
+    const builtPackage = buildSmartFillPackage(d);
+    if (builtPackage) {
+      const goxPackage: GoxPackage = {
+        id: builtPackage.id,
+        packageTypeId: '',
+        packageTypeName: '',
+        dimensionUnit: builtPackage.dimension.unit,
+        length: builtPackage.dimension.length,
+        width: builtPackage.dimension.width,
+        height: builtPackage.dimension.height,
+        diameter: '',
+        weightUnit: builtPackage.weight.unit,
+        weight: builtPackage.weight.noOfboxes,
+        numberOfBoxes: builtPackage.numberOfBoxes,
+      };
+      setPackages([goxPackage]);
+    }
+  };
 
   if (showSpinner || openrfqloading || ongoingQuoteLoading) {
     return <OpenRfqSkeleton />;
@@ -1197,6 +1491,7 @@ const RfqOpenSendQuote = (props: any) => {
                         formatDate={formatDate}
                         preferredVendorLocation={rfqDetails?.preferredLocation}
                         preferredVendorLocationDisplay="inline"
+                        preferredLocationDetails={rfqDetails?.preferredLocationDetails}
                         onViewProfile={() => {
                           const buyerId = matchedItem?.buyerId || matchedItem?.buyerData?.id;
                           if (!buyerId) {
@@ -1253,12 +1548,22 @@ const RfqOpenSendQuote = (props: any) => {
                         setFieldTouched
                       }) => (
                         <>
-                          <form 
+                          <form
                             onSubmit={(e) => {
                                 setHasAttemptedSubmit(true);
                                 handleSubmit(e);
                             }}
                           >
+                            {/* Smart Fill — AI document extraction (feature-flagged) */}
+                            {showSmartFill && (
+                              <div className="mt-4 mb-3">
+                                <SmartFillCard
+                                  onApply={handleSmartFillApply}
+                                  onDismiss={() => setShowSmartFill(false)}
+                                />
+                              </div>
+                            )}
+
                             {/* Quotation Form Card */}
                             <QuotationFormCard
                               productQuotePrice={formData?.productQuotePrice}
@@ -1337,7 +1642,7 @@ const RfqOpenSendQuote = (props: any) => {
                               productSelectComponent={
                                 <div className="row mb-3" key={productId || 'empty'}>
                                   <div className="col-md-12">
-                                      {(!productList || productList.length === 0) ? (
+                                    {(!productList || productList.length === 0) ? (
                                       <div className="text-center py-4" style={{
                                         display: 'flex',
                                         flexDirection: 'column',
@@ -1354,7 +1659,7 @@ const RfqOpenSendQuote = (props: any) => {
                                             No products are created.
                                           </p>
                                           <a
-                                            href="/app/product/create"
+                                           href="/app/product?openDrawer=true"
                                             style={{
                                               color: '#2563eb',
                                               fontSize: '14px',
@@ -1376,6 +1681,7 @@ const RfqOpenSendQuote = (props: any) => {
                                           (item: any) => item?.id === productId
                                         ) : null}
                                         onChange={(e: any) => {
+                                          setSmartFillNoProductMatch(false);
                                           if (e) {
                                             setFormData((prev: any) => ({
                                               ...prev,
@@ -1398,7 +1704,8 @@ const RfqOpenSendQuote = (props: any) => {
                                               errors.product &&
                                               (touched.product || hasAttemptedSubmit)
                                                 ? '#dc3545'
-                                                : provided.borderColor, backgroundColor:
+                                                : provided.borderColor,
+                                            backgroundColor:
                                               errors.product &&
                                               (touched.product || hasAttemptedSubmit)
                                                 ? '#fff5f5'
@@ -1422,129 +1729,162 @@ const RfqOpenSendQuote = (props: any) => {
                                         isClearable
                                       />
                                     )}
-
+                                    {smartFillNoProductMatch && (
+                                      <p
+                                        className="mt-2 mb-0"
+                                        style={{ color: '#b45309', fontSize: '13px' }}
+                                      >
+                                        No matching product found in your catalog — please
+                                        select manually.
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                               }
                             />
 
-                            {/* Pickup Address - only show when product is selected */}
+                            {/* Pickup Address */}
                             {productId && (
-                            <PickupAddressCard
-                              addresses={addresses}
-                              selectedAddressId={selectedAddressId ?? undefined}
-                              onAddressSelect={(address) => {
-                                setSelectedAddressId(address.id || null);
-                                // Update formData with selected address
-                                setFormData((prev: any) => ({
-                                  ...prev,
-                                  addressLine1: address.addressLine1,
-                                  addressLine2: address.addressLine2 || '',
-                                  country: address.country,
-                                  city: address.city,
-                                  state: address.state,
-                                  zipCode: address.zipCode,
-                                }));
-                              }}
-                              onAddNewAddress={() => setShowAddAddressForm(true)}
-                              showAddAddressForm={showAddAddressForm}
-                              addAddressFormContent={
-                                showAddAddressForm ? (
-                                  <div style={{ marginBottom: '20px' }}>
-                                    <div className="row">
-                                      <div className="col-12 col-md-6 col-lg-5">
-                                        <AddressComponent
-                                          values={{
-                                            addressLine1: newAddressData.addressLine1,
-                                            addressLine2: newAddressData.addressLine2,
-                                            country: newAddressData.country,
-                                            city: newAddressData.city,
-                                            state: newAddressData.state,
-                                            zipCode: newAddressData.zipCode,
-                                          }}
-                                          errors={{}}
-                                          touched={{}}
-                                          handleChange={(e: any) => {
-                                            setNewAddressData((prev: any) => ({
-                                              ...prev,
-                                              [e.target.name]: e.target.value,
-                                            }));
-                                          }}
-                                          handleCountryChange={handleCountryChange}
-                                          countriesAndStates={countriesAndStates}
-                                          getCities={getCities}
-                                          setFormData={(updater: any) => {
-                                            if (typeof updater === 'function') {
-                                              setNewAddressData((prev: any) => updater(prev));
-                                            } else {
-                                              setNewAddressData((prev: any) => ({ ...prev, ...updater }));
-                                            }
-                                          }}
-                                          states={states}
-                                          cities={cities}
-                                        />
-                                        <div className="d-flex gap-2 mt-5">
-                                          <button
-                                            type="button"
-                                            className="btn btn-primary"
-                                            onClick={async () => {
-                                              // Validate required fields
-                                              if (
-                                                newAddressData.addressLine1 &&
-                                                newAddressData.country &&
-                                                newAddressData.city &&
-                                                newAddressData.state &&
-                                                newAddressData.zipCode
-                                              ) {
-                                                const newAddress = {
-                                                  id: 'address-' + Date.now(),
-                                                  companyName: newAddressData.companyName || '',
-                                                  addressLine1: newAddressData.addressLine1,
-                                                  addressLine2: newAddressData.addressLine2 || '',
-                                                  city: newAddressData.city,
-                                                  state: newAddressData.state,
-                                                  country: newAddressData.country,
-                                                  zipCode: newAddressData.zipCode,
-                                                  contactName: newAddressData.contactName || '',
-                                                  phone: newAddressData.phone || '',
-                                                  email: newAddressData.email || '',
-                                                };
-                                                // Save address to step1Data via API
-                                                try {
-                                                  const { data: addAddrData } = await addStep1Address({
-                                                    variables: {
-                                                      input: {
-                                                        addressLine1: newAddressData.addressLine1,
-                                                        addressLine2: newAddressData.addressLine2 || null,
-                                                        city: newAddressData.city,
-                                                        country: newAddressData.country,
-                                                        provinceState: newAddressData.state,
-                                                        zipPostalCode: newAddressData.zipCode,
+                              <PickupAddressCard
+                                addresses={addresses}
+                                selectedAddressId={selectedAddressId ?? undefined}
+                                onAddressSelect={(address) => {
+                                  setSelectedAddressId(address.id || null);
+                                  // Update formData with selected address
+                                  setFormData((prev: any) => ({
+                                    ...prev,
+                                    addressLine1: address.addressLine1,
+                                    addressLine2: address.addressLine2 || '',
+                                    country: address.country,
+                                    city: address.city,
+                                    state: address.state,
+                                    zipCode: address.zipCode,
+                                  }));
+                                }}
+                                onAddNewAddress={() => setShowAddAddressForm(true)}
+                                showAddAddressForm={showAddAddressForm}
+                                addAddressFormContent={
+                                  showAddAddressForm ? (
+                                    <div style={{ marginBottom: '20px' }}>
+                                      <div className="row">
+                                        <div className="col-12 col-md-6 col-lg-5">
+                                          <AddressComponent
+                                            values={{
+                                              addressLine1: newAddressData.addressLine1,
+                                              addressLine2: newAddressData.addressLine2,
+                                              country: newAddressData.country,
+                                              city: newAddressData.city,
+                                              state: newAddressData.state,
+                                              zipCode: newAddressData.zipCode,
+                                            }}
+                                            errors={{}}
+                                            touched={{}}
+                                            handleChange={(e: any) => {
+                                              setNewAddressData((prev: any) => ({
+                                                ...prev,
+                                                [e.target.name]: e.target.value,
+                                              }));
+                                            }}
+                                            handleCountryChange={handleCountryChange}
+                                            countriesAndStates={countriesAndStates}
+                                            getCities={getCities}
+                                            setFormData={(updater: any) => {
+                                              if (typeof updater === 'function') {
+                                                setNewAddressData((prev: any) => updater(prev));
+                                              } else {
+                                                setNewAddressData((prev: any) => ({ ...prev, ...updater }));
+                                              }
+                                            }}
+                                            states={states}
+                                            cities={cities}
+                                          />
+                                          <div className="d-flex gap-2 mt-5">
+                                            <button
+                                              type="button"
+                                              className="btn btn-primary"
+                                              onClick={async () => {
+                                                // Validate required fields
+                                                if (
+                                                  newAddressData.addressLine1 &&
+                                                  newAddressData.country &&
+                                                  newAddressData.city &&
+                                                  newAddressData.state &&
+                                                  newAddressData.zipCode
+                                                ) {
+                                                  const newAddress = {
+                                                    id: 'address-' + Date.now(),
+                                                    companyName: newAddressData.companyName || '',
+                                                    addressLine1: newAddressData.addressLine1,
+                                                    addressLine2: newAddressData.addressLine2 || '',
+                                                    city: newAddressData.city,
+                                                    state: newAddressData.state,
+                                                    country: newAddressData.country,
+                                                    zipCode: newAddressData.zipCode,
+                                                    contactName: newAddressData.contactName || '',
+                                                    phone: newAddressData.phone || '',
+                                                    email: newAddressData.email || '',
+                                                  };
+                                                  // Save address to step1Data via API
+                                                  try {
+                                                    const { data: addAddrData } = await addStep1Address({
+                                                      variables: {
+                                                        input: {
+                                                          addressLine1: newAddressData.addressLine1,
+                                                          addressLine2: newAddressData.addressLine2 || null,
+                                                          city: newAddressData.city,
+                                                          country: newAddressData.country,
+                                                          provinceState: newAddressData.state,
+                                                          zipPostalCode: newAddressData.zipCode,
+                                                        },
                                                       },
-                                                    },
-                                                  });
-                                                  if (!addAddrData?.addStep1Address?.success) {
-                                                    toast.error(addAddrData?.addStep1Address?.message || 'Failed to save address');
+                                                    });
+                                                    if (!addAddrData?.addStep1Address?.success) {
+                                                      toast.error(addAddrData?.addStep1Address?.message || 'Failed to save address');
+                                                      return;
+                                                    }
+                                                    refetchSellerDetails();
+                                                  } catch (err: any) {
+                                                    toast.error(err?.message || 'Failed to save address');
                                                     return;
                                                   }
-                                                  refetchSellerDetails();
-                                                } catch (err: any) {
-                                                  toast.error(err?.message || 'Failed to save address');
-                                                  return;
+                                                  setAddresses((prev) => [...prev, newAddress]);
+                                                  setSelectedAddressId(newAddress.id);
+                                                  // Update formData with new address
+                                                  setFormData((prev: any) => ({
+                                                    ...prev,
+                                                    addressLine1: newAddress.addressLine1,
+                                                    addressLine2: newAddress.addressLine2,
+                                                    country: newAddress.country,
+                                                    city: newAddress.city,
+                                                    state: newAddress.state,
+                                                    zipCode: newAddress.zipCode,
+                                                  }));
+                                                  // Reset form
+                                                  setNewAddressData({
+                                                    addressLine1: '',
+                                                    addressLine2: '',
+                                                    country: '',
+                                                    city: '',
+                                                    state: '',
+                                                    zipCode: '',
+                                                    companyName: '',
+                                                    contactName: '',
+                                                    phone: '',
+                                                    email: '',
+                                                  });
+                                                  setShowAddAddressForm(false);
+                                                } else {
+                                                  toast.error('Please fill all required address fields');
                                                 }
-                                                setAddresses((prev) => [...prev, newAddress]);
-                                                setSelectedAddressId(newAddress.id);
-                                                // Update formData with new address
-                                                setFormData((prev: any) => ({
-                                                  ...prev,
-                                                  addressLine1: newAddress.addressLine1,
-                                                  addressLine2: newAddress.addressLine2,
-                                                  country: newAddress.country,
-                                                  city: newAddress.city,
-                                                  state: newAddress.state,
-                                                  zipCode: newAddress.zipCode,
-                                                }));
-                                                // Reset form
+                                              }}
+                                            >
+                                              Save Address
+                                            </button>
+                                            <button
+                                              type="button"
+                                              className="btn btn-secondary"
+                                              onClick={() => {
+                                                setShowAddAddressForm(false);
                                                 setNewAddressData({
                                                   addressLine1: '',
                                                   addressLine2: '',
@@ -1557,84 +1897,34 @@ const RfqOpenSendQuote = (props: any) => {
                                                   phone: '',
                                                   email: '',
                                                 });
-                                                setShowAddAddressForm(false);
-                                              } else {
-                                                toast.error('Please fill all required address fields');
-                                              }
-                                            }}
-                                          >
-                                            Save Address
-                                          </button>
-                                          <button
-                                            type="button"
-                                            className="btn btn-secondary"
-                                            onClick={() => {
-                                              setShowAddAddressForm(false);
-                                              setNewAddressData({
-                                                addressLine1: '',
-                                                addressLine2: '',
-                                                country: '',
-                                                city: '',
-                                                state: '',
-                                                zipCode: '',
-                                                companyName: '',
-                                                contactName: '',
-                                                phone: '',
-                                                email: '',
-                                              });
-                                            }}
-                                          >
-                                            Cancel
-                                          </button>
+                                              }}
+                                            >
+                                              Cancel
+                                            </button>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
-                                  </div>
-                                ) : null
-                              }
-                            />
+                                  ) : null
+                                }
+                              />
                             )}
 
                             {/* Package dimension/weight */}
-                            <PackageDimensionsCard
-                              packages={packages.map((pkg) => ({
-                                dimension: {
-                                  ...pkg.dimension,
-                                  unit: (pkg.dimension.unit === 'cm' || pkg.dimension.unit === 'in' ? pkg.dimension.unit : '') as 'cm' | 'in' | '',
-                                },
-                                weight: {
-                                  ...pkg.weight,
-                                  unit: (pkg.weight.unit === 'kg' || pkg.weight.unit === 'lbs' ? pkg.weight.unit : '') as 'kg' | 'lbs' | '',
-                                },
-                                numberOfBoxes: pkg.numberOfBoxes,
-                              }))}
-                              onDimensionChange={handleDimensionChange}
-                              onWeightChange={handleWeightChange}
-                              onNumberOfBoxesChange={handleNumberOfBoxesChange}
-                              onAddPackage={addPackage}
-                              onRemovePackage={removePackage}
-                              packageError={
-                                packageError ||
-                                (hasAttemptedSubmit &&
-                                  packages.some(
-                                    (pkg) =>
-                                      !pkg.dimension.length ||
-                                      !pkg.dimension.height ||
-                                      !pkg.dimension.width ||
-                                      !pkg.dimension.unit ||
-                                      !pkg.weight.noOfboxes ||
-                                      !pkg.weight.unit ||
-                                      !pkg.numberOfBoxes
-                                  ))
-                                  ? PACKAGE_DETAILS_REQUIRED
-                                  : undefined
-                              }
+                            <PackageDimensionsForm
+                              packages={packages}
+                              packageTypes={packageTypes}
+                              packageTypesLoading={packageTypesLoading}
+                              onChange={handlePackageChange}
+                              onTypeChange={handlePackageTypeChange}
+                              onAdd={addPackage}
+                              onRemove={removePackage}
                               tooltipContent={
                                 <Tooltip>
                                   <RecommendedDimensions />
                                 </Tooltip>
                               }
-                              removeIcon={<img src={trash.src} alt="delete" style={{ width: '20px', height: '20px' }} />}
+                              packageErrors={packageErrors}
                             />
 
 
@@ -1766,6 +2056,7 @@ const RfqOpenSendQuote = (props: any) => {
                                 <button
                                   type="submit"
                                   disabled={loading || sendFormLoading}
+                                  onClick={() => { validatePackages(); }}
                                   style={{
                                     background: loading || sendFormLoading ? '#183B59' : '#183B59',
                                     border: 'none',

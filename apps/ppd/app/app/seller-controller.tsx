@@ -318,7 +318,7 @@ const SellerController = () => {
       const skipTranslateDiv =
         document?.getElementsByClassName('skiptranslate')?.[0];
       if (skipTranslateDiv) {
-        // @ts-ignore
+        // @ts-ignore...
         skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
       }
     }, 2000);
