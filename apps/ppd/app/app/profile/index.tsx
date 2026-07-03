@@ -970,15 +970,13 @@ const ProfileControl = () => {
                 />
               </div>
             </ProfileCard>
-            {userDetail?.payxAccounts?.length > 0 && (
-              <LinkedAccounts
-                accounts={mappedPayXAccounts}
-                onAddAccount={handleOpenPayXModal}
-                onLink={handleRequestLinkAccount}
-                onUnlink={handleUnlinkPayXAccount}
-                onRemovePayxAccount={handleRemobePayxAccount}
-              />
-            )}
+            <LinkedAccounts
+              accounts={mappedPayXAccounts}
+              onAddAccount={handleOpenPayXModal}
+              onLink={handleRequestLinkAccount}
+              onUnlink={handleUnlinkPayXAccount}
+              onRemovePayxAccount={handleRemobePayxAccount}
+            />
             <ProfileCard
               title="Business Profile"
               bodyClassName={profileStyles.singleColumnBody}
