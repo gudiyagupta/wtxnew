@@ -5,6 +5,7 @@ import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
+import { toast } from 'react-hot-toast';
 import {
   StatusTimeline,
   OrderOverviewCard,
@@ -134,15 +135,33 @@ export default function SellerPaymentDetailPage({ params }: Props) {
   };
 
   const handleRaiseDispute = () => {
-    // TODO: Implement dispute flow
+    router.push('/app/disputes?openModal=true');
   };
 
   const handleMessageVendor = () => {
-    // TODO: Implement messaging flow
+    const buyerId = orderDetail?.buyer?.id ?? orderDetail?.buyerId;
+
+    if (!buyerId) {
+      toast.error('Vendor information is not available');
+      return;
+    }
+
+    // Consumed by the seller message page to auto-open/create the chat.
+    const mDetails = {
+      name:
+        orderDetail?.buyer?.fullName ??
+        orderDetail?.buyer?.businessName ??
+        'Buyer',
+      image: orderDetail?.buyer?.image ?? null,
+      buyerId,
+    };
+
+    localStorage.setItem('mDetails', JSON.stringify(mDetails));
+    window.location.href = '/app/message';
   };
 
   const handleViewProfile = () => {
-    // TODO: Implement profile view
+    toast.error('Vendor profile is not available');
   };
 
   // ============================================================================

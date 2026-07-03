@@ -685,6 +685,11 @@ export const GET_ACTIVE_ORDERS = gql`
           zipCode
           longitude
           latitude
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         transx {
           businessName
@@ -1218,6 +1223,10 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
           phone
           contactName
           contactPhone
+          addressLableName
+          email
+          phoneNumber
+          isDefault
         }
         bstPOId
         pickupAddress {
@@ -1237,6 +1246,10 @@ export const GET_TRANSX_RFQ_DETAIL = gql`
           phone
           contactName
           contactPhone
+          addressLableName
+          email
+          phoneNumber
+          isDefault
         }
         PackageDimesions {
           boxCount
@@ -1509,6 +1522,11 @@ export const GET_ORDER_LIST = gql`
           zipCode
           longitude
           latitude
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         serviceType
         masterTrackingNumber
@@ -1525,6 +1543,11 @@ export const GET_ORDER_LIST = gql`
           zipCode
           longitude
           latitude
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         labelData
         easyPostShipment
@@ -1714,6 +1737,11 @@ export const GET_ORDER_DETAIL = gql`
           state
           phone
           pincode
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
           assignedDriverId
           assignedDriverName
           assignedVehicleNumber
@@ -1736,6 +1764,11 @@ export const GET_ORDER_DETAIL = gql`
           state
           phone
           pincode
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
           assignedDriverId
           assignedDriverName
           assignedVehicleNumber
@@ -2080,6 +2113,7 @@ export const GET_ORDER_DETAIL = gql`
         disputeStatus
         disputedAt
         disputedBy
+        zendeskTicketId
         packageData {
           packageType
           boxDimensions {
@@ -2223,6 +2257,11 @@ export const GET_PPDRFQ_DETAILS = gql`
           state
           country
           zipCode
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         pickupAddress {
           addressLine1
@@ -2232,6 +2271,11 @@ export const GET_PPDRFQ_DETAILS = gql`
           state
           city
           phone
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         pickUpAddress {
           addressLine1
@@ -2241,6 +2285,11 @@ export const GET_PPDRFQ_DETAILS = gql`
           state
           city
           phone
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         materialsDeliveryAddress {
           addressLine1
@@ -2250,6 +2299,11 @@ export const GET_PPDRFQ_DETAILS = gql`
           state
           city
           phone
+          addressLableName
+          contactName
+          email
+          phoneNumber
+          isDefault
         }
         sellerPoId
         quantity

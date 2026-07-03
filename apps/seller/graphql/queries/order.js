@@ -700,6 +700,7 @@ export const GET_ORDER_DETAIL = gql`
       quoteData
       fedexChildOrderMeta
       fedexTranxOrder
+      isInternational
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign

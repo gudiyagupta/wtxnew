@@ -10,6 +10,7 @@ import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import { useQuery } from '@apollo/client';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import ConfirmationModal from 'apps/ppd/components/modal/confirmation-modal';
+import { formatUnit } from '@wtx/helper';
 import CancelQuoteModal from 'apps/ppd/components/modal/cancel-quote-modal';
 
 const InvitedRFQ = (props: any) => {
@@ -63,7 +64,7 @@ const InvitedRFQ = (props: any) => {
       items: [
         {
           key: 'Quantity Ordered: ',
-          value: `${item?._source?.quantity} ${item?._source?.unit}`,
+          value: `${item?._source?.quantity} ${formatUnit(item?._source?.unit)}`,
         },
         {
           key: 'Sent Quotation By: ',

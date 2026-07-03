@@ -411,7 +411,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           </div>
                         )}
 
-                        <p className="mb-0 text-right">
+                        <div className="mb-0 text-right">
                           {(message?.mentionedPOs?.length > 0 ||
                             message?.mentionedRFQs?.length > 0) && (
                             <div>
@@ -444,7 +444,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               ))}
                             </div>
                           )}
-                        </p>
+                        </div>
 
                         {/* Reply Message with Integrated Reply */}
                         {message?.replyMessageId ? (

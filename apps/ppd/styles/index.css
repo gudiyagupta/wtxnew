@@ -608,7 +608,20 @@ html {
 
 .message-dropdown-menu.show {
   display: block !important;
-  margin: 20px 10px 0px 0px !important;
+  /* margin: 20px 10px 0px 0px !important; */
+}
+/* Right-anchor the header 3-dot dropdown so it opens inward and stays within
+   the viewport instead of overflowing off the right edge (matches buyer). */
+.more-button {
+  position: absolute;
+  right: 20px;
+}
+
+/* Chat header (three-dots) menu: anchor to the right edge of its trigger so it
+   opens inward and stays within the viewport instead of overflowing off-screen. */
+.message-dropdown-menu.more-button {
+  right: 0 !important;
+  left: auto !important;
 }
 
 .custom-check:checked {

@@ -932,6 +932,7 @@ query GetOrderDetailsById($orderId: String!) {
       quoteData
       fedexChildOrderMeta
       fedexTranxOrder
+      isInternational
       transxOrders
       transxOrderDetails
       remainingBoxesToAssign
@@ -1118,6 +1119,15 @@ export const UPLOAD_TRADE_DOCUMENT = gql`
 export const ATTACH_FEDEX_POST_DOCUMENT = gql`
   mutation AttachFedexPostDocument($input: AttachFedexPostDocumentInput!) {
     attachFedexPostDocument(input: $input) {
+      success
+      message
+    }
+  }
+`;
+
+export const ATTACH_FEDEX_PRE_DOCUMENT = gql`
+  mutation AttachFedexPreDocument($input: AttachFedexPreDocumentInput!) {
+    attachFedexPreDocument(input: $input) {
       success
       message
     }

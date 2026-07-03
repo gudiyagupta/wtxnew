@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
 import {
   StatusTimeline,
   OrderOverviewCard,
@@ -135,15 +136,30 @@ export default function PPDTransactionDetailPage({ params }: Props) {
   };
 
   const handleRaiseDispute = () => {
-    // TODO: Implement dispute flow
+    router.push('/app/disputes?openModal=true');
   };
 
   const handleMessageVendor = () => {
-    // TODO: Implement messaging flow
+    const buyerId = orderHistory?.buyerId ?? orderHistory?.buyer?.id;
+
+    if (!buyerId) {
+      toast.error('Vendor information is not available');
+      return;
+    }
+
+    // Consumed by the ppd message page to auto-open/create the chat.
+    const mDetails = {
+      name: orderHistory?.buyer?.fullName ?? 'Buyer',
+      image: orderHistory?.buyer?.image ?? null,
+      buyerId,
+    };
+
+    localStorage.setItem('mDetails', JSON.stringify(mDetails));
+    window.location.href = '/app/message';
   };
 
   const handleViewProfile = () => {
-    // TODO: Implement profile view
+    toast.error('Vendor profile is not available');
   };
 
   // ============================================================================

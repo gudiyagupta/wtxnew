@@ -254,6 +254,7 @@ function SubOrderTradeDocuments({
         AttachmentViewer={AttachmentViewer}
         orderType={orderType}
         embedded={true}
+        isInternational={isInternational}
       />
     </>
   );
@@ -867,6 +868,30 @@ export default function GoxOrder({
         countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
 
+      {/* PO ID + DSR Custody (shown when workflow section is hidden, e.g. cancel/dispute view) */}
+      {hideWorkflowSection && (
+        <div className={styles.workflowSection}>
+          <div className={styles.workflowHeader} style={{ borderBottom: 'none', marginBottom: 0 }}>
+            <h2 className={styles.sectionTitle}>PO{poId}</h2>
+
+            <div className={styles.dsrCustodySummary}>
+              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+              <span className={styles.dsrCustodyValue}>{dsrMacroStatus}</span>
+              {canOpenDsrCustodyDetails ? (
+                <button
+                  type="button"
+                  className={`${styles.dsrCustodyTrigger} ${styles.goxDsrCustodyTrigger}`}
+                  onClick={() => setShowDsrCustodyModal(true)}
+                  aria-label="Open DSR custody details"
+                >
+                  <ExternalLink size={16} />
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Cancelled / Disputed banner */}
       <OrderCancelledBanner order={orderData} />
 
@@ -947,6 +972,7 @@ export default function GoxOrder({
                       AttachmentViewer={AttachmentViewer}
                       orderType={resolvedOrderType}
                       embedded={true}
+                      isInternational={!!orderData?.isInternational}
                     />
                   </>
                 )
@@ -974,14 +1000,25 @@ export default function GoxOrder({
         })()}
 
         {/* Fedex international trade docs — rendered separately */}
-        {isFedexInternational && (orderData?.fedexChildOrderMeta ?? []).map((child: any) => (
-          <FedexChildTradeDocSection
-            key={child.childOrderId}
-            childOrderId={child.childOrderId}
-            orderStatus={orderData?.orderStatus ?? ''}
-            trackingNumber={trackingNumberMain}
-          />
-        ))}
+        {isFedexInternational && (orderData?.fedexChildOrderMeta ?? []).map((child: any) => {
+          const matchedFedexOrder = (orderData?.fedexTranxOrder ?? []).find(
+            (fo: any) => fo?.id === child.childOrderId
+          );
+          const childTrackingNumber =
+            matchedFedexOrder?.trackingNumber ??
+            matchedFedexOrder?.masterTrackingNumber ??
+            matchedFedexOrder?.deliveryData?.[0]?.trackingNumber ??
+            matchedFedexOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+            null;
+          return (
+            <FedexChildTradeDocSection
+              key={child.childOrderId}
+              childOrderId={child.childOrderId}
+              orderStatus={orderData?.orderStatus ?? ''}
+              trackingNumber={childTrackingNumber}
+            />
+          );
+        })}
 
         {orderData?.orderStatus === 'DELIVERED' && (
           <SellerOrderSummary

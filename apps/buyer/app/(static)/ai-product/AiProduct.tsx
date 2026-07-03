@@ -72,7 +72,7 @@ const getLoggedUser = () => typeof window !== 'undefined' ? Cookies.get('accessT
     setIsPending(true);
 
     try {
-      const result = await fetchAiQuery(query, dispatch);
+      const result = await fetchAiQuery(query, dispatch, undefined, true);
       if (result?.source !== 'elasticsearch') {
         router.push('/ai-business-research');
         return;

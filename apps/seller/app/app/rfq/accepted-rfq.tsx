@@ -4,6 +4,7 @@ import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import { usePlaidLink } from 'react-plaid-link';
 import { Spinner } from '@wtx/shared/ui';
+import { formatUnit } from '@wtx/helper';
 import toast from 'react-hot-toast';
 // api
 import {
@@ -302,7 +303,7 @@ const AcceptedRfq = (props: any) => {
       subtitle4: 'Product Type ',
       subtitle4_value: item?.isFutureHarvest?'Future Lsiting':"Current Listing",
          subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.quantity} ${item?.unit}`,
+      subtitle2_value: `${item?.quantity} ${formatUnit(item?.unit)}`,
       subtitle3: 'Amount:',
       subtitle3_value: `${
         item?.productUnitPrice

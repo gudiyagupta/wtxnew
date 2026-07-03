@@ -319,6 +319,65 @@ const price =
     return convertPrice(price);
   };
 
+  const cleanAddressValue = (value?: string | null) => {
+    const text = (value ?? '').toString().trim();
+    return text && text.toLowerCase() !== 'n/a' ? text : '';
+  };
+
+  const getAddressLabelName = (address?: any) =>
+    cleanAddressValue(address?.addressLableName);
+
+  const getAddressContactNameValue = (address?: any) =>
+    cleanAddressValue(
+      address?.contactName || address?.contactPerson || address?.name
+    );
+
+  const getAddressContactPhoneValue = (address?: any) => {
+    const phone = cleanAddressValue(
+      address?.phoneNumber || address?.phone || address?.contactPhone
+    );
+    if (!phone) return '';
+    return phone.startsWith('+') ? phone : `+${phone}`;
+  };
+
+  const getAddressEmailValue = (address?: any) =>
+    cleanAddressValue(address?.email);
+
+  const isDefaultAddress = (address?: any) => {
+    const value = address?.isDefault;
+    return value === true || value === 'true' || value === 1;
+  };
+
+  const renderAddressHeadExtras = (address?: any) => {
+    const label = getAddressLabelName(address);
+    if (!isDefaultAddress(address) && !label) return null;
+    return (
+      <>
+        {isDefaultAddress(address) && (
+          <span className={styles.defaultBadge}>Default Address</span>
+        )}
+        {label && <div className={styles.addressMetaLabel}>{label}</div>}
+      </>
+    );
+  };
+
+  const renderAddressContactExtras = (address?: any) => {
+    const name = getAddressContactNameValue(address);
+    const phone = getAddressContactPhoneValue(address);
+    const email = getAddressEmailValue(address);
+    if (!name && !phone && !email) return null;
+    return (
+      <>
+        {(name || phone) && (
+          <div className={styles.addressContactLine}>
+            {[name, phone].filter(Boolean).join(' | ')}
+          </div>
+        )}
+        {email && <div className={styles.rfqDetailValue}>{email}</div>}
+      </>
+    );
+  };
+
   const hasPickupAddress = hasAddressValue(pickupAddress);
   const hasDeliveryAddress = hasAddressValue(deliveryAddress);
   const showSellerAddress = isSellerRFQ && hasDeliveryAddress;
@@ -426,6 +485,7 @@ const price =
               {hasPickupAddress && (
                 <div className={styles.addressSection}>
                   <h2 className={styles.deliveryAddressTitle}>Pickup Address</h2>
+                  {renderAddressHeadExtras(pickupAddress)}
                   <div className={styles.addressLines}>
                     <div className={styles.rfqDetailValue}>
                       {pickupAddressLines.line1}
@@ -436,12 +496,14 @@ const price =
                       </div>
                     )}
                   </div>
+                  {renderAddressContactExtras(pickupAddress)}
                 </div>
               )}
 
               {hasDeliveryAddress && (
                 <div className={styles.addressSection}>
                   <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+                  {renderAddressHeadExtras(deliveryAddress)}
                   <div className={styles.addressLines}>
                     <div className={styles.rfqDetailValue}>
                       {deliveryAddressLines.line1}
@@ -452,6 +514,7 @@ const price =
                       </div>
                     )}
                   </div>
+                  {renderAddressContactExtras(deliveryAddress)}
                 </div>
               )}
             </div>
@@ -460,6 +523,7 @@ const price =
               {hasPickupAddress && (
                 <div className={styles.addressSection}>
                   <h2 className={styles.deliveryAddressTitle}>Pickup Address</h2>
+                  {renderAddressHeadExtras(pickupAddress)}
                   <div className={styles.addressLines}>
                     <div className={styles.rfqDetailValue}>
                       {pickupAddressLines.line1}
@@ -470,12 +534,14 @@ const price =
                       </div>
                     )}
                   </div>
+                  {renderAddressContactExtras(pickupAddress)}
                 </div>
               )}
 
               {hasDeliveryAddress && (
                 <div className={styles.addressSection}>
                   <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+                  {renderAddressHeadExtras(deliveryAddress)}
                   <div className={styles.addressLines}>
                     <div className={styles.rfqDetailValue}>
                       {deliveryAddressLines.line1}
@@ -486,12 +552,14 @@ const price =
                       </div>
                     )}
                   </div>
+                  {renderAddressContactExtras(deliveryAddress)}
                 </div>
               )}
             </div>
           ) : showSellerAddress ? (
             <div className={styles.rfqDetailsRight}>
               <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+              {renderAddressHeadExtras(deliveryAddress)}
 
               <div className={styles.addressLines}>
                 <div className={styles.rfqDetailValue}>
@@ -503,6 +571,7 @@ const price =
                   </div>
                 )}
               </div>
+              {renderAddressContactExtras(deliveryAddress)}
             </div>
           ) : null}
         </div>

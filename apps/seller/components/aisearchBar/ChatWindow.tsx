@@ -48,6 +48,7 @@ interface ChatWindowProps {
   onClose: () => void;
   setsearchQuery: (query: string) => void;
   showHistoryOnly?: boolean;
+  forceBottomRight?: boolean;
 }
 
 const ChatWindow: React.FC<ChatWindowProps> = ({
@@ -55,6 +56,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   onClose,
   setsearchQuery,
   showHistoryOnly = false,
+  forceBottomRight = false,
 }) => {
   const CHAT_HISTORY_FLAG = 'seller_ai_has_conversation';
   const pathname = usePathname();
@@ -87,11 +89,11 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     if (typeof window === 'undefined') {
       return { x: marginLeft, y: marginTop };
     }
-    if (pathname === '/') {
+    if (pathname === '/' && !forceBottomRight) {
       // Home page: top-left with margin
       return { x: marginLeft, y: marginTop * 4 };
     } else {
-      // Other pages: bottom-right with margin
+      // Other pages (or forced): bottom-right with margin
       return {
         x: Math.max(
           window.innerWidth - chatWindowWidth - marginRight,
@@ -105,14 +107,30 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   });
 
-  const chatStyle: any = {
-    left: position.x,
-    top: position.y,
-    position: 'fixed',
-    cursor: isDragging ? 'grabbing' : 'grab',
-    userSelect: isDragging ? 'none' : 'auto',
-    zIndex: 9999,
-  };
+  const screenW = typeof window !== 'undefined' ? window.innerWidth : 1024;
+  const screenH = typeof window !== 'undefined' ? window.innerHeight : 768;
+  const responsiveWidth = Math.min(chatWindowWidth, screenW - 20);
+  const responsiveHeight = Math.min(chatWindowHeight, screenH - marginBottom - 20);
+
+  const chatStyle: any = forceBottomRight
+    ? {
+        position: 'fixed',
+        right: 10,
+        bottom: marginBottom,
+        width: responsiveWidth,
+        height: responsiveHeight,
+        zIndex: 9999,
+        cursor: isDragging ? 'grabbing' : 'grab',
+        userSelect: isDragging ? 'none' : 'auto',
+      }
+    : {
+        position: 'fixed',
+        left: position.x,
+        top: position.y,
+        cursor: isDragging ? 'grabbing' : 'grab',
+        userSelect: isDragging ? 'none' : 'auto',
+        zIndex: 9999,
+      };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -496,6 +514,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
   // We'll handle dragging only on header (drag handle)
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (forceBottomRight && typeof window !== 'undefined' && window.innerWidth <= 480) return;
     // Only start drag if clicking header area
     if ((e.target as HTMLElement).closest('.chat-header-2')) {
       const rect = chatWindowRef.current?.getBoundingClientRect();
