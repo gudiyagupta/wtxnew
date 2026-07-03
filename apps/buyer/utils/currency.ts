@@ -4,7 +4,7 @@ import { useCurrency } from '../hooks/currencycontext';
 const CURRENCY_KEY = 'currency';
 const RATE_KEY = 'conversionRate';
 const FREE_CURRENCY_API_URL =
-  'https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_I2ZKN7AbcHmqY25W6FTCehl9DOXjMykzqXkuQQs6';
+  'https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_E7gof20wnY5Jw6rnOYMIcGBMG8q09nEWJQuDtrkt';
 
 // Cache keys for localStorage — one entry per calendar day
 const CACHE_PREFIX = 'wtx_currency_cache_';
