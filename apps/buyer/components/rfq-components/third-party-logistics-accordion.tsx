@@ -48,11 +48,13 @@ const getPickupDataFromStorage = (poId: string) => {
 interface ThirdPartyLogisticsAccordionProps {
   orderData?: any;
   currentStatus?: string;
+  tradeDocsSections?: React.ReactNode[];
 }
 
 export default function ThirdPartyLogisticsAccordion({
   orderData,
   currentStatus,
+  tradeDocsSections,
 }: ThirdPartyLogisticsAccordionProps) {
   const hasRemainingBoxes = Number(orderData?.remainingBoxes || 0) > 0;
   // State for shipment cards accordion (multiple services)
@@ -960,7 +962,7 @@ export default function ThirdPartyLogisticsAccordion({
                           {shipment.packageDimensions.map((pkg: any, packageIndex: number) => {
                             const packageKey = `${shipmentIndex}-${packageIndex}`;
                             const isPackageExpanded = expandedPackages[packageKey] || false;
-                            const dimensionUnit = pkg.dimensionUnit || pkg.unit || 'IN';
+                            const dimensionUnit = pkg.measurementUnit || pkg.dimensionUnit || 'IN';
                             const weightUnit = pkg.unit || 'KG';
                             const measurementUnit = pkg.measurementUnit || dimensionUnit;
 
@@ -1121,6 +1123,11 @@ export default function ThirdPartyLogisticsAccordion({
                               </div>
                             </div>
                           )}
+                        </div>
+                      )}
+                      {tradeDocsSections?.[shipmentIndex] && (
+                        <div style={{ marginTop: 16 }}>
+                          {tradeDocsSections[shipmentIndex]}
                         </div>
                       )}
                     </div>

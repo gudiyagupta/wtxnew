@@ -116,11 +116,13 @@ function SubOrderTradeDocuments({
   orderStatus,
   pickupAddress,
   deliveryAddress,
+  isInternational,
 }: {
   orderId: string;
   orderStatus: string;
   pickupAddress?: any;
   deliveryAddress?: any;
+  isInternational?: boolean;
 }) {
   const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
 
@@ -172,7 +174,8 @@ function SubOrderTradeDocuments({
     }
   };
 
-  const canUpload = ['IN_TRANSIT', 'IN_TRANSIT_PPD', 'DELIVERED'].includes(orderStatus);
+  const canUpload = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderStatus);
 
   return (
     <>
@@ -639,21 +642,34 @@ export default function SellerOrder({
               orderStatus={orderStatus}
               pickupAddress={orderDetails?.pickupAddress ?? orderData?.pickupAddress}
               deliveryAddress={orderDetails?.deliveryAddress ?? orderData?.deliveryAddress}
+              isInternational={!!(orderDetails?.isInternational ?? orderData?.isInternational)}
             />
           )}
+          fedexTradeDocSections={
+            isFedexInternational
+              ? (orderData?.fedexChildOrderMeta ?? []).map((child: any) => {
+                  const matchedFedexOrder = (orderData?.fedexTranxOrder ?? []).find(
+                    (fo: any) => fo?.id === child.childOrderId
+                  );
+                  const childTrackingNumber =
+                    matchedFedexOrder?.trackingNumber ??
+                    matchedFedexOrder?.masterTrackingNumber ??
+                    matchedFedexOrder?.deliveryData?.[0]?.trackingNumber ??
+                    matchedFedexOrder?.deliveryData?.[0]?.masterTrackingNumber ??
+                    null;
+                  return (
+                    <FedexChildTradeDocSection
+                      key={child.childOrderId}
+                      childOrderId={child.childOrderId}
+                      orderStatus={orderData?.orderStatus ?? ''}
+                      trackingNumber={childTrackingNumber}
+                    />
+                  );
+                })
+              : undefined
+          }
         />
       </div>}
-
-      {isFedexInternational &&
-        (orderData?.fedexChildOrderMeta ?? []).map((child: any) => (
-          <FedexChildTradeDocSection
-            key={child.childOrderId}
-            childOrderId={child.childOrderId}
-            orderStatus={orderData?.orderStatus ?? ''}
-            trackingNumber={trackingNumber}
-          />
-        ))
-      }
 
       {/* Order Overview Section */}
       {!isFedexThirdPartyTransport && (

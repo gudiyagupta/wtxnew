@@ -82,6 +82,7 @@ interface RFQStatusTrackerProps {
   handleToggleSelect?: any;
   isLivestockProduct?: boolean;
   renderTradeDocsForOrder?: (orderId: string, orderStatus: string, orderDetails?: any) => React.ReactNode;
+  fedexTradeDocSections?: React.ReactNode[];
 }
 
 // Map API status values to display steps
@@ -143,6 +144,7 @@ export default function RFQStatusTrackerPpd({
   rfqloading,
   isLivestockProduct = false,
   renderTradeDocsForOrder,
+  fedexTradeDocSections,
 }: RFQStatusTrackerProps) {
   const isLivestockOrder = useMemo(() => {
     // Use the prop if provided, otherwise detect from orderData
@@ -533,8 +535,8 @@ export default function RFQStatusTrackerPpd({
     reviewSummaryHostOrder?.orderStatus === 'DELIVERED' &&
     !allConnectedReviewsSubmitted;
   const hasFedexChildShipments =
-    Array.isArray(orderData?.fedexTranxOrder) &&
-    orderData.fedexTranxOrder.length > 0;
+    (Array.isArray(orderData?.fedexTranxOrder) && orderData.fedexTranxOrder.length > 0) ||
+    (Array.isArray(orderData?.fedexChildOrderMeta) && orderData.fedexChildOrderMeta.length > 0);
   const hasActiveThirdPartyShipment =
     (Array.isArray(orderData?.deliveryData) && orderData.deliveryData.length > 0) ||
     hasFedexChildShipments;
@@ -553,6 +555,15 @@ export default function RFQStatusTrackerPpd({
         steps={ppdSteps}
         communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
       />
+      {/* PPD pickup date message - show below timeline when Processing */}
+      {statusToUse === 'PROCESSING' && orderData?.pickupDate && (
+        <div className={styles.paymentVerifiedSection}>
+          <p className={styles.paymentVerifiedMessage}>
+            PPD has set the Pickup date for{' '}
+            {new Date(orderData.pickupDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}
+          </p>
+        </div>
+      )}
       {(statusToUse === 'PAYMENT_INITIATED' || statusToUse === 'ON_HOLD' || statusToUse === 'PROCESS') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
@@ -643,8 +654,8 @@ export default function RFQStatusTrackerPpd({
       {
         (orderData?.logisticsBy === 'ThirdParty' || hasFedexChildShipments) && hasActiveThirdPartyShipment && (
           <ThirdPartyLogisticsAccordion orderData={orderData}
-            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus
-            }
+            currentStatus={orderStatusData?.getCurrentOrderStatus?.data?.orderStatus}
+            tradeDocsSections={fedexTradeDocSections}
           />
         )
       }
