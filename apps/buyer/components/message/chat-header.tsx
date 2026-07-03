@@ -195,7 +195,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     }
   };
   // Check if this is a group chat (has GoX partner)
-  const isGroupChat = !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
+  const isGroupChat = !!selectedUser?.groupChatId || !!selectedUser?.isGroupChat;
   
   // Check mute state
   const groupMuted = !!(
