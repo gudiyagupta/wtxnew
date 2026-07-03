@@ -102,7 +102,7 @@ const Message = () => {
   };
   const groupsByPO = organizeGroupsByPO(groupChats);
 
-  const isGroupChat = selectedUser && ((selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId)) || selectedUser.groupChatId || selectedUser.isGroupChat);
+  const isGroupChat = selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat);
 
   type GroupParticipant = { businessName: string; individualName?: string; avatar?: string; role: 'Buyer' | 'Seller' | 'PPD' | 'GoX' };
   const getGroupParticipants = (): GroupParticipant[] => {
@@ -572,7 +572,7 @@ const Message = () => {
     if (!selectedUser?.id || !Messagesocket) return;
     if (selectedUserIdRef.current === selectedUser.id) return;
     selectedUserIdRef.current = selectedUser.id;
-    const isGroup = selectedUser.groupChatId || selectedUser.isGroupChat || (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId));
+    const isGroup = selectedUser.groupChatId || selectedUser.isGroupChat;
     const groupId = selectedUser.groupChatId || selectedUser.id;
     if (isGroup) {
       leaveGroupRoomRef.current = groupId;
@@ -601,7 +601,7 @@ const Message = () => {
     setActiveChatIndex(index);
     setIsChatOpen(true);
     setmesssageLoading(true);
-    const isGroup = user.groupChatId || user.isGroupChat || (user.transxId && (user.sellerId || user.ppdId));
+    const isGroup = user.groupChatId || user.isGroupChat;
     if (isGroup) {
       const groupChatId = user.groupChatId || user.id;
       try {
@@ -616,7 +616,7 @@ const Message = () => {
 
   const selectAndJoinChat = (user: any, index: number) => {
     if (!user) return;
-    const isGroup = user.groupChatId || user.isGroupChat || (user.transxId && (user.sellerId || user.ppdId));
+    const isGroup = user.groupChatId || user.isGroupChat;
     if (!isGroup && !user.id) return;
 
     setSelectedUser(user);
@@ -687,7 +687,7 @@ const Message = () => {
   };
 
   const handleBackToList = () => {
-    if (Messagesocket && selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat || (selectedUser.transxId && (selectedUser.sellerId || selectedUser.ppdId)))) {
+    if (Messagesocket && selectedUser && (selectedUser.groupChatId || selectedUser.isGroupChat)) {
       Messagesocket.emit('groupChat:leave', { groupId: selectedUser.groupChatId || selectedUser.id });
       leaveGroupRoomRef.current = null;
     }

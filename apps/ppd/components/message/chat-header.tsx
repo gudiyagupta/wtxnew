@@ -202,7 +202,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     }
   };
 
-  const isGroupChat = !!selectedUser?.groupChatId || !!selectedUser?.isGroupChat || (!!selectedUser?.transxId && (!!selectedUser?.sellerId || !!selectedUser?.ppdId));
+  const isGroupChat = !!selectedUser?.groupChatId || !!selectedUser?.isGroupChat;
   const isBlocked = !!selectedUser?.isBlockedByMe;
   const groupTitle = isGroupChat
     ? (selectedUser?.groupName || selectedUser?.groupDetails?.groupName || 'Group')

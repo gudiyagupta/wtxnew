@@ -98,12 +98,15 @@ export function FedexChildTradeDocSection({
     }
   };
 
+  const canUpload = !['OPEN', 'PAYMENT_INITIATED', 'PAYMENT_INITIALED', 'PAYMENT_VERIFIED']
+    .includes(orderStatus);
+
   return (
     <TradeDocumentsSection
       orderStatus={orderStatus}
       documents={documents}
-      canUpload={true}
-      onUpload={handleUpload}
+      canUpload={canUpload}
+      onUpload={canUpload ? handleUpload : undefined}
       AttachmentViewer={AttachmentViewer}
       orderType="thirdParty"
     />
