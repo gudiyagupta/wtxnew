@@ -1,6 +1,8 @@
 'use client';
 // third party
 import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { pageEnterVariants, pageChildVariants } from '../../../utils/motionVariants';
 import { Storage } from 'aws-amplify';
 import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
@@ -604,7 +606,13 @@ const BuyerProfile = () => {
     return (
       <>
         <style>{`@keyframes buyerProfileShimmer{0%{background-position:-1200px 0}100%{background-position:1200px 0}}`}</style>
-        <div className={clsx('container', profileStyles.page)} style={{ paddingTop: '10px' }}>
+        <motion.section
+          className={clsx('container', profileStyles.page)}
+          style={{ paddingTop: '10px' }}
+          variants={pageEnterVariants}
+          initial="hidden"
+          animate="visible"
+        >
           {/* ProfileCard skeleton */}
           <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: '20px 24px', marginBottom: 20 }}>
             {/* Card header row */}
@@ -662,14 +670,20 @@ const BuyerProfile = () => {
               ))}
             </div>
           </div>
-        </div>
+        </motion.section>
       </>
     );
   }
 
   return (
     <>
-      <div className={clsx('container', profileStyles.page)}>
+      <motion.section
+        className={clsx('container', profileStyles.page)}
+        variants={pageEnterVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div variants={pageChildVariants}>
         <ProfileCard
           title="Profile"
           actions={
@@ -812,8 +826,9 @@ const BuyerProfile = () => {
             </div>
           </div>
         </ProfileCard>
+        </motion.div>
   {!buyerData?.onboardedStatus && (
-          <div className={profileStyles.onboardingNotice}>
+          <motion.div variants={pageChildVariants} className={profileStyles.onboardingNotice}>
             <div>
               <h5 className={profileStyles.noticeTitle}>Onboarding Incomplete</h5>
               <p className={profileStyles.noticeText}>
@@ -829,9 +844,9 @@ const BuyerProfile = () => {
             >
               Complete Onboarding
             </button>
-          </div>
+          </motion.div>
         )}
-        <div className={profileStyles.sectionGrid}>
+        <motion.div variants={pageChildVariants} className={profileStyles.sectionGrid}>
           <ProfileCard
             className={profileStyles.pairedCard}
             bodyClassName={profileStyles.pairedCardBody}
@@ -894,8 +909,8 @@ const BuyerProfile = () => {
               <ProfileInfoGrid fields={loginFields} columns={1} layout="inline" />
             </div>
           </ProfileCard>
-        </div>
-      </div>
+        </motion.div>
+      </motion.section>
       {open && (
         <UpdateEmailModal
           onClose={() => setOpen(false)}

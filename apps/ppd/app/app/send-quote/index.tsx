@@ -7,6 +7,11 @@ import { toast } from 'react-hot-toast';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
 import sendQuoteValidation from '../../../validations/sendQuoteValidation';
+import { motion } from 'framer-motion';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 import 'react-datepicker/dist/react-datepicker.css';
 
 const SendQuoteControl = (props: any) => {
@@ -16,8 +21,16 @@ const SendQuoteControl = (props: any) => {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="table-tabs rounded rf-det-container position-relative">
-      <div className="d-flex justify-content-between detail-top-box2">
+    <motion.div
+      className="table-tabs rounded rf-det-container position-relative"
+      variants={pageEnterVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.div
+        className="d-flex justify-content-between detail-top-box2"
+        variants={pageChildVariants}
+      >
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
@@ -29,7 +42,8 @@ const SendQuoteControl = (props: any) => {
           ></i>
           <h5 className="back-button m-0">New Quotation</h5>
         </div>
-      </div>
+      </motion.div>
+      <motion.div variants={pageChildVariants}>
       <Formik
         initialValues={{
           material_by: '',
@@ -902,7 +916,8 @@ const SendQuoteControl = (props: any) => {
           </>
         )}
       </Formik>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 

@@ -30,6 +30,11 @@ import moment from 'moment';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import { Sparkles, FileText, Factory, ClipboardList, ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import {
+  pageEnterVariants,
+  pageChildVariants,
+} from 'apps/ppd/utils/motionVariants';
 import './dashboard-variant.css';
 
 const Dashboard = () => {
@@ -266,14 +271,24 @@ const Dashboard = () => {
     <>
       <div className="ppd-dashboard">
         <Spinner show={dashboardLoader || loading}>
-          <section className="ppd-dashboard__inner">
-            <h1 className="ppd-dashboard__title">Welcome, {displayName}</h1>
+          <motion.section
+            className="ppd-dashboard__inner"
+            variants={pageEnterVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <motion.h1
+              className="ppd-dashboard__title"
+              variants={pageChildVariants}
+            >
+              Welcome, {displayName}
+            </motion.h1>
 
             {isPpdEmpty && <PpdLaunchpad />}
 
             {!isPpdEmpty && (
               <>
-            <div className="ppd-dashboard__chart-grid">
+            <motion.div className="ppd-dashboard__chart-grid" variants={pageChildVariants}>
               <div className="ppd-chart-card">
                 <div className="ppd-chart-card__header">
                   <p className="ppd-chart-card__title">Total Orders by Months</p>
@@ -305,9 +320,9 @@ const Dashboard = () => {
                   )}
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="ppd-dashboard__stat-grid">
+            <motion.div className="ppd-dashboard__stat-grid" variants={pageChildVariants}>
               <article
                 className="ppd-stat-card cursor-pointer"
                 onClick={() => {
@@ -345,9 +360,9 @@ const Dashboard = () => {
                     : 0}
                 </p>
               </article>
-            </div>
+            </motion.div>
 
-            <div className="ppd-recent-orders">
+            <motion.div className="ppd-recent-orders" variants={pageChildVariants}>
               <header className="ppd-recent-orders__header">
                 <h3>Recent Orders</h3>
               </header>
@@ -424,10 +439,10 @@ const Dashboard = () => {
                   </div>
                 )}
               </div>
-            </div>
+            </motion.div>
               </>
             )}
-          </section>
+          </motion.section>
         </Spinner>
 
         {/* Activities Section */}

@@ -1,8 +1,10 @@
 'use client';
 import React, { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import RFQCard from '../../../components/cards/rfq-card';
 import moment from 'moment';
+import { cardExitVariants } from 'apps/ppd/utils/motionVariants';
 
 const VehiclesList = (props: any) => {
   const router = useRouter();
@@ -68,32 +70,43 @@ const VehiclesList = (props: any) => {
         {newArray?.length > 0 ? (
           <>
             {newArray?.map((item: any, index: number) => (
-              <RFQCard
-                data={item}
-                onDiscontinue={() =>
-                  props.setOpen({
-                    open: true,
-                    title:
-                      item?.type === 'InActive'
-                        ? 'Continue Vehicle'
-                        : 'Discontinue Vehicle',
-                    msg: `Are you sure you want to ${
-                      item?.type === 'InActive' ? 'continue' : 'discontinue'
-                    } this vehicle?`,
-                    type:
-                      item?.type === 'InActive' ? 'continue' : 'discontinue',
-                    id: item?.id,
-                    status: item?.type,
-                  })
-                }
-                type="vehicle_list"
+              <motion.div
                 key={index}
-                onView={() => {
-                  window.location.href = `/app/vehicle-details/${item.id}`;
-                  // GTI
-                  // routerr.push(`/app/vehicle-details/${item.id}`)}
-                }}
-              />
+                custom={index}
+                variants={cardExitVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                layout
+                layoutId={item?.id}
+                style={{ willChange: 'transform, opacity' }}
+              >
+                <RFQCard
+                  data={item}
+                  onDiscontinue={() =>
+                    props.setOpen({
+                      open: true,
+                      title:
+                        item?.type === 'InActive'
+                          ? 'Continue Vehicle'
+                          : 'Discontinue Vehicle',
+                      msg: `Are you sure you want to ${
+                        item?.type === 'InActive' ? 'continue' : 'discontinue'
+                      } this vehicle?`,
+                      type:
+                        item?.type === 'InActive' ? 'continue' : 'discontinue',
+                      id: item?.id,
+                      status: item?.type,
+                    })
+                  }
+                  type="vehicle_list"
+                  onView={() => {
+                    window.location.href = `/app/vehicle-details/${item.id}`;
+                    // GTI
+                    // routerr.push(`/app/vehicle-details/${item.id}`)}
+                  }}
+                />
+              </motion.div>
             ))}
           </>
         ) : (
