@@ -61,6 +61,8 @@ type Props = {
   uploadDisabled?: boolean;
   /** Tooltip text when uploadDisabled is true */
   uploadDisabledTitle?: string;
+  /** When false, heading reads "Trade Documents" instead of "International Trade Documents" */
+  isInternational?: boolean;
 };
 
 const BADGE_MAP: Record<string, string> = {
@@ -90,6 +92,7 @@ export function TradeDocumentsSection({
   embedded = false,
   uploadDisabled = false,
   uploadDisabledTitle,
+  isInternational = true,
 }: Props) {
   const [showModal, setShowModal] = useState(false);
   const [sectionOpen, setSectionOpen] = useState(true);
@@ -149,7 +152,7 @@ export function TradeDocumentsSection({
             {sectionOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
           <Globe size={16} className={styles.globeIcon} />
-          <h3 className={styles.title}>International Trade Documents</h3>
+          <h3 className={styles.title}>{isInternational ? 'International Trade Documents' : 'Trade Documents'}</h3>
           {shipmentBadge && (
             <span className={styles.shipmentBadge}>{shipmentBadge}</span>
           )}

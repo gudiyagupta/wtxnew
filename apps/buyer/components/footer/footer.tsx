@@ -1,70 +1,143 @@
+'use client';
+
 import Link from 'next/link';
-import footer from '../../data/footer.json';
 import Cookies from 'js-cookie';
+import footer from '../../data/footer.json';
+
+const BUYER_BASE = process.env.NEXT_PUBLIC_BASE_URL_BUYER ?? '';
+const GOX_BASE = process.env.NEXT_PUBLIC_BASE_URL_TRANSX ?? '';
+
+function resolveFooterUrl(link: { url?: string; base?: string; path?: string }): string {
+  if (link.base === 'buyer') return `${BUYER_BASE}${link.path ?? ''}`;
+  if (link.base === 'gox') return `${GOX_BASE}${link.path ?? ''}`;
+  return link.url ?? '';
+}
+
+function isExternalUrl(url: string) {
+  return url.startsWith('http://') || url.startsWith('https://');
+}
+
+function FooterLink({
+  href,
+  className,
+  newTab,
+  children,
+}: {
+  href: string;
+  className?: string;
+  newTab?: boolean;
+  children: React.ReactNode;
+}) {
+  if (isExternalUrl(href) || newTab) {
+    return (
+      <a
+        href={href}
+        className={className}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
 
 function Footer() {
   const token = Cookies.get('accessToken');
   const modifiedFooter = footer?.map((section: any) => ({
     ...section,
-    links: section?.links?.map((link: any) => ({
-      ...link,
-      url:
-        ['/app/disputes', '/app/orders']?.includes(link.url) && !token
-          ? '/login'
-          : link.url,
-    })),
+    links: section?.links?.map((link: any) => {
+      const resolved = resolveFooterUrl(link);
+      return {
+        ...link,
+        url:
+          ['/app/disputes', '/app/orders']?.includes(resolved) && !token
+            ? '/login'
+            : resolved,
+        newTab: !!link.base,
+      };
+    }),
   }));
 
-  // Split footer data into three groups for the layout
-  const leftColumn = modifiedFooter?.slice(0, 3); // Customer Support, Trade Assurance, Privacy Policy
-  const middleColumn = modifiedFooter?.slice(3, 6); // Source, Sell, Get to Know Us
+  const leftColumn = modifiedFooter?.slice(0, 3);
+  const middleColumn = modifiedFooter?.slice(3, 6);
 
   return (
     <footer className="footer">
       <div className="container">
-        {/* Main Footer Content */}
         <div className="row justify-content-between py-5">
-          {/* Left Section - What is World TradeX */}
-            <div className="col-lg-4 mb-4 mb-lg-0">
+          <div className="col-lg-4 mb-4 mb-lg-0">
             <h4 className="footer-main-title mb-3">What World TradeX is</h4>
             <p className="footer-description">
-              <span className="footer-para">The global food system is broken.</span>
-              <span className="footer-para">Farmers produce the world&apos;s food and capture the smallest slice of its value. Layers of intermediaries extract margin, obscure accountability, and slow the chain to a crawl. Food is lost. Traceability is weak. And global hunger persists alongside global overproduction.</span>
+              <span className="footer-para">
+                The global food system is broken.
+              </span>
+              <span className="footer-para">
+                Farmers produce the world&apos;s food and capture the smallest
+                slice of its value. Layers of intermediaries extract margin,
+                obscure accountability, and slow the chain to a crawl. Food is
+                lost. Traceability is weak. And global hunger persists
+                alongside global overproduction.
+              </span>
               <span className="footer-para">We&apos;re rebuilding it.</span>
-              <span className="footer-para">Not as a marketplace. As the Operating System for the Global Food Supply Chain, six integrated apps, one verified network, source to settlement.</span>
-              <span className="footer-para"><strong>Buyer · Seller · PPD · GoX · WTX Payments · LaborX.</strong>{' '}One ecosystem.</span>
-              <span className="footer-para"><strong>Verified. Visible. Valued.</strong></span>
+              <span className="footer-para">
+                Not as a marketplace. As the operating system for global food
+                chain, six integrated apps, one verified network, source to
+                settlement.
+              </span>
+              <span className="footer-para">
+                <strong>
+                  Buyer · Seller · PPD · GoX · WTX Payments · LaborX.
+                </strong>{' '}
+                One ecosystem.
+              </span>
+              <span className="footer-para">
+                <strong>Verified. Visible. Valued.</strong>
+              </span>
             </p>
           </div>
-          {/* Middle Section - Link Columns */}
+
           <div className="col-lg-5">
             <div className="row justify-content-start justify-content-lg-end">
-              {/* Left Column */}
               <div className="col-5 mb-4 mb-md-0">
                 {leftColumn?.map((data: any, index: number) => (
-                  
                   <div key={index} className="footer-section mb-4">
-                    <h6 className="footer-section-title mb-1">{data.title}</h6>
+                    {data.title ? (
+                      <h6 className="footer-section-title mb-1">
+                        {data.title}
+                      </h6>
+                    ) : null}
                     <ul className="footer-links">
                       {data.links.map((link: any, linkIndex: number) => {
-                          const isPolicyLink =
-                        link.text === "Privacy Policy" || link.text === "Terms and Conditions";
-                        return(
-                          <>
-                        <li key={linkIndex} className="footer-link-item mb-1">
-                          <a href={link.url}  className={`footer-link ${isPolicyLink ? "footer-bold " : ""}`} >
-                            {link.text}
-                          </a>
-                        </li>
-                          </>
-                        )
-})}
+                        const isPolicyLink =
+                          link.text === 'Privacy Policy' ||
+                          link.text === 'Terms and Conditions';
+                        return (
+                          <li
+                            key={linkIndex}
+                            className="footer-link-item mb-1"
+                          >
+                            <FooterLink
+                              href={link.url}
+                              className={`footer-link ${isPolicyLink ? 'footer-bold' : ''}`}
+                              newTab={link.newTab}
+                            >
+                              {link.text}
+                            </FooterLink>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 ))}
               </div>
 
-              {/* Right Column */}
               <div className="col-6">
                 {middleColumn?.map((data: any, index: number) => (
                   <div key={index} className="footer-section mb-4">
@@ -72,9 +145,9 @@ function Footer() {
                     <ul className="footer-links">
                       {data.links.map((link: any, linkIndex: number) => (
                         <li key={linkIndex} className="footer-link-item mb-1">
-                          <a href={link.url} className="footer-link">
+                          <FooterLink href={link.url} className="footer-link" newTab={link.newTab}>
                             {link.text}
-                          </a>
+                          </FooterLink>
                         </li>
                       ))}
                     </ul>
@@ -84,12 +157,11 @@ function Footer() {
             </div>
           </div>
 
-          {/* Right Section - App Download Badges */}
           <div className="col-lg-2">
             <div className="footer-app-section">
               <div className="app-badge mb-3">
-                <a 
-                  href="https://apps.apple.com/bj/developer/apple/id284417353?mt=12" 
+                <a
+                  href="https://apps.apple.com/bj/developer/apple/id284417353?mt=12"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="app-store-link"
@@ -102,8 +174,8 @@ function Footer() {
                 </a>
               </div>
               <div className="app-badge">
-                <a 
-                  href="https://play.google.com/store/games?hl=en_IN&pli=1" 
+                <a
+                  href="https://play.google.com/store/games?hl=en_IN&pli=1"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="google-play-link"
@@ -119,7 +191,6 @@ function Footer() {
           </div>
         </div>
 
-        {/* Copyright Section */}
         <div className="py-3 border-top">
           <div className="row">
             <div className="col-12">

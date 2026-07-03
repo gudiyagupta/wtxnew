@@ -116,11 +116,13 @@ function SubOrderTradeDocuments({
   orderStatus,
   pickupAddress,
   deliveryAddress,
+  isInternational,
 }: {
   orderId: string;
   orderStatus: string;
   pickupAddress?: any;
   deliveryAddress?: any;
+  isInternational?: boolean;
 }) {
   const [uploadMutation] = useMutation(UPLOAD_TRADE_DOCUMENT);
 
@@ -186,6 +188,7 @@ function SubOrderTradeDocuments({
         AttachmentViewer={AttachmentViewer}
         orderType="gox"
         embedded={true}
+        isInternational={isInternational}
       />
     </>
   );
@@ -548,6 +551,32 @@ export default function SellerOrder({
         countdownDurationMs={orderUpdatesCountdownDurationMs}
       />
 
+      {/* PO ID + DSR Custody (shown when workflow section is hidden, e.g. cancel/dispute view) */}
+      {hideWorkflowSection && (
+        <div className={styles.workflowSection}>
+          <div className={styles.workflowHeader} style={{ borderBottom: 'none', marginBottom: 0 }}>
+            <h2 className={styles.sectionTitle}>PO{poId}</h2>
+
+            <div className={styles.dsrCustodySummary}>
+              <span className={styles.dsrCustodyLabel}>DSR Custody:</span>
+              <span className={styles.dsrCustodyValue}>
+                {dsrMacroStatus}
+              </span>
+              {canOpenDsrCustodyDetails ? (
+                <button
+                  type="button"
+                  className={styles.dsrCustodyTrigger}
+                  onClick={handleOpenDsrCustodyModal}
+                  aria-label="Open DSR custody details"
+                >
+                  <ExternalLink size={18} />
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Cancelled / Disputed banner */}
       <OrderCancelledBanner order={orderData} />
 
@@ -613,6 +642,7 @@ export default function SellerOrder({
               orderStatus={orderStatus}
               pickupAddress={orderDetails?.pickupAddress ?? orderData?.pickupAddress}
               deliveryAddress={orderDetails?.deliveryAddress ?? orderData?.deliveryAddress}
+              isInternational={!!(orderDetails?.isInternational ?? orderData?.isInternational)}
             />
           )}
           fedexTradeDocSections={

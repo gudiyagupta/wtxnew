@@ -357,6 +357,19 @@ export default function ShipmentTrackingCard({
 
   // Check if current transxOrderDetail status is OPEN
   const isTransxOrderOpen = transxOrderDetails?.orderStatus === 'OPEN';
+
+  // "Under Processing" covers the pre-active payment/open states. Prefer the
+  // sub-order (transx) status, falling back to the main order status.
+  const underProcessingStatus = (
+    transxOrderDetails?.orderStatus ??
+    orderStatus ??
+    ''
+  ).toUpperCase();
+  const isUnderProcessing =
+    underProcessingStatus === 'PAYMENT_INITIATED' ||
+    underProcessingStatus === 'PAYMENT_PROCESSING' ||
+    underProcessingStatus === 'PAYMENT_INITIALED' ||
+    underProcessingStatus === 'OPEN';
   const matchesOrderRecord = (item: any) => {
     const candidateIds = getReviewCandidateIds(item);
     const currentIds = [
@@ -876,7 +889,7 @@ export default function ShipmentTrackingCard({
                       )}
 
                     {hasTransxOrderDetailsArray &&
-                      isTransxOrderOpen &&
+                      isUnderProcessing &&
                       !isAllItemsAdded && (
                         <div
                           style={{

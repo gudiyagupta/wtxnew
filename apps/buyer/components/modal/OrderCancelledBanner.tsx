@@ -116,13 +116,13 @@ export default function OrderCancelledBanner({ order }: OrderCancelledBannerProp
 
         {/* Details */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          {order.disputeId && (
+          {(order.zendeskTicketId || order.disputeId) && (
             <div className="d-flex gap-3">
               <span style={{ fontSize: '12px', color: colors.bodyText, fontWeight: 600, minWidth: '110px' }}>
-                Dispute ID
+                {order.zendeskTicketId ? 'Zendesk ID' : 'Dispute ID'}
               </span>
               <span style={{ fontSize: '12px', color: colors.bodyText }}>
-                #{order.disputeId}
+                #{order.zendeskTicketId || order.disputeId}
               </span>
             </div>
           )}
@@ -149,11 +149,11 @@ export default function OrderCancelledBanner({ order }: OrderCancelledBannerProp
         </div>
 
         {/* View Dispute button */}
-        {order.disputeId && (
+        {order.zendeskTicketId && (
           <div style={{ marginTop: '12px' }}>
             <button
               type="button"
-              onClick={() => { window.location.href = `/app/disputes/${order.disputeId}`; }}
+              onClick={() => { window.location.href = `/app/disputes/${order.zendeskTicketId}`; }}
               style={{
                 padding: '7px 16px', borderRadius: '8px', fontSize: '13px',
                 fontWeight: 600, cursor: 'pointer', border: `1px solid ${colors.border}`,
